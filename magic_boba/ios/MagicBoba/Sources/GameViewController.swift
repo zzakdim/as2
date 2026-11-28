@@ -12,8 +12,16 @@ import StoreKit
 /// | `track`          | `name`, `props`         | forwards an analytics event (`Analytics`)      |
 /// | `showRewardedAd` | `id`, `placement`       | shows a rewarded ad, replies `adResult`        |
 /// | `requestReview`  | —                       | asks iOS to show the App Store rating prompt   |
+/// | `ready`          | —                       | replies with purchases, prices, privacy options|
+/// | `purchase`       | `product`               | StoreKit 2 purchase (`Store`)                  |
+/// | `restore`        | —                       | Restore purchases (`AppStore.sync`)            |
+/// | `gameCenter`     | `kind`, ids, values     | leaderboard score / achievement progress       |
+/// | `showGameCenter` | —                       | Game Center dashboard                          |
+/// | `privacyChoices` | —                       | Google consent form (EEA ad privacy choices)   |
+/// | `openURL`        | `url`                   | opens privacy/support pages in Safari          |
 ///
-/// Native → game calls go through `window.BobaNative` (`adResult`, `pause`, `resume`).
+/// Native → game calls go through `window.BobaNative` (`adResult`, `pause`, `resume`,
+/// `entitlements`, `purchaseResult`, `price`, `privacyOptions`).
 final class GameViewController: UIViewController {
     private var webView: WKWebView!
     private let saves = SaveStore()
@@ -24,7 +32,17 @@ final class GameViewController: UIViewController {
         content.add(WeakScriptHandler(self), name: "boba")
 
         // Hand the game its last save before any of its scripts run.
-        let boot = "window.__BOBA_SAVE__ = \(saves.loadJSON() ?? "null"); window.__BOBA_VERSION__ = '\(Bundle.main.appVersion)';"
+        #if DEBUG
+        let build = "debug"
+        #else
+        let build = "release"   // hides developer mode in App Store builds
+        #endif
+        let links = Self.jsonString([
+            "privacy": Bundle.main.object(forInfoDictionaryKey: "BobaPrivacyURL") as? String ?? "",
+            "support": Bundle.main.object(forInfoDictionaryKey: "BobaSupportURL") as? String ?? "",
+        ])
+        let boot = "window.__BOBA_SAVE__ = \(saves.loadJSON() ?? "null"); window.__BOBA_VERSION__ = '\(Bundle.main.appVersion)'; "
+            + "window.__BOBA_BUILD__ = '\(build)'; window.__BOBA_LINKS__ = \(links);"
         content.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         let config = WKWebViewConfiguration()
@@ -68,6 +86,32 @@ final class GameViewController: UIViewController {
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .bottom }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
 
+    private var servicesStarted = false
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !servicesStarted else { return }
+        servicesStarted = true
+        GameCenter.shared.authenticate(presentingFrom: self)
+        let store = Store.shared
+        store.onPrice = { [weak self] name, price in self?.callGame("window.BobaNative && BobaNative.price(\(Self.jsonString(name)), \(Self.jsonString(price)))") }
+        store.onEntitlements = { [weak self] owned in self?.callGame("window.BobaNative && BobaNative.entitlements(\(Self.jsonString(owned)))") }
+        store.start()
+        // Consent first (EEA), then the ads SDK; ads are never requested before consent is settled.
+        Consent.gather(from: self) { [weak self] canRequestAds in
+            if canRequestAds { Ads.shared.start() }
+            self?.callGame("window.BobaNative && BobaNative.privacyOptions && BobaNative.privacyOptions(\(Consent.privacyOptionsRequired))")
+        }
+    }
+
+    /// Encodes a value as a JavaScript literal (JSON is valid JS), so text from the App Store
+    /// (prices, names) can never break out of the string.
+    static func jsonString(_ value: Any) -> String {
+        guard JSONSerialization.isValidJSONObject([value]),
+              let data = try? JSONSerialization.data(withJSONObject: [value]),
+              let text = String(data: data, encoding: .utf8) else { return "null" }
+        return String(text.dropFirst().dropLast())   // unwrap the [ ]
+    }
+
     @objc private func appPaused() { callGame("window.BobaNative && window.BobaNative.pause()") }
     @objc private func appResumed() { callGame("window.BobaNative && window.BobaNative.resume()") }
 
@@ -91,6 +135,32 @@ final class GameViewController: UIViewController {
             }
         case "requestReview":
             if let scene = view.window?.windowScene { AppStore.requestReview(in: scene) }
+        case "ready":
+            Task { await Store.shared.loadProducts(); await Store.shared.refreshEntitlements() }
+            callGame("window.BobaNative && BobaNative.privacyOptions && BobaNative.privacyOptions(\(Consent.privacyOptionsRequired))")
+        case "purchase":
+            let product = body["product"] as? String ?? ""
+            Task { [weak self] in
+                let (ok, message) = await Store.shared.purchase(product)
+                self?.callGame("window.BobaNative.purchaseResult(\(Self.jsonString(product)), \(ok), \(Self.jsonString(message ?? "")))")
+            }
+        case "restore":
+            Task { [weak self] in
+                let message = await Store.shared.restore()
+                self?.callGame("window.BobaNative.purchaseResult('', false, \(Self.jsonString(message)))")
+            }
+        case "gameCenter":
+            if body["kind"] as? String == "score", let board = body["board"] as? String, let value = (body["value"] as? NSNumber)?.intValue {
+                GameCenter.shared.submit(score: value, leaderboard: board)
+            } else if body["kind"] as? String == "achievement", let id = body["id"] as? String, let percent = (body["percent"] as? NSNumber)?.doubleValue {
+                GameCenter.shared.report(achievement: id, percent: percent)
+            }
+        case "showGameCenter":
+            GameCenter.shared.showDashboard(from: self)
+        case "privacyChoices":
+            Consent.showPrivacyOptions(from: self)
+        case "openURL":
+            if let text = body["url"] as? String, let url = URL(string: text), url.scheme == "https" { UIApplication.shared.open(url) }
         default:
             break
         }

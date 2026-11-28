@@ -21,6 +21,12 @@ targets:
       - path: MagicBoba/Web          # folder reference: copied as Web/ into the app bundle
         type: folder
         buildPhase: resources
+      - path: MagicBoba/Support/PrivacyInfo.xcprivacy   # Apple privacy manifest
+        buildPhase: resources
+      - path: MagicBoba/Support/MagicBoba.storekit      # local StoreKit testing (not shipped)
+        buildPhase: none
+    entitlements:
+      path: MagicBoba/Support/MagicBoba.entitlements    # Game Center
     info:
       path: MagicBoba/Info.plist
       properties:
@@ -35,6 +41,16 @@ targets:
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.puzzle-games
+        # Links shown in Settings. Host the pages in magic_boba/site/ (e.g. GitHub Pages) and put the URLs here.
+        BobaPrivacyURL: https://example.com/magicboba/privacy.html
+        BobaSupportURL: https://example.com/magicboba/support.html
+        # In-app purchase (App Store Connect ▸ In-App Purchases ▸ Non-Consumable)
+        BobaVialPassProductID: com.example.magicboba.vialpass
+        # Ad attribution: Google's network id. When you enable AdMob, replace this list with Google's
+        # full current SKAdNetwork list (developers.google.com/admob/ios/3p-skadnetworks).
+        SKAdNetworkItems:
+          - SKAdNetworkIdentifier: cstr6suwn9.skadnetwork
         # Google Mobile Ads: this is Google's public TEST app ID; replace with yours before release.
         GADApplicationIdentifier: ca-app-pub-3940256099942544~1458002511
         # Your rewarded ad unit (empty = Google's test unit).
@@ -60,3 +76,13 @@ targets:
 # and add under targets.MagicBoba:
 #     dependencies:
 #       - package: GoogleMobileAds
+schemes:
+  MagicBoba:
+    build:
+      targets:
+        MagicBoba: all
+    run:
+      config: Debug
+      storeKitConfiguration: MagicBoba/Support/MagicBoba.storekit   # test the Vial Pass without App Store Connect
+    archive:
+      config: Release

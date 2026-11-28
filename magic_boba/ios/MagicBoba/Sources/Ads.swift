@@ -131,6 +131,8 @@ final class AdMobRewardedProvider: NSObject, RewardedAdProvider, FullScreenConte
     }
 
     func start() {
+        // Family-friendly art attracts all ages: keep ads to general-audience content (rating G).
+        MobileAds.shared.requestConfiguration.maxAdContentRating = .general
         MobileAds.shared.start(completionHandler: nil)
         load()
     }

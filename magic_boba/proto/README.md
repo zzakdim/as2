@@ -12,6 +12,7 @@ artifact) and inside the iOS app (`../ios`, a native Swift shell around a web vi
 | `audio.js` / `fx.js` | Synthesized sound and music / particles and floating text |
 | `engine.test.js` | Rules and solver tests: `node engine.test.js` |
 | `ui.test.js` | End-to-end player-flow tests with a fake iOS bridge: `node ui.test.js` |
+| `monkey.test.js` | Random-input stress test with state/screen invariants: `node monkey.test.js 1500 <seed>` |
 
 ## Play
 

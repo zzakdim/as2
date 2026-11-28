@@ -12,6 +12,10 @@ only a native app can do:
 | Rewarded ads | `Sources/Ads.swift` | Bonus-vial ads. Simulated by default; AdMob once you add the package |
 | Analytics | `Sources/Analytics.swift` | Receives every game event; logs to Xcode's console until you plug in an SDK |
 | Ratings | `GameViewController.swift` | App Store review prompt after the 6th win with 3 stars (once per install) |
+| Purchases | `Sources/Store.swift` | StoreKit 2 Vial Pass (non-consumable), Restore purchases, refunds honoured |
+| Game Center | `Sources/GameCenter.swift` | Quiet sign-in, total-stars leaderboard, 9 achievements, dashboard from Settings |
+| Ad consent | `Sources/Consent.swift` | Google UMP (EEA/UK) before any ad request; privacy-options entry point |
+| Privacy manifest | `Support/PrivacyInfo.xcprivacy` | Declares UserDefaults (CA92.1), no tracking |
 | Audio | `Sources/MagicBobaApp.swift` | `.ambient` session: respects the silent switch and lets the player's own music keep playing |
 
 > **Status:** written in a Linux container with no Xcode. Every Swift file passes a syntax check
@@ -46,11 +50,29 @@ Each build runs `build_web.py` first, which bundles the latest game from `magic_
 **Debugging the game inside the app:** in a Debug build, open Safari ▸ Develop ▸ (your device) ▸
 Magic Boba to get the web inspector and console.
 
+## Accounts and IDs to set up (once)
+
+| What | Where | Value in this project |
+|---|---|---|
+| Bundle ID, team | `project.yml` / Xcode ▸ Signing | `com.example.magicboba` (change it) |
+| In-app purchase | App Store Connect ▸ In-App Purchases ▸ **Non-Consumable** | `BobaVialPassProductID` in `project.yml` (also update `MagicBoba.storekit`) |
+| Game Center | App Store Connect ▸ Game Center | Leaderboard `boba.total_stars`; achievements `boba.first_win`, `boba.world_1` … `boba.world_4`, `boba.perfect_10`, `boba.regular`, `boba.golden_tip`, `boba.all_stars` |
+| Privacy/support pages | Host `magic_boba/site/` (e.g. GitHub Pages) | `BobaPrivacyURL`, `BobaSupportURL` in `project.yml` |
+
+**Testing purchases without App Store Connect:** the Run scheme uses `MagicBoba/Support/MagicBoba.storekit`, so the
+Vial Pass can be bought (and refunded, via Debug ▸ StoreKit ▸ Manage Transactions) in the simulator straight away.
+
+**Build types:** Debug builds keep developer mode (Settings) and the Safari inspector. Release/Archive builds inject
+`__BOBA_BUILD__ = 'release'`, which disables and hides developer mode.
+
 ## Turning on real ads (AdMob)
 
 1. Create an AdMob account, add an iOS app, and create a **Rewarded** ad unit.
-2. In `project.yml`, uncomment the `packages:` block and the `dependencies:` lines, then run
-   `xcodegen generate` again.
+2. In `project.yml`, uncomment the `packages:` block and the `dependencies:` lines. Also add Google's
+   User Messaging Platform package (`https://github.com/googleads/swift-package-manager-google-user-messaging-platform`),
+   then run `xcodegen generate` again. `Consent.swift` switches on automatically when UMP is present: consent is
+   refreshed every launch, the form is shown when required, ads start only after it, and Settings gains an
+   **Ad privacy choices** button for EEA/UK players.
 3. In `project.yml`, replace `GADApplicationIdentifier` (currently Google's **test** app ID) with
    yours, and put your rewarded unit ID in `BobaRewardedAdUnitID`.
 4. Before release, add Google's `SKAdNetworkItems` list to the Info.plist properties. If you want

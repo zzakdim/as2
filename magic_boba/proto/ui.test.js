@@ -188,7 +188,82 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     await p.reload(); await p.waitForTimeout(400);
     assert.ok(await p.evaluate(() => isDev()), 'still on after reload');
   });
-  assert.deepStrictEqual(p.errors, []);
+  await p.context().close();
+
+  // ---------------------------------------------------------------------------------------
+  // launch-readiness checks
+  {
+    const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+    const q = await ctx.newPage(); q.errors = []; q.on('pageerror', (e) => q.errors.push(e.message));
+    await q.goto(PAGE);
+    await step('a corrupted save is recovered: the game starts fresh and keeps a copy', async () => {
+      await q.evaluate(() => localStorage.setItem('boba.save.v1', '{"v":1,"coins":12,"stars":{"1-1":3'));
+      await q.reload(); await q.waitForTimeout(400);
+      assert.ok(await q.isVisible('#titleScreen'));
+      assert.strictEqual(await q.evaluate(() => Save.get().coins), 0);
+      assert.ok(await q.evaluate(() => localStorage.getItem('boba.save.v1.damaged').startsWith('{"v":1')));
+    });
+    await step('a save with bad values is cleaned, good values kept', async () => {
+      await q.evaluate(() => localStorage.setItem('boba.save.v1', JSON.stringify({ v: 1, coins: -5, stars: { '1-1': 3, 'nope': 2, '1-2': 'x' }, skin: 'lab', owned: { skins: 'oops' }, settings: { haptics: 'yes', symbols: true } })));
+      await q.reload(); await q.waitForTimeout(400);
+      const sv = await q.evaluate(() => Save.get());
+      assert.strictEqual(sv.coins, 0); assert.deepStrictEqual(sv.stars, { '1-1': 3, '1-2': 1 });
+      assert.strictEqual(sv.skin, 'twilight', 'unowned skin refused'); assert.strictEqual(sv.settings.haptics, true); assert.strictEqual(sv.settings.symbols, true);
+    });
+    await step('colour symbols put a shape on every flavour layer', async () => {
+      await q.evaluate(() => { closeScreens(); load(0); }); await q.waitForTimeout(500);
+      const n = await q.evaluate(() => [...document.querySelectorAll('#board .layer:not(.P)')].filter((l) => l.querySelector('.sym')).length);
+      assert.ok(n > 0 && n === await q.locator('#board .layer:not(.P)').count());
+    });
+    await step('cups are labelled for VoiceOver and work from the keyboard', async () => {
+      const label = await q.locator('#board .cup').first().getAttribute('aria-label');
+      assert.match(label, /^Cup 1: .+\. (\d spaces? free|full)$/);
+      const m = await q.evaluate(() => LEVELS[idx].solution[0]);
+      await q.locator('#board .cup').nth(m[0]).focus(); await q.keyboard.press('Enter');
+      assert.strictEqual(await q.evaluate(() => sel), m[0]);
+    });
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+    await ctx.addInitScript(() => { window.__BOBA_BUILD__ = 'release'; window.__native = []; window.webkit = { messageHandlers: { boba: { postMessage: (m) => window.__native.push(m) } } }; });
+    const q = await ctx.newPage(); q.errors = []; q.on('pageerror', (e) => q.errors.push(e.message));
+    await q.goto(PAGE); await q.waitForTimeout(400);
+    await step('release build: developer mode hidden and impossible', async () => {
+      await q.evaluate(() => { Save.get().settings.dev = true; });
+      await q.goto(PAGE + '#dev'); await q.waitForTimeout(400);
+      assert.strictEqual(await q.evaluate(() => isDev()), false);
+      await q.click('#titleScreen [data-open="settings"]');
+      assert.ok(!(await q.isVisible('#devRow')));
+      assert.ok(await q.isVisible('#restoreBtn'), 'Restore purchases shown in the app');
+      await q.click('#settingsDone');
+    });
+    await step('app asks for purchases on launch; Vial Pass makes vials ad-free', async () => {
+      assert.ok(await q.evaluate(() => window.__native.some((m) => m.type === 'ready')));
+      await q.evaluate(() => { BobaNative.price('vialpass', '$2.99'); BobaNative.entitlements(['vialpass']); closeScreens(); load(5); });
+      await q.waitForTimeout(500);
+      assert.match(await q.textContent('#vial'), /✨/);
+      const cups = await q.locator('#board .cup').count();
+      await q.click('#vial'); await q.waitForTimeout(300);
+      assert.strictEqual(await q.locator('#board .cup').count(), cups + 1, 'vial without an ad');
+      assert.ok(!(await q.evaluate(() => window.__native.some((m) => m.type === 'showRewardedAd'))));
+      await q.evaluate(() => BobaNative.entitlements([])); // refunded
+      assert.strictEqual(await q.evaluate(() => Save.get().pass), false);
+    });
+    await step('winning reports Game Center score and achievements', async () => {
+      await q.evaluate(() => load(0)); await q.waitForTimeout(400);
+      await solveCurrent(q);
+      const gc = await q.evaluate(() => window.__native.filter((m) => m.type === 'gameCenter'));
+      assert.ok(gc.some((m) => m.kind === 'score' && m.board === 'boba.total_stars' && m.value >= 1));
+      assert.ok(gc.some((m) => m.kind === 'achievement' && m.id === 'boba.first_win' && m.percent === 100));
+    });
+    await step('EEA ad privacy choices button appears when the app says it is required', async () => {
+      await q.evaluate(() => { $('win').classList.remove('show'); BobaNative.privacyOptions(true); $('gearBtn').click(); });
+      assert.ok(await q.isVisible('#adPrivacyBtn'));
+    });
+    assert.deepStrictEqual(q.errors, []);
+    await ctx.close();
+  }
   await browser.close();
   console.log(`${passed} UI checks passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

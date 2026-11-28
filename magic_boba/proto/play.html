@@ -181,13 +181,13 @@
   .cup { position: relative; z-index: 1; width: calc(var(--cup-w) * var(--s, 1)); height: calc((var(--cap) * var(--cup-unit) + 14px) * var(--s, 1));
     border: var(--cup-border) solid var(--cup-edge); border-top: none; border-radius: var(--cup-radius); background: var(--cup-bg);
     box-shadow: var(--cup-rim); display: flex; flex-direction: column-reverse; padding: 4px; overflow: hidden; cursor: pointer; }
-  .cup::before { /* glass glint that sweeps across now and then */
-    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 45%, transparent 55%); background-size: 300% 100%;
-    animation: glint 7s ease-in-out infinite; animation-delay: var(--gd, 0s); }
+  .cup::before { /* glass glint that sweeps across now and then (transform only: no repaints) */
+    content: ""; position: absolute; top: 0; bottom: 0; left: -200%; width: 300%; z-index: 2; pointer-events: none;
+    background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.22) 48%, transparent 54%);
+    animation: glint 7s ease-in-out infinite; animation-delay: var(--gd, 0s); will-change: transform; }
   .cup::after { /* fixed glass highlight */
     content: ""; position: absolute; top: 6px; bottom: 12px; left: 6px; width: 5px; border-radius: 4px; background: rgba(255,255,255,.22); z-index: 3; pointer-events: none; }
-  @keyframes glint { 0%, 70% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
+  @keyframes glint { 0%, 70% { transform: translateX(0); } 100% { transform: translateX(66.7%); } }
   .cup.sel { transform: translateY(-14px); border-color: var(--accent);
     box-shadow: var(--cup-rim), 0 10px 26px color-mix(in srgb, var(--glow, var(--accent)) 55%, transparent), 0 0 0 2px color-mix(in srgb, var(--glow, var(--accent)) 40%, transparent); }
   .cup.hint { border-color: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 50%, transparent); }
@@ -202,12 +202,13 @@
   .cup.jar { border-color: color-mix(in srgb, var(--gold) 70%, var(--cup-edge)); }
   .jartag { color: var(--gold); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 9px; }
   .layer { flex: 0 0 calc(100% / var(--cap)); position: relative; transform-origin: bottom; background-image: var(--gloss); }
-  .layer:not(.P)::after { /* fizz: tiny bubbles drifting up */
-    content: ""; position: absolute; inset: 0; opacity: var(--fizz); pointer-events: none;
+  /* fizz: tiny bubbles drifting up through the drink. One layer per cup, moved with transform only. */
+  .fz { position: absolute; left: 4px; right: 4px; bottom: 4px; overflow: hidden; pointer-events: none; z-index: 1; opacity: var(--fizz); }
+  .fz i { position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 60px); will-change: transform; animation: fizz 3.2s linear infinite;
     background-image: radial-gradient(circle at 30% 70%, #fff 1.2px, transparent 1.8px), radial-gradient(circle at 70% 30%, #fff 1px, transparent 1.6px),
                       radial-gradient(circle at 55% 85%, #fff .8px, transparent 1.4px);
-    background-size: 18px 22px, 22px 26px, 14px 30px; animation: fizz 3.2s linear infinite; }
-  @keyframes fizz { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 -22px, 0 -26px, 0 -30px; } }
+    background-size: 18px 20px, 22px 30px, 14px 60px; }
+  @keyframes fizz { from { transform: translateY(0); } to { transform: translateY(-60px); } }
   .layer.seam { box-shadow: inset 0 2px 0 rgba(0,0,0,.16); }
   .layer.surface::before { /* living surface: a gentle travelling wave on the top layer */
     content: ""; position: absolute; left: -16px; right: -16px; top: -2px; height: 4px; z-index: 1;
@@ -217,7 +218,7 @@
   @keyframes wave { from { transform: translateX(0); } to { transform: translateX(16px); } }
   .layer.ghost { background-color: color-mix(in srgb, var(--c) 22%, transparent) !important; outline: 1.5px dashed color-mix(in srgb, var(--c) 85%, transparent); outline-offset: -3px; background-image: none; }
   .layer.ghost.P { background-image: none; }
-  .layer.ghost::after, .layer.ghost::before { display: none; }
+  .layer.ghost::before { display: none; }
   .layer.P { background-image: radial-gradient(circle at 22% 32%, rgba(255,255,255,.4) 6%, #6e4a3c 7% 17%, transparent 19%),
       radial-gradient(circle at 68% 28%, rgba(255,255,255,.4) 6%, #6e4a3c 7% 17%, transparent 19%),
       radial-gradient(circle at 44% 74%, rgba(255,255,255,.4) 6%, #6e4a3c 7% 17%, transparent 19%),
@@ -273,7 +274,8 @@
   .overlay { position: fixed; inset: 0; display: none; place-items: center; background: var(--overlay); backdrop-filter: blur(5px); z-index: 45; }
   .overlay.show { display: grid; }
   .card { background: var(--card); border: 1px solid var(--panel-edge); border-radius: 22px; padding: 22px 26px; text-align: center;
-    width: min(320px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+    width: min(320px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
   .overlay.show .card { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
   @keyframes pop { from { transform: scale(.5) translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
   .card h2 { margin: 0 0 8px; font: 700 26px var(--font-display); }
@@ -373,6 +375,16 @@
     animation: pop .4s cubic-bezier(.3,1.6,.5,1) both; }
   #coach .hand { position: fixed; font-size: 34px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); animation: point 1s ease-in-out infinite; transform-origin: 50% 0; }
   @keyframes point { 0%,100% { transform: translate(-50%, 0) scale(1); } 50% { transform: translate(-50%, 10px) scale(.92); } }
+  .links { margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .links a { color: var(--accent); text-decoration: none; }
+  body:not(.native) .native-only { display: none; }
+  body.release #devRow { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* colour-blind symbols: a distinct shape on every flavour (Settings) */
+  .sym { position: absolute; inset: 0; display: grid; place-items: center end; padding-right: 5px; z-index: 6; pointer-events: none; color: rgba(255,255,255,.92);
+    font: 700 13px/1 system-ui, sans-serif; text-shadow: 0 0 2px rgba(0,0,0,.7), 0 1px 1px rgba(0,0,0,.6); }
+  .order .sym { font-size: 10px; place-items: center; padding: 0; }
+  .cup:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .toast { position: fixed; left: 50%; bottom: max(90px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 70; pointer-events: none;
     background: var(--card); border: 1px solid var(--panel-edge); color: var(--text); padding: 10px 16px; border-radius: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.3);
     max-width: calc(100vw - 32px); text-align: center; }
@@ -397,7 +409,7 @@
     .legend { padding-bottom: 2px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .logo-cup, .lvl.current, .layer.F, .cup::before, .cust, .progress i::after, #winNext, #vial.nudge, .layer::after, .layer.surface::before, .face i, .cup.done { animation: none; }
+    .logo-cup, .lvl.current, .layer.F, .cup::before, .cust, .progress i::after, #winNext, #vial.nudge, .fz i, .layer.surface::before, .face i, .cup.done { animation: none; }
   }
 </style>
 </head>
@@ -463,10 +475,23 @@
   <div class="toggle"><span>Sound effects</span><button class="switch" id="sfxBtn" role="switch" aria-label="Sound effects"></button></div>
   <div class="toggle"><span>Music</span><button class="switch" id="musBtn" role="switch" aria-label="Music"></button></div>
   <div class="toggle"><span>Haptics</span><button class="switch" id="hapBtn" role="switch" aria-label="Haptics"></button></div>
-  <div class="toggle"><span>Developer mode<br><small class="fine" style="margin:0">Unlock all levels, hints, level stats</small></span><button class="switch" id="devBtn" role="switch" aria-label="Developer mode"></button></div>
+  <div class="toggle"><span>Colour symbols<br><small class="fine" style="margin:0">A shape on every flavour, for colour-blind play</small></span><button class="switch" id="symBtn" role="switch" aria-label="Colour symbols"></button></div>
+  <div class="toggle native-only" id="passRow"><span>Vial Pass<br><small class="fine" style="margin:0" id="passInfo">Bonus vials without ads, forever</small></span><button class="btn cta" id="passBtn" style="padding:6px 12px;font-size:14px">Buy</button></div>
+  <div class="toggle" id="devRow"><span>Developer mode<br><small class="fine" style="margin:0">Unlock all levels, hints, level stats</small></span><button class="switch" id="devBtn" role="switch" aria-label="Developer mode"></button></div>
+  <div class="actions"><button class="native-only" id="gcBtn">🏆 Game Center</button><button class="native-only" id="restoreBtn">Restore purchases</button><button class="native-only" id="adPrivacyBtn" hidden>Ad privacy choices</button></div>
   <div class="actions"><button id="resetBtn">Reset progress</button><button class="cta btn" id="settingsDone" style="padding:8px 18px">Done</button></div>
+  <div class="links"><a href="#" id="privacyLink">Privacy</a> · <a href="#" id="supportLink">Support</a> · <a href="#" id="creditsLink">Credits</a></div>
   <div class="fine" id="version"></div>
 </div></div>
+
+<div class="overlay" id="credits"><div class="card" style="text-align:left">
+  <h2 style="text-align:center">Credits</h2>
+  <p>Game design, art, music and sound made for Magic Boba. Every sound and every note of music is synthesised live on your device.</p>
+  <p><b>Fonts</b> (SIL Open Font License 1.1): Baloo 2 by Ek Type; Fredoka by Milena Brandão; Cinzel by Natanael Gama. Licence: scripts.sil.org/OFL</p>
+  <p class="fine">Your progress stays on your device. See Privacy for what the App Store and our ad partner receive.</p>
+  <div class="actions"><button class="cta btn" id="creditsDone" style="padding:8px 18px">Done</button></div>
+</div></div>
+<div id="sr" class="sr-only" aria-live="polite"></div>
 
 <div id="coach" hidden><div class="bubble"></div><div class="hand">👆</div></div>
 
@@ -591,7 +616,9 @@ const vialSizes = () => level.bonusVials || [2, 3, 4];
 // Developer mode: open the page with #dev, or switch it on in Settings (works inside the iOS app).
 // Unlocks every level and shows hints, skip, the level picker and difficulty stats.
 let devFlag = false;
-const isDev = () => location.hash === '#dev' || devFlag;
+// The iOS app injects window.__BOBA_BUILD__ = 'release' in App Store builds: developer mode is then off and hidden.
+const RELEASE = window.__BOBA_BUILD__ === 'release';
+const isDev = () => !RELEASE && (location.hash === '#dev' || devFlag);
 const syncDev = () => document.body.classList.toggle('dev', isDev());
 window.addEventListener('hashchange', () => { syncDev(); render(); });
 syncDev();
@@ -620,7 +647,7 @@ function load(i) {
   $('lvlTitle').textContent = `${level.id} · ${level.title}`;
   hideCoach(); levelStart = Date.now();
   state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0;
-  streak = 0; quietMoves = 0; busy = false; lastProgress = 0;
+  streak = 0; quietMoves = 0; busy = false; lastProgress = 0; celebrating = false;
   finishFlight();
   knownOpen = new Set((state.open || []).map((o) => o.i));
   cast = castFor(level); lastServed = null;
@@ -651,12 +678,15 @@ function progress(s) {
   return good / total;
 }
 
+// One shape per flavour (Settings ▸ Colour symbols). Pearls already have a texture.
+const SYMBOLS = { T: '◆', M: '●', G: '▲', S: '♥', B: '■', R: '✚', L: '★', K: '◗', W: '☾', F: '✦' };
 function layerEl(code, { ghost = false, surface = false, seam = false } = {}) {
   const d = document.createElement('div');
   d.className = 'layer ' + code + (ghost ? ' ghost' : '') + (surface ? ' surface' : '') + (seam ? ' seam' : '');
   d.style.backgroundColor = FLAVORS[code].color;
   d.style.setProperty('--c', FLAVORS[code].color);
   d.title = FLAVORS[code].name;
+  if (Save.get().settings.symbols && SYMBOLS[code]) d.innerHTML = `<span class="sym">${SYMBOLS[code]}</span>`;
   return d;
 }
 
@@ -721,7 +751,13 @@ function render(anim = {}) {
     if (c.length) cup.style.setProperty('--glow', FLAVORS[c[c.length - 1]].color);
     fillCup(cup, c, state.caps[i]);
     cup.insertAdjacentHTML('beforeend', '<span class="face"><i></i><i></i><b></b></span>');
+    const liquid = [...c].filter((ch) => ch !== 'P').length; // bubbles rise through drinks, not pearls
+    if (liquid) cup.insertAdjacentHTML('afterbegin', `<span class="fz" style="height:calc(${(c.length / state.caps[i]) * 100}% - 8px)"><i></i></span>`);
     cup.onclick = () => tap(i);
+    cup.tabIndex = 0;
+    cup.setAttribute('role', 'button');
+    cup.setAttribute('aria-label', describeCup(c, state.caps[i], i) + (sel === i ? ', selected' : ''));
+    cup.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i); } };
     if (hiddenCup === i) cup.style.visibility = 'hidden';
     const slot = document.createElement('div');
     slot.className = 'slot';
@@ -747,8 +783,6 @@ function render(anim = {}) {
     if (anim.cup === i) animateIn(cup, anim);
   });
 
-  balanceRows();
-
   // Players only see the magic ingredients explained; dev mode lists every flavour.
   const used = new Set((level.cups.join('') + (level.orders || []).join('')).split(''));
   const shown = [...used].sort().filter((c) => isDev() || c === 'P' || c === 'F');
@@ -757,19 +791,37 @@ function render(anim = {}) {
   $('undo').disabled = !history.length;
   const sizes = vialSizes();
   $('vial').disabled = vialsUsed >= sizes.length;
-  $('vial').textContent = vialsUsed < sizes.length ? `📺 +${sizes[vialsUsed]}-layer vial` : 'No vials left';
+  $('vial').textContent = vialsUsed < sizes.length ? `${Save.get().pass ? '✨' : '📺'} +${sizes[vialsUsed]}-layer vial` : 'No vials left';
+  $('vial').setAttribute('aria-label', vialsUsed < sizes.length ? `${Save.get().pass ? 'Add' : 'Watch an ad for'} a bonus vial that holds ${sizes[vialsUsed]}` : 'No bonus vials left');
   // gently suggest the vial when the player has no useful moves left
   const stuck = !Boba.isWon(state) && !Boba.legalMoves(state).length;
   $('vial').classList.toggle('nudge', stuck && vialsUsed < sizes.length);
   if (stuck && !wasStuck) { track('stuck', { id: level.id, moves }); setTimeout(() => tutorial('stuck'), 500); }
   wasStuck = stuck;
+  balanceRows(); // last, once everything that takes space (legend, tray) is in place
 }
+
+// What VoiceOver reads for a cup, bottom to top: "Cup 2: Pearls, 2 Taro. 1 space free."
+function describeCup(c, cap, i) {
+  const runs = [];
+  for (const ch of c) { const last = runs[runs.length - 1]; if (last && last.ch === ch) last.n++; else runs.push({ ch, n: 1 }); }
+  const kind = cap < state.cap ? (cap === 1 ? 'Single jar' : 'Half jar') : 'Cup';
+  const body = runs.length ? runs.map((r) => (r.n > 1 ? r.n + ' ' : '') + FLAVORS[r.ch].name).join(', ') : 'empty';
+  const free = cap - c.length;
+  return `${kind} ${i + 1}: ${body}. ${free ? free + ' space' + (free > 1 ? 's' : '') + ' free' : 'full'}`;
+}
+function announce(text) { const el = $('sr'); el.textContent = ''; setTimeout(() => (el.textContent = text), 30); }
 
 // Lay cups out to fill the play area. Try every row count (rows stay balanced: 5 cups -> 3 + 2,
 // 7 -> 4 + 3, never 6 + 1) and keep the one that lets the cups grow biggest; ties go to fewer rows.
+let layoutKey = '';
 function balanceRows() {
   const board = $('board'), slots = [...board.children];
   if (!slots.length) return;
+  // Re-measuring forces a full layout; skip it when nothing that affects the layout has changed.
+  const key = [state.caps.join(','), state.open ? state.open.length + ':' + state.next : '', innerWidth, innerHeight, skin, $('legend').childElementCount, document.body.classList.contains('dev')].join('|');
+  if (key === layoutKey) return;
+  layoutKey = key;
   Object.assign(board.style, { maxWidth: '', columnGap: '', rowGap: '' });
   board.style.setProperty('--s', 1);
   const MIN_GAP = 12, MAX_GAP = 40, ROW_GAP = 22, PAD = 40, MAX_SCALE = 1.5; // PAD: slot room for lid + shelf
@@ -798,7 +850,7 @@ function balanceRows() {
   board.style.setProperty('--gx', gap / 2 + 1 + 'px'); // shelf planks meet across the gap
   Object.assign(board.style, { columnGap: gap + 'px', rowGap: ROW_GAP + 'px', maxWidth: Math.ceil(perRow * w + (perRow - 1) * gap + 2) + 'px' });
 }
-window.addEventListener('resize', () => level && balanceRows());
+window.addEventListener('resize', () => { layoutKey = ''; if (level) balanceRows(); });
 
 // Layers arriving in a cup: liquids grow upward in sequence; pearls drop in and push liquid up.
 function animateIn(cup, a) {
@@ -820,7 +872,7 @@ function animateIn(cup, a) {
 
 // ------------------------------------------------------------------------------------------
 function tap(target) {
-  if (busy) return;
+  if (busy || $('win').classList.contains('show')) return;
   hintCups = [];
   if (typeof target === 'string') { if (sel !== null) tryMove([sel, target]); return; }
   if (sel === null) { if (state.cups[target].length) select(target); return; }
@@ -912,7 +964,6 @@ async function pour(m) {
     state = mid;
     render({ sealed });
     const served = willServe ? await serveSequence() : [];
-    busy = false;
     await afterMove({ sealed, served, dstEl: cupEl(j), t });
     return;
   }
@@ -983,7 +1034,6 @@ async function pour(m) {
   // 4) customers take any jar that matches their order (input stays blocked: jars are moving)
   let served = [];
   if (willServe) { await wait(T.back); finishFlight(); served = await serveSequence(); }
-  busy = false;
   await afterMove({ sealed, served, dstEl: cupEl(j), t });
 }
 
@@ -1022,7 +1072,7 @@ async function serveSequence() {
       }
       // the customer's reaction
       const c = center(custEl);
-      lastServed = who;
+      lastServed = who; Save.get().stats.served++;
       A.serve(Math.max(0, streak));
       FX.hearts(c.x, c.r.top + 10, who && !who.surprise ? 10 : 6);
       FX.burst(c.x, c.y, { colors: ['#ffffff', '#ffe6a8', '#ff9ec2'], count: 22 + streak * 4, speed: 280, up: 120 });
@@ -1058,7 +1108,9 @@ async function afterMove({ sealed, served, dstEl, t }) {
   if (served.length) { const cr = $('counter').getBoundingClientRect(); praise(cr.left + cr.width / 2, cr.top + 30); }
 
   tutorial('moved');
+  // Input stays locked until here, so nothing can slip in between the last pour and the win check.
   if (Boba.isWon(state)) await celebrate();
+  else busy = false;
 }
 
 function praise(x, y) {
@@ -1069,7 +1121,10 @@ function praise(x, y) {
 }
 
 // ------------------------------------------------------------------------------------------
+let celebrating = false;
 async function celebrate() {
+  if (celebrating) return;
+  celebrating = true;
   busy = true;
   await wait(380);
   // victory lap: every cup hops in turn, climbing the scale
@@ -1133,12 +1188,16 @@ async function celebrate() {
     A.coin(12);
   }
   await countUp(base + tip, base);
+  if (golden) Save.get().stats.golden++;
   setCoins(Save.get().coins + base + tip);
+  reportGameCenter();
+  announce(`Level complete. ${stars} star${stars > 1 ? 's' : ''}. ${base + tip} coins.`);
   // Ask for an App Store rating at happy moments, at most once per install (iOS limits it further).
   if (Native.has && !sv.reviewAsked && stars === 3 && sv.wins >= 6) { sv.reviewAsked = true; Save.write(); setTimeout(() => Native.post('requestReview'), 1200); }
   const pc = center($('coins'));
   FX.burst(pc.x, pc.y, { colors: ['#ffd76a', '#ffffff'], count: 12, speed: 150, g: 200, size: [1.5, 3] });
   busy = false;
+  celebrating = false;
 }
 
 function countUp(to, from) {
@@ -1176,7 +1235,13 @@ $('winNext').onclick = () => {
   $('win').classList.remove('show'); showScreen('titleScreen');
   toast('You served every customer! New levels are brewing ☕', 3500);
 };
-$('winLevels').onclick = () => { A.tap(); $('win').classList.remove('show'); screenStack = ['titleScreen']; showScreen('levelsScreen'); };
+// Going to the map from the win card first moves the board on to the next level, so backing out
+// of the map never lands on a finished board with nothing to do.
+$('winLevels').onclick = () => {
+  A.tap();
+  load(Math.min(idx + 1, LEVELS.length - 1));
+  screenStack = ['titleScreen']; showScreen('levelsScreen');
+};
 $('restart').addEventListener('click', () => track('level_restart', { id: level.id, moves }));
 
 // Rewarded-ad flow (simulated). The vial is added to every undo step too, so Undo never takes it back.
@@ -1201,7 +1266,7 @@ $('vial').onclick = () => {
   A.tap();
   track('vial_offer', { id: level.id, size: vialSizes()[vialsUsed] });
   hideCoach();
-  if (isDev()) return grantVial();
+  if (isDev() || Save.get().pass) return grantVial(); // Vial Pass owners skip the ad
   if (Native.has) {
     busy = true; A.pause();
     Native.showRewardedAd('bonus_vial').then(({ ok, reason }) => {
@@ -1239,12 +1304,40 @@ $('hint').onclick = () => {
 const SAVE_KEY = 'boba.save.v1';
 const Save = (() => {
   const fresh = () => ({ v: 1, coins: 0, current: 0, stars: {}, skin: 'twilight', straw: 'classic',
-    owned: { skins: ['twilight'], straws: ['classic'] }, settings: { haptics: true }, tutorials: {}, wins: 0, reviewAsked: false });
+    owned: { skins: ['twilight'], straws: ['classic'] }, settings: { haptics: true, symbols: false }, tutorials: {}, wins: 0,
+    reviewAsked: false, pass: false, stats: { served: 0, golden: 0 } });
+  // Accept whatever is stored, but only keep fields of the right shape: a damaged or hand-edited
+  // save can never crash the game, and good fields survive a bad one.
+  const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const nat = (x, d = 0) => (Number.isFinite(+x) && +x >= 0 ? Math.floor(+x) : d);
+  function sanitise(raw) {
+    const d = fresh();
+    if (!isObj(raw)) return d;
+    d.coins = Math.min(nat(raw.coins), 9999999);
+    d.current = Math.min(nat(raw.current), LEVELS.length - 1);
+    d.wins = nat(raw.wins);
+    if (isObj(raw.stars)) for (const [k, v] of Object.entries(raw.stars)) if (LEVELS.some((l) => l.id === k)) d.stars[k] = Math.min(3, Math.max(1, nat(v, 1)));
+    if (isObj(raw.owned)) {
+      if (Array.isArray(raw.owned.skins)) d.owned.skins = [...new Set(['twilight', ...raw.owned.skins.filter((x) => typeof x === 'string')])];
+      if (Array.isArray(raw.owned.straws)) d.owned.straws = [...new Set(['classic', ...raw.owned.straws.filter((x) => typeof x === 'string')])];
+    }
+    if (typeof raw.skin === 'string' && d.owned.skins.includes(raw.skin)) d.skin = raw.skin;
+    if (typeof raw.straw === 'string' && d.owned.straws.includes(raw.straw)) d.straw = raw.straw;
+    if (isObj(raw.settings)) for (const k of ['haptics', 'symbols', 'dev']) if (typeof raw.settings[k] === 'boolean') d.settings[k] = raw.settings[k];
+    if (isObj(raw.tutorials)) for (const [k, v] of Object.entries(raw.tutorials)) if (v) d.tutorials[k] = true;
+    if (isObj(raw.stats)) { d.stats.served = nat(raw.stats.served); d.stats.golden = nat(raw.stats.golden); }
+    d.reviewAsked = !!raw.reviewAsked; d.pass = !!raw.pass;
+    return d;
+  }
   let data = fresh();
   try {
-    const raw = window.__BOBA_SAVE__ || JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-    if (raw && raw.v === 1) data = Object.assign(fresh(), raw);
-    else { const c = +localStorage.getItem('boba.coins'); if (c) data.coins = c; } // migrate prototype coins
+    let raw = window.__BOBA_SAVE__;
+    if (!raw) {
+      const txt = localStorage.getItem(SAVE_KEY);
+      try { raw = JSON.parse(txt || 'null'); } catch { localStorage.setItem(SAVE_KEY + '.damaged', txt); raw = null; } // keep a copy for support
+    }
+    if (raw && raw.v === 1) data = sanitise(raw);
+    else { const c = +localStorage.getItem('boba.coins'); if (c) data.coins = nat(c); } // migrate prototype coins
   } catch {}
   return {
     get: () => data,
@@ -1271,6 +1364,16 @@ const Native = {
 window.BobaNative = {
   adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason: reason || (granted ? 'earned' : 'closed') }); },
   pause() { A.pause(); },
+  // Purchases (StoreKit 2). `owned` lists product ids the player owns; the app sends it on every launch.
+  entitlements(owned) { const sv = Save.get(); const had = sv.pass; sv.pass = owned.includes('vialpass'); if (had !== sv.pass) { Save.write(); if (level) render(); } syncSwitches(); },
+  purchaseResult(product, ok, message) {
+    if (ok && product === 'vialpass') { Save.get().pass = true; Save.write(); A.vial(); toast('Vial Pass unlocked! Bonus vials are now ad-free ✨'); if (level) render(); }
+    else if (message) toast(message);
+    syncSwitches(); track(ok ? 'purchase_done' : 'purchase_failed', { product });
+  },
+  // Google consent: EEA players must be able to revisit their ad choices.
+  privacyOptions(required) { $('adPrivacyBtn').hidden = !required; },
+  price(product, text) { if (product === 'vialpass') { window.__BOBA_PASS_PRICE__ = text; syncSwitches(); } },
   resume() { A.resume(); },
 };
 // Haptics: native Taptic patterns in the app; returning false lets audio.js fall back to navigator.vibrate.
@@ -1289,6 +1392,25 @@ function track(name, props = {}) {
   EVENTS.push(e); if (EVENTS.length > 300) EVENTS.shift();
   Native.post('track', { name, props });
   if (isDev()) console.log('[track]', name, props);
+}
+
+// ==== Game Center (iOS) ====================================================================
+// Achievement and leaderboard ids must match App Store Connect (see ios/README.md).
+function reportGameCenter() {
+  if (!Native.has) return;
+  const sv = Save.get(), stars = Object.values(sv.stars);
+  const total = stars.reduce((a, b) => a + b, 0), threes = stars.filter((x) => x === 3).length;
+  Native.post('gameCenter', { kind: 'score', board: 'boba.total_stars', value: total });
+  const worlds = [...new Set(LEVELS.map((l) => l.world))];
+  const ach = {
+    'boba.first_win': Object.keys(sv.stars).length ? 100 : 0,
+    'boba.perfect_10': Math.min(100, threes * 10),
+    'boba.regular': Math.min(100, Math.round(sv.stats.served / 25 * 100)),
+    'boba.golden_tip': sv.stats.golden ? 100 : 0,
+    'boba.all_stars': Math.round(total / (LEVELS.length * 3) * 100),
+  };
+  worlds.forEach((w, n) => { const ls = LEVELS.filter((l) => l.world === w); ach['boba.world_' + (n + 1)] = Math.round(ls.filter((l) => sv.stars[l.id]).length / ls.length * 100); });
+  for (const [id, percent] of Object.entries(ach)) if (percent > 0) Native.post('gameCenter', { kind: 'achievement', id, percent });
 }
 
 // ==== Shop catalogue ========================================================================
@@ -1428,6 +1550,10 @@ function toast(text, ms = 2200) {
 
 // ==== Settings ==============================================================================
 function syncSwitches() {
+  $('symBtn').setAttribute('aria-checked', String(!!Save.get().settings.symbols));
+  const pass = Save.get().pass;
+  $('passBtn').textContent = pass ? 'Owned ✓' : (window.__BOBA_PASS_PRICE__ || 'Buy');
+  $('passBtn').disabled = pass;
   $('devBtn').setAttribute('aria-checked', String(isDev()));
   $('sfxBtn').setAttribute('aria-checked', String(A.sfxOn));
   $('musBtn').setAttribute('aria-checked', String(A.musicOn));
@@ -1440,6 +1566,21 @@ $('settingsDone').onclick = () => { A.tap(); $('settings').classList.remove('sho
 $('sfxBtn').onclick = () => { A.setSfx(!A.sfxOn); syncSwitches(); A.tap(); };
 $('musBtn').onclick = () => { A.setMusic(!A.musicOn); syncSwitches(); A.tap(); };
 $('hapBtn').onclick = () => { const st = Save.get().settings; st.haptics = !st.haptics; Save.write(); syncSwitches(); A.tap(); };
+$('symBtn').onclick = () => {
+  const st = Save.get().settings; st.symbols = !st.symbols; Save.write(); syncSwitches(); A.tap();
+  if (level) render(); track('symbols', { on: st.symbols });
+};
+$('passBtn').onclick = () => { A.tap(); Native.post('purchase', { product: 'vialpass' }); track('purchase_start', { product: 'vialpass' }); };
+$('restoreBtn').onclick = () => { A.tap(); Native.post('restore'); toast('Restoring purchases…'); };
+$('gcBtn').onclick = () => { A.tap(); Native.post('showGameCenter'); };
+$('adPrivacyBtn').onclick = () => { A.tap(); Native.post('privacyChoices'); };
+// The app passes the real URLs (Info.plist); these are placeholders for the browser build.
+const LINKS = window.__BOBA_LINKS__ || { privacy: 'https://example.com/magicboba/privacy', support: 'https://example.com/magicboba/support' };
+const openLink = (url) => { if (Native.has) Native.post('openURL', { url }); else window.open(url, '_blank', 'noopener'); };
+$('privacyLink').onclick = (e) => { e.preventDefault(); openLink(LINKS.privacy); };
+$('supportLink').onclick = (e) => { e.preventDefault(); openLink(LINKS.support); };
+$('creditsLink').onclick = (e) => { e.preventDefault(); A.tap(); $('credits').classList.add('show'); };
+$('creditsDone').onclick = () => { A.tap(); $('credits').classList.remove('show'); };
 $('devBtn').onclick = () => {
   const st = Save.get().settings; st.dev = !isDev(); devFlag = st.dev; Save.write();
   if (!st.dev && location.hash === '#dev') history.replaceState(null, '', location.pathname);
@@ -1527,6 +1668,9 @@ window.addEventListener('resize', hideCoach);
   const sv = Save.get();
   if (!sv.owned.skins.includes(sv.skin)) sv.skin = 'twilight';
   devFlag = !!sv.settings.dev; syncDev();
+  document.body.classList.toggle('native', Native.has);
+  document.body.classList.toggle('release', RELEASE);
+  Native.post('ready'); // the app replies with entitlements and prices
   applySkin(sv.skin, false); applyStraw(sv.straw);
   load(Math.min(sv.current, unlockedUpTo()));
   showScreen('titleScreen');

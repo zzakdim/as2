@@ -31,12 +31,16 @@
   let sfxOn = true, musicOn = true;
   try { sfxOn = localStorage.getItem('boba.sfx') !== '0'; musicOn = localStorage.getItem('boba.music') !== '0'; } catch {}
 
+  // Reverb impulse: decaying noise. A running multiply instead of Math.pow per sample keeps the
+  // first tap (when audio starts) fast on older phones.
   function impulse(seconds, decay) {
     const len = Math.floor(ctx.sampleRate * seconds);
     const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    const k = Math.exp(Math.log(0.0005) * decay / 3 / len); // ~-66 dB by the end
     for (let ch = 0; ch < 2; ch++) {
       const d = buf.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      let env = 1;
+      for (let i = 0; i < len; i++, env *= k) d[i] = (Math.random() * 2 - 1) * env;
     }
     return buf;
   }

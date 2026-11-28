@@ -1,0 +1,69 @@
+# App Store listing: Magic Boba
+
+Copy-paste into App Store Connect. Character limits are Apple's.
+
+| Field | Value | Limit |
+|---|---|---|
+| **Name** | Magic Boba: Bubble Tea Sort | 27 / 30 |
+| **Subtitle** | Cozy water sort puzzle café | 27 / 30 |
+| **Primary category** | Games › Puzzle | |
+| **Secondary category** | Games › Casual | |
+| **Keywords** | water,sort,color,liquid,potion,boba,bubble,tea,puzzle,cozy,cute,relaxing,brain,pour,drink,cafe | 94 / 100 |
+| **Price** | Free (one in-app purchase) | |
+| **In-app purchase** | Vial Pass: non-consumable, suggested tier $2.99 | |
+| **Support URL** | (host `site/support.html`) | |
+| **Privacy policy URL** | (host `site/privacy.html`) | |
+| **Copyright** | 2026 [Your name] | |
+
+Keywords avoid words already in the name and subtitle (Apple indexes those separately) and avoid competitor names.
+
+## Promotional text (170, can change without review)
+New: Moonlight Market, 10 late-night levels with half jars, pearls and sparkle soda. Can you serve every regular?
+
+## Description
+Welcome to Magic Boba, a cozy little café where the drinks are alive.
+
+Pour, sort and serve! Tap a cup, tap another, and watch the tea flow. Fill every cup with a single flavour, or build exactly the drink your customers ordered. They'll take it right off your shelf.
+
+• 40 hand-tuned levels across four worlds, from Cozy Corner to Moonlight Market
+• Magic ingredients: pearls always sink, sparkle soda always floats
+• Charming regulars (a frog who loves matcha, a ghost who lives on moon milk) with favourite orders and the odd surprise
+• Satisfying pours with gentle haptics, and sound and music that play along in key
+• Half jars, single jars and tight shelves for real puzzle fans
+• Every level can be finished without help, but bonus vials are there when you're stuck
+• Unlock dreamy themes and straws with the coins you earn
+• Game Center achievements and a stars leaderboard
+• Plays offline, no account, no timers, no lives
+
+Made for everyone: colour symbols for colour-blind players, VoiceOver support, and Reduce Motion respected.
+
+## What's new (1.0)
+Grand opening! 40 levels, 4 themes, and a café full of regulars.
+
+## App Review notes
+Magic Boba is a native iOS puzzle game. Its gameplay engine is bundled in the app and runs fully offline; nothing
+is downloaded. Native features: haptics (Taptic Engine), Game Center achievements and leaderboard, StoreKit 2
+in-app purchase with Restore Purchases (Settings), and the ambient audio session.
+- No login required.
+- The Vial Pass (non-consumable) removes the ad from bonus vials. Rewarded ads are optional: they only play if the
+  player taps the vial button.
+- Developer tools are disabled in Release builds.
+
+## App Privacy ("nutrition label")
+These answers assume AdMob is on and no analytics SDK is connected. Re-check them if you add SDKs.
+- **Data used to track you:** none (no ATT prompt; non-personalised by default outside consent).
+- **Data linked to you:** none.
+- **Data collected by Google AdMob:** declare what Google lists in its own App Store data disclosure for the
+  Mobile Ads SDK (typically Identifiers › Device ID, Usage Data › Advertising Data and Diagnostics, for third-party
+  advertising and analytics). Copy it from Google's current page rather than from here: it changes between SDK versions.
+- Without AdMob (simulated ads only): **Data Not Collected**.
+
+## Age rating questionnaire
+Answer **None** for every content category (violence, horror, mature themes, gambling, etc.); no unrestricted web
+access; no user-generated content or chat; in-app purchases: Yes; ads: Yes (general audience). Expected rating: **4+**.
+The golden tip is a fixed in-game coin reward, not gambling: it can't be bought and has no real-money value.
+Don't choose the Kids category: it forbids third-party ads like AdMob.
+
+## Screenshots
+`store/screenshots/*.jpg`: 6.9" iPhone (1320 × 2868), the size Apple requires (it scales them for smaller
+iPhones). Regenerate with `node magic_boba/store/make_screenshots.js`.
