@@ -2055,6 +2055,16 @@
     if (Core.isGameOver(g)) handleStuck();
   }
 
+  // Scripted staging for store screenshots and promo clips (store/make-clips.cjs). Tester builds only:
+  // ALLOW_DEV is false in App Store builds, so players never have it.
+  if (ALLOW_DEV) {
+    window.PB_DEV = {
+      run: () => run,
+      redraw: () => { if (run) { renderBoard(); renderTray(); renderScore(); renderBuddyBar(); } },
+      pull: (rarity) => { const results = Gacha.pullMany(state, rng, 1, { rarity }); save(); refreshAll(); reveal(results); },
+    };
+  }
+
   function openDev() {
     const s = state.settings;
     const sheet = openModal(`<p class="eyebrow">Developer tools</p>

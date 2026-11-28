@@ -75,7 +75,7 @@ Grab a pup, drop some blocks, and see how far your pack can go!
 **Keywords** (100 max, commas, no spaces, don't repeat words from the name or subtitle):
 
 ```
-blocks,cube,brick,tile,line,clear,dog,puppy,pet,cute,collect,gacha,brain,relax,offline,classic
+dog,doggy,pet,cute,kawaii,shiba,corgi,pug,husky,poodle,gacha,cube,tile,brain,relax,offline,woof
 ```
 
 - **Support URL:** `https://zzakdim.github.io/pupblast/support.html`
