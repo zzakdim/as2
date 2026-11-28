@@ -85,25 +85,22 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
 .board-wrap { position: relative; }
 .board {
-  display: grid; grid-template-columns: repeat(var(--n, 9), 1fr); gap: 4px;
+  display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); grid-template-rows: repeat(var(--n, 9), minmax(0, 1fr));
   width: 100%; max-width: 100%; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .cell {
   position: relative; border: 0; padding: 0; border-radius: 7px; cursor: pointer;
   background: var(--c); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .1);
-  display: grid; place-items: center; overflow: hidden; font: inherit; color: inherit;
+  display: block; overflow: hidden; font: inherit; color: inherit; min-width: 0; min-height: 0;
 }
 .cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; z-index: 2; }
 .cell .glyph { position: absolute; top: 2px; left: 4px; font-size: .62rem; font-weight: 800; color: rgba(0, 0, 0, .5); display: none; }
 .cb .cell .glyph { display: block; }
-.cell.blocked::after, .cell.flag::after {
-  content: ""; width: 26%; aspect-ratio: 1; border-radius: 50%; background: var(--mark);
-}
-.cell.flag::after { width: 44%; border-radius: 0; background: none;
+.cell.flag::after { content: ""; position: absolute; left: 28%; top: 28%; width: 44%; height: 44%;
   background-image: linear-gradient(45deg, transparent 42%, var(--mark) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--mark) 42% 58%, transparent 58%);
 }
-.cell.blocked { cursor: default; }
-.cell svg.mole { width: 92%; height: 92%; animation: pop .38s cubic-bezier(.3, 1.6, .5, 1) both; }
+.cell svg.mole { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; animation: pop .38s cubic-bezier(.3, 1.6, .5, 1) both; }
 .cell.bonk { animation: shake .35s; }
 .cell.bonk::before { content: ""; position: absolute; inset: 0; background: var(--bad); opacity: .55; animation: fade .7s forwards; }
 .board.dead .cell { cursor: default; }
@@ -232,7 +229,6 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Restart</button>
   </section>
   <div class="chips">
-    <button class="chip" id="cAuto" type="button" aria-pressed="true">Auto-dot ruled-out squares</button>
     <button class="chip" id="cCb" type="button" aria-pressed="false">Bed labels</button>
   </div>
   <p class="tip">Tap a square to put an X on it, or drag across squares to X a whole stretch. Double-tap to dig for a mole. A wrong dig, or an X on a square that hides a mole, costs a heart. Keyboard: arrows move, Space marks, Enter digs.</p>
@@ -240,7 +236,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
 <script>
 (() => {
-  const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHI", LIVES = 3, DOUBLE_TAP_MS = 420, DRAG_START_PX = 10;
+  const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHI", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10;
 
   // Level 0 is a hand-picked 5×5 practice garden (one-square bed gives an obvious first move).
   const PRACTICE = { sol: [4, 1, 3, 0, 2], beds: "BBCCA BBCCC DBCCC DDDCE DDEEE".split(" ").map(r => [...r].map(c => c.charCodeAt(0) - 65)) };
@@ -335,7 +331,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       cells: Array.from({ length: n }, () => Array(n).fill("")), // "", "mole", "flag", "reveal"
       lives: LIVES, time: n * 20, timeMax: n * 20, started: false, over: false,
       sniffs: n <= 5 ? 1 : 2, hints: 3, undo: [],
-      streak: S?.streak ?? 0, cb: S?.cb ?? false, auto: S?.auto ?? true,
+      streak: S?.streak ?? 0, cb: S?.cb ?? false,
     };
     if (pending) { clearTimeout(pending.timer); pending = null; }
     drag = null; lastTap = null;
@@ -388,7 +384,6 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
         boardEl.appendChild(b);
       }
     }
-    const out = S.auto ? ruledOut() : new Set();
     // rule check: a row/column/bed with every square X'd out means one of the X's is wrong
     const broken = new Set();
     for (const u of openUnits()) if (!u.open.length) u.sq.forEach(([y, x]) => broken.add(y * n + x));
@@ -396,7 +391,6 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       const y = +b.dataset.y, x = +b.dataset.x, st = S.cells[y][x], m = isMole(st);
       b.classList.toggle("flag", st === "flag");
       b.classList.toggle("reveal", st === "reveal");
-      b.classList.toggle("blocked", !m && st !== "flag" && out.has(y * n + x));
       b.classList.toggle("broken", !S.over && broken.has(y * n + x));
       const has = b.querySelector("svg.mole");
       if (m && !has) b.insertAdjacentHTML("beforeend", `<svg class="mole" viewBox="0 0 100 100"><use href="#mole"/></svg>`);
@@ -416,7 +410,6 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     $("tSniff").disabled = !S.sniffs || S.over;
     $("tHint").disabled = !S.hints || S.over;
     $("tUndo").disabled = !S.undo.length || S.over;
-    $("cAuto").setAttribute("aria-pressed", S.auto);
     $("cCb").setAttribute("aria-pressed", S.cb);
     boardEl.classList.toggle("cb", S.cb);
     boardEl.classList.toggle("dead", S.over);
@@ -437,7 +430,6 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   // ---------- actions ----------
   function dig(y, x) {
     if (S.over || isMole(S.cells[y][x])) return;
-    if (S.auto && ruledOut().has(y * S.n + x)) { say("That square is ruled out by a mole you already found."); return; }
     S.started = true;
     const cell = boardEl.children[y * S.n + x];
     if (S.sol[y] === x) {
@@ -470,12 +462,19 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (S.lives <= 0) lose("Out of hearts", "Three wrong guesses. The moles are laughing underground.");
     return true;
   }
-  let pending = null; // a single tap's X waits for the double-tap window before it is checked
-  function settlePending() {
+  // A single tap's X is only placed once the double-tap window has passed, so a double-tap digs
+  // without an X flashing up first.
+  let pending = null;
+  function commitPending() {
     if (!pending) return;
     clearTimeout(pending.timer);
     const { y, x } = pending; pending = null;
-    wrongMark(y, x);
+    if (S.over) return;
+    const on = S.cells[y][x] !== "flag", ch = setMark(y, x, on);
+    if (!ch) return;
+    S.started = true;
+    if (on && wrongMark(y, x)) return;
+    pushUndo([ch]); render();
   }
   function pushUndo(changes) { if (changes.length) S.undo.push(changes); if (S.undo.length > 200) S.undo.shift(); }
 
@@ -555,31 +554,32 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     e.preventDefault();
     const now = performance.now(), reach = c.getBoundingClientRect().width * 0.75;
     if (lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(e.clientX - lastTap.px, e.clientY - lastTap.py) < reach) {
-      const { y, x, change } = lastTap;
-      if (pending && pending.y === y && pending.x === x) { clearTimeout(pending.timer); pending = null; }
-      if (change && S.cells[y][x] === (change[2] === "flag" ? "" : "flag")) { S.cells[y][x] = change[2]; S.undo.pop(); }
+      const { y, x } = lastTap;
+      if (pending) { clearTimeout(pending.timer); pending = null; } // the first tap never becomes an X
       lastTap = null; drag = null;
       dig(y, x); return;
     }
-    settlePending();
+    commitPending(); // an earlier tap elsewhere is settled now
     if (S.over) return;
     const y = +c.dataset.y, x = +c.dataset.x;
-    lastTap = { y, x, t: now, px: e.clientX, py: e.clientY, change: null };
-    if (isMole(S.cells[y][x])) return;
-    const on = S.cells[y][x] !== "flag";
-    const ch = setMark(y, x, on);
-    lastTap.change = ch;
-    drag = { on, visited: new Set([c]), changes: ch ? [ch] : [], id: e.pointerId, sx: e.clientX, sy: e.clientY, moving: false };
-    if (ch && on) pending = { y, x, timer: setTimeout(settlePending, DOUBLE_TAP_MS) };
-    S.started = true;
-    render();
+    lastTap = { y, x, t: now, px: e.clientX, py: e.clientY };
+    drag = { y, x, c, id: e.pointerId, sx: e.clientX, sy: e.clientY, t: now, moving: false, on: true, visited: new Set([c]), changes: [] };
   });
   window.addEventListener("pointermove", e => {
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.moving) {
       if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < DRAG_START_PX) return; // finger jitter, not a drag
-      drag.moving = true; lastTap = null; settlePending();
-      if (!drag) return;
+      // it's a drag: mark the starting square now, and paint the same way from here on
+      drag.moving = true; lastTap = null; S.started = true;
+      const { y, x } = drag;
+      if (isMole(S.cells[y][x])) drag.on = true;
+      else {
+        drag.on = S.cells[y][x] !== "flag";
+        const ch = setMark(y, x, drag.on);
+        if (ch && drag.on && wrongMark(y, x)) { drag = null; return; }
+        if (ch) drag.changes.push(ch);
+        render();
+      }
     }
     const c = cellAt(e.clientX, e.clientY);
     if (!c || drag.visited.has(c) || !boardEl.contains(c)) return;
@@ -590,7 +590,15 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (drag.on && wrongMark(y, x)) { endDrag(); return; } // stop painting after a wrong X
     drag.changes.push(ch); render();
   });
-  function endDrag() { if (drag) { pushUndo(drag.changes); drag = null; render(); } }
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const d = drag; drag = null;
+    if (d.moving) { pushUndo(d.changes); render(); return; }
+    // a plain tap: wait out the rest of the double-tap window before placing the X
+    if (e?.type === "pointercancel" || isMole(S.cells[d.y][d.x])) return;
+    const wait = Math.max(0, DOUBLE_TAP_MS - (performance.now() - d.t));
+    pending = { y: d.y, x: d.x, timer: setTimeout(commitPending, wait) };
+  }
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
   boardEl.addEventListener("contextmenu", e => e.preventDefault());
@@ -628,7 +636,6 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   $("tRestart").onclick = () => newGame(S.level);
   $("prev").onclick = () => S.level > 0 && newGame(S.level - 1);
   $("next").onclick = () => newGame(S.level + 1);
-  $("cAuto").onclick = () => { S.auto = !S.auto; render(); };
   $("cCb").onclick = () => { S.cb = !S.cb; render(); };
 
   window.claude?.hot?.snapshot?.(() => ({ S }));
