@@ -99,13 +99,14 @@
   const both = (left) => left + `<g ${MIRROR}>${left}</g>`;
 
   // Ears that stand up sit behind the head; hanging ears are drawn over its sides.
-  const UP_EARS = { prick: 1, big: 1, huge: 1, bat: 1, tiny: 1, tipped: 1 };
+  const UP_EARS = { doge: 1, prick: 1, big: 1, huge: 1, bat: 1, tiny: 1, tipped: 1 };
 
   function earsSvg(l, L, inner) {
     const c = l.earColor || l.fur;
     const pink = '#f6b6c4';
     switch (l.ears) {
       case 'prick': return both(`<path d="M27 42 C22 31 22 17 27 9 C30 5 35 5 39 9 C46 15 52 21 55 28 Z" fill="${c}" ${L}/><path d="M31 33 C28 26 28 18 31 13 C33 11 36 12 39 15 C43 19 46 23 47 26 L43 25 L44 29 L40 28 L39 32 L35 30 Z" fill="${inner}"/>`);
+      case 'doge': return both(`<path d="M25 47 C19 33 19 15 25 6 C29 2 35 3 39 8 C46 15 53 23 56 31 Z" fill="${c}" ${L}/><path d="M29 37 C26 29 26 18 29 12 C32 10 35 11 38 15 C42 20 45 25 46 29 Z" fill="${inner}"/>`);
       case 'big': return both(`<path d="M30 38 C19 26 16 10 21 0 C34 4 46 15 51 26 Z" fill="${c}" ${L}/><path d="M32 30 C25 22 23 12 25 7 C33 10 40 17 44 25 Z" fill="${pink}"/>`);
       case 'huge': return both(`<path d="M32 40 C16 36 4 20 6 7 C21 8 40 17 50 29 Z" fill="${c}" ${L}/><path d="M33 33 C21 29 13 20 12 13 C23 14 36 20 43 28 Z" fill="${pink}"/>`);
       case 'bat': return both(`<path d="M34 32 C23 25 21 6 31 3 C42 0 51 12 51 25 Z" fill="${c}" ${L}/><path d="M36 26 C29 21 28 10 33 8 C40 7 46 15 46 23 Z" fill="${pink}"/>`);
@@ -132,12 +133,19 @@
   }
 
   const HEAD = 'M60 17 C81 17 92 29 92 45 C92 61 80 71 60 71 C40 71 28 61 28 45 C28 29 39 17 60 17 Z';
+  // A shiba's wedge-shaped face: narrower forehead, cheeks that flare into fluffy tufts.
+  const FOX_HEAD = 'M60 17 C79 17 89 27 90 40 C91 46 94 51 97 55 C93 56 92 58 93 61 C87 68 76 72 60 72 C44 72 33 68 27 61 C28 58 27 56 23 55 C26 51 29 46 30 40 C31 27 41 17 60 17 Z';
+  const headPath = (l) => (l.head === 'fox' ? FOX_HEAD : HEAD);
 
   // Head markings, drawn without outlines on top of the head shape.
   function headMarks(l) {
     const m = l.marks || [];
     let s = '';
     if (m.includes('huskymask')) s += `<path d="M60 31 C51 35 45 40 33 46 C31 61 44 70 60 70 C76 70 89 61 87 46 C75 40 69 35 60 31 Z" fill="${l.light}"/><ellipse cx="46" cy="34" rx="4" ry="2.4" fill="${l.light}"/><ellipse cx="74" cy="34" rx="4" ry="2.4" fill="${l.light}"/>`;
+    // Doge: darker crown, cream cheeks and muzzle rising toward the eyes, raised cream brow dots.
+    if (m.includes('doge')) s += `<path d="M42 22 C51 17 69 17 78 22 C73 31 66 35 60 35 C54 35 47 31 42 22 Z" fill="${shade(l.fur, -0.14)}" opacity=".55"/>` +
+      `<path d="M27 54 C32 47 40 46 47 50 C51 47 55 45.5 60 45.5 C65 45.5 69 47 73 50 C80 46 88 47 93 54 C92 63 80 72 60 72 C40 72 28 63 27 54 Z" fill="${l.light}"/>` +
+      `<ellipse cx="44.5" cy="34" rx="3.8" ry="2.6" transform="rotate(-18 44.5 34)" fill="${l.light}"/><ellipse cx="75.5" cy="34" rx="3.8" ry="2.6" transform="rotate(18 75.5 34)" fill="${l.light}"/>`;
     if (m.includes('blaze')) s += `<path d="M60 20 C56 28 54 38 52 50 L68 50 C66 38 64 28 60 20 Z" fill="${l.light}"/>`;
     if (m.includes('urajiro')) s += `<path d="M33 52 C37 46 49 46 60 50 C71 46 83 46 87 52 C88 62 77 70 60 70 C43 70 32 62 33 52 Z" fill="${l.light}"/>`;
     if (m.includes('brows')) s += `<ellipse cx="46" cy="34.5" rx="3.6" ry="2.3" fill="${l.light}"/><ellipse cx="74" cy="34.5" rx="3.6" ry="2.3" fill="${l.light}"/>`;
@@ -168,6 +176,10 @@
     const shine = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`;
     const lid = (x) => `<path d="M${x - 6} 42.5 Q${x} 38 ${x + 6} 42.5" stroke="${ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
     switch (style) {
+      // The side-eye: whites showing, pupils glancing to one side under a heavy, half-closed lid.
+      case 'side': return pair((x) => `<path d="M${x - 6} 44.5 Q${x} 38.8 ${x + 6} 44.5 Q${x} 49 ${x - 6} 44.5 Z" fill="#fffaf2" stroke="${ink}" stroke-width="1.3"/>` +
+        `<circle cx="${x - 2.3}" cy="44.8" r="3.3" fill="${ink}"/>${shine(x - 1.2, 43.6, 1.1)}` +
+        `<path d="M${x - 6.6} 43.2 Q${x} 38.6 ${x + 6.6} 43.2 Q${x} 41 ${x - 6.6} 43.2 Z" fill="${l.fur}" stroke="${ink}" stroke-width="1.9" stroke-linejoin="round"/>`);
       case 'happy': return pair((x) => `<path d="M${x - 5} 45.5 Q${x} 38.5 ${x + 5} 45.5" stroke="${ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`);
       case 'wink': return `<ellipse cx="45" cy="44" rx="3.6" ry="4.3" fill="${ink}"/>${shine(46.4, 42.3, 1.3)}` +
         `<path d="M70 44.5 Q75 40 80 44.5" stroke="${ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
@@ -193,6 +205,8 @@
         return philtrum + `<path d="M50 ${my + 1.5} Q60 ${my + 4} 70 ${my + 1.5} Q68 ${my + 11} 60 ${my + 11} Q52 ${my + 11} 50 ${my + 1.5} Z" fill="#5a2333" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>` +
           `<path d="M54.5 ${my + 6} C54.5 ${my + 16} 65.5 ${my + 16} 65.5 ${my + 6} Q60 ${my + 4} 54.5 ${my + 6} Z" fill="${pink}" stroke="${pinkLine}" stroke-width="1.2"/>` +
           `<path d="M60 ${my + 6.5} v5" stroke="${pinkLine}" stroke-width="1.1" stroke-linecap="round"/>`;
+      case 'smug': // closed, a little lopsided: the knowing smile
+        return philtrum + `<path d="M51 ${my + 1.5} Q55.5 ${my + 5.5} 60 ${my + 1.5} Q65 ${my + 6.5} 70.5 ${my - 0.5}" stroke="${ink}" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
       case 'small':
         return philtrum + `<path d="M55 ${my + 2} Q60 ${my + 6} 65 ${my + 2}" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
       case 'pug': {
@@ -244,6 +258,7 @@
 
   function bandanaSvg(l, color) {
     if (l.acc !== 'bandana') return '';
+    color = l.bandana || color;
     return `<path d="M40 66 L80 66 L60 86 Z" fill="${color}" stroke="${shade(color, -0.35)}" stroke-width="1.6" stroke-linejoin="round"/>` +
       `<circle cx="52" cy="72" r="1.4" fill="#fff" opacity=".8"/><circle cx="66" cy="74" r="1.4" fill="#fff" opacity=".8"/><circle cx="60" cy="80" r="1.4" fill="#fff" opacity=".8"/>`;
   }
@@ -301,15 +316,15 @@
 
     if (style === 'sticker') {
       // Outlined layers go in one group, drawn twice: a fat white border, then the ink line.
-      const silhouette = (up ? earsSvg(l, '', inner) : '') + maneSvg(l, '') + topknotSvg(l, '') + `<path d="${HEAD}" fill="${l.fur}"/>` + (up ? '' : earsSvg(l, '', inner));
+      const silhouette = (up ? earsSvg(l, '', inner) : '') + maneSvg(l, '') + topknotSvg(l, '') + `<path d="${headPath(l)}" fill="${l.fur}"/>` + (up ? '' : earsSvg(l, '', inner));
       const id = `pbs-${pup.id}`;
       return `<svg viewBox="0 0 120 120" overflow="visible" role="img" aria-label="${label}"${silo}>
         <defs><g id="${id}">${silhouette}</g></defs>${aura}
-        <g transform="translate(60 66) scale(1.3) translate(-60 -46) rotate(${(pup.id.length % 3) - 1} 60 46)">
+        <g transform="translate(60 66) scale(1.3) translate(-60 -46) rotate(${l.tilt != null ? l.tilt : (pup.id.length % 3) - 1} 60 46)">
           <use href="#${id}" stroke="#000" stroke-opacity=".22" stroke-width="11" stroke-linejoin="round" transform="translate(1.5 3)"/>
           <use href="#${id}" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
           <use href="#${id}" stroke="${ink}" stroke-width="3.2" stroke-linejoin="round"/>
-          <path d="${HEAD}" fill="${l.fur}"/>${up ? '' : earsSvg(l, `stroke="${ink}" stroke-width="3.2" stroke-linejoin="round"`, inner)}
+          <path d="${headPath(l)}" fill="${l.fur}"/>${up ? '' : earsSvg(l, `stroke="${ink}" stroke-width="3.2" stroke-linejoin="round"`, inner)}
           ${headMarks(l)}${faceSvg(l, ink)}${accSvg(l, rc)}
         </g>${twinkle}</svg>`;
     }
@@ -317,7 +332,7 @@
     const L = `stroke="${line}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
     const size = l.size || 1;
     const bodyT = l.body === 'long' ? `translate(60 106) scale(${1.16 * size} ${0.9 * size}) translate(-60 -106)` : `translate(60 106) scale(${size}) translate(-60 -106)`;
-    const headT = `translate(0 ${(1 - size) * 30 + (l.body === 'long' ? 6 : 0)})`;
+    const headT = `translate(0 ${(1 - size) * 30 + (l.body === 'long' ? 6 : 0)})${l.tilt ? ` rotate(${l.tilt} 60 66)` : ''}`;
     return `<svg viewBox="0 0 120 120" role="img" aria-label="${label}"${silo}>
       <defs><filter id="pb-wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs>
       ${aura}<ellipse cx="60" cy="111" rx="33" ry="5" fill="#000" opacity=".22"/>
@@ -333,7 +348,7 @@
           ${l.ruff ? `<path d="M34 64 L38 74 L44 68 L48 78 L54 70 L60 80 L66 70 L72 78 L76 68 L82 74 L86 64 Z" fill="${l.light}" ${L}/>` : ''}
           ${bandanaSvg(l, rc)}
           ${up ? earsSvg(l, L, inner) : ''}${maneSvg(l, L)}${topknotSvg(l, L)}
-          <path d="${HEAD}" fill="${l.fur}" ${L}/>
+          <path d="${headPath(l)}" fill="${l.fur}" ${L}/>
           ${headMarks(l)}${up ? '' : earsSvg(l, L, inner)}
           ${faceSvg(l, ink)}${accSvg(l, rc)}
         </g>
