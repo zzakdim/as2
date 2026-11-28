@@ -15,7 +15,8 @@
   // ears: prick | big | huge | bat | tiny | tipped (stand up)   flop | drop | fold | poodle | hair (hang over the head)
   // muzzle: long | short | flat        tail: curl | plume | thin | otter | wag | nub | pompom
   const BREEDS = {
-    shiba: { name: 'Shiba Inu', fur: '#e1863a', light: '#fff4e2', ears: 'prick', muzzle: 'long', tail: 'curl', marks: ['urajiro', 'brows'], eyes: 'almond', mouth: 'grin' },
+    // Shibas get the Doge face: wedge head with cheek tufts, big ears, cream cheeks and brow dots, cream chest.
+    shiba: { name: 'Shiba Inu', fur: '#e8913a', light: '#fff4e2', ears: 'doge', head: 'fox', muzzle: 'long', tail: 'curl', marks: ['doge', 'chest'], eyes: 'almond', mouth: 'grin' },
     corgi: { name: 'Corgi', fur: '#ee9d4c', light: '#fffaf2', ears: 'big', muzzle: 'long', tail: 'nub', body: 'long', marks: ['blaze', 'chest'], eyes: 'dot', mouth: 'pant' },
     beagle: { name: 'Beagle', fur: '#c97f3c', dark: '#3b3036', light: '#ffffff', ears: 'flop', earColor: '#9a5a26', muzzle: 'long', tail: 'wag', marks: ['blaze', 'saddle', 'chest'], eyes: 'puppy', mouth: 'grin' },
     dachshund: { name: 'Dachshund', fur: '#8d4b28', light: '#c08455', ears: 'flop', earColor: '#6e3519', muzzle: 'long', tail: 'thin', body: 'long', eyes: 'sleepy', mouth: 'small' },
@@ -38,7 +39,8 @@
   // Commons and rares are distinct breeds. Epics and legendaries are dressed-up versions of those breeds.
   const P = (id, name, breed, rarity, power, extra) => ({ id, name, breed, rarity, power, look: Object.assign({}, BREEDS[breed], extra), breedName: BREEDS[breed].name });
   const ROSTER = [
-    P('mochi', 'Mochi', 'shiba', 'common', 'fetch'),
+    // The game's face: sparkly eyes and a red bandana that's always his.
+    P('mochi', 'Mochi', 'shiba', 'common', 'fetch', { eyes: 'sparkle', acc: 'bandana', bandana: '#e8473c' }),
     P('biscuit', 'Biscuit', 'corgi', 'common', 'goodsit'),
     P('pudding', 'Pudding', 'beagle', 'common', 'scratch'),
     P('noodle', 'Noodle', 'dachshund', 'common', 'stick'),
