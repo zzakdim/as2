@@ -1,0 +1,22 @@
+{
+  "name": "mole-patch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mole Patch: a logic puzzle about finding hidden moles.",
+  "scripts": {
+    "levels": "node tools/build_levels.js",
+    "build": "node tools/build_web.js",
+    "ios": "npm run build && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}
