@@ -64,7 +64,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .hearts svg.gone { opacity: .2; transform: scale(.8); filter: grayscale(1); }
 .streak { justify-self: end; font-family: var(--display); font-weight: 600; font-size: .9rem; color: var(--muted); white-space: nowrap; }
 
-.hud { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hud { display: flex; gap: 10px; }
+.hud .pill { flex: 1; }
 .pill {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   border: 2px dashed var(--line); border-radius: 999px; padding: 6px 12px;
@@ -191,7 +192,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
   <section class="hud">
     <div class="pill"><svg viewBox="0 0 100 100"><use href="#mole"/></svg>Left <b id="left">9</b></div>
-    <div class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5" fill="none" stroke="var(--r2)" stroke-width="2.5"/><path d="M12 8.5V13l3 2" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 2.5h6" stroke="var(--r2)" stroke-width="2.5" stroke-linecap="round"/></svg>Time <b id="time">180</b></div>
+    <div class="pill" id="timePill" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5" fill="none" stroke="var(--r2)" stroke-width="2.5"/><path d="M12 8.5V13l3 2" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 2.5h6" stroke="var(--r2)" stroke-width="2.5" stroke-linecap="round"/></svg>Time <b id="time">180</b></div>
   </section>
 
   <section class="rules" aria-label="Rules">
@@ -229,6 +230,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Restart</button>
   </section>
   <div class="chips">
+    <button class="chip" id="cTimer" type="button" aria-pressed="false">Timer</button>
     <button class="chip" id="cCb" type="button" aria-pressed="false">Bed labels</button>
   </div>
   <p class="tip">Tap a square to put an X on it, or drag across squares to X a whole stretch. Double-tap to dig for a mole. A wrong dig, or an X on a square that hides a mole, costs a heart. Keyboard: arrows move, Space marks, Enter digs.</p>
@@ -243,7 +245,81 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   const sizeFor = level => level === 0 ? 5 : Math.min(9, 6 + level); // 1→7×7, 2→8×8, 3+→9×9
   const levelName = level => level === 0 ? "Practice" : `Level ${level}`;
 
-  // ---------- puzzle generator (seeded, guaranteed unique solution) ----------
+  // ---------- logic solver: only deductions a person can make, used by the generator and Hint ----------
+  // state: { n, beds, open: Uint8Array (square may still hold a mole), mole: Uint8Array }
+  const conflictIdx = (n, beds, a, b) => {
+    const ay = Math.floor(a / n), ax = a % n, by = Math.floor(b / n), bx = b % n;
+    return ay === by || ax === bx || beds[ay][ax] === beds[by][bx] || (Math.abs(ay - by) < 2 && Math.abs(ax - bx) < 2);
+  };
+  function* subsets(arr, k, start = 0, pre = []) {
+    if (pre.length === k) { yield pre; return; }
+    for (let i = start; i < arr.length; i++) yield* subsets(arr, k, i + 1, [...pre, arr[i]]);
+  }
+  const numList = a => a.map(v => v + 1).join(", ");
+  function logicStep({ n, beds, open, mole }) {
+    const units = [];
+    for (let i = 0; i < n; i++) {
+      const r = [], c = [], b = [];
+      for (let j = 0; j < n; j++) { r.push(i * n + j); c.push(j * n + i); }
+      for (let k = 0; k < n * n; k++) if (beds[Math.floor(k / n)][k % n] === i) b.push(k);
+      units.push({ kind: "row", i, name: `Row ${i + 1}`, cells: r }, { kind: "col", i, name: `Column ${i + 1}`, cells: c }, { kind: "bed", i, name: `Bed ${GLYPHS[i]}`, cells: b });
+    }
+    const live = units.filter(u => !u.cells.some(c => mole[c])).map(u => ({ ...u, open: u.cells.filter(c => open[c]) }));
+    if (live.some(u => !u.open.length)) return { type: "stuck" };
+    // 1. a row, column or bed with one open square left
+    for (const u of live) if (u.open.length === 1) return { type: "place", cells: [u.open[0]], text: `${u.name} has only one open square left, so the mole is there. Double-tap it.` };
+    // 2. a mole here would leave another row, column or bed with nowhere to go
+    for (let c = 0; c < n * n; c++) {
+      if (!open[c]) continue;
+      for (const v of live) if (!v.cells.includes(c) && v.open.every(o => conflictIdx(n, beds, c, o)))
+        return { type: "elim", cells: [c], text: `A mole here would leave ${v.name} with nowhere to go, so it gets an X.` };
+    }
+    // 3. k beds squeezed into k rows/columns, or k rows/columns squeezed into k beds
+    const liveBeds = live.filter(u => u.kind === "bed"), bedOf = c => beds[Math.floor(c / n)][c % n];
+    for (let size = 1; size < liveBeds.length; size++) for (const kind of ["row", "col"]) {
+      const lineOf = c => kind === "row" ? Math.floor(c / n) : c % n, word = kind === "row" ? "row" : "column";
+      const liveLines = live.filter(u => u.kind === kind);
+      for (const sub of subsets(liveBeds, size)) {
+        const L = [...new Set(sub.flatMap(b => b.open.map(lineOf)))].sort((a, b) => a - b);
+        if (L.length !== size) continue;
+        const ids = new Set(sub.map(b => b.i)), kill = [];
+        for (let c = 0; c < n * n; c++) if (open[c] && L.includes(lineOf(c)) && !ids.has(bedOf(c))) kill.push(c);
+        if (kill.length) return { type: "elim", cells: kill, text: size === 1
+          ? `${sub[0].name} fits only in ${word} ${L[0] + 1}, so the rest of that ${word} is empty.`
+          : `${sub.map(b => b.name).join(", ")} fit only in ${word}s ${numList(L)}, so no other bed can use those ${word}s.` };
+      }
+      for (const sub of subsets(liveLines, size)) {
+        const B = [...new Set(sub.flatMap(l => l.open.map(bedOf)))].sort((a, b) => a - b);
+        if (B.length !== size) continue;
+        const ids = new Set(sub.map(l => l.i)), kill = [];
+        for (let c = 0; c < n * n; c++) if (open[c] && B.includes(bedOf(c)) && !ids.has(lineOf(c))) kill.push(c);
+        if (kill.length) return { type: "elim", cells: kill, text: size === 1
+          ? `${sub[0].name} only touches bed ${GLYPHS[B[0]]}, so the rest of that bed is empty.`
+          : `${word[0].toUpperCase() + word.slice(1)}s ${numList(sub.map(l => l.i))} only touch beds ${B.map(k => GLYPHS[k]).join(", ")}, so the rest of those beds is empty.` };
+      }
+    }
+    return null;
+  }
+  function applyLogic(st, step) {
+    const { n, beds, open, mole } = st;
+    if (step.type === "place") {
+      const m = step.cells[0]; mole[m] = 1; open[m] = 0;
+      for (let c = 0; c < n * n; c++) if (open[c] && conflictIdx(n, beds, m, c)) open[c] = 0;
+    } else step.cells.forEach(c => open[c] = 0);
+  }
+  // true if the whole board can be solved one deduction at a time, with no guessing
+  function solvesByLogic(n, beds) {
+    const st = { n, beds, open: new Uint8Array(n * n).fill(1), mole: new Uint8Array(n * n) };
+    for (let placed = 0; placed < n;) {
+      const step = logicStep(st);
+      if (!step || step.type === "stuck") return false;
+      applyLogic(st, step);
+      if (step.type === "place") placed++;
+    }
+    return true;
+  }
+
+  // ---------- puzzle generator (seeded, one solution, solvable by logic alone) ----------
   function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -300,7 +376,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       const p = placeMoles(), g = growBeds(p);
       for (let it = 0; it < 300; it++) {
         const s = otherSolution(g, p);
-        if (!s) return { n: N, sol: p, beds: g };
+        if (!s) { if (solvesByLogic(N, g)) return { n: N, sol: p, beds: g }; break; }
         // move one square of the rival solution into a neighbouring bed to break it
         let done = false;
         for (const y of shuffle(s.map((_, i) => i).filter(i => s[i] !== p[i]), r)) {
@@ -329,7 +405,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     S = {
       level, n, sol: lv.sol, beds: lv.beds,
       cells: Array.from({ length: n }, () => Array(n).fill("")), // "", "mole", "flag", "reveal"
-      lives: LIVES, time: n * 20, timeMax: n * 20, started: false, over: false,
+      lives: LIVES, time: n * 20, timeMax: n * 20, elapsed: 0, timed: S?.timed ?? false, started: false, over: false,
       sniffs: n <= 5 ? 1 : 2, hints: 3, undo: [],
       streak: S?.streak ?? 0, cb: S?.cb ?? false,
     };
@@ -403,6 +479,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     $("prev").disabled = S.level === 0;
     $("left").textContent = n - found();
     $("time").textContent = S.time;
+    $("timePill").hidden = !S.timed;
+    $("cTimer").setAttribute("aria-pressed", S.timed);
     $("streak").textContent = `Streak ${S.streak}`;
     $("hearts").innerHTML = Array.from({ length: LIVES }, (_, i) => `<svg class="${i < S.lives ? "" : "gone"}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
     $("sniffCount").textContent = S.sniffs;
@@ -423,6 +501,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   // ---------- clock ----------
   setInterval(() => {
     if (!S || !S.started || S.over || document.hidden) return;
+    S.elapsed++;
+    if (!S.timed) return;
     S.time--; $("time").textContent = S.time;
     if (S.time <= 0) lose("Time's up", "The moles tunneled away before you found them all.");
   }, 1000);
@@ -480,7 +560,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
   function win() {
     S.over = true; S.streak++; render();
-    const used = S.timeMax - S.time;
+    const used = S.elapsed;
     showOverlay("Patch cleared!", `All ${S.n} moles found in ${Math.floor(used / 60)}:${String(used % 60).padStart(2, "0")} with ${S.lives} ${S.lives === 1 ? "heart" : "hearts"} left.`,
       [["Next level", () => newGame(S.level + 1)], ["Play again", () => newGame(S.level), true]]);
   }
@@ -501,46 +581,25 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   }
   function hideOverlay() { $("overlay").hidden = true; }
 
-  // ---------- hint: find one logical step and explain it ----------
-  function findHint() {
-    const n = S.n, units = openUnits();
-    const dead = units.find(u => !u.open.length);
-    if (dead) return { text: `${dead.name} has no open squares. Undo or clear some X's.`, cells: dead.sq };
-    const single = units.find(u => u.open.length === 1);
-    if (single) { const [y, x] = single.open[0]; return { text: `${single.name} has only one open square left. The mole must be here.`, cells: [[y, x]] }; }
-    // a square is impossible if a mole there would leave some other row/column/bed with nowhere to go
-    const seen = new Set();
-    for (const u of units) for (const [y, x] of u.open) {
-      const key = y * n + x; if (seen.has(key)) continue; seen.add(key);
-      const victim = units.find(v => !v.sq.some(([a, b]) => a === y && b === x) && v.open.every(([a, b]) => conflicts(y, x, a, b)));
-      if (victim) return { text: `A mole here would leave ${victim.name} with nowhere to go, so it gets an X.`, cells: [[y, x]], mark: true };
-    }
-    // k beds squeezed into k rows (or columns): the rest of those rows can be X'd
-    for (const axis of [0, 1]) {
-      const beds = units.filter(u => u.name.startsWith("Bed"));
-      for (const b of beds) {
-        const lines = new Set(b.open.map(c => c[axis]));
-        const inside = beds.filter(o => o.open.every(c => lines.has(c[axis])));
-        if (inside.length === lines.size && lines.size < n) {
-          const names = new Set(inside.map(o => o.name));
-          const extra = units.filter(u => !names.has(u.name) && u.name.startsWith("Bed")).flatMap(u => u.open.filter(c => lines.has(c[axis])));
-          if (extra.length) {
-            const label = axis === 0 ? "rows" : "columns";
-            return { text: `${[...names].join(", ")} fit only in ${label} ${[...lines].map(v => v + 1).sort((a, b) => a - b).join(", ")}, so other beds can't use them.`, cells: extra, mark: true };
-          }
-        }
-      }
-    }
-    return { text: "No simple step found. Try Sniff out to reveal a mole.", cells: [] };
-  }
+  // ---------- hint: the next deduction from what's on the board (X's are always correct) ----------
   function useHint() {
     if (S.over || !S.hints) return;
-    const h = findHint();
-    if (h.cells.length) S.hints--;
-    if (h.mark) pushUndo(h.cells.map(([y, x]) => setMark(y, x, true)).filter(Boolean));
+    const n = S.n, open = new Uint8Array(n * n), mole = new Uint8Array(n * n);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { mole[y * n + x] = isMole(S.cells[y][x]) ? 1 : 0; open[y * n + x] = S.cells[y][x] === "" ? 1 : 0; }
+    for (let m = 0; m < n * n; m++) if (mole[m]) for (let c = 0; c < n * n; c++) if (open[c] && conflictIdx(n, S.beds, m, c)) open[c] = 0;
+    // first offer the squares already ruled out by a mole you found
+    const ruled = [];
+    for (let c = 0; c < n * n; c++) if (S.cells[Math.floor(c / n)][c % n] === "" && !open[c] && !mole[c]) ruled.push(c);
+    const step = ruled.length
+      ? { type: "elim", cells: ruled, text: "These squares share a row, column, bed or corner with a mole you found, so they're empty." }
+      : logicStep({ n, beds: S.beds, open, mole });
+    if (!step || step.type === "stuck") { say("No step found. Try Sniff out to reveal a mole."); return; }
+    S.hints--;
+    if (step.type === "elim") pushUndo(step.cells.map(c => setMark(Math.floor(c / n), c % n, true)).filter(Boolean));
     render();
-    say(h.text); $("status").dataset.hint = "1";
-    h.cells.forEach(([y, x]) => { const c = boardEl.children[y * S.n + x]; c.classList.remove("hint"); void c.offsetWidth; c.classList.add("hint"); });
+    say(step.text); $("status").dataset.hint = "1";
+    boardEl.querySelectorAll(".hint").forEach(el => el.classList.remove("hint"));
+    step.cells.forEach(c => { const el = boardEl.children[c]; el.classList.remove("hint"); void el.offsetWidth; el.classList.add("hint"); });
   }
 
   // ---------- input: tap/drag = X, double-tap = dig ----------
@@ -636,6 +695,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   $("tRestart").onclick = () => newGame(S.level);
   $("prev").onclick = () => S.level > 0 && newGame(S.level - 1);
   $("next").onclick = () => newGame(S.level + 1);
+  $("cTimer").onclick = () => { S.timed = !S.timed; if (S.timed && !S.over) S.time = S.timeMax; render(); };
   $("cCb").onclick = () => { S.cb = !S.cb; render(); };
 
   window.claude?.hot?.snapshot?.(() => ({ S }));
