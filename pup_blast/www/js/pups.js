@@ -17,19 +17,19 @@
   const BREEDS = {
     // Shibas get the Doge face: wedge head with cheek tufts, big ears, cream cheeks and brow dots, cream chest.
     shiba: { name: 'Shiba Inu', fur: '#e8913a', light: '#fff4e2', ears: 'doge', head: 'fox', muzzle: 'long', tail: 'curl', marks: ['doge', 'chest'], eyes: 'almond', mouth: 'grin' },
-    corgi: { name: 'Corgi', fur: '#ee9d4c', light: '#fffaf2', ears: 'big', muzzle: 'long', tail: 'nub', body: 'long', marks: ['blaze', 'chest'], eyes: 'dot', mouth: 'pant' },
+    corgi: { name: 'Corgi', fur: '#ee9d4c', light: '#fffaf2', ears: 'big', muzzle: 'long', tail: 'nub', body: 'long', marks: ['blaze', 'chest'], eyes: 'puppy', mouth: 'pant' },
     beagle: { name: 'Beagle', fur: '#c97f3c', dark: '#3b3036', light: '#ffffff', ears: 'flop', earColor: '#9a5a26', muzzle: 'long', tail: 'wag', marks: ['blaze', 'saddle', 'chest'], eyes: 'puppy', mouth: 'grin' },
-    dachshund: { name: 'Dachshund', fur: '#8d4b28', light: '#c08455', ears: 'flop', earColor: '#6e3519', muzzle: 'long', tail: 'thin', body: 'long', eyes: 'sleepy', mouth: 'small' },
-    pug: { name: 'Pug', fur: '#e7c896', dark: '#3a2e2e', light: '#f3e2c4', ears: 'fold', muzzle: 'flat', tail: 'curl', marks: ['wrinkles'], eyes: 'bug', mouth: 'pug' },
+    dachshund: { name: 'Dachshund', fur: '#8d4b28', light: '#c08455', ears: 'flop', earColor: '#6e3519', muzzle: 'long', tail: 'thin', body: 'long', marks: ['chest'], eyes: 'puppy', mouth: 'small' },
+    pug: { name: 'Pug', fur: '#e7c896', dark: '#3a2e2e', light: '#f3e2c4', ears: 'fold', muzzle: 'flat', tail: 'curl', marks: ['wrinkles', 'chest'], eyes: 'bug', mouth: 'pug' },
     lab: { name: 'Black Labrador', fur: '#34303b', light: '#6b6576', ears: 'drop', muzzle: 'long', tail: 'otter', eyes: 'puppy', mouth: 'pant' },
-    chihuahua: { name: 'Chihuahua', fur: '#e2b67c', light: '#f7e4c6', ears: 'huge', muzzle: 'short', tail: 'thin', size: 0.84, eyes: 'sparkle', mouth: 'small' },
+    chihuahua: { name: 'Chihuahua', fur: '#e2b67c', light: '#f7e4c6', ears: 'huge', muzzle: 'short', tail: 'thin', size: 0.84, marks: ['chest'], eyes: 'sparkle', mouth: 'small' },
     pomeranian: { name: 'Pomeranian', fur: '#f2a24a', light: '#ffd9a3', ears: 'tiny', muzzle: 'short', tail: 'plume', size: 0.86, mane: true, eyes: 'sparkle', mouth: 'pant' },
-    frenchie: { name: 'French Bulldog', fur: '#9b98aa', dark: '#5f5c6e', light: '#dcdae6', ears: 'bat', muzzle: 'flat', tail: 'nub', marks: ['blaze', 'chest'], eyes: 'dot', mouth: 'pug' },
+    frenchie: { name: 'French Bulldog', fur: '#9b98aa', dark: '#5f5c6e', light: '#dcdae6', ears: 'bat', muzzle: 'flat', tail: 'nub', marks: ['blaze', 'chest'], eyes: 'puppy', mouth: 'pug' },
     golden: { name: 'Golden Retriever', fur: '#e2a64c', light: '#f5d08c', ears: 'drop', muzzle: 'long', tail: 'plume', marks: ['chest'], eyes: 'happy', mouth: 'pant' },
-    dalmatian: { name: 'Dalmatian', fur: '#fbfaf7', dark: '#2f2a36', light: '#ffffff', ears: 'drop', earColor: '#2f2a36', muzzle: 'long', tail: 'thin', marks: ['spots'], eyes: 'dot', mouth: 'grin' },
-    husky: { name: 'Husky', fur: '#6d7790', light: '#ffffff', ears: 'prick', muzzle: 'long', tail: 'plume', marks: ['huskymask'], eye: '#3aa6f0', eyes: 'husky', mouth: 'pant', ruff: true },
-    samoyed: { name: 'Samoyed', fur: '#ffffff', light: '#f3eff8', ears: 'prick', muzzle: 'long', tail: 'plume', mane: true, eyes: 'happy', mouth: 'pant' },
-    collie: { name: 'Border Collie', fur: '#2c2832', light: '#ffffff', ears: 'drop', muzzle: 'long', tail: 'low', marks: ['blaze', 'collar', 'chest'], eyes: 'dot', mouth: 'grin', brows: true },
+    dalmatian: { name: 'Dalmatian', fur: '#fbfaf7', dark: '#2f2a36', light: '#ffffff', ears: 'drop', earColor: '#2f2a36', muzzle: 'long', tail: 'thin', marks: ['spots'], eyes: 'puppy', mouth: 'grin' },
+    husky: { name: 'Husky', fur: '#6d7790', light: '#ffffff', ears: 'doge', head: 'fox', muzzle: 'long', tail: 'plume', marks: ['huskymask'], eye: '#3aa6f0', eyes: 'husky', mouth: 'pant', ruff: true },
+    samoyed: { name: 'Samoyed', fur: '#ffffff', light: '#f3eff8', ears: 'doge', muzzle: 'long', tail: 'plume', mane: true, eyes: 'happy', mouth: 'pant' },
+    collie: { name: 'Border Collie', fur: '#2c2832', light: '#ffffff', ears: 'drop', muzzle: 'long', tail: 'low', marks: ['blaze', 'collar', 'chest'], eyes: 'puppy', mouth: 'grin', brows: true },
     poodle: { name: 'Poodle', fur: '#7d4b33', light: '#946049', ears: 'poodle', muzzle: 'long', tail: 'pompom', marks: ['curls'], eyes: 'sparkle', mouth: 'grin' },
     bernese: { name: 'Bernese', fur: '#2a2630', rust: '#c46a2f', light: '#ffffff', ears: 'drop', muzzle: 'long', tail: 'plume', size: 1.06, marks: ['blaze', 'tricolor', 'chest'], eyes: 'puppy', mouth: 'pant' },
     shihtzu: { name: 'Shih Tzu', fur: '#f4e6d2', dark: '#b07c4c', light: '#fffaf3', ears: 'hair', earColor: '#b07c4c', muzzle: 'short', tail: 'plume', marks: ['topknot'], eyes: 'sparkle', mouth: 'small' },
@@ -142,7 +142,8 @@
   // Head markings, drawn without outlines on top of the head shape.
   function headMarks(l) {
     const m = l.marks || [];
-    let s = '';
+    // Every pup gets a soft darker crown, so heads read round like Mochi's instead of flat. Lighter on pale fur.
+    let s = m.includes('doge') ? '' : `<path d="M42 22 C51 17 69 17 78 22 C73 31 66 35 60 35 C54 35 47 31 42 22 Z" fill="${shade(l.fur, isLight(l.fur) ? -0.07 : l.fur < '#5' ? 0.12 : -0.13)}" opacity=".5"/>`;
     if (m.includes('huskymask')) s += `<path d="M60 31 C51 35 45 40 33 46 C31 61 44 70 60 70 C76 70 89 61 87 46 C75 40 69 35 60 31 Z" fill="${l.light}"/><ellipse cx="46" cy="34" rx="4" ry="2.4" fill="${l.light}"/><ellipse cx="74" cy="34" rx="4" ry="2.4" fill="${l.light}"/>`;
     // Doge: darker crown, cream cheeks and muzzle rising toward the eyes, raised cream brow dots.
     if (m.includes('doge')) s += `<path d="M42 22 C51 17 69 17 78 22 C73 31 66 35 60 35 C54 35 47 31 42 22 Z" fill="${shade(l.fur, -0.14)}" opacity=".55"/>` +
