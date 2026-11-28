@@ -2,6 +2,9 @@
 // Each clip stages a moment through the tester-only PB_DEV hook, plays it with scripted drags and taps,
 // adds a caption on top and ends on a "Pup Blast · Free on the App Store" card. No audio: add a sound in the app.
 //   PW=$(npm root -g)/playwright node store/make-clips.cjs [clipName]
+// With --preview it instead makes one App Store app preview: 886x1920 (the 6.9" iPhone size), the combos,
+// max-power and Legendary moments back to back (15-30s), a silent stereo AAC track as Apple requires,
+// and no price on the end card.
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
@@ -10,7 +13,10 @@ const { chromium } = require(process.env.PW || 'playwright');
 const ROOT = path.resolve(__dirname, '..');
 const GAME = 'file://' + path.join(ROOT, 'www/index.html');
 const OUT = path.join(__dirname, 'clips');
-const VW = 405, VH = 720, DPR = 1080 / 405; // 9:16 at 1080x1920
+const PREVIEW = process.argv.includes('--preview');
+// TikTok/Reels/Shorts: 9:16 at 1080x1920. App Store preview: a taller phone, 886x1920.
+const [OW, OH] = PREVIEW ? [886, 1920] : [1080, 1920];
+const VW = 405, VH = Math.round((VW * OH) / OW), DPR = OW / VW;
 const W = (p, ms) => p.waitForTimeout(ms);
 
 // Board helpers run in the page: fill a staged board and tray.
@@ -40,16 +46,16 @@ async function caption(page, text) {
   }, { text, BAND });
 }
 async function endCard(page) {
-  await page.evaluate(() => {
+  await page.evaluate((PREVIEW) => {
     const el = document.createElement('div');
     el.style.cssText = 'position:fixed;inset:0;z-index:10000;display:grid;place-items:center;align-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,#4a3fa8,#1f1b45 70%);opacity:0;transition:opacity .35s';
     el.innerHTML = `<div style="width:190px;height:190px">${PB.Pups.renderPup(PB.Pups.BY_ID.mochi, { plain: true })}</div>
       <div style="font:800 64px var(--logo);line-height:.9;text-align:center;transform:rotate(-4deg)"><span style="color:#ffd9a8;text-shadow:0 5px 0 #b4794a">Pup</span><br><span style="color:#ff8fab;text-shadow:0 6px 0 #c94f74">Blast</span></div>
-      <div style="font:800 22px var(--display);color:#fff7ec;margin-top:14px">Free on the App Store</div>`;
+      ${PREVIEW ? '' : '<div style="font:800 22px var(--display);color:#fff7ec;margin-top:14px">Free on the App Store</div>'}`;
     el.querySelector('svg').setAttribute('width', '100%'); el.querySelector('svg').setAttribute('height', '100%');
     document.body.appendChild(el);
     requestAnimationFrame(() => { el.style.opacity = '1'; });
-  });
+  }, PREVIEW);
 }
 
 // Drags tray slot `s` so the piece lands with its top-left cell at (r, c), with an eased, human-looking path.
@@ -122,7 +128,7 @@ const CLIPS = {
   },
 };
 
-async function record(browser, name, clip) {
+async function record(browser, name, clip, last = true) {
   const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR });
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(GAME);
@@ -146,9 +152,9 @@ async function record(browser, name, clip) {
     frames.push({ file, t: metadata.timestamp });
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
-  page.startRecording = async () => { await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 }); await W(page, 120); };
+  page.startRecording = async () => { await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: OW, maxHeight: OH, everyNthFrame: 1 }); await W(page, 120); };
   await clip.play(page);
-  await endCard(page); await W(page, 1800);
+  if (last) { await endCard(page); await W(page, 1800); } else await W(page, 200);
   await cdp.send('Page.stopScreencast');
   await page.close();
   if (errs.length) throw new Error(`${name}: page errors ${errs.join('; ')}`);
@@ -156,17 +162,33 @@ async function record(browser, name, clip) {
   // Frames arrive only when the screen changes: hold each for its real duration, then resample to 30fps.
   const list = frames.map((f, i) => `file '${f.file}'\nduration ${Math.max(0.001, ((frames[i + 1] || { t: f.t + 1 / 30 }).t - f.t)).toFixed(4)}`).join('\n') + `\nfile '${frames[frames.length - 1].file}'\n`;
   fs.writeFileSync(path.join(dir, 'list.txt'), list);
-  const out = path.join(OUT, `pupblast-${name}.mp4`);
+  const out = path.join(PREVIEW ? path.join(OUT, '.preview') : OUT, `pupblast-${name}.mp4`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(dir, 'list.txt'),
-    '-vf', 'fps=30,scale=1080:1920:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-movflags', '+faststart', out]);
+    '-vf', `fps=30,scale=${OW}:${OH}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-movflags', '+faststart', out]);
   fs.rmSync(dir, { recursive: true, force: true });
   return { out, frames: frames.length };
 }
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const only = process.argv[2];
+  const only = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null;
   const browser = await chromium.launch();
+  if (PREVIEW) {
+    const tmp = path.join(OUT, '.preview');
+    fs.mkdirSync(tmp, { recursive: true });
+    const order = ['combos', 'maxpower', 'legendary'];
+    const parts = [];
+    for (const [k, name] of order.entries()) parts.push((await record(browser, name, CLIPS[name], k === order.length - 1)).out);
+    await browser.close();
+    fs.writeFileSync(path.join(tmp, 'parts.txt'), parts.map((f) => `file '${f}'`).join('\n') + '\n');
+    const out = path.join(OUT, 'app-preview-6.9in.mp4');
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'parts.txt'),
+      '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000', '-shortest', '-map', '0:v', '-map', '1:a',
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-r', '30', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', out]);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    console.log(path.relative(ROOT, out));
+    return;
+  }
   for (const [name, clip] of Object.entries(CLIPS)) {
     if (only && name !== only) continue;
     const r = await record(browser, name, clip);
