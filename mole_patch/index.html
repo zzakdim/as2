@@ -195,6 +195,28 @@ header .hearts { justify-self: end; }
   position: absolute; top: -6px; right: -4px; min-width: 22px; height: 22px; border-radius: 11px;
   background: var(--bad); color: #fff; font-size: .78rem; display: grid; place-items: center; padding: 0 6px;
 }
+.badge.ad { background: var(--accent); color: var(--accent-ink); font-size: .68rem; letter-spacing: .04em; }
+.admodal {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  background: color-mix(in srgb, #000 55%, transparent);
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  animation: overlayIn .18s ease-out;
+}
+.adcard {
+  width: min(100%, 360px); background: var(--panel); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+  border: 2px solid var(--line); box-shadow: var(--shadow); animation: cardIn .26s cubic-bezier(.2, 1.5, .5, 1);
+}
+.adtop { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.adlabel { background: var(--ink); color: var(--bg); border-radius: 6px; padding: 2px 8px; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+.adbody {
+  aspect-ratio: 16 / 10; max-width: 100%; border-radius: 14px; background: var(--r5); color: #1f2a33;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 12px;
+}
+.adbody svg { width: 64px; height: 64px; }
+.adbody b { font-family: var(--display); font-size: 1.2rem; }
+.adbody p { margin: 0; font-size: .82rem; font-weight: 700; max-width: 28ch; }
+.adbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.adbar i { display: block; height: 100%; width: 0; background: var(--accent); }
 .tip { text-align: center; color: var(--muted); font-size: .82rem; margin: 0; }
 .status { min-height: 2.6em; text-align: center; font-weight: 800; font-size: .92rem; margin: 0; display: grid; place-items: center; text-wrap: balance; }
 .status.warn { color: var(--bad); }
@@ -271,6 +293,19 @@ header .hearts { justify-self: end; }
   <div id="worlds"></div>
 </section>
 
+<div class="admodal" id="ad" hidden role="dialog" aria-modal="true" aria-labelledby="adTitle">
+  <div class="adcard">
+    <div class="adtop"><span class="adlabel">Ad</span><span id="adCount">Reward in 5s</span></div>
+    <div class="adbody">
+      <svg viewBox="0 0 100 100"><use href="#mole"/></svg>
+      <b id="adTitle">Rewarded ad</b>
+      <p>Stand-in for a real video ad. Watch to the end to get your hint.</p>
+    </div>
+    <div class="adbar"><i id="adBar"></i></div>
+    <button class="btn ghost" id="adBtn" type="button">Skip, no hint</button>
+  </div>
+</div>
+
 <main class="app" id="app" hidden>
   <header>
     <button class="back" id="toLevels" type="button">‹ Levels</button>
@@ -309,7 +344,7 @@ header .hearts { justify-self: end; }
     <button class="tool" id="tClear" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Clear X's</button>
     <button class="tool" id="tHint" type="button">
-      <span class="badge" id="hintCount">3</span>
+      <span class="badge ad" id="hintCount">AD</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>Hint</button>
     <button class="tool" id="tSniff" type="button">
       <span class="badge" id="sniffCount">2</span>
@@ -336,9 +371,9 @@ header .hearts { justify-self: end; }
   const LAST_LEVEL = LEVELS.length - 1;
   function levelInfo(level) {
     const L = LEVELS[level];
-    if (level === 0) return { n: L.n, world: { name: "Practice", color: "--r6" }, hints: 3, sniffs: 1, guesses: 0 };
+    if (level === 0) return { n: L.n, world: { name: "Practice", color: "--r6" }, sniffs: 1, guesses: 0 };
     const w = WORLDS.find(w => level >= w.from && level <= w.to);
-    return { n: L.n, hints: w.hints, sniffs: w.sniffs, guesses: L.guesses, world: w };
+    return { n: L.n, sniffs: w.sniffs, guesses: L.guesses, world: w };
   }
   const levelName = level => level === 0 ? "Practice" : `Level ${level}`;
   function makeLevel(level) {
@@ -357,7 +392,7 @@ header .hearts { justify-self: end; }
       level, n, sol: lv.sol, beds: lv.beds,
       cells: Array.from({ length: n }, () => Array(n).fill("")), // "", "mole", "flag", "reveal"
       lives: LIVES, time: n * 20, timeMax: n * 20, elapsed: 0, timed: S?.timed ?? false, started: false, over: false,
-      sniffs: info.sniffs, hints: info.hints, undo: [],
+      sniffs: info.sniffs, undo: [],
       cb: S?.cb ?? false,
     };
     if (pending) { clearTimeout(pending.timer); pending = null; }
@@ -445,9 +480,9 @@ header .hearts { justify-self: end; }
       heartsEl.innerHTML = Array.from({ length: LIVES }, (_, i) => `<svg class="${i < S.lives ? "" : "gone"}${lostNow && i === S.lives ? " lost" : ""}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
     }
     $("sniffCount").textContent = S.sniffs;
-    $("hintCount").textContent = S.hints;
+    $("hintCount").textContent = S.level === 0 ? "FREE" : "AD";
     $("tSniff").disabled = !S.sniffs || S.over;
-    $("tHint").disabled = !S.hints || S.over;
+    $("tHint").disabled = S.over;
     $("tUndo").disabled = !S.undo.length || S.over;
     $("cCb").setAttribute("aria-pressed", S.cb);
     boardEl.classList.toggle("cb", S.cb);
@@ -485,7 +520,7 @@ header .hearts { justify-self: end; }
 
   // ---------- clock ----------
   setInterval(() => {
-    if (!S || !S.started || S.over || document.hidden || view !== "game") return;
+    if (!S || !S.started || S.over || document.hidden || view !== "game" || !$("ad").hidden) return;
     S.elapsed++;
     if (!S.timed) return;
     S.time--; $("time").textContent = S.time;
@@ -573,32 +608,61 @@ header .hearts { justify-self: end; }
   }
   function hideOverlay() { $("overlay").hidden = true; }
 
+  // ---------- ads ----------
+  // Single integration point for a real ad network. rewarded() must resolve true only when the reward is earned.
+  // Ship: swap the stand-in for AdMob rewarded, wx.createRewardedVideoAd (WeChat), etc.
+  const Ads = {
+    rewarded(placement) { return standInRewardedAd(placement); },
+  };
+  const AD_SECONDS = 5;
+  function standInRewardedAd() {
+    return new Promise(resolve => {
+      const modal = $("ad"), btn = $("adBtn"), bar = $("adBar"), count = $("adCount");
+      let left = AD_SECONDS, earned = false;
+      const prevFocus = document.activeElement;
+      const tick = () => {
+        count.textContent = earned ? "Reward earned" : `Reward in ${left}s`;
+        bar.style.width = `${(AD_SECONDS - left) / AD_SECONDS * 100}%`;
+        btn.textContent = earned ? "Get hint" : "Skip, no hint";
+        btn.className = earned ? "btn" : "btn ghost";
+      };
+      const timer = setInterval(() => { if (--left <= 0) { earned = true; clearInterval(timer); } tick(); }, 1000);
+      bar.style.transition = calm.matches ? "none" : "width 1s linear";
+      tick(); modal.hidden = false; btn.focus();
+      btn.onclick = () => { clearInterval(timer); modal.hidden = true; bar.style.width = "0"; prevFocus?.focus?.(); resolve(earned); };
+    });
+  }
+
   // ---------- hint: the next deduction from what's on the board (X's are always correct) ----------
-  function useHint() {
-    if (S.over || !S.hints) return;
+  function planHint() {
     const n = S.n, open = new Uint8Array(n * n), mole = new Uint8Array(n * n);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { mole[y * n + x] = isMole(S.cells[y][x]) ? 1 : 0; open[y * n + x] = S.cells[y][x] === "" ? 1 : 0; }
     for (let m = 0; m < n * n; m++) if (mole[m]) for (let c = 0; c < n * n; c++) if (open[c] && conflictIdx(n, S.beds, m, c)) open[c] = 0;
     // first offer the squares already ruled out by a mole you found
     const ruled = [];
     for (let c = 0; c < n * n; c++) if (S.cells[Math.floor(c / n)][c % n] === "" && !open[c] && !mole[c]) ruled.push(c);
-    const step = ruled.length
-      ? { type: "elim", cells: ruled, text: "These squares share a row, column, bed or corner with a mole you found, so they're empty." }
-      : logicStep({ n, beds: S.beds, open, mole });
-    if (!step) {
-      // logic has run out: on coin-flip levels this is the designed 50/50
-      const flip = E.findCoinFlip({ n, beds: S.beds, open, mole }, S.sol);
-      if (flip) {
-        S.hints--; render();
-        say(`Logic runs out here. ${flip.unit.name} has two open squares and either one completes the garden. It's a true 50/50, so pick one.`);
-        $("status").dataset.hint = "1";
-        boardEl.querySelectorAll(".hint").forEach(el => el.classList.remove("hint"));
-        [flip.real, flip.decoy].sort((a, b) => a - b).forEach(c => boardEl.children[c].classList.add("hint"));
-        return;
-      }
+    if (ruled.length) return { type: "elim", cells: ruled, text: "These squares share a row, column, bed or corner with a mole you found, so they're empty." };
+    const step = logicStep({ n, beds: S.beds, open, mole });
+    if (step && step.type !== "stuck") return step;
+    // logic has run out: on coin-flip levels this is the designed 50/50
+    const flip = !step && E.findCoinFlip({ n, beds: S.beds, open, mole }, S.sol);
+    if (flip) return { type: "flip", cells: [flip.real, flip.decoy].sort((a, b) => a - b),
+      text: `Logic runs out here. ${flip.unit.name} has two open squares and either one completes the garden. It's a true 50/50, so pick one.` };
+    return null;
+  }
+  let hintBusy = false;
+  async function useHint() {
+    if (S.over || hintBusy) return;
+    if (!planHint()) { say("No step found. Try Sniff out to reveal a mole."); return; }
+    if (S.level !== 0) { // practice hints are free
+      hintBusy = true;
+      const earned = await Ads.rewarded("hint");
+      hintBusy = false;
+      if (!earned) { say("No hint this time. Watch the ad to the end to get one."); return; }
     }
-    if (!step || step.type === "stuck") { say("No step found. Try Sniff out to reveal a mole."); return; }
-    S.hints--;
+    const step = S.over ? null : planHint();
+    if (!step) return;
+    const n = S.n;
     if (step.type === "elim") pushUndo(step.cells.map(c => setMark(Math.floor(c / n), c % n, true)).filter(Boolean));
     render();
     say(step.text); $("status").dataset.hint = "1";
@@ -745,7 +809,7 @@ header .hearts { justify-self: end; }
       const sizes = [...new Set(w.sizes)], range = sizes.length > 1 ? `${sizes[0]}×${sizes[0]} to ${sizes.at(-1)}×${sizes.at(-1)}` : `${sizes[0]}×${sizes[0]}`;
       const tiles = [];
       for (let l = w.from; l <= w.to; l++) tiles.push(tile(l));
-      html += `<div class="world" style="--wc:var(${w.color})"><h2>${w.name} <small>Levels ${w.from}–${w.to} · ${range} · ${w.hints} ${w.hints === 1 ? "hint" : "hints"}</small></h2><p>${w.desc}</p><div class="tiles">${tiles.join("")}</div></div>`;
+      html += `<div class="world" style="--wc:var(${w.color})"><h2>${w.name} <small>Levels ${w.from}–${w.to} · ${range}</small></h2><p>${w.desc}</p><div class="tiles">${tiles.join("")}</div></div>`;
     }
     $("worlds").innerHTML = html;
     requestAnimationFrame(() => $("worlds").querySelector(".tile.next")?.scrollIntoView({ block: "center" }));

@@ -5,23 +5,23 @@
 //   size      board width (6 → 9)
 //   grade     hardest deduction needed (1 single square … 5 three-way squeeze), see engine.js logicStep
 //   hardSteps how many grade-3+ deductions the solve needs (rises inside each world)
-//   helpers   hints and sniffs per level (fall in later worlds)
+//   helpers   sniffs per level (fall in later worlds); hints cost a rewarded ad
 //   guesses   fair 50/50 coin flips (last world only): both options finish as a valid garden
 const fs = require("fs"), path = require("path");
 const E = require("../engine.js");
 
 const WORLDS = [
-  { name: "Seedlings", color: "--r0", from: 1, to: 12, size: [6, 7], grade: [1, 2], hard: [0, 0], window: 0, hints: 3, sniffs: 2,
+  { name: "Seedlings", color: "--r0", from: 1, to: 12, size: [6, 7], grade: [1, 2], hard: [0, 0], window: 0, sniffs: 2,
     desc: "Small gardens. Look for beds and lines with one open square." },
-  { name: "Vegetable Rows", color: "--r1", from: 13, to: 30, size: [7, 8], grade: [3, 3], hard: [1, 6], window: 3, hints: 3, sniffs: 2,
+  { name: "Vegetable Rows", color: "--r1", from: 13, to: 30, size: [7, 8], grade: [3, 3], hard: [1, 6], window: 3, sniffs: 2,
     desc: "Ask where a mole would leave a bed with nowhere to go." },
-  { name: "Orchard", color: "--r2", from: 31, to: 50, size: [8, 9], grade: [4, 4], hard: [3, 10], window: 4, hints: 2, sniffs: 1,
+  { name: "Orchard", color: "--r2", from: 31, to: 50, size: [8, 9], grade: [4, 4], hard: [3, 10], window: 4, sniffs: 1,
     desc: "Two beds squeezed into two rows or columns." },
-  { name: "Deep Burrows", color: "--r4", from: 51, to: 70, size: [9, 9], grade: [5, 5], hard: [6, 13], window: 4, hints: 1, sniffs: 1,
-    desc: "Three-way squeezes. One hint, one sniff." },
-  { name: "Old Roots", color: "--r7", from: 71, to: 85, size: [9, 9], grade: [4, 5], hard: [13, 17], window: 5, hints: 1, sniffs: 0,
+  { name: "Deep Burrows", color: "--r4", from: 51, to: 70, size: [9, 9], grade: [5, 5], hard: [6, 13], window: 4, sniffs: 1,
+    desc: "Three-way squeezes. One sniff per level." },
+  { name: "Old Roots", color: "--r7", from: 71, to: 85, size: [9, 9], grade: [4, 5], hard: [13, 17], window: 5, sniffs: 0,
     desc: "Long chains of hard deductions. No sniffing." },
-  { name: "Coin Toss Meadow", color: "--r3", from: 86, to: 100, size: [9, 9], grade: [3, 5], hard: [6, 10], window: 5, hints: 1, sniffs: 1,
+  { name: "Coin Toss Meadow", color: "--r3", from: 86, to: 100, size: [9, 9], grade: [3, 5], hard: [6, 10], window: 5, sniffs: 1,
     desc: "Logic runs out partway: two squares both fit, a true 50/50 you have the hearts to take. Levels 96–100 have two.", flips: lvl => lvl >= 96 ? 2 : 1 },
 ];
 
