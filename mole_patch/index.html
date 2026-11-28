@@ -251,6 +251,11 @@ header .hearts { justify-self: end; }
 .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 @media (max-width: 380px) { .rules div { font-size: .76rem; } .board { gap: 3px; } header h1 { font-size: 1.45rem; } .tool { font-size: .72rem; } }
+/* tablets: same layout, scaled up so the board fills the screen */
+@media (min-width: 760px) and (min-height: 900px) {
+  .app, .home, .levels { zoom: 1.45; }
+  .home { min-height: calc(88vh / 1.45); }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 

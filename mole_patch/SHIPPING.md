@@ -1,7 +1,97 @@
 # Mole Patch: shipping to the App Store
 
-The game is a web app wrapped in a native iOS shell with [Capacitor](https://capacitorjs.com). Plugins:
-AdMob rewarded ads (hints), haptics, native storage for progress, status bar.
+The game is a web app in a native iOS shell ([Capacitor](https://capacitorjs.com)), released with
+[fastlane](https://fastlane.tools). Almost everything App Store Connect asks for lives in this repo as files,
+and one command uploads it.
+
+## What is automated, and what isn't
+
+| Step | How |
+|---|---|
+| Register bundle ID, create the app record | `fastlane setup` (Apple ID login once; Apple's API can't create apps) |
+| Screenshots, iPhone 6.9" and iPad 13" | Generated from the game: `fastlane screenshots` |
+| Name, subtitle, description, keywords, promo text | `fastlane/metadata/en-US/*.txt` |
+| Categories, price (free), copyright, age rating, review notes | `fastlane/Deliverfile`, `fastlane/age_rating.json`, `fastlane/metadata/review_information/` |
+| App Privacy answers | `fastlane/app_privacy_details.json` via `fastlane privacy` (Apple ID login) |
+| Signing certificates and profiles | Automatic, using the API key, during `fastlane beta` |
+| Build, upload to TestFlight | `fastlane beta` |
+| Export compliance, content rights, submit for review | `fastlane release` |
+| **Manual:** Apple Developer membership, API key | Once, on the web (below) |
+| **Manual:** AdMob app, ad unit, consent messages | AdMob has no setup API (below) |
+| **Manual:** hosting the privacy policy, support page, `app-ads.txt` | Templates in `site/` |
+
+## One-time setup (about 20 minutes)
+
+1. **Apple Developer Program** membership.
+2. **App Store Connect API key**: App Store Connect › Users and Access › Integrations › App Store Connect API ›
+   generate a key with the App Manager role. Download the `.p8` and keep it outside the repo.
+3. **On your Mac** (Xcode 16 or later, Node, Ruby):
+
+   ```bash
+   cd mole_patch
+   ```
+
+   ```bash
+   npm install && bundle install
+   ```
+
+   ```bash
+   cp fastlane/.env.example fastlane/.env
+   ```
+
+   Fill in `fastlane/.env`: key ID, issuer ID, `.p8` path, team ID, bundle ID, Apple ID, URLs, review contact.
+   It is git-ignored.
+4. **Host `site/`** anywhere static (GitHub Pages, Netlify, your domain). Fill in the contact email and date in
+   `privacy.html` and `support.html` first. Put the two URLs in `.env`.
+5. **AdMob** (admob.google.com): add an iOS app, then one **Rewarded** ad unit. Then:
+   - `ios/App/App/Info.plist` › `GADApplicationIdentifier`: your AdMob **app** ID (now Google's test ID).
+   - `index.html` › `AD_CONFIG`: your rewarded **ad unit** ID, and `testing: false`.
+   - `Info.plist` › `SKAdNetworkItems`: paste Google's full list from the
+     [Google Mobile Ads iOS quick start](https://developers.google.com/admob/ios/quick-start) (only Google's own ID is in now).
+   - AdMob › Privacy & messaging: create the European consent message and the iOS tracking (IDFA) explainer.
+   - `site/app-ads.txt`: your publisher ID, hosted at the root of the domain in your listing's marketing or support URL.
+6. **Check the privacy answers** in `fastlane/app_privacy_details.json` against Google's current
+   "Prepare for Apple's App Store data disclosure requirements" page for the Mobile Ads SDK. They are a legal
+   declaration; the file is a starting point based on Google's published list.
+
+## Release
+
+Run from `mole_patch/`:
+
+```bash
+bundle exec fastlane setup
+```
+
+```bash
+bundle exec fastlane privacy
+```
+
+```bash
+bundle exec fastlane listing
+```
+
+```bash
+bundle exec fastlane beta
+```
+
+Install from TestFlight and run the phone checks below. Then:
+
+```bash
+bundle exec fastlane release
+```
+
+Later updates: change the version in Xcode (target **App** › General › Version), then `listing` (if the text or
+screenshots changed), `beta`, `release`. Add `fastlane/metadata/en-US/release_notes.txt` for updates; the first
+version must not have release notes.
+
+## Phone checks before `release`
+
+- [ ] First hint: tracking prompt appears, then an ad; the hint arrives only after the ad finishes.
+- [ ] Close an ad early: no hint.
+- [ ] Airplane mode: hints are free with a note, and the game works offline.
+- [ ] Haptics on X, dig, wrong guess and win.
+- [ ] Progress survives quitting and relaunching.
+- [ ] Notch and home-indicator spacing on a recent iPhone, an iPhone SE and an iPad.
 
 ## Project layout
 
@@ -9,80 +99,17 @@ AdMob rewarded ads (hints), haptics, native storage for progress, status bar.
 |---|---|
 | `index.html` | The whole game UI. Also publishes as the web preview. |
 | `engine.js` | Logic solver, difficulty grading, level generator. |
-| `levels.js` | 100 pre-built levels. Generated, do not edit. |
-| `tools/build_levels.js` | Regenerates `levels.js` (`npm run levels`). |
-| `tools/build_web.js` | Builds `www/` for the app: full HTML document, bundled fonts (`npm run build`). |
-| `tools/build_art.js` | Renders the app icon and launch image into `assets/art` and the Xcode asset catalog. |
-| `ios/` | The Xcode project (Swift Package Manager, no CocoaPods). |
+| `levels.js` | 100 pre-built levels. Generated: `npm run levels`. |
+| `tools/build_web.js` | Builds `www/` for the app (`npm run build`). |
+| `tools/build_art.js` | Renders the app icon and launch image. |
+| `tools/screenshots.js` | Renders App Store screenshots from the built game. |
+| `ios/` | Xcode project (Swift Package Manager). |
+| `fastlane/` | Release lanes and every App Store Connect answer. |
+| `site/` | Privacy policy, support page, `app-ads.txt` to host. |
 
-## Run it on a Mac
+## If something fails
 
-Needs Xcode 16 or later.
-
-```bash
-cd mole_patch
-```
-
-```bash
-npm install
-```
-
-```bash
-npm run ios
-```
-
-That builds `www/`, copies it into the Xcode project and opens Xcode. In Xcode: select the **App** target,
-then **Signing & Capabilities**, pick your team, and run on a simulator or a phone.
-After changing any game file, run `npm run build && npx cap sync ios` again.
-
-Ads in this build are Google's **test ads**, so tapping them is safe.
-
-## Before submitting
-
-### Accounts
-- [ ] Apple Developer Program membership.
-- [ ] AdMob account, with an iOS app and one **Rewarded** ad unit.
-- [ ] A small website for the support URL, privacy policy and `app-ads.txt`.
-
-### Identity
-- [ ] Choose the bundle ID. It is the placeholder `app.molepatch.game` in `capacitor.config.json` and in Xcode
-      (target **App** › General › Bundle Identifier). It cannot change after the first upload.
-- [ ] Check the name "Mole Patch" is free on the App Store.
-- [ ] Version and build number: Xcode › target **App** › General.
-
-### Ads (switch from test to live)
-- [ ] `ios/App/App/Info.plist`: replace `GADApplicationIdentifier` (now Google's test app ID) with your AdMob **app** ID.
-- [ ] `index.html`, `AD_CONFIG`: set `iosRewardedHint` to your rewarded **ad unit** ID and `testing: false`.
-- [ ] `Info.plist` › `SKAdNetworkItems`: add Google's full list of ad network IDs from the
-      [Google Mobile Ads iOS quick start](https://developers.google.com/admob/ios/quick-start). Only Google's own ID is in now.
-- [ ] AdMob › Privacy & messaging: create the European consent message and the iOS tracking (IDFA) explainer.
-      The app already shows the consent form when Google says it is required, and Apple's tracking prompt
-      just before the first ad.
-- [ ] Publish `app-ads.txt` on your website and link the site in the App Store listing.
-- [ ] Set the AdMob maximum ad content rating to suit the age rating you choose.
-
-### Privacy
-- [ ] Privacy policy page, covering Google AdMob and the advertising identifier.
-- [ ] App Store Connect › App Privacy: declare what the Google Mobile Ads SDK collects
-      (Google keeps a guide: "Prepare for Apple's App Store data disclosure requirements").
-      The game itself collects nothing; progress stays on the device.
-- [ ] Privacy manifest: `ios/App/App/PrivacyInfo.xcprivacy` covers the app's own storage use.
-      Capacitor and the Google SDK include their own.
-
-### Store listing
-- [ ] Screenshots: 6.9" iPhone (1320 × 2868). The app is set up for iPad too, so 13" iPad screenshots are
-      required unless you make it iPhone-only (target **App** › General › Supported Destinations).
-- [ ] Description, keywords, subtitle, category (Games › Puzzle), support URL.
-- [ ] Age rating questionnaire.
-
-### Test on a real phone
-- [ ] First hint: tracking prompt appears, then a test ad; the hint arrives only after the ad finishes.
-- [ ] Close an ad early: no hint.
-- [ ] Airplane mode: hints are free with a note, and the game works offline (fonts are bundled).
-- [ ] Haptics on X, dig, wrong guess and win.
-- [ ] Progress survives quitting and relaunching.
-- [ ] Notch and home-indicator spacing on a recent iPhone and an iPhone SE.
-
-### Upload
-- [ ] Xcode › Product › Archive, then Distribute App › App Store Connect.
-- [ ] TestFlight round with a few players before release.
+- **Age rating upload rejected:** Apple adds questions now and then. Run `bundle update fastlane` and compare
+  `fastlane/age_rating.json` with the fields fastlane lists in the error.
+- **Price not set:** set Free once in App Store Connect › Pricing and Availability.
+- **Signing errors in `beta`:** check `TEAM_ID`, and that the API key has the App Manager or Admin role.

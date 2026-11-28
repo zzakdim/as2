@@ -1,0 +1,116 @@
+# Mole Patch release automation. Run from mole_patch/:  bundle exec fastlane <lane>
+# Credentials come from fastlane/.env (see .env.example).
+#
+#   setup      once: register the bundle ID and create the App Store Connect app (Apple ID login)
+#   privacy    upload App Privacy answers from app_privacy_details.json (Apple ID login)
+#   listing    screenshots + text + categories + age rating + price (API key)
+#   beta       build, sign, upload to TestFlight (API key)
+#   release    submit the latest TestFlight build for App Review (API key)
+default_platform(:ios)
+
+XCODEPROJ = "ios/App/App.xcodeproj"
+
+platform :ios do
+  def api_key
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH")
+    )
+  end
+
+  def bundle_id
+    ENV["APP_IDENTIFIER"] || "app.molepatch.game"
+  end
+
+  desc "Once: register the bundle ID and create the app record. Apple's API can't create apps, so this logs in with your Apple ID (2FA once)."
+  lane :setup do
+    create_app_online(
+      username: ENV.fetch("FASTLANE_USER"),
+      app_identifier: bundle_id,
+      app_name: "Mole Patch",
+      language: "en-US",
+      sku: "molepatch-ios-1",
+      platforms: ["ios"],
+      team_id: ENV["TEAM_ID"]
+    )
+  end
+
+  desc "Upload App Privacy answers. Apple's API key can't do this, so it logs in with your Apple ID."
+  lane :privacy do
+    upload_app_privacy_details_to_app_store(
+      username: ENV.fetch("FASTLANE_USER"),
+      app_identifier: bundle_id,
+      json_path: "fastlane/app_privacy_details.json"
+    )
+  end
+
+  desc "Build the web game and copy it into the Xcode project"
+  lane :web do
+    sh("cd .. && npm run build && npx cap sync ios")
+  end
+
+  desc "Render App Store screenshots from the game"
+  lane :screenshots do
+    web
+    sh("cd .. && node tools/screenshots.js")
+  end
+
+  desc "Upload the store listing: screenshots, text, categories, age rating, price. No binary."
+  lane :listing do
+    screenshots
+    deliver(
+      api_key: api_key,
+      app_identifier: bundle_id,
+      skip_binary_upload: true,
+      overwrite_screenshots: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
+
+  desc "Build a signed App Store build and upload it to TestFlight"
+  lane :beta do
+    key = api_key
+    web
+    update_code_signing_settings(
+      path: XCODEPROJ, targets: ["App"], use_automatic_signing: true,
+      team_id: ENV.fetch("TEAM_ID"), bundle_identifier: bundle_id
+    )
+    increment_build_number(
+      xcodeproj: XCODEPROJ,
+      build_number: latest_testflight_build_number(api_key: key, app_identifier: bundle_id, initial_build_number: 0) + 1
+    )
+    # xcodebuild signs with the same API key, creating certificates and profiles as needed
+    auth = "-allowProvisioningUpdates -authenticationKeyPath #{ENV.fetch('ASC_KEY_PATH')} " \
+           "-authenticationKeyID #{ENV.fetch('ASC_KEY_ID')} -authenticationKeyIssuerID #{ENV.fetch('ASC_ISSUER_ID')}"
+    build_app(
+      project: XCODEPROJ,
+      scheme: "App",
+      configuration: "Release",
+      export_method: "app-store",
+      xcargs: auth,
+      export_xcargs: auth,
+      output_directory: "build",
+      clean: true
+    )
+    upload_to_testflight(api_key: key, app_identifier: bundle_id, skip_waiting_for_build_processing: true)
+  end
+
+  desc "Submit the latest TestFlight build for App Review, with the current listing"
+  lane :release do
+    key = api_key
+    deliver(
+      api_key: key,
+      app_identifier: bundle_id,
+      build_number: latest_testflight_build_number(api_key: key, app_identifier: bundle_id).to_s,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      submit_for_review: true,
+      automatic_release: true,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
+end

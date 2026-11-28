@@ -1,0 +1,29 @@
+One mole hides in every garden bed. Find them all.
+
+Mole Patch is a calm logic puzzle about placing moles on a colorful garden grid. The rules fit on one line:
+• One mole in every colored bed
+• One mole in every row and every column
+• Moles never touch, not even diagonally
+
+Tap to mark a square as empty, drag to mark a whole stretch, double-tap to dig. Dig in the wrong place and you lose a heart.
+
+NO GUESSING
+Every puzzle is checked by a solver before it ships. You can always work out the next move with logic alone, until the final meadow, where a fair 50/50 is part of the challenge.
+
+HINTS THAT TEACH
+Stuck? A hint shows the next step and explains why it works, like "Bed B fits only in row 4, so the rest of that row is empty." You learn the tricks instead of just getting answers.
+
+100 LEVELS, SIX GARDENS
+• Seedlings: warm-up gardens
+• Vegetable Rows: think about where moles would leave a bed with nowhere to go
+• Orchard: squeeze two beds into two rows
+• Deep Burrows: three-way squeezes
+• Old Roots: long chains of reasoning
+• Coin Toss Meadow: logic runs out once, and you need the hearts to take the chance
+
+ALSO
+• Plays offline
+• Undo, clear and optional timer
+• Bed labels for color-blind players
+• Light and dark mode
+• Free to play; hints are paid for by an optional short ad

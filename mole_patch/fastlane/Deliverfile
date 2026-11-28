@@ -1,0 +1,32 @@
+# Store listing settings for `deliver` (used by the listing and release lanes).
+# Text lives in fastlane/metadata/en-US/*.txt; screenshots are generated into fastlane/screenshots.
+metadata_path "./fastlane/metadata"
+screenshots_path "./fastlane/screenshots"
+
+primary_category "GAMES"
+primary_first_sub_category "GAMES_PUZZLE"
+primary_second_sub_category "GAMES_BOARD"
+secondary_category "ENTERTAINMENT"
+
+copyright "#{Time.now.year} #{ENV['COPYRIGHT_HOLDER']}"
+price_tier 0 # free
+app_rating_config_path "./fastlane/age_rating.json"
+
+support_url("en-US" => ENV["SUPPORT_URL"]) if ENV["SUPPORT_URL"]
+privacy_url("en-US" => ENV["PRIVACY_URL"]) if ENV["PRIVACY_URL"]
+marketing_url("en-US" => ENV["MARKETING_URL"]) if ENV["MARKETING_URL"].to_s != ""
+
+if ENV["REVIEW_EMAIL"].to_s != ""
+  app_review_information(
+    first_name: ENV["REVIEW_FIRST_NAME"],
+    last_name: ENV["REVIEW_LAST_NAME"],
+    email_address: ENV["REVIEW_EMAIL"],
+    phone_number: ENV["REVIEW_PHONE"],
+    demo_required: false
+  )
+end
+
+submission_information(
+  export_compliance_uses_encryption: false,
+  content_rights_contains_third_party_content: false
+)
