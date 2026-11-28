@@ -641,7 +641,7 @@ header .hearts { justify-self: end; }
     rewarded(placement) { return Native.isNative && Native.plugins.AdMob ? nativeRewardedAd(placement) : standInRewardedAd(placement).then(ok => ok ? "earned" : "cancelled"); },
   };
   // AdMob rewarded unit for hints. This is Google's public TEST unit: replace it and set testing: false before release (SHIPPING.md).
-  const AD_CONFIG = { iosRewardedHint: "ca-app-pub-3940256099942544/1712485313", testing: true };
+  const AD_CONFIG = { iosRewardedHint: "ca-app-pub-6694593592282571/9348586296", testing: false };
   let adsSetup = null, adReady = null;
   function setupAds() { // once per launch: start the SDK, then show Google's privacy consent form where the law requires it
     return adsSetup ||= (async () => {

@@ -20,7 +20,7 @@ platform :ios do
   end
 
   def bundle_id
-    ENV["APP_IDENTIFIER"] || "app.molepatch.game"
+    ENV["APP_IDENTIFIER"] || "com.bonepile.molepatch"
   end
 
   desc "Once: register the bundle ID and create the app record. Apple's API can't create apps, so this logs in with your Apple ID (2FA once)."
