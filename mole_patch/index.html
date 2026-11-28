@@ -54,15 +54,57 @@ body {
 .app { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
 header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
-header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; margin: 0; text-align: center; letter-spacing: .01em; min-width: 5.4em; }
-.lvl { display: flex; align-items: center; gap: 2px; }
-.arrow { border: 0; background: none; color: var(--muted); font-size: 1.6rem; line-height: 1; padding: 4px 6px; cursor: pointer; border-radius: 8px; font-family: var(--display); }
-.arrow:disabled { opacity: .25; cursor: default; }
-.arrow:focus-visible { outline: 3px solid var(--accent); }
+header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; margin: 0; letter-spacing: .01em; line-height: 1.1; }
+.ttl { text-align: center; }
+.sub { display: block; font-size: .78rem; font-weight: 800; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.back {
+  justify-self: start; border: 2px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px;
+  padding: 6px 12px 6px 9px; font-family: var(--display); font-weight: 600; font-size: .9rem; cursor: pointer; box-shadow: var(--shadow);
+}
+.back:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+header .hearts { justify-self: end; }
+
+/* ---- start screen ---- */
+.home { max-width: 460px; margin: 0 auto; min-height: 88vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+.home-art { position: relative; width: min(62vw, 230px); aspect-ratio: 1; }
+.home-art .plot { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; transform: rotate(-6deg); }
+.home-art .plot span { border-radius: 12px; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .1); }
+.home-art svg { position: absolute; width: 48%; left: 26%; top: 22%; animation: peek 2.6s ease-in-out infinite; }
+@keyframes peek { 0%, 100% { transform: translateY(14%); } 18%, 70% { transform: translateY(-4%); } }
+.home h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.6rem, 12vw, 3.6rem); margin: 0; line-height: 1; letter-spacing: -.01em; }
+.home .tag { margin: 0; color: var(--muted); font-weight: 800; max-width: 30ch; }
+.home .btn { font-size: 1.15rem; padding: 12px 28px; min-width: 220px; }
+.home .stack { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.home .btn small { display: block; font-size: .78rem; opacity: .85; font-weight: 500; }
+.progress { color: var(--muted); font-weight: 800; font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+/* ---- level select ---- */
+.levels { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.levels-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.levels-head h1 { font-family: var(--display); font-size: 1.6rem; margin: 0; }
+.world { display: flex; flex-direction: column; gap: 10px; }
+.world h2 { font-family: var(--display); font-size: 1.2rem; margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.world h2 small { font-family: var(--body); font-size: .8rem; color: var(--muted); font-weight: 800; }
+.world p { margin: 0; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tile {
+  position: relative; aspect-ratio: 1; max-width: 100%; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--wc); color: #2b2117; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-family: var(--display); font-weight: 700; font-size: 1.4rem;
+}
+.tile:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tile:active { transform: translateY(2px); }
+.tile .stars { display: flex; gap: 2px; }
+.tile .stars svg { width: 13px; height: 13px; }
+.tile .stars svg.off { opacity: .25; filter: grayscale(1); }
+.tile.locked { cursor: default; opacity: .45; filter: saturate(.4); }
+.tile.locked:active { transform: none; }
+.tile.next { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14), 0 0 0 3px var(--ink); }
+.tile.wide { grid-column: span 2; aspect-ratio: auto; font-size: 1.1rem; padding: 10px; }
 .hearts { display: flex; gap: 4px; }
 .hearts svg { width: 22px; height: 22px; transition: transform .2s, opacity .2s; }
 .hearts svg.gone { opacity: .2; transform: scale(.8); filter: grayscale(1); }
-.streak { justify-self: end; font-family: var(--display); font-weight: 600; font-size: .9rem; color: var(--muted); white-space: nowrap; }
 
 .hud { display: flex; gap: 10px; }
 .hud .pill { flex: 1; }
@@ -206,11 +248,34 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   </defs>
 </svg>
 
-<main class="app" id="app">
+<section class="home" id="home">
+  <div class="home-art" aria-hidden="true">
+    <div class="plot"><span style="background:var(--r1)"></span><span style="background:var(--r0)"></span><span style="background:var(--r3)"></span><span style="background:var(--r5)"></span><span style="background:var(--r6)"></span><span style="background:var(--r2)"></span><span style="background:var(--r4)"></span><span style="background:var(--r7)"></span><span style="background:var(--r8)"></span></div>
+    <svg viewBox="0 0 100 100"><use href="#mole"/></svg>
+  </div>
+  <h1>Mole Patch</h1>
+  <p class="tag">One mole hides in every garden bed. Work out where, without guessing.</p>
+  <div class="stack">
+    <button class="btn" id="play" type="button">Play<small id="playSub">Practice</small></button>
+    <button class="btn ghost" id="openLevels" type="button">Choose a level</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</section>
+
+<section class="levels" id="levels" hidden>
+  <div class="levels-head">
+    <button class="back" id="levelsBack" type="button">‹ Home</button>
+    <h1>Levels</h1>
+    <span></span>
+  </div>
+  <div id="worlds"></div>
+</section>
+
+<main class="app" id="app" hidden>
   <header>
+    <button class="back" id="toLevels" type="button">‹ Levels</button>
+    <div class="ttl"><h1 id="title">Practice</h1><span class="sub" id="worldName"></span></div>
     <div class="hearts" id="hearts" aria-label="Lives"></div>
-    <div class="lvl"><button class="arrow" id="prev" type="button" aria-label="Previous level">‹</button><h1 id="title">Practice</h1><button class="arrow" id="next" type="button" aria-label="Next level">›</button></div>
-    <div class="streak" id="streak">Streak 0</div>
   </header>
 
   <section class="hud">
@@ -265,7 +330,19 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
   // Level 0 is a hand-picked 5×5 practice garden (one-square bed gives an obvious first move).
   const PRACTICE = { sol: [4, 1, 3, 0, 2], beds: "BBCCA BBCCC DBCCC DDDCE DDEEE".split(" ").map(r => [...r].map(c => c.charCodeAt(0) - 65)) };
-  const sizeFor = level => level === 0 ? 5 : Math.min(9, 6 + level); // 1→7×7, 2→8×8, 3+→9×9
+  // Difficulty comes from the hardest deduction a board needs (see logicStep grades), plus board size and fewer helpers.
+  const WORLDS = [
+    { name: "Seedlings", color: "--r0", desc: "Small gardens. Look for beds and lines with one open square.", from: 1, to: 8, sizes: [6, 6, 6, 7, 7, 7, 7, 7], grade: [1, 2], hints: 3, sniffs: 2 },
+    { name: "Vegetable Rows", color: "--r1", desc: "Ask where a mole would leave a bed with nowhere to go.", from: 9, to: 16, sizes: [7, 7, 7, 8, 8, 8, 8, 8], grade: [3, 3], hints: 3, sniffs: 2 },
+    { name: "Orchard", color: "--r2", desc: "Two beds squeezed into two rows or columns.", from: 17, to: 24, sizes: [8, 8, 8, 9, 9, 9, 9, 9], grade: [4, 4], hints: 2, sniffs: 1 },
+    { name: "Deep Burrows", color: "--r4", desc: "Three-way squeezes. One hint, one sniff.", from: 25, to: 30, sizes: [9, 9, 9, 9, 9, 9], grade: [5, 5], hints: 1, sniffs: 1 },
+  ];
+  const LAST_LEVEL = WORLDS[WORLDS.length - 1].to;
+  function levelInfo(level) {
+    if (level === 0) return { n: 5, world: { name: "Practice", color: "--r6" }, hints: 3, sniffs: 1 };
+    const w = WORLDS.find(w => level >= w.from && level <= w.to);
+    return { n: w.sizes[level - w.from], grade: w.grade, hints: w.hints, sniffs: w.sniffs, world: w };
+  }
   const levelName = level => level === 0 ? "Practice" : `Level ${level}`;
 
   // ---------- logic solver: only deductions a person can make, used by the generator and Hint ----------
@@ -279,6 +356,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     for (let i = start; i < arr.length; i++) yield* subsets(arr, k, i + 1, [...pre, arr[i]]);
   }
   const numList = a => a.map(v => v + 1).join(", ");
+  // Steps are tried easiest-first, and each carries a grade:
+  // 1 one open square left · 2 one bed in one line (or vice versa) · 3 "nowhere to go" · 4 two-way squeeze · 5 three-or-more-way squeeze
   function logicStep({ n, beds, open, mole }) {
     const units = [];
     for (let i = 0; i < n; i++) {
@@ -289,38 +368,41 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     }
     const live = units.filter(u => !u.cells.some(c => mole[c])).map(u => ({ ...u, open: u.cells.filter(c => open[c]) }));
     if (live.some(u => !u.open.length)) return { type: "stuck" };
-    // 1. a row, column or bed with one open square left
-    for (const u of live) if (u.open.length === 1) return { type: "place", cells: [u.open[0]], text: `${u.name} has only one open square left, so the mole is there. Double-tap it.` };
-    // 2. a mole here would leave another row, column or bed with nowhere to go
+    for (const u of live) if (u.open.length === 1)
+      return { type: "place", g: 1, cells: [u.open[0]], text: `${u.name} has only one open square left, so the mole is there. Double-tap it.` };
+    const liveBeds = live.filter(u => u.kind === "bed"), bedOf = c => beds[Math.floor(c / n)][c % n];
+    const squeeze = size => {
+      for (const kind of ["row", "col"]) {
+        const lineOf = c => kind === "row" ? Math.floor(c / n) : c % n, word = kind === "row" ? "row" : "column";
+        for (const sub of subsets(liveBeds, size)) {
+          const L = [...new Set(sub.flatMap(b => b.open.map(lineOf)))].sort((a, b) => a - b);
+          if (L.length !== size) continue;
+          const ids = new Set(sub.map(b => b.i)), kill = [];
+          for (let c = 0; c < n * n; c++) if (open[c] && L.includes(lineOf(c)) && !ids.has(bedOf(c))) kill.push(c);
+          if (kill.length) return { cells: kill, text: size === 1
+            ? `${sub[0].name} fits only in ${word} ${L[0] + 1}, so the rest of that ${word} is empty.`
+            : `${sub.map(b => b.name).join(", ")} fit only in ${word}s ${numList(L)}, so no other bed can use those ${word}s.` };
+        }
+        for (const sub of subsets(live.filter(u => u.kind === kind), size)) {
+          const B = [...new Set(sub.flatMap(l => l.open.map(bedOf)))].sort((a, b) => a - b);
+          if (B.length !== size) continue;
+          const ids = new Set(sub.map(l => l.i)), kill = [];
+          for (let c = 0; c < n * n; c++) if (open[c] && B.includes(bedOf(c)) && !ids.has(lineOf(c))) kill.push(c);
+          if (kill.length) return { cells: kill, text: size === 1
+            ? `${sub[0].name} only touches bed ${GLYPHS[B[0]]}, so the rest of that bed is empty.`
+            : `${word[0].toUpperCase() + word.slice(1)}s ${numList(sub.map(l => l.i))} only touch beds ${B.map(k => GLYPHS[k]).join(", ")}, so the rest of those beds is empty.` };
+        }
+      }
+      return null;
+    };
+    let sq = squeeze(1);
+    if (sq) return { type: "elim", g: 2, ...sq };
     for (let c = 0; c < n * n; c++) {
       if (!open[c]) continue;
       for (const v of live) if (!v.cells.includes(c) && v.open.every(o => conflictIdx(n, beds, c, o)))
-        return { type: "elim", cells: [c], text: `A mole here would leave ${v.name} with nowhere to go, so it gets an X.` };
+        return { type: "elim", g: 3, cells: [c], text: `A mole here would leave ${v.name} with nowhere to go, so it gets an X.` };
     }
-    // 3. k beds squeezed into k rows/columns, or k rows/columns squeezed into k beds
-    const liveBeds = live.filter(u => u.kind === "bed"), bedOf = c => beds[Math.floor(c / n)][c % n];
-    for (let size = 1; size < liveBeds.length; size++) for (const kind of ["row", "col"]) {
-      const lineOf = c => kind === "row" ? Math.floor(c / n) : c % n, word = kind === "row" ? "row" : "column";
-      const liveLines = live.filter(u => u.kind === kind);
-      for (const sub of subsets(liveBeds, size)) {
-        const L = [...new Set(sub.flatMap(b => b.open.map(lineOf)))].sort((a, b) => a - b);
-        if (L.length !== size) continue;
-        const ids = new Set(sub.map(b => b.i)), kill = [];
-        for (let c = 0; c < n * n; c++) if (open[c] && L.includes(lineOf(c)) && !ids.has(bedOf(c))) kill.push(c);
-        if (kill.length) return { type: "elim", cells: kill, text: size === 1
-          ? `${sub[0].name} fits only in ${word} ${L[0] + 1}, so the rest of that ${word} is empty.`
-          : `${sub.map(b => b.name).join(", ")} fit only in ${word}s ${numList(L)}, so no other bed can use those ${word}s.` };
-      }
-      for (const sub of subsets(liveLines, size)) {
-        const B = [...new Set(sub.flatMap(l => l.open.map(bedOf)))].sort((a, b) => a - b);
-        if (B.length !== size) continue;
-        const ids = new Set(sub.map(l => l.i)), kill = [];
-        for (let c = 0; c < n * n; c++) if (open[c] && B.includes(bedOf(c)) && !ids.has(lineOf(c))) kill.push(c);
-        if (kill.length) return { type: "elim", cells: kill, text: size === 1
-          ? `${sub[0].name} only touches bed ${GLYPHS[B[0]]}, so the rest of that bed is empty.`
-          : `${word[0].toUpperCase() + word.slice(1)}s ${numList(sub.map(l => l.i))} only touch beds ${B.map(k => GLYPHS[k]).join(", ")}, so the rest of those beds is empty.` };
-      }
-    }
+    for (let size = 2; size < liveBeds.length; size++) if ((sq = squeeze(size))) return { type: "elim", g: size === 2 ? 4 : 5, ...sq };
     return null;
   }
   function applyLogic(st, step) {
@@ -330,25 +412,27 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       for (let c = 0; c < n * n; c++) if (open[c] && conflictIdx(n, beds, m, c)) open[c] = 0;
     } else step.cells.forEach(c => open[c] = 0);
   }
-  // true if the whole board can be solved one deduction at a time, with no guessing
-  function solvesByLogic(n, beds) {
+  // hardest step needed to solve the board with no guessing, or 0 if logic alone can't finish it
+  function gradeBoard(n, beds) {
     const st = { n, beds, open: new Uint8Array(n * n).fill(1), mole: new Uint8Array(n * n) };
+    let hardest = 0;
     for (let placed = 0; placed < n;) {
       const step = logicStep(st);
-      if (!step || step.type === "stuck") return false;
+      if (!step || step.type === "stuck") return 0;
+      hardest = Math.max(hardest, step.g);
       applyLogic(st, step);
       if (step.type === "place") placed++;
     }
-    return true;
+    return hardest;
   }
 
-  // ---------- puzzle generator (seeded, one solution, solvable by logic alone) ----------
+  // ---------- puzzle generator (seeded, one solution, solvable by logic alone, graded to its world) ----------
   function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   function makeLevel(level) {
     if (level === 0) return { n: 5, sol: PRACTICE.sol, beds: PRACTICE.beds.map(r => [...r]) };
-    const N = sizeFor(level), r = rng(level * 7919 + 13);
+    const info = levelInfo(level), N = info.n, r = rng(level * 7919 + 13);
     const inside = (y, x) => y >= 0 && y < N && x >= 0 && x < N;
     const placeMoles = () => {
       const p = [], used = Array(N).fill(false);
@@ -399,7 +483,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       const p = placeMoles(), g = growBeds(p);
       for (let it = 0; it < 300; it++) {
         const s = otherSolution(g, p);
-        if (!s) { if (solvesByLogic(N, g)) return { n: N, sol: p, beds: g }; break; }
+        if (!s) { const gr = gradeBoard(N, g); if (gr >= info.grade[0] && gr <= info.grade[1]) return { n: N, sol: p, beds: g }; break; }
         // move one square of the rival solution into a neighbouring bed to break it
         let done = false;
         for (const y of shuffle(s.map((_, i) => i).filter(i => s[i] !== p[i]), r)) {
@@ -424,13 +508,13 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   let S;
 
   function newGame(level) {
-    const lv = makeLevel(level), n = lv.n;
+    const lv = makeLevel(level), n = lv.n, info = levelInfo(level);
     S = {
       level, n, sol: lv.sol, beds: lv.beds,
       cells: Array.from({ length: n }, () => Array(n).fill("")), // "", "mole", "flag", "reveal"
       lives: LIVES, time: n * 20, timeMax: n * 20, elapsed: 0, timed: S?.timed ?? false, started: false, over: false,
-      sniffs: n <= 5 ? 1 : 2, hints: 3, undo: [],
-      streak: S?.streak ?? 0, cb: S?.cb ?? false,
+      sniffs: info.sniffs, hints: info.hints, undo: [],
+      cb: S?.cb ?? false,
     };
     if (pending) { clearTimeout(pending.timer); pending = null; }
     drag = null; lastTap = null;
@@ -502,13 +586,13 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (broken.size && !S.over && !$("status").dataset.hint) say("A row, column or bed has no room left. One of your X's is wrong.", true, true);
     else if (!broken.size && $("status").dataset.broken) say("");
     $("title").textContent = levelName(S.level);
-    $("prev").disabled = S.level === 0;
+    const w = levelInfo(S.level).world;
+    $("worldName").textContent = S.level === 0 ? `${S.n}×${S.n} warm-up` : `${w.name} · ${S.n}×${S.n}`;
     const left = n - found(), leftEl = $("left");
     if (leftEl.textContent !== String(left)) { leftEl.textContent = left; if (!rebuild) replay(leftEl, "bump"); }
     $("time").textContent = S.time;
     $("timePill").hidden = !S.timed;
     $("cTimer").setAttribute("aria-pressed", S.timed);
-    $("streak").textContent = `Streak ${S.streak}`;
     const heartsEl = $("hearts");
     if (heartsEl.dataset.lives !== String(S.lives)) {
       const lostNow = !rebuild && +heartsEl.dataset.lives > S.lives;
@@ -556,7 +640,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
   // ---------- clock ----------
   setInterval(() => {
-    if (!S || !S.started || S.over || document.hidden) return;
+    if (!S || !S.started || S.over || document.hidden || view !== "game") return;
     S.elapsed++;
     if (!S.timed) return;
     S.time--; $("time").textContent = S.time;
@@ -615,7 +699,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   function pushUndo(changes) { if (changes.length) S.undo.push(changes); if (S.undo.length > 200) S.undo.shift(); }
 
   function win() {
-    S.over = true; S.streak++; render();
+    S.over = true; render();
+    { progress.best[S.level] = Math.max(progress.best[S.level] || 0, S.lives); saveProgress(); }
     const wave = calm.matches ? 0 : 380 + S.n * 60;
     if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
       const c = m.parentElement; m.style.setProperty("--wd", `${+c.dataset.y * 60}ms`); m.classList.add("cheer");
@@ -623,10 +708,11 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     const used = S.elapsed;
     const game = S; // skip the card if the player already moved to another level
     setTimeout(() => S === game && showOverlay("Patch cleared!", `All ${S.n} moles found in ${Math.floor(used / 60)}:${String(used % 60).padStart(2, "0")} with ${S.lives} ${S.lives === 1 ? "heart" : "hearts"} left.`,
-      [["Next level", () => newGame(S.level + 1)], ["Play again", () => newGame(S.level), true]]), wave);
+      S.level < LAST_LEVEL ? [["Next level", () => newGame(S.level + 1)], ["Levels", () => showView("levels"), true]]
+                           : [["Levels", () => showView("levels")], ["Play again", () => newGame(S.level), true]]), wave);
   }
   function lose(t, msg) {
-    S.over = true; S.streak = 0;
+    S.over = true;
     for (let y = 0; y < S.n; y++) if (S.cells[y][S.sol[y]] !== "mole") S.cells[y][S.sol[y]] = "reveal";
     say(""); render();
     showOverlay(t, msg, [["Try again", () => newGame(S.level)], ["See answer", hideOverlay, true]]);
@@ -754,13 +840,66 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (found() === S.n) win();
   };
   $("tRestart").onclick = () => newGame(S.level);
-  $("prev").onclick = () => S.level > 0 && newGame(S.level - 1);
-  $("next").onclick = () => newGame(S.level + 1);
+  $("toLevels").onclick = () => showView("levels");
+  $("levelsBack").onclick = () => showView("home");
+  $("openLevels").onclick = () => showView("levels");
+  $("play").onclick = () => { newGame(nextLevel()); showView("game"); };
   $("cTimer").onclick = () => { S.timed = !S.timed; if (S.timed && !S.over) S.time = S.timeMax; render(); };
   $("cCb").onclick = () => { S.cb = !S.cb; render(); };
 
-  window.claude?.hot?.snapshot?.(() => ({ S }));
-  const saved = window.claude?.hot?.data?.S;
-  if (saved?.n && saved.undo) { S = saved; render(true); } else newGame(0);
+  // ---------- progress (kept in this browser only) ----------
+  const KEY = "molepatch.progress.v1";
+  let progress = { best: {} };
+  try { progress = JSON.parse(localStorage.getItem(KEY)) || progress; progress.best ||= {}; } catch { }
+  function saveProgress() { try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch { } }
+  const cleared = l => (progress.best[l] || 0) > 0;
+  const unlocked = l => l <= 1 || cleared(l - 1);
+  function nextLevel() {
+    if (!cleared(0) && !cleared(1)) return 0;
+    for (let l = 1; l <= LAST_LEVEL; l++) if (!cleared(l)) return l;
+    return LAST_LEVEL;
+  }
+
+  // ---------- screens ----------
+  let view = "home";
+  function showView(v) {
+    view = v;
+    if (v !== "game") hideOverlay();
+    $("home").hidden = v !== "home"; $("levels").hidden = v !== "levels"; $("app").hidden = v !== "game";
+    if (v === "home") renderHome();
+    if (v === "levels") renderLevels();
+    window.scrollTo(0, 0);
+  }
+  function renderHome() {
+    const n = nextLevel(), done = Object.keys(progress.best).filter(l => +l > 0 && cleared(+l)).length;
+    $("playSub").textContent = n === 0 ? "Start with practice" : `Level ${n} · ${levelInfo(n).world.name}`;
+    $("progress").textContent = done ? `${done} of ${LAST_LEVEL} levels cleared` : "";
+  }
+  const heartsRow = lives => `<span class="stars">${[0, 1, 2].map(i => `<svg class="${i < lives ? "" : "off"}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("")}</span>`;
+  function tile(level, extra = "") {
+    const open = unlocked(level), best = progress.best[level] || 0, isNext = level === nextLevel() && !cleared(level);
+    return `<button class="tile${open ? "" : " locked"}${isNext ? " next" : ""}${extra}" type="button" data-level="${level}" ${open ? "" : "aria-disabled=\"true\""}
+      aria-label="${levelName(level)}${open ? (best ? `, cleared with ${best} hearts` : "") : ", locked"}">
+      ${level === 0 ? "Practice" : level}${open ? (best ? heartsRow(best) : "") : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>`}</button>`;
+  }
+  function renderLevels() {
+    let html = `<div class="world" style="--wc:var(--r6)"><h2>Start here <small>5×5</small></h2><div class="tiles">${tile(0, " wide")}</div></div>`;
+    for (const w of WORLDS) {
+      const sizes = [...new Set(w.sizes)], range = sizes.length > 1 ? `${sizes[0]}×${sizes[0]} to ${sizes.at(-1)}×${sizes.at(-1)}` : `${sizes[0]}×${sizes[0]}`;
+      const tiles = [];
+      for (let l = w.from; l <= w.to; l++) tiles.push(tile(l));
+      html += `<div class="world" style="--wc:var(${w.color})"><h2>${w.name} <small>Levels ${w.from}–${w.to} · ${range} · ${w.hints} ${w.hints === 1 ? "hint" : "hints"}</small></h2><p>${w.desc}</p><div class="tiles">${tiles.join("")}</div></div>`;
+    }
+    $("worlds").innerHTML = html;
+  }
+  $("worlds").addEventListener("click", e => {
+    const t = e.target.closest(".tile"); if (!t || t.classList.contains("locked")) return;
+    newGame(+t.dataset.level); showView("game");
+  });
+
+  window.claude?.hot?.snapshot?.(() => ({ S, view }));
+  const saved = window.claude?.hot?.data;
+  if (saved?.S?.n && saved.S.undo) { S = saved.S; render(true); showView(saved.view || "game"); }
+  else { newGame(nextLevel()); showView("home"); }
 })();
 </script>
