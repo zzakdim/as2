@@ -82,14 +82,14 @@ platform :ios do
       xcodeproj: XCODEPROJ,
       build_number: latest_testflight_build_number(api_key: key, app_identifier: bundle_id, initial_build_number: 0) + 1
     )
-    # xcodebuild signs with the same API key, creating certificates and profiles as needed
-    auth = "-allowProvisioningUpdates -authenticationKeyPath #{ENV.fetch('ASC_KEY_PATH')} " \
-           "-authenticationKeyID #{ENV.fetch('ASC_KEY_ID')} -authenticationKeyIssuerID #{ENV.fetch('ASC_ISSUER_ID')}"
+    # Signs with the Apple ID signed in to Xcode (Xcode > Settings > Accounts). An App Manager API key
+    # can't use Apple's cloud-managed distribution certificate, so it isn't passed here.
+    auth = "-allowProvisioningUpdates"
     build_app(
       project: XCODEPROJ,
       scheme: "App",
       configuration: "Release",
-      export_method: "app-store",
+      export_method: "app-store-connect",
       xcargs: auth,
       output_directory: "build",
       clean: true
