@@ -9,7 +9,7 @@ primary_second_sub_category "GAMES_BOARD"
 secondary_category "ENTERTAINMENT"
 
 copyright "#{Time.now.year} #{ENV['COPYRIGHT_HOLDER']}"
-price_tier 0 # free
+# Price: set Free once in App Store Connect > Pricing and Availability (Apple retired the API fastlane uses for price_tier)
 app_rating_config_path "./fastlane/age_rating.json"
 
 support_url("en-US" => ENV["SUPPORT_URL"]) if ENV["SUPPORT_URL"]
