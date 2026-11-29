@@ -1,1 +1,26 @@
-Hints are the only place ads appear: tapping Hint plays an optional rewarded video, and the hint is given when it finishes. The Practice level's hints are free and ad-free. Closing an ad early gives no hint. No account or login is needed. The first level (Practice) shows the controls: tap marks a square empty, double-tap digs for a mole.
+1. SCREEN RECORDING
+A screen recording from an iPhone on the latest iOS is attached to this submission. It starts at app launch and shows the Practice level, solving a level, a hint (with its rewarded ad), the level select screen and saved progress. The app has no accounts, no user-generated content and no paid content, so there are no login, deletion, reporting or purchase flows to show.
+
+2. PURPOSE AND AUDIENCE
+Mole Patch is a single-player logic puzzle for teens and adults who enjoy puzzles like Sudoku or Star Battle. The player places hidden moles on a colored grid using three rules: one mole in every colored bed, one per row and column, and moles never touch, even diagonally. Every level is checked by a solver so it can be finished by logic alone. The value is a relaxing brain exercise: 100 levels in six difficulty "gardens", plus hints that explain the reasoning so players learn new techniques.
+
+3. HOW TO USE THE APP
+No login, setup or sample files are needed. Tap Play on the start screen to open the Practice level, which shows the controls:
+- Tap a square to mark it empty (X); drag to mark several.
+- Double-tap a square to dig for a mole. A wrong dig, or an X on a mole, costs one of three hearts.
+- Hint shows the next logical step and explains why. In Practice, hints are free. In other levels, a hint plays an optional rewarded video ad first; closing the ad early gives no hint.
+- Sniff out reveals one square (limited per level, free, no ad).
+- Undo, Clear X's, Restart, an optional Timer and Bed labels (for color-blind players) are below the grid.
+- "Levels" opens the level select screen. Progress is saved on the device.
+
+4. EXTERNAL SERVICES
+- Google AdMob (Google Mobile Ads SDK): optional rewarded video ads, only when the player asks for a hint.
+- Google User Messaging Platform: shows Google's privacy consent form where the law requires it (for example the EEA and UK).
+- Apple App Tracking Transparency prompt, shown before the first ad.
+The game itself (puzzles, solver, hints, progress) runs fully on the device and works offline. There are no accounts, servers, payments or AI services.
+
+5. REGIONAL DIFFERENCES
+The app works the same in all regions. The only difference is Google's ad consent form, which appears only where privacy law requires it. Without a network connection, hints are given free without an ad.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+Not applicable. The app is not in a regulated industry. All art, puzzles and text are original; fonts are open-licensed (SIL Open Font License).
