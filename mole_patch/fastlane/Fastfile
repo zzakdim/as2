@@ -28,7 +28,7 @@ platform :ios do
     create_app_online(
       username: ENV.fetch("FASTLANE_USER"),
       app_identifier: bundle_id,
-      app_name: "Mole Patch",
+      app_name: "Mole Patch: Logic Puzzle",
       language: "en-US",
       sku: "molepatch-ios-1",
       platforms: ["ios"],
