@@ -26,4 +26,4 @@ ALSO
 • Undo, clear and optional timer
 • Bed labels for color-blind players
 • Light and dark mode
-• Free to play; hints are paid for by an optional short ad
+• Free to play: one free hint per level, then optional ads for more hints or to sniff out a mole

@@ -43,9 +43,11 @@ and one command uploads it.
    It is git-ignored.
 4. **Host `site/`** anywhere static (GitHub Pages, Netlify, your domain). Fill in the contact email and date in
    `privacy.html` and `support.html` first. Put the two URLs in `.env`.
-5. **AdMob** (admob.google.com): add an iOS app, then one **Rewarded** ad unit. Then:
+5. **AdMob** (admob.google.com): add an iOS app, then two **Rewarded** ad units, "Hint" and "Sniff". Then:
    - `ios/App/App/Info.plist` › `GADApplicationIdentifier`: your AdMob **app** ID (now Google's test ID).
-   - `index.html` › `AD_CONFIG`: your rewarded **ad unit** ID, and `testing: false`.
+   - `index.html` › `AD_CONFIG`: the two **ad unit** IDs, and `testing: false`. The first hint per level is free
+     (`FREE_HINTS_PER_LEVEL`). A sniff plays `count: 2` ads in a row, because ad length is set by the advertiser,
+     not by you; separate units also let you compare earnings per placement in AdMob.
    - `Info.plist` › `SKAdNetworkItems`: paste Google's full list from the
      [Google Mobile Ads iOS quick start](https://developers.google.com/admob/ios/quick-start) (only Google's own ID is in now).
    - AdMob › Privacy & messaging: create the European consent message and the iOS tracking (IDFA) explainer.
@@ -86,8 +88,9 @@ version must not have release notes.
 
 ## Phone checks before `release`
 
-- [ ] First hint: tracking prompt appears, then an ad; the hint arrives only after the ad finishes.
-- [ ] Close an ad early: no hint.
+- [ ] First hint in a level is free. Second hint: tracking prompt (first time), then an ad; the hint arrives only after it finishes.
+- [ ] Sniff out: two ads in a row, then a mole. Close either early: no mole.
+- [ ] Close a hint ad early: no hint.
 - [ ] Airplane mode: hints are free with a note, and the game works offline.
 - [ ] Haptics on X, dig, wrong guess and win.
 - [ ] Progress survives quitting and relaunching.

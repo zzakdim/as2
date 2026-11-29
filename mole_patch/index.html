@@ -306,7 +306,7 @@ header .hearts { justify-self: end; }
     <div class="adbody">
       <svg viewBox="0 0 100 100"><use href="#mole"/></svg>
       <b id="adTitle">Rewarded ad</b>
-      <p>Stand-in for a real video ad. Watch to the end to get your hint.</p>
+      <p id="adText">Stand-in for a real video ad. Watch to the end to get your hint.</p>
     </div>
     <div class="adbar"><i id="adBar"></i></div>
     <button class="btn ghost" id="adBtn" type="button">Skip, no hint</button>
@@ -354,7 +354,7 @@ header .hearts { justify-self: end; }
       <span class="badge ad" id="hintCount">AD</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>Hint</button>
     <button class="tool" id="tSniff" type="button">
-      <span class="badge" id="sniffCount">2</span>
+      <span class="badge ad" id="sniffCount">AD</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg>Sniff out</button>
     <button class="tool" id="tRestart" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Restart</button>
@@ -370,7 +370,7 @@ header .hearts { justify-self: end; }
 <script src="levels.js"></script>
 <script>
 (() => {
-  const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHI", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10;
+  const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHI", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10, FREE_HINTS_PER_LEVEL = 1;
 
   // ---------- native layer (iOS app via Capacitor); every call is a safe no-op in a browser ----------
   const Native = (() => {
@@ -396,9 +396,9 @@ header .hearts { justify-self: end; }
   const LAST_LEVEL = LEVELS.length - 1;
   function levelInfo(level) {
     const L = LEVELS[level];
-    if (level === 0) return { n: L.n, world: { name: "Practice", color: "--r6" }, sniffs: 1, guesses: 0 };
+    if (level === 0) return { n: L.n, world: { name: "Practice", color: "--r6" }, guesses: 0 };
     const w = WORLDS.find(w => level >= w.from && level <= w.to);
-    return { n: L.n, sniffs: w.sniffs, guesses: L.guesses, world: w };
+    return { n: L.n, guesses: L.guesses, world: w };
   }
   const levelName = level => level === 0 ? "Practice" : `Level ${level}`;
   function makeLevel(level) {
@@ -417,7 +417,7 @@ header .hearts { justify-self: end; }
       level, n, sol: lv.sol, beds: lv.beds,
       cells: Array.from({ length: n }, () => Array(n).fill("")), // "", "mole", "flag", "reveal"
       lives: LIVES, time: n * 20, timeMax: n * 20, elapsed: 0, timed: S?.timed ?? false, started: false, over: false,
-      sniffs: info.sniffs, undo: [],
+      freeHints: FREE_HINTS_PER_LEVEL, undo: [],
       cb: S?.cb ?? false,
     };
     if (pending) { clearTimeout(pending.timer); pending = null; }
@@ -504,10 +504,11 @@ header .hearts { justify-self: end; }
       heartsEl.dataset.lives = S.lives;
       heartsEl.innerHTML = Array.from({ length: LIVES }, (_, i) => `<svg class="${i < S.lives ? "" : "gone"}${lostNow && i === S.lives ? " lost" : ""}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
     }
-    $("sniffCount").textContent = S.sniffs;
-    $("hintCount").textContent = S.level === 0 ? "FREE" : "AD";
-    $("tSniff").disabled = !S.sniffs || S.over;
-    $("tHint").disabled = S.over;
+    // practice is all free; elsewhere the first hint per level is free, then hints cost an ad and sniffs a long ad
+    $("hintCount").textContent = S.level === 0 || S.freeHints > 0 ? "FREE" : "AD";
+    $("sniffCount").textContent = S.level === 0 ? "FREE" : "AD";
+    $("tSniff").disabled = S.over || adBusy;
+    $("tHint").disabled = S.over || adBusy;
     $("tUndo").disabled = !S.undo.length || S.over;
     $("cCb").setAttribute("aria-pressed", S.cb);
     boardEl.classList.toggle("cb", S.cb);
@@ -640,9 +641,14 @@ header .hearts { justify-self: end; }
   const Ads = {
     rewarded(placement) { return Native.isNative && Native.plugins.AdMob ? nativeRewardedAd(placement) : standInRewardedAd(placement).then(ok => ok ? "earned" : "cancelled"); },
   };
-  // AdMob rewarded unit for hints. This is Google's public TEST unit: replace it and set testing: false before release (SHIPPING.md).
-  const AD_CONFIG = { iosRewardedHint: "ca-app-pub-3940256099942544/1712485313", testing: true };
-  let adsSetup = null, adReady = null;
+  // AdMob rewarded units, one per placement. These are Google's public TEST units: replace them and set testing: false
+  // before release (SHIPPING.md). Ad length is up to the ad network, so a sniff can ask for several ads in a row (count).
+  const AD_CONFIG = {
+    testing: true,
+    hint: { unit: "ca-app-pub-3940256099942544/1712485313", count: 1 },
+    sniff: { unit: "ca-app-pub-3940256099942544/1712485313", count: 2 },
+  };
+  let adsSetup = null, adReady = null; // adReady: { placement, loaded: Promise<boolean> } (the SDK holds one rewarded ad at a time)
   function setupAds() { // once per launch: start the SDK, then show Google's privacy consent form where the law requires it
     return adsSetup ||= (async () => {
       const A = Native.plugins.AdMob;
@@ -650,35 +656,43 @@ header .hearts { justify-self: end; }
       try { const info = await A.requestConsentInfo(); if (info.isConsentFormAvailable && info.status === "REQUIRED") await A.showConsentForm(); } catch { }
     })();
   }
-  function preloadAd() {
-    adReady = Native.plugins.AdMob.prepareRewardVideoAd({ adId: AD_CONFIG.iosRewardedHint, isTesting: AD_CONFIG.testing }).then(() => true, () => false);
-    return adReady;
+  function preloadAd(placement = "hint") {
+    const loaded = Native.plugins.AdMob.prepareRewardVideoAd({ adId: AD_CONFIG[placement].unit, isTesting: AD_CONFIG.testing }).then(() => true, () => false);
+    adReady = { placement, loaded };
+    return loaded;
   }
-  async function nativeRewardedAd() {
+  async function nativeRewardedAd(placement) {
     const A = Native.plugins.AdMob;
     try {
       await setupAds();
       // Apple's App Tracking Transparency prompt, asked the first time an ad is about to play
       const t = await A.trackingAuthorizationStatus().catch(() => null);
       if (t?.status === "notDetermined") await A.requestTrackingAuthorization().catch(() => {});
-      const loaded = (await (adReady || preloadAd())) || (await preloadAd());
-      adReady = null;
-      if (!loaded) return "unavailable";
-      try { await A.showRewardVideoAd(); return "earned"; }
-      catch (e) { return e?.code === "REWARDED_AD_CANCELLED" ? "cancelled" : "unavailable"; }
-      finally { preloadAd(); } // have the next one ready
+      for (let i = 0; i < AD_CONFIG[placement].count; i++) {
+        const ready = adReady?.placement === placement ? adReady.loaded : preloadAd(placement);
+        const loaded = (await ready) || (await preloadAd(placement));
+        adReady = null;
+        if (!loaded) return i ? "earned" : "unavailable"; // ran out of ads partway: what was watched counts
+        try { await A.showRewardVideoAd(); }
+        catch (e) { return e?.code === "REWARDED_AD_CANCELLED" ? "cancelled" : (i ? "earned" : "unavailable"); }
+      }
+      return "earned";
     } catch { return "unavailable"; }
+    finally { if (!adReady) preloadAd("hint"); } // hints are the common case: keep one ready
   }
-  const AD_SECONDS = 5;
-  function standInRewardedAd() {
+  const STAND_IN_SECONDS = { hint: 5, sniff: 15 };
+  function standInRewardedAd(placement) {
+    const seconds = STAND_IN_SECONDS[placement], reward = placement === "sniff" ? "Sniff out" : "Get hint";
     return new Promise(resolve => {
       const modal = $("ad"), btn = $("adBtn"), bar = $("adBar"), count = $("adCount");
-      let left = AD_SECONDS, earned = false;
+      let left = seconds, earned = false;
       const prevFocus = document.activeElement;
+      $("adTitle").textContent = placement === "sniff" ? "Long rewarded ad" : "Rewarded ad";
+      $("adText").textContent = `Stand-in for a real video ad. Watch to the end to ${placement === "sniff" ? "sniff out a mole" : "get your hint"}.`;
       const tick = () => {
         count.textContent = earned ? "Reward earned" : `Reward in ${left}s`;
-        bar.style.width = `${(AD_SECONDS - left) / AD_SECONDS * 100}%`;
-        btn.textContent = earned ? "Get hint" : "Skip, no hint";
+        bar.style.width = `${(seconds - left) / seconds * 100}%`;
+        btn.textContent = earned ? reward : `Skip, no ${placement === "sniff" ? "sniff" : "hint"}`;
         btn.className = earned ? "btn" : "btn ghost";
       };
       const timer = setInterval(() => { if (--left <= 0) { earned = true; clearInterval(timer); } tick(); }, 1000);
@@ -686,6 +700,16 @@ header .hearts { justify-self: end; }
       tick(); modal.hidden = false; btn.focus();
       btn.onclick = () => { clearInterval(timer); modal.hidden = true; bar.style.width = "0"; prevFocus?.focus?.(); resolve(earned); };
     });
+  }
+  // runs the ad for a placement; returns a note to show ("" normally), or null when the player gets nothing
+  let adBusy = false;
+  async function payWithAd(placement, label) {
+    if (S.level === 0) return ""; // practice is free
+    adBusy = true; render();
+    const result = await Ads.rewarded(placement);
+    adBusy = false; render();
+    if (result === "cancelled") { say(`No ${label} this time. Watch the ad to the end to get one.`); return null; }
+    return result === "unavailable" ? `No ad available right now, so this ${label} is free. ` : "";
   }
 
   // ---------- hint: the next deduction from what's on the board (X's are always correct) ----------
@@ -705,19 +729,12 @@ header .hearts { justify-self: end; }
       text: `Logic runs out here. ${flip.unit.name} has two open squares and either one completes the garden. It's a true 50/50, so pick one.` };
     return null;
   }
-  let hintBusy = false;
   async function useHint() {
-    if (S.over || hintBusy) return;
+    if (S.over || adBusy) return;
     let freeNote = "";
     if (!planHint()) { say("No step found. Try Sniff out to reveal a mole."); return; }
-    if (S.level !== 0) { // practice hints are free
-      hintBusy = true;
-      $("tHint").disabled = true;
-      const result = await Ads.rewarded("hint");
-      hintBusy = false; $("tHint").disabled = S.over;
-      if (result === "cancelled") { say("No hint this time. Watch the ad to the end to get one."); return; }
-      if (result === "unavailable") freeNote = "No ad available right now, so this hint is free. ";
-    }
+    if (S.freeHints > 0) { S.freeHints--; freeNote = S.level === 0 ? "" : "Free hint used. "; }
+    else { freeNote = await payWithAd("hint", "hint"); if (freeNote === null) return; }
     const step = S.over ? null : planHint();
     if (!step) return;
     const n = S.n;
@@ -812,12 +829,14 @@ header .hearts { justify-self: end; }
     pushUndo(changes); say(changes.length ? "Cleared all X's. Undo brings them back." : ""); render();
   };
   $("tHint").onclick = useHint;
-  $("tSniff").onclick = () => {
-    if (S.over || !S.sniffs) return;
+  $("tSniff").onclick = async () => {
+    if (S.over || adBusy) return;
+    if (![...Array(S.n).keys()].some(y => !isMole(S.cells[y][S.sol[y]]))) return;
+    const note = await payWithAd("sniff", "sniff");
+    if (note === null || S.over) return;
     const rows = [...Array(S.n).keys()].filter(y => !isMole(S.cells[y][S.sol[y]]));
-    if (!rows.length) return;
     const y = rows[Math.floor(Math.random() * rows.length)];
-    S.sniffs--; S.started = true; S.cells[y][S.sol[y]] = "mole"; say("Sniffed out a mole."); render(); digFx(y, S.sol[y]);
+    S.started = true; S.cells[y][S.sol[y]] = "mole"; say(note + "Sniffed out a mole."); render(); digFx(y, S.sol[y]);
     if (found() === S.n) win();
   };
   $("tRestart").onclick = () => newGame(S.level);
@@ -889,6 +908,6 @@ header .hearts { justify-self: end; }
   const saved = window.claude?.hot?.data;
   if (saved?.S?.n && saved.S.undo) { S = saved.S; render(true); showView(saved.view || "game"); }
   else { newGame(nextLevel()); showView("home"); }
-  if (Native.isNative && Native.plugins.AdMob) setupAds().then(preloadAd).catch(() => {});
+  if (Native.isNative && Native.plugins.AdMob) setupAds().then(() => preloadAd("hint")).catch(() => {});
 })();
 </script>
