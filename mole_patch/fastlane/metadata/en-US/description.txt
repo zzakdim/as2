@@ -23,6 +23,7 @@ Stuck? A hint shows the next step and explains why it works, like "Bed B fits on
 
 ALSO
 • Plays offline
+• Soft sound effects and haptics, each with its own switch
 • Undo, clear and optional timer
 • Bed labels for color-blind players
 • Light and dark mode
