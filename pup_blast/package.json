@@ -11,7 +11,8 @@
     "ios:sync": "npx cap sync ios",
     "ios:open": "npx cap open ios",
     "ios:setup": "node scripts/ios-setup.mjs",
-    "ship": "bash scripts/ship.sh"
+    "ship": "bash scripts/ship.sh",
+    "iaps": "node scripts/make-iaps.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.2.1",

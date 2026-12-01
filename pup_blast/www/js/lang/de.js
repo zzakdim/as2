@@ -634,4 +634,5 @@ PB.I18N.add('de', {
   "Starter Pack: +{0} bones and an Epic {1}!": "Starterpaket: +{0} Knochen und eine epische {1}!",
   "Starter Pack: one time only.": "Starterpaket: nur einmal erhältlich.",
   "Waiting for approval. The bones arrive once it goes through": "Warte auf Freigabe. Die Knochen kommen, sobald sie durch ist",
+  "Redeem a code": "Code einlösen",
 });

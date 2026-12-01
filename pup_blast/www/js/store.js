@@ -35,11 +35,22 @@
     let onPack = null;
     // A bone pack is granted (the game saves it, skipping transaction ids it has already paid out),
     // and only then finished, so a crash in between re-delivers it at the next start instead of losing it.
+    // capacitor.config.json turns the plugin's auto-finish off, so a purchase or redeemed offer code that
+    // arrives before the game is listening stays unfinished and is picked up here at the next start.
+    const finish = async (t) => {
+      try { if (t && t.transactionId) await NP.finishTransaction({ transactionId: String(t.transactionId) }); } catch (e) { /* already finished */ }
+    };
     const deliver = async (t) => {
-      const key = t && !t.revocationDate && packFor(t.productIdentifier);
+      if (!t || t.revocationDate) return false;
+      if (t.productIdentifier === PRODUCTS.removeAds) {
+        if (onGrant) onGrant();
+        await finish(t);
+        return true;
+      }
+      const key = packFor(t.productIdentifier);
       if (!key || !onPack) return false;
       onPack(key, String(t.transactionId || ''));
-      try { if (t.transactionId) await NP.finishTransaction({ transactionId: String(t.transactionId) }); } catch (e) { /* already finished */ }
+      await finish(t);
       return true;
     };
     return {
@@ -49,10 +60,7 @@
         onPack = grantPack || null;
         // Purchases that finish outside the buy sheet (Ask to Buy approvals, another device).
         try {
-          NP.addListener('transactionUpdated', (t) => {
-            if (t && t.productIdentifier === PRODUCTS.removeAds && !t.revocationDate && onGrant) onGrant();
-            else deliver(t);
-          });
+          NP.addListener('transactionUpdated', (t) => { deliver(t); });
         } catch (e) { /* older plugin */ }
         // Packs bought but never finished (the app closed mid-purchase).
         try {
@@ -87,12 +95,18 @@
       // Resolves { ok } when the player now owns Remove Ads; otherwise says why (cancelled, pending, error).
       async buyRemoveAds() {
         try {
-          const t = await NP.purchaseProduct({ productIdentifier: PRODUCTS.removeAds, productType: 'inapp' });
-          return { ok: !!t && t.productIdentifier === PRODUCTS.removeAds };
+          const t = await NP.purchaseProduct({ productIdentifier: PRODUCTS.removeAds, productType: 'inapp', autoAcknowledgePurchases: false });
+          const ok = !!t && t.productIdentifier === PRODUCTS.removeAds;
+          if (ok) await finish(t);
+          return { ok };
         } catch (e) {
           const m = String((e && e.message) || e);
           return { ok: false, cancelled: /cancel/i.test(m), pending: /pending/i.test(m), error: m };
         }
+      },
+      // Apple's offer-code sheet. A redeemed pack arrives through transactionUpdated (deliver above).
+      async redeemCode() {
+        try { await NP.presentOfferCodeRedeemSheet(); return { ok: true }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
       },
       async restore() {
         try { await NP.restorePurchases(); return { removeAds: await ownsRemoveAds() }; } catch (e) { return { removeAds: false, error: true }; }
@@ -128,6 +142,7 @@
         return { ok, cancelled: !ok };
       }),
       buyRemoveAds: () => confirm('Remove Ads', `${FALLBACK_PRICE} · StoreKit handles this in the iOS build.`, `Buy for ${FALLBACK_PRICE}`).then((ok) => ({ ok, cancelled: !ok })),
+      async redeemCode() { return { ok: false, mock: true }; },
       async restore() { return { removeAds: null }; },
     };
   }

@@ -85,5 +85,6 @@
  "rotate({0} 60 66)",
  "mock-{0}-{1}",
  "no transaction",
- "(iOS would ask for a rating here)"
+ "(iOS would ask for a rating here)",
+ "Apple's code sheet opens here in the iOS build"
 ]

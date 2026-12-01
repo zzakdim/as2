@@ -102,11 +102,13 @@ test('a pack bought just before the app closed arrives at the next start', async
   ] });
   const state = State.freshState();
   const start = state.bones;
-  await nativeStore(NP).init(() => {}, (key, tx) => State.grantPack(state, Store.PACKS[key], tx));
+  let noAds = false;
+  await nativeStore(NP).init(() => { noAds = true; }, (key, tx) => State.grantPack(state, Store.PACKS[key], tx));
+  assert.strictEqual(noAds, true);
   assert.strictEqual(state.bones, start + 1000);
   assert.strictEqual(state.tokens.epic, 1);
   assert.strictEqual(state.shop.starter, true);
-  assert.deepStrictEqual(log, [['finish', '7']]); // Remove Ads isn't a pack; left alone
+  assert.deepStrictEqual(log, [['finish', '7'], ['finish', '8']]); // Remove Ads is granted and finished too
 });
 
 test('a cancelled pack purchase grants nothing and says it was cancelled', async () => {
@@ -137,4 +139,9 @@ test('the rating prompt is asked only of regular players, at most 3 times, 45+ d
   s.review.count = 3;
   assert.strictEqual(State.shouldAskRating(s, now + 400 * day), false, 'asked enough');
   assert.deepStrictEqual(State.normalize({}).review, { last: 0, count: 0 });
+});
+
+test('the purchase plugin never finishes transactions on its own, so none can be lost at start', () => {
+  const config = require('../capacitor.config.json');
+  assert.strictEqual(config.plugins.NativePurchases.autoFinishTransactions, false);
 });

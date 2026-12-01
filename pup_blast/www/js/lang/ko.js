@@ -634,4 +634,5 @@ PB.I18N.add('ko', {
   "Starter Pack: +{0} bones and an Epic {1}!": "스타터 팩: 뼈다귀 +{0}와 에픽 {1}!",
   "Starter Pack: one time only.": "스타터 팩은 한 번만 살 수 있어요.",
   "Waiting for approval. The bones arrive once it goes through": "승인을 기다리는 중이에요. 승인되면 뼈다귀가 도착해요",
+  "Redeem a code": "코드 사용하기",
 });

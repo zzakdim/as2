@@ -634,4 +634,5 @@ PB.I18N.add('pt', {
   "Starter Pack: +{0} bones and an Epic {1}!": "Pacote inicial: +{0} ossos e uma {1} épica!",
   "Starter Pack: one time only.": "Pacote inicial: só uma vez.",
   "Waiting for approval. The bones arrive once it goes through": "Aguardando aprovação. Os ossos chegam assim que for aprovado",
+  "Redeem a code": "Resgatar código",
 });

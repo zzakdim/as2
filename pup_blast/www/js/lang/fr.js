@@ -634,4 +634,5 @@ PB.I18N.add('fr', {
   "Starter Pack: +{0} bones and an Epic {1}!": "Pack de départ : +{0} os et une {1} épique !",
   "Starter Pack: one time only.": "Pack de départ : une seule fois.",
   "Waiting for approval. The bones arrive once it goes through": "En attente d'approbation. Les os arrivent dès qu'elle est validée",
+  "Redeem a code": "Utiliser un code",
 });

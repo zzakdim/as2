@@ -634,4 +634,5 @@ PB.I18N.add('id', {
   "Starter Pack: +{0} bones and an Epic {1}!": "Paket Pemula: +{0} tulang dan {1} Epik!",
   "Starter Pack: one time only.": "Paket Pemula: hanya sekali.",
   "Waiting for approval. The bones arrive once it goes through": "Menunggu persetujuan. Tulang tiba setelah disetujui",
+  "Redeem a code": "Tukarkan kode",
 });

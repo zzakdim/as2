@@ -1897,6 +1897,7 @@
       <div class="stack">
         ${s.noAds ? '<p class="go-sub">Ads removed. Thank you! Optional reward ads stay available.</p>' : `<button type="button" class="btn alt" data-act="noads">Remove ads · ${store.price()}</button>`}
         <div class="pull-row"><button type="button" class="btn ghost small" data-act="restore">Restore purchases</button>
+        <button type="button" class="btn ghost small" data-act="redeem">Redeem a code</button>
         ${adProvider.privacyOptionsRequired() || dev() ? '<button type="button" class="btn ghost small" data-act="privacy">Privacy choices</button>' : ''}</div>
         <button type="button" class="btn ghost" data-act="reset">Reset progress</button>
         <button type="button" class="btn ghost" data-act="close">Done</button>
@@ -1923,6 +1924,10 @@
           s.noAds = true; save(); track('iap_purchase', { product: 'removeAds' });
           sfx.coin(); closeModal(); toast('Ads removed. Thank you!');
         });
+      }
+      if (act === 'redeem') {
+        track('redeem_open', {});
+        store.redeemCode().then((r) => { if (r.mock) toast("Apple's code sheet opens here in the iOS build"); else if (!r.ok) toast("Couldn't reach the App Store. Try again later"); });
       }
       if (act === 'restore') {
         store.restore().then((r) => {

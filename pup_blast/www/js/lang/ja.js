@@ -634,4 +634,5 @@ PB.I18N.add('ja', {
   "Starter Pack: +{0} bones and an Epic {1}!": "スターターパック:ホネ+{0}とエピック{1}!",
   "Starter Pack: one time only.": "スターターパックは1回限り。",
   "Waiting for approval. The bones arrive once it goes through": "承認待ちです。承認されるとホネが届きます",
+  "Redeem a code": "コードを使う",
 });
