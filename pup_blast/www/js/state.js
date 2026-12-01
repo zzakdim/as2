@@ -58,6 +58,7 @@
       tokens: { dig: 0, epic: 0 }, // digs earned on the map; epic = guaranteed Epic or better
       endless: { milestones: [] }, // Endless score milestones already paid
       boards: {}, // browser stand-in for Game Center: best score per leaderboard
+      shop: { starter: false, paid: [] }, // starter pack bought; paid: recent App Store transaction ids already granted
     };
   }
 
@@ -68,10 +69,12 @@
     const out = Object.assign(base, raw);
     const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
     const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-    for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
+    for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards', 'shop']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
     out.bones = Math.max(0, num(out.bones, STARTING_BONES));
     out.best = Math.max(0, num(out.best, 0));
     if (!Array.isArray(out.endless.milestones)) out.endless.milestones = [];
+    out.shop.starter = out.shop.starter === true;
+    out.shop.paid = Array.isArray(out.shop.paid) ? out.shop.paid.filter((x) => typeof x === 'string').slice(-50) : [];
     for (const k of ['dig', 'epic']) out.tokens[k] = Math.max(0, num(out.tokens[k], 0));
     for (const k of ['sinceEpic', 'sinceLegendary']) out.pity[k] = Math.max(0, num(out.pity[k], 0));
     // Level records: { stars 0-3, best }. Anything else is dropped rather than crashing the map.
@@ -154,7 +157,18 @@
     try { storage && storage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
   }
 
-  const State = { KEY, DAILY_FREE_PULLS, WEEKLY_FREE_PULLS, DAILY_LOGIN_BONES, STARTING_BONES, dayKey, weekKey, msToNextWeek, freshState, normalize, rollDaily, rollWeekly, load, save };
+  // Pays out a bought bone pack once per App Store transaction (StoreKit can deliver the same one twice:
+  // at purchase and again as an unfinished transaction). Returns false for a repeat.
+  function grantPack(state, pack, txId) {
+    if (txId && state.shop.paid.includes(txId)) return false;
+    if (txId) state.shop.paid = [...state.shop.paid, txId].slice(-50);
+    state.bones += pack.bones;
+    if (pack.epic) state.tokens.epic += pack.epic;
+    if (pack.once) state.shop.starter = true;
+    return true;
+  }
+
+  const State = { KEY, grantPack, DAILY_FREE_PULLS, WEEKLY_FREE_PULLS, DAILY_LOGIN_BONES, STARTING_BONES, dayKey, weekKey, msToNextWeek, freshState, normalize, rollDaily, rollWeekly, load, save };
 
   root.PB = root.PB || {};
   root.PB.State = State;

@@ -50,3 +50,77 @@ test('a rewarded ad with nothing to show reports it, so the game can say so', as
     delete globalThis.Capacitor;
   }
 });
+
+// ---- Bone packs (consumable in-app purchases)
+const Store = require('../www/js/store.js');
+const State = require('../www/js/state.js');
+
+function fakeStoreKit({ unfinished = [], fail = null } = {}) {
+  const log = [];
+  let n = 100;
+  const NP = {
+    addListener: (name, fn) => { NP.emit = fn; },
+    getUnfinishedTransactions: async () => ({ transactions: unfinished }),
+    getProducts: async ({ productIdentifiers }) => ({ products: productIdentifiers.map((id) => ({ identifier: id, priceString: id.endsWith('bones300') ? '0,99 €' : '$X' })) }),
+    getPurchases: async () => ({ purchases: [] }),
+    purchaseProduct: async ({ productIdentifier, autoAcknowledgePurchases }) => {
+      if (fail) throw new Error(fail);
+      log.push(['buy', productIdentifier, autoAcknowledgePurchases]);
+      return { transactionId: String(++n), productIdentifier };
+    },
+    finishTransaction: async ({ transactionId }) => { log.push(['finish', transactionId]); },
+  };
+  return { NP, log };
+}
+function nativeStore(NP) {
+  global.Capacitor = { isNativePlatform: () => true, Plugins: { NativePurchases: NP } };
+  try { return Store.createStore(null); } finally { delete global.Capacitor; }
+}
+
+test('a bone pack is paid out before StoreKit is told it was delivered, and only once', async () => {
+  const { NP, log } = fakeStoreKit();
+  const state = State.freshState();
+  const start = state.bones;
+  const grants = [];
+  const store = nativeStore(NP);
+  assert.strictEqual(store.kind, 'storekit');
+  await store.init(() => {}, (key, tx) => { grants.push([key, tx]); State.grantPack(state, Store.PACKS[key], tx); log.push(['grant', tx]); });
+  assert.strictEqual(store.packPrice('handful'), '0,99 €');
+  const r = await store.buyPack('bag');
+  assert.deepStrictEqual(r, { ok: true });
+  assert.deepStrictEqual(log, [['buy', 'com.bonepile.pupblast.bones1000', false], ['grant', '101'], ['finish', '101']]);
+  assert.strictEqual(state.bones, start + 1000);
+  // StoreKit reporting the same transaction again (Transaction.updates) pays nothing more.
+  await NP.emit({ transactionId: '101', productIdentifier: 'com.bonepile.pupblast.bones1000' });
+  assert.strictEqual(state.bones, start + 1000);
+});
+
+test('a pack bought just before the app closed arrives at the next start', async () => {
+  const { NP, log } = fakeStoreKit({ unfinished: [
+    { transactionId: '7', productIdentifier: 'com.bonepile.pupblast.starter' },
+    { transactionId: '8', productIdentifier: 'com.bonepile.pupblast.removeads' },
+  ] });
+  const state = State.freshState();
+  const start = state.bones;
+  await nativeStore(NP).init(() => {}, (key, tx) => State.grantPack(state, Store.PACKS[key], tx));
+  assert.strictEqual(state.bones, start + 1000);
+  assert.strictEqual(state.tokens.epic, 1);
+  assert.strictEqual(state.shop.starter, true);
+  assert.deepStrictEqual(log, [['finish', '7']]); // Remove Ads isn't a pack; left alone
+});
+
+test('a cancelled pack purchase grants nothing and says it was cancelled', async () => {
+  const { NP } = fakeStoreKit({ fail: 'User cancelled the purchase' });
+  const state = State.freshState();
+  const store = nativeStore(NP);
+  await store.init(() => {}, (key, tx) => State.grantPack(state, Store.PACKS[key], tx));
+  const r = await store.buyPack('crate');
+  assert.strictEqual(r.ok, false);
+  assert.strictEqual(r.cancelled, true);
+  assert.strictEqual(state.bones, State.freshState().bones);
+});
+
+test('old saves get an empty shop record; junk in it is dropped', () => {
+  assert.deepStrictEqual(State.normalize({ bones: 5 }).shop, { starter: false, paid: [] });
+  assert.deepStrictEqual(State.normalize({ shop: { starter: 'yes', paid: ['1', 2, null, '3'] } }).shop, { starter: false, paid: ['1', '3'] });
+});

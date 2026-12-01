@@ -919,3 +919,27 @@ body:has(#modal:not([hidden])) .coach, body:has(#modal:not([hidden])) .dev-btn {
 .share-btn svg { width: 20px; height: 20px; flex: none; }
 .btn.invite { --b: #3fb7a6; --bd: #1f7f72; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .btn.invite svg { width: 20px; height: 20px; flex: none; }
+
+/* Bone shop */
+.bones-pill[role="button"] { cursor: pointer; }
+.bones-pill[role="button"]:active { transform: scale(.96); }
+.shop-btn { align-self: center; display: inline-flex; align-items: center; gap: 6px; color: var(--bone); }
+.shop-btn[hidden] { display: none; }
+.shop-btn.nudge { box-shadow: inset 0 0 0 2px var(--bone); }
+.shop-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 4px; }
+.shop-pack {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 18px 8px 10px; border: 0; border-radius: 18px; cursor: pointer;
+  background: var(--well); color: var(--ink); font: 700 15px var(--display);
+  box-shadow: inset 0 -4px 0 #0003;
+}
+.shop-pack:active { transform: translateY(2px); }
+.shop-pack:disabled { opacity: .55; }
+.shop-pack.starter { grid-column: 1 / -1; background: linear-gradient(160deg, #5a3fb0, #3a2a86); box-shadow: inset 0 0 0 2px var(--bone), inset 0 -4px 0 #0003; }
+.sp-amt { display: inline-flex; align-items: center; gap: 4px; color: var(--bone); font-size: 20px; }
+.starter .sp-amt { font-size: 26px; }
+.sp-amt .bone { width: 24px; height: 24px; }
+.sp-extra { font-size: 13px; color: var(--ink); }
+.sp-price { margin-top: 4px; background: var(--accent); color: #2a1630; border-radius: 999px; padding: 4px 14px; font-size: 15px; }
+.sp-badge { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  background: var(--bone); color: #2a1630; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 9px; }

@@ -1,4 +1,4 @@
-// In-app purchases: one non-consumable, "Remove Ads".
+// In-app purchases: one non-consumable ("Remove Ads") and consumable bone packs.
 // Inside the iOS app it uses StoreKit 2 through @capgo/native-purchases (no server needed:
 // Apple keeps the receipt, and restorePurchases/getPurchases read it back).
 // In the browser a stand-in confirm sheet grants it, so the flow can be tested.
@@ -8,6 +8,15 @@
   // Must match the product ID created in App Store Connect (In-App Purchases → Non-Consumable).
   const PRODUCTS = { removeAds: 'com.bonepile.pupblast.removeads' };
   const FALLBACK_PRICE = '$2.99';
+  // Bone packs (App Store Connect → In-App Purchases → Consumable). The starter pack is sold once per player
+  // (the game hides it after it's bought) and adds a guaranteed Epic-or-better dig.
+  const PACKS = {
+    starter: { id: 'com.bonepile.pupblast.starter', bones: 1000, epic: 1, price: '$1.99', once: true },
+    handful: { id: 'com.bonepile.pupblast.bones300', bones: 300, price: '$0.99' },
+    bag: { id: 'com.bonepile.pupblast.bones1000', bones: 1000, price: '$2.99', tag: '+10%' },
+    crate: { id: 'com.bonepile.pupblast.bones2000', bones: 2000, price: '$4.99', tag: 'Best value' },
+  };
+  const packFor = (productId) => Object.keys(PACKS).find((k) => PACKS[k].id === productId) || null;
 
   function nativePlugin() {
     const cap = root.Capacitor;
@@ -16,29 +25,65 @@
 
   function createNativeStore(NP) {
     let price = FALLBACK_PRICE;
+    const packPrices = {};
     // Current entitlements only: excludes refunded purchases and other Apple IDs' history on shared devices.
     const ownsRemoveAds = async () => {
       const { purchases } = await NP.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true });
       return purchases.some((t) => t.productIdentifier === PRODUCTS.removeAds && !t.revocationDate);
     };
     let onGrant = null;
+    let onPack = null;
+    // A bone pack is granted (the game saves it, skipping transaction ids it has already paid out),
+    // and only then finished, so a crash in between re-delivers it at the next start instead of losing it.
+    const deliver = async (t) => {
+      const key = t && !t.revocationDate && packFor(t.productIdentifier);
+      if (!key || !onPack) return false;
+      onPack(key, String(t.transactionId || ''));
+      try { if (t.transactionId) await NP.finishTransaction({ transactionId: String(t.transactionId) }); } catch (e) { /* already finished */ }
+      return true;
+    };
     return {
       kind: 'storekit',
-      async init(grant) {
+      async init(grant, grantPack) {
         onGrant = grant;
+        onPack = grantPack || null;
         // Purchases that finish outside the buy sheet (Ask to Buy approvals, another device).
         try {
           NP.addListener('transactionUpdated', (t) => {
             if (t && t.productIdentifier === PRODUCTS.removeAds && !t.revocationDate && onGrant) onGrant();
+            else deliver(t);
           });
         } catch (e) { /* older plugin */ }
+        // Packs bought but never finished (the app closed mid-purchase).
         try {
-          const { product } = await NP.getProduct({ productIdentifier: PRODUCTS.removeAds, productType: 'inapp' });
-          if (product && product.priceString) price = product.priceString;
-        } catch (e) { /* offline or product not live yet: keep the fallback price */ }
+          const { transactions } = await NP.getUnfinishedTransactions();
+          for (const t of transactions || []) await deliver(t);
+        } catch (e) { /* older plugin or offline */ }
+        try {
+          const ids = [PRODUCTS.removeAds, ...Object.values(PACKS).map((p) => p.id)];
+          const { products } = await NP.getProducts({ productIdentifiers: ids, productType: 'inapp' });
+          for (const p of products || []) {
+            if (!p || !p.priceString) continue;
+            if (p.identifier === PRODUCTS.removeAds) price = p.priceString;
+            const key = packFor(p.identifier);
+            if (key) packPrices[key] = p.priceString;
+          }
+        } catch (e) { /* offline or products not live yet: keep the fallback prices */ }
         try { return { removeAds: await ownsRemoveAds() }; } catch (e) { return { removeAds: null }; }
       },
       price: () => price,
+      packPrice: (key) => packPrices[key] || PACKS[key].price,
+      // Resolves { ok } once the pack is paid for and granted; otherwise says why (cancelled, pending, error).
+      async buyPack(key) {
+        try {
+          const t = await NP.purchaseProduct({ productIdentifier: PACKS[key].id, productType: 'inapp', quantity: 1, autoAcknowledgePurchases: false });
+          if (!t || t.productIdentifier !== PACKS[key].id) return { ok: false, error: 'no transaction' };
+          return { ok: await deliver(t) };
+        } catch (e) {
+          const m = String((e && e.message) || e);
+          return { ok: false, cancelled: /cancel/i.test(m), pending: /pending/i.test(m), error: m };
+        }
+      },
       // Resolves { ok } when the player now owns Remove Ads; otherwise says why (cancelled, pending, error).
       async buyRemoveAds() {
         try {
@@ -71,10 +116,17 @@
         resolve(a.dataset.act === 'yes');
       };
     });
+    let onPack = null;
+    let n = 0;
     return {
       kind: 'mock',
-      async init() { return { removeAds: null }; }, // null = no answer; keep the saved flag
+      async init(grant, grantPack) { onPack = grantPack || null; return { removeAds: null }; }, // null = no answer; keep the saved flag
       price: () => FALLBACK_PRICE,
+      packPrice: (key) => PACKS[key].price,
+      buyPack: (key) => confirm(`${PACKS[key].bones.toLocaleString()} bones`, `${PACKS[key].price} · StoreKit handles this in the iOS build.`, `Buy for ${PACKS[key].price}`).then((ok) => {
+        if (ok && onPack) onPack(key, `mock-${Date.now()}-${n++}`);
+        return { ok, cancelled: !ok };
+      }),
       buyRemoveAds: () => confirm('Remove Ads', `${FALLBACK_PRICE} · StoreKit handles this in the iOS build.`, `Buy for ${FALLBACK_PRICE}`).then((ok) => ({ ok, cancelled: !ok })),
       async restore() { return { removeAds: null }; },
     };
@@ -85,7 +137,7 @@
     return plugin ? createNativeStore(plugin) : createMockStore(doc);
   }
 
-  const Store = { PRODUCTS, createStore };
+  const Store = { PRODUCTS, PACKS, packFor, createStore };
 
   root.PB = root.PB || {};
   root.PB.Store = Store;

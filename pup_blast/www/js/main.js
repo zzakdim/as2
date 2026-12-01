@@ -109,7 +109,17 @@
   };
   // Remove Ads purchase. StoreKit is the source of truth in the app; the saved flag covers offline starts.
   const store = Store.createStore(document);
-  store.init(() => { if (!state.settings.noAds) { state.settings.noAds = true; save(); toast('Ads removed. Thank you!'); } }).then((owned) => {
+  // A bought bone pack, from the buy sheet or redelivered by StoreKit at start. Paid out once per transaction.
+  function grantPack(key, txId) {
+    const pack = Store.PACKS[key];
+    if (!pack || !State.grantPack(state, pack, txId)) return;
+    save(); renderBones();
+    if (!$('#screen-gacha').hidden) renderGacha();
+    sfx.coin(); haptic('MEDIUM');
+    toast(pack.epic ? `Starter Pack: +${pack.bones.toLocaleString()} bones and an Epic ${verb().toLowerCase()}!` : `+${pack.bones.toLocaleString()} bones. Thank you!`);
+    track('iap_purchase', { product: key });
+  }
+  store.init(() => { if (!state.settings.noAds) { state.settings.noAds = true; save(); toast('Ads removed. Thank you!'); } }, grantPack).then((owned) => {
     if (owned.removeAds !== null && owned.removeAds !== state.settings.noAds) { state.settings.noAds = owned.removeAds; save(); }
   });
 
@@ -1458,6 +1468,8 @@
     $('#bone-pulls').hidden = !ECON.BONE_PULLS;
     $('#btn-pull-1').disabled = state.bones < Gacha.COST_1;
     $('#btn-pull-10').disabled = state.bones < Gacha.COST_10;
+    $('#btn-shop').hidden = !ECON.BONE_PULLS || !state.tutorial.done;
+    $('#btn-shop').classList.toggle('nudge', state.bones < Gacha.COST_1);
     $('#pity').textContent = digMode() ? 'Every dig finds a pup. Rarer pups glow brighter!' : 'Every capsule holds a pup!';
   }
 
@@ -1468,7 +1480,7 @@
       let opts;
       if (source === 'bones') {
         const cost = count === 10 ? Gacha.COST_10 : Gacha.COST_1;
-        if (state.bones < cost) { toast('Not enough bones. Play a round to earn more.'); return; }
+        if (state.bones < cost) { openShop('Need more bones?'); return; }
         state.bones -= cost;
       } else if (source === 'token' || source === 'epic') {
         if (state.tokens[source === 'token' ? 'dig' : 'epic'] <= 0) return;
@@ -1802,6 +1814,51 @@
       else done();
     };
   }
+
+  // ---------------------------------------------------------------- bone shop
+  let buying = false;
+  function openShop(note) {
+    const P = Store.PACKS;
+    const keys = Object.keys(P).filter((k) => !(P[k].once && state.shop.starter));
+    const pack = (k) => {
+      const p = P[k];
+      return `<button type="button" class="shop-pack${p.once ? ' starter' : ''}" data-pack="${k}">
+        ${p.once ? '<span class="sp-badge">Starter Pack</span>' : p.tag ? `<span class="sp-badge">${p.tag}</span>` : ''}
+        <span class="sp-amt">${BONE_SVG}<b>${p.bones.toLocaleString()}</b></span>
+        ${p.epic ? `<span class="sp-extra">+ Epic ${verb().toLowerCase()}</span>` : ''}
+        <span class="sp-price">${store.packPrice(k)}</span></button>`;
+    };
+    const sheet = openModal(`<p class="eyebrow">Bone Shop</p>
+      ${note ? `<p class="go-sub">${note}</p>` : ''}
+      <div class="shop-list">${keys.map(pack).join('')}</div>
+      ${state.shop.starter ? '' : '<p class="fine">Starter Pack: one time only.</p>'}
+      <p class="fine">${digMode() ? 'Bones buy digs and snacks for your pups.' : 'Bones buy pulls and snacks for your pups.'}</p>
+      <div class="stack"><button type="button" class="btn ghost" data-act="close">Close</button></div>`, { cls: 'shop' });
+    track('shop_open', { note: note ? 'short' : 'menu' });
+    sheet.onclick = (e) => {
+      if (e.target.closest('[data-act="close"]')) { closeModal(); return; }
+      const b = e.target.closest('[data-pack]');
+      if (!b || buying) return;
+      const key = b.dataset.pack;
+      buying = true;
+      sheet.querySelectorAll('[data-pack]').forEach((x) => { x.disabled = true; });
+      track('iap_request', { product: key });
+      store.buyPack(key).then((r) => {
+        buying = false;
+        if (r.ok) { closeModal(); return; } // grantPack already paid it out and said thanks
+        sheet.querySelectorAll('[data-pack]').forEach((x) => { x.disabled = false; });
+        if (r.pending) toast("Waiting for approval. The bones arrive once it goes through");
+        else if (!r.cancelled) toast("Couldn't reach the App Store. Try again later");
+      });
+    };
+  }
+  // Every bone counter opens the shop, once the tutorial is over.
+  document.querySelectorAll('.bones-pill').forEach((el) => {
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+    el.addEventListener('click', () => { if (!state.tutorial.done) return; Audio.unlock(); sfx.tap(); openShop(); });
+  });
+  $('#btn-shop').addEventListener('click', () => { Audio.unlock(); sfx.tap(); openShop(state.bones < Gacha.COST_1 ? 'Need more bones?' : ''); });
 
   // ---------------------------------------------------------------- settings
   function openSettings() {
