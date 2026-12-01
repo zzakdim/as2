@@ -6,6 +6,7 @@ import WebKit
 class AppViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(GameCenterPlugin())
+        bridge?.registerPluginInstance(ReviewPlugin())
         // window.Capacitor.DEBUG can't be trusted: Capacitor ships as a prebuilt xcframework whose own
         // `#if DEBUG` is fixed at Capacitor's build time, so it reads true in our Release builds too.
         // This target's DEBUG flag is set only in the Debug configuration, so it is the real answer.

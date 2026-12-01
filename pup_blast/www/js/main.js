@@ -208,7 +208,23 @@
     $('#toast').hidden = true; // a toast never sits on top of a sheet
     return $('#modal-sheet');
   }
-  function closeModal() { $('#modal').hidden = true; $('#modal').className = 'modal'; $('#modal-sheet').innerHTML = ''; }
+  function closeModal() { $('#modal').hidden = true; $('#modal').className = 'modal'; $('#modal-sheet').innerHTML = ''; askForRating(); }
+
+  // Apple's "Enjoying Pup Blast?" prompt. A happy moment (a rare new pup, a new best, three stars, a new
+  // world) marks the sheet; when that sheet closes, iOS is asked, if the player qualifies (State.shouldAskRating).
+  let happyMoment = false;
+  function markHappy() { happyMoment = true; }
+  function askForRating() {
+    if (!happyMoment) return;
+    happyMoment = false;
+    const now = Date.now();
+    if (!State.shouldAskRating(state, now)) return;
+    const cap = window.Capacitor;
+    const plugin = cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.Review;
+    state.review.last = now; state.review.count++; save();
+    track('rating_ask', { count: state.review.count });
+    setTimeout(() => { if (plugin) plugin.request().catch(() => {}); else if (dev()) toast('(iOS would ask for a rating here)'); }, 700);
+  }
 
   function stars(rarity) {
     const n = Pups.RARITY[rarity].stars;
@@ -962,6 +978,7 @@
         ${boards.kind === 'gamecenter' ? '<button type="button" class="btn ghost small" data-act="boards">See the leaderboard</button>' : ''}
         ${isBest && g.score > 0 ? shareButton() : ''}`}
       </div>`, { cls: 'gameover' });
+    if (isBest && g.score > 0) markHappy();
     if (!recount) countUp(sheet.querySelector('.go-score'), g.score);
     { const b = sheet.querySelector('.go-bones span'); if (b) countUp(b, bones, (v) => `+${v.toLocaleString()}`, () => { if (!recount) sfx.coin(); }); }
     const thisRun = run; // an ad's reward only ever lands on the run it was asked for
@@ -1116,6 +1133,7 @@
         ${sum.got && nxt ? '<button type="button" class="btn" data-act="next">Next level</button>' : ''}
         <div class="pull-row"><button type="button" class="btn ${sum.got && nxt ? 'ghost' : ''}" data-act="retry">Retry</button><button type="button" class="btn ghost" data-act="map">Map</button></div>`}
       </div>`, { cls: 'gameover level-result' });
+    if (!tutorial && (sum.newWorld || (sum.got === 3 && sum.prevStars < 3))) markHappy();
     countUp(sheet.querySelector('.go-score'), score);
     sheet.querySelectorAll('.result-stars span').forEach((el, k) => {
       el.classList.remove('on');
@@ -1604,6 +1622,8 @@
   async function reveal(results, again) {
     const sheet = openModal('', { cls: 'reveal' });
     const canAgain = () => again && again.can();
+    const rare = (r) => (r.isNew && Gacha.rarityRank(r.rarity) >= Gacha.rarityRank('epic')) || (r.leveledUp && r.level >= Pups.MAX_LEVEL);
+    if (results.some(rare)) markHappy();
     if (results.length === 1) {
       const r = results[0];
       if (digMode()) await PullFX.dig(sheet, r, fxCtx);

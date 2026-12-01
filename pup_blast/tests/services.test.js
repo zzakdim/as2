@@ -124,3 +124,17 @@ test('old saves get an empty shop record; junk in it is dropped', () => {
   assert.deepStrictEqual(State.normalize({ bones: 5 }).shop, { starter: false, paid: [] });
   assert.deepStrictEqual(State.normalize({ shop: { starter: 'yes', paid: ['1', 2, null, '3'] } }).shop, { starter: false, paid: ['1', '3'] });
 });
+
+test('the rating prompt is asked only of regular players, at most 3 times, 45+ days apart', () => {
+  const s = State.freshState();
+  const day = 86400000, now = 1000 * day;
+  assert.strictEqual(State.shouldAskRating(s, now), false, 'new player');
+  s.tutorial.done = true; s.stats.games = 5;
+  assert.strictEqual(State.shouldAskRating(s, now), true);
+  s.review = { last: now, count: 1 };
+  assert.strictEqual(State.shouldAskRating(s, now + 44 * day), false, 'too soon');
+  assert.strictEqual(State.shouldAskRating(s, now + 45 * day), true);
+  s.review.count = 3;
+  assert.strictEqual(State.shouldAskRating(s, now + 400 * day), false, 'asked enough');
+  assert.deepStrictEqual(State.normalize({}).review, { last: 0, count: 0 });
+});

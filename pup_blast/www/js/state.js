@@ -58,6 +58,7 @@
       tokens: { dig: 0, epic: 0 }, // digs earned on the map; epic = guaranteed Epic or better
       endless: { milestones: [] }, // Endless score milestones already paid
       boards: {}, // browser stand-in for Game Center: best score per leaderboard
+      review: { last: 0, count: 0 }, // Apple rating prompt: when last asked, how many times
       shop: { starter: false, paid: [] }, // starter pack bought; paid: recent App Store transaction ids already granted
     };
   }
@@ -69,7 +70,7 @@
     const out = Object.assign(base, raw);
     const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
     const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-    for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards', 'shop']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
+    for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards', 'shop', 'review']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
     out.bones = Math.max(0, num(out.bones, STARTING_BONES));
     out.best = Math.max(0, num(out.best, 0));
     if (!Array.isArray(out.endless.milestones)) out.endless.milestones = [];
@@ -168,7 +169,16 @@
     return true;
   }
 
-  const State = { KEY, grantPack, DAILY_FREE_PULLS, WEEKLY_FREE_PULLS, DAILY_LOGIN_BONES, STARTING_BONES, dayKey, weekKey, msToNextWeek, freshState, normalize, rollDaily, rollWeekly, load, save };
+  // Whether to ask iOS for the rating prompt after a happy moment: only players who know the game
+  // (tutorial done, 5+ games), at most 3 asks, 45+ days apart. iOS adds its own 3-a-year cap.
+  const RATING = { MIN_GAMES: 5, MAX_ASKS: 3, GAP_DAYS: 45 };
+  function shouldAskRating(state, now) {
+    const r = state.review;
+    return state.tutorial.done && state.stats.games >= RATING.MIN_GAMES && r.count < RATING.MAX_ASKS
+      && now - r.last >= RATING.GAP_DAYS * 86400000;
+  }
+
+  const State = { KEY, grantPack, RATING, shouldAskRating, DAILY_FREE_PULLS, WEEKLY_FREE_PULLS, DAILY_LOGIN_BONES, STARTING_BONES, dayKey, weekKey, msToNextWeek, freshState, normalize, rollDaily, rollWeekly, load, save };
 
   root.PB = root.PB || {};
   root.PB.State = State;

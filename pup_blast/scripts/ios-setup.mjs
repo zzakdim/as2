@@ -24,7 +24,7 @@ if (!existsSync(app)) {
 }
 
 // 1. Native files, copied in and added to the App target (next to AppDelegate.swift).
-const SWIFT = ['GameCenterPlugin.swift', 'AppViewController.swift'];
+const SWIFT = ['GameCenterPlugin.swift', 'ReviewPlugin.swift', 'AppViewController.swift'];
 for (const f of SWIFT) {
   copyFileSync(join('native', 'ios', f), join(app, f));
   console.log(`copied ${f}`);
