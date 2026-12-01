@@ -51,8 +51,9 @@ needs an ad, and later worlds have a floor on `randomPlayStuckPct` (`minTrap`) s
 - **Sort mode:** win when every cup is full of one ingredient.
 - **Orders mode:** customers wait at the counter (`slots` at a time), each showing an order card (a recipe,
   bottom → top). The moment any jar on the shelf holds exactly that recipe, the customer takes it: the jar
-  leaves the shelf for good and the next customer steps up. Win when everyone is served. Because liquids
-  only stack on the same liquid, layered recipes are built with pearls (they sink) and soda (it floats).
+  leaves the shelf for good and the next customer steps up. Win when everyone is served. Normally a liquid only
+  pours onto the same liquid, but a pour is also allowed when the jar then holds the start of a drink a customer
+  at the counter ordered (e.g. moon milk onto black tea for a tea-and-milk order). That's how layered drinks get built.
 - **Odd jars:** half jars (2) and single jars (1) can start with drinks in them and must end empty, so they
   are cramped scratch space. Bonus vials from ads work the same way.
 

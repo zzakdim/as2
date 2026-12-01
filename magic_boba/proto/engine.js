@@ -106,7 +106,16 @@
     return c;
   }
 
-  // Targets: number = play cup index; 'o0','o1'... = open order slot index.
+  // Customer rule: a pour that would normally be refused (e.g. moon milk onto black tea) is allowed
+  // when the jar then holds the start of a drink a customer at the counter is waiting for. That's how
+  // layered orders get built.
+  function buildsOrder(s, dst, t, run, cap) {
+    if (s.mode !== 'orders' || dst.length >= cap) return false;
+    const result = addToCup(dst, t, Math.min(run, cap - dst.length));
+    return s.open.some((o) => s.orders[o.i].startsWith(result));
+  }
+
+  // Moves are [from, to] cup indices.
   function legalMoves(s) {
     const moves = [];
     for (let i = 0; i < s.cups.length; i++) {
@@ -119,7 +128,7 @@
       for (let j = 0; j < s.cups.length; j++) {
         if (i === j) continue;
         const dst = s.cups[j];
-        if (!accepts(dst, t, capOf(s, j))) continue;
+        if (!accepts(dst, t, capOf(s, j)) && !buildsOrder(s, dst, t, run, capOf(s, j))) continue;
         if (uniform && !dst.length) continue; // pointless: moving a pure cup into an empty one
         moves.push([i, j]);
       }

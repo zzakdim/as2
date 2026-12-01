@@ -1400,12 +1400,12 @@
   {
     "id": "2-9",
     "title": "Moon Milk Tea",
-    "note": "Black tea and moon milk, with or without pearls.",
+    "note": "Layered drinks: pour moon milk onto black tea for the customer.",
     "orders": [
+      "KKWW",
       "PKKK",
       "WWWW",
-      "PWWW",
-      "KKKK"
+      "PKWW"
     ],
     "slots": 2,
     "world": "Pearl Grotto",
@@ -1413,10 +1413,10 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "PPWK",
-      "WKWK",
-      "WKWK",
       "KWKW",
+      "PKWK",
+      "KWWK",
+      "PWWW",
       "",
       ""
     ],
@@ -1429,13 +1429,13 @@
       4
     ],
     "stats": {
-      "optimal": 13,
+      "optimal": 8,
       "target": 13,
-      "branching": 9.47,
-      "statesSearched": 7939,
-      "casualStuckPct": 19,
-      "randomPlayStuckPct": 21,
-      "seed": 6
+      "branching": 10.48,
+      "statesSearched": 3916,
+      "casualStuckPct": 24,
+      "randomPlayStuckPct": 43,
+      "seed": 7
     },
     "solution": [
       [
@@ -1444,27 +1444,15 @@
       ],
       [
         1,
+        0
+      ],
+      [
+        3,
         4
       ],
       [
         0,
-        1
-      ],
-      [
-        2,
-        4
-      ],
-      [
-        0,
-        4
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        2,
-        0
+        3
       ],
       [
         0,
@@ -1476,15 +1464,7 @@
       ],
       [
         2,
-        1
-      ],
-      [
-        2,
         0
-      ],
-      [
-        1,
-        2
       ],
       [
         0,
@@ -2938,12 +2918,11 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "KKWK",
-      "TWT",
-      "KWTK",
-      "PTWF",
-      "W",
-      "",
+      "WWTK",
+      "PWTK",
+      "WKTK",
+      "WTF",
+      "K",
       ""
     ],
     "caps": [
@@ -2952,62 +2931,69 @@
       4,
       4,
       1,
-      4,
       4
     ],
     "stats": {
-      "optimal": 11,
+      "optimal": 13,
       "target": 13,
-      "branching": 10.87,
-      "statesSearched": 41588,
-      "casualStuckPct": 34,
-      "randomPlayStuckPct": 55,
-      "seed": 11
+      "branching": 6.51,
+      "statesSearched": 12275,
+      "casualStuckPct": 22,
+      "randomPlayStuckPct": 27,
+      "seed": 24
     },
     "solution": [
       [
-        3,
-        5
-      ],
-      [
-        3,
-        5
-      ],
-      [
-        1,
-        3
-      ],
-      [
-        1,
-        5
-      ],
-      [
-        3,
-        1
-      ],
-      [
         0,
-        3
+        5
       ],
       [
-        2,
-        3
+        1,
+        5
       ],
       [
-        2,
-        1
-      ],
-      [
-        2,
+        1,
         0
       ],
       [
         1,
+        5
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
         2
       ],
       [
-        1,
+        3,
+        0
+      ],
+      [
+        3,
         2
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        2,
+        0
       ]
     ]
   },

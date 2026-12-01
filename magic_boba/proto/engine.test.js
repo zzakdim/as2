@@ -39,6 +39,15 @@ t('orders: layered recipe must match exactly', () => {
   const n = B.applyMove(s, [0, 1]); // pearls sink under the taro -> PTTT
   assert.ok(B.isWon(n));
 });
+t('orders: a layered drink can be built for a waiting customer (milk onto tea)', () => {
+  const s = B.initState({ cups: ['KK', 'WW', ''], cap: 4, mode: 'orders', orders: ['KKWW'], slots: 1 });
+  assert.ok(B.legalMoves(s).some(([a, b]) => a === 1 && b === 0), 'milk onto tea allowed: it starts the order');
+  assert.ok(B.isWon(B.applyMove(s, [1, 0])));
+});
+t('orders: mixing that builds no order is still refused', () => {
+  const s = B.initState({ cups: ['KK', 'TT', ''], cap: 4, mode: 'orders', orders: ['KKWW'], slots: 1 });
+  assert.ok(!B.legalMoves(s).some(([a, b]) => a === 1 && b === 0));
+});
 t('odd jars: half and single jars must end empty', () => {
   assert.ok(!B.isWon({ cups: ['TTTT', 'MM', 'MM'], caps: [4, 2, 2], cap: 4, mode: 'sort' }));
   assert.ok(B.isWon({ cups: ['TTTT', 'MMMM', '', ''], caps: [4, 4, 2, 1], cap: 4, mode: 'sort' }));

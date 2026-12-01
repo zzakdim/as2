@@ -122,7 +122,7 @@ const PACK = [
   S('2-6', 'Grotto Glow', 'Six ingredients.', ['P', 'T', 'M', 'G', 'S', 'B'], 2, 15, { ...W2 }),
   O('2-7', 'Tapioca Time', 'A queue of pearl lovers.', ['PTTT', 'PMMM', 'GGGG', 'PSSS'], 12, { ...W2, empty: 2, jars: [1] }),
   S('2-8', 'Tiny Jars', 'A half jar and a single jar.', ['P', 'T', 'M', 'G'], 1, 13, { ...W2, jars: [2, 1], minTrap: 5, tier: 'tough' }),
-  O('2-9', 'Moon Milk Tea', 'Black tea and moon milk, with or without pearls.', ['PKKK', 'WWWW', 'PWWW', 'KKKK'], 13, { ...W2, empty: 2 }),
+  O('2-9', 'Moon Milk Tea', 'Layered drinks: pour moon milk onto black tea for the customer.', ['KKWW', 'PKKK', 'WWWW', 'PKWW'], 13, { ...W2, empty: 2 }),
   S('2-10', 'Pearl Boss', 'Boss level: one empty cup and a single jar.', ['P', 'T', 'M', 'G', 'S'], 1, 16, { ...W2, ...hard, jars: [1] }),
   // ---- World 3 · Fizz Falls — soda floats ----------------------------------------------
   S('3-1', 'Fizzy Hello', 'Sparkle soda floats to the top.', ['F', 'T', 'M'], 2, 6, { ...W3, ...easy, tutorial: 'soda' }),
@@ -141,7 +141,7 @@ const PACK = [
   O('4-3', 'Lantern Line', 'Every jar served is a jar gone.', ['PTTT', 'MMFF', 'SSSS', 'PGGG'], 13, { ...W4, empty: 1, jars: [2], tries: 40, minTrap: 12 }),
   S('4-4', 'Full Moon Menu', 'Six flavours, one spare cup.', ['T', 'M', 'G', 'S', 'B', 'R'], 1, 17, { ...W4, jars: [2] }),
   S('4-5', 'Pearl Market', 'Lots of pearls, tiny jars.', ['P', 'P', 'F', 'T', 'M'], 1, 15, { ...W4, jars: [1, 1], tries: 60 }),
-  O('4-6', 'Night Owls', 'Late-night tea orders.', ['KKWW', 'PKKK', 'WWWF', 'TTTT'], 13, { ...W4, empty: 2, jars: [1], tries: 40 }),
+  O('4-6', 'Night Owls', 'Late-night tea orders.', ['KKWW', 'PKKK', 'WWWF', 'TTTT'], 13, { ...W4, empty: 1, jars: [1], tries: 40, minTrap: 15 }),
   S('4-7', 'Starlit Shelf', 'Pearls, soda and three flavours.', ['P', 'F', 'T', 'M', 'G'], 1, 15, { ...W4, jars: [2], tries: 60, minTrap: 8 }),
   S('4-8', 'Fizz Frenzy', 'Two sodas, pearls and two teas.', ['F', 'F', 'P', 'T', 'M'], 1, 15, { ...W4, jars: [2], tries: 60, minTrap: 12 }),
   O('4-9', 'Midnight Rush', 'Five customers, little room.', ['PTTF', 'PMMF', 'PGGF', 'SSSS', 'BBBB'], 16, { ...W4, empty: 2, tries: 30 }),
