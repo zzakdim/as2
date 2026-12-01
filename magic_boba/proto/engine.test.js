@@ -81,6 +81,31 @@ t('locks and uses are part of the solver key (cups with different limits are not
   const b = B.initState({ cups: ['T', 'T'], cap: 4, mode: 'sort', uses: [-1, -1] });
   assert.notStrictEqual(B.key(a), B.key(b));
 });
+t('fat jar (pairs): pours in and out move exactly 2', () => {
+  const s = B.initState({ cups: ['TTT', 'M', ''], caps: [4, 4, 6], cap: 4, mode: 'sort', kind: ['', '', 'pairs'] });
+  assert.ok(!B.legalMoves(s).some(([a, b]) => a === 1 && b === 2), 'a single layer cannot go in');
+  const n = B.applyMove(s, [0, 2]);
+  assert.deepStrictEqual(n.cups, ['T', 'M', 'TT'], 'exactly two moved');
+  assert.strictEqual(B.pourAmount(n, 2, 0), 2);
+});
+t('fat jar (pairs): a lone layer on top is stuck until paired', () => {
+  const s = B.initState({ cups: ['TT', 'M', 'TTM'], caps: [4, 4, 6], cap: 4, mode: 'sort', kind: ['', '', 'pairs'] });
+  assert.ok(!B.legalMoves(s).some(([a]) => a === 2), 'top run of 1: nothing can leave');
+});
+t('fat jar (one-way): in yes, out never', () => {
+  const s = B.initState({ cups: ['TT', 'M', 'GG'], caps: [4, 4, 6], cap: 4, mode: 'sort', kind: ['', '', 'oneway'] });
+  assert.ok(B.legalMoves(s).some(([a, b]) => a === 0 && b === 2) === false, 'T onto G refused by the normal rule');
+  const t2 = B.initState({ cups: ['GG', 'M', 'GG'], caps: [4, 4, 6], cap: 4, mode: 'sort', kind: ['', '', 'oneway'] });
+  assert.ok(B.legalMoves(t2).some(([a, b]) => a === 0 && b === 2));
+  assert.ok(!B.legalMoves(t2).some(([a]) => a === 2));
+});
+t('fast solver finds a solution on a big shelf the exact solver gives up on', () => {
+  const lvl = { cups: ['TMGS', 'BRLK', 'MGSB', 'RLKT', 'GSBR', 'LKTM', 'SBRL', 'KTMG', '', ''], cap: 4, mode: 'sort' };
+  const fast = B.solveAny(lvl, 300000);
+  assert.ok(fast.solvable, 'fast solver proves it');
+  let st = B.initState(lvl); for (const m of fast.path) st = B.applyMove(st, m);
+  assert.ok(B.isWon(st), 'and its path really wins');
+});
 t('solver solves a soda level', () => {
   const r = B.solve(lvl(['TTFF', 'MTFF', 'MMT', 'M']));
   assert.ok(r.solvable);
@@ -88,5 +113,9 @@ t('solver solves a soda level', () => {
 const L = require('./levels.json');
 t(`all ${L.length} shipped solutions replay to a win`, () => {
   for (const l of L) { let s = B.initState(l); for (const m of l.solution) s = B.applyMove(s, m); assert.ok(B.isWon(s), l.id); }
+});
+t('fat-jar experiments replay to a win', () => {
+  const X = JSON.parse(require('fs').readFileSync(__dirname + '/experiments.json', 'utf8'));
+  for (const l of X) { let s = B.initState(l); for (const m of l.solution) s = B.applyMove(s, m); assert.ok(B.isWon(s), l.id); }
 });
 console.log(`${n} tests passed`);

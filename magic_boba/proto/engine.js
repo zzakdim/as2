@@ -12,6 +12,8 @@
 //              customer took the jar away (nothing can go in or out; the shelf doesn't shift).
 //  - uses[i]:  cracked cup: how many more pours (in or out) it can take; -1 = unlimited. At 0 it's
 //              spent: nothing goes in or out any more.
+//  - kind[i]:  experimental fat jars. 'pairs': pours into or out of it move exactly 2 layers (a
+//              lone layer on top is stuck until paired). 'oneway': you can pour in, never out.
 //  - lock[i]:  locked cup: opens once `progress` (cups finished in sort mode, customers served in
 //              orders mode) reaches this number; 0 = never locked.
 //  - "orders": customers queue at the counter, up to `slots` at a time, each showing a recipe
@@ -93,6 +95,7 @@
     s.caps = level.caps ? level.caps.slice() : s.cups.map(() => s.cap);
     s.uses = level.uses ? level.uses.slice() : s.cups.map(() => -1);
     s.lock = level.lock ? level.lock.slice() : s.cups.map(() => 0);
+    s.kind = level.kind ? level.kind.slice() : s.cups.map(() => '');
     if (s.mode === 'orders') {
       s.orders = level.orders.slice();
       s.slots = level.slots || 2;
@@ -109,7 +112,7 @@
   }
 
   function clone(s) {
-    const c = { ...s, cups: s.cups.slice(), caps: s.caps.slice(), uses: s.uses.slice(), lock: s.lock.slice() };
+    const c = { ...s, cups: s.cups.slice(), caps: s.caps.slice(), uses: s.uses.slice(), lock: s.lock.slice(), kind: s.kind.slice() };
     if (s.vial) c.vial = s.vial.slice();
     if (s.open) c.open = s.open.map((o) => ({ ...o }));
     return c;
@@ -135,6 +138,14 @@
   // Can this cup take part in a pour right now? (not a gone slot, not locked, not spent)
   const usable = (s, i, prog) => s.caps[i] > 0 && s.uses[i] !== 0 && !isLocked(s, i, prog);
 
+  // How many layers a pour from i to j moves (0 = not allowed by a fat jar's rule).
+  function pourAmount(s, i, j) {
+    const run = topRun(s.cups[i]), space = capOf(s, j) - s.cups[j].length;
+    if (s.kind[i] === 'oneway') return 0;
+    if (s.kind[i] === 'pairs' || s.kind[j] === 'pairs') return run >= 2 && space >= 2 ? 2 : 0;
+    return Math.min(run, space);
+  }
+
   // Moves are [from, to] cup indices.
   function legalMoves(s) {
     const moves = [];
@@ -151,7 +162,8 @@
         const dst = s.cups[j];
         if (!usable(s, j, prog)) continue;
         if (!accepts(dst, t, capOf(s, j)) && !buildsOrder(s, dst, t, run, capOf(s, j))) continue;
-        if (uniform && !dst.length) continue; // pointless: moving a pure cup into an empty one
+        if (!pourAmount(s, i, j)) continue;
+        if (uniform && !dst.length && !s.kind[i] && !s.kind[j]) continue; // pointless: a pure cup into an empty one
         moves.push([i, j]);
       }
     }
@@ -164,7 +176,7 @@
     const n = clone(s);
     const src = n.cups[i];
     const t = src[src.length - 1];
-    const amount = Math.min(topRun(src), capOf(n, j) - n.cups[j].length);
+    const amount = pourAmount(s, i, j);
     n.cups[j] = addToCup(n.cups[j], t, amount);
     n.cups[i] = src.slice(0, src.length - amount);
     if (n.uses[i] > 0) n.uses[i]--; // cracked cups wear out with every pour, in or out
@@ -183,7 +195,7 @@
       if (cup >= 0) { claimed.add(cup); taken.push({ cup, order: o.i }); }
     }
     if (!taken.length) return { state: s, taken };
-    for (const ci of claimed) { n.cups[ci] = ''; n.caps[ci] = 0; n.uses[ci] = -1; n.lock[ci] = 0; }
+    for (const ci of claimed) { n.cups[ci] = ''; n.caps[ci] = 0; n.uses[ci] = -1; n.lock[ci] = 0; n.kind[ci] = ''; }
     n.open = n.open.filter((o) => !taken.some((t) => t.order === o.i));
     refillSlots(n);
     return { state: n, taken };
@@ -208,7 +220,7 @@
 
   function key(s) {
     // Cups are interchangeable only if everything about them matches, so it's all in the key.
-    let k = s.cups.map((c, i) => s.caps[i] + ':' + s.uses[i] + ':' + s.lock[i] + ':' + c).sort().join('|');
+    let k = s.cups.map((c, i) => s.caps[i] + ':' + s.uses[i] + ':' + s.lock[i] + ':' + s.kind[i] + ':' + c).sort().join('|');
     if (s.mode === 'orders') k += '#' + s.next + ':' + s.open.map((o) => o.i + '.' + o.filled).join(',');
     return k;
   }
@@ -258,6 +270,67 @@
     return { solvable: false, states };
   }
 
+  // How far a position looks from solved (lower is better): mixed seams, flavours split across cups,
+  // and for customers, drinks still to serve. Used to steer the fast solver.
+  function estimate(s) {
+    let h = 0;
+    const where = {};
+    s.cups.forEach((c, i) => {
+      for (let k = 1; k < c.length; k++) if (c[k] !== c[k - 1]) h += 2;
+      for (const ch of new Set(c)) (where[ch] = where[ch] || new Set()).add(i);
+    });
+    for (const ch in where) h += where[ch].size - 1;
+    if (s.mode === 'orders') h += 3 * (s.orders.length - (s.next - s.open.length));
+    return h;
+  }
+
+  // Finds A solution quickly (not necessarily the shortest) with weighted A*. Big shelves have far too
+  // many positions for the optimal search; this proves they're solvable and gives a par move count.
+  function solveAny(level, maxStates = 300000, startState) {
+    const start = startState ? clone(startState) : initState(level);
+    if (isWon(start)) return { solvable: true, optimal: 0, path: [], states: 1, exact: false };
+    // binary min-heap of [f, tie, node]; ties go to the earlier node
+    const heap = [];
+    const less = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+    const push = (x) => {
+      heap.push(x);
+      for (let i = heap.length - 1; i > 0;) { const p = (i - 1) >> 1; if (!less(heap[i], heap[p])) break; [heap[i], heap[p]] = [heap[p], heap[i]]; i = p; }
+    };
+    const pop = () => {
+      const top = heap[0], last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
+        for (let i = 0; ;) {
+          const l = 2 * i + 1, r = l + 1; let m = i;
+          if (l < heap.length && less(heap[l], heap[m])) m = l;
+          if (r < heap.length && less(heap[r], heap[m])) m = r;
+          if (m === i) break;
+          [heap[i], heap[m]] = [heap[m], heap[i]]; i = m;
+        }
+      }
+      return top;
+    };
+    const seen = new Set([key(start)]);
+    let tie = 0, states = 1;
+    push([3 * estimate(start), tie++, { s: start, g: 0, parent: null, move: null }]);
+    while (heap.length) {
+      const node = pop()[2];
+      for (const m of legalMoves(node.s)) {
+        const n = applyMove(node.s, m), k = key(n);
+        if (seen.has(k)) continue;
+        seen.add(k); states++;
+        const child = { s: n, g: node.g + 1, parent: node, move: m };
+        if (isWon(n)) {
+          const path = []; for (let c = child; c.parent; c = c.parent) path.unshift(c.move);
+          return { solvable: true, optimal: path.length, path, states, exact: false };
+        }
+        if (states > maxStates) return { solvable: null, states, reason: 'state cap' };
+        push([child.g + 3 * estimate(n), tie++, child]);
+      }
+    }
+    return { solvable: false, states };
+  }
+
   // Monte-Carlo "trap" estimate: % of random-ish playthroughs that get stuck (no legal moves
   // or only revisiting states) before winning. Higher = more punishing level.
   function trapRate(level, runs = 200, rng = Math.random) {
@@ -286,6 +359,7 @@
     n.caps.push(size);
     n.uses.push(-1);
     n.lock.push(0);
+    n.kind.push('');
     return n;
   }
 
@@ -317,7 +391,7 @@
     return Math.round((100 * stuck) / runs);
   }
 
-  const api = { FLAVORS, addVial, progress, isLocked, usable, pour, serveStep, serveAll, landIndex, sodaStart, casualStuckRate, topRun, addToCup, accepts, initState, legalMoves, applyMove, isWon, key, solve, trapRate };
+  const api = { FLAVORS, addVial, pourAmount, solveAny, estimate, progress, isLocked, usable, pour, serveStep, serveAll, landIndex, sodaStart, casualStuckRate, topRun, addToCup, accepts, initState, legalMoves, applyMove, isWon, key, solve, trapRate };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Boba = api;
 })(typeof window !== 'undefined' ? window : globalThis);

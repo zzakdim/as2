@@ -225,7 +225,7 @@
       radial-gradient(circle at 68% 28%, rgba(255,255,255,.4) 6%, #6e4a3c 7% 17%, transparent 19%),
       radial-gradient(circle at 44% 74%, rgba(255,255,255,.4) 6%, #6e4a3c 7% 17%, transparent 19%),
       radial-gradient(circle at 86% 78%, rgba(255,255,255,.3) 5%, #6e4a3c 6% 15%, transparent 17%); }
-  .vialtag { position: absolute; bottom: -2px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--accent); font-weight: 600; }
+  .vialtag { position: absolute; bottom: -2px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--accent); font-weight: 600; white-space: nowrap; }
   .lid { position: absolute; top: 12px; left: 50%; width: calc(var(--cup-w) * var(--s, 1) + 8px); height: 14px; margin-left: calc(var(--cup-w) * var(--s, 1) / -2 - 4px); z-index: 4;
     background: var(--lid); border-radius: 50% 50% 4px 4px / 100% 100% 4px 4px; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
   .straw { position: absolute; bottom: 8px; left: 58%; width: 7px; height: 34px; border-radius: 4px; transform: rotate(14deg); transform-origin: bottom; background: var(--straw); }
@@ -254,7 +254,8 @@
     background-image: linear-gradient(90deg, rgba(255,255,255,.4), transparent 60%); box-shadow: 0 0 8px var(--sc, transparent); }
 
   /* ---- tray & misc ---- */
-  .tray { display: flex; gap: 8px; justify-content: center; align-items: center; padding: 10px 0 18px; flex-wrap: wrap; }
+  .tray { display: flex; gap: 8px; justify-content: center; align-items: center; padding: 10px 0 max(18px, env(safe-area-inset-bottom)); flex-wrap: wrap;
+    position: sticky; bottom: 0; z-index: 30; background: linear-gradient(180deg, transparent, var(--bg) 35%); }
   .tray .sq { width: 46px; height: 46px; padding: 0; font-size: 20px; border-radius: 14px; }
   #vial { height: 46px; padding: 0 16px; font-weight: 600; border-radius: 14px; }
   #vial { border-color: var(--accent); }
@@ -281,6 +282,7 @@
   .overlay.show .card { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
   @keyframes pop { from { transform: scale(.5) translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
   .card h2 { margin: 0 0 8px; font: 700 26px var(--font-display); }
+  .stars[hidden] { display: none; }
   .stars { display: flex; justify-content: center; gap: 10px; font-size: 40px; height: 54px; align-items: center; }
   .stars span { color: color-mix(in srgb, var(--text) 15%, transparent); display: inline-block; transform: scale(.8); }
   .stars span.on { color: var(--gold); text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 70%, transparent); animation: starPop .5s cubic-bezier(.3,1.9,.5,1) both; }
@@ -337,6 +339,7 @@
   .lvl-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
   .lvl { aspect-ratio: 1; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0;
     font: 700 19px var(--font-display); position: relative; }
+  .world h3 { color: var(--muted); font-size: 14px; letter-spacing: .04em; }
   .lvl .st { font-size: 10px; letter-spacing: 1px; color: var(--gold); min-height: 12px; }
   .lvl .st i { font-style: normal; color: color-mix(in srgb, var(--text) 20%, transparent); }
   .lvl.boss { border-color: var(--gold); }
@@ -402,6 +405,7 @@
   .pips i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--text) 18%, transparent); }
   .pips i.on { background: #bfe9ff; box-shadow: 0 0 5px rgba(191,233,255,.8); }
   .cup.spent { filter: grayscale(.75) brightness(.8); border-style: dashed; }
+  .cup.fat { width: calc(var(--cup-w) * var(--s, 1) * 1.55); border-radius: 10px 10px 30px 30px; border-color: color-mix(in srgb, #ffd76a 65%, var(--cup-edge)); }
   .cup.tall { border-color: color-mix(in srgb, var(--accent) 60%, var(--cup-edge)); }
   .layer.fogged { background-color: #4d3f57 !important; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 6px, transparent 6px 12px) !important; }
   .layer.fogged .q { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.55); font: 800 15px var(--font-display); }
@@ -496,6 +500,7 @@
   <div class="toggle"><span>Sound effects</span><button class="switch" id="sfxBtn" role="switch" aria-label="Sound effects"></button></div>
   <div class="toggle"><span>Music</span><button class="switch" id="musBtn" role="switch" aria-label="Music"></button></div>
   <div class="toggle"><span>Haptics</span><button class="switch" id="hapBtn" role="switch" aria-label="Haptics"></button></div>
+  <div class="toggle"><span>Show moves &amp; stars<br><small class="fine" style="margin:0">Move counts, your best and star ratings</small></span><button class="switch" id="statsBtn" role="switch" aria-label="Show moves and stars"></button></div>
   <div class="toggle"><span>Colour symbols<br><small class="fine" style="margin:0">A shape on every flavour, for colour-blind play</small></span><button class="switch" id="symBtn" role="switch" aria-label="Colour symbols"></button></div>
   <div class="toggle native-only" id="passRow"><span>Vial Pass<br><small class="fine" style="margin:0" id="passInfo">Bonus vials without ads, forever</small></span><button class="btn cta" id="passBtn" style="padding:6px 12px;font-size:14px">Buy</button></div>
   <div class="toggle" id="devRow"><span>Developer mode<br><small class="fine" style="margin:0">Unlock all levels, hints, level stats</small></span><button class="switch" id="devBtn" role="switch" aria-label="Developer mode"></button></div>
@@ -650,6 +655,9 @@ $('skinBtn').onclick = () => { const names = Object.keys(SKINS); applySkin(names
 
 const pick = $('pick');
 LEVELS.forEach((l, i) => pick.add(new Option(`${l.id} · ${l.title}`, i)));
+const EXPERIMENTS = window.EXPERIMENTS || [];
+const showStats = () => !!Save.get().settings.stats; // Settings ▸ Show moves & stars (off: just solve)
+
 pick.onchange = () => load(+pick.value);
 
 const cupEl = (i) => $('board').children[i]?.querySelector('.cup');
@@ -664,8 +672,9 @@ function setCoins(n, bump = true) {
 
 // ------------------------------------------------------------------------------------------
 function load(i) {
-  idx = i; pick.value = i; level = LEVELS[i];
-  $('lvlTitle').textContent = `${level.id} · ${level.title}`;
+  idx = i; level = i >= 0 ? LEVELS[i] : EXPERIMENTS[-i - 1];
+  if (i >= 0) pick.value = i;
+  $('lvlTitle').textContent = i >= 0 ? `Level ${level.id} · ${level.title}` : `🧪 ${level.title}`;
   hideCoach(); levelStart = Date.now();
   state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0;
   streak = 0; quietMoves = 0; busy = false; lastProgress = 0; celebrating = false;
@@ -676,7 +685,7 @@ function load(i) {
   lockedNow = new Set();
   $('win').classList.remove('show');
   clearInterval(adTimer); $('ad').classList.remove('show');
-  Save.get().current = i; Save.write();
+  if (i >= 0) { Save.get().current = i; Save.write(); }
   track('level_start', { id: level.id });
   later(() => (state.open || []).forEach((o, k) => cast[o.i]?.line && say($('counter').querySelectorAll('.cust-slot')[k], cast[o.i].line, k * 500)), 900);
   render();
@@ -772,8 +781,9 @@ function unlockFx(i) {
 // anim: { cup|slot, from, n, pearl, delay } for the pour-in; sealed: Set of newly completed cups
 function render(anim = {}) {
   const s = level.stats;
-  $('meta').innerHTML = `<b>${level.world}</b> · ${level.note}<br>Moves <b>${moves}</b> · ★★★ in <b>${s.optimal}</b>` +
-    (isDev() ? ` · ${level.tier} · casual stuck ${s.casualStuckPct ?? '?'}% (random ${s.randomPlayStuckPct}%) · branching ${s.branching}` : '');
+  const best = idx >= 0 ? Save.get().best[level.id] : 0;
+  $('meta').innerHTML = `${level.note}` + (showStats() ? `<br>Moves <b>${moves}</b>${best ? ` · best <b>${best}</b>` : ''} · ★★★ in <b>${s.optimal}</b>` : '') +
+    (isDev() ? ` · ${level.tier} · casual stuck ${s.casualStuckPct ?? '?'}% (random ${s.randomPlayStuckPct}%)${s.branching != null ? ' · branching ' + s.branching : ''}` : '');
 
   // progress bar (+ sparkle when it grows)
   const p = progress(state);
@@ -818,7 +828,8 @@ function render(anim = {}) {
       crack.style.backgroundImage = crackImage(uses, total);
       cup.appendChild(crack);
     }
-    if (state.caps[i] > state.cap) cup.classList.add('tall');
+    if (state.kind[i]) cup.classList.add('fat');
+    else if (state.caps[i] > state.cap) cup.classList.add('tall');
     if (wasLocked.has(i) && !locked) later(() => unlockFx(i), 120);
     const liquid = [...c].filter((ch) => ch !== 'P').length; // bubbles rise through drinks, not pearls
     if (liquid) cup.insertAdjacentHTML('afterbegin', `<span class="fz" style="height:calc(${(c.length / state.caps[i]) * 100}% - 8px)"><i></i></span>`);
@@ -833,6 +844,7 @@ function render(anim = {}) {
     const tags = [];
     if (isVial) tags.push(`✦ ${state.caps[i]}`);
     else if (state.caps[i] < state.cap) { cup.classList.add('jar'); tags.push(state.caps[i] === 1 ? 'single' : 'half'); }
+    else if (state.kind[i]) tags.push(state.kind[i] === 'pairs' ? '×2 only' : 'no way out');
     else if (state.caps[i] > state.cap) tags.push('tall');
     if (uses === 0) tags.push('spent');
     if (tags.length) slot.insertAdjacentHTML('beforeend', `<div class="vialtag ${isVial ? '' : 'jartag'}">${tags.join(' · ')}</div>`);
@@ -913,7 +925,7 @@ function renderCounter(anim = {}) {
 function describeCup(c, cap, i) {
   const runs = [];
   for (const ch of c) { const last = runs[runs.length - 1]; if (last && last.ch === ch) last.n++; else runs.push({ ch, n: 1 }); }
-  const kind = cap < state.cap ? (cap === 1 ? 'Single jar' : 'Half jar') : cap > state.cap ? 'Tall jar' : 'Cup';
+  const kind = state.kind[i] ? (state.kind[i] === 'pairs' ? 'Fat jar, two at a time' : 'Fat jar, no way out') : cap < state.cap ? (cap === 1 ? 'Single jar' : 'Half jar') : cap > state.cap ? 'Tall jar' : 'Cup';
   const hid = fogHidden ? fogHidden[i] || 0 : 0;
   const shownRuns = [];
   for (let n = hid; n < c.length; n++) { const last = shownRuns[shownRuns.length - 1]; if (last && last.ch === c[n]) last.n++; else shownRuns.push({ ch: c[n], n: 1 }); }
@@ -958,7 +970,15 @@ function balanceRows() {
     const fill = Math.min(1, boxW / W) * Math.min(1, boxH / H);
     if (!best || scale > best.scale + 0.02 || (Math.abs(scale - best.scale) <= 0.02 && fill > best.fill)) best = { rows, perRow, scale, fill };
   }
-  const scale = Math.max(0.55, best.scale); // shrink to fit busy levels, grow to fill quiet ones
+  // Shrink to fit busy levels, but not below a comfortable tap size: beyond that the shelf scrolls
+  // (the buttons stay pinned at the bottom).
+  const MIN_SCALE = 0.8;
+  if (best.scale < MIN_SCALE) {
+    const perRowFit = Math.max(1, Math.floor((W + 22) / (w0 * MIN_SCALE + 22)));
+    const rowsFit = Math.ceil(n / perRowFit);
+    best = { rows: rowsFit, perRow: Math.ceil(n / rowsFit), scale: MIN_SCALE };
+  }
+  const scale = best.scale;
   board.style.setProperty('--s', scale.toFixed(3));
   const w = w0 * scale, perRow = best.perRow;
   const gap = perRow > 1 ? Math.min(MAX_GAP, Math.max(MIN_GAP, (W - perRow * w) / perRow)) : MIN_GAP;
@@ -1291,18 +1311,25 @@ async function celebrate() {
 
   const opt = level.stats.optimal;
   const stars = moves <= opt ? 3 : moves <= Math.ceil(opt * 1.4) ? 2 : 1;
-  const sv = Save.get(), best = sv.stars[level.id] || 0;
-  if (stars > best) sv.stars[level.id] = stars;
-  sv.wins++; if (idx + 1 < LEVELS.length) sv.current = idx + 1;
-  Save.write();
+  const sv = Save.get(), best = sv.stars[level.id] || 0, bestMoves = sv.best[level.id] || 0;
+  const campaign = idx >= 0; // experiments don't count towards progress
+  if (campaign) {
+    if (stars > best) sv.stars[level.id] = stars;
+    if (!bestMoves || moves < bestMoves) sv.best[level.id] = moves;
+    sv.wins++; if (idx + 1 < LEVELS.length) sv.current = idx + 1;
+    Save.write();
+  }
   track('level_win', { id: level.id, moves, stars, vials: vialsUsed, secs: Math.round((Date.now() - levelStart) / 1000) });
   hideCoach();
   const golden = Math.random() < 0.15;
   const tip = golden ? 30 : 1 + Math.floor(Math.random() * 5);
-  const base = 10 + stars * 5;
+  const base = showStats() ? 10 + stars * 5 : 20; // without stats, every solve earns the same
 
-  $('winTitle').textContent = ['Served!', 'Delicious!', 'Perfect brew!'][stars - 1];
-  $('winText').textContent = `${moves} moves (best possible: ${opt})` + (vialsUsed ? ` · ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '') + (stars > best && best ? ' · new best!' : '');
+  $('winTitle').textContent = showStats() ? ['Served!', 'Delicious!', 'Perfect brew!'][stars - 1] : 'Solved!';
+  $('stars').hidden = !showStats();
+  $('winText').textContent = showStats()
+    ? `Solved in ${moves} moves` + (bestMoves && bestMoves < moves ? ` · best ${bestMoves}` : bestMoves && moves < bestMoves ? ' · new best!' : '') + (vialsUsed ? ` · ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '')
+    : (vialsUsed ? `With ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '');
   $('earnN').textContent = 0;
   $('tipLine').textContent = ''; $('tipLine').className = 'tip';
   const starEls = [...$('stars').children];
@@ -1310,7 +1337,7 @@ async function celebrate() {
   $('win').classList.add('show');
   await wait(420);
 
-  for (let n = 0; n < 3; n++) {
+  for (let n = 0; n < (showStats() ? 3 : 0); n++) {
     if (n < stars) {
       starEls[n].className = 'on';
       A.star(n === stars - 1 && stars === 3 ? 2 : n);
@@ -1336,10 +1363,10 @@ async function celebrate() {
   await countUp(base + tip, base);
   if (golden) Save.get().stats.golden++;
   setCoins(Save.get().coins + base + tip);
-  reportGameCenter();
-  announce(`Level complete. ${stars} star${stars > 1 ? 's' : ''}. ${base + tip} coins.`);
+  if (campaign) reportGameCenter();
+  announce(showStats() ? `Level complete. ${stars} star${stars > 1 ? 's' : ''}. ${base + tip} coins.` : `Solved! ${base + tip} coins.`);
   // Ask for an App Store rating at happy moments, at most once per install (iOS limits it further).
-  if (Native.has && !sv.reviewAsked && stars === 3 && sv.wins >= 6) { sv.reviewAsked = true; Save.write(); setTimeout(() => Native.post('requestReview'), 1200); }
+  if (Native.has && campaign && !sv.reviewAsked && sv.wins >= 6) { sv.reviewAsked = true; Save.write(); setTimeout(() => Native.post('requestReview'), 1200); }
   const pc = center($('coins'));
   FX.burst(pc.x, pc.y, { colors: ['#ffd76a', '#ffffff'], count: 12, speed: 150, g: 200, size: [1.5, 3] });
   busy = false;
@@ -1374,9 +1401,10 @@ $('undo').onclick = () => {
   });
 };
 $('restart').onclick = () => { if (busy) return; A.undo(); load(idx); };
-$('nextBtn').onclick = () => { A.tap(); load((idx + 1) % LEVELS.length); };
+$('nextBtn').onclick = () => { A.tap(); load(idx < 0 ? 0 : (idx + 1) % LEVELS.length); };
 $('winNext').onclick = () => {
   A.tap();
+  if (idx < 0) { $('win').classList.remove('show'); screenStack = ['titleScreen']; return showScreen('levelsScreen'); } // experiment: back to the map
   if (idx + 1 < LEVELS.length) return load(idx + 1);
   $('win').classList.remove('show'); showScreen('titleScreen');
   toast('You served every customer! New levels are brewing ☕', 3500);
@@ -1385,7 +1413,7 @@ $('winNext').onclick = () => {
 // of the map never lands on a finished board with nothing to do.
 $('winLevels').onclick = () => {
   A.tap();
-  load(Math.min(idx + 1, LEVELS.length - 1));
+  if (idx >= 0) load(Math.min(idx + 1, LEVELS.length - 1)); else $('win').classList.remove('show');
   screenStack = ['titleScreen']; showScreen('levelsScreen');
 };
 $('restart').addEventListener('click', () => track('level_restart', { id: level.id, moves }));
@@ -1450,7 +1478,7 @@ $('hint').onclick = () => {
 const SAVE_KEY = 'boba.save.v1';
 const Save = (() => {
   const fresh = () => ({ v: 1, coins: 0, current: 0, stars: {}, skin: 'twilight', straw: 'classic',
-    owned: { skins: ['twilight'], straws: ['classic'] }, settings: { haptics: true, symbols: false }, tutorials: {}, wins: 0,
+    owned: { skins: ['twilight'], straws: ['classic'] }, settings: { haptics: true, symbols: false, stats: false }, tutorials: {}, wins: 0, best: {},
     reviewAsked: false, pass: false, stats: { served: 0, golden: 0 } });
   // Accept whatever is stored, but only keep fields of the right shape: a damaged or hand-edited
   // save can never crash the game, and good fields survive a bad one.
@@ -1469,9 +1497,10 @@ const Save = (() => {
     }
     if (typeof raw.skin === 'string' && d.owned.skins.includes(raw.skin)) d.skin = raw.skin;
     if (typeof raw.straw === 'string' && d.owned.straws.includes(raw.straw)) d.straw = raw.straw;
-    if (isObj(raw.settings)) for (const k of ['haptics', 'symbols', 'dev']) if (typeof raw.settings[k] === 'boolean') d.settings[k] = raw.settings[k];
+    if (isObj(raw.settings)) for (const k of ['haptics', 'symbols', 'dev', 'stats']) if (typeof raw.settings[k] === 'boolean') d.settings[k] = raw.settings[k];
     if (isObj(raw.tutorials)) for (const [k, v] of Object.entries(raw.tutorials)) if (v) d.tutorials[k] = true;
     if (isObj(raw.stats)) { d.stats.served = nat(raw.stats.served); d.stats.golden = nat(raw.stats.golden); }
+    if (isObj(raw.best)) for (const [k, v] of Object.entries(raw.best)) if (LEVELS.some((l) => l.id === k) && nat(v) > 0) d.best[k] = nat(v);
     d.reviewAsked = !!raw.reviewAsked; d.pass = !!raw.pass;
     return d;
   }
@@ -1546,16 +1575,17 @@ function reportGameCenter() {
   if (!Native.has) return;
   const sv = Save.get(), stars = Object.values(sv.stars);
   const total = stars.reduce((a, b) => a + b, 0), threes = stars.filter((x) => x === 3).length;
-  Native.post('gameCenter', { kind: 'score', board: 'boba.total_stars', value: total });
-  const worlds = [...new Set(LEVELS.map((l) => l.world))];
+  const solved = LEVELS.filter((l) => sv.stars[l.id]).length;
+  Native.post('gameCenter', { kind: 'score', board: 'boba.levels_solved', value: solved });
   const ach = {
-    'boba.first_win': Object.keys(sv.stars).length ? 100 : 0,
+    'boba.first_win': solved ? 100 : 0,
     'boba.perfect_10': Math.min(100, threes * 10),
     'boba.regular': Math.min(100, Math.round(sv.stats.served / 25 * 100)),
     'boba.golden_tip': sv.stats.golden ? 100 : 0,
     'boba.all_stars': Math.round(total / (LEVELS.length * 3) * 100),
   };
-  worlds.forEach((w, n) => { const ls = LEVELS.filter((l) => l.world === w); ach['boba.world_' + (n + 1)] = Math.round(ls.filter((l) => sv.stars[l.id]).length / ls.length * 100); });
+  // Milestones along the single path: levels 20, 40, 60 and 80 solved.
+  for (const m of [20, 40, 60, 80]) ach['boba.level_' + m] = Math.min(100, Math.round(solved / Math.min(m, LEVELS.length) * 100));
   for (const [id, percent] of Object.entries(ach)) if (percent > 0) Native.post('gameCenter', { kind: 'achievement', id, percent });
 }
 
@@ -1622,29 +1652,39 @@ $('levelsBtn').onclick = () => { A.tap(); showScreen('levelsScreen'); };
 $('shopBtn').onclick = () => { A.tap(); showScreen('shopScreen'); };
 $('menuBtn').onclick = () => { if (busy) return; A.tap(); screenStack = ['titleScreen']; showScreen('levelsScreen'); };
 
-const WORLD_INFO = { 'Cozy Corner': 'Learn to pour and serve.', 'Pearl Grotto': 'Pearls always sink.', 'Fizz Falls': 'Sparkle soda always floats.' };
 function renderLevels() {
   const sv = Save.get(), open = isDev() ? LEVELS.length - 1 : unlockedUpTo(), host = $('worlds');
   host.innerHTML = '';
-  let total = 0;
-  const worlds = [...new Set(LEVELS.map((l) => l.world))];
-  worlds.forEach((w) => {
+  let total = 0, solved = 0;
+  for (let start = 0; start < LEVELS.length; start += 10) {
     const sec = document.createElement('div'); sec.className = 'world';
-    sec.innerHTML = `<h3>${w}</h3><p>${WORLD_INFO[w] || ''}</p><div class="lvl-grid"></div>`;
-    LEVELS.forEach((l, i) => {
-      if (l.world !== w) return;
-      const st = sv.stars[l.id] || 0; total += st;
+    sec.innerHTML = `<h3>${start + 1}–${Math.min(start + 10, LEVELS.length)}</h3><div class="lvl-grid"></div>`;
+    LEVELS.slice(start, start + 10).forEach((l, n) => {
+      const i = start + n, st = sv.stars[l.id] || 0;
+      total += st; if (st) solved++;
       const b = document.createElement('button');
       b.className = 'lvl' + (l.tier === 'hard' ? ' boss' : '') + (l.mode === 'orders' ? ' counter' : '') + (i === open && !st ? ' current' : '');
       b.disabled = i > open;
-      b.innerHTML = i > open ? '🔒' : `${l.id.split('-')[1]}<span class="st">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span>`;
-      b.setAttribute('aria-label', `Level ${l.id} ${l.title}${i > open ? ', locked' : `, ${st} stars`}`);
+      const mark = !st ? '' : showStats() ? `${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i>` : '✓';
+      b.innerHTML = i > open ? '🔒' : `${l.id}<span class="st">${mark}</span>`;
+      b.setAttribute('aria-label', `Level ${l.id} ${l.title}${i > open ? ', locked' : st ? ', solved' : ''}`);
       b.onclick = () => { A.tap(); closeScreens(); load(i); };
       sec.querySelector('.lvl-grid').appendChild(b);
     });
     host.appendChild(sec);
-  });
-  $('starsTotal').textContent = `★ ${total} / ${LEVELS.length * 3}`;
+  }
+  if (isDev() && EXPERIMENTS.length) { // try-out levels for new ideas
+    const sec = document.createElement('div'); sec.className = 'world';
+    sec.innerHTML = '<h3>🧪 Experiments</h3><p>New ideas to try. They don\'t count towards progress.</p><div class="exp-list"></div>';
+    EXPERIMENTS.forEach((l, k) => {
+      const b = document.createElement('button'); b.className = 'btn'; b.style.width = '100%'; b.style.marginBottom = '8px';
+      b.innerHTML = `<b>${l.title}</b><br><small>${l.note.replace('Experimental: ', '')}</small>`;
+      b.onclick = () => { A.tap(); closeScreens(); load(-k - 1); };
+      sec.querySelector('.exp-list').appendChild(b);
+    });
+    host.appendChild(sec);
+  }
+  $('starsTotal').textContent = showStats() ? `★ ${total} / ${LEVELS.length * 3}` : `${solved} / ${LEVELS.length} solved`;
 }
 
 let shopTab = 'themes';
@@ -1697,6 +1737,7 @@ function toast(text, ms = 2200) {
 // ==== Settings ==============================================================================
 function syncSwitches() {
   $('symBtn').setAttribute('aria-checked', String(!!Save.get().settings.symbols));
+  $('statsBtn').setAttribute('aria-checked', String(showStats()));
   const pass = Save.get().pass;
   $('passBtn').textContent = pass ? 'Owned ✓' : (window.__BOBA_PASS_PRICE__ || 'Buy');
   $('passBtn').disabled = pass;
@@ -1712,6 +1753,10 @@ $('settingsDone').onclick = () => { A.tap(); $('settings').classList.remove('sho
 $('sfxBtn').onclick = () => { A.setSfx(!A.sfxOn); syncSwitches(); A.tap(); };
 $('musBtn').onclick = () => { A.setMusic(!A.musicOn); syncSwitches(); A.tap(); };
 $('hapBtn').onclick = () => { const st = Save.get().settings; st.haptics = !st.haptics; Save.write(); syncSwitches(); A.tap(); };
+$('statsBtn').onclick = () => {
+  const st = Save.get().settings; st.stats = !st.stats; Save.write(); syncSwitches(); A.tap();
+  if (level) render(); track('stats_setting', { on: st.stats });
+};
 $('symBtn').onclick = () => {
   const st = Save.get().settings; st.symbols = !st.symbols; Save.write(); syncSwitches(); A.tap();
   if (level) render(); track('symbols', { on: st.symbols });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates the Magic Boba campaign (5 worlds × 10 levels).
+// Generates the Magic Boba campaign (80 numbered levels) and the experimental try-out levels.
 // For each level spec: deal many random seeds, solve each one, keep the seed whose
 // optimal solution length is closest to the spec's target. Every shipped level is
 // proven solvable by the BFS solver.
@@ -96,6 +96,11 @@ function addSpecials(lvl, spec, r) {
     if (!pool.length) return null;
     uses[pool.splice(Math.floor(r() * pool.length), 1)[0]] = u;
   }
+  // experimental fat jars: extra empty jars with a special pouring rule
+  const kinds = cups.map(() => '');
+  for (const f of spec.fat || []) { cups.push(''); caps.push(f.cap || 6); uses.push(-1); lock.push(0); kinds.push(f.rule); }
+  if (kinds.some((k) => k)) lvl.kind = kinds;
+  if (uses.length < cups.length) for (let i = uses.length; i < cups.length; i++) { uses.push(-1); lock.push(0); }
   if (uses.some((u) => u >= 0)) lvl.uses = uses;
   if (lock.some((k) => k > 0)) lvl.lock = lock;
   if (spec.fog) lvl.fog = true;
@@ -121,71 +126,94 @@ const STUCK_CAP = { easy: 5, normal: 25, tough: 40, hard: 50 };
 
 const S = (id, title, note, colors, empty, target, extra = {}) => ({ id, title, note, kind: 'sort', colors, empty, target, ...extra });
 const O = (id, title, note, orders, target, extra = {}) => ({ id, title, note, kind: 'orders', orders, slots: 2, empty: 0, extraCups: 1, target, ...extra });
-const W1 = { world: 'Cozy Corner' };
-const W2 = { world: 'Pearl Grotto', minTrap: 10 };
-const W3 = { world: 'Fizz Falls', tier: 'tough', minTrap: 8 };
-const W4 = { world: 'Foggy Hollow', tier: 'tough', minTrap: 12 };
-const W5 = { world: 'Moonlight Market', tier: 'tough', minTrap: 18 };
-const easy = { tier: 'easy', minTrap: 0 }, hard = { tier: 'hard' };
-
-// One new idea every level or two; neighbouring levels always differ in size, ingredients or mechanic.
-// `tutorial` keys drive the in-game coach marks (see play.html).
+// ---- Linear campaign: numbered levels, each a little harder than the last ------------------
+// Ramp: shelf size grows (up to ~12 cups, the screen scrolls) and one new idea arrives at a time.
+// Difficulty floor (random-play dead ends) and frustration cap (casual bot) both rise with the level.
+const FLAV = ['T', 'M', 'G', 'S', 'B', 'R', 'L', 'K', 'W'];
+const cols = (n) => FLAV.slice(0, n);
+let N = 0;
+const L = (kind, title, note, a, b, extra = {}) => {
+  N++;
+  const id = String(N);
+  const ramp = { minTrap: N <= 6 ? 0 : Math.min(28, Math.round(N * 0.45)), tier: N <= 3 ? 'easy' : N <= 30 ? 'normal' : 'tough' };
+  if (N % 10 === 0) ramp.tier = 'hard';                              // every 10th level is a boss
+  return kind === 'S' ? S(id, title, note, a, b.empty, b.target, { ...ramp, ...b, ...extra }) : O(id, title, note, a, b.target, { ...ramp, ...b, ...extra });
+};
 const PACK = [
-  // ---- World 1 · Cozy Corner — pouring, customers, tall jars ---------------------------
-  S('1-1', 'First Pour', 'Tap a cup, then tap where to pour.', ['T', 'M', 'G'], 2, 5, { ...W1, ...easy, tutorial: 'basics' }),
-  S('1-2', 'Warm Up', 'Same flavour on same flavour.', ['T', 'M', 'G', 'S'], 2, 8, { ...W1, ...easy }),
-  S('1-3', 'Five Teas', 'Five flavours, two spare cups.', ['T', 'M', 'G', 'S', 'B'], 2, 11, { ...W1 }),
-  O('1-4', 'First Customers', 'Make the drink a customer wants. They take the jar!', ['TTTT', 'MMMM', 'GGGG'], 6, { ...W1, ...easy, empty: 2, tutorial: 'counter' }),
-  S('1-5', 'Tall Order', 'A tall jar holds six.', ['T', 'M', 'G', 'S'], 1, 10, { ...W1, tall: 1, tutorial: 'tall' }),
-  S('1-6', 'Six Teas', 'Six flavours. Plan ahead.', ['T', 'M', 'G', 'S', 'B', 'R'], 2, 14, { ...W1 }),
-  O('1-7', 'Busy Counter', 'Four regulars, one spare cup.', ['TTTT', 'MMMM', 'GGGG', 'SSSS'], 9, { ...W1, empty: 1 }),
-  S('1-8', 'Tight Shelf', 'One spare cup and a tall jar.', ['T', 'M', 'G', 'S', 'B'], 1, 13, { ...W1, tall: 1 }),
-  S('1-9', 'Big Shelf', 'Seven flavours!', ['T', 'M', 'G', 'S', 'B', 'R', 'L'], 2, 17, { ...W1, tries: 60 }),
-  S('1-10', 'One Spare Cup', 'Boss: only one empty cup.', ['T', 'M', 'G', 'S'], 1, 12, { ...W1, ...hard, tutorial: 'vial' }),
-  // ---- World 2 · Pearl Grotto — pearls, half jars, locked cups --------------------------
-  S('2-1', 'Sinking Feeling', 'Pearls sink under any drink.', ['P', 'T', 'M'], 2, 6, { ...W2, ...easy, tutorial: 'pearls' }),
-  S('2-2', 'Half Jar', 'A half jar holds two. Empty it to finish.', ['P', 'T', 'M', 'G'], 1, 10, { ...W2, jars: [2], tutorial: 'jars' }),
-  O('2-3', 'Pearl Milk Tea', 'Pearls go in first.', ['PTTT', 'PMMM', 'GGGG'], 10, { ...W2, empty: 2 }),
-  S('2-4', 'Locked Cup', 'The locked cup opens after you finish one cup.', ['T', 'M', 'G', 'S'], 1, 11, { ...W2, lockEmpty: [1], tutorial: 'locked' }),
-  S('2-5', 'Pearl Diver', 'Dig the pearls out from below.', ['P', 'T', 'M', 'G', 'S'], 2, 12, { ...W2 }),
-  S('2-6', 'The Vault', 'A cup of drinks stays locked until two cups are done.', ['P', 'T', 'M', 'G'], 2, 12, { ...W2, lockDealt: [2] }),
-  O('2-7', 'Tapioca Time', 'A queue of pearl lovers.', ['PTTT', 'PMMM', 'GGGG', 'PSSS'], 12, { ...W2, empty: 2, jars: [1] }),
-  S('2-8', 'Tiny Jars', 'A half jar and a single jar.', ['P', 'T', 'M', 'G'], 1, 13, { ...W2, jars: [2, 1], tier: 'tough' }),
-  O('2-9', 'Moon Milk Tea', 'Pour moon milk onto black tea for the customer.', ['KKWW', 'PKKK', 'WWWW', 'PKWW'], 13, { ...W2, empty: 2 }),
-  S('2-10', 'Pearl Boss', 'Boss: a single jar and a locked helper.', ['P', 'T', 'M', 'G', 'S'], 1, 16, { ...W2, ...hard, jars: [1], lockEmpty: [2] }),
-  // ---- World 3 · Fizz Falls — soda floats, cracked cups ----------------------------------
-  S('3-1', 'Fizzy Hello', 'Sparkle soda floats to the top.', ['F', 'T', 'M'], 2, 6, { ...W3, ...easy, tutorial: 'soda' }),
-  S('3-2', 'Float On', 'Drinks slide under the soda.', ['F', 'T', 'M', 'G'], 1, 10, { ...W3, jars: [2] }),
-  S('3-3', 'Cracked Cup', 'The cracked cup only takes a few more pours.', ['T', 'M', 'G', 'S'], 2, 11, { ...W3, cracked: [3], tutorial: 'cracked' }),
-  O('3-4', 'Soda Toppers', 'Soda goes on last.', ['TTTF', 'MMFF', 'GGGG'], 9, { ...W3, empty: 1 }),
-  S('3-5', 'Fizz Falls', 'Five ingredients and a single jar.', ['F', 'T', 'M', 'G', 'S'], 2, 13, { ...W3, jars: [1] }),
-  S('3-6', 'Sink & Float', 'Pearls sink, soda floats, and a tall jar.', ['F', 'P', 'T', 'M'], 1, 11, { ...W3, tall: 1 }),
-  O('3-7', 'Party Order', 'Pearls, tea and fizz.', ['PTTF', 'PMMF', 'SSSS', 'GGGF'], 12, { ...W3, empty: 2, tries: 40 }),
-  S('3-8', 'Brittle Glass', 'Five flavours, and one spare cup is cracked.', ['T', 'M', 'G', 'S', 'B'], 2, 13, { ...W3, cracked: [4] }),
-  S('3-9', 'Grand Brew', 'Pearls, soda and three teas.', ['F', 'P', 'T', 'M', 'S'], 1, 14, { ...W3, jars: [2], tries: 60 }),
-  O('3-10', 'Grand Opening', 'Boss: the whole town is here.', ['PTTF', 'MMMF', 'PGGF', 'SSSS'], 14, { ...W3, ...hard, empty: 2, jars: [1], tries: 40 }),
-  // ---- World 4 · Foggy Hollow — hidden layers, mixed with what you know -------------------
-  S('4-1', 'Into the Fog', 'Lower layers hide in the fog until you uncover them.', ['T', 'M', 'G'], 2, 6, { ...W4, ...easy, fog: true, tutorial: 'fog' }),
-  S('4-2', 'Misty Morning', 'Four flavours in the fog.', ['T', 'M', 'G', 'S'], 2, 9, { ...W4, fog: true }),
-  O('4-3', 'Fog Counter', 'Customers in the fog.', ['TTTT', 'MMMM', 'SSSS'], 8, { ...W4, empty: 2, fog: true }),
-  S('4-4', 'Hidden Depths', 'Five flavours, hidden.', ['T', 'M', 'G', 'S', 'B'], 2, 13, { ...W4, fog: true }),
-  S('4-5', 'Tall Mist', 'A tall jar in the fog.', ['T', 'M', 'G', 'S'], 1, 11, { ...W4, tall: 1, fog: true }),
-  S('4-6', 'Locked Mist', 'A locked helper opens after two cups.', ['T', 'M', 'G', 'S', 'B'], 1, 14, { ...W4, lockEmpty: [2], fog: true }),
-  O('4-7', 'Night Tea', 'Layered tea in the fog.', ['KKWW', 'KKKK', 'WWWW', 'TTTT'], 12, { ...W4, empty: 2, fog: true }),
-  S('4-8', 'Cracked Mist', 'A cracked cup in the fog.', ['T', 'M', 'G', 'S'], 2, 12, { ...W4, cracked: [3], fog: true }),
-  S('4-9', 'Six in the Fog', 'Six flavours, all hidden.', ['T', 'M', 'G', 'S', 'B', 'R'], 2, 16, { ...W4, fog: true, tries: 60 }),
-  S('4-10', 'Fog Boss', 'Boss: fog and a half jar.', ['T', 'M', 'G', 'S', 'B'], 1, 16, { ...W4, ...hard, jars: [2], fog: true }),
-  // ---- World 5 · Moonlight Market — everything, tighter -----------------------------------
-  S('5-1', 'Night Market', 'Two half jars, one spare cup.', ['T', 'M', 'G', 'S', 'B'], 1, 15, { ...W5, jars: [2, 2] }),
-  S('5-2', 'Moon & Fizz', 'Pearls and soda in tight spaces.', ['P', 'F', 'T', 'M'], 1, 13, { ...W5, jars: [2, 1], tries: 60 }),
-  O('5-3', 'Lantern Line', 'Every jar served is a slot gone.', ['PTTT', 'MMFF', 'SSSS', 'PGGG'], 13, { ...W5, empty: 1, jars: [2], tries: 40 }),
-  S('5-4', 'Full Moon Menu', 'Six flavours and a locked helper.', ['T', 'M', 'G', 'S', 'B', 'R'], 1, 17, { ...W5, jars: [2], lockEmpty: [2], tries: 60 }),
-  S('5-5', 'Pearl Market', 'Lots of pearls, tiny jars.', ['P', 'P', 'F', 'T', 'M'], 1, 15, { ...W5, jars: [1, 1], tries: 60 }),
-  O('5-6', 'Night Owls', 'Late-night tea orders.', ['KKWW', 'PKKK', 'WWWF', 'TTTT'], 13, { ...W5, empty: 1, jars: [1], tries: 40 }),
-  S('5-7', 'Starlit Shelf', 'Six flavours, a half jar and a cracked cup.', ['T', 'M', 'G', 'S', 'B', 'R'], 2, 16, { ...W5, jars: [2], cracked: [6], tries: 40 }),
-  S('5-8', 'Moonlit Fog', 'Fog, a tall jar and a vault.', ['T', 'M', 'G', 'S', 'B'], 1, 15, { ...W5, tall: 1, lockDealt: [2], fog: true }),
-  O('5-9', 'Midnight Rush', 'Five customers, little room.', ['PTTF', 'PMMF', 'PGGF', 'SSSS', 'BBBB'], 16, { ...W5, empty: 2, tries: 30 }),
-  S('5-10', 'Moonlight Boss', 'Final boss: everything you know.', ['P', 'F', 'T', 'M', 'G'], 1, 17, { ...W5, ...hard, jars: [1], lockDealt: [2], tries: 60 }),
+  // 1–10: pouring, customers, tall jars
+  L('S', 'First Pour', 'Tap a cup, then tap where to pour.', cols(3), { empty: 2, target: 5, tutorial: 'basics' }),
+  L('S', 'Warm Up', 'Same flavour on same flavour.', cols(4), { empty: 2, target: 8 }),
+  L('S', 'Five Teas', 'Five flavours, two spare cups.', cols(5), { empty: 2, target: 11 }),
+  L('O', 'First Customers', 'Make the drink a customer wants. They take the jar!', ['TTTT', 'MMMM', 'GGGG'], { empty: 2, target: 6, tutorial: 'counter', tier: 'easy', minTrap: 0 }),
+  L('S', 'Tall Order', 'A tall jar holds six.', cols(5), { empty: 1, tall: 1, target: 12, tutorial: 'tall' }),
+  L('S', 'Six Teas', 'Six flavours. Plan ahead.', cols(6), { empty: 2, target: 14 }),
+  L('O', 'Busy Counter', 'Four regulars, one spare cup.', ['TTTT', 'MMMM', 'GGGG', 'SSSS'], { empty: 1, target: 9 }),
+  L('S', 'Tight Shelf', 'One spare cup and a tall jar.', cols(6), { empty: 1, tall: 1, target: 15 }),
+  L('S', 'Big Shelf', 'Seven flavours.', cols(7), { empty: 2, target: 17, tries: 40 }),
+  L('S', 'One Spare Cup', 'Only one empty cup.', cols(5), { empty: 1, target: 13, tutorial: 'vial' }),
+  // 11–20: pearls, half jars, locked cups
+  L('S', 'Sinking Feeling', 'Pearls sink under any drink.', ['P', ...cols(3)], { empty: 2, target: 7, tutorial: 'pearls', tier: 'easy', minTrap: 0 }),
+  L('S', 'Half Jar', 'A half jar holds two. Empty it to finish.', ['P', ...cols(4)], { empty: 1, jars: [2], target: 12, tutorial: 'jars' }),
+  L('O', 'Pearl Milk Tea', 'Pearls go in first.', ['PTTT', 'PMMM', 'GGGG', 'SSSS'], { empty: 2, target: 11 }),
+  L('S', 'Locked Cup', 'The locked cup opens after you finish a cup.', cols(6), { empty: 1, lockEmpty: [1], target: 14, tutorial: 'locked' }),
+  L('S', 'Pearl Diver', 'Dig the pearls out from below.', ['P', ...cols(5)], { empty: 2, target: 14 }),
+  L('S', 'The Vault', 'A cup of drinks stays locked until two cups are done.', ['P', ...cols(5)], { empty: 2, lockDealt: [2], target: 14 }),
+  L('O', 'Tapioca Time', 'A queue of pearl lovers.', ['PTTT', 'PMMM', 'GGGG', 'PSSS', 'BBBB'], { empty: 2, jars: [1], target: 14, tries: 40 }),
+  L('S', 'Tiny Jars', 'A half jar and a single jar.', ['P', ...cols(5)], { empty: 1, jars: [2, 1], target: 15 }),
+  L('O', 'Moon Milk Tea', 'Pour moon milk onto black tea for the customer.', ['KKWW', 'KKKK', 'WWWW', 'PTTT', 'MMMM'], { empty: 2, target: 13, tries: 40, tier: 'tough' }),
+  L('S', 'Pearl Boss', 'A single jar and a locked helper.', ['P', ...cols(6)], { empty: 1, jars: [1], lockEmpty: [2], target: 18, tries: 40 }),
+  // 21–30: soda, cracked cups, bigger shelves
+  L('S', 'Fizzy Hello', 'Sparkle soda floats to the top.', ['F', ...cols(3)], { empty: 2, target: 8, tutorial: 'soda', tier: 'easy', minTrap: 0 }),
+  L('S', 'Float On', 'Drinks slide under the soda.', ['F', ...cols(4)], { empty: 1, jars: [2], target: 12 }),
+  L('S', 'Cracked Cup', 'The cracked cup only takes a few more pours.', cols(6), { empty: 2, cracked: [4], target: 15, tutorial: 'cracked' }),
+  L('O', 'Soda Toppers', 'Soda goes on last.', ['TTTF', 'MMFF', 'GGGG', 'SSSS'], { empty: 1, target: 11 }),
+  L('S', 'Eight Teas', 'Eight flavours: scroll if you need to.', cols(8), { empty: 2, target: 21, fast: true, tries: 25 }),
+  L('S', 'Sink & Float', 'Pearls sink, soda floats, and a tall jar.', ['F', 'P', ...cols(4)], { empty: 1, tall: 1, target: 15, fast: true, tries: 30 }),
+  L('O', 'Party Order', 'Pearls, tea and fizz.', ['PTTF', 'PMMF', 'SSSS', 'GGGF', 'BBBB'], { empty: 2, target: 15, tries: 30 }),
+  L('S', 'Brittle Glass', 'Seven flavours and a cracked spare.', cols(7), { empty: 2, cracked: [5], target: 19, fast: true, tries: 25 }),
+  L('S', 'Grand Brew', 'Pearls, soda and four teas.', ['F', 'P', ...cols(4)], { empty: 1, jars: [2], target: 16, fast: true, tries: 30 }),
+  L('O', 'Grand Opening', 'The whole town is here.', ['PTTF', 'MMMF', 'PGGF', 'SSSS', 'BBBB', 'RRRR'], { empty: 2, jars: [1], target: 18, fast: true, tries: 25 }),
+  // 31–40: fog, mixed with what you know
+  L('S', 'Into the Fog', 'Lower layers hide in the fog until you uncover them.', cols(4), { empty: 2, fog: true, target: 9, tutorial: 'fog', tier: 'easy', minTrap: 0 }),
+  L('S', 'Misty Morning', 'Five flavours in the fog.', cols(5), { empty: 2, fog: true, target: 12 }),
+  L('O', 'Fog Counter', 'Customers in the fog.', ['TTTT', 'MMMM', 'SSSS', 'BBBB'], { empty: 2, fog: true, target: 10 }),
+  L('S', 'Hidden Depths', 'Six flavours, hidden.', cols(6), { empty: 2, fog: true, target: 15 }),
+  L('S', 'Tall Mist', 'A tall jar in the fog.', cols(6), { empty: 1, tall: 1, fog: true, target: 16 }),
+  L('S', 'Locked Mist', 'A locked helper opens after two cups.', cols(7), { empty: 1, lockEmpty: [2], fog: true, target: 19, fast: true, tries: 25 }),
+  L('O', 'Night Tea', 'Layered tea in the fog.', ['KKWW', 'KKKK', 'WWWW', 'TTTT', 'MMMM'], { empty: 2, fog: true, target: 13, tries: 30 }),
+  L('S', 'Cracked Mist', 'A cracked cup in the fog.', cols(6), { empty: 2, cracked: [4], fog: true, target: 15 }),
+  L('S', 'Eight in the Fog', 'Eight flavours, all hidden.', cols(8), { empty: 2, fog: true, target: 21, fast: true, tries: 25 }),
+  L('S', 'Fog Boss', 'Fog and a half jar.', cols(7), { empty: 1, jars: [2], fog: true, target: 20, fast: true, tries: 25 }),
+];
+// 41–80: everything, rotating through mixes so no two neighbours share a setup, shelves growing.
+const ORDER_SETS = [
+  ['PTTT', 'MMFF', 'SSSS', 'PGGG', 'BBBB'], ['KKWW', 'PKKK', 'WWWF', 'TTTT', 'MMMM'], ['PTTF', 'PMMF', 'PGGF', 'SSSS', 'BBBB', 'RRRR'],
+  ['TTTT', 'MMMM', 'GGGG', 'SSSS', 'BBBB', 'RRRR'], ['PKKK', 'KKWW', 'WWWW', 'PTTT', 'GGGF', 'SSSS'],
+];
+const MIXES = [
+  (n, k) => L('S', 'Night Market', `${n} flavours.`, cols(n), { empty: 2, target: n * 3, fast: n > 6, tries: 25 }),
+  (n, k) => L('S', 'Moon & Fizz', 'Pearls, soda and tight jars.', ['P', 'F', ...cols(Math.min(n - 2, 5))], { empty: 1, jars: [2], target: n * 3, fast: true, tries: 25 }),
+  (n, k) => L('O', 'Lantern Line', 'A long queue tonight.', ORDER_SETS[k % ORDER_SETS.length], { empty: 2, jars: k % 2 ? [1] : undefined, target: 16, fast: true, tries: 20 }),
+  (n, k) => L('S', 'Locked Pantry', 'A half jar and a locked helper.', cols(n), { empty: 1, jars: [2], lockEmpty: [2], target: n * 3, fast: n > 6, tries: 25 }),
+  (n, k) => L('S', 'Moonlit Fog', `${n} flavours in the fog.`, cols(n), { empty: 2, fog: true, target: n * 3, fast: n > 6, tries: 25 }),
+  (n, k) => L('S', 'Starlit Shelf', 'A cracked cup and a single jar.', cols(n), { empty: 2, cracked: [5], jars: [1], target: n * 3, fast: n > 6, tries: 25 }),
+  (n, k) => L('S', 'Pearl Market', 'Pearls, a tall jar and a vault.', ['P', ...cols(n - 1)], { empty: 1, tall: 1, lockDealt: [2], target: n * 3, fast: true, tries: 25 }),
+  (n, k) => L('O', 'Midnight Rush', 'Customers in the fog.', ORDER_SETS[(k + 2) % ORDER_SETS.length], { empty: 2, fog: true, target: 16, fast: true, tries: 20 }),
+];
+for (let k = 0; N < 80; k++) {
+  const n = Math.min(9, 6 + Math.floor((N - 40) / 10));   // 6 → 9 flavours over levels 41–80
+  if ((N + 1) % 10 === 0) { PACK.push(L('S', ['Boss Night', 'Boss Moon', 'Boss Stars', 'Grand Finale'][Math.floor((N - 40) / 10)], `${n + 1} flavours, a half jar, one spare cup.`, cols(Math.min(9, n + 1)), { empty: 1, jars: [2], target: (n + 1) * 3, fast: true, tries: 20 })); continue; }
+  const lvl = MIXES[k % MIXES.length](n, k);
+  const round = Math.floor(k / MIXES.length);
+  if (round) lvl.title += ' ' + ['II', 'III', 'IV', 'V', 'VI'][round - 1];      // Night Market II, III…
+  PACK.push(lvl);
+}
+
+// ---- Experiments: try-out levels for new ideas (Settings ▸ Developer mode ▸ level map) ---------
+const EXPERIMENTS = [
+  S('X1', 'Fat Jar: pairs', 'Experimental: the fat jar only takes and gives two layers at a time.', cols(4), 1, 12, { fat: [{ cap: 6, rule: 'pairs' }], tries: 60 }),
+  S('X2', 'Fat Jar: one-way', 'Experimental: whatever goes into the fat jar stays there.', cols(5), 1, 13, { fat: [{ cap: 4, rule: 'oneway' }], tier: 'tough', minTrap: 20, tries: 80 }),
+  S('X3', 'Fat Jar: pairs+', 'Experimental: pairs, with pearls and a half jar.', ['P', ...cols(4)], 1, 14, { fat: [{ cap: 6, rule: 'pairs' }], jars: [2], tries: 60 }),
 ];
 
 function generate(spec) {
@@ -193,8 +221,12 @@ function generate(spec) {
   const floors = spec.minTrap ? [spec.minTrap, Math.floor(spec.minTrap / 2), 0] : [0];
   for (const floor of floors) {
     try { const lvl = generateWith({ ...spec, minTrap: floor }); if (floor !== (spec.minTrap || 0)) lvl.stats.floorRelaxedTo = floor; return lvl; }
-    catch (e) { if (floor === 0) throw e; }
+    catch (e) { if (floor !== 0) continue; }
   }
+  // Still nothing fair and solvable: give the shelf one more spare cup and try once more.
+  const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1 });
+  lvl.stats.extraSpareCup = true;
+  return lvl;
 }
 
 function generateWith(spec) {
@@ -202,22 +234,23 @@ function generateWith(spec) {
   const tier = spec.tier || 'normal';
   const cap = STUCK_CAP[tier];
   for (let seed = 1; seed <= (spec.tries || 120); seed++) {
-    const r = rng(seed * 7919 + spec.id.charCodeAt(0) * 31 + spec.id.charCodeAt(2));
+    const r = rng(seed * 7919 + [...spec.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 17)); // whole id, any length
     const lvl = spec.kind === 'sort' ? buildSort(spec, r) : buildOrders(spec, r);
     if (!lvl) continue;
     const casual = Boba.casualStuckRate(lvl, 150, rng(seed));
     if (casual > cap) continue; // too punishing without an ad
     if (spec.minTrap && Boba.trapRate(lvl, 150, rng(seed + 99)) < spec.minTrap) continue; // too forgiving for this point in the game
-    const sol = Boba.solve(lvl, 600000);
+    let sol = lvl.cups.length <= 8 && !spec.fast ? Boba.solve(lvl, 250000) : { solvable: null };
+    if (sol.solvable === null) sol = Boba.solveAny(lvl, 400000); // proves solvable; par = its move count
     if (!sol.solvable || sol.optimal < 3) continue;
     const score = Math.abs(sol.optimal - spec.target);
     if (!best || score < best.score) best = { score, seed, lvl, sol };
-    if (score === 0) break;
+    if (score <= (sol.exact === false ? 2 : 0)) break;
   }
   if (!best) throw new Error(`No deal for ${spec.id} with casual stuck ≤ ${cap}% and random dead-ends ≥ ${spec.minTrap || 0}%`);
   const trap = Boba.trapRate(best.lvl, 300, rng(best.seed));
   const casual = Boba.casualStuckRate(best.lvl, 400, rng(best.seed + 1));
-  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, ...meta } = spec;
+  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, ...meta } = spec;
   return {
     ...meta,
     tier,
@@ -234,7 +267,7 @@ const cacheFile = path.join(__dirname, 'levels.cache.json');
 let cache = {};
 try { cache = JSON.parse(fs.readFileSync(cacheFile, 'utf8')); } catch {}
 const failed = [];
-const levels = PACK.map((spec) => {
+const build = (spec) => {
   const sig = JSON.stringify(spec);
   if (!only.length && cache[spec.id] && cache[spec.id].sig === sig) { console.log(`${spec.id.padEnd(4)} (cached)`); return cache[spec.id].level; }
   if (only.length && !only.includes(spec.id)) return previous.find((l) => l.id === spec.id);
@@ -246,10 +279,13 @@ const levels = PACK.map((spec) => {
   const s = lvl.stats;
   console.log(`${lvl.id.padEnd(4)} ${lvl.title.padEnd(16)} optimal=${String(s.optimal).padStart(2)} (target ${s.target})  branching=${s.branching}  casual stuck=${s.casualStuckPct}% (cap ${STUCK_CAP[lvl.tier]}%)  random stuck=${s.randomPlayStuckPct}%  [${Date.now() - t0}ms]`);
   return lvl;
-});
+};
+const levels = PACK.map(build);
+const experiments = EXPERIMENTS.map(build);
 
 if (failed.length) { console.log(`\n${failed.length} level(s) failed: ${failed.join(', ')}. Finished levels are cached; adjust the specs and rerun.`); process.exit(1); }
 const out = path.join(__dirname, 'levels');
 fs.writeFileSync(out + '.json', JSON.stringify(levels, null, 2) + '\n');
-fs.writeFileSync(out + '.js', '// Generated by generate.js — do not edit.\nwindow.LEVELS = ' + JSON.stringify(levels) + ';\n');
-console.log(`\nWrote ${levels.length} levels to levels.json / levels.js`);
+fs.writeFileSync(path.join(__dirname, 'experiments.json'), JSON.stringify(experiments, null, 2) + '\n');
+fs.writeFileSync(out + '.js', '// Generated by generate.js — do not edit.\nwindow.LEVELS = ' + JSON.stringify(levels) + ';\nwindow.EXPERIMENTS = ' + JSON.stringify(experiments) + ';\n');
+console.log(`\nWrote ${levels.length} levels + ${experiments.length} experiments to levels.json / experiments.json / levels.js`);

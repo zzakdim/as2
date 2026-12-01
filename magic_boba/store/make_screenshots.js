@@ -11,7 +11,7 @@ const SHOTS = [
   { name: '1-title', caption: 'A cozy café<br>of magic drinks' },
   { name: '2-pour', caption: 'Pour, sort<br>and serve' },
   { name: '3-customers', caption: 'Make every regular<br>their favourite' },
-  { name: '4-win', caption: 'Stars, tips and<br>golden surprises' },
+  { name: '4-win', caption: 'Tips, regulars and<br>golden surprises' },
   { name: '5-themes', caption: 'Unlock dreamy<br>themes and straws' },
 ];
 
@@ -21,7 +21,7 @@ const SHOTS = [
   const page = await ctx.newPage();
   await page.goto(GAME);
   await page.evaluate(() => localStorage.setItem('boba.save.v1', JSON.stringify({ v: 1, coins: 340, current: 6, wins: 6,
-    stars: { '1-1': 3, '1-2': 3, '1-3': 2, '1-4': 3, '1-5': 3, '1-6': 2 }, skin: 'twilight', straw: 'classic',
+    stars: { '1': 3, '2': 3, '3': 2, '4': 3, '5': 3, '6': 2 }, skin: 'twilight', straw: 'classic',
     owned: { skins: ['twilight', 'cafe'], straws: ['classic', 'rainbow'] }, settings: { haptics: true }, tutorials: { basics: 1, counter: 1, pearls: 1, soda: 1, jars: 1, vial: 1, layered: 1, tall: 1, locked: 1, cracked: 1, fog: 1 } })));
   await page.reload(); await page.waitForTimeout(1500);
   const raw = {};
@@ -31,13 +31,13 @@ const SHOTS = [
 
   await snap('1-title');
   // mid-pour on a pearl level
-  await go('2-5');
+  await go('15');
   let sol = await page.evaluate(() => LEVELS[idx].solution);
   await move(sol[0]); await page.waitForFunction(() => !busy); await page.waitForTimeout(300);
   await move(sol[1]); await page.waitForTimeout(330); await snap('2-pour');
   await page.waitForFunction(() => !busy);
   // a customer level, caught as a jar flies to its customer
-  await go('2-7');
+  await go('13');
   sol = await page.evaluate(() => LEVELS[idx].solution);
   for (const m of sol) {
     const serving = await page.evaluate((m) => Boba.serveStep(Boba.pour(state, m)).taken.length > 0, m);
@@ -47,7 +47,7 @@ const SHOTS = [
   }
   await page.waitForFunction(() => !busy);
   // a win
-  await go('1-6');
+  await go('6');
   sol = await page.evaluate(() => LEVELS[idx].solution);
   for (const m of sol) { await move(m); await page.waitForFunction(() => !busy || document.querySelector('#win.show')); await page.waitForTimeout(60); }
   await page.waitForTimeout(2600); await snap('4-win');

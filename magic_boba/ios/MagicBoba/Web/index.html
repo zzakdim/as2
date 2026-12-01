@@ -292,7 +292,7 @@
       radial-gradient(circle at 68% 28%, rgba(255,255,255,.4) 6%, #6e4a3c 7% 17%, transparent 19%),
       radial-gradient(circle at 44% 74%, rgba(255,255,255,.4) 6%, #6e4a3c 7% 17%, transparent 19%),
       radial-gradient(circle at 86% 78%, rgba(255,255,255,.3) 5%, #6e4a3c 6% 15%, transparent 17%); }
-  .vialtag { position: absolute; bottom: -2px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--accent); font-weight: 600; }
+  .vialtag { position: absolute; bottom: -2px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--accent); font-weight: 600; white-space: nowrap; }
   .lid { position: absolute; top: 12px; left: 50%; width: calc(var(--cup-w) * var(--s, 1) + 8px); height: 14px; margin-left: calc(var(--cup-w) * var(--s, 1) / -2 - 4px); z-index: 4;
     background: var(--lid); border-radius: 50% 50% 4px 4px / 100% 100% 4px 4px; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
   .straw { position: absolute; bottom: 8px; left: 58%; width: 7px; height: 34px; border-radius: 4px; transform: rotate(14deg); transform-origin: bottom; background: var(--straw); }
@@ -321,7 +321,8 @@
     background-image: linear-gradient(90deg, rgba(255,255,255,.4), transparent 60%); box-shadow: 0 0 8px var(--sc, transparent); }
 
   /* ---- tray & misc ---- */
-  .tray { display: flex; gap: 8px; justify-content: center; align-items: center; padding: 10px 0 18px; flex-wrap: wrap; }
+  .tray { display: flex; gap: 8px; justify-content: center; align-items: center; padding: 10px 0 max(18px, env(safe-area-inset-bottom)); flex-wrap: wrap;
+    position: sticky; bottom: 0; z-index: 30; background: linear-gradient(180deg, transparent, var(--bg) 35%); }
   .tray .sq { width: 46px; height: 46px; padding: 0; font-size: 20px; border-radius: 14px; }
   #vial { height: 46px; padding: 0 16px; font-weight: 600; border-radius: 14px; }
   #vial { border-color: var(--accent); }
@@ -348,6 +349,7 @@
   .overlay.show .card { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
   @keyframes pop { from { transform: scale(.5) translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
   .card h2 { margin: 0 0 8px; font: 700 26px var(--font-display); }
+  .stars[hidden] { display: none; }
   .stars { display: flex; justify-content: center; gap: 10px; font-size: 40px; height: 54px; align-items: center; }
   .stars span { color: color-mix(in srgb, var(--text) 15%, transparent); display: inline-block; transform: scale(.8); }
   .stars span.on { color: var(--gold); text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 70%, transparent); animation: starPop .5s cubic-bezier(.3,1.9,.5,1) both; }
@@ -404,6 +406,7 @@
   .lvl-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
   .lvl { aspect-ratio: 1; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0;
     font: 700 19px var(--font-display); position: relative; }
+  .world h3 { color: var(--muted); font-size: 14px; letter-spacing: .04em; }
   .lvl .st { font-size: 10px; letter-spacing: 1px; color: var(--gold); min-height: 12px; }
   .lvl .st i { font-style: normal; color: color-mix(in srgb, var(--text) 20%, transparent); }
   .lvl.boss { border-color: var(--gold); }
@@ -469,6 +472,7 @@
   .pips i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--text) 18%, transparent); }
   .pips i.on { background: #bfe9ff; box-shadow: 0 0 5px rgba(191,233,255,.8); }
   .cup.spent { filter: grayscale(.75) brightness(.8); border-style: dashed; }
+  .cup.fat { width: calc(var(--cup-w) * var(--s, 1) * 1.55); border-radius: 10px 10px 30px 30px; border-color: color-mix(in srgb, #ffd76a 65%, var(--cup-edge)); }
   .cup.tall { border-color: color-mix(in srgb, var(--accent) 60%, var(--cup-edge)); }
   .layer.fogged { background-color: #4d3f57 !important; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 6px, transparent 6px 12px) !important; }
   .layer.fogged .q { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.55); font: 800 15px var(--font-display); }
@@ -563,6 +567,7 @@
   <div class="toggle"><span>Sound effects</span><button class="switch" id="sfxBtn" role="switch" aria-label="Sound effects"></button></div>
   <div class="toggle"><span>Music</span><button class="switch" id="musBtn" role="switch" aria-label="Music"></button></div>
   <div class="toggle"><span>Haptics</span><button class="switch" id="hapBtn" role="switch" aria-label="Haptics"></button></div>
+  <div class="toggle"><span>Show moves &amp; stars<br><small class="fine" style="margin:0">Move counts, your best and star ratings</small></span><button class="switch" id="statsBtn" role="switch" aria-label="Show moves and stars"></button></div>
   <div class="toggle"><span>Colour symbols<br><small class="fine" style="margin:0">A shape on every flavour, for colour-blind play</small></span><button class="switch" id="symBtn" role="switch" aria-label="Colour symbols"></button></div>
   <div class="toggle native-only" id="passRow"><span>Vial Pass<br><small class="fine" style="margin:0" id="passInfo">Bonus vials without ads, forever</small></span><button class="btn cta" id="passBtn" style="padding:6px 12px;font-size:14px">Buy</button></div>
   <div class="toggle" id="devRow"><span>Developer mode<br><small class="fine" style="margin:0">Unlock all levels, hints, level stats</small></span><button class="switch" id="devBtn" role="switch" aria-label="Developer mode"></button></div>
@@ -605,6 +610,8 @@
 //              customer took the jar away (nothing can go in or out; the shelf doesn't shift).
 //  - uses[i]:  cracked cup: how many more pours (in or out) it can take; -1 = unlimited. At 0 it's
 //              spent: nothing goes in or out any more.
+//  - kind[i]:  experimental fat jars. 'pairs': pours into or out of it move exactly 2 layers (a
+//              lone layer on top is stuck until paired). 'oneway': you can pour in, never out.
 //  - lock[i]:  locked cup: opens once `progress` (cups finished in sort mode, customers served in
 //              orders mode) reaches this number; 0 = never locked.
 //  - "orders": customers queue at the counter, up to `slots` at a time, each showing a recipe
@@ -686,6 +693,7 @@
     s.caps = level.caps ? level.caps.slice() : s.cups.map(() => s.cap);
     s.uses = level.uses ? level.uses.slice() : s.cups.map(() => -1);
     s.lock = level.lock ? level.lock.slice() : s.cups.map(() => 0);
+    s.kind = level.kind ? level.kind.slice() : s.cups.map(() => '');
     if (s.mode === 'orders') {
       s.orders = level.orders.slice();
       s.slots = level.slots || 2;
@@ -702,7 +710,7 @@
   }
 
   function clone(s) {
-    const c = { ...s, cups: s.cups.slice(), caps: s.caps.slice(), uses: s.uses.slice(), lock: s.lock.slice() };
+    const c = { ...s, cups: s.cups.slice(), caps: s.caps.slice(), uses: s.uses.slice(), lock: s.lock.slice(), kind: s.kind.slice() };
     if (s.vial) c.vial = s.vial.slice();
     if (s.open) c.open = s.open.map((o) => ({ ...o }));
     return c;
@@ -728,6 +736,14 @@
   // Can this cup take part in a pour right now? (not a gone slot, not locked, not spent)
   const usable = (s, i, prog) => s.caps[i] > 0 && s.uses[i] !== 0 && !isLocked(s, i, prog);
 
+  // How many layers a pour from i to j moves (0 = not allowed by a fat jar's rule).
+  function pourAmount(s, i, j) {
+    const run = topRun(s.cups[i]), space = capOf(s, j) - s.cups[j].length;
+    if (s.kind[i] === 'oneway') return 0;
+    if (s.kind[i] === 'pairs' || s.kind[j] === 'pairs') return run >= 2 && space >= 2 ? 2 : 0;
+    return Math.min(run, space);
+  }
+
   // Moves are [from, to] cup indices.
   function legalMoves(s) {
     const moves = [];
@@ -744,7 +760,8 @@
         const dst = s.cups[j];
         if (!usable(s, j, prog)) continue;
         if (!accepts(dst, t, capOf(s, j)) && !buildsOrder(s, dst, t, run, capOf(s, j))) continue;
-        if (uniform && !dst.length) continue; // pointless: moving a pure cup into an empty one
+        if (!pourAmount(s, i, j)) continue;
+        if (uniform && !dst.length && !s.kind[i] && !s.kind[j]) continue; // pointless: a pure cup into an empty one
         moves.push([i, j]);
       }
     }
@@ -757,7 +774,7 @@
     const n = clone(s);
     const src = n.cups[i];
     const t = src[src.length - 1];
-    const amount = Math.min(topRun(src), capOf(n, j) - n.cups[j].length);
+    const amount = pourAmount(s, i, j);
     n.cups[j] = addToCup(n.cups[j], t, amount);
     n.cups[i] = src.slice(0, src.length - amount);
     if (n.uses[i] > 0) n.uses[i]--; // cracked cups wear out with every pour, in or out
@@ -776,7 +793,7 @@
       if (cup >= 0) { claimed.add(cup); taken.push({ cup, order: o.i }); }
     }
     if (!taken.length) return { state: s, taken };
-    for (const ci of claimed) { n.cups[ci] = ''; n.caps[ci] = 0; n.uses[ci] = -1; n.lock[ci] = 0; }
+    for (const ci of claimed) { n.cups[ci] = ''; n.caps[ci] = 0; n.uses[ci] = -1; n.lock[ci] = 0; n.kind[ci] = ''; }
     n.open = n.open.filter((o) => !taken.some((t) => t.order === o.i));
     refillSlots(n);
     return { state: n, taken };
@@ -801,7 +818,7 @@
 
   function key(s) {
     // Cups are interchangeable only if everything about them matches, so it's all in the key.
-    let k = s.cups.map((c, i) => s.caps[i] + ':' + s.uses[i] + ':' + s.lock[i] + ':' + c).sort().join('|');
+    let k = s.cups.map((c, i) => s.caps[i] + ':' + s.uses[i] + ':' + s.lock[i] + ':' + s.kind[i] + ':' + c).sort().join('|');
     if (s.mode === 'orders') k += '#' + s.next + ':' + s.open.map((o) => o.i + '.' + o.filled).join(',');
     return k;
   }
@@ -851,6 +868,67 @@
     return { solvable: false, states };
   }
 
+  // How far a position looks from solved (lower is better): mixed seams, flavours split across cups,
+  // and for customers, drinks still to serve. Used to steer the fast solver.
+  function estimate(s) {
+    let h = 0;
+    const where = {};
+    s.cups.forEach((c, i) => {
+      for (let k = 1; k < c.length; k++) if (c[k] !== c[k - 1]) h += 2;
+      for (const ch of new Set(c)) (where[ch] = where[ch] || new Set()).add(i);
+    });
+    for (const ch in where) h += where[ch].size - 1;
+    if (s.mode === 'orders') h += 3 * (s.orders.length - (s.next - s.open.length));
+    return h;
+  }
+
+  // Finds A solution quickly (not necessarily the shortest) with weighted A*. Big shelves have far too
+  // many positions for the optimal search; this proves they're solvable and gives a par move count.
+  function solveAny(level, maxStates = 300000, startState) {
+    const start = startState ? clone(startState) : initState(level);
+    if (isWon(start)) return { solvable: true, optimal: 0, path: [], states: 1, exact: false };
+    // binary min-heap of [f, tie, node]; ties go to the earlier node
+    const heap = [];
+    const less = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+    const push = (x) => {
+      heap.push(x);
+      for (let i = heap.length - 1; i > 0;) { const p = (i - 1) >> 1; if (!less(heap[i], heap[p])) break; [heap[i], heap[p]] = [heap[p], heap[i]]; i = p; }
+    };
+    const pop = () => {
+      const top = heap[0], last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
+        for (let i = 0; ;) {
+          const l = 2 * i + 1, r = l + 1; let m = i;
+          if (l < heap.length && less(heap[l], heap[m])) m = l;
+          if (r < heap.length && less(heap[r], heap[m])) m = r;
+          if (m === i) break;
+          [heap[i], heap[m]] = [heap[m], heap[i]]; i = m;
+        }
+      }
+      return top;
+    };
+    const seen = new Set([key(start)]);
+    let tie = 0, states = 1;
+    push([3 * estimate(start), tie++, { s: start, g: 0, parent: null, move: null }]);
+    while (heap.length) {
+      const node = pop()[2];
+      for (const m of legalMoves(node.s)) {
+        const n = applyMove(node.s, m), k = key(n);
+        if (seen.has(k)) continue;
+        seen.add(k); states++;
+        const child = { s: n, g: node.g + 1, parent: node, move: m };
+        if (isWon(n)) {
+          const path = []; for (let c = child; c.parent; c = c.parent) path.unshift(c.move);
+          return { solvable: true, optimal: path.length, path, states, exact: false };
+        }
+        if (states > maxStates) return { solvable: null, states, reason: 'state cap' };
+        push([child.g + 3 * estimate(n), tie++, child]);
+      }
+    }
+    return { solvable: false, states };
+  }
+
   // Monte-Carlo "trap" estimate: % of random-ish playthroughs that get stuck (no legal moves
   // or only revisiting states) before winning. Higher = more punishing level.
   function trapRate(level, runs = 200, rng = Math.random) {
@@ -879,6 +957,7 @@
     n.caps.push(size);
     n.uses.push(-1);
     n.lock.push(0);
+    n.kind.push('');
     return n;
   }
 
@@ -910,7 +989,7 @@
     return Math.round((100 * stuck) / runs);
   }
 
-  const api = { FLAVORS, addVial, progress, isLocked, usable, pour, serveStep, serveAll, landIndex, sodaStart, casualStuckRate, topRun, addToCup, accepts, initState, legalMoves, applyMove, isWon, key, solve, trapRate };
+  const api = { FLAVORS, addVial, pourAmount, solveAny, estimate, progress, isLocked, usable, pour, serveStep, serveAll, landIndex, sodaStart, casualStuckRate, topRun, addToCup, accepts, initState, legalMoves, applyMove, isWon, key, solve, trapRate };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Boba = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -918,7 +997,8 @@
 </script>
 <script>
 // Generated by generate.js — do not edit.
-window.LEVELS = [{"id":"1-1","title":"First Pour","note":"Tap a cup, then tap where to pour.","world":"Cozy Corner","tier":"easy","tutorial":"basics","mode":"sort","cap":4,"cups":["GGTT","TGGM","MMMT","",""],"caps":[4,4,4,4,4],"stats":{"optimal":5,"target":5,"branching":3.17,"statesSearched":33,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":19},"solution":[[0,3],[2,3],[1,2],[1,0],[1,3]]},{"id":"1-2","title":"Warm Up","note":"Same flavour on same flavour.","world":"Cozy Corner","tier":"easy","mode":"sort","cap":4,"cups":["SSMM","TGTS","STTG","GGMM","",""],"caps":[4,4,4,4,4,4],"stats":{"optimal":8,"target":8,"branching":3.1,"statesSearched":138,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":57},"solution":[[0,4],[1,0],[3,4],[2,3],[1,2],[1,3],[2,1],[0,2]]},{"id":"1-3","title":"Five Teas","note":"Five flavours, two spare cups.","world":"Cozy Corner","tier":"normal","mode":"sort","cap":4,"cups":["BBSS","BMTT","MGGT","BMMS","TSGG","",""],"caps":[4,4,4,4,4,4,4],"stats":{"optimal":11,"target":11,"branching":3.5,"statesSearched":371,"casualStuckPct":5,"randomPlayStuckPct":6,"seed":21},"solution":[[0,5],[3,5],[4,6],[4,5],[1,4],[1,3],[0,1],[2,4],[2,6],[3,2],[1,3]]},{"id":"1-4","title":"First Customers","note":"Make the drink a customer wants. They take the jar!","orders":["TTTT","MMMM","GGGG"],"slots":2,"world":"Cozy Corner","tier":"easy","tutorial":"counter","mode":"orders","cap":4,"cups":["TTTG","GMTM","MMGG","",""],"caps":[4,4,4,4,4],"stats":{"optimal":6,"target":6,"branching":3.2,"statesSearched":55,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":2},"solution":[[0,3],[2,3],[1,2],[1,0],[1,2],[1,3]]},{"id":"1-5","title":"Tall Order","note":"A tall jar holds six.","world":"Cozy Corner","tutorial":"tall","tier":"normal","mode":"sort","cap":4,"cups":["MTGM","SSST","TMGG","GTMS","",""],"caps":[4,4,4,4,4,6],"stats":{"optimal":10,"target":10,"branching":3.53,"statesSearched":1123,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":9},"solution":[[2,4],[0,2],[0,4],[1,0],[3,1],[3,2],[0,3],[2,0],[3,2],[3,4]]},{"id":"1-6","title":"Six Teas","note":"Six flavours. Plan ahead.","world":"Cozy Corner","tier":"normal","mode":"sort","cap":4,"cups":["GGGM","MBBG","RRTR","BRMS","SSST","TMBT","",""],"caps":[4,4,4,4,4,4,4,4],"stats":{"optimal":13,"target":14,"branching":3.15,"statesSearched":952,"casualStuckPct":1,"randomPlayStuckPct":1,"seed":63},"solution":[[4,6],[3,4],[0,3],[1,0],[5,6],[5,1],[3,5],[2,3],[2,6],[3,2],[1,3],[5,1],[5,6]]},{"id":"1-7","title":"Busy Counter","note":"Four regulars, one spare cup.","orders":["TTTT","MMMM","GGGG","SSSS"],"slots":2,"world":"Cozy Corner","tier":"normal","mode":"orders","cap":4,"cups":["SMGS","TGMM","GSSM","GTTT",""],"caps":[4,4,4,4,4],"stats":{"optimal":9,"target":9,"branching":1.4,"statesSearched":22,"casualStuckPct":0,"randomPlayStuckPct":47,"seed":28},"solution":[[1,4],[2,4],[0,2],[0,1],[0,4],[2,0],[1,2],[3,1],[2,3]]},{"id":"1-8","title":"Tight Shelf","note":"One spare cup and a tall jar.","world":"Cozy Corner","tier":"normal","mode":"sort","cap":4,"cups":["SSMS","GMSM","TGTG","BBBT","TGBM","",""],"caps":[4,4,4,4,4,4,6],"stats":{"optimal":13,"target":13,"branching":3.4,"statesSearched":2548,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":10},"solution":[[1,5],[0,1],[0,5],[1,0],[1,5],[2,1],[3,2],[4,5],[4,3],[4,1],[2,4],[2,1],[2,4]]},{"id":"1-9","title":"Big Shelf","note":"Seven flavours!","world":"Cozy Corner","tier":"normal","mode":"sort","cap":4,"cups":["MSSG","RBRM","BTBT","TRRG","LLGT","SSBL","MMLG","",""],"caps":[4,4,4,4,4,4,4,4,4],"stats":{"optimal":18,"target":17,"branching":3.38,"statesSearched":2910,"casualStuckPct":15,"randomPlayStuckPct":21,"seed":53},"solution":[[0,7],[2,8],[3,7],[4,8],[4,7],[5,4],[2,5],[2,8],[5,2],[0,5],[1,0],[1,3],[1,2],[3,1],[3,8],[6,7],[6,4],[0,6]]},{"id":"1-10","title":"One Spare Cup","note":"Boss: only one empty cup.","world":"Cozy Corner","tier":"hard","tutorial":"vial","mode":"sort","cap":4,"cups":["SMST","GTGM","MGTM","GSST",""],"caps":[4,4,4,4,4],"stats":{"optimal":12,"target":12,"branching":1.49,"statesSearched":39,"casualStuckPct":52,"randomPlayStuckPct":54,"seed":1},"solution":[[0,4],[3,4],[0,3],[1,0],[2,0],[2,4],[1,2],[1,4],[2,1],[0,2],[3,0],[1,3]]},{"id":"2-1","title":"Sinking Feeling","note":"Pearls sink under any drink.","world":"Pearl Grotto","tier":"easy","tutorial":"pearls","mode":"sort","cap":4,"cups":["PPPM","TMTT","PTMM","",""],"caps":[4,4,4,4,4],"stats":{"optimal":6,"target":6,"branching":8.02,"statesSearched":583,"casualStuckPct":0,"randomPlayStuckPct":14,"seed":2},"solution":[[0,3],[2,3],[1,2],[1,3],[2,1],[0,2]]},{"id":"2-2","title":"Half Jar","note":"A half jar holds two. Empty it to finish.","world":"Pearl Grotto","tutorial":"jars","tier":"normal","mode":"sort","cap":4,"cups":["MMT","PTGG","PMMG","PTT","PG",""],"caps":[4,4,4,4,2,4],"stats":{"optimal":10,"target":10,"branching":6.67,"statesSearched":4674,"casualStuckPct":3,"randomPlayStuckPct":8,"seed":5},"solution":[[0,3],[1,5],[2,5],[2,0],[2,1],[1,2],[3,2],[1,3],[4,5],[4,3]]},{"id":"2-3","title":"Pearl Milk Tea","note":"Pearls go in first.","orders":["PTTT","PMMM","GGGG"],"slots":2,"world":"Pearl Grotto","tier":"normal","mode":"orders","cap":4,"cups":["GGMG","PPMT","TMGT","",""],"caps":[4,4,4,4,4],"stats":{"optimal":10,"target":10,"branching":4.44,"statesSearched":420,"casualStuckPct":1,"randomPlayStuckPct":26,"seed":10},"solution":[[0,3],[1,4],[1,0],[2,4],[1,2],[0,1],[0,3],[2,3],[2,1],[4,2]]},{"id":"2-4","title":"Locked Cup","note":"The locked cup opens after you finish one cup.","world":"Pearl Grotto","tutorial":"locked","tier":"normal","mode":"sort","cap":4,"cups":["TMTS","GMMG","MTGS","GTSS","",""],"caps":[4,4,4,4,4,4],"lock":[0,0,0,0,0,1],"stats":{"optimal":11,"target":11,"branching":3.78,"statesSearched":598,"casualStuckPct":0,"randomPlayStuckPct":25,"seed":22},"solution":[[0,4],[2,4],[1,2],[3,4],[0,3],[0,1],[3,0],[2,3],[2,0],[1,2],[1,3]]},{"id":"2-5","title":"Pearl Diver","note":"Dig the pearls out from below.","world":"Pearl Grotto","tier":"normal","mode":"sort","cap":4,"cups":["GSGG","PPMT","MSST","SMMT","PPGT","",""],"caps":[4,4,4,4,4,4,4],"stats":{"optimal":12,"target":12,"branching":6.74,"statesSearched":23963,"casualStuckPct":0,"randomPlayStuckPct":20,"seed":4},"solution":[[0,5],[1,6],[2,6],[2,0],[1,2],[3,6],[3,2],[0,3],[0,5],[4,6],[4,5],[1,4]]},{"id":"2-6","title":"The Vault","note":"A cup of drinks stays locked until two cups are done.","world":"Pearl Grotto","tier":"normal","mode":"sort","cap":4,"cups":["TGGM","MTTM","PPMG","PPGT","",""],"caps":[4,4,4,4,4,4],"lock":[0,2,0,0,0,0],"stats":{"optimal":10,"target":12,"branching":5.34,"statesSearched":470,"casualStuckPct":23,"randomPlayStuckPct":42,"seed":79},"solution":[[0,4],[0,5],[2,5],[2,4],[3,0],[3,5],[2,3],[1,4],[1,0],[1,4]]},{"id":"2-7","title":"Tapioca Time","note":"A queue of pearl lovers.","orders":["PTTT","PMMM","GGGG","PSSS"],"slots":2,"world":"Pearl Grotto","tier":"normal","mode":"orders","cap":4,"cups":["PPM","GTMS","SSTG","GGMT","P","",""],"caps":[4,4,4,4,1,4,4],"stats":{"optimal":12,"target":12,"branching":6.95,"statesSearched":22167,"casualStuckPct":5,"randomPlayStuckPct":19,"seed":7},"solution":[[0,5],[1,0],[1,5],[3,1],[3,5],[2,3],[2,1],[0,2],[0,2],[1,0],[1,3],[4,5]]},{"id":"2-8","title":"Tiny Jars","note":"A half jar and a single jar.","world":"Pearl Grotto","tier":"tough","mode":"sort","cap":4,"cups":["PGTM","PP","PTGM","TGM","GM","T",""],"caps":[4,4,4,4,2,1,4],"stats":{"optimal":13,"target":13,"branching":8.64,"statesSearched":60721,"casualStuckPct":0,"randomPlayStuckPct":4,"seed":19,"floorRelaxedTo":5},"solution":[[0,3],[2,6],[3,6],[2,3],[0,2],[0,3],[0,1],[3,0],[2,3],[1,2],[4,6],[4,0],[5,3]]},{"id":"2-9","title":"Moon Milk Tea","note":"Pour moon milk onto black tea for the customer.","orders":["KKWW","PKKK","WWWW","PKWW"],"slots":2,"world":"Pearl Grotto","tier":"normal","mode":"orders","cap":4,"cups":["KWKW","PKWK","KWWK","PWWW","",""],"caps":[4,4,4,4,4,4],"stats":{"optimal":8,"target":13,"branching":10.48,"statesSearched":3916,"casualStuckPct":24,"randomPlayStuckPct":43,"seed":7},"solution":[[0,4],[1,0],[3,4],[0,3],[0,1],[2,0],[2,0],[2,3]]},{"id":"2-10","title":"Pearl Boss","note":"Boss: a single jar and a locked helper.","world":"Pearl Grotto","tier":"hard","mode":"sort","cap":4,"cups":["PTM","PPGS","MSTG","PGSM","MTTG","S","",""],"caps":[4,4,4,4,4,1,4,4],"lock":[0,0,0,0,0,0,0,2],"stats":{"optimal":16,"target":16,"branching":6.64,"statesSearched":34397,"casualStuckPct":34,"randomPlayStuckPct":31,"seed":3},"solution":[[2,6],[3,0],[1,3],[1,6],[4,6],[2,4],[3,2],[1,3],[2,1],[0,2],[3,6],[5,1],[0,7],[0,3],[4,7],[2,4]]},{"id":"3-1","title":"Fizzy Hello","note":"Sparkle soda floats to the top.","world":"Fizz Falls","tier":"easy","tutorial":"soda","mode":"sort","cap":4,"cups":["TTMM","MTFF","TMFF","",""],"caps":[4,4,4,4,4],"stats":{"optimal":6,"target":6,"branching":9.76,"statesSearched":764,"casualStuckPct":0,"randomPlayStuckPct":7,"seed":1},"solution":[[1,3],[2,3],[0,2],[1,0],[2,1],[0,2]]},{"id":"3-2","title":"Float On","note":"Drinks slide under the soda.","world":"Fizz Falls","tier":"tough","mode":"sort","cap":4,"cups":["TGTG","MMFF","TM","GTFF","GM",""],"caps":[4,4,4,4,2,4],"stats":{"optimal":10,"target":10,"branching":11.28,"statesSearched":23033,"casualStuckPct":1,"randomPlayStuckPct":4,"seed":1},"solution":[[1,5],[2,1],[3,5],[3,2],[0,3],[0,2],[0,3],[0,2],[4,1],[4,3]]},{"id":"3-3","title":"Cracked Cup","note":"The cracked cup only takes a few more pours.","world":"Fizz Falls","tier":"tough","tutorial":"cracked","mode":"sort","cap":4,"cups":["SMTT","TGMS","TMGG","GMSS","",""],"caps":[4,4,4,4,4,4],"uses":[-1,-1,-1,-1,-1,3],"stats":{"optimal":11,"target":11,"branching":3.09,"statesSearched":2012,"casualStuckPct":31,"randomPlayStuckPct":43,"seed":11},"solution":[[0,4],[0,5],[1,0],[1,5],[2,1],[3,0],[2,3],[2,4],[3,5],[1,3],[1,4]]},{"id":"3-4","title":"Soda Toppers","note":"Soda goes on last.","orders":["TTTF","MMFF","GGGG"],"slots":2,"world":"Fizz Falls","tier":"tough","mode":"orders","cap":4,"cups":["MGGF","TGMT","GTFF",""],"caps":[4,4,4,4],"stats":{"optimal":9,"target":9,"branching":4.84,"statesSearched":253,"casualStuckPct":29,"randomPlayStuckPct":58,"seed":5},"solution":[[0,3],[0,3],[2,0],[1,2],[1,0],[1,3],[2,1],[3,1],[2,3]]},{"id":"3-5","title":"Fizz Falls","note":"Five ingredients and a single jar.","world":"Fizz Falls","tier":"tough","mode":"sort","cap":4,"cups":["MGS","GSGF","MMFF","MTTF","TTGS","S","",""],"caps":[4,4,4,4,4,1,4,4],"stats":{"optimal":13,"target":13,"branching":18.53,"statesSearched":320687,"casualStuckPct":0,"randomPlayStuckPct":5,"seed":87},"solution":[[0,6],[1,7],[1,0],[1,6],[0,1],[2,7],[0,2],[3,7],[4,6],[4,1],[3,4],[2,3],[5,6]]},{"id":"3-6","title":"Sink & Float","note":"Pearls sink, soda floats, and a tall jar.","world":"Fizz Falls","tier":"tough","mode":"sort","cap":4,"cups":["PPTT","MMFF","PPMF","MTTF","",""],"caps":[4,4,4,4,4,6],"stats":{"optimal":8,"target":11,"branching":16.41,"statesSearched":51923,"casualStuckPct":1,"randomPlayStuckPct":4,"seed":114},"solution":[[0,4],[1,5],[2,5],[2,1],[0,2],[3,5],[3,4],[1,3]]},{"id":"3-7","title":"Party Order","note":"Pearls, tea and fizz.","orders":["PTTF","PMMF","SSSS","GGGF"],"slots":2,"world":"Fizz Falls","tier":"tough","mode":"orders","cap":4,"cups":["SMTG","PGMS","TGFF","PSSF","",""],"caps":[4,4,4,4,4,4],"stats":{"optimal":12,"target":12,"branching":11.56,"statesSearched":32848,"casualStuckPct":1,"randomPlayStuckPct":14,"seed":3},"solution":[[0,4],[2,4],[2,4],[0,2],[3,2],[1,3],[0,1],[3,0],[1,3],[4,3],[1,4],[1,2]]},{"id":"3-8","title":"Brittle Glass","note":"Five flavours, and one spare cup is cracked.","world":"Fizz Falls","tier":"tough","mode":"sort","cap":4,"cups":["BTST","TBMM","MSSB","MTGS","BGGG","",""],"caps":[4,4,4,4,4,4,4],"uses":[-1,-1,-1,-1,-1,4,-1],"stats":{"optimal":13,"target":13,"branching":3.06,"statesSearched":7050,"casualStuckPct":41,"randomPlayStuckPct":48,"seed":3},"solution":[[3,5],[3,6],[0,3],[0,5],[0,3],[2,0],[2,5],[1,2],[0,1],[4,6],[1,4],[3,1],[2,3]]},{"id":"3-9","title":"Grand Brew","note":"Pearls, soda and three teas.","world":"Fizz Falls","tier":"tough","mode":"sort","cap":4,"cups":["SSFF","MSSM","TTF","PPMT","PTF","PM",""],"caps":[4,4,4,4,4,2,4],"stats":{"optimal":11,"target":14,"branching":15.04,"statesSearched":568273,"casualStuckPct":11,"randomPlayStuckPct":16,"seed":24},"solution":[[0,6],[2,4],[3,2],[1,3],[1,0],[3,1],[4,6],[3,4],[4,2],[5,1],[5,4]]},{"id":"3-10","title":"Grand Opening","note":"Boss: the whole town is here.","orders":["PTTF","MMMF","PGGF","SSSS"],"slots":2,"world":"Fizz Falls","tier":"hard","mode":"orders","cap":4,"cups":["TSGF","PPMF","STMS","MGF","S","",""],"caps":[4,4,4,4,1,4,4],"stats":{"optimal":14,"target":14,"branching":14.87,"statesSearched":350793,"casualStuckPct":6,"randomPlayStuckPct":10,"seed":4},"solution":[[0,5],[0,3],[0,6],[1,0],[1,5],[2,6],[2,5],[2,0],[1,0],[2,6],[3,1],[3,1],[3,5],[4,6]]},{"id":"4-1","title":"Into the Fog","note":"Lower layers hide in the fog until you uncover them.","world":"Foggy Hollow","tier":"easy","tutorial":"fog","mode":"sort","cap":4,"cups":["GTTT","MGTG","GMMM","",""],"caps":[4,4,4,4,4],"fog":true,"stats":{"optimal":6,"target":6,"branching":3.5,"statesSearched":64,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":2},"solution":[[0,3],[1,0],[1,3],[1,0],[2,1],[0,2]]},{"id":"4-2","title":"Misty Morning","note":"Four flavours in the fog.","world":"Foggy Hollow","tier":"tough","mode":"sort","cap":4,"cups":["MGTT","SSMS","GGTM","STMG","",""],"caps":[4,4,4,4,4,4],"fog":true,"stats":{"optimal":10,"target":9,"branching":3.28,"statesSearched":431,"casualStuckPct":12,"randomPlayStuckPct":11,"seed":11},"solution":[[0,4],[3,0],[2,3],[2,4],[0,2],[3,0],[3,4],[1,3],[1,0],[1,3]]},{"id":"4-3","title":"Fog Counter","note":"Customers in the fog.","orders":["TTTT","MMMM","SSSS"],"slots":2,"world":"Foggy Hollow","tier":"tough","mode":"orders","cap":4,"cups":["TTSM","MMTS","TSMS","",""],"caps":[4,4,4,4,4],"fog":true,"stats":{"optimal":8,"target":8,"branching":3.66,"statesSearched":148,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":2,"floorRelaxedTo":0},"solution":[[1,3],[2,3],[0,2],[0,3],[1,0],[2,1],[2,3],[0,2]]},{"id":"4-4","title":"Hidden Depths","note":"Five flavours, hidden.","world":"Foggy Hollow","tier":"tough","mode":"sort","cap":4,"cups":["MGTG","TSSM","BTSS","TBBG","MMBG","",""],"caps":[4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":13,"target":13,"branching":3.19,"statesSearched":775,"casualStuckPct":0,"randomPlayStuckPct":14,"seed":6},"solution":[[0,5],[2,6],[0,2],[0,5],[1,0],[1,6],[2,1],[3,5],[3,2],[1,3],[4,5],[4,2],[0,4]]},{"id":"4-5","title":"Tall Mist","note":"A tall jar in the fog.","world":"Foggy Hollow","tier":"tough","mode":"sort","cap":4,"cups":["GMMM","GTST","GSMG","STTS","",""],"caps":[4,4,4,4,4,6],"fog":true,"stats":{"optimal":11,"target":11,"branching":3.32,"statesSearched":944,"casualStuckPct":13,"randomPlayStuckPct":10,"seed":35},"solution":[[0,4],[1,5],[2,0],[2,4],[1,2],[1,5],[0,1],[3,2],[3,5],[2,3],[1,2]]},{"id":"4-6","title":"Locked Mist","note":"A locked helper opens after two cups.","world":"Foggy Hollow","tier":"tough","mode":"sort","cap":4,"cups":["MMBT","BSGB","TMMB","SGTS","GTSG","",""],"caps":[4,4,4,4,4,4,4],"lock":[0,0,0,0,0,0,2],"fog":true,"stats":{"optimal":14,"target":14,"branching":1.99,"statesSearched":116,"casualStuckPct":0,"randomPlayStuckPct":35,"seed":4},"solution":[[0,5],[1,0],[4,1],[3,4],[3,5],[1,3],[4,1],[4,5],[3,4],[1,3],[0,1],[2,1],[2,0],[2,5]]},{"id":"4-7","title":"Night Tea","note":"Layered tea in the fog.","orders":["KKWW","KKKK","WWWW","TTTT"],"slots":2,"world":"Foggy Hollow","tier":"tough","mode":"orders","cap":4,"cups":["WTKT","KTTW","WKWW","WKKK","",""],"caps":[4,4,4,4,4,4],"fog":true,"stats":{"optimal":10,"target":12,"branching":5.36,"statesSearched":966,"casualStuckPct":20,"randomPlayStuckPct":15,"seed":76},"solution":[[0,4],[0,5],[0,4],[1,0],[1,4],[2,0],[2,1],[2,1],[3,5],[3,1]]},{"id":"4-8","title":"Cracked Mist","note":"A cracked cup in the fog.","world":"Foggy Hollow","tier":"tough","mode":"sort","cap":4,"cups":["TTGS","MGTM","SGMM","GTSS","",""],"caps":[4,4,4,4,4,4],"uses":[-1,-1,-1,-1,3,-1],"fog":true,"stats":{"optimal":11,"target":12,"branching":3.03,"statesSearched":1692,"casualStuckPct":18,"randomPlayStuckPct":26,"seed":10},"solution":[[0,4],[1,5],[2,5],[0,2],[1,0],[1,2],[1,5],[3,4],[3,0],[2,3],[2,4]]},{"id":"4-9","title":"Six in the Fog","note":"Six flavours, all hidden.","world":"Foggy Hollow","tier":"tough","mode":"sort","cap":4,"cups":["GGGM","BTBS","MSSR","RRTR","BSBM","MTTG","",""],"caps":[4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":16,"target":16,"branching":3.05,"statesSearched":1161,"casualStuckPct":27,"randomPlayStuckPct":25,"seed":28},"solution":[[1,6],[2,7],[2,6],[0,2],[3,7],[4,2],[1,4],[1,3],[4,1],[4,6],[1,4],[3,1],[3,7],[5,0],[5,1],[2,5]]},{"id":"4-10","title":"Fog Boss","note":"Boss: fog and a half jar.","world":"Foggy Hollow","tier":"hard","mode":"sort","cap":4,"cups":["TBGG","TS","SGBG","MBTS","MSBM","TM",""],"caps":[4,4,4,4,4,2,4],"fog":true,"stats":{"optimal":16,"target":16,"branching":2.71,"statesSearched":1343,"casualStuckPct":31,"randomPlayStuckPct":43,"seed":6},"solution":[[0,6],[2,6],[0,2],[3,1],[0,3],[2,0],[2,6],[1,2],[3,1],[3,0],[4,3],[4,0],[4,2],[3,4],[5,4],[5,1]]},{"id":"5-1","title":"Night Market","note":"Two half jars, one spare cup.","world":"Moonlight Market","tier":"tough","mode":"sort","cap":4,"cups":["TTMS","M","GBTM","SMG","GBTS","GS","BB",""],"caps":[4,4,4,4,4,2,2,4],"stats":{"optimal":15,"target":15,"branching":4.63,"statesSearched":5628,"casualStuckPct":33,"randomPlayStuckPct":32,"seed":6},"solution":[[0,7],[0,1],[2,1],[2,0],[4,7],[4,0],[2,4],[2,3],[4,2],[3,4],[3,1],[3,7],[5,7],[5,4],[6,2]]},{"id":"5-2","title":"Moon & Fizz","note":"Pearls and soda in tight spaces.","world":"Moonlight Market","tier":"tough","mode":"sort","cap":4,"cups":["PMF","PTM","PTF","PMMF","TT","F",""],"caps":[4,4,4,4,2,1,4],"stats":{"optimal":13,"target":13,"branching":18.16,"statesSearched":238115,"casualStuckPct":18,"randomPlayStuckPct":19,"seed":17},"solution":[[0,2],[0,1],[1,6],[0,1],[2,0],[1,2],[3,0],[3,6],[1,3],[2,1],[2,3],[4,1],[5,0]]},{"id":"5-3","title":"Lantern Line","note":"Every jar served is a slot gone.","orders":["PTTT","MMFF","SSSS","PGGG"],"slots":2,"world":"Moonlight Market","tier":"tough","mode":"orders","cap":4,"cups":["GTSM","STFF","GT","PPSM","SG",""],"caps":[4,4,4,4,2,4],"stats":{"optimal":12,"target":13,"branching":7.94,"statesSearched":18315,"casualStuckPct":5,"randomPlayStuckPct":19,"seed":21},"solution":[[0,5],[1,5],[1,2],[0,1],[3,5],[3,1],[3,2],[0,3],[2,3],[0,2],[4,2],[4,1]]},{"id":"5-4","title":"Full Moon Menu","note":"Six flavours and a locked helper.","world":"Moonlight Market","tier":"tough","mode":"sort","cap":4,"cups":["GRBT","GMTM","TB","SSRG","RGMB","MBTR","SS","",""],"caps":[4,4,4,4,4,4,2,4,4],"lock":[0,0,0,0,0,0,0,0,2],"stats":{"optimal":17,"target":17,"branching":4.79,"statesSearched":11052,"casualStuckPct":35,"randomPlayStuckPct":19,"seed":16},"solution":[[2,7],[0,2],[0,7],[4,7],[1,4],[1,2],[4,1],[3,4],[0,3],[4,0],[3,4],[5,4],[5,2],[5,7],[1,5],[0,1],[6,3]]},{"id":"5-5","title":"Pearl Market","note":"Lots of pearls, tiny jars.","world":"Moonlight Market","tier":"tough","mode":"sort","cap":4,"cups":["PPMF","PPTF","PTF","PMF","PMMT","T","P",""],"caps":[4,4,4,4,4,1,1,4],"stats":{"optimal":15,"target":15,"branching":20.07,"statesSearched":350501,"casualStuckPct":26,"randomPlayStuckPct":39,"seed":22},"solution":[[0,2],[0,3],[1,7],[2,7],[0,2],[2,1],[3,7],[3,0],[2,3],[1,2],[4,2],[4,0],[1,4],[5,2],[6,4]]},{"id":"5-6","title":"Night Owls","note":"Late-night tea orders.","orders":["KKWW","PKKK","WWWF","TTTT"],"slots":2,"world":"Moonlight Market","tier":"tough","mode":"orders","cap":4,"cups":["WKTF","KWKT","TKW","TKWW","P",""],"caps":[4,4,4,4,1,4],"stats":{"optimal":13,"target":13,"branching":6.85,"statesSearched":25290,"casualStuckPct":28,"randomPlayStuckPct":30,"seed":3},"solution":[[0,5],[1,0],[2,5],[2,1],[0,2],[3,5],[3,0],[2,3],[1,2],[1,2],[0,1],[0,2],[4,1]]},{"id":"5-7","title":"Starlit Shelf","note":"Six flavours, a half jar and a cracked cup.","world":"Moonlight Market","tier":"tough","mode":"sort","cap":4,"cups":["GSSG","GT","BRSG","BTTB","MBRM","MMST","RR","",""],"caps":[4,4,4,4,4,4,2,4,4],"uses":[-1,-1,-1,-1,-1,-1,-1,-1,6],"stats":{"optimal":17,"target":16,"branching":4.65,"statesSearched":407585,"casualStuckPct":31,"randomPlayStuckPct":27,"seed":22},"solution":[[1,7],[0,1],[0,8],[0,1],[2,1],[2,8],[2,0],[3,2],[3,7],[2,3],[5,7],[5,8],[4,5],[4,0],[4,3],[4,5],[6,0]]},{"id":"5-8","title":"Moonlit Fog","note":"Fog, a tall jar and a vault.","world":"Moonlight Market","tier":"tough","mode":"sort","cap":4,"cups":["MMBB","TGGS","MSMS","BGTS","TGTB","",""],"caps":[4,4,4,4,4,4,6],"lock":[0,2,0,0,0,0,0],"fog":true,"stats":{"optimal":15,"target":15,"branching":2.71,"statesSearched":624,"casualStuckPct":3,"randomPlayStuckPct":29,"seed":53},"solution":[[0,5],[2,6],[2,0],[2,6],[0,2],[3,6],[4,5],[3,4],[3,0],[3,5],[1,6],[1,0],[4,1],[4,0],[1,4]]},{"id":"5-9","title":"Midnight Rush","note":"Five customers, little room.","orders":["PTTF","PMMF","PGGF","SSSS","BBBB"],"slots":2,"world":"Moonlight Market","tier":"tough","mode":"orders","cap":4,"cups":["SBMF","PBGS","PBST","TMSF","PGBF","",""],"caps":[4,4,4,4,4,4,4],"stats":{"optimal":16,"target":16,"branching":12.47,"statesSearched":352620,"casualStuckPct":35,"randomPlayStuckPct":36,"seed":2},"solution":[[2,5],[1,2],[4,5],[4,6],[0,4],[1,4],[1,6],[0,1],[0,6],[2,0],[2,6],[2,5],[3,1],[3,0],[3,1],[3,5]]},{"id":"5-10","title":"Moonlight Boss","note":"Final boss: everything you know.","world":"Moonlight Market","tier":"hard","mode":"sort","cap":4,"cups":["PMTF","PGMG","PTFF","PTF","TGMM","G",""],"caps":[4,4,4,4,4,1,4],"lock":[0,0,2,0,0,0,0],"stats":{"optimal":17,"target":17,"branching":8.49,"statesSearched":36703,"casualStuckPct":14,"randomPlayStuckPct":27,"seed":10},"solution":[[0,3],[1,6],[3,6],[0,3],[0,1],[0,3],[1,0],[4,0],[4,6],[3,4],[3,1],[6,3],[1,6],[5,6],[2,3],[2,4],[1,2]]}];
+window.LEVELS = [{"id":"1","title":"First Pour","note":"Tap a cup, then tap where to pour.","tier":"easy","tutorial":"basics","mode":"sort","cap":4,"cups":["MMMT","GGGT","MGTT","",""],"caps":[4,4,4,4,4],"stats":{"optimal":5,"target":5,"branching":3.68,"statesSearched":29,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":10},"solution":[[0,3],[1,3],[2,3],[2,1],[0,2]]},{"id":"2","title":"Warm Up","note":"Same flavour on same flavour.","tier":"easy","mode":"sort","cap":4,"cups":["STMM","TTMT","GSSS","GGMG","",""],"caps":[4,4,4,4,4,4],"stats":{"optimal":8,"target":8,"branching":3.47,"statesSearched":231,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":42},"solution":[[0,4],[1,0],[1,4],[0,1],[2,0],[3,2],[3,4],[2,3]]},{"id":"3","title":"Five Teas","note":"Five flavours, two spare cups.","tier":"easy","mode":"sort","cap":4,"cups":["SMBB","MSGG","BTGG","TSST","BTMM","",""],"caps":[4,4,4,4,4,4,4],"stats":{"optimal":11,"target":11,"branching":3.41,"statesSearched":574,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":20},"solution":[[1,5],[2,5],[3,2],[1,3],[4,1],[2,4],[0,2],[0,1],[3,0],[4,3],[2,4]]},{"id":"4","title":"First Customers","note":"Make the drink a customer wants. They take the jar!","orders":["TTTT","MMMM","GGGG"],"slots":2,"tier":"easy","tutorial":"counter","mode":"orders","cap":4,"cups":["GTTT","MMMG","GGMT","",""],"caps":[4,4,4,4,4],"stats":{"optimal":5,"target":6,"branching":3.11,"statesSearched":29,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":1},"solution":[[0,3],[1,0],[2,3],[2,1],[0,2]]},{"id":"5","title":"Tall Order","note":"A tall jar holds six.","tier":"normal","tutorial":"tall","mode":"sort","cap":4,"cups":["SGTG","TBGS","BBMB","SSGM","TMTM","",""],"caps":[4,4,4,4,4,4,6],"stats":{"optimal":15,"target":12,"branching":3.12,"statesSearched":4435,"casualStuckPct":15,"randomPlayStuckPct":11,"seed":1},"solution":[[0,5],[3,6],[3,5],[1,3],[1,5],[2,1],[2,6],[1,2],[0,1],[0,5],[0,3],[4,6],[4,1],[4,6],[1,4]]},{"id":"6","title":"Six Teas","note":"Six flavours. Plan ahead.","tier":"normal","mode":"sort","cap":4,"cups":["SSTB","RSBR","MSRB","TRGM","BGGG","TMTM","",""],"caps":[4,4,4,4,4,4,4,4],"stats":{"optimal":17,"target":14,"branching":3.47,"statesSearched":2640,"casualStuckPct":16,"randomPlayStuckPct":13,"seed":1},"solution":[[1,6],[0,1],[4,7],[1,4],[2,4],[2,6],[2,1],[3,2],[3,7],[3,6],[0,3],[1,0],[1,6],[5,2],[5,3],[5,2],[3,5]]},{"id":"7","title":"Busy Counter","note":"Four regulars, one spare cup.","orders":["TTTT","MMMM","GGGG","SSSS"],"slots":2,"tier":"normal","mode":"orders","cap":4,"cups":["TSSS","MMTS","GMTG","MGGT",""],"caps":[4,4,4,4,4],"stats":{"optimal":9,"target":9,"branching":2.08,"statesSearched":42,"casualStuckPct":0,"randomPlayStuckPct":41,"seed":27},"solution":[[0,4],[1,4],[1,0],[3,0],[2,3],[2,0],[2,1],[3,2],[1,3]]},{"id":"8","title":"Tight Shelf","note":"One spare cup and a tall jar.","tier":"normal","mode":"sort","cap":4,"cups":["SSTB","RSBR","MSRB","TRGM","BGGG","TMTM","",""],"caps":[4,4,4,4,4,4,4,6],"stats":{"optimal":17,"target":15,"branching":3.41,"statesSearched":9393,"casualStuckPct":16,"randomPlayStuckPct":13,"seed":1},"solution":[[1,6],[0,1],[4,7],[1,4],[2,4],[2,6],[2,1],[3,2],[3,7],[3,6],[0,3],[1,0],[1,6],[5,2],[5,3],[5,2],[3,5]]},{"id":"9","title":"Big Shelf","note":"Seven flavours.","tier":"normal","mode":"sort","cap":4,"cups":["BRTL","LLBR","BLSB","GGMS","TMRG","RSSG","TMTM","",""],"caps":[4,4,4,4,4,4,4,4,4],"stats":{"optimal":23,"target":17,"statesSearched":74,"casualStuckPct":27,"randomPlayStuckPct":24,"seed":2},"solution":[[0,7],[0,8],[1,0],[2,1],[3,2],[6,3],[8,6],[0,8],[1,0],[1,7],[2,1],[2,7],[0,2],[3,0],[4,3],[4,8],[4,0],[5,3],[5,1],[6,4],[6,0],[4,6],[5,8]]},{"id":"10","title":"One Spare Cup","note":"Only one empty cup.","tier":"hard","tutorial":"vial","mode":"sort","cap":4,"cups":["MMGT","GGMT","BTSB","SBGT","SSBM",""],"caps":[4,4,4,4,4,4],"stats":{"optimal":13,"target":13,"branching":1.8,"statesSearched":63,"casualStuckPct":23,"randomPlayStuckPct":46,"seed":65},"solution":[[0,5],[1,5],[3,5],[0,3],[1,0],[3,1],[2,3],[4,0],[4,3],[2,4],[2,5],[3,2],[3,4]]},{"id":"11","title":"Sinking Feeling","note":"Pearls sink under any drink.","tier":"easy","tutorial":"pearls","mode":"sort","cap":4,"cups":["PGGG","GTTT","PPMM","PTMM","",""],"caps":[4,4,4,4,4,4],"stats":{"optimal":7,"target":7,"branching":7.81,"statesSearched":1333,"casualStuckPct":1,"randomPlayStuckPct":12,"seed":25},"solution":[[1,4],[0,1],[2,5],[0,2],[3,5],[3,4],[2,3]]},{"id":"12","title":"Half Jar","note":"A half jar holds two. Empty it to finish.","tier":"normal","tutorial":"jars","mode":"sort","cap":4,"cups":["MMTG","PMTG","PPSS","TTSG","SM","PG",""],"caps":[4,4,4,4,4,2,4],"stats":{"optimal":12,"target":12,"branching":5.82,"statesSearched":44405,"casualStuckPct":3,"randomPlayStuckPct":9,"seed":11},"solution":[[0,6],[1,6],[0,1],[3,6],[4,0],[2,4],[3,4],[1,3],[1,0],[1,2],[5,6],[5,2]]},{"id":"13","title":"Pearl Milk Tea","note":"Pearls go in first.","orders":["PTTT","PMMM","GGGG","SSSS"],"slots":2,"tier":"normal","mode":"orders","cap":4,"cups":["SGGM","STMT","PTMS","PGSG","",""],"caps":[4,4,4,4,4,4],"stats":{"optimal":11,"target":11,"branching":3.94,"statesSearched":1372,"casualStuckPct":15,"randomPlayStuckPct":11,"seed":29},"solution":[[3,4],[2,3],[0,2],[0,4],[3,0],[3,4],[2,3],[1,2],[1,3],[1,2],[0,1]]},{"id":"14","title":"Locked Cup","note":"The locked cup opens after you finish a cup.","tier":"normal","tutorial":"locked","mode":"sort","cap":4,"cups":["MRMM","GTBS","SRTR","BGGM","TSSB","RBTG","",""],"caps":[4,4,4,4,4,4,4,4],"lock":[0,0,0,0,0,0,0,1],"stats":{"optimal":16,"target":14,"branching":3.42,"statesSearched":2302,"casualStuckPct":0,"randomPlayStuckPct":61,"seed":15},"solution":[[0,6],[2,0],[3,6],[5,3],[2,5],[2,0],[1,2],[4,1],[4,2],[5,4],[1,5],[1,4],[3,1],[5,3],[0,5],[0,6]]},{"id":"15","title":"Pearl Diver","note":"Dig the pearls out from below.","tier":"normal","mode":"sort","cap":4,"cups":["PPBB","GTTG","TBMM","PBGS","PMTM","GSSS","",""],"caps":[4,4,4,4,4,4,4,4],"stats":{"optimal":15,"target":14,"branching":5.94,"statesSearched":69506,"casualStuckPct":1,"randomPlayStuckPct":14,"seed":2},"solution":[[0,6],[2,7],[2,6],[4,7],[4,2],[0,4],[3,0],[1,3],[1,2],[3,1],[3,6],[4,7],[3,4],[5,0],[1,5]]},{"id":"16","title":"The Vault","note":"A cup of drinks stays locked until two cups are done.","tier":"normal","mode":"sort","cap":4,"cups":["PPPT","GMMB","SSSB","GGMB","PTGT","MSTB","",""],"caps":[4,4,4,4,4,4,4,4],"lock":[0,0,0,2,0,0,0,0],"stats":{"optimal":14,"target":14,"branching":5.38,"statesSearched":16800,"casualStuckPct":8,"randomPlayStuckPct":19,"seed":9},"solution":[[0,6],[1,7],[2,7],[4,6],[5,7],[5,6],[5,2],[1,5],[4,1],[4,6],[0,4],[3,7],[3,5],[1,3]]},{"id":"17","title":"Tapioca Time","note":"A queue of pearl lovers.","orders":["PTTT","PMMM","GGGG","PSSS","BBBB"],"slots":2,"tier":"normal","mode":"orders","cap":4,"cups":["GSTB","MGT","PPGB","BGTB","PSSM","M","",""],"caps":[4,4,4,4,4,1,4,4],"stats":{"optimal":14,"target":14,"branching":6.15,"statesSearched":88116,"casualStuckPct":3,"randomPlayStuckPct":14,"seed":5},"solution":[[0,6],[1,0],[2,6],[2,1],[2,1],[0,2],[3,6],[3,2],[1,3],[4,1],[0,4],[3,0],[3,6],[5,1]]},{"id":"18","title":"Tiny Jars","note":"A half jar and a single jar.","tier":"normal","mode":"sort","cap":4,"cups":["PSG","BSGT","BTT","BGM","PMMG","PPSS","TB","M",""],"caps":[4,4,4,4,4,4,2,1,4],"stats":{"optimal":18,"target":15,"statesSearched":192,"casualStuckPct":9,"randomPlayStuckPct":11,"seed":31},"solution":[[1,2],[0,1],[5,0],[0,8],[0,5],[1,0],[1,8],[4,0],[3,4],[3,0],[6,1],[1,3],[2,1],[2,3],[4,2],[4,5],[6,1],[7,2]]},{"id":"19","title":"Moon Milk Tea","note":"Pour moon milk onto black tea for the customer.","orders":["KKWW","KKKK","WWWW","PTTT","MMMM"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["TWKK","PWKK","TMMW","KMTW","MKWW","",""],"caps":[4,4,4,4,4,4,4],"stats":{"optimal":13,"target":13,"branching":6.24,"statesSearched":12980,"casualStuckPct":5,"randomPlayStuckPct":13,"seed":13},"solution":[[0,5],[0,5],[2,5],[3,6],[0,3],[4,6],[1,4],[1,6],[3,1],[3,2],[4,3],[2,4],[2,1]]},{"id":"20","title":"Pearl Boss","note":"A single jar and a locked helper.","tier":"hard","mode":"sort","cap":4,"cups":["PPTM","PTRB","GBB","SSGT","PRRM","GSSB","TMMG","R","",""],"caps":[4,4,4,4,4,4,4,1,4,4],"lock":[0,0,0,0,0,0,0,0,0,2],"stats":{"optimal":18,"target":18,"statesSearched":147,"casualStuckPct":25,"randomPlayStuckPct":32,"seed":28},"solution":[[1,2],[0,8],[3,0],[4,8],[1,4],[0,1],[6,3],[6,8],[1,6],[2,9],[3,2],[5,9],[5,3],[0,1],[4,0],[1,4],[2,5],[7,0]]},{"id":"21","title":"Fizzy Hello","note":"Sparkle soda floats to the top.","tier":"easy","tutorial":"soda","mode":"sort","cap":4,"cups":["TMMG","GGTF","TTFF","MMGF","",""],"caps":[4,4,4,4,4,4],"stats":{"optimal":8,"target":8,"branching":13.5,"statesSearched":5250,"casualStuckPct":0,"randomPlayStuckPct":9,"seed":3},"solution":[[1,4],[2,4],[1,2],[0,1],[3,4],[3,1],[0,3],[0,2]]},{"id":"22","title":"Float On","note":"Drinks slide under the soda.","tier":"normal","mode":"sort","cap":4,"cups":["SGGM","MTT","GGSF","MFF","STTF","SM",""],"caps":[4,4,4,4,4,2,4],"stats":{"optimal":12,"target":12,"branching":13.09,"statesSearched":76078,"casualStuckPct":4,"randomPlayStuckPct":6,"seed":47},"solution":[[1,6],[1,3],[2,1],[3,1],[0,3],[4,1],[4,6],[2,4],[0,2],[0,4],[5,3],[5,4]]},{"id":"23","title":"Cracked Cup","note":"The cracked cup only takes a few more pours.","tier":"normal","tutorial":"cracked","mode":"sort","cap":4,"cups":["GBSM","BRSS","TTGG","MRRS","GTBM","RTBM","",""],"caps":[4,4,4,4,4,4,4,4],"uses":[-1,-1,-1,-1,-1,-1,4,-1],"stats":{"optimal":15,"target":15,"branching":3.34,"statesSearched":19616,"casualStuckPct":14,"randomPlayStuckPct":32,"seed":86},"solution":[[1,6],[3,6],[3,1],[0,3],[0,6],[4,3],[4,0],[5,3],[5,0],[4,5],[2,4],[5,2],[1,5],[0,1],[0,4]]},{"id":"24","title":"Soda Toppers","note":"Soda goes on last.","orders":["TTTF","MMFF","GGGG","SSSS"],"slots":2,"tier":"normal","mode":"orders","cap":4,"cups":["GSSF","SMTF","TTGF","MGSG",""],"caps":[4,4,4,4,4],"stats":{"optimal":11,"target":11,"branching":6.24,"statesSearched":996,"casualStuckPct":30,"randomPlayStuckPct":52,"seed":1},"solution":[[0,4],[2,4],[3,2],[3,0],[2,3],[1,2],[1,2],[1,4],[0,1],[3,0],[3,4]]},{"id":"25","title":"Eight Teas","note":"Eight flavours: scroll if you need to.","tier":"normal","mode":"sort","cap":4,"cups":["TMKT","GSKM","BMKR","LRRB","RMSB","TGLG","BLTK","SSGL","",""],"caps":[4,4,4,4,4,4,4,4,4,4],"stats":{"optimal":25,"target":21,"statesSearched":77,"casualStuckPct":24,"randomPlayStuckPct":28,"seed":3},"solution":[[1,8],[6,1],[0,6],[0,9],[0,8],[1,9],[6,0],[7,6],[5,7],[5,6],[7,5],[1,7],[5,1],[0,5],[2,0],[2,9],[2,8],[3,2],[3,0],[4,2],[4,7],[4,8],[6,3],[0,4],[2,6]]},{"id":"26","title":"Sink & Float","note":"Pearls sink, soda floats, and a tall jar.","tier":"normal","mode":"sort","cap":4,"cups":["GGMF","PGST","SSTG","PMFF","PPMF","MTST","",""],"caps":[4,4,4,4,4,4,4,6],"stats":{"optimal":17,"target":15,"statesSearched":192,"casualStuckPct":8,"randomPlayStuckPct":7,"seed":5,"floorRelaxedTo":6},"solution":[[0,6],[3,6],[0,3],[2,0],[1,2],[4,6],[4,3],[1,7],[1,0],[1,4],[2,1],[5,1],[5,2],[5,1],[3,5],[2,7],[3,4]]},{"id":"27","title":"Party Order","note":"Pearls, tea and fizz.","orders":["PTTF","PMMF","SSSS","GGGF","BBBB"],"slots":2,"tier":"normal","mode":"orders","cap":4,"cups":["PSMF","SGSF","SBBB","PGBT","GMTF","",""],"caps":[4,4,4,4,4,4,4],"stats":{"optimal":15,"target":15,"branching":12.46,"statesSearched":209661,"casualStuckPct":10,"randomPlayStuckPct":12,"seed":17},"solution":[[0,5],[0,5],[2,6],[0,2],[3,0],[3,6],[4,0],[4,0],[4,5],[1,4],[1,2],[1,3],[1,2],[3,4],[3,5]]},{"id":"28","title":"Brittle Glass","note":"Seven flavours and a cracked spare.","tier":"normal","mode":"sort","cap":4,"cups":["GRSL","RLBM","SSMM","BTTM","RRTB","TGBS","GLGL","",""],"caps":[4,4,4,4,4,4,4,4,4],"uses":[-1,-1,-1,-1,-1,-1,-1,-1,5],"stats":{"optimal":20,"target":19,"statesSearched":88,"casualStuckPct":29,"randomPlayStuckPct":37,"seed":1},"solution":[[0,7],[5,0],[4,5],[1,8],[2,8],[0,2],[3,8],[4,3],[0,4],[6,7],[6,0],[6,7],[0,6],[1,0],[1,7],[5,0],[5,6],[3,5],[0,3],[1,4]]},{"id":"29","title":"Grand Brew","note":"Pearls, soda and four teas.","tier":"normal","mode":"sort","cap":4,"cups":["GGM","PPTS","SSF","TMTF","TGGS","PPMF","MF",""],"caps":[4,4,4,4,4,4,2,4],"stats":{"optimal":15,"target":16,"statesSearched":198,"casualStuckPct":22,"randomPlayStuckPct":25,"seed":19},"solution":[[1,2],[2,7],[3,7],[1,3],[4,2],[5,7],[0,5],[4,0],[6,7],[3,4],[3,6],[3,4],[5,3],[1,5],[6,3]]},{"id":"30","title":"Grand Opening","note":"The whole town is here.","orders":["PTTF","MMMF","PGGF","SSSS","BBBB","RRRR"],"slots":2,"tier":"hard","mode":"orders","cap":4,"cups":["BBBM","TSRS","PRSF","RMTS","PBGG","MFF","R","",""],"caps":[4,4,4,4,4,4,1,4,4],"stats":{"optimal":18,"target":18,"statesSearched":223,"casualStuckPct":12,"randomPlayStuckPct":14,"seed":6},"solution":[[0,5],[2,7],[3,2],[5,7],[2,8],[1,8],[1,2],[1,8],[3,1],[3,5],[2,3],[7,5],[6,3],[4,2],[7,2],[4,0],[1,4],[7,4]]},{"id":"31","title":"Into the Fog","note":"Lower layers hide in the fog until you uncover them.","tier":"easy","tutorial":"fog","mode":"sort","cap":4,"cups":["TTGS","SGMM","MMSG","TTSG","",""],"caps":[4,4,4,4,4,4],"fog":true,"stats":{"optimal":9,"target":9,"branching":4.37,"statesSearched":352,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":11},"solution":[[2,4],[3,4],[2,3],[1,2],[1,4],[0,1],[0,4],[3,1],[0,3]]},{"id":"32","title":"Misty Morning","note":"Five flavours in the fog.","tier":"tough","mode":"sort","cap":4,"cups":["STMB","MMBB","GMSS","GTGB","TSGT","",""],"caps":[4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":13,"target":12,"branching":3.41,"statesSearched":961,"casualStuckPct":6,"randomPlayStuckPct":16,"seed":36},"solution":[[0,5],[1,5],[0,1],[3,5],[4,0],[3,4],[0,3],[2,0],[2,1],[4,2],[4,0],[3,4],[2,3]]},{"id":"33","title":"Fog Counter","note":"Customers in the fog.","orders":["TTTT","MMMM","SSSS","BBBB"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["BMMS","BMSB","TSTM","TSTB","",""],"caps":[4,4,4,4,4,4],"fog":true,"stats":{"optimal":13,"target":10,"branching":3.42,"statesSearched":402,"casualStuckPct":15,"randomPlayStuckPct":10,"seed":17},"solution":[[0,4],[0,5],[1,0],[1,4],[1,5],[0,1],[2,5],[3,1],[2,3],[2,4],[3,2],[3,4],[2,3]]},{"id":"34","title":"Hidden Depths","note":"Six flavours, hidden.","tier":"tough","mode":"sort","cap":4,"cups":["RRTT","SRSB","MTBB","MRGS","TMSM","BGGG","",""],"caps":[4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":15,"target":15,"branching":3.28,"statesSearched":1510,"casualStuckPct":41,"randomPlayStuckPct":42,"seed":39},"solution":[[0,6],[5,7],[1,5],[2,5],[2,6],[4,2],[1,4],[1,0],[3,1],[3,7],[3,0],[2,3],[4,1],[4,3],[4,6]]},{"id":"35","title":"Tall Mist","note":"A tall jar in the fog.","tier":"tough","mode":"sort","cap":4,"cups":["RGTG","SSBR","GBMT","RSTT","RMMG","MSBB","",""],"caps":[4,4,4,4,4,4,4,6],"fog":true,"stats":{"optimal":16,"target":16,"branching":3.17,"statesSearched":4438,"casualStuckPct":46,"randomPlayStuckPct":44,"seed":8},"solution":[[2,6],[3,6],[5,7],[3,5],[1,3],[1,7],[5,1],[2,5],[2,7],[0,2],[0,6],[0,2],[0,3],[4,2],[4,5],[3,4]]},{"id":"36","title":"Locked Mist","note":"A locked helper opens after two cups.","tier":"tough","mode":"sort","cap":4,"cups":["LBGT","TLSR","BRTT","SSRL","RLSB","MBMG","GMGM","","",""],"caps":[4,4,4,4,4,4,4,4,4,4],"lock":[0,0,0,0,0,0,0,0,0,2],"fog":true,"stats":{"optimal":21,"target":19,"statesSearched":84,"casualStuckPct":0,"randomPlayStuckPct":2,"seed":1,"extraSpareCup":true},"solution":[[0,7],[2,7],[1,2],[5,0],[0,8],[4,0],[1,4],[3,1],[3,2],[4,3],[1,4],[6,5],[6,8],[5,6],[0,5],[4,0],[2,4],[5,2],[6,5],[1,7],[6,8]]},{"id":"37","title":"Night Tea","note":"Layered tea in the fog.","orders":["KKWW","KKKK","WWWW","TTTT","MMMM"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["KMMK","KTTM","WMWK","WKKW","TWWT","",""],"caps":[4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":12,"target":13,"branching":5.21,"statesSearched":4538,"casualStuckPct":19,"randomPlayStuckPct":16,"seed":1},"solution":[[1,5],[4,1],[3,4],[0,3],[0,5],[2,0],[2,0],[2,5],[4,2],[1,4],[3,1],[3,0]]},{"id":"38","title":"Cracked Mist","note":"A cracked cup in the fog.","tier":"tough","mode":"sort","cap":4,"cups":["STRB","RSBR","MRTG","BBSS","MMGT","TMGG","",""],"caps":[4,4,4,4,4,4,4,4],"uses":[-1,-1,-1,-1,-1,-1,4,-1],"fog":true,"stats":{"optimal":15,"target":15,"branching":3.39,"statesSearched":24773,"casualStuckPct":24,"randomPlayStuckPct":36,"seed":8},"solution":[[2,6],[4,2],[4,6],[5,6],[5,4],[2,5],[1,2],[0,1],[0,2],[0,5],[3,0],[1,3],[1,0],[2,1],[2,4]]},{"id":"39","title":"Eight in the Fog","note":"Eight flavours, all hidden.","tier":"tough","mode":"sort","cap":4,"cups":["BLLK","KRRG","KMGK","SLSM","RSTB","MBMT","LTGR","GTSB","",""],"caps":[4,4,4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":26,"target":21,"statesSearched":76,"casualStuckPct":35,"randomPlayStuckPct":37,"seed":25},"solution":[[0,8],[0,9],[4,0],[5,4],[3,5],[7,0],[7,3],[4,7],[2,8],[1,2],[6,1],[3,4],[3,9],[4,3],[1,4],[1,8],[2,1],[6,1],[5,2],[5,0],[2,5],[2,8],[6,2],[7,2],[1,7],[6,9]]},{"id":"40","title":"Fog Boss","note":"Fog and a half jar.","tier":"hard","mode":"sort","cap":4,"cups":["MMTL","GMMT","BBTG","RSL","BRLS","GLT","SRSR","BG","",""],"caps":[4,4,4,4,4,4,4,2,4,4],"fog":true,"stats":{"optimal":21,"target":20,"statesSearched":141,"casualStuckPct":0,"randomPlayStuckPct":0,"seed":3,"extraSpareCup":true},"solution":[[0,3],[0,5],[1,8],[1,0],[2,1],[2,8],[5,8],[3,5],[4,3],[7,1],[3,9],[6,3],[6,9],[6,3],[6,9],[4,6],[4,3],[5,6],[1,5],[2,4],[7,4]]},{"id":"41","title":"Night Market","note":"6 flavours.","tier":"tough","mode":"sort","cap":4,"cups":["SGGR","RBGT","BMRT","SSBG","BRTM","MTSM","",""],"caps":[4,4,4,4,4,4,4,4],"stats":{"optimal":18,"target":18,"branching":3.23,"statesSearched":2753,"casualStuckPct":24,"randomPlayStuckPct":28,"seed":3},"solution":[[1,6],[1,7],[2,6],[0,2],[0,7],[3,7],[1,3],[2,1],[4,2],[4,6],[4,1],[3,4],[0,3],[5,2],[5,3],[5,6],[2,5],[2,4]]},{"id":"42","title":"Moon & Fizz","note":"Pearls, soda and tight jars.","tier":"tough","mode":"sort","cap":4,"cups":["STGM","STFF","PPGG","MGS","TTFF","PMS","PM",""],"caps":[4,4,4,4,4,4,2,4],"stats":{"optimal":19,"target":18,"statesSearched":216,"casualStuckPct":41,"randomPlayStuckPct":32,"seed":3},"solution":[[3,5],[2,3],[0,7],[6,7],[6,2],[5,6],[5,7],[2,5],[0,2],[3,2],[3,7],[0,3],[6,0],[1,6],[1,3],[0,1],[4,0],[3,4],[6,0]]},{"id":"43","title":"Lantern Line","note":"A long queue tonight.","orders":["PTTF","PMMF","PGGF","SSSS","BBBB","RRRR"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["RRTF","PRRS","PSSG","SBTB","GBFF","PMMB","",""],"caps":[4,4,4,4,4,4,4,4],"stats":{"optimal":19,"target":16,"statesSearched":250,"casualStuckPct":24,"randomPlayStuckPct":25,"seed":16},"solution":[[0,6],[4,6],[5,4],[6,5],[0,7],[3,4],[3,7],[1,6],[1,0],[3,1],[3,6],[1,3],[4,3],[2,4],[6,1],[2,6],[2,4],[1,4],[7,1]]},{"id":"44","title":"Locked Pantry","note":"A half jar and a locked helper.","tier":"tough","mode":"sort","cap":4,"cups":["BMGB","MRMG","SMRT","RSRB","GST","TGSB","T","",""],"caps":[4,4,4,4,4,4,2,4,4],"lock":[0,0,0,0,0,0,0,0,2],"stats":{"optimal":20,"target":18,"statesSearched":77,"casualStuckPct":33,"randomPlayStuckPct":43,"seed":9},"solution":[[2,4],[3,7],[2,3],[5,7],[0,7],[1,0],[2,1],[5,2],[0,5],[1,0],[3,1],[3,2],[1,3],[0,1],[4,8],[4,2],[5,4],[0,7],[5,6],[6,8]]},{"id":"45","title":"Moonlit Fog","note":"6 flavours in the fog.","tier":"tough","mode":"sort","cap":4,"cups":["BSGR","TBGT","GBMM","RBTS","MRGT","SSRM","",""],"caps":[4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":18,"target":18,"branching":2.98,"statesSearched":2325,"casualStuckPct":24,"randomPlayStuckPct":29,"seed":6},"solution":[[0,6],[1,7],[4,7],[4,0],[4,6],[2,4],[5,4],[5,6],[3,5],[3,7],[2,3],[0,2],[0,5],[1,2],[1,0],[1,7],[3,0],[3,6]]},{"id":"46","title":"Starlit Shelf","note":"A cracked cup and a single jar.","tier":"tough","mode":"sort","cap":4,"cups":["TBS","RSSM","SGBM","BMRB","GTGR","TGMT","R","",""],"caps":[4,4,4,4,4,4,1,4,4],"uses":[-1,-1,-1,-1,-1,-1,-1,5,-1],"stats":{"optimal":20,"target":18,"statesSearched":71,"casualStuckPct":17,"randomPlayStuckPct":32,"seed":1},"solution":[[0,7],[0,8],[3,8],[4,3],[5,0],[1,5],[1,7],[3,1],[2,3],[2,8],[2,4],[2,7],[3,2],[5,2],[4,5],[4,0],[5,4],[0,5],[3,8],[6,1]]},{"id":"47","title":"Pearl Market","note":"Pearls, a tall jar and a vault.","tier":"tough","mode":"sort","cap":4,"cups":["PSMB","MTTB","PTGS","PGGM","PSSM","TBBG","",""],"caps":[4,4,4,4,4,4,4,6],"lock":[0,2,0,0,0,0,0,0],"stats":{"optimal":20,"target":18,"statesSearched":129,"casualStuckPct":28,"randomPlayStuckPct":26,"seed":11},"solution":[[0,6],[3,0],[5,3],[5,6],[0,7],[4,7],[0,4],[0,5],[2,0],[4,0],[4,2],[2,4],[2,5],[3,4],[1,6],[2,3],[1,2],[5,2],[1,7],[3,5]]},{"id":"48","title":"Midnight Rush","note":"Customers in the fog.","orders":["PKKK","KKWW","WWWW","PTTT","GGGF","SSSS"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["WWSF","PWGS","PKKW","TWTG","KSKG","KSWT","",""],"caps":[4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":22,"target":16,"statesSearched":209,"casualStuckPct":20,"randomPlayStuckPct":23,"seed":3},"solution":[[0,6],[1,0],[3,1],[5,3],[2,5],[0,7],[5,0],[5,7],[5,2],[1,5],[4,5],[3,6],[3,1],[3,6],[1,3],[6,3],[1,6],[3,5],[4,1],[4,7],[1,4],[3,4]]},{"id":"49","title":"Night Market II","note":"6 flavours.","tier":"tough","mode":"sort","cap":4,"cups":["SSGT","MBMR","RMGB","TTGB","RSGM","TBRS","",""],"caps":[4,4,4,4,4,4,4,4],"stats":{"optimal":18,"target":18,"branching":2.84,"statesSearched":2103,"casualStuckPct":26,"randomPlayStuckPct":27,"seed":2},"solution":[[2,6],[2,7],[3,6],[3,7],[0,3],[0,7],[4,2],[4,7],[4,0],[1,4],[1,2],[1,6],[2,1],[2,4],[5,0],[5,4],[5,6],[3,5]]},{"id":"50","title":"Boss Night","note":"7 flavours, a half jar, one spare cup.","tier":"hard","mode":"sort","cap":4,"cups":["GTBT","BLG","RMBG","LTSG","MMMS","TLSL","RBR","RS",""],"caps":[4,4,4,4,4,4,4,2,4],"stats":{"optimal":23,"target":21,"statesSearched":67,"casualStuckPct":47,"randomPlayStuckPct":55,"seed":4},"solution":[[2,1],[1,8],[3,8],[4,3],[5,1],[7,5],[6,7],[2,6],[2,4],[7,2],[1,7],[6,1],[2,6],[3,2],[5,2],[0,3],[0,1],[0,3],[0,8],[3,0],[5,3],[0,5],[7,3]]},{"id":"51","title":"Lantern Line II","note":"A long queue tonight.","orders":["PTTT","MMFF","SSSS","PGGG","BBBB"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["MBSF","TSSM","GSGB","PBTG","PTBF","",""],"caps":[4,4,4,4,4,4,4],"stats":{"optimal":17,"target":16,"statesSearched":137,"casualStuckPct":21,"randomPlayStuckPct":23,"seed":5},"solution":[[0,5],[4,5],[2,4],[3,2],[0,6],[4,0],[3,4],[1,5],[1,6],[1,4],[0,1],[0,5],[3,1],[2,0],[2,6],[0,2],[2,3]]},{"id":"52","title":"Locked Pantry II","note":"A half jar and a locked helper.","tier":"tough","mode":"sort","cap":4,"cups":["RTSG","RGRG","LL","TSMG","MRML","LBMS","BBTS","TB","",""],"caps":[4,4,4,4,4,4,4,2,4,4],"lock":[0,0,0,0,0,0,0,0,0,2],"stats":{"optimal":22,"target":21,"statesSearched":95,"casualStuckPct":42,"randomPlayStuckPct":61,"seed":18},"solution":[[4,2],[0,8],[3,8],[3,4],[0,3],[6,3],[0,6],[1,8],[1,0],[1,8],[0,1],[3,0],[5,0],[6,3],[7,6],[5,9],[5,6],[4,9],[4,1],[2,5],[4,9],[7,3]]},{"id":"53","title":"Moonlit Fog II","note":"7 flavours in the fog.","tier":"tough","mode":"sort","cap":4,"cups":["TBMM","SLRS","GGTL","RRSM","BMTB","GLLB","TGRS","",""],"caps":[4,4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":21,"target":21,"statesSearched":92,"casualStuckPct":36,"randomPlayStuckPct":40,"seed":3},"solution":[[0,7],[3,7],[5,0],[2,5],[6,3],[0,8],[2,0],[4,8],[4,0],[4,7],[4,8],[3,4],[6,3],[6,2],[1,4],[1,3],[0,6],[1,0],[5,0],[1,4],[2,5]]},{"id":"54","title":"Starlit Shelf II","note":"A cracked cup and a single jar.","tier":"tough","mode":"sort","cap":4,"cups":["BMRM","MBL","TBGL","MGRR","TSRB","TGTL","SSLG","S","",""],"caps":[4,4,4,4,4,4,4,1,4,4],"uses":[-1,-1,-1,-1,-1,-1,-1,-1,5,-1],"stats":{"optimal":23,"target":21,"statesSearched":138,"casualStuckPct":30,"randomPlayStuckPct":33,"seed":1},"solution":[[2,1],[6,2],[5,6],[1,8],[4,1],[6,8],[1,9],[0,1],[0,4],[0,1],[0,9],[2,0],[2,9],[5,2],[5,0],[2,5],[3,2],[3,0],[4,2],[4,6],[1,3],[4,5],[7,6]]},{"id":"55","title":"Pearl Market II","note":"Pearls, a tall jar and a vault.","tier":"tough","mode":"sort","cap":4,"cups":["RRMB","PMTB","PPBG","MGMR","TRBS","STTS","PGGS","",""],"caps":[4,4,4,4,4,4,4,4,6],"lock":[0,2,0,0,0,0,0,0,0],"stats":{"optimal":22,"target":21,"statesSearched":107,"casualStuckPct":29,"randomPlayStuckPct":29,"seed":2},"solution":[[0,7],[0,8],[3,0],[3,8],[2,3],[2,7],[3,2],[3,8],[4,3],[4,7],[4,0],[6,3],[5,3],[5,4],[3,5],[1,7],[1,4],[1,8],[2,3],[6,3],[1,2],[2,6]]},{"id":"56","title":"Midnight Rush II","note":"Customers in the fog.","orders":["PTTF","PMMF","PGGF","SSSS","BBBB","RRRR"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["MMFF","PTBG","PBSR","SSRF","PTBB","SGRR","",""],"caps":[4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":23,"target":16,"statesSearched":437,"casualStuckPct":23,"randomPlayStuckPct":33,"seed":20},"solution":[[0,6],[3,6],[2,3],[2,7],[4,2],[4,6],[3,4],[3,7],[2,3],[2,4],[1,2],[1,3],[6,2],[6,1],[2,1],[4,6],[5,6],[5,2],[2,7],[4,2],[7,0],[4,0],[5,7]]},{"id":"57","title":"Night Market III","note":"7 flavours.","tier":"tough","mode":"sort","cap":4,"cups":["BGLR","SMSR","TLGB","MLGL","STST","RTMG","BBMR","",""],"caps":[4,4,4,4,4,4,4,4,4],"stats":{"optimal":23,"target":21,"statesSearched":82,"casualStuckPct":27,"randomPlayStuckPct":29,"seed":3},"solution":[[0,7],[1,7],[6,7],[0,8],[5,0],[5,6],[3,8],[3,0],[3,8],[6,3],[2,6],[4,5],[1,4],[1,3],[4,1],[4,5],[1,4],[0,1],[2,1],[2,8],[5,2],[0,6],[5,7]]},{"id":"58","title":"Moon & Fizz III","note":"Pearls, soda and tight jars.","tier":"tough","mode":"sort","cap":4,"cups":["PSSB","GTG","MMTS","BTFF","PBMG","GBFF","PST","PM","",""],"caps":[4,4,4,4,4,4,4,2,4,4],"stats":{"optimal":21,"target":21,"statesSearched":399,"casualStuckPct":38,"randomPlayStuckPct":28,"seed":2,"extraSpareCup":true},"solution":[[4,1],[7,4],[0,8],[2,0],[2,6],[4,2],[4,8],[0,9],[0,4],[3,0],[5,0],[5,8],[6,3],[6,9],[1,5],[4,6],[1,4],[3,4],[1,5],[3,8],[7,6]]},{"id":"59","title":"Lantern Line III","note":"A long queue tonight.","orders":["TTTT","MMMM","GGGG","SSSS","BBBB","RRRR"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["MSBB","RSBM","GBGS","RMTR","GMGS","RTTT","",""],"caps":[4,4,4,4,4,4,4,4],"stats":{"optimal":18,"target":16,"statesSearched":67,"casualStuckPct":35,"randomPlayStuckPct":42,"seed":5},"solution":[[0,6],[2,0],[4,0],[0,7],[1,0],[1,6],[1,7],[2,4],[2,6],[3,1],[4,2],[4,0],[2,4],[3,2],[3,0],[5,2],[1,3],[3,5]]},{"id":"60","title":"Boss Moon","note":"8 flavours, a half jar, one spare cup.","tier":"hard","mode":"sort","cap":4,"cups":["GS","SLKG","KRGT","KTSL","GMBL","MMLT","BRRS","BTKR","BM","",""],"caps":[4,4,4,4,4,4,4,4,2,4,4],"stats":{"optimal":26,"target":24,"statesSearched":171,"casualStuckPct":10,"randomPlayStuckPct":13,"seed":1,"extraSpareCup":true},"solution":[[6,0],[7,6],[0,9],[1,0],[1,7],[3,1],[3,9],[2,3],[2,0],[4,1],[5,3],[1,10],[5,10],[8,5],[4,8],[4,5],[0,4],[2,0],[6,0],[7,2],[1,9],[3,1],[7,1],[2,3],[6,7],[8,7]]},{"id":"61","title":"Moonlit Fog III","note":"8 flavours in the fog.","tier":"tough","mode":"sort","cap":4,"cups":["GTBS","LTKR","STML","RGSB","LBGK","BKGS","KTMR","MMLR","",""],"caps":[4,4,4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":26,"target":24,"statesSearched":151,"casualStuckPct":22,"randomPlayStuckPct":32,"seed":2},"solution":[[0,8],[3,0],[3,8],[5,8],[3,5],[1,3],[4,1],[6,3],[7,3],[2,7],[2,6],[0,9],[0,2],[4,0],[4,9],[5,0],[1,5],[1,2],[7,1],[6,7],[1,4],[2,1],[6,1],[5,6],[2,8],[5,9]]},{"id":"62","title":"Starlit Shelf III","note":"A cracked cup and a single jar.","tier":"tough","mode":"sort","cap":4,"cups":["MRBL","BMMK","LSSS","GKRK","MBKT","SLTG","TGBL","TGR","R","",""],"caps":[4,4,4,4,4,4,4,4,1,4,4],"uses":[-1,-1,-1,-1,-1,-1,-1,-1,-1,5,-1],"stats":{"optimal":25,"target":24,"statesSearched":124,"casualStuckPct":28,"randomPlayStuckPct":34,"seed":8},"solution":[[0,9],[6,9],[0,6],[0,7],[1,10],[1,0],[6,1],[5,6],[4,5],[4,10],[4,1],[3,10],[0,4],[2,0],[2,9],[3,2],[3,10],[6,3],[5,6],[5,9],[7,2],[7,3],[0,5],[6,7],[8,2]]},{"id":"63","title":"Pearl Market III","note":"Pearls, a tall jar and a vault.","tier":"tough","mode":"sort","cap":4,"cups":["PRBL","PPGS","PGTL","BMMG","TTLB","MRGS","RRBT","SSML","",""],"caps":[4,4,4,4,4,4,4,4,4,6],"lock":[0,0,2,0,0,0,0,0,0,0],"stats":{"optimal":24,"target":24,"statesSearched":183,"casualStuckPct":37,"randomPlayStuckPct":36,"seed":6},"solution":[[0,8],[4,0],[4,8],[6,4],[7,8],[0,9],[6,9],[0,6],[1,0],[3,1],[5,0],[7,3],[0,7],[1,0],[5,0],[5,6],[2,8],[2,4],[3,5],[1,2],[0,1],[2,1],[0,2],[3,9]]},{"id":"64","title":"Midnight Rush III","note":"Customers in the fog.","orders":["PTTT","MMFF","SSSS","PGGG","BBBB"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["MTBB","PGBS","PGMT","GSSF","TSBF","",""],"caps":[4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":17,"target":16,"statesSearched":98,"casualStuckPct":6,"randomPlayStuckPct":12,"seed":17,"floorRelaxedTo":14},"solution":[[0,5],[2,0],[0,6],[2,0],[3,0],[4,0],[1,3],[1,4],[1,2],[4,5],[1,2],[3,1],[4,1],[2,3],[2,3],[4,6],[2,6]]},{"id":"65","title":"Night Market IV","note":"8 flavours.","tier":"tough","mode":"sort","cap":4,"cups":["BMTL","TKSB","GSRR","GTGL","RLTM","SRSL","GMKM","KKBB","",""],"caps":[4,4,4,4,4,4,4,4,4,4],"stats":{"optimal":25,"target":24,"statesSearched":89,"casualStuckPct":32,"randomPlayStuckPct":48,"seed":13},"solution":[[0,8],[3,8],[5,8],[0,9],[4,0],[4,9],[4,8],[2,4],[2,5],[3,2],[3,9],[6,0],[2,3],[0,2],[1,0],[7,0],[6,7],[6,2],[3,6],[1,3],[1,7],[5,3],[5,4],[1,9],[3,5]]},{"id":"66","title":"Moon & Fizz IV","note":"Pearls, soda and tight jars.","tier":"tough","mode":"sort","cap":4,"cups":["SBMF","PPBT","MGTF","TF","PSGM","MBBF","PSGT","GS","",""],"caps":[4,4,4,4,4,4,4,2,4,4],"stats":{"optimal":23,"target":24,"statesSearched":373,"casualStuckPct":37,"randomPlayStuckPct":26,"seed":1,"extraSpareCup":true},"solution":[[0,3],[1,3],[4,0],[0,8],[0,1],[7,0],[4,7],[4,0],[1,9],[1,4],[2,1],[3,1],[2,3],[5,1],[5,9],[6,3],[2,6],[2,5],[6,2],[6,0],[4,6],[5,8],[7,2]]},{"id":"67","title":"Lantern Line IV","note":"A long queue tonight.","orders":["KKWW","PKKK","WWWF","TTTT","MMMM"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["MTWT","KTKF","MWMK","PWWW","MTKK","",""],"caps":[4,4,4,4,4,4,4],"stats":{"optimal":17,"target":16,"statesSearched":131,"casualStuckPct":11,"randomPlayStuckPct":14,"seed":1,"floorRelaxedTo":0},"solution":[[1,5],[2,1],[4,6],[3,6],[0,4],[0,3],[0,4],[2,0],[2,3],[3,5],[0,2],[4,0],[2,4],[1,2],[1,0],[1,2],[2,3]]},{"id":"68","title":"Locked Pantry IV","note":"A half jar and a locked helper.","tier":"tough","mode":"sort","cap":4,"cups":["GMK","BKR","STBK","LMST","TLRB","SMGR","SBKG","TMLL","RG","","",""],"caps":[4,4,4,4,4,4,4,4,2,4,4,4],"lock":[0,0,0,0,0,0,0,0,0,0,0,2],"stats":{"optimal":26,"target":24,"statesSearched":170,"casualStuckPct":11,"randomPlayStuckPct":12,"seed":1,"extraSpareCup":true},"solution":[[2,0],[4,2],[1,4],[0,1],[0,9],[6,0],[8,0],[5,8],[5,0],[5,9],[1,10],[2,1],[3,2],[3,5],[3,9],[6,10],[6,1],[7,3],[7,9],[2,7],[4,11],[4,3],[2,5],[4,7],[5,6],[8,11]]},{"id":"69","title":"Moonlit Fog IV","note":"8 flavours in the fog.","tier":"tough","mode":"sort","cap":4,"cups":["TLGG","KMSB","RMLB","TTRM","SBGL","SRKT","SKKG","LBMR","",""],"caps":[4,4,4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":25,"target":24,"statesSearched":150,"casualStuckPct":37,"randomPlayStuckPct":34,"seed":10},"solution":[[0,8],[4,0],[4,8],[1,4],[2,4],[2,0],[3,2],[6,8],[7,3],[7,2],[0,9],[5,0],[5,6],[3,5],[0,3],[2,0],[5,2],[1,5],[1,0],[6,1],[5,6],[4,5],[7,5],[4,6],[7,9]]},{"id":"70","title":"Boss Stars","note":"9 flavours, a half jar, one spare cup.","tier":"hard","mode":"sort","cap":4,"cups":["LWS","RKMG","SGG","WBWB","BSBM","TTRK","LRSW","MMTL","KRTL","KG",""],"caps":[4,4,4,4,4,4,4,4,4,2,4],"stats":{"optimal":27,"target":27,"statesSearched":76,"casualStuckPct":5,"randomPlayStuckPct":27,"seed":1,"floorRelaxedTo":14},"solution":[[1,2],[4,1],[0,10],[6,0],[6,10],[3,4],[3,0],[4,3],[4,10],[3,4],[0,3],[7,0],[8,0],[7,8],[1,7],[5,1],[5,6],[8,5],[6,8],[0,6],[1,0],[8,1],[0,8],[2,0],[9,0],[2,10],[9,8]]},{"id":"71","title":"Pearl Market IV","note":"Pearls, a tall jar and a vault.","tier":"tough","mode":"sort","cap":4,"cups":["GSRM","SRBL","PPGS","KBLR","TBBR","KTMS","PKMM","LGGL","PTTK","",""],"caps":[4,4,4,4,4,4,4,4,4,4,6],"lock":[0,0,0,2,0,0,0,0,0,0,0],"stats":{"optimal":28,"target":27,"statesSearched":203,"casualStuckPct":20,"randomPlayStuckPct":42,"seed":6},"solution":[[0,9],[4,0],[6,9],[8,6],[0,10],[2,0],[5,0],[5,9],[5,8],[6,5],[6,2],[0,6],[2,0],[1,2],[1,4],[1,10],[1,6],[3,10],[2,3],[3,1],[7,1],[7,0],[1,7],[3,1],[4,1],[8,4],[2,8],[3,5]]},{"id":"72","title":"Midnight Rush IV","note":"Customers in the fog.","orders":["TTTT","MMMM","GGGG","SSSS","BBBB","RRRR"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["GBRB","GMMS","RTMR","STTM","TGBS","RBSG","",""],"caps":[4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":19,"target":16,"statesSearched":87,"casualStuckPct":30,"randomPlayStuckPct":36,"seed":14},"solution":[[1,6],[3,1],[4,6],[0,4],[1,7],[5,1],[5,6],[4,5],[4,1],[3,4],[2,0],[2,7],[2,4],[3,6],[0,2],[0,3],[5,3],[0,1],[2,5]]},{"id":"73","title":"Night Market V","note":"9 flavours.","tier":"tough","mode":"sort","cap":4,"cups":["STKM","MGGB","GRRW","RLBW","LKTT","WMMR","BKWT","SBLS","LKGS","",""],"caps":[4,4,4,4,4,4,4,4,4,4,4],"stats":{"optimal":27,"target":27,"statesSearched":94,"casualStuckPct":29,"randomPlayStuckPct":43,"seed":18},"solution":[[0,9],[0,10],[4,0],[10,4],[0,10],[6,10],[2,6],[5,2],[5,9],[3,5],[1,3],[6,5],[4,6],[8,0],[8,1],[7,0],[7,4],[3,7],[3,4],[2,3],[1,2],[1,9],[6,1],[7,6],[8,1],[0,7],[4,8]]},{"id":"74","title":"Moon & Fizz V","note":"Pearls, soda and tight jars.","tier":"tough","mode":"sort","cap":4,"cups":["PPSM","SB","SFFF","BGMT","MSBF","PBGT","PGMG","TT","",""],"caps":[4,4,4,4,4,4,4,2,4,4],"stats":{"optimal":23,"target":27,"statesSearched":427,"casualStuckPct":31,"randomPlayStuckPct":26,"seed":7,"extraSpareCup":true},"solution":[[0,8],[1,9],[0,1],[2,8],[1,2],[3,1],[5,1],[6,5],[3,6],[5,3],[5,9],[0,5],[3,0],[3,9],[4,3],[4,9],[4,2],[6,4],[6,0],[8,3],[4,8],[5,6],[7,1]]},{"id":"75","title":"Lantern Line V","note":"A long queue tonight.","orders":["PKKK","KKWW","WWWW","PTTT","GGGF","SSSS"],"slots":2,"tier":"tough","mode":"orders","cap":4,"cups":["WGKT","KWSK","GGTS","PSWT","KWSF","PKWW","",""],"caps":[4,4,4,4,4,4,4,4],"stats":{"optimal":23,"target":16,"statesSearched":199,"casualStuckPct":22,"randomPlayStuckPct":23,"seed":2},"solution":[[0,6],[3,6],[0,7],[1,7],[5,7],[2,1],[2,6],[0,2],[3,0],[1,3],[1,0],[5,1],[4,0],[3,4],[5,3],[3,5],[4,5],[0,1],[4,0],[3,6],[1,2],[1,4],[3,4]]},{"id":"76","title":"Locked Pantry V","note":"A half jar and a locked helper.","tier":"tough","mode":"sort","cap":4,"cups":["LGMK","BSWT","TBKK","TLKS","MRTB","LLGM","GW","RGSR","SRMW","WB","","",""],"caps":[4,4,4,4,4,4,4,4,4,2,4,4,4],"lock":[0,0,0,0,0,0,0,0,0,0,0,0,2],"stats":{"optimal":29,"target":27,"statesSearched":215,"casualStuckPct":30,"randomPlayStuckPct":21,"seed":2,"extraSpareCup":true},"solution":[[8,6],[5,8],[0,10],[2,10],[4,2],[1,4],[1,6],[3,1],[3,10],[9,2],[0,11],[0,5],[3,0],[4,3],[8,11],[4,8],[7,8],[7,1],[5,7],[0,5],[1,0],[2,1],[6,12],[7,6],[8,7],[0,8],[2,3],[4,11],[9,12]]},{"id":"77","title":"Moonlit Fog V","note":"9 flavours in the fog.","tier":"tough","mode":"sort","cap":4,"cups":["TBSW","LKRB","SSML","MGLK","TKRB","WMGT","TKMR","GWSG","BLWR","",""],"caps":[4,4,4,4,4,4,4,4,4,4,4],"fog":true,"stats":{"optimal":31,"target":27,"statesSearched":82,"casualStuckPct":18,"randomPlayStuckPct":36,"seed":22},"solution":[[0,9],[0,10],[1,0],[4,0],[6,1],[8,4],[8,9],[2,8],[2,6],[2,10],[0,2],[5,0],[7,5],[7,10],[7,9],[5,7],[6,5],[3,6],[3,8],[3,7],[5,3],[5,9],[1,5],[1,6],[4,5],[8,1],[2,8],[4,2],[6,2],[0,4],[4,6]]},{"id":"78","title":"Starlit Shelf V","note":"A cracked cup and a single jar.","tier":"tough","mode":"sort","cap":4,"cups":["MMST","GRKB","LKB","LWTW","SWLL","RRMT","STKG","WSKG","BBGM","R","",""],"caps":[4,4,4,4,4,4,4,4,4,1,4,4],"uses":[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5],"stats":{"optimal":27,"target":27,"statesSearched":155,"casualStuckPct":33,"randomPlayStuckPct":41,"seed":3},"solution":[[1,2],[0,10],[5,10],[8,5],[6,8],[1,6],[0,11],[5,0],[1,5],[7,1],[8,1],[2,8],[2,7],[4,2],[3,4],[3,10],[3,4],[2,3],[4,2],[4,11],[6,4],[6,10],[7,4],[7,6],[2,7],[6,11],[9,5]]},{"id":"79","title":"Pearl Market V","note":"Pearls, a tall jar and a vault.","tier":"tough","mode":"sort","cap":4,"cups":["BTSM","BLLS","RLGK","PRRK","TMSL","PBGG","PBTR","PSMM","KTKG","",""],"caps":[4,4,4,4,4,4,4,4,4,4,6],"lock":[0,0,0,0,2,0,0,0,0,0,0],"stats":{"optimal":29,"target":27,"statesSearched":203,"casualStuckPct":30,"randomPlayStuckPct":40,"seed":23},"solution":[[0,9],[1,0],[7,9],[0,7],[2,10],[3,10],[6,3],[0,6],[8,2],[8,10],[6,8],[6,0],[1,6],[0,1],[2,0],[2,6],[3,2],[5,0],[5,1],[3,5],[4,3],[6,3],[5,6],[4,5],[4,9],[7,5],[8,4],[6,7],[8,10]]},{"id":"80","title":"Grand Finale","note":"10 flavours, a half jar, one spare cup.","tier":"hard","mode":"sort","cap":4,"cups":["BRL","KMRL","SSMM","STMB","KWK","GGTL","TWWG","BWLS","KBTG","RR","",""],"caps":[4,4,4,4,4,4,4,4,4,2,4,4],"stats":{"optimal":28,"target":30,"statesSearched":138,"casualStuckPct":50,"randomPlayStuckPct":52,"seed":2,"extraSpareCup":true},"solution":[[1,0],[0,10],[0,1],[3,0],[5,10],[1,11],[1,3],[4,1],[9,11],[2,9],[7,2],[7,10],[4,7],[1,4],[3,1],[3,5],[2,3],[5,2],[6,5],[8,5],[8,2],[8,0],[4,8],[6,4],[7,4],[0,7],[2,6],[9,1]]}];
+window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: the fat jar only takes and gives two layers at a time.","tier":"normal","mode":"sort","cap":4,"cups":["MTSS","SMSM","GTTG","TGGM","",""],"caps":[4,4,4,4,4,6],"kind":["","","","","","pairs"],"stats":{"optimal":12,"target":12,"branching":3.14,"statesSearched":609,"casualStuckPct":10,"randomPlayStuckPct":17,"seed":3},"solution":[[0,5],[0,4],[1,0],[3,0],[2,3],[2,4],[3,2],[3,4],[1,3],[1,0],[1,3],[3,5]]},{"id":"X2","title":"Fat Jar: one-way","note":"Experimental: whatever goes into the fat jar stays there.","tier":"tough","mode":"sort","cap":4,"cups":["GSBM","MGSS","GGMT","TTBB","BTSM","",""],"caps":[4,4,4,4,4,4,4],"kind":["","","","","","","oneway"],"stats":{"optimal":13,"target":13,"branching":3.14,"statesSearched":1738,"casualStuckPct":25,"randomPlayStuckPct":20,"seed":34},"solution":[[1,5],[3,6],[2,3],[0,2],[0,6],[0,5],[1,0],[2,1],[0,2],[4,1],[4,5],[4,3],[4,6]]},{"id":"X3","title":"Fat Jar: pairs+","note":"Experimental: pairs, with pearls and a half jar.","tier":"normal","mode":"sort","cap":4,"cups":["STMM","GGGS","PM","TGSM","PPTT","PS","",""],"caps":[4,4,4,4,4,2,4,6],"kind":["","","","","","","","pairs"],"stats":{"optimal":13,"target":14,"statesSearched":154,"casualStuckPct":0,"randomPlayStuckPct":4,"seed":1},"solution":[[0,2],[4,0],[0,6],[1,0],[5,0],[5,4],[3,5],[3,0],[3,1],[3,6],[2,3],[2,4],[5,3]]}];
 
 </script>
 <script>
@@ -1653,6 +1733,9 @@ $('skinBtn').onclick = () => { const names = Object.keys(SKINS); applySkin(names
 
 const pick = $('pick');
 LEVELS.forEach((l, i) => pick.add(new Option(`${l.id} · ${l.title}`, i)));
+const EXPERIMENTS = window.EXPERIMENTS || [];
+const showStats = () => !!Save.get().settings.stats; // Settings ▸ Show moves & stars (off: just solve)
+
 pick.onchange = () => load(+pick.value);
 
 const cupEl = (i) => $('board').children[i]?.querySelector('.cup');
@@ -1667,8 +1750,9 @@ function setCoins(n, bump = true) {
 
 // ------------------------------------------------------------------------------------------
 function load(i) {
-  idx = i; pick.value = i; level = LEVELS[i];
-  $('lvlTitle').textContent = `${level.id} · ${level.title}`;
+  idx = i; level = i >= 0 ? LEVELS[i] : EXPERIMENTS[-i - 1];
+  if (i >= 0) pick.value = i;
+  $('lvlTitle').textContent = i >= 0 ? `Level ${level.id} · ${level.title}` : `🧪 ${level.title}`;
   hideCoach(); levelStart = Date.now();
   state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0;
   streak = 0; quietMoves = 0; busy = false; lastProgress = 0; celebrating = false;
@@ -1679,7 +1763,7 @@ function load(i) {
   lockedNow = new Set();
   $('win').classList.remove('show');
   clearInterval(adTimer); $('ad').classList.remove('show');
-  Save.get().current = i; Save.write();
+  if (i >= 0) { Save.get().current = i; Save.write(); }
   track('level_start', { id: level.id });
   later(() => (state.open || []).forEach((o, k) => cast[o.i]?.line && say($('counter').querySelectorAll('.cust-slot')[k], cast[o.i].line, k * 500)), 900);
   render();
@@ -1775,8 +1859,9 @@ function unlockFx(i) {
 // anim: { cup|slot, from, n, pearl, delay } for the pour-in; sealed: Set of newly completed cups
 function render(anim = {}) {
   const s = level.stats;
-  $('meta').innerHTML = `<b>${level.world}</b> · ${level.note}<br>Moves <b>${moves}</b> · ★★★ in <b>${s.optimal}</b>` +
-    (isDev() ? ` · ${level.tier} · casual stuck ${s.casualStuckPct ?? '?'}% (random ${s.randomPlayStuckPct}%) · branching ${s.branching}` : '');
+  const best = idx >= 0 ? Save.get().best[level.id] : 0;
+  $('meta').innerHTML = `${level.note}` + (showStats() ? `<br>Moves <b>${moves}</b>${best ? ` · best <b>${best}</b>` : ''} · ★★★ in <b>${s.optimal}</b>` : '') +
+    (isDev() ? ` · ${level.tier} · casual stuck ${s.casualStuckPct ?? '?'}% (random ${s.randomPlayStuckPct}%)${s.branching != null ? ' · branching ' + s.branching : ''}` : '');
 
   // progress bar (+ sparkle when it grows)
   const p = progress(state);
@@ -1821,7 +1906,8 @@ function render(anim = {}) {
       crack.style.backgroundImage = crackImage(uses, total);
       cup.appendChild(crack);
     }
-    if (state.caps[i] > state.cap) cup.classList.add('tall');
+    if (state.kind[i]) cup.classList.add('fat');
+    else if (state.caps[i] > state.cap) cup.classList.add('tall');
     if (wasLocked.has(i) && !locked) later(() => unlockFx(i), 120);
     const liquid = [...c].filter((ch) => ch !== 'P').length; // bubbles rise through drinks, not pearls
     if (liquid) cup.insertAdjacentHTML('afterbegin', `<span class="fz" style="height:calc(${(c.length / state.caps[i]) * 100}% - 8px)"><i></i></span>`);
@@ -1836,6 +1922,7 @@ function render(anim = {}) {
     const tags = [];
     if (isVial) tags.push(`✦ ${state.caps[i]}`);
     else if (state.caps[i] < state.cap) { cup.classList.add('jar'); tags.push(state.caps[i] === 1 ? 'single' : 'half'); }
+    else if (state.kind[i]) tags.push(state.kind[i] === 'pairs' ? '×2 only' : 'no way out');
     else if (state.caps[i] > state.cap) tags.push('tall');
     if (uses === 0) tags.push('spent');
     if (tags.length) slot.insertAdjacentHTML('beforeend', `<div class="vialtag ${isVial ? '' : 'jartag'}">${tags.join(' · ')}</div>`);
@@ -1916,7 +2003,7 @@ function renderCounter(anim = {}) {
 function describeCup(c, cap, i) {
   const runs = [];
   for (const ch of c) { const last = runs[runs.length - 1]; if (last && last.ch === ch) last.n++; else runs.push({ ch, n: 1 }); }
-  const kind = cap < state.cap ? (cap === 1 ? 'Single jar' : 'Half jar') : cap > state.cap ? 'Tall jar' : 'Cup';
+  const kind = state.kind[i] ? (state.kind[i] === 'pairs' ? 'Fat jar, two at a time' : 'Fat jar, no way out') : cap < state.cap ? (cap === 1 ? 'Single jar' : 'Half jar') : cap > state.cap ? 'Tall jar' : 'Cup';
   const hid = fogHidden ? fogHidden[i] || 0 : 0;
   const shownRuns = [];
   for (let n = hid; n < c.length; n++) { const last = shownRuns[shownRuns.length - 1]; if (last && last.ch === c[n]) last.n++; else shownRuns.push({ ch: c[n], n: 1 }); }
@@ -1961,7 +2048,15 @@ function balanceRows() {
     const fill = Math.min(1, boxW / W) * Math.min(1, boxH / H);
     if (!best || scale > best.scale + 0.02 || (Math.abs(scale - best.scale) <= 0.02 && fill > best.fill)) best = { rows, perRow, scale, fill };
   }
-  const scale = Math.max(0.55, best.scale); // shrink to fit busy levels, grow to fill quiet ones
+  // Shrink to fit busy levels, but not below a comfortable tap size: beyond that the shelf scrolls
+  // (the buttons stay pinned at the bottom).
+  const MIN_SCALE = 0.8;
+  if (best.scale < MIN_SCALE) {
+    const perRowFit = Math.max(1, Math.floor((W + 22) / (w0 * MIN_SCALE + 22)));
+    const rowsFit = Math.ceil(n / perRowFit);
+    best = { rows: rowsFit, perRow: Math.ceil(n / rowsFit), scale: MIN_SCALE };
+  }
+  const scale = best.scale;
   board.style.setProperty('--s', scale.toFixed(3));
   const w = w0 * scale, perRow = best.perRow;
   const gap = perRow > 1 ? Math.min(MAX_GAP, Math.max(MIN_GAP, (W - perRow * w) / perRow)) : MIN_GAP;
@@ -2294,18 +2389,25 @@ async function celebrate() {
 
   const opt = level.stats.optimal;
   const stars = moves <= opt ? 3 : moves <= Math.ceil(opt * 1.4) ? 2 : 1;
-  const sv = Save.get(), best = sv.stars[level.id] || 0;
-  if (stars > best) sv.stars[level.id] = stars;
-  sv.wins++; if (idx + 1 < LEVELS.length) sv.current = idx + 1;
-  Save.write();
+  const sv = Save.get(), best = sv.stars[level.id] || 0, bestMoves = sv.best[level.id] || 0;
+  const campaign = idx >= 0; // experiments don't count towards progress
+  if (campaign) {
+    if (stars > best) sv.stars[level.id] = stars;
+    if (!bestMoves || moves < bestMoves) sv.best[level.id] = moves;
+    sv.wins++; if (idx + 1 < LEVELS.length) sv.current = idx + 1;
+    Save.write();
+  }
   track('level_win', { id: level.id, moves, stars, vials: vialsUsed, secs: Math.round((Date.now() - levelStart) / 1000) });
   hideCoach();
   const golden = Math.random() < 0.15;
   const tip = golden ? 30 : 1 + Math.floor(Math.random() * 5);
-  const base = 10 + stars * 5;
+  const base = showStats() ? 10 + stars * 5 : 20; // without stats, every solve earns the same
 
-  $('winTitle').textContent = ['Served!', 'Delicious!', 'Perfect brew!'][stars - 1];
-  $('winText').textContent = `${moves} moves (best possible: ${opt})` + (vialsUsed ? ` · ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '') + (stars > best && best ? ' · new best!' : '');
+  $('winTitle').textContent = showStats() ? ['Served!', 'Delicious!', 'Perfect brew!'][stars - 1] : 'Solved!';
+  $('stars').hidden = !showStats();
+  $('winText').textContent = showStats()
+    ? `Solved in ${moves} moves` + (bestMoves && bestMoves < moves ? ` · best ${bestMoves}` : bestMoves && moves < bestMoves ? ' · new best!' : '') + (vialsUsed ? ` · ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '')
+    : (vialsUsed ? `With ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '');
   $('earnN').textContent = 0;
   $('tipLine').textContent = ''; $('tipLine').className = 'tip';
   const starEls = [...$('stars').children];
@@ -2313,7 +2415,7 @@ async function celebrate() {
   $('win').classList.add('show');
   await wait(420);
 
-  for (let n = 0; n < 3; n++) {
+  for (let n = 0; n < (showStats() ? 3 : 0); n++) {
     if (n < stars) {
       starEls[n].className = 'on';
       A.star(n === stars - 1 && stars === 3 ? 2 : n);
@@ -2339,10 +2441,10 @@ async function celebrate() {
   await countUp(base + tip, base);
   if (golden) Save.get().stats.golden++;
   setCoins(Save.get().coins + base + tip);
-  reportGameCenter();
-  announce(`Level complete. ${stars} star${stars > 1 ? 's' : ''}. ${base + tip} coins.`);
+  if (campaign) reportGameCenter();
+  announce(showStats() ? `Level complete. ${stars} star${stars > 1 ? 's' : ''}. ${base + tip} coins.` : `Solved! ${base + tip} coins.`);
   // Ask for an App Store rating at happy moments, at most once per install (iOS limits it further).
-  if (Native.has && !sv.reviewAsked && stars === 3 && sv.wins >= 6) { sv.reviewAsked = true; Save.write(); setTimeout(() => Native.post('requestReview'), 1200); }
+  if (Native.has && campaign && !sv.reviewAsked && sv.wins >= 6) { sv.reviewAsked = true; Save.write(); setTimeout(() => Native.post('requestReview'), 1200); }
   const pc = center($('coins'));
   FX.burst(pc.x, pc.y, { colors: ['#ffd76a', '#ffffff'], count: 12, speed: 150, g: 200, size: [1.5, 3] });
   busy = false;
@@ -2377,9 +2479,10 @@ $('undo').onclick = () => {
   });
 };
 $('restart').onclick = () => { if (busy) return; A.undo(); load(idx); };
-$('nextBtn').onclick = () => { A.tap(); load((idx + 1) % LEVELS.length); };
+$('nextBtn').onclick = () => { A.tap(); load(idx < 0 ? 0 : (idx + 1) % LEVELS.length); };
 $('winNext').onclick = () => {
   A.tap();
+  if (idx < 0) { $('win').classList.remove('show'); screenStack = ['titleScreen']; return showScreen('levelsScreen'); } // experiment: back to the map
   if (idx + 1 < LEVELS.length) return load(idx + 1);
   $('win').classList.remove('show'); showScreen('titleScreen');
   toast('You served every customer! New levels are brewing ☕', 3500);
@@ -2388,7 +2491,7 @@ $('winNext').onclick = () => {
 // of the map never lands on a finished board with nothing to do.
 $('winLevels').onclick = () => {
   A.tap();
-  load(Math.min(idx + 1, LEVELS.length - 1));
+  if (idx >= 0) load(Math.min(idx + 1, LEVELS.length - 1)); else $('win').classList.remove('show');
   screenStack = ['titleScreen']; showScreen('levelsScreen');
 };
 $('restart').addEventListener('click', () => track('level_restart', { id: level.id, moves }));
@@ -2453,7 +2556,7 @@ $('hint').onclick = () => {
 const SAVE_KEY = 'boba.save.v1';
 const Save = (() => {
   const fresh = () => ({ v: 1, coins: 0, current: 0, stars: {}, skin: 'twilight', straw: 'classic',
-    owned: { skins: ['twilight'], straws: ['classic'] }, settings: { haptics: true, symbols: false }, tutorials: {}, wins: 0,
+    owned: { skins: ['twilight'], straws: ['classic'] }, settings: { haptics: true, symbols: false, stats: false }, tutorials: {}, wins: 0, best: {},
     reviewAsked: false, pass: false, stats: { served: 0, golden: 0 } });
   // Accept whatever is stored, but only keep fields of the right shape: a damaged or hand-edited
   // save can never crash the game, and good fields survive a bad one.
@@ -2472,9 +2575,10 @@ const Save = (() => {
     }
     if (typeof raw.skin === 'string' && d.owned.skins.includes(raw.skin)) d.skin = raw.skin;
     if (typeof raw.straw === 'string' && d.owned.straws.includes(raw.straw)) d.straw = raw.straw;
-    if (isObj(raw.settings)) for (const k of ['haptics', 'symbols', 'dev']) if (typeof raw.settings[k] === 'boolean') d.settings[k] = raw.settings[k];
+    if (isObj(raw.settings)) for (const k of ['haptics', 'symbols', 'dev', 'stats']) if (typeof raw.settings[k] === 'boolean') d.settings[k] = raw.settings[k];
     if (isObj(raw.tutorials)) for (const [k, v] of Object.entries(raw.tutorials)) if (v) d.tutorials[k] = true;
     if (isObj(raw.stats)) { d.stats.served = nat(raw.stats.served); d.stats.golden = nat(raw.stats.golden); }
+    if (isObj(raw.best)) for (const [k, v] of Object.entries(raw.best)) if (LEVELS.some((l) => l.id === k) && nat(v) > 0) d.best[k] = nat(v);
     d.reviewAsked = !!raw.reviewAsked; d.pass = !!raw.pass;
     return d;
   }
@@ -2549,16 +2653,17 @@ function reportGameCenter() {
   if (!Native.has) return;
   const sv = Save.get(), stars = Object.values(sv.stars);
   const total = stars.reduce((a, b) => a + b, 0), threes = stars.filter((x) => x === 3).length;
-  Native.post('gameCenter', { kind: 'score', board: 'boba.total_stars', value: total });
-  const worlds = [...new Set(LEVELS.map((l) => l.world))];
+  const solved = LEVELS.filter((l) => sv.stars[l.id]).length;
+  Native.post('gameCenter', { kind: 'score', board: 'boba.levels_solved', value: solved });
   const ach = {
-    'boba.first_win': Object.keys(sv.stars).length ? 100 : 0,
+    'boba.first_win': solved ? 100 : 0,
     'boba.perfect_10': Math.min(100, threes * 10),
     'boba.regular': Math.min(100, Math.round(sv.stats.served / 25 * 100)),
     'boba.golden_tip': sv.stats.golden ? 100 : 0,
     'boba.all_stars': Math.round(total / (LEVELS.length * 3) * 100),
   };
-  worlds.forEach((w, n) => { const ls = LEVELS.filter((l) => l.world === w); ach['boba.world_' + (n + 1)] = Math.round(ls.filter((l) => sv.stars[l.id]).length / ls.length * 100); });
+  // Milestones along the single path: levels 20, 40, 60 and 80 solved.
+  for (const m of [20, 40, 60, 80]) ach['boba.level_' + m] = Math.min(100, Math.round(solved / Math.min(m, LEVELS.length) * 100));
   for (const [id, percent] of Object.entries(ach)) if (percent > 0) Native.post('gameCenter', { kind: 'achievement', id, percent });
 }
 
@@ -2625,29 +2730,39 @@ $('levelsBtn').onclick = () => { A.tap(); showScreen('levelsScreen'); };
 $('shopBtn').onclick = () => { A.tap(); showScreen('shopScreen'); };
 $('menuBtn').onclick = () => { if (busy) return; A.tap(); screenStack = ['titleScreen']; showScreen('levelsScreen'); };
 
-const WORLD_INFO = { 'Cozy Corner': 'Learn to pour and serve.', 'Pearl Grotto': 'Pearls always sink.', 'Fizz Falls': 'Sparkle soda always floats.' };
 function renderLevels() {
   const sv = Save.get(), open = isDev() ? LEVELS.length - 1 : unlockedUpTo(), host = $('worlds');
   host.innerHTML = '';
-  let total = 0;
-  const worlds = [...new Set(LEVELS.map((l) => l.world))];
-  worlds.forEach((w) => {
+  let total = 0, solved = 0;
+  for (let start = 0; start < LEVELS.length; start += 10) {
     const sec = document.createElement('div'); sec.className = 'world';
-    sec.innerHTML = `<h3>${w}</h3><p>${WORLD_INFO[w] || ''}</p><div class="lvl-grid"></div>`;
-    LEVELS.forEach((l, i) => {
-      if (l.world !== w) return;
-      const st = sv.stars[l.id] || 0; total += st;
+    sec.innerHTML = `<h3>${start + 1}–${Math.min(start + 10, LEVELS.length)}</h3><div class="lvl-grid"></div>`;
+    LEVELS.slice(start, start + 10).forEach((l, n) => {
+      const i = start + n, st = sv.stars[l.id] || 0;
+      total += st; if (st) solved++;
       const b = document.createElement('button');
       b.className = 'lvl' + (l.tier === 'hard' ? ' boss' : '') + (l.mode === 'orders' ? ' counter' : '') + (i === open && !st ? ' current' : '');
       b.disabled = i > open;
-      b.innerHTML = i > open ? '🔒' : `${l.id.split('-')[1]}<span class="st">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></span>`;
-      b.setAttribute('aria-label', `Level ${l.id} ${l.title}${i > open ? ', locked' : `, ${st} stars`}`);
+      const mark = !st ? '' : showStats() ? `${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i>` : '✓';
+      b.innerHTML = i > open ? '🔒' : `${l.id}<span class="st">${mark}</span>`;
+      b.setAttribute('aria-label', `Level ${l.id} ${l.title}${i > open ? ', locked' : st ? ', solved' : ''}`);
       b.onclick = () => { A.tap(); closeScreens(); load(i); };
       sec.querySelector('.lvl-grid').appendChild(b);
     });
     host.appendChild(sec);
-  });
-  $('starsTotal').textContent = `★ ${total} / ${LEVELS.length * 3}`;
+  }
+  if (isDev() && EXPERIMENTS.length) { // try-out levels for new ideas
+    const sec = document.createElement('div'); sec.className = 'world';
+    sec.innerHTML = '<h3>🧪 Experiments</h3><p>New ideas to try. They don\'t count towards progress.</p><div class="exp-list"></div>';
+    EXPERIMENTS.forEach((l, k) => {
+      const b = document.createElement('button'); b.className = 'btn'; b.style.width = '100%'; b.style.marginBottom = '8px';
+      b.innerHTML = `<b>${l.title}</b><br><small>${l.note.replace('Experimental: ', '')}</small>`;
+      b.onclick = () => { A.tap(); closeScreens(); load(-k - 1); };
+      sec.querySelector('.exp-list').appendChild(b);
+    });
+    host.appendChild(sec);
+  }
+  $('starsTotal').textContent = showStats() ? `★ ${total} / ${LEVELS.length * 3}` : `${solved} / ${LEVELS.length} solved`;
 }
 
 let shopTab = 'themes';
@@ -2700,6 +2815,7 @@ function toast(text, ms = 2200) {
 // ==== Settings ==============================================================================
 function syncSwitches() {
   $('symBtn').setAttribute('aria-checked', String(!!Save.get().settings.symbols));
+  $('statsBtn').setAttribute('aria-checked', String(showStats()));
   const pass = Save.get().pass;
   $('passBtn').textContent = pass ? 'Owned ✓' : (window.__BOBA_PASS_PRICE__ || 'Buy');
   $('passBtn').disabled = pass;
@@ -2715,6 +2831,10 @@ $('settingsDone').onclick = () => { A.tap(); $('settings').classList.remove('sho
 $('sfxBtn').onclick = () => { A.setSfx(!A.sfxOn); syncSwitches(); A.tap(); };
 $('musBtn').onclick = () => { A.setMusic(!A.musicOn); syncSwitches(); A.tap(); };
 $('hapBtn').onclick = () => { const st = Save.get().settings; st.haptics = !st.haptics; Save.write(); syncSwitches(); A.tap(); };
+$('statsBtn').onclick = () => {
+  const st = Save.get().settings; st.stats = !st.stats; Save.write(); syncSwitches(); A.tap();
+  if (level) render(); track('stats_setting', { on: st.stats });
+};
 $('symBtn').onclick = () => {
   const st = Save.get().settings; st.symbols = !st.symbols; Save.write(); syncSwitches(); A.tap();
   if (level) render(); track('symbols', { on: st.symbols });

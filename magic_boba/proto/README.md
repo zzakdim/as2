@@ -30,7 +30,11 @@ then open `http://<your-computer-ip>:8000/play.html` on the phone.
 node magic_boba/proto/generate.js
 ```
 
-Edit the `PACK` array in `generate.js` to add or tune levels (50 levels across 5 worlds). Finished levels are
+Edit the `PACK` array in `generate.js` to add or tune levels: 80 numbered levels on one path. Levels 1–40 are
+written by hand and bring in one mechanic at a time; 41–80 rotate through mixes with a boss every 10th level.
+Boards with more than 8 cups use the fast any-solution solver (`solveAny`) instead of the exact one. If a level
+can't be dealt within its frustration cap, the generator relaxes the trap floor and finally adds one spare cup.
+`EXPERIMENTS` holds trial mechanics (fat jars) written to `experiments.json`; they show in dev mode only. Finished levels are
 cached in `levels.cache.json`, so a rerun only redoes levels whose spec changed. Each level gets:
 
 - `optimal` – fewest possible moves (proven by the solver; drives the star rating)
@@ -39,7 +43,7 @@ cached in `levels.cache.json`, so a rerun only redoes levels whose spec changed.
 - `casualStuckPct` – % of casual-bot playthroughs that get stuck: how frustrating it is
 
 Each level has a ceiling on `casualStuckPct` (its tier: easy 5 / normal 25 / tough 40 / hard 50) so no level
-needs an ad, and later worlds have a floor on `randomPlayStuckPct` (`minTrap`) so they can't come out trivial.
+needs an ad, and later levels have a floor on `randomPlayStuckPct` (`minTrap`) so they can't come out trivial.
 
 ## Rules implemented
 
@@ -62,10 +66,15 @@ needs an ad, and later worlds have a floor on `randomPlayStuckPct` (`minTrap`) s
 - **Locked cups** open once you've finished N cups (or served N customers); the badge counts down.
 - **Cracked cups** take a limited number of pours (in or out), shown as pips under the cup; the cracks spread as it
   wears, and when spent it's out of play. Cracked cups always come with a normal spare and never with soda.
-- **Fog** (Foggy Hollow): only each cup's top layer shows. When everything visible has been poured off, exactly one
+- **Fog** (from level 31): only each cup's top layer shows. When everything visible has been poured off, exactly one
   more layer is uncovered (two of the same flavour are never revealed together). Uncovered layers stay uncovered,
   even after an undo.
 - **Finished cups** (lid and straw) can't be picked up again.
+- **Moves and stars** are off by default; the win card just says *Solved!* Settings ▸ *Show moves & stars* brings
+  back the move counter, "solved in X · best Y" and star ratings. Stars are still recorded either way.
+- **Experimental fat jars** (dev mode ▸ level map ▸ 🧪 Experiments): a wide gold-rimmed jar. *Pairs* (`×2 only`)
+  takes and gives exactly two layers per pour, so a lone top layer can't move in or out. *One-way* (`no way out`)
+  accepts anything and never pours back out: a bin for junk that can also bury something you needed.
 
 ## Feel: animation & audio (`fx.js`, `audio.js`)
 

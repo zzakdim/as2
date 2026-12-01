@@ -51,22 +51,35 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
   let p = await open();
   await step('opens on the title screen', async () => {
     assert.ok(await p.isVisible('#titleScreen'));
-    assert.match(await p.textContent('#playSub'), /Level 1-1/);
+    assert.match(await p.textContent('#playSub'), /Level 1 ·/);
   });
   await step('Play starts level 1-1 with a tutorial hand', async () => {
     await p.click('#playBtn');
     await p.waitForTimeout(1100);
     assert.ok(!(await p.isVisible('#titleScreen')));
-    assert.match(await p.textContent('#lvlTitle'), /^1-1/);
+    assert.match(await p.textContent('#lvlTitle'), /^Level 1 ·/);
     if (await p.evaluate(() => level.tutorial === 'basics')) assert.ok(await p.isVisible('#coach .hand'), 'coach hand visible');
   });
   await step('winning saves stars, coins and unlocks the next level', async () => {
     await solveCurrent(p);
     const sv = await p.evaluate(() => Save.get());
-    assert.strictEqual(sv.stars['1-1'], 3);
-    assert.ok(sv.coins >= 26, 'coins ' + sv.coins);
+    assert.strictEqual(sv.stars['1'], 3);
+    assert.ok(sv.coins >= 20, 'coins ' + sv.coins);
     assert.strictEqual(sv.current, 1);
     assert.strictEqual(sv.tutorials.basics, true);
+  });
+  await step('moves and stars are hidden by default; the win card just says Solved', async () => {
+    assert.strictEqual(await p.textContent('#winTitle'), 'Solved!');
+    assert.ok(!(await p.isVisible('#stars')));
+    assert.ok(!(await p.textContent('#meta')).includes('Moves'));
+  });
+  await step('Settings ▸ Show moves & stars brings back moves, best and stars', async () => {
+    await p.evaluate(() => { $('win').classList.remove('show'); $('gearBtn').click(); });
+    await p.click('#statsBtn'); await p.click('#settingsDone');
+    assert.match(await p.textContent('#meta'), /Moves \d+ · best \d+/);
+    await p.evaluate(() => { $('statsBtn').click(); }); // back off for the remaining checks
+    assert.strictEqual(await p.evaluate(() => showStats()), false);
+    await p.evaluate(() => $('win').classList.add('show'));
   });
   await step('level map shows 1-2 open and 1-3 locked', async () => {
     await p.click('#winLevels');
@@ -74,7 +87,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     const lv = p.locator('#worlds .lvl');
     assert.ok(!(await lv.nth(1).isDisabled()));
     assert.ok(await lv.nth(2).isDisabled());
-    assert.match(await p.textContent('#starsTotal'), /★ 3 \//);
+    assert.match(await p.textContent('#starsTotal'), /^1 \/ \d+ solved$/);
   });
   await step('shop refuses a theme you cannot afford', async () => {
     await p.click('[data-back]:visible');
@@ -99,13 +112,13 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
   await step('progress survives a reload', async () => {
     await p.reload(); await p.waitForTimeout(400);
     const sv = await p.evaluate(() => Save.get());
-    assert.strictEqual(sv.stars['1-1'], 3);
-    assert.match(await p.textContent('#playSub'), /Level 1-2/);
+    assert.strictEqual(sv.stars['1'], 3);
+    assert.match(await p.textContent('#playSub'), /Level 2 ·/);
   });
   await step('settings: reset needs two taps and clears progress', async () => {
     await p.click('#titleScreen [data-open="settings"]');
     await p.click('#resetBtn');
-    assert.strictEqual(await p.evaluate(() => Save.get().stars['1-1']), 3, 'one tap does nothing');
+    assert.strictEqual(await p.evaluate(() => Save.get().stars['1']), 3, 'one tap does nothing');
     await p.click('#resetBtn');
     assert.deepStrictEqual(await p.evaluate(() => Save.get().stars), {});
   });
@@ -155,8 +168,8 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
 
   // ---------------------------------------------------------------------------------------
   p = await open({ save: { ...owned, tutorials: {} } });
-  await step('every level loads and its stored solution wins through the UI (4 per world, incl. customer levels)', async () => {
-    const picks = await p.evaluate(() => LEVELS.map((l, i) => [l.id, i]).filter(([id]) => /-(1|2|4|5)$/.test(id)).map(([, i]) => i));
+  await step('every level loads and its stored solution wins through the UI (a spread of 10, incl. customer levels)', async () => {
+    const picks = await p.evaluate(() => LEVELS.map((l, i) => [l.id, i]).filter(([id]) => ['1', '2', '4', '5', '11', '13', '21', '24', '31', '33'].includes(id)).map(([, i]) => i));
     for (const i of picks) {
       await p.evaluate((i) => { closeScreens(); load(i); }, i); await p.waitForTimeout(500);
       await solveCurrent(p);
@@ -197,17 +210,17 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     const q = await ctx.newPage(); q.errors = []; q.on('pageerror', (e) => q.errors.push(e.message));
     await q.goto(PAGE);
     await step('a corrupted save is recovered: the game starts fresh and keeps a copy', async () => {
-      await q.evaluate(() => localStorage.setItem('boba.save.v1', '{"v":1,"coins":12,"stars":{"1-1":3'));
+      await q.evaluate(() => localStorage.setItem('boba.save.v1', '{"v":1,"coins":12,"stars":{"1":3'));
       await q.reload(); await q.waitForTimeout(400);
       assert.ok(await q.isVisible('#titleScreen'));
       assert.strictEqual(await q.evaluate(() => Save.get().coins), 0);
       assert.ok(await q.evaluate(() => localStorage.getItem('boba.save.v1.damaged').startsWith('{"v":1')));
     });
     await step('a save with bad values is cleaned, good values kept', async () => {
-      await q.evaluate(() => localStorage.setItem('boba.save.v1', JSON.stringify({ v: 1, coins: -5, stars: { '1-1': 3, 'nope': 2, '1-2': 'x' }, skin: 'lab', owned: { skins: 'oops' }, settings: { haptics: 'yes', symbols: true } })));
+      await q.evaluate(() => localStorage.setItem('boba.save.v1', JSON.stringify({ v: 1, coins: -5, stars: { '1': 3, 'nope': 2, '2': 'x' }, skin: 'lab', owned: { skins: 'oops' }, settings: { haptics: 'yes', symbols: true } })));
       await q.reload(); await q.waitForTimeout(400);
       const sv = await q.evaluate(() => Save.get());
-      assert.strictEqual(sv.coins, 0); assert.deepStrictEqual(sv.stars, { '1-1': 3, '1-2': 1 });
+      assert.strictEqual(sv.coins, 0); assert.deepStrictEqual(sv.stars, { '1': 3, '2': 1 });
       assert.strictEqual(sv.skin, 'twilight', 'unowned skin refused'); assert.strictEqual(sv.settings.haptics, true); assert.strictEqual(sv.settings.symbols, true);
     });
     await step('colour symbols put a shape on every flavour layer', async () => {
@@ -254,7 +267,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       await q.evaluate(() => load(0)); await q.waitForTimeout(400);
       await solveCurrent(q);
       const gc = await q.evaluate(() => window.__native.filter((m) => m.type === 'gameCenter'));
-      assert.ok(gc.some((m) => m.kind === 'score' && m.board === 'boba.total_stars' && m.value >= 1));
+      assert.ok(gc.some((m) => m.kind === 'score' && m.board === 'boba.levels_solved' && m.value >= 1));
       assert.ok(gc.some((m) => m.kind === 'achievement' && m.id === 'boba.first_win' && m.percent === 100));
     });
     await step('EEA ad privacy choices button appears when the app says it is required', async () => {

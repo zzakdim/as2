@@ -18,27 +18,28 @@ Copy-paste into App Store Connect. Character limits are Apple's.
 Keywords avoid words already in the name and subtitle (Apple indexes those separately) and avoid competitor names.
 
 ## Promotional text (170, can change without review)
-New: Foggy Hollow and Moonlight Market. Locked cups, cracked glass and hidden layers. Can you serve every regular?
+80 levels on one path, each a little harder. Locked cups, cracked glass and foggy shelves. Can you serve every regular?
 
 ## Description
 Welcome to Magic Boba, a cozy little café where the drinks are alive.
 
 Pour, sort and serve! Tap a cup, tap another, and watch the tea flow. Fill every cup with a single flavour, or build exactly the drink your customers ordered. They'll take it right off your shelf.
 
-• 50 hand-tuned levels across five worlds, from Cozy Corner to Moonlight Market
+• 80 levels on a single path, each a little harder than the last, with more cups as you go
 • Magic ingredients: pearls always sink, sparkle soda always floats
 • Charming regulars (a frog who loves matcha, a ghost who lives on moon milk) with favourite orders and the odd surprise
 • Satisfying pours with gentle haptics, and sound and music that play along in key
 • Tall jars, half jars, locked cups, cracked cups and foggy shelves, introduced one at a time
 • Every level can be finished without help, but bonus vials are there when you're stuck
 • Unlock dreamy themes and straws with the coins you earn
-• Game Center achievements and a stars leaderboard
+• Game Center achievements and a leaderboard
+• Relaxed by default: no move counter or stars unless you switch them on in Settings
 • Plays offline, no account, no timers, no lives
 
 Made for everyone: colour symbols for colour-blind players, VoiceOver support, and Reduce Motion respected.
 
 ## What's new (1.0)
-Grand opening! 50 levels, 4 themes, and a café full of regulars.
+Grand opening! 80 levels, 4 themes, and a café full of regulars.
 
 ## App Review notes
 Magic Boba is a native iOS puzzle game. Its gameplay engine is bundled in the app and runs fully offline; nothing

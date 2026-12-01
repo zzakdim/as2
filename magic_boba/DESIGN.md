@@ -1,7 +1,8 @@
 # Magic Boba — Game Design Draft (v0.2)
 
-> **Built so far:** 50 levels in 5 worlds (Cozy Corner, Pearl Grotto, Fizz Falls, Foggy Hollow, Moonlight
-> Market). Pearls, sparkle soda, tall/half/single jars, locked cups, cracked cups, fog, and customers who take
+> **Built so far:** 80 levels on one linear path, each a little harder, with more cups later on (busy shelves
+> scroll). No worlds. Moves and stars are hidden unless switched on in Settings; the game is about solving.
+> Experimental fat jars (dev mode ▸ 🧪 Experiments): one only moves two layers at a time, one never gives back. Pearls, sparkle soda, tall/half/single jars, locked cups, cracked cups, fog, and customers who take
 > matching jars (leaving an empty coaster). Tutorial, shop, Sakura Twilight look, synthesized sound, iOS app
 > shell (`ios/`). See `proto/README.md`, `ios/README.md`, `PLAYTEST.md` and `LAUNCH_CHECKLIST.md`.
 

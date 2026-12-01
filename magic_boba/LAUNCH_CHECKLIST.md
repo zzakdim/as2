@@ -1,7 +1,7 @@
 # Magic Boba: launch checklist
 
 Compiled from App Store submission checklists, Apple's App Review Guidelines, Google's AdMob/UMP setup guide
-and mobile-game QA checklists (sources at the end). Status as of 28 Nov 2026.
+and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
 
 ✅ done and tested · 🟡 done in code, needs a real device/Xcode to confirm · 👤 needs you (accounts, money, legal)
 
@@ -10,7 +10,7 @@ and mobile-game QA checklists (sources at the end). Status as of 28 Nov 2026.
 | Item | Status | Notes |
 |---|---|---|
 | 4.2 Minimum functionality / 4.7 HTML5 games: must not look like a wrapped website | 🟡 | Game is bundled and fully offline, and adds native haptics, Game Center, StoreKit, audio session, consent. Review notes explain this (`store/metadata.md`). Biggest residual risk, see §9 |
-| 2.1 App completeness: no placeholders, no crashes | ✅ / 👤 | 50 levels, no "coming soon" screens. Replace `example.com` links and `com.example` IDs |
+| 2.1 App completeness: no placeholders, no crashes | ✅ / 👤 | 80 levels, no "coming soon" screens. Replace `example.com` links and `com.example` IDs |
 | 2.3 Accurate metadata and screenshots | ✅ | Screenshots are captured from the real game (`store/make_screenshots.js`) |
 | 3.1.1 Purchases through IAP only; non-consumables restorable | 🟡 | StoreKit 2 Vial Pass, **Restore purchases** in Settings, entitlements re-checked from Apple each launch (refunds honoured) |
 | 3.1.2 No paid loot boxes; disclose odds | ✅ | The golden tip is a free in-game coin reward; nothing random is sold |
@@ -47,9 +47,9 @@ and mobile-game QA checklists (sources at the end). Status as of 28 Nov 2026.
 
 | Item | Status | Notes |
 |---|---|---|
-| Rules engine tests | ✅ | 24 tests (`proto/engine.test.js`) |
+| Rules engine tests | ✅ | 29 tests (`proto/engine.test.js`) |
 | Every level solvable | ✅ | Each level's stored solution replays to a win |
-| Player-flow tests incl. native bridge | ✅ | 23 checks (`proto/ui.test.js`) |
+| Player-flow tests incl. native bridge | ✅ | 25 checks (`proto/ui.test.js`) |
 | Random-input stress test | ✅ | `proto/monkey.test.js`: 4 × 1,500 random actions (taps, double-taps, undo, restart, vials, menus) with state/DOM invariants. **Found and fixed 2 bugs** (see §10) |
 | Swift compiles | 🟡 | Every file passes `swiftc -parse`; `SaveStore` compiled and unit-tested on Linux. Full build needs Xcode |
 | Web content process crash recovery | 🟡 | Reloads automatically; save survives (it's in UserDefaults) |
@@ -81,7 +81,7 @@ and mobile-game QA checklists (sources at the end). Status as of 28 Nov 2026.
 | Keyboard / Switch Control | ✅ | Cups are focusable buttons (Enter/Space) |
 | Reduce Motion | ✅ | Flights, shakes, confetti and ambient motion off |
 | No flashing | ✅ | |
-| Small screens | ✅ | All 50 levels fit on iPhone 13 and iPhone SE (tested) |
+| Small screens | ✅ | All 80 levels checked on iPhone 13 and iPhone SE: cups never shrink below a comfortable tap size (about 37 px wide); busy shelves scroll instead, with the buttons pinned at the bottom |
 
 ## 8. Performance
 
@@ -102,7 +102,7 @@ and mobile-game QA checklists (sources at the end). Status as of 28 Nov 2026.
 | Age rating answers | ✅ / 👤 | Expected 4+ (answers drafted). Apple's questionnaire changed in 2025–26, so answer the current version |
 | Support and privacy URLs | 👤 | Host `site/` (e.g. GitHub Pages) and put the URLs in `project.yml` |
 | Apple Developer account, bundle ID, signing | 👤 | |
-| Game Center leaderboard + 9 achievements created | 👤 | IDs in `ios/README.md` |
+| Game Center leaderboard + 9 achievements created (ids changed: `boba.levels_solved`, `boba.level_20…80`) | 👤 | IDs in `ios/README.md` |
 | TestFlight beta with 5–10 players | 👤 | `PLAYTEST.md` |
 | Export compliance | ✅ | `ITSAppUsesNonExemptEncryption = NO` |
 
