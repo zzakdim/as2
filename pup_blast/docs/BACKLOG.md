@@ -16,3 +16,13 @@ Status (1.1, build 3): 1 and 2 are built (www/js/share.js; INVITE_REWARD in main
    share completed. Half a session alongside 1. Allowed by Apple as long as it's optional.
 3. **iMessage sticker pack** of the 24 pups. 1–2 sessions, mostly Xcode. Good as an early update.
 4. **Two-sided referrals** ("you both get 3 digs"): needs a server or an attribution SDK. Not before launch.
+
+## Marketing (parked)
+
+- **30-day content pack**: ~15 more short clips (rare digs, combos, pup reactions, the Bone Shop) with captions
+  and hashtags, scheduled once in Meta Business Suite (Instagram) and TikTok's scheduler. Eric makes the accounts
+  ("pupblastgame"); Claude makes the clips (store/make-clips.cjs) and captions.
+- **Reddit posts** (r/iosgaming, r/puzzlegames, r/AppHookup, dog communities): drafts by Claude, posted by Eric.
+- **Apple Search Ads**: wait until 1.3 has 2–3 weeks of earnings per player; then $1–2/day, max cost per tap
+  about $0.50, total budget cap set.
+- **Christmas event**: winter world, limited holiday pup, snow on home.
