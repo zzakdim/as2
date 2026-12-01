@@ -60,9 +60,11 @@ needs an ad, and later worlds have a floor on `randomPlayStuckPct` (`minTrap`) s
 - **Served jars leave a coaster:** when a customer takes a jar, its spot becomes an empty coaster, so nothing on the
   shelf moves and you can keep playing while the jar flies to them.
 - **Locked cups** open once you've finished N cups (or served N customers); the badge counts down.
-- **Cracked cups** take a limited number of pours (in or out); when spent they're out of play, so plan with them.
-- **Fog** (Foggy Hollow): lower layers are hidden until they reach the top of their cup. Uncovered layers stay
-  uncovered, even after an undo.
+- **Cracked cups** take a limited number of pours (in or out), shown as pips under the cup; the cracks spread as it
+  wears, and when spent it's out of play. Cracked cups always come with a normal spare and never with soda.
+- **Fog** (Foggy Hollow): only each cup's top layer shows. When everything visible has been poured off, exactly one
+  more layer is uncovered (two of the same flavour are never revealed together). Uncovered layers stay uncovered,
+  even after an undo.
 - **Finished cups** (lid and straw) can't be picked up again.
 
 ## Feel: animation & audio (`fx.js`, `audio.js`)
