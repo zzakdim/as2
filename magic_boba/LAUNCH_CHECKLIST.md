@@ -10,7 +10,7 @@ and mobile-game QA checklists (sources at the end). Status as of 28 Nov 2026.
 | Item | Status | Notes |
 |---|---|---|
 | 4.2 Minimum functionality / 4.7 HTML5 games: must not look like a wrapped website | 🟡 | Game is bundled and fully offline, and adds native haptics, Game Center, StoreKit, audio session, consent. Review notes explain this (`store/metadata.md`). Biggest residual risk, see §9 |
-| 2.1 App completeness: no placeholders, no crashes | ✅ / 👤 | 40 levels, no "coming soon" screens. Replace `example.com` links and `com.example` IDs |
+| 2.1 App completeness: no placeholders, no crashes | ✅ / 👤 | 50 levels, no "coming soon" screens. Replace `example.com` links and `com.example` IDs |
 | 2.3 Accurate metadata and screenshots | ✅ | Screenshots are captured from the real game (`store/make_screenshots.js`) |
 | 3.1.1 Purchases through IAP only; non-consumables restorable | 🟡 | StoreKit 2 Vial Pass, **Restore purchases** in Settings, entitlements re-checked from Apple each launch (refunds honoured) |
 | 3.1.2 No paid loot boxes; disclose odds | ✅ | The golden tip is a free in-game coin reward; nothing random is sold |
@@ -47,7 +47,7 @@ and mobile-game QA checklists (sources at the end). Status as of 28 Nov 2026.
 
 | Item | Status | Notes |
 |---|---|---|
-| Rules engine tests | ✅ | 18 tests (`proto/engine.test.js`) |
+| Rules engine tests | ✅ | 24 tests (`proto/engine.test.js`) |
 | Every level solvable | ✅ | Each level's stored solution replays to a win |
 | Player-flow tests incl. native bridge | ✅ | 23 checks (`proto/ui.test.js`) |
 | Random-input stress test | ✅ | `proto/monkey.test.js`: 4 × 1,500 random actions (taps, double-taps, undo, restart, vials, menus) with state/DOM invariants. **Found and fixed 2 bugs** (see §10) |
@@ -81,7 +81,7 @@ and mobile-game QA checklists (sources at the end). Status as of 28 Nov 2026.
 | Keyboard / Switch Control | ✅ | Cups are focusable buttons (Enter/Space) |
 | Reduce Motion | ✅ | Flights, shakes, confetti and ambient motion off |
 | No flashing | ✅ | |
-| Small screens | ✅ | All 40 levels fit on iPhone 13 and iPhone SE (tested) |
+| Small screens | ✅ | All 50 levels fit on iPhone 13 and iPhone SE (tested) |
 
 ## 8. Performance
 

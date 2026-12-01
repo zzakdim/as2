@@ -385,6 +385,24 @@
     font: 700 13px/1 system-ui, sans-serif; text-shadow: 0 0 2px rgba(0,0,0,.7), 0 1px 1px rgba(0,0,0,.6); }
   .order .sym { font-size: 10px; place-items: center; padding: 0; }
   .cup:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  /* special cups */
+  .cup.gone { background: transparent; border: 2px dashed color-mix(in srgb, var(--text) 16%, transparent); border-top: none; box-shadow: none; pointer-events: none; }
+  .cup.gone::before, .cup.gone::after, .cup.gone .face { display: none; }
+  .gonetag { color: color-mix(in srgb, var(--text) 35%, transparent) !important; }
+  .cup.locked > .layer, .cup.locked > .fz { filter: saturate(.45) brightness(.75); }
+  .cup.locked { border-color: color-mix(in srgb, var(--gold) 75%, var(--cup-edge)); }
+  .lockbadge { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 7; display: grid; place-items: center; font-size: 20px; line-height: 1;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); pointer-events: none; }
+  .lockbadge b { font: 800 13px var(--font-display); color: #fff; background: color-mix(in srgb, var(--gold) 85%, #000 10%); border-radius: 99px; padding: 1px 7px; margin-top: 2px; }
+  .crack { position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: linear-gradient(118deg, transparent 47%, rgba(255,255,255,.75) 48%, transparent 49.5%) 0 0 / 100% 45% no-repeat,
+                linear-gradient(62deg, transparent 46%, rgba(255,255,255,.6) 47%, transparent 48.5%) 0 18% / 70% 40% no-repeat,
+                linear-gradient(150deg, transparent 47%, rgba(255,255,255,.5) 48%, transparent 49.5%) 100% 30% / 60% 35% no-repeat; }
+  .cup.spent { filter: grayscale(.75) brightness(.8); border-style: dashed; }
+  .cup.tall { border-color: color-mix(in srgb, var(--accent) 60%, var(--cup-edge)); }
+  .layer.fogged { background-color: #4d3f57 !important; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 6px, transparent 6px 12px) !important; }
+  .layer.fogged .q { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.55); font: 800 15px var(--font-display); }
+  html[data-skin="sakura"] .layer.fogged { background-color: #cdbccc !important; }
   .toast { position: fixed; left: 50%; bottom: max(90px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 70; pointer-events: none;
     background: var(--card); border: 1px solid var(--panel-edge); color: var(--text); padding: 10px 16px; border-radius: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.3);
     max-width: calc(100vw - 32px); text-align: center; }
@@ -651,6 +669,8 @@ function load(i) {
   finishFlight();
   knownOpen = new Set((state.open || []).map((o) => o.i));
   cast = castFor(level); lastServed = null;
+  fogHidden = level.fog ? state.cups.map((c) => c.length - Boba.topRun(c)) : null;
+  lockedNow = new Set();
   $('win').classList.remove('show');
   clearInterval(adTimer); $('ad').classList.remove('show');
   Save.get().current = i; Save.write();
@@ -690,9 +710,36 @@ function layerEl(code, { ghost = false, surface = false, seam = false } = {}) {
   return d;
 }
 
-function fillCup(cup, str, cap) {
+function fillCup(cup, str, cap, hidden = 0) {
   cup.style.setProperty('--cap', cap);
-  [...str].forEach((code, n) => cup.appendChild(layerEl(code, { surface: n === str.length - 1 && code !== 'P', seam: n > 0 && str[n - 1] !== code })));
+  [...str].forEach((code, n) => {
+    const el = layerEl(code, { surface: n === str.length - 1 && code !== 'P', seam: n > 0 && str[n - 1] !== code && n >= hidden });
+    if (n < hidden) { // fog: what's down there is a mystery until uncovered
+      el.className = 'layer fogged'; el.style.backgroundColor = ''; el.removeAttribute('title'); el.innerHTML = '<span class="q">?</span>';
+    }
+    cup.appendChild(el);
+  });
+}
+
+// Fog levels: per cup, how many bottom layers are still hidden. Layers are uncovered when they
+// become the top of their cup, and stay uncovered (even after an undo).
+let fogHidden = null;
+function updateFog() {
+  if (!fogHidden) return;
+  state.cups.forEach((c, i) => {
+    if (fogHidden[i] === undefined) fogHidden[i] = 0;
+    fogHidden[i] = Math.max(0, Math.min(fogHidden[i], c.length - Boba.topRun(c)));
+  });
+}
+let lockedNow = new Set();
+function unlockFx(i) {
+  const el = cupEl(i); if (!el) return;
+  const r = el.getBoundingClientRect();
+  A.vial(); FX.ring(r.left + r.width / 2, r.top + 30, '#ffd76a', 70);
+  FX.burst(r.left + r.width / 2, r.top + 30, { colors: ['#ffd76a', '#ffffff'], count: 22, speed: 220, types: ['star', 'dot'], g: 250 });
+  FX.text(r.left + r.width / 2, r.top - 10, '🔓 Unlocked!', { color: '#ffd76a', size: 16, rise: 40 });
+  if (!REDUCE) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1,.92)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 380 });
+  announce('A locked cup opened');
 }
 
 // anim: { cup|slot, from, n, pearl, delay } for the pour-in; sealed: Set of newly completed cups
@@ -710,59 +757,53 @@ function render(anim = {}) {
   }
   lastProgress = p;
 
-  // counter
-  const counter = $('counter');
-  counter.hidden = state.mode !== 'orders';
-  counter.innerHTML = '';
-  if (state.mode === 'orders') {
-    counter.insertAdjacentHTML('beforeend', '<div class="label">Counter</div>');
-    state.open.forEach((o, k) => {
-      const wrap = document.createElement('div');
-      wrap.className = 'cust-slot';
-      if (!knownOpen.has(o.i)) {
-        wrap.classList.add('enter'); wrap.style.setProperty('--d', (anim.enterDelay || 0) + 'ms');
-        knownOpen.add(o.i);
-        setTimeout(() => A.customer(), (anim.enterDelay || 0) + 150);
-      }
-      wrap.innerHTML = `<div class="cust" title="${cast[o.i].name}">${cast[o.i].emoji}</div>`;
-      if (cast[o.i].line && wrap.classList.contains('enter')) say(wrap, cast[o.i].line, (anim.enterDelay || 0) + 450);
-      const cup = document.createElement('div');
-      cup.className = 'cup order';
-      cup.style.setProperty('--cap', level.orders[o.i].length);
-      cup.style.setProperty('--gd', (k * 1.3) + 's');
-      cup.setAttribute('aria-label', 'Order: ' + [...level.orders[o.i]].map((c) => FLAVORS[c].name).join(', '));
-      [...level.orders[o.i]].forEach((c, n, arr) => cup.appendChild(layerEl(c, { surface: n === arr.length - 1 && c !== 'P', seam: n > 0 && arr[n - 1] !== c })));
-      wrap.appendChild(cup);
-      counter.appendChild(wrap);
-    });
-    const waiting = state.orders.length - state.next;
-    counter.insertAdjacentHTML('beforeend', `<div class="queue">${waiting ? 'In queue: ' + state.orders.slice(state.next).map((o, n) => cast[state.next + n].emoji).join(' ') : 'No one else waiting'}</div>`);
-  }
+  if (!anim.keepCounter) renderCounter(anim);
+  updateFog();
+  const prog = Boba.progress(state);
+  const wasLocked = lockedNow; lockedNow = new Set(state.lock.map((k, i) => (k > prog && state.caps[i] ? i : -1)).filter((i) => i >= 0));
 
   // play cups
   const board = $('board');
   board.innerHTML = '';
   state.cups.forEach((c, i) => {
     const cup = document.createElement('div');
+    if (state.caps[i] === 0) { // a customer took this jar: an empty coaster keeps the shelf still
+      cup.className = 'cup gone'; cup.style.setProperty('--cap', state.cap); cup.setAttribute('aria-hidden', 'true');
+      const slot = document.createElement('div'); slot.className = 'slot'; slot.appendChild(cup);
+      slot.insertAdjacentHTML('beforeend', '<div class="vialtag gonetag">served</div>');
+      if (anim.gone && anim.gone.has(i) && !REDUCE) cup.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease-out' });
+      board.appendChild(slot);
+      return;
+    }
     const done = isDone(state, i);
+    const locked = lockedNow.has(i), uses = state.uses[i];
     const isVial = !!(state.vial && state.vial[i]);
     cup.className = 'cup' + (isVial ? ' vial' : '') + (sel === i ? ' sel' : '') + (done ? ' done' : '') + (hintCups.includes(i) ? ' hint' : '') + (c.length ? '' : ' empty') + (!done && c.length === state.cap - 1 && Boba.topRun(c) === c.length ? ' almost' : '');
     cup.style.setProperty('--gd', ((i * 0.9) % 7) + 's');
     if (c.length) cup.style.setProperty('--glow', FLAVORS[c[c.length - 1]].color);
-    fillCup(cup, c, state.caps[i]);
+    fillCup(cup, c, state.caps[i], fogHidden ? fogHidden[i] : 0);
     cup.insertAdjacentHTML('beforeend', '<span class="face"><i></i><i></i><b></b></span>');
+    if (locked) { cup.classList.add('locked'); cup.insertAdjacentHTML('beforeend', `<span class="lockbadge">🔒<b>${state.lock[i] - prog}</b></span>`); }
+    if (uses >= 0) { cup.classList.add(uses === 0 ? 'spent' : 'cracked'); cup.insertAdjacentHTML('beforeend', '<span class="crack"></span>'); }
+    if (state.caps[i] > state.cap) cup.classList.add('tall');
+    if (wasLocked.has(i) && !locked) later(() => unlockFx(i), 120);
     const liquid = [...c].filter((ch) => ch !== 'P').length; // bubbles rise through drinks, not pearls
     if (liquid) cup.insertAdjacentHTML('afterbegin', `<span class="fz" style="height:calc(${(c.length / state.caps[i]) * 100}% - 8px)"><i></i></span>`);
     cup.onclick = () => tap(i);
     cup.tabIndex = 0;
     cup.setAttribute('role', 'button');
-    cup.setAttribute('aria-label', describeCup(c, state.caps[i], i) + (sel === i ? ', selected' : ''));
+    cup.setAttribute('aria-label', describeCup(c, state.caps[i], i) + (locked ? `, locked: finish ${state.lock[i] - prog} more` : '') + (uses > 0 ? `, ${uses} pours left` : uses === 0 ? ', spent' : '') + (sel === i ? ', selected' : ''));
     cup.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i); } };
     if (hiddenCup === i) cup.style.visibility = 'hidden';
     const slot = document.createElement('div');
     slot.className = 'slot';
-    if (isVial) slot.insertAdjacentHTML('beforeend', `<div class="vialtag">✦ ${state.caps[i]}</div>`);
-    else if (state.caps[i] < state.cap) { cup.classList.add('jar'); slot.insertAdjacentHTML('beforeend', `<div class="vialtag jartag">${state.caps[i] === 1 ? 'single' : 'half'}</div>`); }
+    const tags = [];
+    if (isVial) tags.push(`✦ ${state.caps[i]}`);
+    else if (state.caps[i] < state.cap) { cup.classList.add('jar'); tags.push(state.caps[i] === 1 ? 'single' : 'half'); }
+    else if (state.caps[i] > state.cap) tags.push('tall');
+    if (uses > 0) tags.push(`${uses} pour${uses > 1 ? 's' : ''}`);
+    if (uses === 0) tags.push('spent');
+    if (tags.length) slot.insertAdjacentHTML('beforeend', `<div class="vialtag ${isVial ? '' : 'jartag'}">${tags.join(' · ')}</div>`);
     slot.appendChild(cup);
     if (done) {
       const lid = document.createElement('div');
@@ -801,12 +842,46 @@ function render(anim = {}) {
   balanceRows(); // last, once everything that takes space (legend, tray) is in place
 }
 
+function renderCounter(anim = {}) {
+  const counter = $('counter');
+  counter.hidden = state.mode !== 'orders';
+  counter.innerHTML = '';
+  if (state.mode === 'orders') {
+    counter.insertAdjacentHTML('beforeend', '<div class="label">Counter</div>');
+    state.open.forEach((o, k) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'cust-slot';
+      if (!knownOpen.has(o.i)) {
+        wrap.classList.add('enter'); wrap.style.setProperty('--d', (anim.enterDelay || 0) + 'ms');
+        knownOpen.add(o.i);
+        setTimeout(() => A.customer(), (anim.enterDelay || 0) + 150);
+      }
+      wrap.innerHTML = `<div class="cust" title="${cast[o.i].name}">${cast[o.i].emoji}</div>`;
+      if (cast[o.i].line && wrap.classList.contains('enter')) say(wrap, cast[o.i].line, (anim.enterDelay || 0) + 450);
+      const cup = document.createElement('div');
+      cup.className = 'cup order';
+      cup.style.setProperty('--cap', level.orders[o.i].length);
+      cup.style.setProperty('--gd', (k * 1.3) + 's');
+      cup.setAttribute('aria-label', 'Order: ' + [...level.orders[o.i]].map((c) => FLAVORS[c].name).join(', '));
+      [...level.orders[o.i]].forEach((c, n, arr) => cup.appendChild(layerEl(c, { surface: n === arr.length - 1 && c !== 'P', seam: n > 0 && arr[n - 1] !== c })));
+      wrap.appendChild(cup);
+      counter.appendChild(wrap);
+    });
+    const waiting = state.orders.length - state.next;
+    counter.insertAdjacentHTML('beforeend', `<div class="queue">${waiting ? 'In queue: ' + state.orders.slice(state.next).map((o, n) => cast[state.next + n].emoji).join(' ') : 'No one else waiting'}</div>`);
+  }
+
+}
+
 // What VoiceOver reads for a cup, bottom to top: "Cup 2: Pearls, 2 Taro. 1 space free."
 function describeCup(c, cap, i) {
   const runs = [];
   for (const ch of c) { const last = runs[runs.length - 1]; if (last && last.ch === ch) last.n++; else runs.push({ ch, n: 1 }); }
-  const kind = cap < state.cap ? (cap === 1 ? 'Single jar' : 'Half jar') : 'Cup';
-  const body = runs.length ? runs.map((r) => (r.n > 1 ? r.n + ' ' : '') + FLAVORS[r.ch].name).join(', ') : 'empty';
+  const kind = cap < state.cap ? (cap === 1 ? 'Single jar' : 'Half jar') : cap > state.cap ? 'Tall jar' : 'Cup';
+  const hid = fogHidden ? fogHidden[i] || 0 : 0;
+  const shownRuns = [];
+  for (let n = hid; n < c.length; n++) { const last = shownRuns[shownRuns.length - 1]; if (last && last.ch === c[n]) last.n++; else shownRuns.push({ ch: c[n], n: 1 }); }
+  const body = (hid ? `${hid} hidden layer${hid > 1 ? 's' : ''}${shownRuns.length ? ', ' : ''}` : '') + (c.length ? shownRuns.map((r) => (r.n > 1 ? r.n + ' ' : '') + FLAVORS[r.ch].name).join(', ') : 'empty');
   const free = cap - c.length;
   return `${kind} ${i + 1}: ${body}. ${free ? free + ' space' + (free > 1 ? 's' : '') + ' free' : 'full'}`;
 }
@@ -875,14 +950,31 @@ function tap(target) {
   if (busy || $('win').classList.contains('show')) return;
   hintCups = [];
   if (typeof target === 'string') { if (sel !== null) tryMove([sel, target]); return; }
+  if (state.caps[target] === 0) return;
+  if (sel === null || sel === target) {
+    if (isDone(state, target)) return nudgeDone(target);           // finished: stays put (no clipping lid)
+    if (!Boba.usable(state, target)) return refuse(target);
+  }
   if (sel === null) { if (state.cups[target].length) select(target); return; }
   if (sel === target) { deselect(); return; }
   if (!tryMove([sel, target])) {
+    if (!Boba.usable(state, target)) { const prev = sel; deselect(true); refuse(target); return; }
     shakeCup(cupEl(target));
     A.invalid();
     const prev = sel; deselect(true);
     if (state.cups[target].length && target !== prev) setTimeout(() => select(target), 60);
   }
+}
+
+function nudgeDone(i) {
+  A.deselect();
+  const lid = cupEl(i)?.parentElement.querySelector('.lid');
+  if (lid && !REDUCE) lid.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg) translateY(-3px)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], { duration: 360, easing: 'ease-out' });
+}
+function refuse(i) {
+  shakeCup(cupEl(i)); A.invalid();
+  if (lockedNow.has(i)) { const n = state.lock[i] - Boba.progress(state); toast(state.mode === 'orders' ? `Locked: serve ${n} more customer${n > 1 ? 's' : ''} to open it` : `Locked: finish ${n} more cup${n > 1 ? 's' : ''} to open it`); }
+  else if (state.uses[i] === 0) toast('This cracked cup is spent: it can\'t be poured in or out any more');
 }
 
 function select(i) {
@@ -938,7 +1030,7 @@ async function pour(m) {
   busy = true;
   const before = state;
   const mid = Boba.pour(state, m);          // after the pour, before any customer takes a jar
-  const willServe = Boba.serveStep(mid).taken.length > 0;
+  const willServe = Boba.serveStep(mid).taken.length > 0; // a customer will take a jar after this pour
   const amount = mid.lastAmount;
   const [i, j] = m;
   const t = before.cups[i].slice(-1);
@@ -968,8 +1060,8 @@ async function pour(m) {
   if (REDUCE) {
     state = mid;
     render({ sealed });
-    const served = willServe ? await serveSequence() : [];
-    await afterMove({ sealed, served, dstEl: cupEl(j), t });
+    const trip = willServe ? collectJars(mid) : { served: [], done: null };
+    await afterMove({ sealed, served: trip.served, servedDone: trip.done, dstEl: cupEl(j), t });
     return;
   }
 
@@ -1037,66 +1129,74 @@ async function pour(m) {
   };
 
   // 4) customers take any jar that matches their order (input stays blocked: jars are moving)
-  let served = [];
-  if (willServe) { await wait(T.back); finishFlight(); served = await serveSequence(); }
-  await afterMove({ sealed, served, dstEl: cupEl(j), t });
+  let trip = { served: [], done: null };
+  if (willServe) { await wait(T.back); finishFlight(); trip = collectJars(state); }
+  await afterMove({ sealed, served: trip.served, servedDone: trip.done, dstEl: cupEl(j), t });
 }
 
-// A matching jar glows, flies up to its customer and is gone; the customer reacts and leaves,
-// and the next one in the queue steps up (who may take another ready jar straight away).
-async function serveSequence() {
-  const served = [];
-  let r = Boba.serveStep(state);
-  while (r.taken.length) {
-    const slots = [...$('counter').querySelectorAll('.cust-slot')];
-    await Promise.all(r.taken.map(async ({ cup, order }, n) => {
-      const who = cast[order];
-      served.push(who);
-      const el = cupEl(cup), slot = slots[state.open.findIndex((o) => o.i === order)];
-      if (!el || !slot) return;
-      const custEl = slot.querySelector('.cust');
-      await wait(n * 140);
-      const a = el.getBoundingClientRect(), b = custEl.getBoundingClientRect();
-      FX.ring(a.left + a.width / 2, a.top + a.height / 2, '#ffe6a8', 60);
-      A.complete(Math.max(0, streak));
-      if (!REDUCE) {
-        const fly = el.cloneNode(true);
-        fly.classList.remove('sel', 'hint', 'almost');
-        fly.classList.add('flying');
-        Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: 0, transform: 'none' });
-        document.body.appendChild(fly);
-        el.parentElement.style.visibility = 'hidden';
-        const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-        await fly.animate([
-          { transform: 'translate(0,0) scale(1)' },
-          { transform: 'translate(0,-16px) scale(1.08)', offset: 0.18 },
-          { transform: `translate(${dx * 0.6}px, ${dy * 0.6 - 40}px) scale(.75) rotate(-8deg)`, offset: 0.6 },
-          { transform: `translate(${dx}px, ${dy}px) scale(.3) rotate(6deg)`, opacity: 0.2 },
-        ], { duration: 620, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' }).finished;
-        fly.remove();
-      }
-      // the customer's reaction
-      const c = center(custEl);
-      lastServed = who; Save.get().stats.served++;
-      A.serve(Math.max(0, streak));
-      FX.hearts(c.x, c.r.top + 10, who && !who.surprise ? 10 : 6);
-      FX.burst(c.x, c.y, { colors: ['#ffffff', '#ffe6a8', '#ff9ec2'], count: 22 + streak * 4, speed: 280, up: 120 });
-      FX.ring(c.x, c.y, '#ffe6a8', 90);
-      if (who) FX.text(c.x, c.r.top - 24, who.surprise ? 'Ooh, not bad!' : 'My favourite! ♥', { color: '#ffd6e4', size: 14, rise: 30, dur: 1100 });
-      if (!REDUCE) custEl.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-22px) scale(1.35) rotate(-10deg)', offset: 0.35 },
-        { transform: 'translateY(0) scale(1)', offset: 0.7 }, { transform: 'translateY(-8px) scale(1.15) rotate(8deg)' }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
-      await wait(520);
-      if (!REDUCE) await slot.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(40px,-20px) scale(.7)', opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).finished;
-    }));
-    state = r.state;
-    render({ enterDelay: 80 });
-    r = Boba.serveStep(state);
-    if (r.taken.length) await wait(650); // a newly arrived customer spots a ready jar
+// Customers collect matching jars WITHOUT blocking play: the shelf updates at once (the jar's spot
+// becomes an empty coaster, nothing shifts), while a copy of the jar flies to its customer.
+let serving = 0; // jar flights still animating (play continues meanwhile)
+function collectJars(mid) {
+  // every round of serving, in order (a newly arrived customer can take a ready jar at once)
+  const rounds = [];
+  let cur = mid, r = Boba.serveStep(mid);
+  while (r.taken.length) { rounds.push(r.taken); cur = r.state; r = Boba.serveStep(cur); }
+  const final = cur;
+  // capture where everything is before the shelf re-renders
+  const slots = [...$('counter').querySelectorAll('.cust-slot')];
+  const counterBox = $('counter').getBoundingClientRect();
+  const trips = [];
+  rounds.forEach((taken, round) => taken.forEach(({ cup, order }) => {
+    const el = cupEl(cup);
+    const k = mid.open.findIndex((o) => o.i === order);
+    const custEl = round === 0 && k >= 0 ? slots[k]?.querySelector('.cust') : null;
+    trips.push({ who: cast[order], from: el ? el.getBoundingClientRect() : null, fly: el && !REDUCE ? el.cloneNode(true) : null, custEl, slotEl: custEl ? slots[k] : null,
+      to: custEl ? custEl.getBoundingClientRect() : { left: counterBox.left + counterBox.width / 2 - 15, top: counterBox.top + 40, width: 30, height: 30 } });
+  }));
+  state = final;
+  render({ keepCounter: true, gone: new Set(rounds.flat().map((t) => t.cup)) });
+  serving++;
+  const done = Promise.all(trips.map((trip, n) => flyToCustomer(trip, n))).then(async () => {
+    await wait(350);
+    if (state === final || state.next === final.next) renderCounter({ enterDelay: 0 }); // next customers step up
+  }).finally(() => { serving--; });
+  return { served: trips.map((t) => t.who), done };
+}
+
+async function flyToCustomer({ who, from, fly, custEl, slotEl, to }, n) {
+  await wait(n * 140);
+  lastServed = who; Save.get().stats.served++;
+  if (fly && from) {
+    fly.classList.remove('sel', 'hint', 'almost'); fly.classList.add('flying');
+    Object.assign(fly.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', margin: 0, transform: 'none', visibility: 'visible' });
+    document.body.appendChild(fly);
+    FX.ring(from.left + from.width / 2, from.top + from.height / 2, '#ffe6a8', 60);
+    A.complete(Math.max(0, streak));
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    await fly.animate([
+      { transform: 'translate(0,0) scale(1)' },
+      { transform: 'translate(0,-16px) scale(1.08)', offset: 0.18 },
+      { transform: `translate(${dx * 0.6}px, ${dy * 0.6 - 40}px) scale(.75) rotate(-8deg)`, offset: 0.6 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.3) rotate(6deg)`, opacity: 0.2 },
+    ], { duration: 600, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' }).finished;
+    fly.remove();
   }
-  return served;
+  // the customer's reaction (if their spot is still on screen)
+  const c = { x: to.left + to.width / 2, y: to.top + to.height / 2 };
+  A.serve(Math.max(0, streak));
+  FX.hearts(c.x, to.top + 10, who && !who.surprise ? 10 : 6);
+  FX.burst(c.x, c.y, { colors: ['#ffffff', '#ffe6a8', '#ff9ec2'], count: 22 + streak * 4, speed: 280, up: 120 });
+  if (who) FX.text(c.x, to.top - 24, who.surprise ? 'Ooh, not bad!' : 'My favourite! ♥', { color: '#ffd6e4', size: 14, rise: 30, dur: 1100 });
+  if (custEl && custEl.isConnected && !REDUCE) {
+    custEl.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-22px) scale(1.35) rotate(-10deg)', offset: 0.35 },
+      { transform: 'translateY(0) scale(1)', offset: 0.7 }, { transform: 'translateY(-8px) scale(1.15) rotate(8deg)' }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+    await wait(520);
+    if (slotEl && slotEl.isConnected) await slotEl.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(40px,-20px) scale(.7)', opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).finished;
+  }
 }
 
-async function afterMove({ sealed, served, dstEl, t }) {
+async function afterMove({ sealed, served, servedDone, dstEl, t }) {
   const good = sealed.size > 0 || served.length > 0;
   if (good) { streak += Math.max(1, served.length); quietMoves = 0; } else if (++quietMoves >= 4) streak = 0;
 
@@ -1114,7 +1214,7 @@ async function afterMove({ sealed, served, dstEl, t }) {
 
   tutorial('moved');
   // Input stays locked until here, so nothing can slip in between the last pour and the win check.
-  if (Boba.isWon(state)) await celebrate();
+  if (Boba.isWon(state)) { if (servedDone) await servedDone; await celebrate(); }
   else busy = false;
 }
 
@@ -1649,6 +1749,20 @@ function tutorial(event) {
   if (t === 'counter' && !seen('counter')) {
     if (event === 'start') later(() => showCoach(orderEl(0), 'Each customer shows the drink they want. Make a jar that matches it exactly, and they take it, jar and all!', { below: true }), 700);
     if (event === 'moved') { hideCoach(); markSeen('counter'); }
+    return;
+  }
+  // New cup types: point at the first cup of that kind the first time it appears.
+  const cupTips = {
+    tall: [(i) => state.caps[i] > state.cap, 'Tall jars hold six. Great for juggling, but they only count as done with exactly one cup of a flavour.'],
+    locked: [(i) => state.lock[i] > 0, () => `This cup is locked. Finish ${level.mode === 'orders' ? 'serving customers' : 'cups'} to open it: the number shows how many more.`],
+    cracked: [(i) => state.uses[i] >= 0, 'Cracked cup: every pour in or out uses it up. Plan your few pours!'],
+    fog: [(i) => fogHidden && fogHidden[i] > 0, 'Foggy cups hide their lower layers. Pour off the top to see what\'s underneath.'],
+  };
+  if (cupTips[t] && !seen(t)) {
+    const [match, text] = cupTips[t];
+    const k = state.cups.findIndex((c, i) => match(i));
+    if (event === 'start' && k >= 0) later(() => showCoach(cupEl(k), typeof text === 'function' ? text() : text), 700);
+    if (event === 'moved') { hideCoach(); markSeen(t); }
     return;
   }
   if (t === 'jars' && !seen('jars')) {

@@ -21,7 +21,9 @@ t('small vial leftovers do not win', () => assert.ok(!B.isWon({ cups: ['TTTT', '
 t('orders: a customer takes the matching jar and it leaves the shelf', () => {
   const s = B.initState({ cups: ['TTT', 'MT', ''], cap: 4, mode: 'orders', orders: ['TTTT', 'MMMM'], slots: 1 });
   const n = B.applyMove(s, [1, 0]); // pour the T onto TTT -> TTTT -> served
-  assert.deepStrictEqual(n.cups, ['M', '']);
+  assert.deepStrictEqual(n.cups, ['', 'M', ''], 'the served jar leaves an empty slot; nothing shifts');
+  assert.strictEqual(n.caps[0], 0, 'the slot takes nothing');
+  assert.ok(!B.legalMoves(n).some(([a, b]) => b === 0));
   assert.deepStrictEqual(n.open.map((o) => o.i), [1]);
 });
 t('orders: no pouring into customers any more', () => {
@@ -31,7 +33,7 @@ t('orders: no pouring into customers any more', () => {
 t('orders: a newly arrived customer takes a ready jar at once', () => {
   const s = B.initState({ cups: ['TTT', 'T', 'MMMM'], cap: 4, mode: 'orders', orders: ['TTTT', 'MMMM'], slots: 1 });
   const n = B.applyMove(s, [1, 0]);
-  assert.deepStrictEqual(n.cups, ['']);
+  assert.deepStrictEqual(n.cups, ['', '', '']);
   assert.ok(B.isWon(n));
 });
 t('orders: layered recipe must match exactly', () => {
@@ -51,6 +53,33 @@ t('orders: mixing that builds no order is still refused', () => {
 t('odd jars: half and single jars must end empty', () => {
   assert.ok(!B.isWon({ cups: ['TTTT', 'MM', 'MM'], caps: [4, 2, 2], cap: 4, mode: 'sort' }));
   assert.ok(B.isWon({ cups: ['TTTT', 'MMMM', '', ''], caps: [4, 4, 2, 1], cap: 4, mode: 'sort' }));
+});
+t('cracked cup: each pour in or out uses one; at 0 it is spent', () => {
+  let s = B.initState({ cups: ['TT', 'T', '', ''], cap: 4, mode: 'sort', uses: [-1, -1, 2, -1] });
+  s = B.applyMove(s, [0, 2]);                       // in: 2 -> 1
+  assert.strictEqual(s.uses[2], 1);
+  s = B.applyMove(s, [1, 2]);                       // in: 1 -> 0
+  assert.strictEqual(s.uses[2], 0);
+  assert.ok(!B.legalMoves(s).some(([a, b]) => a === 2 || b === 2), 'spent cup is out of play');
+});
+t('locked cup opens after enough cups are finished', () => {
+  const s = B.initState({ cups: ['TTT', 'T', 'GM', ''], cap: 4, mode: 'sort', lock: [0, 0, 0, 1] });
+  assert.ok(B.isLocked(s, 3));
+  assert.ok(!B.legalMoves(s).some(([a, b]) => b === 3), 'locked: nothing goes in');
+  const n = B.applyMove(s, [1, 0]);                 // finish TTTT
+  assert.strictEqual(B.progress(n), 1);
+  assert.ok(!B.isLocked(n, 3) && B.legalMoves(n).some(([a, b]) => a === 2 && b === 3));
+});
+t('locked cup opens after a customer is served', () => {
+  let s = B.initState({ cups: ['TTT', 'T', 'MM', 'MM'], cap: 4, mode: 'orders', orders: ['TTTT', 'MMMM'], slots: 1, lock: [0, 0, 0, 1] });
+  assert.ok(!B.legalMoves(s).some(([a, b]) => a === 3 || b === 3));
+  s = B.applyMove(s, [1, 0]);                       // serve the taro
+  assert.ok(B.legalMoves(s).some(([a, b]) => a === 3 && b === 2), 'unlocked after the first serve');
+});
+t('locks and uses are part of the solver key (cups with different limits are not the same)', () => {
+  const a = B.initState({ cups: ['T', 'T'], cap: 4, mode: 'sort', uses: [1, -1] });
+  const b = B.initState({ cups: ['T', 'T'], cap: 4, mode: 'sort', uses: [-1, -1] });
+  assert.notStrictEqual(B.key(a), B.key(b));
 });
 t('solver solves a soda level', () => {
   const r = B.solve(lvl(['TTFF', 'MTFF', 'MMT', 'M']));

@@ -30,7 +30,7 @@ then open `http://<your-computer-ip>:8000/play.html` on the phone.
 node magic_boba/proto/generate.js
 ```
 
-Edit the `PACK` array in `generate.js` to add or tune levels (40 levels across 4 worlds). Finished levels are
+Edit the `PACK` array in `generate.js` to add or tune levels (50 levels across 5 worlds). Finished levels are
 cached in `levels.cache.json`, so a rerun only redoes levels whose spec changed. Each level gets:
 
 - `optimal` – fewest possible moves (proven by the solver; drives the star rating)
@@ -55,7 +55,15 @@ needs an ad, and later worlds have a floor on `randomPlayStuckPct` (`minTrap`) s
   pours onto the same liquid, but a pour is also allowed when the jar then holds the start of a drink a customer
   at the counter ordered (e.g. moon milk onto black tea for a tea-and-milk order). That's how layered drinks get built.
 - **Odd jars:** half jars (2) and single jars (1) can start with drinks in them and must end empty, so they
-  are cramped scratch space. Bonus vials from ads work the same way.
+  are cramped scratch space. Bonus vials from ads work the same way. **Tall jars** (6) are roomy scratch space; they
+  only count as finished holding exactly one cup's worth of a flavour.
+- **Served jars leave a coaster:** when a customer takes a jar, its spot becomes an empty coaster, so nothing on the
+  shelf moves and you can keep playing while the jar flies to them.
+- **Locked cups** open once you've finished N cups (or served N customers); the badge counts down.
+- **Cracked cups** take a limited number of pours (in or out); when spent they're out of play, so plan with them.
+- **Fog** (Foggy Hollow): lower layers are hidden until they reach the top of their cup. Uncovered layers stay
+  uncovered, even after an undo.
+- **Finished cups** (lid and straw) can't be picked up again.
 
 ## Feel: animation & audio (`fx.js`, `audio.js`)
 

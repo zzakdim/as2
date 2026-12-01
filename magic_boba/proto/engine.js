@@ -7,6 +7,13 @@
 //
 // Modes
 //  - "sort":   win when every non-empty cup is full of a single ingredient.
+// Special cups (all optional, per cup index):
+//  - caps[i]:  capacity. 2 = half jar, 1 = single jar, 6 = tall jar. 0 = an empty slot where a
+//              customer took the jar away (nothing can go in or out; the shelf doesn't shift).
+//  - uses[i]:  cracked cup: how many more pours (in or out) it can take; -1 = unlimited. At 0 it's
+//              spent: nothing goes in or out any more.
+//  - lock[i]:  locked cup: opens once `progress` (cups finished in sort mode, customers served in
+//              orders mode) reaches this number; 0 = never locked.
 //  - "orders": customers queue at the counter, up to `slots` at a time, each showing a recipe
 //              (bottom -> top). As soon as any jar on the shelf holds exactly that recipe, the
 //              customer takes it: the jar leaves the shelf for good and the next customer steps
@@ -84,6 +91,8 @@
   function initState(level) {
     const s = { cups: level.cups.slice(), cap: level.cap || 4, mode: level.mode || 'sort' };
     s.caps = level.caps ? level.caps.slice() : s.cups.map(() => s.cap);
+    s.uses = level.uses ? level.uses.slice() : s.cups.map(() => -1);
+    s.lock = level.lock ? level.lock.slice() : s.cups.map(() => 0);
     if (s.mode === 'orders') {
       s.orders = level.orders.slice();
       s.slots = level.slots || 2;
@@ -100,7 +109,7 @@
   }
 
   function clone(s) {
-    const c = { ...s, cups: s.cups.slice(), caps: s.caps.slice() };
+    const c = { ...s, cups: s.cups.slice(), caps: s.caps.slice(), uses: s.uses.slice(), lock: s.lock.slice() };
     if (s.vial) c.vial = s.vial.slice();
     if (s.open) c.open = s.open.map((o) => ({ ...o }));
     return c;
@@ -115,12 +124,24 @@
     return s.open.some((o) => s.orders[o.i].startsWith(result));
   }
 
+  // Progress that opens locked cups: cups finished (sort) or customers served (orders).
+  function progress(s) {
+    if (s.mode === 'orders') return s.next - s.open.length;
+    let n = 0;
+    for (const c of s.cups) if (c.length === s.cap && topRun(c) === c.length) n++;
+    return n;
+  }
+  const isLocked = (s, i, prog = progress(s)) => s.lock[i] > prog;
+  // Can this cup take part in a pour right now? (not a gone slot, not locked, not spent)
+  const usable = (s, i, prog) => s.caps[i] > 0 && s.uses[i] !== 0 && !isLocked(s, i, prog);
+
   // Moves are [from, to] cup indices.
   function legalMoves(s) {
     const moves = [];
+    const prog = progress(s);
     for (let i = 0; i < s.cups.length; i++) {
       const src = s.cups[i];
-      if (!src.length) continue;
+      if (!src.length || !usable(s, i, prog)) continue;
       const t = src[src.length - 1];
       const run = topRun(src);
       const uniform = run === src.length;
@@ -128,6 +149,7 @@
       for (let j = 0; j < s.cups.length; j++) {
         if (i === j) continue;
         const dst = s.cups[j];
+        if (!usable(s, j, prog)) continue;
         if (!accepts(dst, t, capOf(s, j)) && !buildsOrder(s, dst, t, run, capOf(s, j))) continue;
         if (uniform && !dst.length) continue; // pointless: moving a pure cup into an empty one
         moves.push([i, j]);
@@ -145,21 +167,23 @@
     const amount = Math.min(topRun(src), capOf(n, j) - n.cups[j].length);
     n.cups[j] = addToCup(n.cups[j], t, amount);
     n.cups[i] = src.slice(0, src.length - amount);
+    if (n.uses[i] > 0) n.uses[i]--; // cracked cups wear out with every pour, in or out
+    if (n.uses[j] > 0) n.uses[j]--;
     n.lastAmount = amount;
     return n;
   }
 
-  // One round of serving: every open customer whose recipe exactly matches a jar takes it.
-  // Returns { state, taken: [{ cup, order }] } with cup indices from before the removal.
+  // One round of serving: every open customer whose recipe exactly matches a jar takes it. The jar
+  // leaves an empty slot (capacity 0) so the shelf doesn't shift. Returns { state, taken: [{ cup, order }] }.
   function serveStep(s) {
     if (s.mode !== 'orders') return { state: s, taken: [] };
     const n = clone(s), taken = [], claimed = new Set();
     for (const o of s.open) {
-      const cup = n.cups.findIndex((c, ci) => !claimed.has(ci) && c === n.orders[o.i]);
+      const cup = n.cups.findIndex((c, ci) => !claimed.has(ci) && c === n.orders[o.i] && !isLocked(n, ci));
       if (cup >= 0) { claimed.add(cup); taken.push({ cup, order: o.i }); }
     }
     if (!taken.length) return { state: s, taken };
-    [...claimed].sort((a, b) => b - a).forEach((ci) => { n.cups.splice(ci, 1); n.caps.splice(ci, 1); if (n.vial) n.vial.splice(ci, 1); });
+    for (const ci of claimed) { n.cups[ci] = ''; n.caps[ci] = 0; n.uses[ci] = -1; n.lock[ci] = 0; }
     n.open = n.open.filter((o) => !taken.some((t) => t.order === o.i));
     refillSlots(n);
     return { state: n, taken };
@@ -183,7 +207,8 @@
   }
 
   function key(s) {
-    let k = s.cups.map((c, i) => s.caps[i] + ':' + c).sort().join('|');
+    // Cups are interchangeable only if everything about them matches, so it's all in the key.
+    let k = s.cups.map((c, i) => s.caps[i] + ':' + s.uses[i] + ':' + s.lock[i] + ':' + c).sort().join('|');
     if (s.mode === 'orders') k += '#' + s.next + ':' + s.open.map((o) => o.i + '.' + o.filled).join(',');
     return k;
   }
@@ -259,6 +284,8 @@
     n.vial = (n.vial || n.cups.map(() => false)).concat(true); // which cups are bonus vials
     n.cups.push('');
     n.caps.push(size);
+    n.uses.push(-1);
+    n.lock.push(0);
     return n;
   }
 
@@ -290,7 +317,7 @@
     return Math.round((100 * stuck) / runs);
   }
 
-  const api = { FLAVORS, addVial, pour, serveStep, serveAll, landIndex, sodaStart, casualStuckRate, topRun, addToCup, accepts, initState, legalMoves, applyMove, isWon, key, solve, trapRate };
+  const api = { FLAVORS, addVial, progress, isLocked, usable, pour, serveStep, serveAll, landIndex, sodaStart, casualStuckRate, topRun, addToCup, accepts, initState, legalMoves, applyMove, isWon, key, solve, trapRate };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Boba = api;
 })(typeof window !== 'undefined' ? window : globalThis);

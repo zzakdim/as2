@@ -1,8 +1,9 @@
 # Magic Boba — Game Design Draft (v0.2)
 
-> **Built so far:** 40 levels in 4 worlds (Cozy Corner, Pearl Grotto with pearls, Fizz Falls with sparkle
-> soda, Moonlight Market), half and single jars, customers who take matching jars off the shelf, customer orders, a tutorial, a coin shop for themes and straws, the Sakura Twilight look, synthesized
-> sound, and an iOS app shell (`ios/`). See `proto/README.md`, `ios/README.md` and `PLAYTEST.md`.
+> **Built so far:** 50 levels in 5 worlds (Cozy Corner, Pearl Grotto, Fizz Falls, Foggy Hollow, Moonlight
+> Market). Pearls, sparkle soda, tall/half/single jars, locked cups, cracked cups, fog, and customers who take
+> matching jars (leaving an empty coaster). Tutorial, shop, Sakura Twilight look, synthesized sound, iOS app
+> shell (`ios/`). See `proto/README.md`, `ios/README.md`, `PLAYTEST.md` and `LAUNCH_CHECKLIST.md`.
 
 > Working title. App Store listing: **Magic Boba: Bubble Tea Sort**
 > Subtitle (keyword slot): *Potion & water sort puzzle*

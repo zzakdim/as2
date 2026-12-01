@@ -63,9 +63,10 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "TGGM",
-      "TTMM",
-      "GTMG",
+      "SSMM",
+      "TGTS",
+      "STTG",
+      "GGMM",
       "",
       ""
     ],
@@ -74,32 +75,41 @@
       4,
       4,
       4,
+      4,
       4
     ],
     "stats": {
-      "optimal": 7,
-      "target": 7,
-      "branching": 3.73,
-      "statesSearched": 99,
+      "optimal": 8,
+      "target": 8,
+      "branching": 3.1,
+      "statesSearched": 138,
       "casualStuckPct": 0,
       "randomPlayStuckPct": 0,
-      "seed": 3
+      "seed": 57
     },
     "solution": [
       [
         0,
+        4
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        2,
         3
       ],
       [
         1,
-        3
+        2
       ],
       [
-        2,
-        0
-      ],
-      [
-        2,
+        1,
         3
       ],
       [
@@ -109,70 +119,84 @@
       [
         0,
         2
-      ],
-      [
-        0,
-        1
       ]
     ]
   },
   {
     "id": "1-3",
-    "title": "Morning Rush",
-    "note": "Four flavours now.",
+    "title": "Five Teas",
+    "note": "Five flavours, two spare cups.",
     "world": "Cozy Corner",
     "tier": "normal",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "GMMG",
-      "TTGT",
-      "SMGM",
-      "TSSS",
+      "BBSS",
+      "BMTT",
+      "MGGT",
+      "BMMS",
+      "TSGG",
       "",
       ""
     ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
     "stats": {
-      "optimal": 9,
-      "target": 9,
-      "branching": 3.46,
-      "statesSearched": 317,
-      "casualStuckPct": 0,
-      "randomPlayStuckPct": 0,
-      "seed": 38
+      "optimal": 11,
+      "target": 11,
+      "branching": 3.5,
+      "statesSearched": 371,
+      "casualStuckPct": 5,
+      "randomPlayStuckPct": 6,
+      "seed": 21
     },
     "solution": [
       [
-        2,
-        4
-      ],
-      [
         0,
-        2
-      ],
-      [
-        0,
-        4
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        2,
-        4
+        5
       ],
       [
         3,
-        2
+        5
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        1,
+        4
       ],
       [
         1,
         3
       ],
       [
-        1,
-        0
+        0,
+        1
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        2
       ],
       [
         1,
@@ -182,78 +206,6 @@
   },
   {
     "id": "1-4",
-    "title": "Tidy Shelf",
-    "note": "Keep an empty cup for later.",
-    "world": "Cozy Corner",
-    "tier": "normal",
-    "mode": "sort",
-    "cap": 4,
-    "cups": [
-      "TSTM",
-      "GSSM",
-      "GGGS",
-      "TMTM",
-      "",
-      ""
-    ],
-    "stats": {
-      "optimal": 11,
-      "target": 11,
-      "branching": 3.86,
-      "statesSearched": 386,
-      "casualStuckPct": 0,
-      "randomPlayStuckPct": 0,
-      "seed": 10
-    },
-    "solution": [
-      [
-        0,
-        4
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        1,
-        5
-      ],
-      [
-        2,
-        5
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        3,
-        4
-      ],
-      [
-        0,
-        3
-      ],
-      [
-        0,
-        5
-      ],
-      [
-        3,
-        0
-      ],
-      [
-        3,
-        4
-      ],
-      [
-        0,
-        3
-      ]
-    ]
-  },
-  {
-    "id": "1-5",
     "title": "First Customers",
     "note": "Make the drink a customer wants. They take the jar!",
     "orders": [
@@ -268,9 +220,9 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "GMTT",
-      "MMGM",
-      "GGTT",
+      "TTTG",
+      "GMTM",
+      "MMGG",
       "",
       ""
     ],
@@ -284,20 +236,16 @@
     "stats": {
       "optimal": 6,
       "target": 6,
-      "branching": 3.3,
-      "statesSearched": 61,
+      "branching": 3.2,
+      "statesSearched": 55,
       "casualStuckPct": 0,
       "randomPlayStuckPct": 0,
-      "seed": 3
+      "seed": 2
     },
     "solution": [
       [
         0,
         3
-      ],
-      [
-        1,
-        0
       ],
       [
         2,
@@ -308,56 +256,156 @@
         2
       ],
       [
-        0,
-        1
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "1-5",
+    "title": "Tall Order",
+    "note": "A tall jar holds six.",
+    "world": "Cozy Corner",
+    "tutorial": "tall",
+    "tier": "normal",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "MTGM",
+      "SSST",
+      "TMGG",
+      "GTMS",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      6
+    ],
+    "stats": {
+      "optimal": 10,
+      "target": 10,
+      "branching": 3.53,
+      "statesSearched": 1123,
+      "casualStuckPct": 0,
+      "randomPlayStuckPct": 0,
+      "seed": 9
+    },
+    "solution": [
+      [
+        2,
+        4
       ],
       [
         0,
+        2
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        3,
         1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        4
       ]
     ]
   },
   {
     "id": "1-6",
-    "title": "Five Teas",
-    "note": "Five flavours.",
+    "title": "Six Teas",
+    "note": "Six flavours. Plan ahead.",
     "world": "Cozy Corner",
     "tier": "normal",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "SBSB",
-      "STTS",
-      "MMGG",
-      "MMBT",
-      "TBGG",
+      "GGGM",
+      "MBBG",
+      "RRTR",
+      "BRMS",
+      "SSST",
+      "TMBT",
       "",
       ""
     ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
     "stats": {
-      "optimal": 12,
-      "target": 12,
-      "branching": 3.53,
-      "statesSearched": 663,
-      "casualStuckPct": 0,
-      "randomPlayStuckPct": 0,
-      "seed": 33
+      "optimal": 13,
+      "target": 14,
+      "branching": 3.15,
+      "statesSearched": 952,
+      "casualStuckPct": 1,
+      "randomPlayStuckPct": 1,
+      "seed": 63
     },
     "solution": [
       [
+        4,
+        6
+      ],
+      [
+        3,
+        4
+      ],
+      [
         0,
-        5
+        3
       ],
       [
         1,
         0
       ],
       [
-        2,
+        5,
         6
       ],
       [
-        3,
+        5,
         1
       ],
       [
@@ -369,120 +417,31 @@
         3
       ],
       [
-        4,
+        2,
         6
       ],
       [
-        4,
-        5
+        3,
+        2
       ],
       [
         1,
-        4
+        3
       ],
       [
-        0,
+        5,
         1
       ],
       [
-        0,
-        5
-      ],
-      [
-        0,
-        1
+        5,
+        6
       ]
     ]
   },
   {
     "id": "1-7",
-    "title": "Rainbow Row",
-    "note": "Plan two pours ahead.",
-    "world": "Cozy Corner",
-    "tier": "normal",
-    "mode": "sort",
-    "cap": 4,
-    "cups": [
-      "GTTS",
-      "BMBM",
-      "TMMT",
-      "GSSB",
-      "SGBG",
-      "",
-      ""
-    ],
-    "stats": {
-      "optimal": 14,
-      "target": 14,
-      "branching": 3.24,
-      "statesSearched": 1295,
-      "casualStuckPct": 1,
-      "randomPlayStuckPct": 4,
-      "seed": 4
-    },
-    "solution": [
-      [
-        0,
-        5
-      ],
-      [
-        1,
-        6
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        2,
-        6
-      ],
-      [
-        0,
-        2
-      ],
-      [
-        4,
-        0
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        1,
-        6
-      ],
-      [
-        3,
-        1
-      ],
-      [
-        3,
-        5
-      ],
-      [
-        0,
-        3
-      ],
-      [
-        4,
-        1
-      ],
-      [
-        4,
-        3
-      ],
-      [
-        4,
-        5
-      ]
-    ]
-  },
-  {
-    "id": "1-8",
     "title": "Busy Counter",
-    "note": "Every jar you serve leaves the shelf.",
+    "note": "Four regulars, one spare cup.",
     "orders": [
       "TTTT",
       "MMMM",
@@ -495,10 +454,10 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "STGG",
-      "MMTT",
-      "SGSG",
-      "TMMS",
+      "SMGS",
+      "TGMM",
+      "GSSM",
+      "GTTT",
       ""
     ],
     "caps": [
@@ -511,39 +470,35 @@
     "stats": {
       "optimal": 9,
       "target": 9,
-      "branching": 1.44,
-      "statesSearched": 18,
+      "branching": 1.4,
+      "statesSearched": 22,
       "casualStuckPct": 0,
-      "randomPlayStuckPct": 49,
-      "seed": 20
+      "randomPlayStuckPct": 47,
+      "seed": 28
     },
     "solution": [
       [
-        0,
-        4
-      ],
-      [
         1,
-        0
+        4
       ],
       [
         2,
         4
       ],
       [
-        3,
-        2
-      ],
-      [
-        3,
-        1
-      ],
-      [
         0,
         2
       ],
       [
-        1,
+        0,
+        1
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        2,
         0
       ],
       [
@@ -551,105 +506,223 @@
         2
       ],
       [
-        0,
+        3,
         1
+      ],
+      [
+        2,
+        3
       ]
     ]
   },
   {
-    "id": "1-9",
-    "title": "Full Menu",
-    "note": "Six flavours. Take your time.",
+    "id": "1-8",
+    "title": "Tight Shelf",
+    "note": "One spare cup and a tall jar.",
     "world": "Cozy Corner",
     "tier": "normal",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "SGGT",
-      "BRGG",
-      "RSBM",
-      "TTBM",
-      "TBSS",
-      "MRRM",
+      "SSMS",
+      "GMSM",
+      "TGTG",
+      "BBBT",
+      "TGBM",
       "",
       ""
     ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      6
+    ],
     "stats": {
-      "optimal": 15,
-      "target": 15,
-      "branching": 3.24,
-      "statesSearched": 1579,
-      "casualStuckPct": 26,
-      "randomPlayStuckPct": 33,
-      "seed": 30
+      "optimal": 13,
+      "target": 13,
+      "branching": 3.4,
+      "statesSearched": 2548,
+      "casualStuckPct": 0,
+      "randomPlayStuckPct": 0,
+      "seed": 10
     },
     "solution": [
       [
         1,
-        6
-      ],
-      [
-        2,
-        7
-      ],
-      [
-        3,
-        7
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        4,
-        2
-      ],
-      [
-        3,
-        4
+        5
       ],
       [
         0,
-        3
+        1
       ],
       [
         0,
-        6
+        5
       ],
       [
-        2,
+        1,
         0
       ],
       [
         1,
+        5
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
         2
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        3
       ],
       [
         4,
         1
       ],
       [
-        3,
+        2,
         4
       ],
       [
-        5,
+        2,
+        1
+      ],
+      [
+        2,
+        4
+      ]
+    ]
+  },
+  {
+    "id": "1-9",
+    "title": "Big Shelf",
+    "note": "Seven flavours!",
+    "world": "Cozy Corner",
+    "tier": "normal",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "MSSG",
+      "RBRM",
+      "BTBT",
+      "TRRG",
+      "LLGT",
+      "SSBL",
+      "MMLG",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "stats": {
+      "optimal": 18,
+      "target": 17,
+      "branching": 3.38,
+      "statesSearched": 2910,
+      "casualStuckPct": 15,
+      "randomPlayStuckPct": 21,
+      "seed": 53
+    },
+    "solution": [
+      [
+        0,
         7
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        8
       ],
       [
         5,
         2
       ],
       [
-        5,
+        0,
+        5
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        6,
         7
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        0,
+        6
       ]
     ]
   },
   {
     "id": "1-10",
     "title": "One Spare Cup",
-    "note": "Boss level: only one empty cup.",
+    "note": "Boss: only one empty cup.",
     "world": "Cozy Corner",
     "tier": "hard",
     "tutorial": "vial",
@@ -661,6 +734,13 @@
       "MGTM",
       "GSST",
       ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4
     ],
     "stats": {
       "optimal": 12,
@@ -860,6 +940,175 @@
   },
   {
     "id": "2-3",
+    "title": "Pearl Milk Tea",
+    "note": "Pearls go in first.",
+    "orders": [
+      "PTTT",
+      "PMMM",
+      "GGGG"
+    ],
+    "slots": 2,
+    "world": "Pearl Grotto",
+    "tier": "normal",
+    "mode": "orders",
+    "cap": 4,
+    "cups": [
+      "GGMG",
+      "PPMT",
+      "TMGT",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "stats": {
+      "optimal": 10,
+      "target": 10,
+      "branching": 4.44,
+      "statesSearched": 420,
+      "casualStuckPct": 1,
+      "randomPlayStuckPct": 26,
+      "seed": 10
+    },
+    "solution": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        4,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "2-4",
+    "title": "Locked Cup",
+    "note": "The locked cup opens after you finish one cup.",
+    "world": "Pearl Grotto",
+    "tutorial": "locked",
+    "tier": "normal",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "TMTS",
+      "GMMG",
+      "MTGS",
+      "GTSS",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "lock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "stats": {
+      "optimal": 11,
+      "target": 11,
+      "branching": 3.78,
+      "statesSearched": 598,
+      "casualStuckPct": 0,
+      "randomPlayStuckPct": 25,
+      "seed": 22
+    },
+    "solution": [
+      [
+        0,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "2-5",
     "title": "Pearl Diver",
     "note": "Dig the pearls out from below.",
     "world": "Pearl Grotto",
@@ -867,11 +1116,11 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "GGTS",
-      "TSGT",
-      "PMMT",
-      "PPPS",
-      "SGMM",
+      "GSGG",
+      "PPMT",
+      "MSST",
+      "SMMT",
+      "PPGT",
       "",
       ""
     ],
@@ -887,248 +1136,76 @@
     "stats": {
       "optimal": 12,
       "target": 12,
-      "branching": 6.65,
-      "statesSearched": 33785,
+      "branching": 6.74,
+      "statesSearched": 23963,
       "casualStuckPct": 0,
-      "randomPlayStuckPct": 15,
-      "seed": 1
-    },
-    "solution": [
-      [
-        0,
-        5
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        3,
-        5
-      ],
-      [
-        4,
-        6
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        1,
-        5
-      ],
-      [
-        0,
-        1
-      ],
-      [
-        2,
-        1
-      ],
-      [
-        2,
-        6
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        4,
-        0
-      ],
-      [
-        4,
-        5
-      ]
-    ]
-  },
-  {
-    "id": "2-4",
-    "title": "Pearl Milk Tea",
-    "note": "Pearls go in first.",
-    "orders": [
-      "PTTT",
-      "PMMM",
-      "GGGG"
-    ],
-    "slots": 2,
-    "world": "Pearl Grotto",
-    "tier": "normal",
-    "mode": "orders",
-    "cap": 4,
-    "cups": [
-      "GTMG",
-      "PPTT",
-      "GMGM",
-      "",
-      ""
-    ],
-    "caps": [
-      4,
-      4,
-      4,
-      4,
-      4
-    ],
-    "stats": {
-      "optimal": 10,
-      "target": 10,
-      "branching": 4.66,
-      "statesSearched": 572,
-      "casualStuckPct": 0,
-      "randomPlayStuckPct": 18,
-      "seed": 13
-    },
-    "solution": [
-      [
-        0,
-        3
-      ],
-      [
-        0,
-        4
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        2,
-        4
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        2,
-        4
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        0,
-        1
-      ],
-      [
-        0,
-        1
-      ],
-      [
-        1,
-        2
-      ]
-    ]
-  },
-  {
-    "id": "2-5",
-    "title": "Double Pearls",
-    "note": "Two cups of pearls hide everywhere.",
-    "world": "Pearl Grotto",
-    "tier": "normal",
-    "mode": "sort",
-    "cap": 4,
-    "cups": [
-      "PPGT",
-      "PPMT",
-      "PPG",
-      "PMGM",
-      "GTT",
-      "PM",
-      ""
-    ],
-    "caps": [
-      4,
-      4,
-      4,
-      4,
-      4,
-      2,
-      4
-    ],
-    "stats": {
-      "optimal": 13,
-      "target": 13,
-      "branching": 9.19,
-      "statesSearched": 84392,
-      "casualStuckPct": 1,
-      "randomPlayStuckPct": 11,
+      "randomPlayStuckPct": 20,
       "seed": 4
     },
     "solution": [
       [
         0,
-        4
-      ],
-      [
-        0,
-        2
+        5
       ],
       [
         1,
         6
       ],
       [
+        2,
+        6
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
         3,
-        1
+        6
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        5
       ],
       [
         4,
         6
       ],
       [
-        2,
-        4
-      ],
-      [
-        0,
-        2
+        4,
+        5
       ],
       [
         1,
-        0
-      ],
-      [
-        3,
         4
-      ],
-      [
-        1,
-        3
-      ],
-      [
-        3,
-        0
-      ],
-      [
-        5,
-        0
-      ],
-      [
-        5,
-        3
       ]
     ]
   },
   {
     "id": "2-6",
-    "title": "Grotto Glow",
-    "note": "Six ingredients.",
+    "title": "The Vault",
+    "note": "A cup of drinks stays locked until two cups are done.",
     "world": "Pearl Grotto",
     "tier": "normal",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "TBBM",
-      "PPTM",
-      "BMGG",
-      "SSBM",
-      "TSTG",
-      "PPSG",
+      "TGGM",
+      "MTTM",
+      "PPMG",
+      "PPGT",
       "",
       ""
     ],
@@ -1138,79 +1215,65 @@
       4,
       4,
       4,
-      4,
-      4,
       4
     ],
+    "lock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+    ],
     "stats": {
-      "optimal": 15,
-      "target": 15,
-      "branching": 6.04,
-      "statesSearched": 117601,
-      "casualStuckPct": 0,
-      "randomPlayStuckPct": 20,
-      "seed": 6
+      "optimal": 10,
+      "target": 12,
+      "branching": 5.34,
+      "statesSearched": 470,
+      "casualStuckPct": 23,
+      "randomPlayStuckPct": 42,
+      "seed": 79
     },
     "solution": [
-      [
-        0,
-        6
-      ],
-      [
-        1,
-        6
-      ],
-      [
-        2,
-        7
-      ],
-      [
-        2,
-        6
-      ],
-      [
-        0,
-        2
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        3,
-        6
-      ],
-      [
-        3,
-        2
-      ],
-      [
-        4,
-        7
-      ],
-      [
-        4,
-        0
-      ],
-      [
-        4,
-        3
-      ],
       [
         0,
         4
       ],
       [
-        5,
-        7
+        0,
+        5
       ],
       [
-        5,
+        2,
+        5
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        2,
         3
       ],
       [
         1,
-        5
+        4
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        4
       ]
     ]
   },
@@ -1298,12 +1361,12 @@
         0
       ],
       [
-        0,
-        2
+        1,
+        3
       ],
       [
-        1,
-        2
+        4,
+        5
       ]
     ]
   },
@@ -1340,7 +1403,8 @@
       "statesSearched": 60721,
       "casualStuckPct": 0,
       "randomPlayStuckPct": 4,
-      "seed": 19
+      "seed": 19,
+      "floorRelaxedTo": 5
     },
     "solution": [
       [
@@ -1400,7 +1464,7 @@
   {
     "id": "2-9",
     "title": "Moon Milk Tea",
-    "note": "Layered drinks: pour moon milk onto black tea for the customer.",
+    "note": "Pour moon milk onto black tea for the customer.",
     "orders": [
       "KKWW",
       "PKKK",
@@ -1467,15 +1531,15 @@
         0
       ],
       [
-        0,
-        1
+        2,
+        3
       ]
     ]
   },
   {
     "id": "2-10",
     "title": "Pearl Boss",
-    "note": "Boss level: one empty cup and a single jar.",
+    "note": "Boss: a single jar and a locked helper.",
     "world": "Pearl Grotto",
     "tier": "hard",
     "mode": "sort",
@@ -1487,6 +1551,7 @@
       "PGSM",
       "MTTG",
       "S",
+      "",
       ""
     ],
     "caps": [
@@ -1496,15 +1561,26 @@
       4,
       4,
       1,
+      4,
       4
+    ],
+    "lock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
     ],
     "stats": {
       "optimal": 16,
       "target": 16,
-      "branching": 4.77,
-      "statesSearched": 19885,
-      "casualStuckPct": 29,
-      "randomPlayStuckPct": 37,
+      "branching": 6.64,
+      "statesSearched": 34397,
+      "casualStuckPct": 34,
+      "randomPlayStuckPct": 31,
       "seed": 3
     },
     "solution": [
@@ -1541,36 +1617,36 @@
         3
       ],
       [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
         3,
         6
       ],
       [
-        4,
+        5,
         1
       ],
       [
         0,
-        4
-      ],
-      [
-        0,
-        1
+        7
       ],
       [
         0,
         3
       ],
       [
-        2,
-        0
+        4,
+        7
       ],
       [
         2,
         4
-      ],
-      [
-        5,
-        0
       ]
     ]
   },
@@ -1711,18 +1787,19 @@
   },
   {
     "id": "3-3",
-    "title": "Sink & Float",
-    "note": "Pearls sink, soda floats.",
+    "title": "Cracked Cup",
+    "note": "The cracked cup only takes a few more pours.",
     "world": "Fizz Falls",
     "tier": "tough",
+    "tutorial": "cracked",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "PPTF",
-      "PMMF",
-      "MT",
-      "PTFF",
-      "MT",
+      "SMTT",
+      "TGMS",
+      "TMGG",
+      "GMSS",
+      "",
       ""
     ],
     "caps": [
@@ -1730,62 +1807,70 @@
       4,
       4,
       4,
-      2,
+      4,
       4
+    ],
+    "uses": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      3
     ],
     "stats": {
       "optimal": 11,
       "target": 11,
-      "branching": 14.34,
-      "statesSearched": 107475,
-      "casualStuckPct": 6,
-      "randomPlayStuckPct": 13,
-      "seed": 40
+      "branching": 3.09,
+      "statesSearched": 2012,
+      "casualStuckPct": 31,
+      "randomPlayStuckPct": 43,
+      "seed": 11
     },
     "solution": [
       [
         0,
-        5
+        4
       ],
       [
         0,
-        2
+        5
+      ],
+      [
+        1,
+        0
       ],
       [
         1,
         5
       ],
       [
-        3,
-        5
+        2,
+        1
       ],
       [
-        0,
+        3,
+        0
+      ],
+      [
+        2,
         3
       ],
       [
         2,
-        0
-      ],
-      [
-        1,
-        2
+        4
       ],
       [
         3,
-        0
+        5
       ],
       [
         1,
         3
       ],
       [
-        4,
-        0
-      ],
-      [
-        4,
-        2
+        1,
+        4
       ]
     ]
   },
@@ -1846,20 +1931,20 @@
         0
       ],
       [
-        0,
-        2
-      ],
-      [
         1,
-        0
+        3
       ],
       [
         2,
-        0
+        1
       ],
       [
-        0,
+        3,
         1
+      ],
+      [
+        2,
+        3
       ]
     ]
   },
@@ -1872,12 +1957,12 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "TSMF",
-      "SFF",
-      "GMMF",
-      "SSTG",
-      "MGGT",
-      "T",
+      "MGS",
+      "GSGF",
+      "MMFF",
+      "MTTF",
+      "TTGS",
+      "S",
       "",
       ""
     ],
@@ -1894,19 +1979,15 @@
     "stats": {
       "optimal": 13,
       "target": 13,
-      "branching": 17.88,
-      "statesSearched": 333575,
-      "casualStuckPct": 1,
+      "branching": 18.53,
+      "statesSearched": 320687,
+      "casualStuckPct": 0,
       "randomPlayStuckPct": 5,
-      "seed": 13
+      "seed": 87
     },
     "solution": [
       [
         0,
-        1
-      ],
-      [
-        0,
         6
       ],
       [
@@ -1914,62 +1995,65 @@
         7
       ],
       [
-        0,
-        1
-      ],
-      [
-        2,
-        7
-      ],
-      [
-        2,
-        6
-      ],
-      [
-        3,
-        2
-      ],
-      [
-        3,
+        1,
         0
       ],
       [
         1,
+        6
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        2,
         3
       ],
       [
-        4,
-        0
-      ],
-      [
-        4,
-        2
-      ],
-      [
-        4,
-        6
-      ],
-      [
         5,
-        0
+        6
       ]
     ]
   },
   {
     "id": "3-6",
-    "title": "Bubble Trouble",
-    "note": "Both kinds of magic.",
+    "title": "Sink & Float",
+    "note": "Pearls sink, soda floats, and a tall jar.",
     "world": "Fizz Falls",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "PMF",
-      "PPMT",
-      "PTG",
-      "GGGT",
+      "PPTT",
       "MMFF",
-      "TF",
+      "PPMF",
+      "MTTF",
+      "",
       ""
     ],
     "caps": [
@@ -1978,66 +2062,49 @@
       4,
       4,
       4,
-      2,
-      4
+      6
     ],
     "stats": {
-      "optimal": 12,
-      "target": 13,
-      "branching": 14.8,
-      "statesSearched": 468334,
-      "casualStuckPct": 8,
-      "randomPlayStuckPct": 17,
-      "seed": 36
+      "optimal": 8,
+      "target": 11,
+      "branching": 16.41,
+      "statesSearched": 51923,
+      "casualStuckPct": 1,
+      "randomPlayStuckPct": 4,
+      "seed": 114
     },
     "solution": [
       [
         0,
-        6
-      ],
-      [
-        4,
-        6
-      ],
-      [
-        0,
         4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        1
       ],
       [
         0,
         2
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        1,
-        4
       ],
       [
         3,
-        0
+        5
       ],
       [
-        2,
-        3
-      ],
-      [
-        2,
-        0
+        3,
+        4
       ],
       [
         1,
-        2
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        5,
-        0
+        3
       ]
     ]
   },
@@ -2057,10 +2124,10 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "SSGF",
-      "GTMF",
-      "PSTM",
-      "PGSF",
+      "SMTG",
+      "PGMS",
+      "TGFF",
+      "PSSF",
       "",
       ""
     ],
@@ -2073,13 +2140,13 @@
       4
     ],
     "stats": {
-      "optimal": 13,
+      "optimal": 12,
       "target": 12,
-      "branching": 11.43,
-      "statesSearched": 31050,
-      "casualStuckPct": 5,
-      "randomPlayStuckPct": 18,
-      "seed": 13
+      "branching": 11.56,
+      "statesSearched": 32848,
+      "casualStuckPct": 1,
+      "randomPlayStuckPct": 14,
+      "seed": 3
     },
     "solution": [
       [
@@ -2087,48 +2154,44 @@
         4
       ],
       [
+        2,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
         0,
-        4
-      ],
-      [
-        1,
-        5
-      ],
-      [
-        1,
-        5
-      ],
-      [
-        2,
-        5
-      ],
-      [
-        2,
-        1
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        1,
         2
-      ],
-      [
-        1,
-        4
       ],
       [
         3,
         2
       ],
       [
-        2,
+        1,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        3,
         0
       ],
       [
         1,
-        2
+        3
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        1,
+        4
       ],
       [
         1,
@@ -2138,19 +2201,19 @@
   },
   {
     "id": "3-8",
-    "title": "Double Fizz",
-    "note": "Two cups of soda.",
+    "title": "Brittle Glass",
+    "note": "Five flavours, and one spare cup is cracked.",
     "world": "Fizz Falls",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "MFF",
-      "GGFF",
-      "MGFF",
-      "MTF",
-      "TGTF",
-      "TM",
+      "BTST",
+      "TBMM",
+      "MSSB",
+      "MTGS",
+      "BGGG",
+      "",
       ""
     ],
     "caps": [
@@ -2159,70 +2222,79 @@
       4,
       4,
       4,
-      2,
+      4,
       4
+    ],
+    "uses": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      4,
+      -1
     ],
     "stats": {
       "optimal": 13,
       "target": 13,
-      "branching": 17.86,
-      "statesSearched": 197995,
-      "casualStuckPct": 6,
-      "randomPlayStuckPct": 8,
-      "seed": 6
+      "branching": 3.06,
+      "statesSearched": 7050,
+      "casualStuckPct": 41,
+      "randomPlayStuckPct": 48,
+      "seed": 3
     },
     "solution": [
       [
-        0,
-        6
-      ],
-      [
-        2,
-        6
-      ],
-      [
-        4,
-        3
-      ],
-      [
-        5,
-        0
-      ],
-      [
-        4,
+        3,
         5
       ],
       [
-        2,
-        4
+        3,
+        6
       ],
       [
         0,
-        2
+        3
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        5
       ],
       [
         1,
-        0
+        2
       ],
       [
-        3,
-        0
-      ],
-      [
-        4,
+        0,
         1
       ],
       [
-        3,
+        4,
+        6
+      ],
+      [
+        1,
         4
+      ],
+      [
+        3,
+        1
       ],
       [
         2,
         3
-      ],
-      [
-        5,
-        4
       ]
     ]
   },
@@ -2311,7 +2383,7 @@
   {
     "id": "3-10",
     "title": "Grand Opening",
-    "note": "Boss level: the whole town is here.",
+    "note": "Boss: the whole town is here.",
     "orders": [
       "PTTF",
       "MMMF",
@@ -2388,6 +2460,369 @@
         0
       ],
       [
+        2,
+        6
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        6
+      ]
+    ]
+  },
+  {
+    "id": "4-1",
+    "title": "Into the Fog",
+    "note": "Lower layers hide in the fog until you uncover them.",
+    "world": "Foggy Hollow",
+    "tier": "easy",
+    "tutorial": "fog",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "GTTT",
+      "MGTG",
+      "GMMM",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "fog": true,
+    "stats": {
+      "optimal": 6,
+      "target": 6,
+      "branching": 3.5,
+      "statesSearched": 64,
+      "casualStuckPct": 0,
+      "randomPlayStuckPct": 0,
+      "seed": 2
+    },
+    "solution": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "4-2",
+    "title": "Misty Morning",
+    "note": "Four flavours in the fog.",
+    "world": "Foggy Hollow",
+    "tier": "tough",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "MGTT",
+      "SSMS",
+      "GGTM",
+      "STMG",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "fog": true,
+    "stats": {
+      "optimal": 10,
+      "target": 9,
+      "branching": 3.28,
+      "statesSearched": 431,
+      "casualStuckPct": 12,
+      "randomPlayStuckPct": 11,
+      "seed": 11
+    },
+    "solution": [
+      [
+        0,
+        4
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "4-3",
+    "title": "Fog Counter",
+    "note": "Customers in the fog.",
+    "orders": [
+      "TTTT",
+      "MMMM",
+      "SSSS"
+    ],
+    "slots": 2,
+    "world": "Foggy Hollow",
+    "tier": "tough",
+    "mode": "orders",
+    "cap": 4,
+    "cups": [
+      "TTSM",
+      "MMTS",
+      "TSMS",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "fog": true,
+    "stats": {
+      "optimal": 8,
+      "target": 8,
+      "branching": 3.66,
+      "statesSearched": 148,
+      "casualStuckPct": 0,
+      "randomPlayStuckPct": 0,
+      "seed": 2,
+      "floorRelaxedTo": 0
+    },
+    "solution": [
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "4-4",
+    "title": "Hidden Depths",
+    "note": "Five flavours, hidden.",
+    "world": "Foggy Hollow",
+    "tier": "tough",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "MGTG",
+      "TSSM",
+      "BTSS",
+      "TBBG",
+      "MMBG",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "fog": true,
+    "stats": {
+      "optimal": 13,
+      "target": 13,
+      "branching": 3.19,
+      "statesSearched": 775,
+      "casualStuckPct": 0,
+      "randomPlayStuckPct": 14,
+      "seed": 6
+    },
+    "solution": [
+      [
+        0,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        0,
+        4
+      ]
+    ]
+  },
+  {
+    "id": "4-5",
+    "title": "Tall Mist",
+    "note": "A tall jar in the fog.",
+    "world": "Foggy Hollow",
+    "tier": "tough",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "GMMM",
+      "GTST",
+      "GSMG",
+      "STTS",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      6
+    ],
+    "fog": true,
+    "stats": {
+      "optimal": 11,
+      "target": 11,
+      "branching": 3.32,
+      "statesSearched": 944,
+      "casualStuckPct": 13,
+      "randomPlayStuckPct": 10,
+      "seed": 35
+    },
+    "solution": [
+      [
+        0,
+        4
+      ],
+      [
         1,
         5
       ],
@@ -2397,34 +2832,539 @@
       ],
       [
         2,
+        4
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "4-6",
+    "title": "Locked Mist",
+    "note": "A locked helper opens after two cups.",
+    "world": "Foggy Hollow",
+    "tier": "tough",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "MMBT",
+      "BSGB",
+      "TMMB",
+      "SGTS",
+      "GTSG",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "lock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
+    "fog": true,
+    "stats": {
+      "optimal": 14,
+      "target": 14,
+      "branching": 1.99,
+      "statesSearched": 116,
+      "casualStuckPct": 0,
+      "randomPlayStuckPct": 35,
+      "seed": 4
+    },
+    "solution": [
+      [
+        0,
+        5
+      ],
+      [
+        1,
         0
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        5
       ],
       [
         1,
         3
       ],
       [
-        2,
+        4,
+        1
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        1,
         3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        5
       ]
     ]
   },
   {
-    "id": "4-1",
+    "id": "4-7",
+    "title": "Night Tea",
+    "note": "Layered tea in the fog.",
+    "orders": [
+      "KKWW",
+      "KKKK",
+      "WWWW",
+      "TTTT"
+    ],
+    "slots": 2,
+    "world": "Foggy Hollow",
+    "tier": "tough",
+    "mode": "orders",
+    "cap": 4,
+    "cups": [
+      "WTKT",
+      "KTTW",
+      "WKWW",
+      "WKKK",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "fog": true,
+    "stats": {
+      "optimal": 10,
+      "target": 12,
+      "branching": 5.36,
+      "statesSearched": 966,
+      "casualStuckPct": 20,
+      "randomPlayStuckPct": 15,
+      "seed": 76
+    },
+    "solution": [
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "4-8",
+    "title": "Cracked Mist",
+    "note": "A cracked cup in the fog.",
+    "world": "Foggy Hollow",
+    "tier": "tough",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "TTGS",
+      "MGTM",
+      "SGMM",
+      "GTSS",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "uses": [
+      -1,
+      -1,
+      -1,
+      -1,
+      3,
+      -1
+    ],
+    "fog": true,
+    "stats": {
+      "optimal": 11,
+      "target": 12,
+      "branching": 3.03,
+      "statesSearched": 1692,
+      "casualStuckPct": 18,
+      "randomPlayStuckPct": 26,
+      "seed": 10
+    },
+    "solution": [
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ]
+    ]
+  },
+  {
+    "id": "4-9",
+    "title": "Six in the Fog",
+    "note": "Six flavours, all hidden.",
+    "world": "Foggy Hollow",
+    "tier": "tough",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "GGGM",
+      "BTBS",
+      "MSSR",
+      "RRTR",
+      "BSBM",
+      "MTTG",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "fog": true,
+    "stats": {
+      "optimal": 16,
+      "target": 16,
+      "branching": 3.05,
+      "statesSearched": 1161,
+      "casualStuckPct": 27,
+      "randomPlayStuckPct": 25,
+      "seed": 28
+    },
+    "solution": [
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        2,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "4-10",
+    "title": "Fog Boss",
+    "note": "Boss: fog and a half jar.",
+    "world": "Foggy Hollow",
+    "tier": "hard",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "TBGG",
+      "TS",
+      "SGBG",
+      "MBTS",
+      "MSBM",
+      "TM",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      2,
+      4
+    ],
+    "fog": true,
+    "stats": {
+      "optimal": 16,
+      "target": 16,
+      "branching": 2.71,
+      "statesSearched": 1343,
+      "casualStuckPct": 31,
+      "randomPlayStuckPct": 43,
+      "seed": 6
+    },
+    "solution": [
+      [
+        0,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "5-1",
     "title": "Night Market",
-    "note": "Two half jars, one empty cup.",
+    "note": "Two half jars, one spare cup.",
     "world": "Moonlight Market",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "GT",
-      "MSTM",
-      "MT",
-      "TBSM",
-      "SBSB",
-      "GG",
-      "GB",
+      "TTMS",
+      "M",
+      "GBTM",
+      "SMG",
+      "GBTS",
+      "GS",
+      "BB",
       ""
     ],
     "caps": [
@@ -2440,77 +3380,77 @@
     "stats": {
       "optimal": 15,
       "target": 15,
-      "branching": 4.79,
-      "statesSearched": 12832,
-      "casualStuckPct": 31,
-      "randomPlayStuckPct": 37,
-      "seed": 3
+      "branching": 4.63,
+      "statesSearched": 5628,
+      "casualStuckPct": 33,
+      "randomPlayStuckPct": 32,
+      "seed": 6
     },
     "solution": [
+      [
+        0,
+        7
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        1
+      ],
       [
         2,
         0
       ],
       [
-        1,
-        2
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        3,
-        2
-      ],
-      [
-        3,
-        1
-      ],
-      [
-        3,
+        4,
         7
       ],
       [
-        0,
+        4,
+        0
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
         3
       ],
       [
         4,
-        7
-      ],
-      [
-        4,
-        1
-      ],
-      [
-        4,
-        7
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        1,
         2
       ],
       [
-        5,
-        0
+        3,
+        4
       ],
       [
-        6,
+        3,
+        1
+      ],
+      [
+        3,
         7
       ],
       [
+        5,
+        7
+      ],
+      [
+        5,
+        4
+      ],
+      [
         6,
-        0
+        2
       ]
     ]
   },
   {
-    "id": "4-2",
+    "id": "5-2",
     "title": "Moon & Fizz",
     "note": "Pearls and soda in tight spaces.",
     "world": "Moonlight Market",
@@ -2518,12 +3458,12 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "PTMF",
-      "PTTF",
-      "PMMF",
       "PMF",
-      "T",
-      "",
+      "PTM",
+      "PTF",
+      "PMMF",
+      "TT",
+      "F",
       ""
     ],
     "caps": [
@@ -2538,25 +3478,13 @@
     "stats": {
       "optimal": 13,
       "target": 13,
-      "branching": 18.11,
-      "statesSearched": 244517,
-      "casualStuckPct": 16,
-      "randomPlayStuckPct": 15,
-      "seed": 5
+      "branching": 18.16,
+      "statesSearched": 238115,
+      "casualStuckPct": 18,
+      "randomPlayStuckPct": 19,
+      "seed": 17
     },
     "solution": [
-      [
-        0,
-        3
-      ],
-      [
-        1,
-        6
-      ],
-      [
-        2,
-        6
-      ],
       [
         0,
         2
@@ -2566,16 +3494,28 @@
         1
       ],
       [
-        3,
+        1,
         6
       ],
       [
         0,
-        3
+        1
+      ],
+      [
+        2,
+        0
       ],
       [
         1,
+        2
+      ],
+      [
+        3,
         0
+      ],
+      [
+        3,
+        6
       ],
       [
         1,
@@ -2583,10 +3523,6 @@
       ],
       [
         2,
-        1
-      ],
-      [
-        3,
         1
       ],
       [
@@ -2595,14 +3531,18 @@
       ],
       [
         4,
+        1
+      ],
+      [
+        5,
         0
       ]
     ]
   },
   {
-    "id": "4-3",
+    "id": "5-3",
     "title": "Lantern Line",
-    "note": "Every jar served is a jar gone.",
+    "note": "Every jar served is a slot gone.",
     "orders": [
       "PTTT",
       "MMFF",
@@ -2615,10 +3555,10 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "TSMM",
-      "TSGF",
-      "TG",
-      "PPSF",
+      "GTSM",
+      "STFF",
+      "GT",
+      "PPSM",
       "SG",
       ""
     ],
@@ -2631,13 +3571,13 @@
       4
     ],
     "stats": {
-      "optimal": 13,
+      "optimal": 12,
       "target": 13,
-      "branching": 8.92,
-      "statesSearched": 57907,
-      "casualStuckPct": 15,
-      "randomPlayStuckPct": 18,
-      "seed": 2
+      "branching": 7.94,
+      "statesSearched": 18315,
+      "casualStuckPct": 5,
+      "randomPlayStuckPct": 19,
+      "seed": 21
     },
     "solution": [
       [
@@ -2667,6 +3607,10 @@
       [
         3,
         2
+      ],
+      [
+        0,
+        3
       ],
       [
         2,
@@ -2677,39 +3621,32 @@
         2
       ],
       [
-        1,
-        0
-      ],
-      [
-        1,
+        4,
         2
       ],
       [
-        3,
-        2
-      ],
-      [
-        2,
-        0
+        4,
+        1
       ]
     ]
   },
   {
-    "id": "4-4",
+    "id": "5-4",
     "title": "Full Moon Menu",
-    "note": "Six flavours, one spare cup.",
+    "note": "Six flavours and a locked helper.",
     "world": "Moonlight Market",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "TMTG",
-      "SRSR",
-      "RSBM",
-      "TMBB",
-      "MR",
-      "TGGG",
-      "BS",
+      "GRBT",
+      "GMTM",
+      "TB",
+      "SSRG",
+      "RGMB",
+      "MBTR",
+      "SS",
+      "",
       ""
     ],
     "caps": [
@@ -2720,90 +3657,102 @@
       4,
       4,
       2,
+      4,
       4
+    ],
+    "lock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
     ],
     "stats": {
       "optimal": 17,
       "target": 17,
-      "branching": 3.04,
-      "statesSearched": 2420,
-      "casualStuckPct": 16,
-      "randomPlayStuckPct": 25,
-      "seed": 49
+      "branching": 4.79,
+      "statesSearched": 11052,
+      "casualStuckPct": 35,
+      "randomPlayStuckPct": 19,
+      "seed": 16
     },
     "solution": [
+      [
+        2,
+        7
+      ],
+      [
+        0,
+        2
+      ],
       [
         0,
         7
       ],
       [
+        4,
+        7
+      ],
+      [
         1,
         4
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        2
       ],
       [
         5,
         7
       ],
       [
-        0,
+        1,
         5
       ],
       [
-        2,
-        0
-      ],
-      [
-        6,
+        0,
         1
       ],
       [
-        2,
-        6
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        2,
-        1
-      ],
-      [
-        4,
-        2
-      ],
-      [
-        0,
-        4
-      ],
-      [
-        0,
-        5
-      ],
-      [
-        3,
-        0
-      ],
-      [
-        3,
-        4
-      ],
-      [
-        3,
-        5
-      ],
-      [
         6,
-        0
+        3
       ]
     ]
   },
   {
-    "id": "4-5",
+    "id": "5-5",
     "title": "Pearl Market",
     "note": "Lots of pearls, tiny jars.",
     "world": "Moonlight Market",
@@ -2811,13 +3760,13 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "PM",
-      "PPTF",
       "PPMF",
       "PPTF",
-      "PTMF",
+      "PTF",
+      "PMF",
+      "PMMT",
       "T",
-      "M",
+      "P",
       ""
     ],
     "caps": [
@@ -2833,14 +3782,22 @@
     "stats": {
       "optimal": 15,
       "target": 15,
-      "branching": 19.87,
-      "statesSearched": 324049,
-      "casualStuckPct": 34,
-      "randomPlayStuckPct": 40,
-      "seed": 2
+      "branching": 20.07,
+      "statesSearched": 350501,
+      "casualStuckPct": 26,
+      "randomPlayStuckPct": 39,
+      "seed": 22
     },
     "solution": [
       [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
         1,
         7
       ],
@@ -2853,40 +3810,32 @@
         2
       ],
       [
-        0,
+        2,
         1
       ],
       [
-        2,
-        0
+        3,
+        7
       ],
       [
         3,
-        7
+        0
+      ],
+      [
+        2,
+        3
       ],
       [
         1,
-        3
-      ],
-      [
-        4,
-        7
-      ],
-      [
-        4,
-        0
-      ],
-      [
-        3,
-        4
-      ],
-      [
-        2,
-        3
+        2
       ],
       [
         4,
         2
+      ],
+      [
+        4,
+        0
       ],
       [
         1,
@@ -2898,12 +3847,12 @@
       ],
       [
         6,
-        0
+        4
       ]
     ]
   },
   {
-    "id": "4-6",
+    "id": "5-6",
     "title": "Night Owls",
     "note": "Late-night tea orders.",
     "orders": [
@@ -2918,11 +3867,11 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "WWTK",
-      "PWTK",
-      "WKTK",
-      "WTF",
-      "K",
+      "WKTF",
+      "KWKT",
+      "TKW",
+      "TKWW",
+      "P",
       ""
     ],
     "caps": [
@@ -2936,11 +3885,11 @@
     "stats": {
       "optimal": 13,
       "target": 13,
-      "branching": 6.51,
-      "statesSearched": 12275,
-      "casualStuckPct": 22,
-      "randomPlayStuckPct": 27,
-      "seed": 24
+      "branching": 6.85,
+      "statesSearched": 25290,
+      "casualStuckPct": 28,
+      "randomPlayStuckPct": 30,
+      "seed": 3
     },
     "solution": [
       [
@@ -2949,31 +3898,15 @@
       ],
       [
         1,
-        5
-      ],
-      [
-        1,
         0
       ],
       [
-        1,
+        2,
         5
       ],
       [
         2,
         1
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        2,
-        1
-      ],
-      [
-        2,
-        5
       ],
       [
         0,
@@ -2981,11 +3914,7 @@
       ],
       [
         3,
-        0
-      ],
-      [
-        3,
-        2
+        5
       ],
       [
         3,
@@ -2993,25 +3922,47 @@
       ],
       [
         2,
-        0
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        4,
+        1
       ]
     ]
   },
   {
-    "id": "4-7",
+    "id": "5-7",
     "title": "Starlit Shelf",
-    "note": "Pearls, soda and three flavours.",
+    "note": "Six flavours, a half jar and a cracked cup.",
     "world": "Moonlight Market",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "PGGT",
-      "PGFF",
-      "PTTT",
-      "MM",
-      "PMFF",
-      "GM",
+      "GSSG",
+      "GT",
+      "BRSG",
+      "BTTB",
+      "MBRM",
+      "MMST",
+      "RR",
+      "",
       ""
     ],
     "caps": [
@@ -3020,49 +3971,86 @@
       4,
       4,
       4,
+      4,
       2,
+      4,
       4
+    ],
+    "uses": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      6
     ],
     "stats": {
-      "optimal": 12,
-      "target": 15,
-      "branching": 14.32,
-      "statesSearched": 273776,
-      "casualStuckPct": 9,
-      "randomPlayStuckPct": 17,
-      "seed": 21
+      "optimal": 17,
+      "target": 16,
+      "branching": 4.65,
+      "statesSearched": 407585,
+      "casualStuckPct": 31,
+      "randomPlayStuckPct": 27,
+      "seed": 22
     },
     "solution": [
       [
-        0,
-        6
-      ],
-      [
-        2,
-        6
-      ],
-      [
-        2,
-        0
-      ],
-      [
         1,
-        2
+        7
       ],
       [
         0,
         1
       ],
       [
-        4,
-        2
+        0,
+        8
       ],
       [
         0,
-        4
+        1
       ],
       [
-        1,
+        2,
+        1
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
         0
       ],
       [
@@ -3070,34 +4058,30 @@
         3
       ],
       [
-        1,
-        4
+        4,
+        5
       ],
       [
-        5,
-        3
-      ],
-      [
-        5,
+        6,
         0
       ]
     ]
   },
   {
-    "id": "4-8",
-    "title": "Fizz Frenzy",
-    "note": "Two sodas, pearls and two teas.",
+    "id": "5-8",
+    "title": "Moonlit Fog",
+    "note": "Fog, a tall jar and a vault.",
     "world": "Moonlight Market",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "PMTF",
-      "PMMF",
-      "TFF",
-      "PFF",
-      "PMTF",
-      "TF",
+      "MMBB",
+      "TGGS",
+      "MSMS",
+      "BGTS",
+      "TGTB",
+      "",
       ""
     ],
     "caps": [
@@ -3106,57 +4090,59 @@
       4,
       4,
       4,
-      2,
-      4
+      4,
+      6
     ],
+    "lock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "fog": true,
     "stats": {
       "optimal": 15,
       "target": 15,
-      "branching": 19.44,
-      "statesSearched": 445071,
-      "casualStuckPct": 11,
-      "randomPlayStuckPct": 16,
-      "seed": 11
+      "branching": 2.71,
+      "statesSearched": 624,
+      "casualStuckPct": 3,
+      "randomPlayStuckPct": 29,
+      "seed": 53
     },
     "solution": [
       [
         0,
-        2
+        5
       ],
       [
-        1,
-        3
-      ],
-      [
-        1,
+        2,
         6
       ],
       [
-        1,
+        2,
         0
       ],
       [
         2,
-        1
+        6
       ],
       [
         0,
         2
       ],
       [
-        0,
+        3,
         6
       ],
       [
         4,
-        1
+        5
       ],
       [
-        4,
-        2
-      ],
-      [
-        0,
+        3,
         4
       ],
       [
@@ -3164,25 +4150,33 @@
         0
       ],
       [
-        4,
+        3,
+        5
+      ],
+      [
+        1,
         6
       ],
       [
-        3,
-        4
-      ],
-      [
-        5,
+        1,
         0
       ],
       [
-        5,
-        2
+        4,
+        1
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        1,
+        4
       ]
     ]
   },
   {
-    "id": "4-9",
+    "id": "5-9",
     "title": "Midnight Rush",
     "note": "Five customers, little room.",
     "orders": [
@@ -3198,11 +4192,11 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "PGSG",
-      "STBF",
-      "PBMS",
-      "BSFF",
-      "PBMT",
+      "SBMF",
+      "PBGS",
+      "PBST",
+      "TMSF",
+      "PGBF",
       "",
       ""
     ],
@@ -3218,28 +4212,16 @@
     "stats": {
       "optimal": 16,
       "target": 16,
-      "branching": 12.36,
-      "statesSearched": 283366,
-      "casualStuckPct": 25,
-      "randomPlayStuckPct": 37,
-      "seed": 10
+      "branching": 12.47,
+      "statesSearched": 352620,
+      "casualStuckPct": 35,
+      "randomPlayStuckPct": 36,
+      "seed": 2
     },
     "solution": [
       [
-        0,
+        2,
         5
-      ],
-      [
-        1,
-        6
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        2,
-        6
       ],
       [
         1,
@@ -3247,22 +4229,46 @@
       ],
       [
         4,
-        1
+        5
       ],
       [
         4,
         6
       ],
       [
-        2,
+        0,
         4
       ],
       [
         1,
-        2
+        4
+      ],
+      [
+        1,
+        6
       ],
       [
         0,
+        1
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
         1
       ],
       [
@@ -3270,42 +4276,30 @@
         0
       ],
       [
-        0,
-        2
-      ],
-      [
-        2,
-        1
-      ],
-      [
         3,
-        2
+        1
       ],
       [
         3,
         5
-      ],
-      [
-        2,
-        0
       ]
     ]
   },
   {
-    "id": "4-10",
+    "id": "5-10",
     "title": "Moonlight Boss",
-    "note": "Final boss: one empty cup, one single jar.",
+    "note": "Final boss: everything you know.",
     "world": "Moonlight Market",
     "tier": "hard",
     "mode": "sort",
     "cap": 4,
     "cups": [
+      "PMTF",
+      "PGMG",
       "PTFF",
-      "GTTM",
-      "PGF",
-      "PMTG",
-      "PGMF",
-      "M",
+      "PTF",
+      "TGMM",
+      "G",
       ""
     ],
     "caps": [
@@ -3317,27 +4311,36 @@
       1,
       4
     ],
+    "lock": [
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+    ],
     "stats": {
-      "optimal": 16,
+      "optimal": 17,
       "target": 17,
-      "branching": 12.7,
-      "statesSearched": 534463,
-      "casualStuckPct": 20,
-      "randomPlayStuckPct": 39,
-      "seed": 11
+      "branching": 8.49,
+      "statesSearched": 36703,
+      "casualStuckPct": 14,
+      "randomPlayStuckPct": 27,
+      "seed": 10
     },
     "solution": [
       [
         0,
-        6
+        3
       ],
       [
-        2,
+        1,
         6
       ],
       [
         3,
-        2
+        6
       ],
       [
         0,
@@ -3345,14 +4348,10 @@
       ],
       [
         0,
-        2
+        1
       ],
       [
-        3,
-        0
-      ],
-      [
-        1,
+        0,
         3
       ],
       [
@@ -3360,35 +4359,43 @@
         0
       ],
       [
-        2,
-        1
+        4,
+        0
       ],
       [
         4,
         6
       ],
       [
-        4,
-        3
-      ],
-      [
-        2,
+        3,
         4
       ],
       [
         3,
-        2
-      ],
-      [
-        4,
         1
       ],
       [
-        3,
-        4
+        6,
+        3
+      ],
+      [
+        1,
+        6
       ],
       [
         5,
+        6
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        1,
         2
       ]
     ]

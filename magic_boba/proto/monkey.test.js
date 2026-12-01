@@ -33,6 +33,8 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
       const n = c.querySelectorAll('.layer').length;
       if (state.cups[i] !== undefined && n !== state.cups[i].length) bad.push(`cup ${i}: ${n} layers shown, state "${state.cups[i]}"`);
     });
+    state.uses.forEach((u, i) => { if (u < -1) bad.push(`cup ${i} uses went negative: ${u}`); });
+    state.caps.forEach((cap, i) => { if (cap === 0 && state.cups[i]) bad.push(`served slot ${i} has contents "${state.cups[i]}"`); });
     state.cups.forEach((c, i) => {
       if (c.length > state.caps[i]) bad.push(`cup ${i} over capacity: "${c}" cap ${state.caps[i]}`);
       if (!/^P*[^PF]*F*$/.test(c)) bad.push(`cup ${i} breaks pearls-bottom/soda-top: "${c}"`);
@@ -67,7 +69,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
       if (act === 'restart') await page.click('#restart', { force: true });
       if (act === 'vial') await page.click('#vial', { force: true });
       if (act === 'hint') await page.click('#hint', { force: true });
-      if (act === 'level') await page.evaluate((i) => { if (!busy) { closeScreens(); load(i); } }, Math.floor(rnd() * 40));
+      if (act === 'level') await page.evaluate((i) => { if (!busy) { closeScreens(); load(i % LEVELS.length); } }, Math.floor(rnd() * 50));
       if (act === 'menu') { await page.click('#menuBtn', { force: true }); await page.waitForTimeout(150); await page.click('[data-back]:visible', { force: true }).catch(() => {}); await page.evaluate(() => closeScreens()); }
       if (act === 'solve') { // play the solver's next move, so levels actually get finished
         const m = await page.evaluate(() => { if (busy) return null; const s = Boba.solve(level, 40000, state); return s.solvable && s.path.length ? s.path[0] : null; });
@@ -77,7 +79,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
     await page.waitForTimeout(Math.floor(rnd() * 3) === 0 ? 20 : 260);
     // check at rest every few actions (and always after a fast burst settles)
     if (a % 4 === 0) {
-      await page.waitForFunction(() => !busy, null, { timeout: 15000 }).catch(() => problems.push('stuck busy for 15 s'));
+      await page.waitForFunction(() => !busy && !serving, null, { timeout: 15000 }).catch(() => problems.push('stuck busy for 15 s'));
       await page.waitForTimeout(250);
       problems = problems.concat(await check());
       if (problems.length) problems.unshift(`after action ${a} (${act}) on level ${await page.evaluate(() => level.id)}`, 'recent actions: ' + log.join(' | '), 'recent game events: ' + await page.evaluate(() => EVENTS.slice(-6).map((e) => e.name + (e.id ? ':' + e.id : '')).join(', ')));
