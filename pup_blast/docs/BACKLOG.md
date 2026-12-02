@@ -26,3 +26,17 @@ Status (1.1, build 3): 1 and 2 are built (www/js/share.js; INVITE_REWARD in main
 - **Apple Search Ads**: wait until 1.3 has 2–3 weeks of earnings per player; then $1–2/day, max cost per tap
   about $0.50, total budget cap set.
 - **Christmas event**: winter world, limited holiday pup, snow on home.
+
+## Growth ideas (parked, mapped from a DTC playbook)
+
+- **Reminder notifications** (local, no server): free dig ready, streak ending, "Mochi misses you"; win-back on
+  day 3, 7, 14, 30, then stop. Highest value item here.
+- **Shop reminder**: opened the Bone Shop and left without buying → one gentle Starter Pack nudge next visit.
+- **Comeback gift**: a free dig after 7+ days away.
+- **Custom Product Pages**: store-page variants (cute dogs vs block puzzle) for ads and social links.
+- **Clip volume**: 10–20 clips per batch; copy formats (not art) of long-running competitor ads (Meta Ad Library).
+- **Founder posts**: "I made a game" content from Eric's own account.
+- **Creator offer codes**: a Starter Pack offer code per small creator; redemptions show per code.
+- **Translated clip captions** for Japan, Brazil and Germany.
+- **VIP early access**: a public TestFlight link.
+- Later: "Which pup are you?" starter quiz; a weekly "Pup Pass" subscription; pre-orders for the next game.
