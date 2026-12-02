@@ -635,4 +635,5 @@ PB.I18N.add('de', {
   "Starter Pack: one time only.": "Starterpaket: nur einmal erhältlich.",
   "Waiting for approval. The bones arrive once it goes through": "Warte auf Freigabe. Die Knochen kommen, sobald sie durch ist",
   "Redeem a code": "Code einlösen",
+  "Dig!": "Grab!",
 });

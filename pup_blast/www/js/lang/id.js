@@ -635,4 +635,5 @@ PB.I18N.add('id', {
   "Starter Pack: one time only.": "Paket Pemula: hanya sekali.",
   "Waiting for approval. The bones arrive once it goes through": "Menunggu persetujuan. Tulang tiba setelah disetujui",
   "Redeem a code": "Tukarkan kode",
+  "Dig!": "Gali!",
 });

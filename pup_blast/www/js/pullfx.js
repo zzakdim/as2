@@ -150,12 +150,13 @@
       const bar = `<span class="copybar"><i style="--from:${from.toFixed(3)};--to:${to.toFixed(3)}"></i></span>`;
       progress = `<div class="lvl${result.leveledUp ? ' up' : ''}"><b>${line}</b>${bar}<small>+${result.refund} bones</small></div>`;
     }
-    const confetti = r === 'legendary' && !reduced()
-      ? `<div class="confetti">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 0.18}s;--t:${2.2 + (i % 5) * 0.35}s;--c:${['#ffd04a', '#ff8fab', '#62bdff', '#fff'][i % 4]}"></i>`).join('')}</div>` : '';
+    const confettiN = { epic: 16, legendary: 34 }[r] || 0;
+    const confetti = confettiN && !reduced()
+      ? `<div class="confetti">${Array.from({ length: confettiN }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 0.18}s;--t:${2.2 + (i % 5) * 0.35}s;--c:${['#ffd04a', '#ff8fab', '#62bdff', '#fff'][i % 4]}"></i>`).join('')}</div>` : '';
     sheet.innerHTML = `
       <div class="result r-${r}">
         <div class="glowbg"></div>
-        ${rank(r) >= 2 ? '<div class="rays"></div>' : ''}
+        <div class="rays"></div>
         ${confetti}
         <div class="pup-pop">${ctx.renderPup(p)}</div>
         <span class="rarity-chip">${ctx.rarityLabel(r)}</span>
@@ -324,10 +325,56 @@
   }
 
   // Every dig takes the same three taps, so the tap count never gives the rarity away. Your buddy
-  // does the digging. Then the light in the hole climbs through the rarities (sometimes it teases one
-  // more step and fizzles), the pup's ears peek out, and one last tap pulls the pup free.
+  // does the digging, each tap harder than the last. Then the light in the hole climbs through the
+  // rarities, each step stamped on screen (sometimes it teases one more and fizzles; a Legendary gets a
+  // blackout and a heartbeat first), the pup's ears peek out, and one last tap launches the pup free.
   const DIG_TAPS = 3;
   const TEASE = [0.4, 0.3, 0.25]; // chance the glow flickers toward the next rarity and falls back
+
+  // Effects placed at a point of the stage (the hole), not its center.
+  function fxAt(stage, pt, cls) {
+    const el = document.createElement('div');
+    el.className = 'fx-at' + (cls ? ' ' + cls : '');
+    el.style.left = pt.x + 'px';
+    el.style.top = pt.y + 'px';
+    stage.appendChild(el);
+    return el;
+  }
+  function shock(stage, pt, color, size, delay) {
+    if (reduced()) return;
+    const el = fxAt(stage, pt, 'shock');
+    el.style.setProperty('--cc', color);
+    el.style.setProperty('--sz', size + 'px');
+    if (delay) el.style.animationDelay = delay + 'ms';
+    setTimeout(() => el.remove(), 900 + (delay || 0));
+  }
+  // Sparkles drawn in toward the hole while it charges up. Returns a stop function.
+  function charge(stage, pt, color) {
+    if (reduced()) return () => {};
+    const timer = setInterval(() => {
+      for (let i = 0; i < 3; i++) {
+        const el = fxAt(stage, pt, 'spark-in');
+        const a = Math.random() * Math.PI * 2, d = 110 + Math.random() * 90;
+        el.style.setProperty('--fx', Math.cos(a) * d + 'px');
+        el.style.setProperty('--fy', Math.sin(a) * d * 0.7 - 30 + 'px');
+        el.style.setProperty('--cc', Math.random() < 0.3 ? '#fff' : color());
+        setTimeout(() => el.remove(), 650);
+      }
+    }, 90);
+    return () => clearInterval(timer);
+  }
+  // A word stamped over the scene: "Dig!", then each rarity as the light reaches it.
+  function stampWord(stage, html, color, size) {
+    stage.querySelectorAll('.stamp-word').forEach((w) => w.remove());
+    const el = document.createElement('div');
+    el.className = 'stamp-word';
+    el.style.setProperty('--cc', color);
+    el.style.setProperty('--fs', size + 'px');
+    el.style.setProperty('--tilt', (Math.random() * 10 - 5).toFixed(1) + 'deg');
+    el.innerHTML = html;
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
 
   function dig(sheet, result, ctx) {
     return new Promise((resolve) => {
@@ -353,19 +400,28 @@
       let fast = false;
       let idle = null;
       let pullNow = null;
+      let color = '#ffffff';
 
       const set = (k, v) => stage.style.setProperty(k, v);
-      const sky = (color, a) => { if (modal) { modal.classList.add('digging'); modal.style.setProperty('--sky', color); modal.style.setProperty('--sky-a', a); } };
+      const sky = (c, a) => { if (modal) { modal.style.setProperty('--sky', c); modal.style.setProperty('--sky-a', a); } };
+      if (modal) modal.classList.add('digging');
+      sky('#6a5acd', '.25');
       const nap = (ms) => wait(fast ? Math.min(ms, 90) : ms);
+      // The hole, in stage coordinates (the yard's viewBox puts it at 150,163 of 300x240).
+      const hole = () => {
+        const y = yard.getBoundingClientRect(), st = stage.getBoundingClientRect();
+        return { x: y.left - st.left + y.width * 0.5, y: y.top - st.top + y.height * (163 / 240) };
+      };
       const glowTo = (step, strength) => {
-        const c = COLORS[ORDER[step]];
-        set('--cc', c);
-        halo.style.setProperty('--cc', c);
+        color = COLORS[ORDER[step]];
+        set('--cc', color);
+        halo.style.setProperty('--cc', color);
         set('--g', strength.toFixed(2));
         restart(halo, 'ping');
-        sky(c, (0.18 + step * 0.12).toFixed(2));
+        sky(color, (0.3 + step * 0.16).toFixed(2));
       };
       const react = (cls) => { if (digger) restart(digger, cls); };
+      const shake = (n) => { stage.style.setProperty('--amp', n + 'px'); restart(stage, 'shake'); };
       const armIdle = () => { clearTimeout(idle); idle = setTimeout(() => { if (phase === 'dig') dig1(); }, 7000); };
 
       const dig1 = () => {
@@ -377,8 +433,13 @@
         swipe.classList.add(digs % 2 ? 'l' : 'r');
         restart(yard, 'thud');
         react('scoop');
-        ctx.sfx.dig(); ctx.haptic('MEDIUM');
-        dirtSpray(stage, 12 + digs * 3, 100 + digs * 15, '58%');
+        (ctx.sfx.digHit || ctx.sfx.dig)(digs - 1);
+        ctx.haptic(digs >= DIG_TAPS ? 'HEAVY' : 'MEDIUM');
+        shake(2 + digs * 2.5);
+        const pt = hole();
+        shock(stage, pt, '#c99a6b', 120 + digs * 50);
+        dirtSpray(fxAt(stage, pt), 14 + digs * 6, 110 + digs * 30);
+        stampWord(stage, `<b>Dig!</b>`, '#ffe3b0', 34 + digs * 12);
         const f = digs / DIG_TAPS;
         set('--h', (0.3 + f * 0.7).toFixed(2));
         set('--m', Math.max(0, 1 - f * 1.4).toFixed(2));
@@ -388,24 +449,42 @@
         if (digs >= DIG_TAPS) glow();
       };
 
-      // The hole lights up and climbs. Taps from here on speed it along.
+      // The hole lights up and climbs, each rarity stamped on screen. Taps from here on speed it along.
       const glow = async () => {
         phase = 'glow';
         clearTimeout(idle);
         hint.classList.add('gone');
-        await nap(260);
+        await nap(300);
         ctx.sfx.thunk(); ctx.haptic('HEAVY');
         react('startle');
         glowTo(0, 0.55);
-        await nap(650);
+        const stopCharge = charge(stage, hole(), () => color);
+        if (!fast) ctx.sfx.riser && ctx.sfx.riser(0.6 + target * 0.75);
+        await nap(700);
         for (let step = 1; step <= target; step++) {
+          if (step === 3 && !fast) {
+            // Legendary: the lights go out, two heartbeats, then gold.
+            stage.classList.add('blackout');
+            set('--g', '.15');
+            ctx.sfx.heart && ctx.sfx.heart(); ctx.haptic('HEAVY');
+            await wait(330);
+            ctx.haptic('HEAVY');
+            await wait(420);
+            stage.classList.remove('blackout');
+          }
           glowTo(step, 0.6 + step * 0.13);
           ctx.sfx.upgrade(step); ctx.haptic(step >= 2 ? 'HEAVY' : 'MEDIUM');
           react('hop');
           restart(yard, 'thud');
-          if (step >= 2) { yard.classList.add('beaming'); stage.classList.add('rumble'); if (!fast) burst(stage, COLORS[ORDER[step]], 6 + step * 3, 90); }
+          shake(3 + step * 3);
+          const pt = hole();
+          shock(stage, pt, color, 200 + step * 90);
+          if (step >= 2) shock(stage, pt, '#ffffff', 160 + step * 80, 120);
+          stampWord(stage, `<b>${ctx.rarityLabel(ORDER[step])}</b><i>${'!'.repeat(step)}</i>`, color, 40 + step * 10);
+          if (step >= 2) { yard.classList.add('beaming'); stage.classList.add('rumble'); }
+          if (!fast) burst(fxAt(stage, pt), color, 8 + step * 6, 110 + step * 30);
           if (step === 3) stage.classList.add('legend');
-          await nap(560 + step * 160);
+          await nap(620 + step * 170);
         }
         // The tease: the light flickers toward the next rarity... and settles back.
         if (target < 3 && !fast && Math.random() < TEASE[target]) {
@@ -423,10 +502,11 @@
           react('slump');
           await wait(450);
         }
+        stopCharge();
         peek();
       };
 
-      // Ears first. One more tap pulls the pup out (or it hops out by itself).
+      // Ears first. One more tap launches the pup out (or it hops out by itself).
       const peek = async () => {
         phase = 'peek';
         yard.classList.add('peeking');
@@ -441,11 +521,27 @@
         hint.classList.add('gone');
         react('cheer');
         yard.classList.add('burst');
-        ctx.sfx.pop(); ctx.haptic('HEAVY');
-        flash(COLORS[result.rarity]);
-        burst(stage, COLORS[result.rarity], 18 + target * 10, 150 + target * 30);
-        dirtSpray(stage, 18, 160, '58%');
-        await wait(300);
+        const pt = hole();
+        const c = COLORS[result.rarity];
+        // The pup itself flies up out of the hole toward the camera.
+        if (!reduced()) {
+          const fly = fxAt(stage, pt, 'launch');
+          fly.innerHTML = ctx.renderPup(result.pup, { plain: true });
+          fly.style.setProperty('--cc', c);
+        }
+        ctx.sfx.whoosh ? ctx.sfx.whoosh() : ctx.sfx.pop();
+        ctx.haptic('HEAVY');
+        shake(6 + target * 3);
+        shock(stage, pt, c, 320 + target * 80);
+        shock(stage, pt, '#ffffff', 260 + target * 60, 90);
+        if (target >= 1) shock(stage, pt, c, 420 + target * 90, 180);
+        stage.classList.add('launched');
+        burst(fxAt(stage, pt), c, 22 + target * 12, 170 + target * 35);
+        dirtSpray(fxAt(stage, pt), 22, 180);
+        await wait(reduced() ? 0 : 380);
+        ctx.sfx.boom ? ctx.sfx.boom(target) : ctx.sfx.pop();
+        flash(c);
+        await wait(reduced() ? 0 : 140);
         resolve();
       };
 

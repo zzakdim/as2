@@ -105,6 +105,17 @@
     // Dig sequence
     dig() { noise(0, 0.18, 0.4, 900); tone(150, 0, 0.09, 'sine', 0.12, 80); },
     sniff() { noise(0, 0.06, 0.18, 3500); noise(0.1, 0.06, 0.18, 3500); noise(0.2, 0.08, 0.2, 3000); },
+    // Each dig tap a little higher and heavier than the last.
+    digHit(n) { noise(0, 0.2, 0.42 + n * 0.06, 700 + n * 300); tone(120 + n * 30, 0, 0.12, 'sine', 0.16, 60); tone(330 * Math.pow(2, n * 3 / 12), 0.02, 0.09, 'triangle', 0.05); },
+    // A rising sweep under the rarity climb.
+    riser(dur) { tone(180, 0, dur, 'sawtooth', 0.035, 900); tone(360, 0, dur, 'triangle', 0.04, 1800); noise(0, dur, 0.08, 2600); },
+    heart() { tone(70, 0, 0.14, 'sine', 0.3, 45); tone(70, 0.2, 0.12, 'sine', 0.22, 45); },
+    whoosh() { noise(0, 0.32, 0.3, 4200); tone(300, 0, 0.3, 'sine', 0.05, 1400); },
+    boom(rank) {
+      tone(90, 0, 0.5, 'sine', 0.32, 38); noise(0, 0.45, 0.35, 1200);
+      const top = 784 * Math.pow(2, rank * 2 / 12);
+      [0, 4, 7, 12].forEach((st, i) => tone(top * Math.pow(2, st / 12) / 2, 0.04 + i * 0.05, 0.4, 'triangle', 0.07));
+    },
     // Pull sequence
     tick() { tone(1400, 0, 0.025, 'square', 0.03); },
     thunk() { tone(140, 0, 0.16, 'sine', 0.22, 70); tone(900, 0, 0.03, 'triangle', 0.05); },
