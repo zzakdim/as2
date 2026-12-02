@@ -635,5 +635,4 @@ PB.I18N.add('ja', {
   "Starter Pack: one time only.": "スターターパックは1回限り。",
   "Waiting for approval. The bones arrive once it goes through": "承認待ちです。承認されるとホネが届きます",
   "Redeem a code": "コードを使う",
-  "Dig!": "ほれ!",
 });

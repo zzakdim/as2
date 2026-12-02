@@ -468,7 +468,8 @@ p.count-done { display: block; }
 .digger.slump { animation: slump .5s ease-in-out; }
 .digger.cheer { animation: cheer .6s cubic-bezier(.3, 1.6, .5, 1) 2; }
 .dig-stage.rumble .dig-scene { animation: rumble .12s linear 6; }
-.dig-stage.legend .yard .beams rect { fill: var(--legend); opacity: .8; }
+.dig-stage.legend .yard .beams path { opacity: .95; }
+.yard .beams { mix-blend-mode: screen; }
 .dig-stage .yard .glow { transition: opacity .3s, fill .3s; }
 .dig-stage .yard .peek { filter: drop-shadow(0 0 10px var(--cc)); }
 .mini-yard { width: 100%; height: auto; overflow: visible; }
@@ -1012,3 +1013,4 @@ body:has(#modal:not([hidden])) .coach, body:has(#modal:not([hidden])) .dev-btn {
 .modal.digging .pup-pop { animation: pupSlam .7s cubic-bezier(.2, 1.3, .4, 1) both; }
 @keyframes pupSlam { 0% { transform: scale(2.2); opacity: 0; } 35% { transform: scale(.9, 1.1); opacity: 1; } 55% { transform: scale(1.12, .88); } 75% { transform: scale(.97, 1.03); } 100% { transform: none; } }
 .dig-stage .tap-hint { font: 800 20px var(--display); color: var(--bone); text-shadow: 0 3px 0 #1a1240; }
+.pt.clump { width: 10px; height: 9px; border: 1.5px solid #4f3019; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .22), inset 1px 1px 0 rgba(255, 255, 255, .18); }

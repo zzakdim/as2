@@ -285,41 +285,97 @@
 
   const PAW_PATH = '<ellipse cx="0" cy="6" rx="9" ry="7.5"/><circle cx="-10" cy="-5" r="4"/><circle cx="-3.6" cy="-11" r="4"/><circle cx="3.6" cy="-11" r="4"/><circle cx="10" cy="-5" r="4"/>';
 
-  // The yard scene. `peek` is the pup's SVG (drawn as a silhouette until it bursts out).
+  // The yard scene, drawn in the pups' own style: colour-matched outlines, the same wobbly hand-drawn
+  // line, layered shading. `peek` is the pup's SVG (drawn as a silhouette until it bursts out).
+  // Class names and the hole's centre (150,163) are what the dig animation and CSS rely on.
+  const SOIL = { lip: '#a8744a', dirt: '#93623e', deep: '#6e4529', line: '#4f3019', hi: '#c08e60' };
+  const GRASS = { top: '#7fd58a', mid: '#5fbf72', edge: '#4aa560', line: '#2c7440', hi: '#a6e8ab' };
+  const blades = (x, y, k) => {
+    const g = [[-5, -13, -1], [0, -17, 0], [5, -12, 1]].map(([dx, h, lean]) =>
+      `<path d="M${dx - 2.2} 0 C${dx - 2} ${h * 0.5} ${dx + lean * 3} ${h * 0.8} ${dx + lean * 4} ${h} C${dx + lean * 2 + 1.5} ${h * 0.6} ${dx + 2.4} ${h * 0.4} ${dx + 2.2} 0 Z"/>`).join('');
+    return `<g transform="translate(${x} ${y}) scale(${k})" fill="${GRASS.edge}" stroke="${GRASS.line}" stroke-width="1.5" stroke-linejoin="round">${g}</g>`;
+  };
+  const flower = (x, y, c, k) => {
+    const ring = shadeHex(c, -0.35);
+    const petals = [0, 72, 144, 216, 288].map((a) => `<ellipse rx="3.3" ry="4.6" cy="-4.4" transform="rotate(${a})" fill="${c}" stroke="${ring}" stroke-width="1.1"/>`).join('');
+    return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 2 C0 8 -1 12 -2 15" stroke="${GRASS.line}" stroke-width="1.6" fill="none" stroke-linecap="round"/>${petals}<circle r="2.6" fill="#ffc94a" stroke="#c98a1c" stroke-width="1"/><circle r=".9" cx="-.8" cy="-.8" fill="#fff6d0"/></g>`;
+  };
+  const pebble = (x, y, rx, ry, c) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c || '#cfc3b4'}" stroke="#7d6e5f" stroke-width="1.2"/><ellipse cx="${x - rx * 0.3}" cy="${y - ry * 0.35}" rx="${rx * 0.35}" ry="${ry * 0.25}" fill="#fff" opacity=".55"/>`;
+  function shadeHex(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    const f = (c) => Math.max(0, Math.min(255, Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
+    return '#' + ((1 << 24) | (f(n >> 16) << 16) | (f((n >> 8) & 255) << 8) | f(n & 255)).toString(16).slice(1);
+  }
+
   let yardCount = 0;
   function yardSvg(peek) {
     const u = 'y' + (++yardCount);
-    const tufts = [[40, 150], [62, 196], [236, 196], [262, 152], [118, 206], [190, 207]]
-      .map(([x, y]) => `<path d="M${x} ${y} l3 -9 l3 9 l3 -7 l2 7" stroke="#3f9a55" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
-    const flowers = [[52, 172, '#ff8fab'], [250, 176, '#ffd04a'], [84, 204, '#ffffff']]
-      .map(([x, y, c]) => `<g transform="translate(${x} ${y})"><circle r="3" cx="-3" fill="${c}"/><circle r="3" cx="3" fill="${c}"/><circle r="3" cy="-3" fill="${c}"/><circle r="3" cy="3" fill="${c}"/><circle r="2" fill="#ffb347"/></g>`).join('');
+    const W = `filter="url(#yw-${u})"`;
+    const S = `stroke="${SOIL.line}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
+    const tufts = [[40, 152, 1], [64, 198, 0.9], [238, 198, 0.95], [262, 154, 1.05], [120, 210, 0.8], [192, 211, 0.85], [100, 128, 0.7], [206, 127, 0.7]]
+      .map(([x, y, k]) => blades(x, y, k)).join('');
+    const flowers = [[50, 176, '#ff8fab', 1], [252, 178, '#ffd04a', 1], [86, 206, '#ffffff', 0.85], [222, 132, '#b9a7ff', 0.7]]
+      .map(([x, y, c, k]) => flower(x, y, c, k)).join('');
     return `<svg class="yard" viewBox="0 0 300 240" role="img" aria-label="A dirt mound in the backyard">
       <defs>
+        <filter id="yw-${u}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+        <radialGradient id="yg-${u}" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="${GRASS.top}"/><stop offset=".6" stop-color="${GRASS.mid}"/><stop offset="1" stop-color="${GRASS.edge}"/></radialGradient>
+        <linearGradient id="ys-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SOIL.dirt}"/><stop offset="1" stop-color="${SOIL.deep}"/></linearGradient>
+        <radialGradient id="yh-${u}" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#3b2515"/><stop offset=".7" stop-color="#1a0f08"/><stop offset="1" stop-color="#0d0704"/></radialGradient>
+        <linearGradient id="ym-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SOIL.lip}"/><stop offset="1" stop-color="${SOIL.dirt}"/></linearGradient>
         <radialGradient id="dg-glow-${u}"><stop offset="0" style="stop-color:#fff"/><stop offset=".35" style="stop-color:var(--cc)"/><stop offset="1" style="stop-color:var(--cc);stop-opacity:0"/></radialGradient>
         <linearGradient id="dg-col-${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--cc);stop-opacity:.75"/><stop offset="1" style="stop-color:var(--cc);stop-opacity:0"/></linearGradient>
+        <linearGradient id="yb-${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:.95"/><stop offset=".25" style="stop-color:var(--cc);stop-opacity:.85"/><stop offset="1" style="stop-color:var(--cc);stop-opacity:0"/></linearGradient>
         <clipPath id="dg-clip-${u}"><rect x="0" y="0" width="300" height="163"/></clipPath>
+        <clipPath id="ysc-${u}"><ellipse cx="150" cy="186" rx="140" ry="54"/></clipPath>
         <filter id="dg-sil-${u}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .1  0 0 0 0 .06  0 0 0 0 .14  0 0 0 1 0"/></filter>
       </defs>
-      <ellipse cx="150" cy="176" rx="146" ry="60" fill="#3f9a55"/>
-      <ellipse cx="150" cy="170" rx="140" ry="54" fill="#5fbf72"/>
-      <ellipse cx="120" cy="150" rx="70" ry="16" fill="#79d08a" opacity=".55"/>
-      ${tufts}${flowers}
-      <g class="pile pile-l"><path d="M44 172 C48 150 82 148 88 172 Z" fill="#8a5a36"/><circle cx="58" cy="164" r="3" fill="#6b4329"/><circle cx="74" cy="160" r="2.4" fill="#a8714a"/></g>
-      <g class="pile pile-r"><path d="M212 172 C218 150 252 148 256 172 Z" fill="#8a5a36"/><circle cx="228" cy="162" r="2.6" fill="#a8714a"/><circle cx="244" cy="166" r="3" fill="#6b4329"/></g>
-      <g class="holeg"><ellipse cx="150" cy="163" rx="72" ry="25" fill="#2b1a10"/><ellipse cx="150" cy="166" rx="58" ry="17" fill="#1c1009"/></g>
+      <ellipse cx="150" cy="214" rx="132" ry="26" fill="#000" opacity=".28"/>
+      <g ${W}>
+        <ellipse cx="150" cy="186" rx="140" ry="54" fill="url(#ys-${u})" ${S}/>
+        <g clip-path="url(#ysc-${u})" fill="none" stroke="${SOIL.line}" stroke-width="1.6" stroke-linecap="round" opacity=".55">
+          <path d="M22 200 C70 222 120 228 150 228 C190 228 240 220 280 200"/><path d="M40 214 C90 232 210 232 262 214" stroke-dasharray="14 9"/>
+        </g>
+        ${pebble(78, 222, 4, 2.6, '#b9ad9e')}${pebble(206, 226, 3.4, 2.2)}${pebble(140, 232, 2.6, 1.8, '#a89c8e')}
+        <ellipse cx="150" cy="170" rx="140" ry="54" fill="url(#yg-${u})" stroke="${GRASS.line}" stroke-width="2.6"/>
+        <path d="M22 160 C50 128 110 117 150 117 C196 117 252 130 278 160" stroke="${GRASS.hi}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+        <path d="M40 186 C80 214 220 214 260 186 C230 204 180 214 150 214 C120 214 70 204 40 186 Z" fill="${GRASS.edge}" opacity=".55"/>
+        <ellipse cx="96" cy="150" rx="26" ry="7" fill="${GRASS.hi}" opacity=".35"/><ellipse cx="214" cy="152" rx="20" ry="6" fill="${GRASS.hi}" opacity=".3"/>
+        ${tufts}${flowers}${pebble(40, 190, 4.4, 3)}${pebble(268, 172, 3.6, 2.6, '#bfb3a5')}
+      </g>
+      <g class="pile pile-l" ${W}><path d="M42 174 C40 160 52 150 62 154 C66 144 82 146 84 156 C94 158 94 170 88 174 Z" fill="url(#ym-${u})" ${S}/><path d="M54 160 C58 156 64 156 66 160" stroke="${SOIL.hi}" stroke-width="2.2" fill="none" stroke-linecap="round"/>${pebble(76, 166, 2.6, 2)}</g>
+      <g class="pile pile-r" ${W}><path d="M210 174 C206 160 220 150 230 155 C236 144 252 148 254 158 C262 160 262 170 256 174 Z" fill="url(#ym-${u})" ${S}/><path d="M224 161 C228 157 234 157 236 161" stroke="${SOIL.hi}" stroke-width="2.2" fill="none" stroke-linecap="round"/>${pebble(244, 167, 2.4, 1.8, '#bfb3a5')}</g>
+      <g class="holeg" ${W}>
+        <ellipse cx="150" cy="163" rx="76" ry="27" fill="${SOIL.lip}" ${S}/>
+        <ellipse cx="150" cy="165" rx="64" ry="20" fill="url(#yh-${u})"/>
+        <path d="M90 160 C104 148 196 148 210 160" stroke="${SOIL.deep}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+        <path d="M112 150 c3 6 2 10 -1 14 M186 151 c-2 5 0 9 3 12" stroke="#c9a27a" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
+      </g>
       <ellipse class="glow" cx="150" cy="163" rx="70" ry="26" fill="url(#dg-glow-${u})"/>
       <path class="column" d="M100 163 L118 20 L182 20 L200 163 Z" fill="url(#dg-col-${u})"/>
-      <g class="beams">${[-50, -25, 0, 25, 50].map((a) => `<rect x="146" y="-30" width="8" height="195" rx="4" fill="var(--cc)" opacity=".55" transform="rotate(${a} 150 163)"/>`).join('')}</g>
+      <g class="beams">${[-56, -34, -14, 0, 14, 34, 56].map((a, i) => `<path d="M147 163 L${139 - (i % 2) * 4} -40 L${161 + (i % 2) * 4} -40 L153 163 Z" fill="url(#yb-${u})" opacity="${i % 2 ? 0.5 : 0.8}" transform="rotate(${a} 150 163)"/>`).join('')}</g>
       <g clip-path="url(#dg-clip-${u})"><g class="peek"><g filter="url(#dg-sil-${u})">${peek ? `<svg x="95" y="100" width="110" height="110" viewBox="0 0 120 120" overflow="visible">${peek}</svg>` : ''}</g></g></g>
-      <g class="holeg"><path d="M78 163 A72 25 0 0 0 222 163" stroke="#a8714a" stroke-width="7" fill="none" stroke-linecap="round"/></g>
-      <g class="mound">
-        <path d="M92 168 C96 112 204 112 208 168 Z" fill="#8a5a36"/>
-        <path d="M104 160 C110 128 190 128 196 160" stroke="#a8714a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
-        <circle cx="128" cy="146" r="4" fill="#6b4329"/><circle cx="170" cy="138" r="3" fill="#6b4329"/><circle cx="152" cy="154" r="3.4" fill="#a8714a"/>
-        <path d="M138 130 l24 16 M162 130 l-24 16" stroke="#f3e2c0" stroke-width="5" stroke-linecap="round"/>
+      <g class="holeg" ${W}>
+        <path d="M74 163 C76 182 112 192 150 192 C188 192 224 182 226 163 C218 176 186 184 150 184 C114 184 82 176 74 163 Z" fill="${SOIL.lip}" ${S}/>
+        <path d="M96 178 C112 184 132 186 150 186" stroke="${SOIL.hi}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>
+        ${pebble(118, 184, 3, 2)}${pebble(184, 183, 2.6, 1.8, '#bfb3a5')}
       </g>
-      ${peek ? '' : `<g class="sign"><rect x="244" y="118" width="7" height="58" rx="3" fill="#9a6232"/><rect x="222" y="96" width="52" height="34" rx="8" fill="#d79a5e" stroke="#8a5528" stroke-width="2.5"/><g transform="translate(248 114) scale(.7)" fill="#8a5528">${PAW_PATH}</g></g>
-      <g transform="translate(64 196) rotate(-18)"><path d="M-14 -3 h28 a5 5 0 1 1 3 7 a5 5 0 1 1 -3 7 h-28 a5 5 0 1 1 -3 -7 a5 5 0 1 1 3 -7 z" fill="#fff4e2" stroke="#c9a77c" stroke-width="1.6"/></g>`}
+      <g class="mound" ${W}>
+        <path d="M88 170 C84 152 98 138 114 140 C118 124 138 116 152 122 C166 112 190 120 192 138 C208 140 218 156 212 170 Q150 180 88 170 Z" fill="url(#ym-${u})" ${S}/>
+        <path d="M96 166 Q150 176 206 166 C204 172 198 174 190 175 Q150 181 108 175 C100 174 96 171 96 166 Z" fill="${SOIL.deep}" opacity=".55"/>
+        <path d="M108 146 C112 138 122 136 128 140 M150 128 C156 122 166 122 170 128 M184 142 C190 140 196 144 198 150" stroke="${SOIL.hi}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        ${pebble(126, 158, 3.6, 2.6)}${pebble(176, 150, 2.8, 2, '#bfb3a5')}${pebble(160, 164, 2.2, 1.6, '#a89c8e')}
+        <circle cx="104" cy="160" r="2.2" fill="${SOIL.deep}"/><circle cx="196" cy="160" r="2" fill="${SOIL.deep}"/><circle cx="140" cy="134" r="1.8" fill="${SOIL.deep}"/>
+        <g stroke-linecap="round"><path d="M136 132 l28 18 M164 132 l-28 18" stroke="${SOIL.line}" stroke-width="8"/><path d="M136 132 l28 18 M164 132 l-28 18" stroke="#fbeed2" stroke-width="4.6"/></g>
+      </g>
+      ${peek ? '' : `<g class="sign" ${W}>
+        <path d="M243 120 h8 l-.6 58 h-6.8 Z" fill="#9a6232" stroke="#5a3519" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M246 128 v40" stroke="#7a4a24" stroke-width="1.4" stroke-linecap="round"/>
+        <rect x="221" y="95" width="54" height="36" rx="8" fill="#d79a5e" stroke="#5a3519" stroke-width="2.4"/>
+        <path d="M226 104 C240 101 256 106 270 103 M226 122 C242 125 256 120 270 123" stroke="#b87a42" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <circle cx="227" cy="101" r="1.6" fill="#5a3519"/><circle cx="269" cy="101" r="1.6" fill="#5a3519"/>
+        <g transform="translate(248 114) scale(.68)" fill="#7a4a24">${PAW_PATH}</g></g>
+      <g transform="translate(64 198) rotate(-18)" ${W}><path d="M-14 -3 h28 a5 5 0 1 1 3 7 a5 5 0 1 1 -3 7 h-28 a5 5 0 1 1 -3 -7 a5 5 0 1 1 3 -7 z" fill="#fff4e2" stroke="#a8835a" stroke-width="2"/><path d="M-12 0 h22" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/></g>`}
       <g class="swipe"><g fill="#f3d9b8" stroke="#6b4329" stroke-width="2">${PAW_PATH}</g></g>
     </svg>`;
   }
@@ -439,7 +495,6 @@
         const pt = hole();
         shock(stage, pt, '#c99a6b', 120 + digs * 50);
         dirtSpray(fxAt(stage, pt), 14 + digs * 6, 110 + digs * 30);
-        stampWord(stage, `<b>Dig!</b>`, '#ffe3b0', 34 + digs * 12);
         const f = digs / DIG_TAPS;
         set('--h', (0.3 + f * 0.7).toFixed(2));
         set('--m', Math.max(0, 1 - f * 1.4).toFixed(2));
@@ -556,11 +611,13 @@
 
   function moundMini() {
     return `<svg class="mini-yard" viewBox="0 0 60 50" aria-hidden="true">
-      <ellipse cx="30" cy="36" rx="28" ry="11" fill="#5fbf72"/>
+      <ellipse cx="30" cy="39" rx="28" ry="10" fill="${SOIL.deep}" stroke="${SOIL.line}" stroke-width="1.4"/>
+      <ellipse cx="30" cy="36" rx="28" ry="10" fill="${GRASS.mid}" stroke="${GRASS.line}" stroke-width="1.6"/>
+      <path d="M8 33 C16 28 44 28 52 33" stroke="${GRASS.hi}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
       <ellipse class="mini-glow" cx="30" cy="34" rx="16" ry="6"/>
-      <ellipse class="mini-hole" cx="30" cy="34" rx="12" ry="4.2" fill="#2b1a10"/>
-      <path class="mini-mound" d="M14 36 C16 16 44 16 46 36 Z" fill="#8a5a36"/>
-      <path class="mini-mound" d="M25 25 l10 6 M35 25 l-10 6" stroke="#f3e2c0" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse class="mini-hole" cx="30" cy="34" rx="12" ry="4.2" fill="#1a0f08" stroke="${SOIL.lip}" stroke-width="2"/>
+      <path class="mini-mound" d="M14 36 C12 26 20 20 26 22 C28 15 38 15 40 22 C46 22 48 30 46 36 Q30 39 14 36 Z" fill="${SOIL.lip}" stroke="${SOIL.line}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path class="mini-mound" d="M25 24 l10 6 M35 24 l-10 6" stroke="#fbeed2" stroke-width="2.4" stroke-linecap="round"/>
     </svg>`;
   }
 

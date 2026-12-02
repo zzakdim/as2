@@ -635,5 +635,4 @@ PB.I18N.add('pt', {
   "Starter Pack: one time only.": "Pacote inicial: só uma vez.",
   "Waiting for approval. The bones arrive once it goes through": "Aguardando aprovação. Os ossos chegam assim que for aprovado",
   "Redeem a code": "Resgatar código",
-  "Dig!": "Cava!",
 });
