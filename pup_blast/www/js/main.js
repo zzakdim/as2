@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const { Core, Pups, Powers, Gacha, State, Ads, Audio, PullFX, PowerFX, Levels, Store, Leaderboards, Analytics } = window.PB;
+  const { Core, Pups, Powers, Gacha, State, Ads, Audio, PullFX, PowerFX, Levels, Store, Leaderboards, Analytics, Art } = window.PB;
   const ECON = Gacha.ECONOMY;
   const { sfx, haptic } = Audio;
   const $ = (sel) => document.querySelector(sel);
@@ -1264,7 +1264,7 @@
         return `<button type="button" class="world-card locked mystery" data-world="${w.id}">
           <span class="wc-art"><b class="wc-q">?</b></span>
           <span class="wc-info"><small>World ${k + 1}</small><b>A new world</b><span class="wc-sub">Clear ${reqWorld.name} level ${req.n} to discover it</span></span>
-          <span class="wc-lock" aria-label="Locked">🔒</span></button>`;
+          <span class="wc-lock" aria-label="Locked">${Art.ICONS.lock}</span></button>`;
       }
       const done = w.levels.filter((l) => cleared(l.id)).length;
       const stars = worldStars(w);
@@ -1279,7 +1279,7 @@
         <span class="wc-info"><small>World ${k + 1}</small><b>${w.name}</b><span class="wc-sub">${sub}</span>
           <span class="wc-bar"><i style="width:${Math.round((100 * done) / w.levels.length)}%"></i></span>
           <span class="wc-meta">${done}/${w.levels.length} levels · <span class="pill-star">★</span> ${stars}/${w.levels.length * 3}</span></span>
-        ${!open ? '<span class="wc-lock" aria-label="Locked">🔒</span>' : ''}
+        ${!open ? `<span class="wc-lock" aria-label="Locked">${Art.ICONS.lock}</span>` : ''}
         ${w.id === here && open ? `<span class="wc-buddy" aria-hidden="true">${Pups.renderPup(Pups.BY_ID[state.buddy], { plain: true })}</span>` : ''}
       </button>`;
     }).join('');
@@ -1331,10 +1331,10 @@
       if (cur) currentId = l.id;
       const x = trailX(k);
       const side = x < 50 ? 'r' : 'l';
-      const badge = l.gift && !state.gifts[l.id] ? '<i class="lv-badge gift" title="A pup is trapped here">🎁</i>'
-        : l.reward.type === 'dig' && !rec.stars ? `<i class="lv-badge dig" title="Free ${verb().toLowerCase()}">⛏️</i>` : '';
+      const badge = l.gift && !state.gifts[l.id] ? `<i class="lv-badge gift" title="A pup is trapped here">${Art.ICONS.gift}</i>`
+        : l.reward.type === 'dig' && !rec.stars ? `<i class="lv-badge dig" title="Free ${verb().toLowerCase()}">${Art.ICONS.dig}</i>` : '';
       return `<button type="button" class="lv${open ? '' : ' locked'}${cur ? ' current' : ''}${rec.stars ? ' done' : ''}${rec.stars === 3 ? ' perfect' : ''}" style="left:${x}%;top:${yOf(k)}px" data-level="${l.id}" ${open ? '' : 'disabled'} aria-label="Level ${l.n}, ${l.name}${rec.stars ? `, ${rec.stars} stars` : ''}">
-        <span class="lv-n">${open ? l.n : '🔒'}</span>
+        <span class="lv-n">${open ? l.n : Art.ICONS.lock}</span>
         <span class="lv-stars">${[1, 2, 3].map((s) => `<i class="${s <= rec.stars ? 'on' : ''}">★</i>`).join('')}</span>
         <span class="lv-name ${side}">${l.name}</span>${badge}
         ${cur ? `<span class="lv-buddy">${Pups.renderPup(Pups.BY_ID[state.buddy], { plain: true })}</span>` : ''}

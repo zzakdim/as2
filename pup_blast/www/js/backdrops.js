@@ -47,8 +47,47 @@
   function sparkle(x, y, s, color, a) {
     return `<path d="M${x} ${y - s} Q${x + s * 0.15} ${y - s * 0.15} ${x + s} ${y} Q${x + s * 0.15} ${y + s * 0.15} ${x} ${y + s} Q${x - s * 0.15} ${y + s * 0.15} ${x - s} ${y} Q${x - s * 0.15} ${y - s * 0.15} ${x} ${y - s} Z" fill="${color}" opacity="${a}"/>`;
   }
-  const pine = (x, y, h, c) => `<path d="M${x} ${y - h} L${x + h * 0.32} ${y - h * 0.45} L${x + h * 0.18} ${y - h * 0.45} L${x + h * 0.4} ${y} L${x - h * 0.4} ${y} L${x - h * 0.18} ${y - h * 0.45} L${x - h * 0.32} ${y - h * 0.45} Z" fill="${c}"/>`;
-  const blobTree = (x, y, h, c) => `<rect x="${x - h * 0.05}" y="${y - h * 0.5}" width="${h * 0.1}" height="${h * 0.5}" fill="${c}"/><circle cx="${x}" cy="${y - h * 0.62}" r="${h * 0.3}" fill="${c}"/><circle cx="${x - h * 0.22}" cy="${y - h * 0.5}" r="${h * 0.2}" fill="${c}"/><circle cx="${x + h * 0.22}" cy="${y - h * 0.48}" r="${h * 0.22}" fill="${c}"/>`;
+  // Lighten or darken a #rrggbb colour (amt -1…1), for rim light and shade on silhouettes.
+  function tint(hex, amt) {
+    const n = parseInt(hex.slice(1), 16), to = amt > 0 ? 255 : 0, a = Math.abs(amt);
+    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((ch) => Math.round(ch + (to - ch) * a).toString(16).padStart(2, '0')).join('');
+  }
+  // A pine of four ragged tiers, each lit along its upper-left edge by the moon.
+  function pine(x, y, h, c) {
+    const r = rng(Math.round(x * 13 + h * 7));
+    const rim = tint(c, 0.16), deep = tint(c, -0.25);
+    let back = '', front = '';
+    for (let t = 0; t < 4; t++) {
+      const top = y - h + t * h * 0.2, base = y - h * (0.62 - t * 0.17), w = h * (0.17 + t * 0.075);
+      const teeth = 3 + t;
+      let d = `M${x} ${top.toFixed(1)} Q${(x + w * 0.3).toFixed(1)} ${(top + (base - top) * 0.5).toFixed(1)} ${(x + w).toFixed(1)} ${base.toFixed(1)}`;
+      for (let k = 1; k <= teeth; k++) {
+        const px = x + w - (2 * w * k) / teeth, up = (base - (h * 0.05) * (0.6 + r() * 0.6));
+        d += ` L${(px + w / teeth).toFixed(1)} ${up.toFixed(1)} L${px.toFixed(1)} ${(base + (r() - 0.5) * h * 0.03).toFixed(1)}`;
+      }
+      d += ` Q${(x - w * 0.3).toFixed(1)} ${(top + (base - top) * 0.5).toFixed(1)} ${x} ${top.toFixed(1)} Z`;
+      back += `<path d="${d}" fill="${rim}" transform="translate(${(-h * 0.018).toFixed(1)} ${(-h * 0.014).toFixed(1)})"/>`;
+      front += `<path d="${d}" fill="${c}"/><path d="${d}" fill="${deep}" opacity=".5" transform="translate(${(w * 0.25).toFixed(1)} ${(h * 0.03).toFixed(1)}) scale(.8)" transform-origin="${x} ${base.toFixed(1)}"/>`;
+    }
+    return `<path d="M${x - h * 0.035} ${y} L${x - h * 0.02} ${y - h * 0.3} L${x + h * 0.02} ${y - h * 0.3} L${x + h * 0.035} ${y} Z" fill="${deep}"/>${back}${front}`;
+  }
+  // A leafy tree: a tapered trunk with two branches and a lumpy, cloud-like crown, moonlit on its
+  // upper-left lumps and shaded underneath.
+  function blobTree(x, y, h, c) {
+    const r = rng(Math.round(x * 31 + h * 3));
+    const rim = tint(c, 0.16), deep = tint(c, -0.28);
+    const cx = x + (r() - 0.5) * h * 0.04, cy = y - h * 0.64;
+    const lumps = [[cx, cy, h * 0.24]];
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + r() * 0.5;
+      lumps.push([cx + Math.cos(a) * h * 0.24, cy + Math.sin(a) * h * 0.17, h * (0.11 + r() * 0.08)]);
+    }
+    const circles = (fill, dx, dy, k) => lumps.map(([lx, ly, lr]) => `<circle cx="${(lx + dx).toFixed(1)}" cy="${(ly + dy).toFixed(1)}" r="${(lr * k).toFixed(1)}" fill="${fill}"/>`).join('');
+    const trunk = `<path d="M${x - h * 0.07} ${y} Q${x - h * 0.03} ${y - h * 0.25} ${x - h * 0.035} ${y - h * 0.55} L${x + h * 0.035} ${y - h * 0.55} Q${x + h * 0.03} ${y - h * 0.25} ${x + h * 0.07} ${y} Z" fill="${deep}"/>`
+      + `<path d="M${x} ${y - h * 0.32} Q${x - h * 0.1} ${y - h * 0.4} ${x - h * 0.16} ${y - h * 0.52} M${x + h * 0.01} ${y - h * 0.38} Q${x + h * 0.1} ${y - h * 0.44} ${x + h * 0.15} ${y - h * 0.56}" stroke="${deep}" stroke-width="${(h * 0.035).toFixed(1)}" stroke-linecap="round" fill="none"/>`;
+    const under = lumps.filter(([, ly]) => ly > cy).map(([lx, ly, lr]) => `<circle cx="${(lx + lr * 0.15).toFixed(1)}" cy="${(ly + lr * 0.3).toFixed(1)}" r="${(lr * 0.75).toFixed(1)}" fill="${deep}" opacity=".55"/>`).join('');
+    return trunk + circles(rim, -h * 0.022, -h * 0.026, 1) + circles(c, 0, 0, 1) + under;
+  }
   function fence(y, c, gap) {
     let out = `<rect x="0" y="${y + 14}" width="${W}" height="5" fill="${c}"/><rect x="0" y="${y + 34}" width="${W}" height="5" fill="${c}"/>`;
     for (let x = 4; x < W; x += gap) out += `<path d="M${x} ${y + 52} V${y + 6} L${x + 6} ${y} L${x + 12} ${y + 6} V${y + 52} Z" fill="${c}"/>`;
@@ -188,7 +227,7 @@
     `<rect width="${W}" height="${H}" fill="url(#s)"/>${L('far', stars(17, 24, 260, '#fff', 0.45))}
      <circle cx="120" cy="380" r="170" fill="url(#sun)"/>
      ${L('far', `<path d="${hill(31, 508, 14, 0.014)}" fill="url(#h1)"/>`)}
-     ${L('mid', `<g transform="translate(300 560)"><path d="M-10 0 Q-6 -120 -30 -200 M-8 -100 Q30 -150 70 -170 M-14 -150 Q-60 -190 -90 -200" stroke="#2a1614" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="-30" cy="-230" r="70" fill="#5a2a1e" opacity=".85"/><circle cx="40" cy="-200" r="60" fill="#6a321e" opacity=".8"/><circle cx="-90" cy="-200" r="50" fill="#5a2a1e" opacity=".8"/><circle cx="10" cy="-260" r="40" fill="#7a3a20" opacity=".6"/></g>${fence(540, '#2c1a17', 28)}`)}
+     ${L('mid', `<g opacity=".92">${blobTree(300, 566, 330, '#5a2a1e')}</g>${fence(540, '#2c1a17', 28)}`)}
      ${L('near', `<path d="${hill(33, 616, 8, 0.02)}" fill="url(#h2)"/>
        ${Array.from({ length: 26 }, () => leaf((r5() * W).toFixed(0), (640 + r5() * 200).toFixed(0), (0.8 + r5()).toFixed(2), (r5() * 360).toFixed(0), ['#c9702a', '#a8452a', '#d9a03a'][Math.floor(r5() * 3)], (0.25 + r5() * 0.25).toFixed(2))).join('')}`)}
      ${L('mid', Array.from({ length: 10 }, () => leaf((r5() * W).toFixed(0), (60 + r5() * 480).toFixed(0), (0.7 + r5() * 0.6).toFixed(2), (r5() * 360).toFixed(0), '#e8743a', (0.15 + r5() * 0.15).toFixed(2))).join(''))}`);
