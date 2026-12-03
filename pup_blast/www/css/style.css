@@ -771,10 +771,10 @@ body:has(#modal:not([hidden])) .coach, body:has(#modal:not([hidden])) .dev-btn {
 .board-list b { font-variant-numeric: tabular-nums; }
 
 /* ---------- worlds 3-5 */
-.board[data-world="w3"] { --well: #e6c98f; --grid: #b08a52; }
+.board[data-world="w3"] { --well: #b8965e; --grid: #7d5f35; }
 .board[data-world="w4"] { --well: #dfe9f5; --grid: #8ea6c4; }
 .board[data-world="w5"] { --well: #6b4a2e; --grid: #45301d; }
-.mini-board[data-world="w3"] { --well: #e6c98f; --grid: #b08a52; }
+.mini-board[data-world="w3"] { --well: #b8965e; --grid: #7d5f35; }
 .mini-board[data-world="w4"] { --well: #dfe9f5; --grid: #8ea6c4; }
 .mini-board[data-world="w5"] { --well: #6b4a2e; --grid: #45301d; }
 .cell .buried-bone { position: absolute; inset: 18%; width: 64%; height: 64%; color: #8a5a28; opacity: .75; }
