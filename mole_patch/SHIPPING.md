@@ -116,5 +116,6 @@ version must not have release notes.
 
 - **Age rating upload rejected:** Apple adds questions now and then. Run `bundle update fastlane` and compare
   `fastlane/age_rating.json` with the fields fastlane lists in the error.
-- **Price not set:** set Free once in App Store Connect › Pricing and Availability.
+- **Price:** set Free once in App Store Connect › Pricing and Availability (fastlane can't set prices any more).
+- **App name:** the store name is "Mole Patch: Logic Puzzle" (plain "Mole Patch" belongs to another developer).
 - **Signing errors in `beta`:** check `TEAM_ID`, and that the API key has the App Manager or Admin role.
