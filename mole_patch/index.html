@@ -232,6 +232,11 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   width: min(100%, 360px); background: var(--panel); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
   border: 2px solid var(--line); box-shadow: var(--shadow); animation: cardIn .26s cubic-bezier(.2, 1.5, .5, 1);
 }
+.adcard.att { text-align: center; align-items: center; padding: 22px 20px; }
+.adcard.att svg { width: 80px; height: 80px; }
+.adcard.att h2 { font-family: var(--display); font-size: 1.4rem; margin: 0; text-wrap: balance; }
+.adcard.att p { margin: 0; color: var(--muted); font-weight: 700; font-size: .92rem; line-height: 1.45; }
+.adcard.att .btn { min-width: 200px; margin-top: 6px; }
 .adtop { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .adlabel { background: var(--ink); color: var(--bg); border-radius: 6px; padding: 2px 8px; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
 .adbody {
@@ -371,6 +376,16 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   </div>
   <div id="worlds"></div>
 </section>
+
+<div class="admodal" id="attIntro" hidden role="dialog" aria-modal="true" aria-labelledby="attTitle">
+  <div class="adcard att">
+    <svg viewBox="0 0 100 100"><use href="#mole"/></svg>
+    <h2 id="attTitle">Ads keep the garden free</h2>
+    <p>Mole Patch is free. Extra hints are paid for by optional ads.</p>
+    <p>Next, iOS will ask whether those ads may use your activity in other apps to be more relevant. Either answer is fine: the game works exactly the same.</p>
+    <button class="btn" id="attGo" type="button">Continue</button>
+  </div>
+</div>
 
 <div class="admodal" id="ad" hidden role="dialog" aria-modal="true" aria-labelledby="adTitle">
   <div class="adcard">
@@ -845,7 +860,23 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     sniff: { unit: "ca-app-pub-3940256099942544/1712485313", count: 2 },
   };
   let adsSetup = null, adReady = null; // adReady: { placement, loaded: Promise<boolean> } (the SDK holds one rewarded ad at a time)
-  function setupAds() { // once per launch: start the SDK, then show Google's privacy consent form where the law requires it
+  // Apple requires the App Tracking Transparency prompt before anything that could track, including starting the
+  // ad SDK. On first launch: a short explainer card, then (from that tap, so the app is active) Apple's prompt.
+  let trackingAsked = null;
+  function askTracking() {
+    return trackingAsked ||= (async () => {
+      const A = Native.plugins.AdMob;
+      const t = await A.trackingAuthorizationStatus().catch(() => null);
+      if (t?.status !== "notDetermined") return;
+      await new Promise(resolve => {
+        const card = $("attIntro"); card.hidden = false; $("attGo").focus();
+        $("attGo").onclick = () => { card.hidden = true; resolve(); };
+      });
+      await A.requestTrackingAuthorization().catch(() => {});
+    })();
+  }
+  function startAds() { return askTracking().then(setupAds).then(() => preloadAd("hint")).catch(() => {}); }
+  function setupAds() { // once per launch, only after askTracking(): start the SDK, then show Google's privacy consent form where the law requires it
     return adsSetup ||= (async () => {
       const A = Native.plugins.AdMob;
       await A.initialize({ initializeForTesting: AD_CONFIG.testing });
@@ -860,10 +891,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   async function nativeRewardedAd(placement) {
     const A = Native.plugins.AdMob;
     try {
+      await askTracking(); // normally already answered at first launch
       await setupAds();
-      // Apple's App Tracking Transparency prompt, asked the first time an ad is about to play
-      const t = await A.trackingAuthorizationStatus().catch(() => null);
-      if (t?.status === "notDetermined") await A.requestTrackingAuthorization().catch(() => {});
       for (let i = 0; i < AD_CONFIG[placement].count; i++) {
         const ready = adReady?.placement === placement ? adReady.loaded : preloadAd(placement);
         const loaded = (await ready) || (await preloadAd(placement));
@@ -1141,6 +1170,6 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   const saved = window.claude?.hot?.data;
   if (saved?.S?.n && saved.S.undo) { S = saved.S; showView(saved.view || "game"); render(true); }
   else { newGame(nextLevel()); showView("home"); }
-  if (Native.isNative && Native.plugins.AdMob) setupAds().then(() => preloadAd("hint")).catch(() => {});
+  if (Native.isNative && Native.plugins.AdMob) startAds();
 })();
 </script>

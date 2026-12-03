@@ -88,7 +88,10 @@ version must not have release notes.
 
 ## Phone checks before `release`
 
-- [ ] First hint in a level is free. Second hint: tracking prompt (first time), then an ad; the hint arrives only after it finishes.
+- [ ] Fresh install: the "Ads keep the garden free" card appears at launch; Continue shows Apple's tracking prompt.
+      (Settings › Privacy & Security › Tracking › "Allow Apps to Request to Track" must be on, or iOS skips the prompt.)
+- [ ] Screen-record that fresh-install flow on the phone: App Review asks for it, attached to your reply and linked in the review notes.
+- [ ] First hint in a level is free. Second hint: an ad; the hint arrives only after it finishes.
 - [ ] Sniff out: two ads in a row, then a mole. Close either early: no mole.
 - [ ] Close a hint ad early: no hint.
 - [ ] Airplane mode: hints are free with a note, and the game works offline.
