@@ -50,7 +50,8 @@ and one command uploads it.
      not by you; separate units also let you compare earnings per placement in AdMob.
    - `Info.plist` › `SKAdNetworkItems`: paste Google's full list from the
      [Google Mobile Ads iOS quick start](https://developers.google.com/admob/ios/quick-start) (only Google's own ID is in now).
-   - AdMob › Privacy & messaging: create the European consent message and the iOS tracking (IDFA) explainer.
+   - AdMob › Privacy & messaging: create the European consent message. Do **not** create an IDFA explainer:
+     the app does not track (no tracking prompt, non-personalized ads only).
    - `site/app-ads.txt`: your publisher ID, hosted at the root of the domain in your listing's marketing or support URL.
 6. **Check the privacy answers** in `fastlane/app_privacy_details.json` against Google's current
    "Prepare for Apple's App Store data disclosure requirements" page for the Mobile Ads SDK. They are a legal
@@ -88,9 +89,7 @@ version must not have release notes.
 
 ## Phone checks before `release`
 
-- [ ] Fresh install: the "Ads keep the garden free" card appears at launch; Continue shows Apple's tracking prompt.
-      (Settings › Privacy & Security › Tracking › "Allow Apps to Request to Track" must be on, or iOS skips the prompt.)
-- [ ] Screen-record that fresh-install flow on the phone: App Review asks for it, attached to your reply and linked in the review notes.
+- [ ] Fresh install: no tracking prompt appears, ever.
 - [ ] First hint in a level is free. Second hint: an ad; the hint arrives only after it finishes.
 - [ ] Sniff out: two ads in a row, then a mole. Close either early: no mole.
 - [ ] Close a hint ad early: no hint.

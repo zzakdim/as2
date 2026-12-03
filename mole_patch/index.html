@@ -232,11 +232,6 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   width: min(100%, 360px); background: var(--panel); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
   border: 2px solid var(--line); box-shadow: var(--shadow); animation: cardIn .26s cubic-bezier(.2, 1.5, .5, 1);
 }
-.adcard.att { text-align: center; align-items: center; padding: 22px 20px; }
-.adcard.att svg { width: 80px; height: 80px; }
-.adcard.att h2 { font-family: var(--display); font-size: 1.4rem; margin: 0; text-wrap: balance; }
-.adcard.att p { margin: 0; color: var(--muted); font-weight: 700; font-size: .92rem; line-height: 1.45; }
-.adcard.att .btn { min-width: 200px; margin-top: 6px; }
 .adtop { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .adlabel { background: var(--ink); color: var(--bg); border-radius: 6px; padding: 2px 8px; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
 .adbody {
@@ -362,7 +357,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   <h1>Mole Patch</h1>
   <p class="tag">One mole hides in every garden bed. Work out where, without guessing.</p>
   <div class="stack">
-    <button class="btn" id="play" type="button">Play<small id="playSub">Practice</small></button>
+    <button class="btn" id="play" type="button">Play<small id="playSub">Level 1</small></button>
     <button class="btn ghost" id="openLevels" type="button">Choose a level</button>
   </div>
   <div class="progress" id="progress"></div>
@@ -376,16 +371,6 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   </div>
   <div id="worlds"></div>
 </section>
-
-<div class="admodal" id="attIntro" hidden role="dialog" aria-modal="true" aria-labelledby="attTitle">
-  <div class="adcard att">
-    <svg viewBox="0 0 100 100"><use href="#mole"/></svg>
-    <h2 id="attTitle">Ads keep the garden free</h2>
-    <p>Mole Patch is free. Extra hints are paid for by optional ads.</p>
-    <p>Next, iOS will ask whether those ads may use your activity in other apps to be more relevant. Either answer is fine: the game works exactly the same.</p>
-    <button class="btn" id="attGo" type="button">Continue</button>
-  </div>
-</div>
 
 <div class="admodal" id="ad" hidden role="dialog" aria-modal="true" aria-labelledby="adTitle">
   <div class="adcard">
@@ -423,7 +408,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 <main class="app" id="app" hidden>
   <header>
     <button class="back" id="toLevels" type="button">‹ Levels</button>
-    <div class="ttl"><h1 id="title">Practice</h1><span class="sub" id="worldName"></span></div>
+    <div class="ttl"><h1 id="title">Level 1</h1><span class="sub" id="worldName"></span></div>
     <button class="iconbtn" id="gearGame" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
   </header>
 
@@ -561,11 +546,10 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   const LAST_LEVEL = LEVELS.length - 1;
   function levelInfo(level) {
     const L = LEVELS[level];
-    if (level === 0) return { n: L.n, world: { name: "Practice", color: "--r6" }, guesses: 0 };
     const w = WORLDS.find(w => level >= w.from && level <= w.to);
     return { n: L.n, guesses: L.guesses, world: w };
   }
-  const levelName = level => level === 0 ? "Practice" : `Level ${level}`;
+  const levelName = level => `Level ${level}`;
   function makeLevel(level) {
     const L = LEVELS[level];
     return { n: L.n, sol: [...L.sol].map(Number), beds: L.beds.map(r => [...r].map(c => GLYPHS.indexOf(c))) };
@@ -587,7 +571,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (pending) { clearTimeout(pending.timer); pending = null; }
     drag = null; lastTap = null;
     hideOverlay();
-    say(level === 0 ? "Bed A is a single square. Double-tap it to dig up your first mole." : "");
+    say(isFirstGame() ? "Tap a square to mark it empty. Double-tap a square to dig for a mole." : "");
     render(true);
     if (view === "game") Sfx.play("start");
   }
@@ -661,21 +645,21 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     $("title").textContent = levelName(S.level);
     const w = levelInfo(S.level).world;
     const flips = levelInfo(S.level).guesses;
-    $("worldName").textContent = S.level === 0 ? `${S.n}×${S.n} warm-up` : `${w.name} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? "one 50/50" : flips + " 50/50s"}` : ""}`;
+    $("worldName").textContent = `${w.name} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? "one 50/50" : flips + " 50/50s"}` : ""}`;
     const left = n - found(), leftEl = $("left");
     if (leftEl.textContent !== String(left)) { leftEl.textContent = left; if (!rebuild) replay(leftEl, "bump"); }
     $("time").textContent = S.time;
     $("timePill").hidden = !settings.timer;
-    $("tip").hidden = S.level !== 0;
+    $("tip").hidden = !isFirstGame();
     const heartsEl = $("hearts");
     if (heartsEl.dataset.lives !== String(S.lives)) {
       const lostNow = !rebuild && +heartsEl.dataset.lives > S.lives;
       heartsEl.dataset.lives = S.lives;
       heartsEl.innerHTML = Array.from({ length: LIVES }, (_, i) => `<svg class="${i < S.lives ? "" : "gone"}${lostNow && i === S.lives ? " lost" : ""}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
     }
-    // practice is all free; elsewhere the first hint per level is free, then hints cost an ad and sniffs a long ad
-    $("hintCount").textContent = S.level === 0 || S.freeHints > 0 ? "FREE" : "AD";
-    $("sniffCount").textContent = S.level === 0 ? "FREE" : "AD";
+    // the first hint per level is free; then hints cost an ad and sniffs a long ad
+    $("hintCount").textContent = S.freeHints > 0 ? "FREE" : "AD";
+    $("sniffCount").textContent = "AD";
     $("tSniff").disabled = S.over || adBusy;
     $("tHint").disabled = S.over || adBusy;
     $("tUndo").disabled = !S.undo.length || S.over;
@@ -860,23 +844,9 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     sniff: { unit: "ca-app-pub-3940256099942544/1712485313", count: 2 },
   };
   let adsSetup = null, adReady = null; // adReady: { placement, loaded: Promise<boolean> } (the SDK holds one rewarded ad at a time)
-  // Apple requires the App Tracking Transparency prompt before anything that could track, including starting the
-  // ad SDK. On first launch: a short explainer card, then (from that tap, so the app is active) Apple's prompt.
-  let trackingAsked = null;
-  function askTracking() {
-    return trackingAsked ||= (async () => {
-      const A = Native.plugins.AdMob;
-      const t = await A.trackingAuthorizationStatus().catch(() => null);
-      if (t?.status !== "notDetermined") return;
-      await new Promise(resolve => {
-        const card = $("attIntro"); card.hidden = false; $("attGo").focus();
-        $("attGo").onclick = () => { card.hidden = true; resolve(); };
-      });
-      await A.requestTrackingAuthorization().catch(() => {});
-    })();
-  }
-  function startAds() { return askTracking().then(setupAds).then(() => preloadAd("hint")).catch(() => {}); }
-  function setupAds() { // once per launch, only after askTracking(): start the SDK, then show Google's privacy consent form where the law requires it
+  // The app does not track: it never asks for App Tracking Transparency and requests non-personalized ads only (npa).
+  function startAds() { return setupAds().then(() => preloadAd("hint")).catch(() => {}); }
+  function setupAds() { // once per launch: start the SDK, then show Google's privacy consent form where the law requires it
     return adsSetup ||= (async () => {
       const A = Native.plugins.AdMob;
       await A.initialize({ initializeForTesting: AD_CONFIG.testing });
@@ -884,14 +854,13 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     })();
   }
   function preloadAd(placement = "hint") {
-    const loaded = Native.plugins.AdMob.prepareRewardVideoAd({ adId: AD_CONFIG[placement].unit, isTesting: AD_CONFIG.testing }).then(() => true, () => false);
+    const loaded = Native.plugins.AdMob.prepareRewardVideoAd({ adId: AD_CONFIG[placement].unit, isTesting: AD_CONFIG.testing, npa: true }).then(() => true, () => false);
     adReady = { placement, loaded };
     return loaded;
   }
   async function nativeRewardedAd(placement) {
     const A = Native.plugins.AdMob;
     try {
-      await askTracking(); // normally already answered at first launch
       await setupAds();
       for (let i = 0; i < AD_CONFIG[placement].count; i++) {
         const ready = adReady?.placement === placement ? adReady.loaded : preloadAd(placement);
@@ -929,7 +898,6 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   // runs the ad for a placement; returns a note to show ("" normally), or null when the player gets nothing
   let adBusy = false;
   async function payWithAd(placement, label) {
-    if (S.level === 0) return ""; // practice is free
     adBusy = true; render();
     const result = await Ads.rewarded(placement);
     adBusy = false; render();
@@ -958,7 +926,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (S.over || adBusy) return;
     let freeNote = "";
     if (!planHint()) { say("No step found. Try Sniff out to reveal a mole."); return; }
-    if (S.freeHints > 0) { S.freeHints--; freeNote = S.level === 0 ? "" : "Free hint used. "; }
+    if (S.freeHints > 0) { S.freeHints--; freeNote = "Free hint used. "; }
     else { freeNote = await payWithAd("hint", "hint"); if (freeNote === null) return; }
     const step = S.over ? null : planHint();
     if (!step) return;
@@ -1092,8 +1060,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   });
   const cleared = l => (progress.best[l] || 0) > 0;
   const unlocked = l => l <= 1 || cleared(l - 1);
+  const isFirstGame = () => S?.level === 1 && !cleared(1); // first-time help on Level 1
   function nextLevel() {
-    if (!cleared(0) && !cleared(1)) return 0;
     for (let l = 1; l <= LAST_LEVEL; l++) if (!cleared(l)) return l;
     return LAST_LEVEL;
   }
@@ -1111,7 +1079,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   }
   function renderHome() {
     const n = nextLevel(), done = Object.keys(progress.best).filter(l => +l > 0 && cleared(+l)).length;
-    $("playSub").textContent = n === 0 ? "Start with practice" : `Level ${n} · ${levelInfo(n).world.name}`;
+    $("playSub").textContent = `Level ${n} · ${levelInfo(n).world.name}`;
     $("progress").textContent = done ? `${done} of ${LAST_LEVEL} levels cleared` : "";
   }
   const heartsRow = lives => `<span class="stars">${[0, 1, 2].map(i => `<svg class="${i < lives ? "" : "off"}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("")}</span>`;
@@ -1119,10 +1087,10 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     const open = unlocked(level), best = progress.best[level] || 0, isNext = level === nextLevel() && !cleared(level);
     return `<button class="tile${open ? "" : " locked"}${isNext ? " next" : ""}${extra}" type="button" data-level="${level}" ${open ? "" : "aria-disabled=\"true\""}
       aria-label="${levelName(level)}${open ? (best ? `, cleared with ${best} hearts` : "") : ", locked"}">
-      ${level === 0 ? "Practice" : level}${open ? (best ? heartsRow(best) : "") : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>`}</button>`;
+      ${level}${open ? (best ? heartsRow(best) : "") : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>`}</button>`;
   }
   function renderLevels() {
-    let html = `<div class="world" style="--wc:var(--r6)"><h2>Start here <small>5×5</small></h2><div class="tiles">${tile(0, " wide")}</div></div>`;
+    let html = "";
     for (const w of WORLDS) {
       const sizes = [...new Set(w.sizes)], range = sizes.length > 1 ? `${sizes[0]}×${sizes[0]} to ${sizes.at(-1)}×${sizes.at(-1)}` : `${sizes[0]}×${sizes[0]}`;
       const tiles = [];
@@ -1168,7 +1136,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
   window.claude?.hot?.snapshot?.(() => ({ S, view }));
   const saved = window.claude?.hot?.data;
-  if (saved?.S?.n && saved.S.undo) { S = saved.S; showView(saved.view || "game"); render(true); }
+  if (saved?.S?.n && saved.S.undo && saved.S.level >= 1) { S = saved.S; showView(saved.view || "game"); render(true); }
   else { newGame(nextLevel()); showView("home"); }
   if (Native.isNative && Native.plugins.AdMob) startAds();
 })();

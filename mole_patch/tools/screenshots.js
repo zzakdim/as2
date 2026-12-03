@@ -16,11 +16,10 @@ const fakeNative = () => {
     Haptics: { impact: ok(), notification: ok() },
     Preferences: { get: ok({ value: null }), set: ok() },
     AdMob: { initialize: ok(), requestConsentInfo: ok({ status: "NOT_REQUIRED" }), showConsentForm: ok(),
-      trackingAuthorizationStatus: ok({ status: "authorized" }), requestTrackingAuthorization: ok(),
       prepareRewardVideoAd: ok({}), showRewardVideoAd: ok({ amount: 1 }) },
   } };
   // a player partway through the game
-  const best = {}; for (let l = 0; l <= 37; l++) best[l] = l % 5 === 3 ? 2 : 3;
+  const best = {}; for (let l = 1; l <= 37; l++) best[l] = l % 5 === 3 ? 2 : 3;
   localStorage.setItem("molepatch.progress.v1", JSON.stringify({ best }));
   // lets the script set a realistic solve time for the win screen
   window.claude = { hot: { snapshot(fn) { window.__state = fn; } } };
