@@ -56,7 +56,9 @@ platform :ios do
   # Info.plist gets the app ID here; tools/build_web.js puts the ad unit IDs into the game.
   # Also refuses to build if the tracking-prompt text is back in Info.plist (the app does not track).
   private_lane :check_release_config do
-    plist_path = "ios/App/App/Info.plist"
+    # Ruby in a Fastfile runs from inside fastlane/, while actions run from the project folder: try both.
+    plist_path = ["../ios/App/App/Info.plist", "ios/App/App/Info.plist"].find { |p| File.exist?(p) } ||
+                 UI.user_error!("Can't find ios/App/App/Info.plist. Run fastlane from the mole_patch folder.")
     plist = Xcodeproj::Plist.read_from_path(plist_path)
     if plist.key?("NSUserTrackingUsageDescription")
       UI.user_error!("#{plist_path} still has NSUserTrackingUsageDescription. Mole Patch does not track; remove it (or `git checkout` that file) and run again.")
