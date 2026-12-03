@@ -44,10 +44,10 @@ and one command uploads it.
 4. **Host `site/`** anywhere static (GitHub Pages, Netlify, your domain). Fill in the contact email and date in
    `privacy.html` and `support.html` first. Put the two URLs in `.env`.
 5. **AdMob** (admob.google.com): add an iOS app, then two **Rewarded** ad units, "Hint" and "Sniff". Then:
-   - `ios/App/App/Info.plist` › `GADApplicationIdentifier`: your AdMob **app** ID (now Google's test ID).
-   - `index.html` › `AD_CONFIG`: the two **ad unit** IDs, and `testing: false`. The first hint per level is free
-     (`FREE_HINTS_PER_LEVEL`). A sniff plays `count: 2` ads in a row, because ad length is set by the advertiser,
-     not by you; separate units also let you compare earnings per placement in AdMob.
+   - Put the IDs in `fastlane/.env`: `ADMOB_APP_ID` (the **app** ID) and `ADMOB_HINT_UNIT` / `ADMOB_SNIFF_UNIT`
+     (the two **ad unit** IDs). `fastlane beta` writes them into the build and turns test mode off; without them it
+     builds with Google's test ads and says so. Nothing to edit in `index.html` or `Info.plist`.
+     The first hint per level is free (`FREE_HINTS_PER_LEVEL` in `index.html`); a sniff plays `count: 2` ads in a row.
    - `Info.plist` › `SKAdNetworkItems`: paste Google's full list from the
      [Google Mobile Ads iOS quick start](https://developers.google.com/admob/ios/quick-start) (only Google's own ID is in now).
    - AdMob › Privacy & messaging: create the European consent message. Do **not** create an IDFA explainer:

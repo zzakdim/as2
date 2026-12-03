@@ -38,11 +38,39 @@ platform :ios do
 
   desc "Upload App Privacy answers. Apple's API key can't do this, so it logs in with your Apple ID."
   lane :privacy do
-    upload_app_privacy_details_to_app_store(
-      username: ENV.fetch("FASTLANE_USER"),
-      app_identifier: bundle_id,
-      json_path: "fastlane/app_privacy_details.json"
-    )
+    begin
+      upload_app_privacy_details_to_app_store(
+        username: ENV.fetch("FASTLANE_USER"),
+        app_identifier: bundle_id,
+        json_path: "fastlane/app_privacy_details.json"
+      )
+    rescue => e
+      raise unless e.message.include?("binary indicates that your app tracks users")
+      UI.user_error!("Apple won't drop the tracking declaration while your newest processed build still asks to track. " \
+                     "Run `fastlane beta`, wait for the 'finished processing' email, run `fastlane release` " \
+                     "(it attaches the new build), then run `fastlane privacy` again.")
+    end
+  end
+
+  # Real AdMob IDs live in fastlane/.env (never committed), so a fresh checkout or `git reset` can't lose them.
+  # Info.plist gets the app ID here; tools/build_web.js puts the ad unit IDs into the game.
+  # Also refuses to build if the tracking-prompt text is back in Info.plist (the app does not track).
+  private_lane :check_release_config do
+    plist_path = "ios/App/App/Info.plist"
+    plist = Xcodeproj::Plist.read_from_path(plist_path)
+    if plist.key?("NSUserTrackingUsageDescription")
+      UI.user_error!("#{plist_path} still has NSUserTrackingUsageDescription. Mole Patch does not track; remove it (or `git checkout` that file) and run again.")
+    end
+    ids = %w[ADMOB_APP_ID ADMOB_HINT_UNIT ADMOB_SNIFF_UNIT].map { |k| [k, ENV[k].to_s.strip] }.to_h
+    if ids.values.all?(&:empty?)
+      UI.important("No ADMOB_* IDs in fastlane/.env: this build shows Google's TEST ads and earns nothing.")
+    elsif ids.values.any?(&:empty?)
+      UI.user_error!("Set all three of ADMOB_APP_ID, ADMOB_HINT_UNIT and ADMOB_SNIFF_UNIT in fastlane/.env (missing: #{ids.select { |_, v| v.empty? }.keys.join(', ')})")
+    else
+      plist["GADApplicationIdentifier"] = ids["ADMOB_APP_ID"]
+      Xcodeproj::Plist.write_to_path(plist, plist_path)
+      UI.success("Using your AdMob IDs from fastlane/.env")
+    end
   end
 
   desc "Build the web game and copy it into the Xcode project"
@@ -73,6 +101,7 @@ platform :ios do
   desc "Build a signed App Store build and upload it to TestFlight"
   lane :beta do
     key = api_key
+    check_release_config
     web
     update_code_signing_settings(
       path: XCODEPROJ, targets: ["App"], use_automatic_signing: true,
@@ -82,9 +111,9 @@ platform :ios do
       xcodeproj: XCODEPROJ,
       build_number: latest_testflight_build_number(api_key: key, app_identifier: bundle_id, initial_build_number: 0) + 1
     )
-    # xcodebuild signs with the same API key, creating certificates and profiles as needed
-    auth = "-allowProvisioningUpdates -authenticationKeyPath #{ENV.fetch('ASC_KEY_PATH')} " \
-           "-authenticationKeyID #{ENV.fetch('ASC_KEY_ID')} -authenticationKeyIssuerID #{ENV.fetch('ASC_ISSUER_ID')}"
+    # Signs with the Apple account signed in to Xcode (Xcode > Settings > Accounts). The API key can't use
+    # Apple's cloud-managed distribution certificate unless it has the Admin role, so it isn't passed here.
+    auth = "-allowProvisioningUpdates"
     build_app(
       project: XCODEPROJ,
       scheme: "App",

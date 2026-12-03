@@ -37,7 +37,18 @@ ${page}
 </body>
 </html>
 `;
-fs.writeFileSync(path.join(www, "index.html"), html);
+// Real AdMob ad units come from the environment (fastlane loads fastlane/.env); without them the build keeps Google's test units.
+let out = html;
+const hint = (process.env.ADMOB_HINT_UNIT || "").trim(), sniff = (process.env.ADMOB_SNIFF_UNIT || "").trim();
+if (hint && sniff) {
+  const before = out;
+  out = out.replace(/(hint: \{ unit: ")[^"]+(")/, `$1${hint}$2`).replace(/(sniff: \{ unit: ")[^"]+(")/, `$1${sniff}$2`).replace("testing: true,", "testing: false,");
+  if (out === before || out.includes("testing: true,")) throw new Error("Could not insert AdMob IDs: AD_CONFIG in index.html changed shape; update tools/build_web.js");
+  console.log("AdMob: using your ad units, test mode off");
+} else {
+  console.log("AdMob: Google's TEST ad units (set ADMOB_HINT_UNIT and ADMOB_SNIFF_UNIT in fastlane/.env for real ads)");
+}
+fs.writeFileSync(path.join(www, "index.html"), out);
 for (const f of ["engine.js", "levels.js"]) fs.copyFileSync(path.join(root, f), path.join(www, f));
 fs.copyFileSync(path.join(root, "assets", "fonts.css"), path.join(www, "fonts.css"));
 for (const f of fs.readdirSync(path.join(root, "assets", "fonts"))) fs.copyFileSync(path.join(root, "assets", "fonts", f), path.join(www, "fonts", f));
