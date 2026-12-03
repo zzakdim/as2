@@ -98,19 +98,46 @@ platform :ios do
     upload_to_testflight(api_key: key, app_identifier: bundle_id, skip_waiting_for_build_processing: true)
   end
 
-  desc "Submit the latest TestFlight build for App Review, with the current listing"
+  desc "Submit the latest TestFlight build for App Review. Waits for Apple to finish processing it first."
   lane :release do
     key = api_key
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: key)
+    app = Spaceship::ConnectAPI::App.find(bundle_id) || UI.user_error!("No app with bundle ID #{bundle_id} in App Store Connect")
+
+    # the newest upload, once Apple has processed it (usually 5-30 minutes after `beta`)
+    build_number = latest_testflight_build_number(api_key: key, app_identifier: bundle_id).to_s
+    build = nil
+    60.times do
+      build = Spaceship::ConnectAPI::Build.all(app_id: app.id, build_number: build_number, platform: "IOS").first
+      break if build&.processed?
+      UI.message("Waiting for Apple to finish processing build #{build_number}...")
+      sleep(30)
+    end
+    UI.user_error!("Build #{build_number} is still processing. Run `fastlane release` again in a few minutes.") unless build&.processed?
+    UI.user_error!("Build #{build_number} failed Apple's processing (#{build.processing_state}). Check your email from App Store Connect.") unless build.processing_state == "VALID"
+
+    # listing text, review notes, age rating and release type on the editable version
     deliver(
-      api_key: key,
-      app_identifier: bundle_id,
-      build_number: latest_testflight_build_number(api_key: key, app_identifier: bundle_id).to_s,
-      skip_binary_upload: true,
-      skip_screenshots: true,
-      submit_for_review: true,
-      automatic_release: true,
-      run_precheck_before_submit: false,
-      force: true
+      api_key: key, app_identifier: bundle_id,
+      skip_binary_upload: true, skip_screenshots: true, submit_for_review: false,
+      automatic_release: true, run_precheck_before_submit: false, force: true
     )
+
+    open_submission = app.get_in_progress_review_submission(platform: "IOS")
+    if open_submission && open_submission.state == "UNRESOLVED_ISSUES"
+      # After a rejection Apple keeps the old submission open; it is resubmitted from App Store Connect, not created anew.
+      version = app.get_edit_app_store_version(platform: "IOS") || UI.user_error!("No editable App Store version found")
+      version.select_build(build_id: build.id)
+      UI.success("Build #{build_number} is attached to version #{version.version_string}.")
+      UI.important("Apple still has the rejected submission open. Finish in App Store Connect: App Review > your submission > reply to the message > Resubmit to App Review.")
+    elsif open_submission
+      UI.user_error!("A review is already #{open_submission.state.downcase.tr('_', ' ')}. Nothing to submit.")
+    else
+      deliver(
+        api_key: key, app_identifier: bundle_id, build_number: build_number,
+        skip_binary_upload: true, skip_screenshots: true, skip_metadata: true,
+        submit_for_review: true, run_precheck_before_submit: false, force: true
+      )
+    end
   end
 end
