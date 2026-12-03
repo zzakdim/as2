@@ -360,14 +360,63 @@
   #winNext { margin-top: 12px; font-size: 17px; padding: 10px 22px; border-color: var(--accent); background: var(--cta); color: #fff; font-weight: 600;
     animation: cta 1.4s ease-in-out infinite; }
   @keyframes cta { 0%,100% { box-shadow: 0 0 0 0 transparent; transform: scale(1); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 30%, transparent); transform: scale(1.04); } }
-  .adring { width: 64px; height: 64px; margin: 8px auto; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 800;
-    background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), color-mix(in srgb, var(--text) 12%, transparent) 0); }
-  .adring b { width: 50px; height: 50px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; }
 
   /* ---- sparkle soda ---- */
   .layer.F { background-image: radial-gradient(circle at 25% 30%, #fff 2.2px, rgba(255,255,255,.35) 2.8px, transparent 3.4px), radial-gradient(circle at 70% 65%, #fff 1.8px, rgba(255,255,255,.3) 2.4px, transparent 3px),
       radial-gradient(circle at 45% 85%, #fff 1.3px, transparent 1.9px), var(--gloss); background-size: 14px 16px, 18px 20px, 12px 22px, auto; animation: soda 1.8s linear infinite; }
   @keyframes soda { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 0 -16px, 0 -20px, 0 -22px, 0 0; } }
+
+  /* ---- café decorations (bought with tips) ---- */
+  #decor { position: fixed; inset: 0; pointer-events: none; z-index: -1; } /* painted over the page background, under everything else */
+  #decor > div { position: absolute; inset: 0; display: none; }
+  body.d-lights #decor .lights, body.d-rain #decor .rain { display: block; }
+  .lights { height: 70px; bottom: auto !important; }
+  .lights::before { content: ""; position: absolute; left: -5%; right: -5%; top: -34px; height: 70px; border-radius: 50%;
+    border-bottom: 1.5px solid rgba(255,230,190,.35); }
+  .lights i { position: absolute; width: 7px; height: 9px; border-radius: 50% 50% 45% 45%; background: #ffe3a1;
+    box-shadow: 0 0 10px 3px rgba(255,210,130,.55); animation: twinkle 3.4s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+  .rain { background:
+      linear-gradient(185deg, transparent 0 46%, rgba(180,200,255,.10) 47% 48%, transparent 49%) 0 0 / 23px 120px,
+      linear-gradient(185deg, transparent 0 46%, rgba(180,200,255,.07) 47% 48%, transparent 49%) 9px 40px / 31px 170px;
+    animation: rainfall .9s linear infinite; opacity: .9; mask-image: linear-gradient(180deg, #000, transparent 85%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%); }
+  @keyframes rainfall { to { background-position: -10px 120px, -1px 210px; } }
+  .cat { position: relative; background: none; border: none; font-size: 30px; padding: 0 4px; line-height: 1; cursor: pointer; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+  .cat i { position: absolute; right: -2px; top: -8px; font: 700 12px var(--font-body); font-style: normal; color: var(--muted); animation: snooze 2.6s ease-in-out infinite; }
+  @keyframes snooze { 0% { opacity: 0; transform: translate(0, 4px) scale(.7); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -12px) scale(1.2); } }
+  .cat.awake i { display: none; }
+  /* title-screen sill: the café shelf with placed decorations */
+  .sill { display: flex; justify-content: center; align-items: flex-end; gap: 6px; min-height: 0; width: min(340px, 100%); margin: 2px auto 12px;
+    padding: 0 10px 2px; border-bottom: 7px solid transparent; border-image: var(--shelf) 1; font-size: 24px; line-height: 1.1; flex: none; }
+  .sill:empty { display: none; }
+  .sill span { filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); animation: sway 5s ease-in-out infinite; transform-origin: 50% 100%; }
+  .sill span:nth-child(2n) { animation-delay: -2.1s; }
+  @keyframes sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  /* regulars */
+  .guest-intro { color: var(--muted); margin: -4px 0 14px; }
+  .guest-list { display: grid; gap: 12px; padding-bottom: 20px; }
+  .guest { display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; align-items: start; padding: 12px 14px; border-radius: 18px;
+    background: var(--card); border: 1.5px solid var(--panel-edge); }
+  .guest .gface { grid-row: 1 / span 2; grid-column: 1; font-size: 40px; line-height: 56px; text-align: center; width: 56px; height: 56px; border-radius: 50%;
+    background: color-mix(in srgb, var(--fav) 30%, transparent); }
+  .guest.unmet .gface { filter: grayscale(1) brightness(.4); }
+  .guest > h3, .guest > div:last-child { grid-column: 2; min-width: 0; }
+  .guest h3 { margin: 0; flex-wrap: wrap; font: 700 18px var(--font-display); display: flex; gap: 8px; align-items: baseline; }
+  .guest h3 small { font: 500 13px var(--font-body); color: var(--muted); }
+  .guest .hearts { color: #ff8fb1; letter-spacing: 2px; font-size: 15px; }
+  .guest .hearts i { color: var(--muted); opacity: .4; font-style: normal; }
+  .guest ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .guest li { background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: 12px; padding: 6px 10px; font-size: 14px; }
+  .guest li.locked { color: var(--muted); font-style: italic; }
+  .guest .gift { font-size: 13px; color: var(--gold); }
+  /* controller / keyboard focus ring */
+  body.pad :focus, body.pad .padfocus { outline: 3px solid var(--gold) !important; outline-offset: 4px; }
+  #dailyBtn small { display: block; font-size: 13px; font-weight: 500; opacity: .85; }
+  #dailyBtn.done { opacity: .85; }
+  .title-actions .row.three { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .title-actions .row.three .btn { font-size: 15px; padding: 12px 6px; }
+  .item .desc { font-size: 12px; color: var(--muted); margin-top: -4px; }
+  .item .big { font-size: 44px; line-height: 1; }
 
   /* ---- full-screen menus (title, levels, shop) ---- */
   .screen { position: fixed; inset: 0; z-index: 44; display: none; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
@@ -384,19 +433,19 @@
   /* title */
   #titleScreen { align-items: center; text-align: center; }
   .title-top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; }
-  .logo { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 340px; }
-  .logo-cup { transform: scale(1.45); margin: 52px 0 40px; animation: logoBob 3.2s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+  .logo { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .logo-cup { transform: scale(1); margin: 8px 0 6px; animation: logoBob 3.2s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
   .logo-cup .slot::after, .logo-cup .slot::before { display: none; }
   .logo-cup .cup { cursor: default; }
-  @keyframes logoBob { 0%,100% { transform: scale(1.45) translateY(0) rotate(-3deg); } 50% { transform: scale(1.45) translateY(-6px) rotate(3deg); } }
-  .logo-text { margin: 0; font: 800 58px/0.9 var(--font-display); letter-spacing: .01em;
+  @keyframes logoBob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+  .logo-text { margin: 0; font: 800 44px/0.9 var(--font-display); letter-spacing: .01em;
     background: linear-gradient(180deg, #fff 10%, #ffc2d6 55%, #ffd56a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--accent) 60%, #000 20%)) drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 45%, transparent)); }
   html[data-skin="sakura"] .logo-text { background: linear-gradient(180deg, #ff7fa8, #c9578a); -webkit-background-clip: text; background-clip: text; }
   .tagline { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
-  .title-actions { display: grid; gap: 12px; width: min(320px, 100%); padding-bottom: 12px; }
+  .title-actions { display: grid; gap: 10px; width: min(320px, 100%); padding-bottom: 12px; }
   .title-actions .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  #playBtn { font-size: 22px; padding: 16px; }
+  #playBtn { font-size: 22px; padding: 12px; }
   #playBtn small { display: block; font-size: 13px; font-weight: 500; opacity: .85; }
 
   /* level map */
@@ -506,6 +555,7 @@
 </style>
 </head>
 <body>
+<div id="decor" aria-hidden="true"><div class="lights"></div><div class="rain"></div></div>
 <header>
   <button class="icon" id="menuBtn" aria-label="Levels">☰</button>
   <h1 id="lvlTitle">Magic Boba</h1>
@@ -523,9 +573,10 @@
 <div class="tray">
   <button id="undo" class="sq" aria-label="Undo" title="Undo">↶</button>
   <button id="restart" class="sq" aria-label="Restart" title="Restart">⟲</button>
-  <button id="vial">📺 + Vial</button>
+  <button id="vial">✨ Spare jar</button>
   <button id="hint" class="sq dev-only" aria-label="Hint" title="Hint">✨</button>
   <button id="nextBtn" class="sq dev-only" aria-label="Skip level" title="Skip level">›</button>
+  <button id="shopCat" class="cat" aria-label="Shop cat, asleep. Tap to pet." hidden>🐈<i>z</i></button>
 </div>
 
 <div class="overlay" id="win"><div class="card">
@@ -545,9 +596,11 @@
     <h1 class="logo-text">Magic<br>Boba</h1>
     <p class="tagline">a cozy potion café</p>
   </div>
+  <div class="sill" id="sill" aria-label="Your café"></div>
   <div class="title-actions">
     <button class="btn cta" id="playBtn">Play<small id="playSub"></small></button>
-    <div class="row"><button class="btn" id="levelsBtn">🗺️ Levels</button><button class="btn" id="shopBtn">🛍️ Shop</button></div>
+    <button class="btn" id="dailyBtn">☕ Daily Brew<small id="dailySub"></small></button>
+    <div class="row three"><button class="btn" id="levelsBtn">🗺️ Levels</button><button class="btn" id="guestBtn">📖 Regulars</button><button class="btn" id="shopBtn">🛍️ Shop</button></div>
   </div>
 </section>
 
@@ -556,9 +609,15 @@
   <div id="worlds"></div>
 </section>
 
+<section class="screen" id="guestScreen" aria-label="Regulars">
+  <div class="screen-head"><button class="icon" data-back aria-label="Back">‹</button><h2>Regulars</h2><span class="stars-total" id="guestTotal"></span></div>
+  <p class="guest-intro">Everyone who visits feels a little more at home. Serve them, and they'll tell you about themselves.</p>
+  <div class="guest-list" id="guestList"></div>
+</section>
+
 <section class="screen" id="shopScreen" aria-label="Shop">
   <div class="screen-head"><button class="icon" data-back aria-label="Back">‹</button><h2>Shop</h2><span class="pill">🪙 <span class="coinN">0</span></span></div>
-  <div class="tabs" role="tablist"><button role="tab" data-tab="themes" aria-selected="true">Themes</button><button role="tab" data-tab="straws" aria-selected="false">Straws</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="themes" aria-selected="true">Themes</button><button role="tab" data-tab="straws" aria-selected="false">Straws</button><button role="tab" data-tab="decor" aria-selected="false">Café</button></div>
   <div class="shop-grid" id="shopGrid"></div>
 </section>
 
@@ -569,9 +628,8 @@
   <div class="toggle"><span>Haptics</span><button class="switch" id="hapBtn" role="switch" aria-label="Haptics"></button></div>
   <div class="toggle"><span>Show moves &amp; stars<br><small class="fine" style="margin:0">Move counts, your best and star ratings</small></span><button class="switch" id="statsBtn" role="switch" aria-label="Show moves and stars"></button></div>
   <div class="toggle"><span>Colour symbols<br><small class="fine" style="margin:0">A shape on every flavour, for colour-blind play</small></span><button class="switch" id="symBtn" role="switch" aria-label="Colour symbols"></button></div>
-  <div class="toggle native-only" id="passRow"><span>Vial Pass<br><small class="fine" style="margin:0" id="passInfo">Bonus vials without ads, forever</small></span><button class="btn cta" id="passBtn" style="padding:6px 12px;font-size:14px">Buy</button></div>
   <div class="toggle" id="devRow"><span>Developer mode<br><small class="fine" style="margin:0">Unlock all levels, hints, level stats</small></span><button class="switch" id="devBtn" role="switch" aria-label="Developer mode"></button></div>
-  <div class="actions"><button class="native-only" id="gcBtn">🏆 Game Center</button><button class="native-only" id="restoreBtn">Restore purchases</button><button class="native-only" id="adPrivacyBtn" hidden>Ad privacy choices</button></div>
+  <div class="actions"><button class="native-only" id="gcBtn">🏆 Game Center</button></div>
   <div class="actions"><button id="resetBtn">Reset progress</button><button class="cta btn" id="settingsDone" style="padding:8px 18px">Done</button></div>
   <div class="links"><a href="#" id="privacyLink">Privacy</a> · <a href="#" id="supportLink">Support</a> · <a href="#" id="creditsLink">Credits</a></div>
   <div class="fine" id="version"></div>
@@ -581,19 +639,12 @@
   <h2 style="text-align:center">Credits</h2>
   <p>Game design, art, music and sound made for Magic Boba. Every sound and every note of music is synthesised live on your device.</p>
   <p><b>Fonts</b> (SIL Open Font License 1.1): Baloo 2 by Ek Type; Fredoka by Milena Brandão; Cinzel by Natanael Gama. Licence: scripts.sil.org/OFL</p>
-  <p class="fine">Your progress stays on your device. See Privacy for what the App Store and our ad partner receive.</p>
+  <p class="fine">No ads, no purchases, no tracking. Your progress stays on your device and in your own iCloud.</p>
   <div class="actions"><button class="cta btn" id="creditsDone" style="padding:8px 18px">Done</button></div>
 </div></div>
 <div id="sr" class="sr-only" aria-live="polite"></div>
 
 <div id="coach" hidden><div class="bubble"></div><div class="hand">👆</div></div>
-
-<div class="overlay" id="ad"><div class="card">
-  <h2>📺 Ad break</h2>
-  <p>A rewarded ad plays here.<br>Watch it to get a <b id="adSize"></b>.</p>
-  <div class="adring" id="adRing"><b id="adCount"></b></div>
-  <button id="adCancel">No thanks</button>
-</div></div>
 
 <script>
 // Magic Boba — rules engine + solver. Works in Node and the browser.
@@ -1153,6 +1204,34 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
   };
   const ready = () => ctx && ctx.state === 'running';
 
+  // ---- ambience: rain -------------------------------------------------------------------
+  let rainWanted = false;
+  const Rain = {
+    nodes: null, timer: null,
+    start() {
+      if (this.nodes || !ctx) return;
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 280;
+      const g = ctx.createGain(); g.gain.value = 0.0001;
+      g.gain.setTargetAtTime(0.09, ctx.currentTime, 1.2); // fade in
+      src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(music);
+      src.start();
+      this.nodes = { src, g };
+      const drip = () => { // a drop on the sill: a tiny falling pluck, now and then
+        if (!this.nodes) return;
+        if (ctx.state === 'running') tone({ f: 1800 + Math.random() * 1400, f2: 900, glide: 0.03, a: 0.002, dur: 0.05, g: 0.025, rev: 0.5, bus: music, pan: Math.random() * 1.2 - 0.6 });
+        this.timer = setTimeout(drip, 350 + Math.random() * 1400);
+      };
+      drip();
+    },
+    stop() {
+      if (!this.nodes) return;
+      const { src, g } = this.nodes; this.nodes = null; clearTimeout(this.timer);
+      g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4); src.stop(ctx.currentTime + 2);
+    },
+  };
+
   // ---- game sounds ---------------------------------------------------------------------
   const S = {
     hz,
@@ -1160,6 +1239,19 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
       if (!init()) return;
       if (ctx.state !== 'running') ctx.resume();
       if (musicOn) Music.start();
+      if (rainWanted) Rain.start();
+    },
+    // Rain on the window (a café decoration): a soft filtered-noise bed plus the odd drip. It rides
+    // the music bus, so turning music off quiets it too.
+    setRain(on) { rainWanted = on; if (ctx) on ? Rain.start() : Rain.stop(); },
+    purr() { // the shop cat, petted: a low rumbling buzz
+      if (!ready()) return;
+      haptic('select', 6);
+      for (let n = 0; n < 6; n++) {
+        tone({ f: 46 + (n % 2) * 3, type: 'sawtooth', t: n * 0.19, a: 0.05, dur: 0.14, g: 0.05, rev: 0 });
+        noise({ t: n * 0.19, dur: 0.16, g: 0.03, type: 'lowpass', f: 260, a: 0.04 });
+      }
+      tone({ f: hz(12), t: 0.05, a: 0.01, dur: 0.4, g: 0.05, rev: 0.4 });
     },
     // Peak output level right now (0..1) — used by automated tests to prove sound is playing.
     meter() {
@@ -1611,22 +1703,133 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
 
 </script>
 <script>
+// Daily Brew: one puzzle a day, the same for everyone.
+//
+// Each day takes a campaign level (from the middle of the game, so every mechanic is known) and
+// recolours it with a date-seeded flavour swap. Swapping liquid flavours one-for-one changes how it
+// looks but not how it plays, so the level's proven solution still wins: no solver at runtime, and
+// a daily can never be unsolvable. Pearls and soda keep their roles (they have their own rules).
+(function (root) {
+  const LIQUIDS = ['T', 'M', 'G', 'S', 'B', 'R', 'L', 'K', 'W'];
+
+  // Small, stable PRNG (mulberry32) so a date gives the same brew on every device.
+  function rng(seed) {
+    return () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const hash = (text) => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 2166136261);
+
+  // Local calendar date as YYYY-MM-DD: the brew changes at the player's midnight.
+  function today(d = new Date()) {
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+
+  // The pool: levels 10–60, skipping lesson levels (they lean on their tutorial text).
+  function pool(levels) {
+    return levels.slice(9, 60).filter((l) => !l.tutorial);
+  }
+
+  function brew(levels, date = today()) {
+    const r = rng(hash('boba-daily:' + date));
+    const list = pool(levels);
+    const base = list[Math.floor(r() * list.length)];
+    const used = LIQUIDS.filter((f) => base.cups.some((c) => c.includes(f)) || (base.orders || []).some((o) => o.includes(f)));
+    // Lychee and moon milk are both pale: only put them side by side if the original level did.
+    let targets = LIQUIDS.slice();
+    if (!(used.includes('L') && used.includes('W'))) { const drop = r() < 0.5 ? 'L' : 'W'; targets = targets.filter((f) => f !== drop); }
+    for (let i = targets.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [targets[i], targets[j]] = [targets[j], targets[i]]; }
+    const map = {};
+    used.forEach((f, n) => (map[f] = targets[n]));
+    const swap = (s) => [...s].map((c) => map[c] || c).join('');
+    const level = JSON.parse(JSON.stringify(base));
+    level.cups = level.cups.map(swap);
+    if (level.orders) level.orders = level.orders.map(swap);
+    Object.assign(level, { id: 'daily-' + date, baseId: base.id, date, daily: true, title: 'Daily Brew', note: 'A fresh brew, the same for everyone today.' });
+    delete level.tutorial;
+    return level;
+  }
+
+  // "Mon 3 Dec" style label for the title bar.
+  function label(date) {
+    const [y, m, d] = date.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
+  const api = { brew, today, label, pool };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.BobaDaily = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 const { FLAVORS } = Boba;
 const A = window.BobaAudio, FX = window.BobaFX;
 const REDUCE = FX.reduce;
 // The café's regulars. Each has a favourite drink and usually orders it; now and then one of them
 // tries something new and says so. Assignment is deterministic per level (same faces every replay).
 const REGULARS = [
-  { emoji: '🐸', name: 'Frog', fav: 'M' },        // matcha
-  { emoji: '🧙', name: 'Witch', fav: 'T' },       // taro
-  { emoji: '🐉', name: 'Dragon', fav: 'G' },      // mango
-  { emoji: '🦊', name: 'Fox', fav: 'S' },         // strawberry
-  { emoji: '👻', name: 'Ghost', fav: 'W' },       // moon milk
-  { emoji: '🦉', name: 'Owl', fav: 'B' },         // blueberry
-  { emoji: '🐱', name: 'Cat', fav: 'K' },         // black tea
-  { emoji: '🍄', name: 'Mushroom', fav: 'R' },    // brown sugar
-  { emoji: '🐰', name: 'Bunny', fav: 'F' },       // sparkle soda
+  { emoji: '🐸', name: 'Frog', fav: 'M', gift: { id: 'lilypad', icon: '🪷', name: 'Lily pad' }, notes: [
+    'Ribbit. The matcha here tastes like a rainy pond. That\'s a compliment.',
+    'I used to sit on a lily pad all day. Now I sit on this stool all day. Progress.',
+    'You remember I like it extra green. I\'ve told the whole pond about you.'] },
+  { emoji: '🧙', name: 'Witch', fav: 'T', gift: { id: 'broom', icon: '🧹', name: 'Spare broom' }, notes: [
+    'Taro is purple, and purple is the best colour for spells. Everyone knows that.',
+    'My cauldron is jealous of your cups. Don\'t tell it I said so.',
+    'I put a tiny good-luck charm on your door. Nothing spooky, I promise.'] },
+  { emoji: '🐉', name: 'Dragon', fav: 'G', gift: { id: 'egg', icon: '🥚', name: 'Warm egg' }, notes: [
+    'Mango is sunshine you can drink. I would know. I breathe fire.',
+    'I tried to keep my own tea warm once. Just once.',
+    'I am, technically, guarding this café now. Here, keep this egg cosy. It\'s only warm, don\'t worry.'] },
+  { emoji: '🦊', name: 'Fox', fav: 'S', gift: { id: 'basket', icon: '🧺', name: 'Berry basket' }, notes: [
+    'Strawberry, please. And a napkin. I\'m a messy drinker.',
+    'I know the best berry patch in the woods. I\'ve never told anyone where.',
+    'These are from the secret patch. Don\'t tell the rabbits.'] },
+  { emoji: '👻', name: 'Ghost', fav: 'W', gift: { id: 'moon', icon: '🌙', name: 'Little moon' }, notes: [
+    'Moon milk goes right through me. In a nice way.',
+    'I\'ve haunted a lot of places. This is the first one that feels like home.',
+    'I borrowed a little moon for your window. It\'ll glow on cloudy nights.'] },
+  { emoji: '🦉', name: 'Owl', fav: 'B', gift: { id: 'feather', icon: '🪶', name: 'Owl feather' }, notes: [
+    'Blueberry, whoo. It\'s good for staying up late, and I always stay up late.',
+    'I\'ve been reading about tea in the library. Your pours are very scholarly.',
+    'A feather for your recipe book. Use it as a bookmark, or a quill. Your choice.'] },
+  { emoji: '🐱', name: 'Cat', fav: 'K', gift: { id: 'yarn', icon: '🧶', name: 'Ball of yarn' }, notes: [
+    'Black tea. No milk. I\'m not a kitten.',
+    'Your shop cat and I have an understanding. We nap at different times.',
+    'I knocked a cup off your counter earlier. Here, have this instead.'] },
+  { emoji: '🍄', name: 'Mushroom', fav: 'R', gift: { id: 'sprouts', icon: '🌱', name: 'Tiny sprouts' }, notes: [
+    'Brown sugar, please. Sweet and a little earthy, like me.',
+    'We mushrooms grow best in cozy dark corners. That one by the window is perfect.',
+    'I brought you some little sprouts. Please water them, they\'re family.'] },
+  { emoji: '🐰', name: 'Bunny', fav: 'F', gift: { id: 'clover', icon: '🍀', name: 'Lucky clover' }, notes: [
+    'Sparkle soda! The bubbles go up my nose and I love it.',
+    'I hopped all the way from the meadow. I\'ll hop home slowly.',
+    'I picked you a clover. Four leaves. I counted twice.'] },
 ];
+// Friendship: every visit (a served order, or the regular who tips after a level) counts. Each
+// heart reveals one of their notes; the third brings a gift for the café.
+const HEARTS = [3, 8, 15];
+const heartsOf = (r) => HEARTS.filter((n) => (Save.get().regulars[r.name] || 0) >= n).length;
+function visit(r) {
+  if (!r) return;
+  const sv = Save.get(), was = heartsOf(r);
+  sv.regulars[r.name] = (sv.regulars[r.name] || 0) + 1;
+  const now = heartsOf(r);
+  Save.write();
+  if (now === was) return;
+  setTimeout(() => {
+    toast(`${r.emoji} ${r.name} feels more at home ${'♥'.repeat(now)}`, 2600);
+    if (now === HEARTS.length && !sv.owned.decor.includes(r.gift.id)) {
+      sv.owned.decor.push(r.gift.id); sv.placed.push(r.gift.id); Save.write(); applyDecor();
+      setTimeout(() => toast(`${r.emoji} ${r.name} left you a gift: ${r.gift.icon} ${r.gift.name}`, 3200), 2700);
+    }
+  }, 600);
+}
+const regularOf = (who) => who && REGULARS.find((r) => r.name === who.name);
 const CUSTOMERS = REGULARS.map((r) => r.emoji);
 const SURPRISE_LINES = ['Feeling adventurous today!', 'Something new for me!', "Don't tell anyone I ordered this.", 'My friend says this one is good!', 'Changing it up!'];
 // The drink an order is "about": its most common flavour, ignoring pearls (and soda unless it's all soda).
@@ -1710,7 +1913,7 @@ function applySkin(name, announce) {
   }
 }
 
-let idx = 0, level, state, history = [], sel = null, moves = 0, hintCups = [], vialsUsed = 0, adTimer = null;
+let idx = 0, level, state, history = [], sel = null, moves = 0, hintCups = [], vialsUsed = 0;
 let levelStart = 0, wasStuck = false, lastServed = null;
 let busy = false, streak = 0, quietMoves = 0, hiddenCup = null, flying = null, knownOpen = new Set(), lastProgress = 0;
 
@@ -1749,10 +1952,13 @@ function setCoins(n, bump = true) {
 }
 
 // ------------------------------------------------------------------------------------------
+// idx: a campaign level (0…), an experiment (-1, -2, …) or today's Daily Brew (DAILY).
+const DAILY = -1000;
 function load(i) {
-  idx = i; level = i >= 0 ? LEVELS[i] : EXPERIMENTS[-i - 1];
+  idx = i; level = i === DAILY ? BobaDaily.brew(LEVELS) : i >= 0 ? LEVELS[i] : EXPERIMENTS[-i - 1];
   if (i >= 0) pick.value = i;
-  $('lvlTitle').textContent = i >= 0 ? `Level ${level.id} · ${level.title}` : `🧪 ${level.title}`;
+  $('lvlTitle').textContent = i === DAILY ? `☕ Daily Brew · ${BobaDaily.label(level.date)}` : i >= 0 ? `Level ${level.id} · ${level.title}` : `🧪 ${level.title}`;
+  $('winNext').textContent = i === DAILY ? 'Back to the café' : 'Next level ›';
   hideCoach(); levelStart = Date.now();
   state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0;
   streak = 0; quietMoves = 0; busy = false; lastProgress = 0; celebrating = false;
@@ -1762,7 +1968,6 @@ function load(i) {
   fogHidden = level.fog ? state.cups.map((c) => Math.max(0, c.length - 1)) : null;
   lockedNow = new Set();
   $('win').classList.remove('show');
-  clearInterval(adTimer); $('ad').classList.remove('show');
   if (i >= 0) { Save.get().current = i; Save.write(); }
   track('level_start', { id: level.id });
   later(() => (state.open || []).forEach((o, k) => cast[o.i]?.line && say($('counter').querySelectorAll('.cust-slot')[k], cast[o.i].line, k * 500)), 900);
@@ -1958,8 +2163,8 @@ function render(anim = {}) {
   $('undo').disabled = !history.length;
   const sizes = vialSizes();
   $('vial').disabled = vialsUsed >= sizes.length;
-  $('vial').textContent = vialsUsed < sizes.length ? `${Save.get().pass ? '✨' : '📺'} +${sizes[vialsUsed]}-layer vial` : 'No vials left';
-  $('vial').setAttribute('aria-label', vialsUsed < sizes.length ? `${Save.get().pass ? 'Add' : 'Watch an ad for'} a bonus vial that holds ${sizes[vialsUsed]}` : 'No bonus vials left');
+  $('vial').textContent = vialsUsed < sizes.length ? `✨ Spare jar (${sizes.length - vialsUsed})` : 'No spare jars';
+  $('vial').setAttribute('aria-label', vialsUsed < sizes.length ? `Add a spare jar that holds ${sizes[vialsUsed]}. ${sizes.length - vialsUsed} left this level` : 'No spare jars left this level');
   // gently suggest the vial when the player has no useful moves left
   const stuck = !Boba.isWon(state) && !Boba.legalMoves(state).length;
   $('vial').classList.toggle('nudge', stuck && vialsUsed < sizes.length);
@@ -2305,7 +2510,7 @@ function collectJars(mid) {
 
 async function flyToCustomer({ who, from, fly, custEl, slotEl, to }, n) {
   await wait(n * 140);
-  lastServed = who; Save.get().stats.served++;
+  lastServed = who; Save.get().stats.served++; visit(regularOf(who));
   if (fly && from) {
     fly.classList.remove('sel', 'hint', 'almost'); fly.classList.add('flying');
     Object.assign(fly.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', margin: 0, transform: 'none', visibility: 'visible' });
@@ -2390,7 +2595,9 @@ async function celebrate() {
   const opt = level.stats.optimal;
   const stars = moves <= opt ? 3 : moves <= Math.ceil(opt * 1.4) ? 2 : 1;
   const sv = Save.get(), best = sv.stars[level.id] || 0, bestMoves = sv.best[level.id] || 0;
-  const campaign = idx >= 0; // experiments don't count towards progress
+  const campaign = idx >= 0; // experiments and the Daily Brew don't count towards progress
+  const daily = idx === DAILY, firstBrewToday = daily && !sv.daily[level.date];
+  if (daily) { sv.daily[level.date] = true; Save.write(); }
   if (campaign) {
     if (stars > best) sv.stars[level.id] = stars;
     if (!bestMoves || moves < bestMoves) sv.best[level.id] = moves;
@@ -2401,13 +2608,18 @@ async function celebrate() {
   hideCoach();
   const golden = Math.random() < 0.15;
   const tip = golden ? 30 : 1 + Math.floor(Math.random() * 5);
-  const base = showStats() ? 10 + stars * 5 : 20; // without stats, every solve earns the same
+  const base = firstBrewToday ? 40 : showStats() ? 10 + stars * 5 : 20; // without stats, every solve earns the same
+  // Sort levels have no counter, but a regular still drops by to tip (and it counts as a visit).
+  const tipper = lastServed ? regularOf(lastServed) : REGULARS[[...level.id].reduce((h, c) => h + c.charCodeAt(0), 0) % REGULARS.length];
+  if (!lastServed) visit(tipper);
+  catWake();
 
-  $('winTitle').textContent = showStats() ? ['Served!', 'Delicious!', 'Perfect brew!'][stars - 1] : 'Solved!';
+  $('winTitle').textContent = daily ? 'Brewed! ☕' : showStats() ? ['Served!', 'Delicious!', 'Perfect brew!'][stars - 1] : 'Solved!';
   $('stars').hidden = !showStats();
   $('winText').textContent = showStats()
-    ? `Solved in ${moves} moves` + (bestMoves && bestMoves < moves ? ` · best ${bestMoves}` : bestMoves && moves < bestMoves ? ' · new best!' : '') + (vialsUsed ? ` · ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '')
-    : (vialsUsed ? `With ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '');
+    ? `Solved in ${moves} moves` + (bestMoves && bestMoves < moves ? ` · best ${bestMoves}` : bestMoves && moves < bestMoves ? ' · new best!' : '') + (vialsUsed ? ` · ${vialsUsed} spare jar${vialsUsed > 1 ? 's' : ''}` : '')
+    : (vialsUsed ? `With ${vialsUsed} spare jar${vialsUsed > 1 ? 's' : ''}` : '');
+  if (daily) $('winText').textContent = `${Object.keys(sv.daily).length} day${Object.keys(sv.daily).length > 1 ? 's' : ''} brewed` + (firstBrewToday ? '' : ' · already brewed today');
   $('earnN').textContent = 0;
   $('tipLine').textContent = ''; $('tipLine').className = 'tip';
   const starEls = [...$('stars').children];
@@ -2435,7 +2647,7 @@ async function celebrate() {
     const c = center($('tipLine'));
     FX.burst(c.x, c.y, { colors: ['#ffd76a', '#fff3c4'], count: 40, speed: 360, types: ['star'], g: 250 });
   } else {
-    $('tipLine').textContent = `${(lastServed || REGULARS[idx % REGULARS.length]).emoji} left a tip: +${tip}`;
+    $('tipLine').textContent = `${tipper.emoji} ${tipper.name} left a tip: +${tip}`;
     A.coin(12);
   }
   await countUp(base + tip, base);
@@ -2479,9 +2691,10 @@ $('undo').onclick = () => {
   });
 };
 $('restart').onclick = () => { if (busy) return; A.undo(); load(idx); };
-$('nextBtn').onclick = () => { A.tap(); load(idx < 0 ? 0 : (idx + 1) % LEVELS.length); };
+$('nextBtn').onclick = () => { A.tap(); load(idx < 0 ? Math.min(Save.get().current, unlockedUpTo()) : (idx + 1) % LEVELS.length); };
 $('winNext').onclick = () => {
   A.tap();
+  if (idx === DAILY) { $('win').classList.remove('show'); screenStack = []; load(Math.min(Save.get().current, unlockedUpTo())); return showScreen('titleScreen'); }
   if (idx < 0) { $('win').classList.remove('show'); screenStack = ['titleScreen']; return showScreen('levelsScreen'); } // experiment: back to the map
   if (idx + 1 < LEVELS.length) return load(idx + 1);
   $('win').classList.remove('show'); showScreen('titleScreen');
@@ -2491,12 +2704,12 @@ $('winNext').onclick = () => {
 // of the map never lands on a finished board with nothing to do.
 $('winLevels').onclick = () => {
   A.tap();
-  if (idx >= 0) load(Math.min(idx + 1, LEVELS.length - 1)); else $('win').classList.remove('show');
+  if (idx >= 0) load(Math.min(idx + 1, LEVELS.length - 1)); else if (idx === DAILY) load(Math.min(Save.get().current, unlockedUpTo())); else $('win').classList.remove('show');
   screenStack = ['titleScreen']; showScreen('levelsScreen');
 };
 $('restart').addEventListener('click', () => track('level_restart', { id: level.id, moves }));
 
-// Rewarded-ad flow (simulated). The vial is added to every undo step too, so Undo never takes it back.
+// A spare jar is added to every undo step too, so Undo never takes it back.
 function grantVial() {
   const size = vialSizes()[vialsUsed++];
   state = Boba.addVial(state, size);
@@ -2513,40 +2726,17 @@ function grantVial() {
     FX.ring(c.x, c.y, '#c9a7ff', 90);
   }, 450);
 }
+// Spare jars are free: a few per level, no strings attached. Every level is winnable without them.
 $('vial').onclick = () => {
   if (busy || vialsUsed >= vialSizes().length) return;
-  A.tap();
-  track('vial_offer', { id: level.id, size: vialSizes()[vialsUsed] });
-  hideCoach();
-  if (isDev() || Save.get().pass) return grantVial(); // Vial Pass owners skip the ad
-  if (Native.has) {
-    busy = true; A.pause();
-    Native.showRewardedAd('bonus_vial').then(({ ok, reason }) => {
-      busy = false; A.resume();
-      track(ok ? 'vial_granted' : 'ad_' + reason, { id: level.id });
-      if (ok) grantVial();
-      else toast(reason === 'unavailable' ? 'No ad is ready right now. Try again in a moment.' : 'Watch to the end to get the vial.');
-    });
-    return;
-  }
-  let t = 3;
-  $('adSize').textContent = `${vialSizes()[vialsUsed]}-layer vial`;
-  $('adCount').textContent = t; $('adRing').style.setProperty('--p', 0);
-  $('ad').classList.add('show');
-  const t0 = performance.now();
-  adTimer = setInterval(() => {
-    const el = (performance.now() - t0) / 1000;
-    $('adRing').style.setProperty('--p', Math.min(100, (el / 3) * 100));
-    const left = Math.max(0, Math.ceil(3 - el));
-    if (left !== t) { t = left; $('adCount').textContent = t || '✓'; }
-    if (el >= 3) { clearInterval(adTimer); track('vial_granted', { id: level.id }); setTimeout(() => { $('ad').classList.remove('show'); grantVial(); }, 200); }
-  }, 30);
+  A.tap(); hideCoach();
+  track('spare_jar', { id: level.id, size: vialSizes()[vialsUsed] });
+  grantVial();
 };
-$('adCancel').onclick = () => { clearInterval(adTimer); $('ad').classList.remove('show'); A.tap(); track('ad_cancel', { id: level.id }); };
 $('hint').onclick = () => {
   const sol = Boba.solve(level, 200000, state);
   if (sol.solvable && sol.path.length) { hintCups = sol.path[0]; sel = null; render(); }
-  else $('meta').insertAdjacentHTML('beforeend', '<br><b style="color:var(--warn)">Stuck! Undo, restart, or grab a vial.</b>');
+  else $('meta').insertAdjacentHTML('beforeend', '<br><b style="color:var(--warn)">Stuck! Undo, restart, or grab a spare jar.</b>');
 };
 
 
@@ -2556,8 +2746,8 @@ $('hint').onclick = () => {
 const SAVE_KEY = 'boba.save.v1';
 const Save = (() => {
   const fresh = () => ({ v: 1, coins: 0, current: 0, stars: {}, skin: 'twilight', straw: 'classic',
-    owned: { skins: ['twilight'], straws: ['classic'] }, settings: { haptics: true, symbols: false, stats: false }, tutorials: {}, wins: 0, best: {},
-    reviewAsked: false, pass: false, stats: { served: 0, golden: 0 } });
+    owned: { skins: ['twilight'], straws: ['classic'], decor: [] }, placed: [], settings: { haptics: true, symbols: false, stats: false }, tutorials: {}, wins: 0, best: {},
+    reviewAsked: false, stats: { served: 0, golden: 0 }, regulars: {}, daily: {} });
   // Accept whatever is stored, but only keep fields of the right shape: a damaged or hand-edited
   // save can never crash the game, and good fields survive a bad one.
   const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
@@ -2572,14 +2762,18 @@ const Save = (() => {
     if (isObj(raw.owned)) {
       if (Array.isArray(raw.owned.skins)) d.owned.skins = [...new Set(['twilight', ...raw.owned.skins.filter((x) => typeof x === 'string')])];
       if (Array.isArray(raw.owned.straws)) d.owned.straws = [...new Set(['classic', ...raw.owned.straws.filter((x) => typeof x === 'string')])];
+      if (Array.isArray(raw.owned.decor)) d.owned.decor = [...new Set(raw.owned.decor.filter((x) => typeof x === 'string'))];
     }
+    if (Array.isArray(raw.placed)) d.placed = [...new Set(raw.placed.filter((x) => d.owned.decor.includes(x)))];
+    if (isObj(raw.regulars)) for (const r of REGULARS) if (raw.regulars[r.name]) d.regulars[r.name] = nat(raw.regulars[r.name]);
+    if (isObj(raw.daily)) for (const k of Object.keys(raw.daily).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-800)) d.daily[k] = true;
     if (typeof raw.skin === 'string' && d.owned.skins.includes(raw.skin)) d.skin = raw.skin;
     if (typeof raw.straw === 'string' && d.owned.straws.includes(raw.straw)) d.straw = raw.straw;
     if (isObj(raw.settings)) for (const k of ['haptics', 'symbols', 'dev', 'stats']) if (typeof raw.settings[k] === 'boolean') d.settings[k] = raw.settings[k];
     if (isObj(raw.tutorials)) for (const [k, v] of Object.entries(raw.tutorials)) if (v) d.tutorials[k] = true;
     if (isObj(raw.stats)) { d.stats.served = nat(raw.stats.served); d.stats.golden = nat(raw.stats.golden); }
     if (isObj(raw.best)) for (const [k, v] of Object.entries(raw.best)) if (LEVELS.some((l) => l.id === k) && nat(v) > 0) d.best[k] = nat(v);
-    d.reviewAsked = !!raw.reviewAsked; d.pass = !!raw.pass;
+    d.reviewAsked = !!raw.reviewAsked;
     return d;
   }
   let data = fresh();
@@ -2600,6 +2794,26 @@ const Save = (() => {
       Native.post('save', { json });
     },
     reset() { data = fresh(); this.write(); },
+    // Another device's save (iCloud): keep the furthest progress of both. The device with more wins
+    // supplies the base (coins, current level); everything earned anywhere is kept. Settings stay
+    // per device. Returns true if anything changed.
+    merge(raw) {
+      if (!isObj(raw) || raw.v !== 1) return false;
+      const other = sanitise(raw), mine = data;
+      const base = other.wins > mine.wins ? other : mine, rest = base === other ? mine : other;
+      const m = JSON.parse(JSON.stringify(base));
+      for (const [k, v] of Object.entries(rest.stars)) m.stars[k] = Math.max(m.stars[k] || 0, v);
+      for (const [k, v] of Object.entries(rest.best)) m.best[k] = m.best[k] ? Math.min(m.best[k], v) : v;
+      for (const [k, v] of Object.entries(rest.regulars)) m.regulars[k] = Math.max(m.regulars[k] || 0, v);
+      Object.assign(m.daily, rest.daily); Object.assign(m.tutorials, rest.tutorials);
+      for (const k of ['skins', 'straws', 'decor']) m.owned[k] = [...new Set([...m.owned[k], ...rest.owned[k]])];
+      m.stats.served = Math.max(m.stats.served, rest.stats.served); m.stats.golden = Math.max(m.stats.golden, rest.stats.golden);
+      m.reviewAsked = mine.reviewAsked || other.reviewAsked;
+      m.settings = mine.settings;
+      if (JSON.stringify(m) === JSON.stringify(mine)) return false;
+      data = m; this.write();
+      return true;
+    },
   };
 })();
 
@@ -2607,27 +2821,22 @@ const Save = (() => {
 const Native = {
   has: !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.boba),
   post(type, payload = {}) { if (this.has) try { window.webkit.messageHandlers.boba.postMessage({ type, ...payload }); } catch {} },
-  _pending: {}, _id: 0,
-  // Rewarded ad: resolves { ok, reason } — ok only if the player earned the reward.
-  showRewardedAd(placement) {
-    return new Promise((resolve) => { const id = ++this._id; this._pending[id] = resolve; this.post('showRewardedAd', { id, placement }); });
-  },
 };
 // Called by the iOS app.
 window.BobaNative = {
   adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason: reason || (granted ? 'earned' : 'closed') }); },
   pause() { A.pause(); },
-  // Purchases (StoreKit 2). `owned` lists product ids the player owns; the app sends it on every launch.
-  entitlements(owned) { const sv = Save.get(); const had = sv.pass; sv.pass = owned.includes('vialpass'); if (had !== sv.pass) { Save.write(); if (level) render(); } syncSwitches(); },
-  purchaseResult(product, ok, message) {
-    if (ok && product === 'vialpass') { Save.get().pass = true; Save.write(); A.vial(); toast('Vial Pass unlocked! Bonus vials are now ad-free ✨'); if (level) render(); }
-    else if (message) toast(message);
-    syncSwitches(); track(ok ? 'purchase_done' : 'purchase_failed', { product });
-  },
-  // Google consent: EEA players must be able to revisit their ad choices.
-  privacyOptions(required) { $('adPrivacyBtn').hidden = !required; },
-  price(product, text) { if (product === 'vialpass') { window.__BOBA_PASS_PRICE__ = text; syncSwitches(); } },
   resume() { A.resume(); },
+  // The save another device wrote to iCloud (sent at launch and whenever it changes).
+  cloudSave(raw) {
+    if (!Save.merge(raw)) return;
+    const sv = Save.get();
+    applySkin(sv.skin, false); applyStraw(sv.straw); applyDecor(); syncCoins();
+    const shown = SCREENS.find((id) => $(id).classList.contains('show'));
+    if (shown) { screenStack.pop(); showScreen(shown); }
+    toast('Synced with your other devices ☁️');
+  },
+  pad(button) { Pad.press(button); }, // game controller (Controller.swift)
 };
 // Haptics: native Taptic patterns in the app; returning false lets audio.js fall back to navigator.vibrate.
 window.BobaHaptics = (kind) => {
@@ -2638,12 +2847,12 @@ window.BobaHaptics = (kind) => {
 };
 
 // ==== Analytics ============================================================================
-// Events go to the native layer (wire to your analytics SDK there). In dev mode they are logged.
+// Events stay on the device: nothing is sent anywhere (Arcade-friendly, "Data Not Collected").
+// In dev mode they're logged to the console for playtesting.
 const EVENTS = [];
 function track(name, props = {}) {
   const e = { name, t: Date.now(), ...props };
   EVENTS.push(e); if (EVENTS.length > 300) EVENTS.shift();
-  Native.post('track', { name, props });
   if (isDev()) console.log('[track]', name, props);
 }
 
@@ -2683,6 +2892,49 @@ const SHOP = {
     { id: 'galaxy', name: 'Galaxy', price: 200, css: 'radial-gradient(circle at 50% 20%,#fff 0 1px,transparent 2px) 0 0/7px 9px,linear-gradient(180deg,#5b3fa8,#1d1540)' },
     { id: 'gold', name: 'Golden', price: 400, css: 'linear-gradient(90deg,#b8860b,#ffe08a 45%,#c9961a)' },
   ],
+  // Café decorations. Lights, rain and the cat change the play screen; everything sits on the café
+  // shelf on the title screen. Gifts can't be bought: regulars bring them at three hearts.
+  decor: [
+    { id: 'lights', icon: '💡', name: 'Fairy lights', price: 120, desc: 'Warm bulbs over the shelf' },
+    { id: 'rain', icon: '🌧️', name: 'Rainy window', price: 150, desc: 'Soft rain to sort by' },
+    { id: 'cat', icon: '🐈', name: 'Shop cat', price: 200, desc: 'Naps by your buttons. Pet gently.' },
+    { id: 'candle', icon: '🕯️', name: 'Candles', price: 60, desc: 'A little flicker' },
+    { id: 'teapot', icon: '🫖', name: 'Teapot', price: 70, desc: 'Always warm' },
+    { id: 'plant', icon: '🪴', name: 'Potted fern', price: 80, desc: 'Likes the window seat' },
+    { id: 'books', icon: '📚', name: 'Recipe books', price: 90, desc: 'Well thumbed' },
+    { id: 'lantern', icon: '🏮', name: 'Paper lantern', price: 100, desc: 'For late-night regulars' },
+    ...REGULARS.map((r) => ({ ...r.gift, price: null, from: r, desc: `A gift from ${r.name}` })),
+  ],
+};
+const DECOR_SCENE = new Set(['lights', 'rain']); // effects, not objects on the shelf
+function applyDecor() {
+  const placed = new Set(Save.get().placed);
+  document.body.classList.toggle('d-lights', placed.has('lights'));
+  document.body.classList.toggle('d-rain', placed.has('rain') && !REDUCE);
+  A.setRain(placed.has('rain'));
+  $('shopCat').hidden = !placed.has('cat');
+  const lights = document.querySelector('#decor .lights');
+  if (!lights.childElementCount) for (let n = 0; n < 13; n++) { // bulbs hang along a gentle curve
+    const x = 3 + n * 7.8, y = 8 + 26 * (1 - Math.pow((x - 50) / 50, 2));
+    lights.insertAdjacentHTML('beforeend', `<i style="left:${x}%;top:${y}px;animation-delay:${-(n * 0.73) % 3.4}s"></i>`);
+  }
+  const sill = $('sill');
+  sill.innerHTML = SHOP.decor.filter((d) => placed.has(d.id) && !DECOR_SCENE.has(d.id)).map((d) => `<span title="${d.name}">${d.icon}</span>`).join('');
+  sill.setAttribute('aria-label', sill.childElementCount ? 'Your café: ' + SHOP.decor.filter((d) => placed.has(d.id)).map((d) => d.name).join(', ') : 'Your café');
+}
+// The shop cat naps; a tap gets a purr. It wakes up to celebrate a solved level.
+function catWake(ms = 2400) {
+  const cat = $('shopCat');
+  if (cat.hidden) return;
+  cat.classList.add('awake');
+  if (!REDUCE) cat.animate([{ transform: 'none' }, { transform: 'translateY(-10px) rotate(-8deg)' }, { transform: 'none' }], { duration: 420, iterations: 2, easing: 'ease-out' });
+  clearTimeout(catWake.t); catWake.t = setTimeout(() => cat.classList.remove('awake'), ms);
+}
+$('shopCat').onclick = () => {
+  A.purr(); catWake(3000);
+  const c = center($('shopCat'));
+  FX.text(c.x, c.y - 30, '♥', { color: '#ff8fb1', size: 20, rise: 36, dur: 900 });
+  track('pet_cat');
 };
 function applyStraw(id) {
   const item = SHOP.straws.find((x) => x.id === id) || SHOP.straws[0];
@@ -2691,7 +2943,7 @@ function applyStraw(id) {
 }
 
 // ==== Screens ===============================================================================
-const SCREENS = ['titleScreen', 'levelsScreen', 'shopScreen'];
+const SCREENS = ['titleScreen', 'levelsScreen', 'guestScreen', 'shopScreen'];
 let screenStack = [];
 function showScreen(id) {
   SCREENS.forEach((s) => $(s).classList.toggle('show', s === id));
@@ -2700,6 +2952,7 @@ function showScreen(id) {
   if (id === 'titleScreen') renderTitle();
   if (id === 'levelsScreen') renderLevels();
   if (id === 'shopScreen') renderShop();
+  if (id === 'guestScreen') renderGuests();
   syncCoins();
   track('screen', { id });
 }
@@ -2714,6 +2967,11 @@ const unlockedUpTo = () => { const st = Save.get().stars; let i = 0; while (i < 
 function renderTitle() {
   const sv = Save.get(), i = Math.min(sv.current, unlockedUpTo());
   $('playSub').textContent = `Level ${LEVELS[i].id} · ${LEVELS[i].title}`;
+  // Daily Brew opens once the basics are learned (level 10 solved).
+  const open = dailyOpen(), today = BobaDaily.today(), days = Object.keys(sv.daily).length;
+  $('dailyBtn').disabled = !open;
+  $('dailyBtn').classList.toggle('done', !!sv.daily[today]);
+  $('dailySub').textContent = !open ? 'Opens after level 10' : sv.daily[today] ? `Brewed today ✓ · ${days} day${days > 1 ? 's' : ''}` : days ? `Today's brew is ready · ${days} day${days > 1 ? 's' : ''} so far` : 'A new puzzle every day';
   const host = $('logoCup');
   if (!host.firstChild) {
     host.innerHTML = '<div class="slot"><div class="cup done" style="--cap:4;--glow:#ff94b6"></div><div class="lid"><i class="straw"></i></div></div>';
@@ -2727,6 +2985,27 @@ function renderTitle() {
 }
 $('playBtn').onclick = () => { A.tap(); closeScreens(); load(Math.min(Save.get().current, unlockedUpTo())); };
 $('levelsBtn').onclick = () => { A.tap(); showScreen('levelsScreen'); };
+const dailyOpen = () => isDev() || Object.keys(Save.get().stars).length >= 10;
+$('dailyBtn').onclick = () => { if (!dailyOpen()) return; A.tap(); closeScreens(); load(DAILY); };
+$('guestBtn').onclick = () => { A.tap(); showScreen('guestScreen'); };
+
+function renderGuests() {
+  const sv = Save.get();
+  let met = 0;
+  $('guestList').innerHTML = REGULARS.map((r) => {
+    const visits = sv.regulars[r.name] || 0, h = heartsOf(r);
+    if (visits) met++;
+    const fav = FLAVORS[r.fav];
+    const notes = r.notes.map((t, n) => n < h ? `<li>“${t}”</li>` : `<li class="locked">${visits ? `${HEARTS[n] - visits} more visit${HEARTS[n] - visits > 1 ? 's' : ''} to hear more` : 'Not met yet'}</li>`).slice(0, Math.max(1, h + 1)).join('');
+    return `<div class="guest${visits ? '' : ' unmet'}" style="--fav:${fav.color}">
+      <div class="gface" aria-hidden="true">${r.emoji}</div>
+      <h3>${visits ? r.name : '???'} <small>${visits ? 'loves ' + fav.name : ''}</small></h3>
+      <div><span class="hearts" aria-label="${h} of 3 hearts">${'♥'.repeat(h)}<i>${'♥'.repeat(3 - h)}</i></span>
+        ${h === 3 ? `<span class="gift"> · gave you ${r.gift.icon} ${r.gift.name}</span>` : ''}<ul>${notes}</ul></div>
+    </div>`;
+  }).join('');
+  $('guestTotal').textContent = `${met} / ${REGULARS.length} met`;
+}
 $('shopBtn').onclick = () => { A.tap(); showScreen('shopScreen'); };
 $('menuBtn').onclick = () => { if (busy) return; A.tap(); screenStack = ['titleScreen']; showScreen('levelsScreen'); };
 
@@ -2772,8 +3051,9 @@ document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => {
   renderShop();
 }));
 function renderShop() {
-  const sv = Save.get(), grid = $('shopGrid'), kind = shopTab === 'themes' ? 'skins' : 'straws';
+  const sv = Save.get(), grid = $('shopGrid'), kind = shopTab === 'themes' ? 'skins' : shopTab;
   grid.innerHTML = '';
+  if (kind === 'decor') return renderDecor(sv, grid);
   SHOP[shopTab].forEach((it) => {
     const owned = sv.owned[kind].includes(it.id), equipped = (kind === 'skins' ? sv.skin : sv.straw) === it.id;
     const card = document.createElement('div');
@@ -2787,6 +3067,35 @@ function renderShop() {
     btn.onclick = () => buy(kind, it, card);
     grid.appendChild(card);
   });
+}
+function renderDecor(sv, grid) {
+  SHOP.decor.forEach((it) => {
+    const owned = sv.owned.decor.includes(it.id), placed = sv.placed.includes(it.id);
+    if (it.from && !owned && !heartsOf(it.from)) return; // gifts from regulars you haven't met stay a surprise
+    const card = document.createElement('div');
+    card.className = 'item' + (placed ? ' equipped' : '');
+    const label = placed ? 'Put away' : owned ? 'Place' : it.from ? `${it.from.emoji} at ♥♥♥` : '🪙 ' + it.price;
+    card.innerHTML = `<div class="preview big" aria-hidden="true">${it.icon}</div><b>${it.name}</b><div class="desc">${it.desc}</div><button class="${owned ? 'owned' : 'buy'}">${label}</button>`;
+    const btn = card.querySelector('button');
+    btn.disabled = !owned && !!it.from;
+    btn.onclick = () => buyDecor(it, card);
+    grid.appendChild(card);
+  });
+}
+function buyDecor(it, card) {
+  const sv = Save.get();
+  if (!sv.owned.decor.includes(it.id)) {
+    if (sv.coins < it.price) { A.invalid(); FX.shake(card, 5); toast(`You need ${it.price - sv.coins} more coins. Win levels to earn them!`); return; }
+    sv.coins -= it.price; sv.owned.decor.push(it.id); sv.placed.push(it.id);
+    A.vial();
+    const c = center(card);
+    FX.burst(c.x, c.y, { colors: ['#ffd76a', '#ffffff', '#ff94b6'], count: 36, speed: 280, types: ['star', 'dot'], g: 260 });
+    track('shop_buy', { kind: 'decor', item: it.id, price: it.price });
+  } else {
+    A.tap();
+    sv.placed = sv.placed.includes(it.id) ? sv.placed.filter((x) => x !== it.id) : [...sv.placed, it.id];
+  }
+  Save.write(); applyDecor(); renderShop(); syncCoins();
 }
 function buy(kind, it, card) {
   const sv = Save.get();
@@ -2816,9 +3125,6 @@ function toast(text, ms = 2200) {
 function syncSwitches() {
   $('symBtn').setAttribute('aria-checked', String(!!Save.get().settings.symbols));
   $('statsBtn').setAttribute('aria-checked', String(showStats()));
-  const pass = Save.get().pass;
-  $('passBtn').textContent = pass ? 'Owned ✓' : (window.__BOBA_PASS_PRICE__ || 'Buy');
-  $('passBtn').disabled = pass;
   $('devBtn').setAttribute('aria-checked', String(isDev()));
   $('sfxBtn').setAttribute('aria-checked', String(A.sfxOn));
   $('musBtn').setAttribute('aria-checked', String(A.musicOn));
@@ -2839,10 +3145,7 @@ $('symBtn').onclick = () => {
   const st = Save.get().settings; st.symbols = !st.symbols; Save.write(); syncSwitches(); A.tap();
   if (level) render(); track('symbols', { on: st.symbols });
 };
-$('passBtn').onclick = () => { A.tap(); Native.post('purchase', { product: 'vialpass' }); track('purchase_start', { product: 'vialpass' }); };
-$('restoreBtn').onclick = () => { A.tap(); Native.post('restore'); toast('Restoring purchases…'); };
 $('gcBtn').onclick = () => { A.tap(); Native.post('showGameCenter'); };
-$('adPrivacyBtn').onclick = () => { A.tap(); Native.post('privacyChoices'); };
 // The app passes the real URLs (Info.plist); these are placeholders for the browser build.
 const LINKS = window.__BOBA_LINKS__ || { privacy: 'https://example.com/magicboba/privacy', support: 'https://example.com/magicboba/support' };
 const openLink = (url) => { if (Native.has) Native.post('openURL', { url }); else window.open(url, '_blank', 'noopener'); };
@@ -2860,7 +3163,7 @@ $('devBtn').onclick = () => {
 $('resetBtn').onclick = () => {
   const b = $('resetBtn');
   if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to erase everything'; A.invalid(); return; }
-  Save.reset(); applySkin('twilight', false); applyStraw('classic'); syncCoins();
+  Save.reset(); applySkin('twilight', false); applyStraw('classic'); applyDecor(); syncCoins();
   $('settings').classList.remove('show'); toast('Progress reset'); track('reset');
   closeScreens(); showScreen('titleScreen');
 };
@@ -2941,10 +3244,110 @@ function tutorial(event) {
     if (event === 'moved') { hideCoach(); markSeen(t); }
     return;
   }
-  if (event === 'stuck' && !seen('vial')) { showCoach($('vial'), 'Out of moves? Watch a short ad for a bonus vial, or tap ↶ to undo.'); markSeen('vial'); }
+  if (event === 'stuck' && !seen('vial')) { showCoach($('vial'), 'Out of moves? Grab a spare jar from the cupboard, or tap ↶ to undo. No rush.'); markSeen('vial'); }
   else if (event === 'moved' && !$('coach').hidden) hideCoach();
 }
 window.addEventListener('resize', hideCoach);
+
+// ==== Controllers and keyboard =============================================================
+// A focus ring moves over whatever is on top (a card, a menu screen, or the shelf and its buttons).
+// D-pad/stick or arrow keys move it, A/Enter presses, B/Esc backs out (or undoes in play),
+// Y/R restarts, Menu/S opens settings. Touch hides the ring again.
+const Pad = {
+  scope() {
+    const card = [...document.querySelectorAll('.overlay.show')].pop();
+    if (card) return card;
+    const screen = SCREENS.map($).find((el) => el.classList.contains('show'));
+    return screen || document.body;
+  },
+  items() {
+    const root = this.scope();
+    return [...root.querySelectorAll('button, select, a[href], .cup[tabindex]')].filter((el) => {
+      if (el.disabled || el.hidden || el.closest('[hidden]')) return false;
+      if (root === document.body && el.closest('.overlay, .screen')) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+    });
+  },
+  move(dir) {
+    const items = this.items();
+    if (!items.length) return;
+    const cur = items.includes(document.activeElement) ? document.activeElement : null;
+    if (!cur) return this.focus(items.find((el) => el.classList.contains('cup')) || items[0]);
+    const c = cur.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+    const [ux, uy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
+    let best = null, score = Infinity;
+    for (const el of items) {
+      if (el === cur) continue;
+      const r = el.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
+      const along = dx * ux + dy * uy, across = Math.abs(dx * uy - dy * ux);
+      if (along <= 4) continue;
+      const sc = along + across * 2.2; // prefer straight ahead over diagonal
+      if (sc < score) { score = sc; best = el; }
+    }
+    if (best) { this.focus(best); A.tap(); }
+  },
+  cup: null, // index of the focused cup, so focus survives the shelf being redrawn
+  focus(el) {
+    this.cup = el.classList.contains('cup') ? state.cups.findIndex((_, i) => cupEl(i) === el) : null;
+    document.body.classList.add('pad');
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'nearest', behavior: REDUCE ? 'auto' : 'smooth' });
+  },
+  back() {
+    const card = [...document.querySelectorAll('.overlay.show')].pop();
+    if (card) { const done = card.querySelector('#settingsDone, #creditsDone, #winNext'); if (done) done.click(); return; }
+    const screen = SCREENS.map($).find((el) => el.classList.contains('show'));
+    if (screen) { const back = screen.querySelector('[data-back]'); if (back) back.click(); return; }
+    $('undo').click();
+  },
+  press(button) {
+    document.body.classList.add('pad');
+    if (button === 'a') {
+      const el = document.activeElement;
+      if (el && el !== document.body && this.items().includes(el)) el.click(); else this.move('down');
+    } else if (button === 'b') this.back();
+    else if (button === 'y') { if (this.scope() === document.body) $('restart').click(); }
+    else if (button === 'menu') { if ($('settings').classList.contains('show')) $('settingsDone').click(); else openSettings(); }
+    else this.move(button);
+  },
+};
+document.addEventListener('pointerdown', () => document.body.classList.remove('pad'), { capture: true });
+const renderShelf = render;
+render = function (...args) { // eslint-disable-line no-func-assign
+  const out = renderShelf.apply(this, args);
+  if (document.body.classList.contains('pad') && Pad.cup != null && Pad.scope() === document.body && (!document.activeElement || document.activeElement === document.body))
+    cupEl(Pad.cup)?.focus({ preventScroll: true });
+  return out;
+};
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+  if (dir) { e.preventDefault(); A.unlock(); return Pad.press(dir); }
+  if (e.key === 'Escape') { e.preventDefault(); return Pad.press('b'); }
+  if (Pad.scope() !== document.body) return;
+  if (e.key === 'z' || e.key === 'Backspace') { e.preventDefault(); $('undo').click(); }
+  else if (e.key === 'r') $('restart').click();
+});
+// Browsers (and the Mac build) see controllers through the Gamepad API; the iOS app forwards them
+// natively instead (BobaNative.pad), so this only runs when there's no app bridge.
+if (!Native.has && navigator.getGamepads) {
+  const held = {};
+  const MAP = { 0: 'a', 1: 'b', 3: 'y', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+  const poll = () => {
+    const gp = [...navigator.getGamepads()].find(Boolean);
+    if (!gp) return;
+    const now = {};
+    for (const [b, name] of Object.entries(MAP)) if (gp.buttons[b]?.pressed) now[name] = true;
+    const [x = 0, y = 0] = gp.axes;
+    if (Math.abs(x) > 0.6 || Math.abs(y) > 0.6) now[Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up')] = true;
+    for (const name of Object.keys(now)) if (!held[name]) { A.unlock(); Pad.press(name); }
+    for (const k of Object.keys(held)) delete held[k];
+    Object.assign(held, now);
+    requestAnimationFrame(poll);
+  };
+  addEventListener('gamepadconnected', () => requestAnimationFrame(poll));
+}
 
 // ==== Boot ==================================================================================
 {
@@ -2953,8 +3356,8 @@ window.addEventListener('resize', hideCoach);
   devFlag = !!sv.settings.dev; syncDev();
   document.body.classList.toggle('native', Native.has);
   document.body.classList.toggle('release', RELEASE);
-  Native.post('ready'); // the app replies with entitlements and prices
-  applySkin(sv.skin, false); applyStraw(sv.straw);
+  Native.post('ready'); // the app replies with the iCloud save, if there is one
+  applySkin(sv.skin, false); applyStraw(sv.straw); applyDecor();
   load(Math.min(sv.current, unlockedUpTo()));
   showScreen('titleScreen');
   track('app_open', { native: Native.has, levels: LEVELS.length });

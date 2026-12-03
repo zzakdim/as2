@@ -34,7 +34,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
   }
   const settle = (p) => p.waitForFunction(() => !document.querySelector('.flying'), null, { timeout: 5000 }).catch(() => {});
   async function solveCurrent(p) {
-    const sol = await p.evaluate(() => LEVELS[idx].solution);
+    const sol = await p.evaluate(() => level.solution);
     for (const [a, b] of sol) {
       await p.locator('#board .cup').nth(a).click();
       if (typeof b === 'number') await p.locator('#board .cup').nth(b).click();
@@ -128,28 +128,40 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
   // ---------------------------------------------------------------------------------------
   const owned = { v: 1, coins: 500, current: 0, stars: {}, skin: 'twilight', straw: 'classic', owned: { skins: ['twilight'], straws: ['classic'] }, settings: { haptics: true }, tutorials: { basics: true, vial: true }, wins: 0 };
   p = await open({ native: true, save: owned });
-  await step('native bridge: saves, haptics and analytics reach the app', async () => {
+  await step('native bridge: saves and haptics reach the app; nothing is tracked', async () => {
     await p.click('#playBtn'); await p.waitForTimeout(700);
     const sol = await p.evaluate(() => LEVELS[idx].solution);
     await p.locator('#board .cup').nth(sol[0][0]).click();
     await p.locator('#board .cup').nth(sol[0][1]).click(); await settle(p);
     const msgs = await p.evaluate(() => window.__native);
     const types = new Set(msgs.map((m) => m.type));
-    for (const t of ['save', 'haptic', 'track']) assert.ok(types.has(t), 'missing ' + t);
+    for (const t of ['save', 'haptic']) assert.ok(types.has(t), 'missing ' + t);
+    for (const t of ['track', 'showRewardedAd', 'purchase']) assert.ok(!types.has(t), 'unexpected ' + t);
     assert.ok(msgs.some((m) => m.type === 'haptic' && m.kind === 'pour'));
-    assert.ok(msgs.some((m) => m.type === 'track' && m.name === 'level_start'));
     assert.ok(JSON.parse(msgs.filter((m) => m.type === 'save').pop().json).v === 1);
   });
-  await step('native rewarded ad: vial only when the ad is watched', async () => {
+  await step('spare jars are free: one tap, no ad, a few per level', async () => {
     const cups = await p.locator('#board .cup').count();
-    await p.click('#vial');
-    let ask = await p.evaluate(() => window.__native.filter((m) => m.type === 'showRewardedAd').pop());
-    await p.evaluate((id) => BobaNative.adResult(id, false, 'closed'), ask.id); await p.waitForTimeout(200);
-    assert.strictEqual(await p.locator('#board .cup').count(), cups, 'no vial when closed early');
-    await p.click('#vial');
-    ask = await p.evaluate(() => window.__native.filter((m) => m.type === 'showRewardedAd').pop());
-    await p.evaluate((id) => BobaNative.adResult(id, true, 'earned'), ask.id); await p.waitForTimeout(300);
-    assert.strictEqual(await p.locator('#board .cup').count(), cups + 1, 'vial added');
+    assert.match(await p.textContent('#vial'), /Spare jar \(\d\)/);
+    await p.click('#vial'); await p.waitForTimeout(300);
+    assert.strictEqual(await p.locator('#board .cup').count(), cups + 1, 'jar added');
+    assert.ok(!(await p.evaluate(() => window.__native.some((m) => m.type === 'showRewardedAd'))));
+    assert.ok(!(await p.locator('#ad').count()), 'no ad screen exists');
+  });
+  await step('iCloud: a save from another device merges in, keeping the furthest progress of both', async () => {
+    await p.evaluate(() => { Save.get().stars['1'] = 2; Save.get().regulars.Frog = 2; Save.write(); });
+    await p.evaluate(() => BobaNative.cloudSave({ v: 1, coins: 999, wins: 40, current: 7, stars: { 1: 3, 2: 1, 3: 2 }, regulars: { Frog: 1, Owl: 9 },
+      owned: { skins: ['twilight', 'sakura'], straws: ['classic'], decor: ['cat'] }, placed: ['cat'], daily: { '2026-12-01': true }, settings: { haptics: false } }));
+    const sv = await p.evaluate(() => Save.get());
+    assert.strictEqual(sv.coins, 999, 'more-played device supplies the base');
+    assert.deepStrictEqual([sv.stars['1'], sv.stars['2'], sv.regulars.Frog, sv.regulars.Owl], [3, 1, 2, 9]);
+    assert.ok(sv.owned.skins.includes('sakura') && sv.owned.decor.includes('cat') && sv.daily['2026-12-01']);
+    assert.strictEqual(sv.settings.haptics, true, 'settings stay per device');
+    assert.ok(!(await p.isHidden('#shopCat')), 'the cat arrives with the save');
+    assert.strictEqual(await p.evaluate(() => Save.merge({ v: 1, wins: 0 })), false, 'an older save changes nothing');
+    const last = await p.evaluate(() => JSON.parse(window.__native.filter((m) => m.type === 'save').pop().json));
+    assert.strictEqual(last.coins, 999, 'merged save written back (and so to iCloud)');
+    await p.evaluate(() => { Save.get().coins = 500; Save.write(); });
   });
   await step('buying a theme switches the whole look', async () => {
     await p.click('#menuBtn'); await p.click('[data-back]:visible'); await p.click('#shopBtn');
@@ -162,6 +174,87 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     const n = await p.evaluate(() => window.__native.filter((m) => m.type === 'haptic').length);
     await p.evaluate(() => BobaHaptics('select'));
     assert.strictEqual(await p.evaluate(() => window.__native.filter((m) => m.type === 'haptic').length), n);
+  });
+  assert.deepStrictEqual(p.errors, []);
+  await p.context().close();
+
+  // ---------------------------------------------------------------------------------------
+  // Cozy features: Daily Brew, regulars, café decorations, controller/keyboard play.
+  const ten = Object.fromEntries(Array.from({ length: 10 }, (_, n) => [String(n + 1), 1]));
+  const allTips = Object.fromEntries(['basics', 'counter', 'pearls', 'soda', 'jars', 'tall', 'locked', 'cracked', 'fog', 'layered', 'vial'].map((k) => [k, true]));
+  p = await open({ save: { ...owned, coins: 1000, current: 10, wins: 10, stars: ten, tutorials: allTips } });
+  await step('Daily Brew: opens after level 10, solvable, counted once per day, then back to the café', async () => {
+    assert.match(await p.textContent('#dailySub'), /new puzzle every day/);
+    await p.click('#dailyBtn'); await p.waitForTimeout(700);
+    assert.match(await p.textContent('#lvlTitle'), /^☕ Daily Brew · /);
+    assert.strictEqual(await p.evaluate(() => level.id), await p.evaluate(() => 'daily-' + BobaDaily.today()));
+    const coins = await p.evaluate(() => Save.get().coins);
+    await solveCurrent(p);
+    assert.strictEqual(await p.textContent('#winTitle'), 'Brewed! ☕');
+    assert.match(await p.textContent('#winText'), /^1 day brewed/);
+    assert.ok(await p.evaluate(() => Save.get().coins) >= coins + 41, 'first brew of the day earns 40 + tip');
+    assert.strictEqual(await p.evaluate(() => Save.get().stars['daily-' + BobaDaily.today()]), undefined, 'not a campaign level');
+    assert.strictEqual(await p.textContent('#winNext'), 'Back to the café');
+    await p.evaluate(() => $('winNext').click()); await p.waitForTimeout(500); // the button pulses, so click it directly
+    assert.ok(await p.isVisible('#titleScreen'));
+    assert.match(await p.textContent('#dailySub'), /Brewed today ✓ · 1 day/);
+  });
+  await step('regulars: visits add hearts, hearts reveal notes, the third heart brings a gift', async () => {
+    await p.evaluate(() => { Save.get().regulars = { Frog: 14 }; Save.write(); visit(REGULARS[0]); });
+    await p.waitForTimeout(3600);
+    const sv = await p.evaluate(() => Save.get());
+    assert.strictEqual(sv.regulars.Frog, 15);
+    assert.ok(sv.owned.decor.includes('lilypad') && sv.placed.includes('lilypad'), 'gift received and placed');
+    assert.match(await p.textContent('#sill'), /🪷/);
+    await p.click('#guestBtn');
+    const frog = p.locator('.guest').first();
+    assert.match(await frog.textContent(), /Frog/);
+    assert.strictEqual(await frog.locator('li:not(.locked)').count(), 3, 'all three notes');
+    assert.match(await p.textContent('#guestTotal'), /^1 \/ 9 met$/);
+    assert.match(await p.locator('.guest').nth(1).textContent(), /\?\?\?/, 'unmet regulars stay a mystery');
+    await p.click('[data-back]:visible');
+  });
+  await step('café: buying fairy lights, rain and the cat changes the play screen; items can be put away', async () => {
+    await p.click('#shopBtn'); await p.click('[data-tab="decor"]');
+    for (const name of ['Fairy lights', 'Rainy window', 'Shop cat']) await p.locator('#shopGrid .item', { hasText: name }).locator('button').click();
+    assert.strictEqual(await p.evaluate(() => Save.get().coins), await p.evaluate(() => Save.get().coins)); // no throw
+    assert.ok(await p.evaluate(() => document.body.classList.contains('d-lights') && document.body.classList.contains('d-rain')));
+    assert.ok(!(await p.isHidden('#shopCat')));
+    await p.locator('#shopGrid .item', { hasText: 'Rainy window' }).locator('button').click(); // put away
+    assert.ok(!(await p.evaluate(() => document.body.classList.contains('d-rain'))));
+    assert.ok(!(await p.evaluate(() => Save.get().placed.includes('rain'))) && await p.evaluate(() => Save.get().owned.decor.includes('rain')));
+    assert.ok(!(await p.locator('#shopGrid .item', { hasText: 'Spare broom' }).count()), "gifts from regulars you haven't met stay hidden");
+    await p.click('[data-back]:visible');
+  });
+  await step('keyboard / controller: arrows move a focus ring, Enter pours, Esc undoes', async () => {
+    await p.click('#playBtn'); await p.waitForTimeout(700);
+    const sol = await p.evaluate(() => level.solution[0]);
+    const goTo = async (i) => { // walk the ring to cup i with arrow keys only
+      for (let n = 0; n < 12; n++) {
+        const at = await p.evaluate(() => state.cups.findIndex((_, i) => cupEl(i) === document.activeElement));
+        if (at === i) return;
+        const [a, b] = await p.evaluate((i) => { const r = (k) => cupEl(k).getBoundingClientRect(); const x = (k) => [r(k).left, r(k).top];
+          const cur = state.cups.findIndex((_, k) => cupEl(k) === document.activeElement); return cur < 0 ? [null, null] : [x(cur), x(i)]; }, i);
+        if (!a) { await p.keyboard.press('ArrowDown'); continue; }
+        await p.keyboard.press(Math.abs(b[1] - a[1]) > 20 ? (b[1] > a[1] ? 'ArrowDown' : 'ArrowUp') : (b[0] > a[0] ? 'ArrowRight' : 'ArrowLeft'));
+      }
+      throw new Error('could not reach cup ' + i);
+    };
+    await goTo(sol[0]); await p.keyboard.press('Enter');
+    await goTo(sol[1]); await p.keyboard.press('Enter'); await settle(p);
+    await p.waitForFunction(() => !busy);
+    assert.strictEqual(await p.evaluate(() => moves), 1, 'poured with the keyboard');
+    assert.ok(await p.evaluate(() => document.body.classList.contains('pad')), 'focus ring shown');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    assert.strictEqual(await p.evaluate(() => moves), 0, 'Esc undid it');
+    await p.evaluate(() => BobaNative.pad('menu'));
+    assert.ok(await p.isVisible('#settings'), 'Menu opens settings');
+    await p.evaluate(() => BobaNative.pad('b'));
+    assert.ok(!(await p.isVisible('#settings')), 'B closes it');
+  });
+  await step('petting the shop cat purrs and wakes it', async () => {
+    await p.click('#shopCat');
+    assert.ok(await p.evaluate(() => $('shopCat').classList.contains('awake')));
   });
   assert.deepStrictEqual(p.errors, []);
   await p.context().close();
@@ -248,31 +341,18 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       assert.strictEqual(await q.evaluate(() => isDev()), false);
       await q.click('#titleScreen [data-open="settings"]');
       assert.ok(!(await q.isVisible('#devRow')));
-      assert.ok(await q.isVisible('#restoreBtn'), 'Restore purchases shown in the app');
+      assert.ok(!(await q.locator('#restoreBtn, #passBtn, #adPrivacyBtn').count()), 'no purchase or ad settings');
       await q.click('#settingsDone');
     });
-    await step('app asks for purchases on launch; Vial Pass makes vials ad-free', async () => {
+    await step('app is told the game is ready (it replies with the iCloud save)', async () => {
       assert.ok(await q.evaluate(() => window.__native.some((m) => m.type === 'ready')));
-      await q.evaluate(() => { BobaNative.price('vialpass', '$2.99'); BobaNative.entitlements(['vialpass']); closeScreens(); load(5); });
-      await q.waitForTimeout(500);
-      assert.match(await q.textContent('#vial'), /✨/);
-      const cups = await q.locator('#board .cup').count();
-      await q.click('#vial'); await q.waitForTimeout(300);
-      assert.strictEqual(await q.locator('#board .cup').count(), cups + 1, 'vial without an ad');
-      assert.ok(!(await q.evaluate(() => window.__native.some((m) => m.type === 'showRewardedAd'))));
-      await q.evaluate(() => BobaNative.entitlements([])); // refunded
-      assert.strictEqual(await q.evaluate(() => Save.get().pass), false);
     });
     await step('winning reports Game Center score and achievements', async () => {
-      await q.evaluate(() => load(0)); await q.waitForTimeout(400);
+      await q.evaluate(() => { closeScreens(); load(0); }); await q.waitForTimeout(400);
       await solveCurrent(q);
       const gc = await q.evaluate(() => window.__native.filter((m) => m.type === 'gameCenter'));
       assert.ok(gc.some((m) => m.kind === 'score' && m.board === 'boba.levels_solved' && m.value >= 1));
       assert.ok(gc.some((m) => m.kind === 'achievement' && m.id === 'boba.first_win' && m.percent === 100));
-    });
-    await step('EEA ad privacy choices button appears when the app says it is required', async () => {
-      await q.evaluate(() => { $('win').classList.remove('show'); BobaNative.privacyOptions(true); $('gearBtn').click(); });
-      assert.ok(await q.isVisible('#adPrivacyBtn'));
     });
     assert.deepStrictEqual(q.errors, []);
     await ctx.close();

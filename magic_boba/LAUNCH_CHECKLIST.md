@@ -1,7 +1,7 @@
 # Magic Boba: launch checklist
 
-Compiled from App Store submission checklists, Apple's App Review Guidelines, Google's AdMob/UMP setup guide
-and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
+Compiled from App Store submission checklists, Apple's App Review Guidelines, Google's AdMob/UMP setup guide (no longer used)
+and mobile-game QA checklists (sources at the end). Status as of 3 Dec 2026. **Now targeting Apple Arcade and Netflix Games (see `ARCADE.md`): no ads, no in-app purchases.** Ad and purchase rows were removed.
 
 ✅ done and tested · 🟡 done in code, needs a real device/Xcode to confirm · 👤 needs you (accounts, money, legal)
 
@@ -9,47 +9,44 @@ and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
 
 | Item | Status | Notes |
 |---|---|---|
-| 4.2 Minimum functionality / 4.7 HTML5 games: must not look like a wrapped website | 🟡 | Game is bundled and fully offline, and adds native haptics, Game Center, StoreKit, audio session, consent. Review notes explain this (`store/metadata.md`). Biggest residual risk, see §9 |
+| 4.2 Minimum functionality / 4.7 HTML5 games: must not look like a wrapped website | 🟡 | Game is bundled and fully offline, and adds native haptics, Game Center, iCloud sync, game controllers and the audio session. Review notes explain this (`store/metadata.md`). Biggest residual risk, see §9 |
 | 2.1 App completeness: no placeholders, no crashes | ✅ / 👤 | 80 levels, no "coming soon" screens. Replace `example.com` links and `com.example` IDs |
 | 2.3 Accurate metadata and screenshots | ✅ | Screenshots are captured from the real game (`store/make_screenshots.js`) |
-| 3.1.1 Purchases through IAP only; non-consumables restorable | 🟡 | StoreKit 2 Vial Pass, **Restore purchases** in Settings, entitlements re-checked from Apple each launch (refunds honoured) |
-| 3.1.2 No paid loot boxes; disclose odds | ✅ | The golden tip is a free in-game coin reward; nothing random is sold |
+| 3.1 Payments | ✅ | Nothing is sold. Coins are earned in play and spent on cosmetics only |
 | 4.5.1 Game Center used correctly | 🟡 | Quiet sign-in, achievements and leaderboard, dashboard from Settings |
 | 5.1.1 Privacy policy linked in app and in App Store Connect | ✅ / 👤 | Settings ▸ Privacy. Pages written (`site/`); you need to host them |
-| 5.1.2 Data use / tracking | ✅ | No tracking, no ATT prompt, ads capped at general-audience content |
+| 5.1.2 Data use / tracking | ✅ | No tracking, no ads, no analytics: Data Not Collected |
 | Developer/debug features hidden in release | ✅ | Release builds inject `__BOBA_BUILD__='release'`, and dev mode is off and hidden (tested) |
 
 ## 2. Privacy and data
 
 | Item | Status | Notes |
 |---|---|---|
-| Privacy manifest `PrivacyInfo.xcprivacy` | ✅ | UserDefaults with reason CA92.1, no tracking, no collected data. AdMob/UMP ship their own |
-| App Privacy "nutrition label" | 👤 | Answers drafted in `store/metadata.md`; copy AdMob's from Google's current disclosure |
+| Privacy manifest `PrivacyInfo.xcprivacy` | ✅ | UserDefaults with reason CA92.1, no tracking, no collected data |
+| App Privacy "nutrition label" | ✅ / 👤 | Data Not Collected (`store/metadata.md`) |
 | No account, so no account deletion needed | ✅ | |
-| Save data only on device | ✅ | |
-| GDPR/UK consent before ads (Google UMP) | 🟡 | `Consent.swift`: consent refreshed each launch, form shown if required, ads only start after; **Ad privacy choices** button appears when required |
-| Not child-directed; no Kids category | ✅ | Privacy policy says so; ads capped at G |
+| Save data on device and in the player's own iCloud | 🟡 | Merge tested in the browser, and the Swift store on Linux; confirm across two real devices |
+| Not child-directed | ✅ | Privacy policy says so. With no ads or purchases, a 4+ rating is straightforward |
 
-## 3. Monetisation
+## 3. Arcade / Netflix fit (replaces monetisation)
 
 | Item | Status | Notes |
 |---|---|---|
-| Rewarded ads optional and only for a reward the player chose | ✅ | Vial button only; never interrupts play |
-| Reward only on completion; handles no-fill and closing early | ✅ | Tested with the fake bridge |
-| `SKAdNetworkItems` in Info.plist | 🟡 / 👤 | Google's id added; paste Google's full current list when enabling AdMob |
-| AdMob app ID / ad unit (replace Google's test IDs) | 👤 | `project.yml` |
-| `app-ads.txt` on your developer website | 👤 | AdMob asks for it to verify inventory |
-| IAP product created in App Store Connect | 👤 | `com.example.magicboba.vialpass` (rename to your bundle) |
-| Local purchase testing | ✅ | `MagicBoba.storekit` wired into the Run scheme |
-| No level requires paying or watching ads | ✅ | Every level is solver-proven winnable with no vial, under a frustration cap |
+| No ads, no in-app purchases, no analytics SDKs | ✅ | Removed from the game and the app (tested: none of those messages are ever sent) |
+| No progress gates | ✅ | Every level solver-proven winnable; spare jars are free |
+| iPhone + iPad | 🟡 | Both targeted; iPad gets the phone layout centred, a wider layout is still to do |
+| Mac | 🟡 | "Designed for iPad" on Apple silicon; keyboard play works |
+| Controllers | 🟡 | Built and tested with the keyboard and a simulated pad; needs a real controller test |
+| Localisation | ❌ | English only (see `ARCADE.md`) |
+| Pitch materials | 👤 | Outline in `ARCADE.md`; needs a TestFlight build and a short capture |
 
 ## 4. Quality: stability and bugs
 
 | Item | Status | Notes |
 |---|---|---|
-| Rules engine tests | ✅ | 29 tests (`proto/engine.test.js`) |
+| Rules engine tests | ✅ | 30 tests (`proto/engine.test.js`), including a year of Daily Brews |
 | Every level solvable | ✅ | Each level's stored solution replays to a win |
-| Player-flow tests incl. native bridge | ✅ | 25 checks (`proto/ui.test.js`) |
+| Player-flow tests incl. native bridge | ✅ | 30 checks (`proto/ui.test.js`), including iCloud merge, Daily Brew, regulars, café and keyboard play |
 | Random-input stress test | ✅ | `proto/monkey.test.js`: 4 × 1,500 random actions (taps, double-taps, undo, restart, vials, menus) with state/DOM invariants. **Found and fixed 2 bugs** (see §10) |
 | Swift compiles | 🟡 | Every file passes `swiftc -parse`; `SaveStore` compiled and unit-tested on Linux. Full build needs Xcode |
 | Web content process crash recovery | 🟡 | Reloads automatically; save survives (it's in UserDefaults) |
@@ -61,7 +58,7 @@ and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
 | Backgrounding, calls, Control Center | 🟡 | Audio suspends on resign-active and resumes on return; no timers in gameplay, so nothing is lost |
 | Silent switch respected; other apps' music keeps playing | 🟡 | `.ambient` audio session |
 | Sound starts only after a tap | ✅ | |
-| Reinstall/upgrade keeps purchases | 🟡 | Entitlements come from StoreKit, not the save |
+| Reinstall keeps progress | 🟡 | Restored from iCloud key-value storage |
 
 ## 6. Quality: save data
 
@@ -78,7 +75,7 @@ and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
 |---|---|---|
 | Colour-blind support | ✅ | Settings ▸ Colour symbols: a distinct shape per flavour, also on order cards |
 | VoiceOver | ✅ / 🟡 | Every cup announces its contents and free space; buttons labelled; level results announced. Test with VoiceOver on a device |
-| Keyboard / Switch Control | ✅ | Cups are focusable buttons (Enter/Space) |
+| Keyboard, game controllers, Switch Control | ✅ / 🟡 | A focus ring moves over cups and buttons (arrows/d-pad, Enter/A, Esc/B). Test real controllers on a device |
 | Reduce Motion | ✅ | Flights, shakes, confetti and ambient motion off |
 | No flashing | ✅ | |
 | Small screens | ✅ | All 80 levels checked on iPhone 13 and iPhone SE: cups never shrink below a comfortable tap size (about 37 px wide); busy shelves scroll instead, with the buttons pinned at the bottom |
@@ -89,8 +86,8 @@ and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
 |---|---|---|
 | Frame rate on older hardware | ✅ / 🟡 | At 4× CPU slowdown: 54–60 fps in play, 55 fps in the win celebration (was 38/36 before the fixes in §10). Confirm on an iPhone XR/SE |
 | Memory | ✅ | ~10 MB JS heap after a session |
-| App size | ✅ | Game + fonts are ~0.3 MB; the app is mostly the native shell (plus the ads SDK if enabled) |
-| Fully offline | ✅ | Fonts bundled, no network calls except ads/Game Center/StoreKit |
+| App size | ✅ | Game + fonts are ~0.3 MB; the app is mostly the native shell |
+| Fully offline | ✅ | Fonts bundled, no network calls except Game Center and iCloud |
 
 ## 9. Store listing and launch
 

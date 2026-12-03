@@ -8,8 +8,9 @@ artifact) and inside the iOS app (`../ios`, a native Swift shell around a web vi
 | `engine.js` | Rules (pouring, pearls sink, order cups) + BFS solver + random-play "stuck rate" |
 | `generate.js` | Builds the test pack: deals many random seeds per level spec, solves each, keeps the one closest to the target move count |
 | `levels.json` / `levels.js` | Generated pack (same data; `.js` is for the browser) |
-| `play.html` | The game: title screen, level map, shop, settings, tutorial coach, the board, and the native bridge |
-| `audio.js` / `fx.js` | Synthesized sound and music / particles and floating text |
+| `play.html` | The game: title screen, level map, regulars, shop and café décor, settings, tutorial coach, the board, controller/keyboard focus ring, iCloud save merge, and the native bridge |
+| `daily.js` | Daily Brew: picks and recolours a campaign level from the date (always solvable) |
+| `audio.js` / `fx.js` | Synthesized sound, music and rain ambience / particles and floating text |
 | `engine.test.js` | Rules and solver tests: `node engine.test.js` |
 | `ui.test.js` | End-to-end player-flow tests with a fake iOS bridge: `node ui.test.js` |
 | `monkey.test.js` | Random-input stress test with state/screen invariants: `node monkey.test.js 1500 <seed>` |

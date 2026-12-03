@@ -118,4 +118,18 @@ t('fat-jar experiments replay to a win', () => {
   const X = JSON.parse(require('fs').readFileSync(__dirname + '/experiments.json', 'utf8'));
   for (const l of X) { let s = B.initState(l); for (const m of l.solution) s = B.applyMove(s, m); assert.ok(B.isWon(s), l.id); }
 });
+t('a year of Daily Brews: every one replays to a win, varies, and is stable per date', () => {
+  const D = require('./daily.js');
+  const seen = new Set();
+  for (let k = 0; k < 366; k++) {
+    const date = D.today(new Date(2027, 0, 1 + k));
+    const l = D.brew(L, date);
+    let s = B.initState(l); for (const m of l.solution) s = B.applyMove(s, m); assert.ok(B.isWon(s), date);
+    const all = (x) => x.cups.join('') + (x.orders || []).join(''), o = all(L.find((x) => x.id === l.baseId));
+    assert.ok(!(all(l).includes('L') && all(l).includes('W')) || (o.includes('L') && o.includes('W')), 'no lychee + moon milk unless the original had both: ' + date);
+    seen.add(l.baseId + l.cups.join());
+    assert.deepStrictEqual(D.brew(L, date), l, 'same date, same brew');
+  }
+  assert.ok(seen.size > 300, 'days differ: ' + seen.size);
+});
 console.log(`${n} tests passed`);

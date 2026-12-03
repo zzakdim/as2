@@ -149,6 +149,34 @@
   };
   const ready = () => ctx && ctx.state === 'running';
 
+  // ---- ambience: rain -------------------------------------------------------------------
+  let rainWanted = false;
+  const Rain = {
+    nodes: null, timer: null,
+    start() {
+      if (this.nodes || !ctx) return;
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 280;
+      const g = ctx.createGain(); g.gain.value = 0.0001;
+      g.gain.setTargetAtTime(0.09, ctx.currentTime, 1.2); // fade in
+      src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(music);
+      src.start();
+      this.nodes = { src, g };
+      const drip = () => { // a drop on the sill: a tiny falling pluck, now and then
+        if (!this.nodes) return;
+        if (ctx.state === 'running') tone({ f: 1800 + Math.random() * 1400, f2: 900, glide: 0.03, a: 0.002, dur: 0.05, g: 0.025, rev: 0.5, bus: music, pan: Math.random() * 1.2 - 0.6 });
+        this.timer = setTimeout(drip, 350 + Math.random() * 1400);
+      };
+      drip();
+    },
+    stop() {
+      if (!this.nodes) return;
+      const { src, g } = this.nodes; this.nodes = null; clearTimeout(this.timer);
+      g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4); src.stop(ctx.currentTime + 2);
+    },
+  };
+
   // ---- game sounds ---------------------------------------------------------------------
   const S = {
     hz,
@@ -156,6 +184,19 @@
       if (!init()) return;
       if (ctx.state !== 'running') ctx.resume();
       if (musicOn) Music.start();
+      if (rainWanted) Rain.start();
+    },
+    // Rain on the window (a café decoration): a soft filtered-noise bed plus the odd drip. It rides
+    // the music bus, so turning music off quiets it too.
+    setRain(on) { rainWanted = on; if (ctx) on ? Rain.start() : Rain.stop(); },
+    purr() { // the shop cat, petted: a low rumbling buzz
+      if (!ready()) return;
+      haptic('select', 6);
+      for (let n = 0; n < 6; n++) {
+        tone({ f: 46 + (n % 2) * 3, type: 'sawtooth', t: n * 0.19, a: 0.05, dur: 0.14, g: 0.05, rev: 0 });
+        noise({ t: n * 0.19, dur: 0.16, g: 0.03, type: 'lowpass', f: 260, a: 0.04 });
+      }
+      tone({ f: hz(12), t: 0.05, a: 0.01, dur: 0.4, g: 0.05, rev: 0.4 });
     },
     // Peak output level right now (0..1) — used by automated tests to prove sound is playing.
     meter() {
