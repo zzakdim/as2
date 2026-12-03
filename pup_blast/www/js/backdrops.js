@@ -196,13 +196,13 @@
 
   // World 3: the beach at dusk. Moon over the sea with its reflection, waves, sand and a palm.
   const w3 = svg(
-    sky('s', [[0, '#1b2350'], [0.42, '#3a3a6a'], [0.52, '#5a4a6e']]) + sky('sea', [[0, '#264a6e'], [0.15, '#1d3f63'], [1, '#14304d']]) + hillGrad('sand', '#7a6656', '#594844', '#423634'),
+    sky('s', [[0, '#161c42'], [0.42, '#2e2e56'], [0.52, '#463a58']]) + sky('sea', [[0, '#1e3b58'], [0.15, '#17324f'], [1, '#10263d']]) + hillGrad('sand', '#5f5046', '#463936', '#342b2a'),
     `<rect width="${W}" height="${H}" fill="url(#s)"/>${L('far', stars(5, 40, 330, '#fff', 0.6))}
-     ${moon(250, 250, 32, '#ffe9c2')}
+     ${moon(250, 250, 30, '#f2dcb4')}
      ${L('mid', `<rect x="-10" y="420" width="${W + 20}" height="270" fill="url(#sea)"/>
        ${Array.from({ length: 6 }, (_, i) => `<path d="M-10 ${470 + i * 36} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-opacity=".05" stroke-width="2" fill="none"/>`).join('')}`)}
-     <g filter="url(#haze)" opacity=".9">${Array.from({ length: 10 }, (_, i) => `<ellipse cx="${250 + (i % 3) * 6 - 6}" cy="${432 + i * 22}" rx="${30 - i * 2}" ry="2" fill="#ffe9c2" opacity="${(0.4 - i * 0.03).toFixed(2)}"/>`).join('')}</g>
-     ${L('mid', `<path d="${hill(12, 640, 6, 0.02)}" fill="#cfe3f0" opacity=".12"/>`)}
+     <g filter="url(#haze)" opacity=".65">${Array.from({ length: 10 }, (_, i) => `<ellipse cx="${250 + (i % 3) * 6 - 6}" cy="${432 + i * 22}" rx="${30 - i * 2}" ry="2" fill="#ffe9c2" opacity="${(0.4 - i * 0.03).toFixed(2)}"/>`).join('')}</g>
+     ${L('mid', `<path d="${hill(12, 640, 6, 0.02)}" fill="#cfe3f0" opacity=".08"/>`)}
      ${L('near', `<path d="${hill(14, 656, 7, 0.018)}" fill="url(#sand)"/>
        ${palm(48, 712, 200, 26, '#26223a', '#ffe9c2')}
        ${[[300, 740], [200, 790], [350, 810]].map(([x, y]) => `<path d="M${x} ${y} l3 -4 3 4 -3 4 Z" fill="#ffd0a0" opacity=".25"/>`).join('')}`)}`);
