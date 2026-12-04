@@ -3,8 +3,8 @@
 > **Built so far:** 80 levels on one linear path, each a little harder, with more cups later on (busy shelves
 > scroll). No worlds. Moves and stars are hidden unless switched on in Settings; the game is about solving.
 > Experimental fat jars (dev mode ▸ 🧪 Experiments): one only moves two layers at a time, one never gives back.
-> Arcade/Netflix edition: no ads or purchases, free spare jars, Daily Brew, regulars with hearts and notes,
-> café décor (fairy lights, rain, a shop cat), iCloud sync and controller play. See `ARCADE.md`. Pearls, sparkle soda, tall/half/single jars, locked cups, cracked cups, fog, and customers who take
+> Daily Brew, regulars with hearts and notes, café décor (fairy lights, rain, a shop cat), iCloud sync and
+> controller play. Pearls, sparkle soda, tall/half/single jars, locked cups, cracked cups, fog, and customers who take
 > matching jars (leaving an empty coaster). Tutorial, shop, Sakura Twilight look, synthesized sound, iOS app
 > shell (`ios/`). See `proto/README.md`, `ios/README.md`, `PLAYTEST.md` and `LAUNCH_CHECKLIST.md`.
 
@@ -53,7 +53,8 @@ sink, fizz floats, and some flavours react the moment they touch.
 - You may pour only onto an **empty cup** or onto the **same flavour**.
 - A cup that is full of one flavour **seals with a lid** and is served.
 - Level is won when every order is served.
-- Standard tools: **Undo** and free **spare jars** (a few per level).
+- Standard tools: **Undo** and **+1 empty cup** (limited, refilled by
+  rewarded ads or coins).
 
 ### Orders (the boba twist on plain sorting)
 Customers queue at the counter with an order card. Early on, orders are
@@ -114,12 +115,19 @@ Each new ingredient is introduced with a 1-level **"spell lesson"**
 - **Seasonal events:** Halloween cauldron, winter cocoa, Lunar New Year
   red-bean, summer fruit tea — new cups, decor, customers.
 - A gentle "days brewed" tally for the Daily Brew (no streak that can break).
+- **Regulars** (built): hearts at 3, 8 and 15 visits unlock notes and a gift for the café.
+- **Café décor** (built): fairy lights, rainy window, shop cat and shelf items, bought with tips.
 
-## 9. Business model: subscription platforms
+## 9. Monetisation (genre-standard, player-friendly)
 
-Decided 3 Dec 2026: Apple Arcade and Netflix Games first, premium App Store as the fallback. No ads, no in-app
-purchases, no tracking. Coins (tips) are earned in play and spent on themes, straws and café décor. Details,
-platform checklist and pitch outline: `ARCADE.md`.
+- **Rewarded ads:** extra Undo, +1 empty cup, double coins after a level.
+- **Interstitials:** light — only after every 3rd level, never before
+  level 10, never mid-level.
+- **IAP:**
+  - Remove Ads (one-time) — the top earner in this genre
+  - Coin/booster packs
+  - Cosmetic bundles (seasonal cup + decor sets)
+  - Optional **Magic Pass** (season pass) later, once retention is proven
 
 ## 10. Level generation
 

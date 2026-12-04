@@ -128,25 +128,28 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
   // ---------------------------------------------------------------------------------------
   const owned = { v: 1, coins: 500, current: 0, stars: {}, skin: 'twilight', straw: 'classic', owned: { skins: ['twilight'], straws: ['classic'] }, settings: { haptics: true }, tutorials: { basics: true, vial: true }, wins: 0 };
   p = await open({ native: true, save: owned });
-  await step('native bridge: saves and haptics reach the app; nothing is tracked', async () => {
+  await step('native bridge: saves, haptics and analytics reach the app', async () => {
     await p.click('#playBtn'); await p.waitForTimeout(700);
     const sol = await p.evaluate(() => LEVELS[idx].solution);
     await p.locator('#board .cup').nth(sol[0][0]).click();
     await p.locator('#board .cup').nth(sol[0][1]).click(); await settle(p);
     const msgs = await p.evaluate(() => window.__native);
     const types = new Set(msgs.map((m) => m.type));
-    for (const t of ['save', 'haptic']) assert.ok(types.has(t), 'missing ' + t);
-    for (const t of ['track', 'showRewardedAd', 'purchase']) assert.ok(!types.has(t), 'unexpected ' + t);
+    for (const t of ['save', 'haptic', 'track']) assert.ok(types.has(t), 'missing ' + t);
     assert.ok(msgs.some((m) => m.type === 'haptic' && m.kind === 'pour'));
+    assert.ok(msgs.some((m) => m.type === 'track' && m.name === 'level_start'));
     assert.ok(JSON.parse(msgs.filter((m) => m.type === 'save').pop().json).v === 1);
   });
-  await step('spare jars are free: one tap, no ad, a few per level', async () => {
+  await step('native rewarded ad: vial only when the ad is watched', async () => {
     const cups = await p.locator('#board .cup').count();
-    assert.match(await p.textContent('#vial'), /Spare jar \(\d\)/);
-    await p.click('#vial'); await p.waitForTimeout(300);
-    assert.strictEqual(await p.locator('#board .cup').count(), cups + 1, 'jar added');
-    assert.ok(!(await p.evaluate(() => window.__native.some((m) => m.type === 'showRewardedAd'))));
-    assert.ok(!(await p.locator('#ad').count()), 'no ad screen exists');
+    await p.click('#vial');
+    let ask = await p.evaluate(() => window.__native.filter((m) => m.type === 'showRewardedAd').pop());
+    await p.evaluate((id) => BobaNative.adResult(id, false, 'closed'), ask.id); await p.waitForTimeout(200);
+    assert.strictEqual(await p.locator('#board .cup').count(), cups, 'no vial when closed early');
+    await p.click('#vial');
+    ask = await p.evaluate(() => window.__native.filter((m) => m.type === 'showRewardedAd').pop());
+    await p.evaluate((id) => BobaNative.adResult(id, true, 'earned'), ask.id); await p.waitForTimeout(300);
+    assert.strictEqual(await p.locator('#board .cup').count(), cups + 1, 'vial added');
   });
   await step('iCloud: a save from another device merges in, keeping the furthest progress of both', async () => {
     await p.evaluate(() => { Save.get().stars['1'] = 2; Save.get().regulars.Frog = 2; Save.write(); });
@@ -341,11 +344,20 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       assert.strictEqual(await q.evaluate(() => isDev()), false);
       await q.click('#titleScreen [data-open="settings"]');
       assert.ok(!(await q.isVisible('#devRow')));
-      assert.ok(!(await q.locator('#restoreBtn, #passBtn, #adPrivacyBtn').count()), 'no purchase or ad settings');
+      assert.ok(await q.isVisible('#restoreBtn'), 'Restore purchases shown in the app');
       await q.click('#settingsDone');
     });
-    await step('app is told the game is ready (it replies with the iCloud save)', async () => {
+    await step('app asks for purchases on launch; Vial Pass makes vials ad-free', async () => {
       assert.ok(await q.evaluate(() => window.__native.some((m) => m.type === 'ready')));
+      await q.evaluate(() => { BobaNative.price('vialpass', '$2.99'); BobaNative.entitlements(['vialpass']); closeScreens(); load(5); });
+      await q.waitForTimeout(500);
+      assert.match(await q.textContent('#vial'), /✨/);
+      const cups = await q.locator('#board .cup').count();
+      await q.click('#vial'); await q.waitForTimeout(300);
+      assert.strictEqual(await q.locator('#board .cup').count(), cups + 1, 'vial without an ad');
+      assert.ok(!(await q.evaluate(() => window.__native.some((m) => m.type === 'showRewardedAd'))));
+      await q.evaluate(() => BobaNative.entitlements([])); // refunded
+      assert.strictEqual(await q.evaluate(() => Save.get().pass), false);
     });
     await step('winning reports Game Center score and achievements', async () => {
       await q.evaluate(() => { closeScreens(); load(0); }); await q.waitForTimeout(400);
@@ -353,6 +365,10 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       const gc = await q.evaluate(() => window.__native.filter((m) => m.type === 'gameCenter'));
       assert.ok(gc.some((m) => m.kind === 'score' && m.board === 'boba.levels_solved' && m.value >= 1));
       assert.ok(gc.some((m) => m.kind === 'achievement' && m.id === 'boba.first_win' && m.percent === 100));
+    });
+    await step('EEA ad privacy choices button appears when the app says it is required', async () => {
+      await q.evaluate(() => { $('win').classList.remove('show'); BobaNative.privacyOptions(true); $('gearBtn').click(); });
+      assert.ok(await q.isVisible('#adPrivacyBtn'));
     });
     assert.deepStrictEqual(q.errors, []);
     await ctx.close();

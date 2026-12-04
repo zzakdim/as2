@@ -25,6 +25,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // which is what players expect from a casual puzzle game.
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
+        // Ads start from GameViewController once the consent flow has run (Consent.swift).
+        Analytics.shared.log("app_launch", [:])
         return true
     }
 }

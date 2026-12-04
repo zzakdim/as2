@@ -8,11 +8,11 @@ they want to keep playing. 5–10 people is enough for a first round.
 | | Browser link (today) | TestFlight (after the iOS build) |
 |---|---|---|
 | Setup | Share the Claude artifact (Share menu) | Upload a build, invite testers by email |
-| Feels like the real app | Mostly (no native haptics, no iCloud) | Yes |
-| Events visible | In dev mode (`#dev`) on the tester's device only | In the Safari inspector (Debug builds) |
+| Feels like the real app | Mostly (no native haptics, simulated ads) | Yes |
+| Events visible | In dev mode (`#dev`) on the tester's device only | In Xcode / your analytics SDK |
 
-Start with the browser link to test rules and tutorial. Move to TestFlight to test feel, haptics,
-iCloud sync and controllers.
+Start with the browser link to test rules and tutorial. Move to TestFlight to test feel, haptics
+ads, iCloud sync and controllers.
 
 ## Session script (15 minutes, in person or on a call)
 
@@ -32,17 +32,18 @@ iCloud sync and controllers.
 | First pour in 1-1 | Within 10 s, following the hand | Taps randomly, ignores the hand |
 | Understanding orders (1-5) | Pours into the customer's cup without help | Tries to sort only |
 | Pearls / soda (2-1, 3-1) | Uses sinking / floating on purpose | Thinks it's a bug |
-| Getting stuck | Uses undo or a spare jar | Quits |
+| Getting stuck | Uses undo or the vial button | Quits |
+| Vial ad | Takes it when stuck and is glad of it | Feels forced, or never notices it |
+| Shop / café | Wants to save up for the cat or the rain | Doesn't care about coins |
 | Regulars | Opens the book, reads the notes | Never notices them |
-| Café | Saves up for the cat or the rain | Doesn't care about coins |
 | Daily Brew | Asks "is there a new one tomorrow?" | Ignores it |
 | Session length | 10+ levels in one sitting | Stops before level 5 |
 
-## Numbers to watch (ask testers, or Apple's and Netflix's own dashboards later)
+## Numbers to watch once analytics are connected
 
 - **Level funnel:** the percentage of players reaching levels 5, 10, 20 and 30. A cliff marks a level that needs tuning.
 - **Stuck rate per level** (`stuck` ÷ `level_start`). Above about 40% means the level needs easing (regenerate it with a tighter cap).
-- **Daily Brew return:** how many testers come back for the next day's brew. This is the habit the platforms pay for.
+- **Vial uptake** (`vial_granted` ÷ `stuck`). This is the ad-revenue engine; 20–40% is healthy.
 - **Day-1 return:** whether players come back the next day. Casual puzzle games aim for 35–45%.
 
 ## Tuning knobs (no code changes)

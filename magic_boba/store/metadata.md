@@ -9,7 +9,8 @@ Copy-paste into App Store Connect. Character limits are Apple's.
 | **Primary category** | Games › Puzzle | |
 | **Secondary category** | Games › Casual | |
 | **Keywords** | water,sort,color,liquid,potion,boba,bubble,tea,puzzle,cozy,cute,relaxing,brain,pour,drink,cafe | 94 / 100 |
-| **Price** | Apple Arcade (no price, no in-app purchases). As a fallback: premium, one price | |
+| **Price** | Free (one in-app purchase) | |
+| **In-app purchase** | Vial Pass: non-consumable, suggested tier $2.99 | |
 | **Support URL** | (host `site/support.html`) | |
 | **Privacy policy URL** | (host `site/privacy.html`) | |
 | **Copyright** | 2026 [Your name] | |
@@ -29,13 +30,13 @@ Pour, sort and serve! Tap a cup, tap another, and watch the tea flow. Fill every
 • Charming regulars (a frog who loves matcha, a ghost who lives on moon milk) with favourite orders and the odd surprise
 • Satisfying pours with gentle haptics, and sound and music that play along in key
 • Tall jars, half jars, locked cups, cracked cups and foggy shelves, introduced one at a time
-• Every level can be finished without help, and free spare jars are there when you want room to think
+• Every level can be finished without help, but bonus vials are there when you're stuck
 • A Daily Brew: one new puzzle every day, the same for everyone
 • Get to know nine regulars: every visit unlocks a little more of their story, and a gift for your café
-• Decorate your café with fairy lights, a rainy window and a sleepy shop cat, all earned in play
+• Decorate your café with fairy lights, a rainy window and a sleepy shop cat, plus dreamy themes and straws, all with the coins you earn
 • Game Center achievements and a leaderboard
 • Relaxed by default: no move counter or stars unless you switch them on in Settings
-• No ads, no purchases, no timers, no lives. Plays offline, syncs with iCloud, works with game controllers
+• Plays offline, no account, no timers, no lives. Syncs with iCloud and works with game controllers
 
 Made for everyone: colour symbols for colour-blind players, VoiceOver support, and Reduce Motion respected.
 
@@ -44,19 +45,27 @@ Grand opening! 80 levels, a Daily Brew, 4 themes, and a café full of regulars.
 
 ## App Review notes
 Magic Boba is a native iOS puzzle game. Its gameplay engine is bundled in the app and runs fully offline; nothing
-is downloaded. Native features: haptics (Taptic Engine), Game Center achievements and leaderboard, iCloud
-key-value save sync, game controller support, and the ambient audio session.
-- No login required. No ads, no in-app purchases, no analytics.
+is downloaded. Native features: haptics (Taptic Engine), Game Center achievements and leaderboard, iCloud key-value save sync, game controller support, StoreKit 2
+in-app purchase with Restore Purchases (Settings), and the ambient audio session.
+- No login required.
+- The Vial Pass (non-consumable) removes the ad from bonus vials. Rewarded ads are optional: they only play if the
+  player taps the vial button.
 - Developer tools are disabled in Release builds.
 
 ## App Privacy ("nutrition label")
-**Data Not Collected.** No ads, analytics or tracking SDKs. Game Center and iCloud are Apple services under the
-player's own account and don't need declaring as data you collect.
+These answers assume AdMob is on and no analytics SDK is connected. Re-check them if you add SDKs.
+- **Data used to track you:** none (no ATT prompt; non-personalised by default outside consent).
+- **Data linked to you:** none.
+- **Data collected by Google AdMob:** declare what Google lists in its own App Store data disclosure for the
+  Mobile Ads SDK (typically Identifiers › Device ID, Usage Data › Advertising Data and Diagnostics, for third-party
+  advertising and analytics). Copy it from Google's current page rather than from here: it changes between SDK versions.
+- Without AdMob (simulated ads only): **Data Not Collected**.
 
 ## Age rating questionnaire
 Answer **None** for every content category (violence, horror, mature themes, gambling, etc.); no unrestricted web
-access; no user-generated content or chat; in-app purchases: No; ads: No. Expected rating: **4+**.
+access; no user-generated content or chat; in-app purchases: Yes; ads: Yes (general audience). Expected rating: **4+**.
 The golden tip is a fixed in-game coin reward, not gambling: it can't be bought and has no real-money value.
+Don't choose the Kids category: it forbids third-party ads like AdMob.
 
 ## Screenshots
 `store/screenshots/*.jpg`: 6.9" iPhone (1320 × 2868), the size Apple requires (it scales them for smaller

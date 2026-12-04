@@ -299,6 +299,9 @@
       radial-gradient(circle at 45% 85%, #fff 1.3px, transparent 1.9px), var(--gloss); background-size: 14px 16px, 18px 20px, 12px 22px, auto; animation: soda 1.8s linear infinite; }
   @keyframes soda { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 0 -16px, 0 -20px, 0 -22px, 0 0; } }
 
+  .adring { width: 64px; height: 64px; margin: 8px auto; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 800;
+    background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), color-mix(in srgb, var(--text) 12%, transparent) 0); }
+  .adring b { width: 50px; height: 50px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; }
   /* ---- café decorations (bought with tips) ---- */
   #decor { position: fixed; inset: 0; pointer-events: none; z-index: -1; } /* painted over the page background, under everything else */
   #decor > div { position: absolute; inset: 0; display: none; }
@@ -318,12 +321,6 @@
   .cat i { position: absolute; right: -2px; top: -8px; font: 700 12px var(--font-body); font-style: normal; color: var(--muted); animation: snooze 2.6s ease-in-out infinite; }
   @keyframes snooze { 0% { opacity: 0; transform: translate(0, 4px) scale(.7); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -12px) scale(1.2); } }
   .cat.awake i { display: none; }
-  /* title-screen sill: the café shelf with placed decorations */
-  .sill { display: flex; justify-content: center; align-items: flex-end; gap: 6px; min-height: 0; width: min(340px, 100%); margin: 2px auto 12px;
-    padding: 0 10px 2px; border-bottom: 7px solid transparent; border-image: var(--shelf) 1; font-size: 24px; line-height: 1.1; flex: none; }
-  .sill:empty { display: none; }
-  .sill span { filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); animation: sway 5s ease-in-out infinite; transform-origin: 50% 100%; }
-  .sill span:nth-child(2n) { animation-delay: -2.1s; }
   @keyframes sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
   /* regulars */
   .guest-intro { color: var(--muted); margin: -4px 0 14px; }
@@ -344,10 +341,6 @@
   .guest .gift { font-size: 13px; color: var(--gold); }
   /* controller / keyboard focus ring */
   body.pad :focus, body.pad .padfocus { outline: 3px solid var(--gold) !important; outline-offset: 4px; }
-  #dailyBtn small { display: block; font-size: 13px; font-weight: 500; opacity: .85; }
-  #dailyBtn.done { opacity: .85; }
-  .title-actions .row.three { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  .title-actions .row.three .btn { font-size: 15px; padding: 12px 6px; }
   .item .desc { font-size: 12px; color: var(--muted); margin-top: -4px; }
   .item .big { font-size: 44px; line-height: 1; }
 
@@ -363,23 +356,95 @@
   .btn.cta { background: var(--cta); color: #fff; border-color: transparent; box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 45%, #000 30%), 0 10px 24px rgba(0,0,0,.25); }
   .btn.cta:active { transform: translateY(4px) scale(.98); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 45%, #000 30%); }
 
-  /* title */
-  #titleScreen { align-items: center; text-align: center; }
-  .title-top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; }
-  .logo { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-  .logo-cup { transform: scale(1); margin: 8px 0 6px; animation: logoBob 3.2s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
-  .logo-cup .slot::after, .logo-cup .slot::before { display: none; }
-  .logo-cup .cup { cursor: default; }
-  @keyframes logoBob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
-  .logo-text { margin: 0; font: 800 44px/0.9 var(--font-display); letter-spacing: .01em;
-    background: linear-gradient(180deg, #fff 10%, #ffc2d6 55%, #ffd56a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--accent) 60%, #000 20%)) drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 45%, transparent)); }
-  html[data-skin="sakura"] .logo-text { background: linear-gradient(180deg, #ff7fa8, #c9578a); -webkit-background-clip: text; background-clip: text; }
-  .tagline { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
-  .title-actions { display: grid; gap: 10px; width: min(320px, 100%); padding-bottom: 12px; }
-  .title-actions .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  #playBtn { font-size: 22px; padding: 12px; }
-  #playBtn small { display: block; font-size: 13px; font-weight: 500; opacity: .85; }
+  /* title: a little café storefront */
+  #titleScreen { align-items: center; text-align: center; --wood: #8a5a3c; --wood-dark: #5c3a26;
+    --sky: linear-gradient(180deg, #1c1638 0%, #3a2856 55%, #6b3d68 100%); --awning-a: #ff94b6; --awning-b: #fff0f5; }
+  html[data-skin="sakura"] #titleScreen { --awning-b: #fff; --sky: linear-gradient(180deg, #9fd3ff 0%, #cfe8ff 55%, #ffe1ec 100%); --wood: #e8b9a0; --wood-dark: #c98f74; }
+  html[data-skin="lab"] #titleScreen { --sky: linear-gradient(180deg, #03100f 0%, #0b2a2a 60%, #173f3a 100%); --awning-a: #3dffa0; --awning-b: #d9fff0; }
+  html:not([data-skin]) #titleScreen { --awning-a: #a689e0; --awning-b: #f3eefc; } /* Night Café */
+  .title-top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 3; }
+  .storefront { position: relative; width: min(360px, 100%); display: flex; flex-direction: column; align-items: center; margin: -6px auto 0; flex: 1 0 auto; justify-content: center; padding-bottom: 14px; }
+  .awning { width: 104%; height: 30px; margin-bottom: -2px; border-radius: 6px 6px 0 0;
+    background: repeating-linear-gradient(90deg, var(--awning-a) 0 26px, var(--awning-b) 26px 52px);
+    -webkit-mask: radial-gradient(14px 10px at 13px 30px, transparent 98%, #000) 0 0 / 26px 100%; mask: radial-gradient(14px 10px at 13px 30px, transparent 98%, #000) 0 0 / 26px 100%;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); }
+  .signboard { position: relative; z-index: 2; margin: 6px 0 -12px; padding: 8px 20px 9px; border-radius: 16px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--wood) 85%, #fff 8%), var(--wood-dark)); box-shadow: 0 8px 18px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.18);
+    transform-origin: 50% -30px; animation: signSwing 6s ease-in-out infinite; }
+  .signboard .chain { position: absolute; top: -12px; width: 2px; height: 12px; background: rgba(255,255,255,.35); }
+  .signboard .chain.l { left: 26px; } .signboard .chain.r { right: 26px; }
+  @keyframes signSwing { 0%,100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+  .logo-text { margin: 0; font: 800 38px/1 var(--font-display); letter-spacing: .01em; white-space: nowrap;
+    background: linear-gradient(180deg, #fff 10%, #ffd3e2 55%, #ffd56a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(60,25,30,.55)); }
+  .tagline { margin: 2px 0 0; color: #ffe9d6; font-size: 13px; opacity: .9; letter-spacing: .04em; }
+  .cafe-window { position: relative; width: 86%; height: 150px; border-radius: 120px 120px 10px 10px; overflow: hidden;
+    border: 7px solid var(--wood-dark); box-shadow: inset 0 0 0 2px rgba(255,255,255,.12), 0 6px 20px rgba(0,0,0,.35); background: var(--sky); }
+  .cafe-window::after { content: ""; position: absolute; inset: 0; pointer-events: none; /* glazing bars and a soft reflection */
+    background: linear-gradient(90deg, transparent calc(50% - 2px), var(--wood-dark) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+                linear-gradient(180deg, transparent 52%, var(--wood-dark) 52% calc(52% + 4px), transparent calc(52% + 4px)),
+                linear-gradient(115deg, transparent 20%, rgba(255,255,255,.10) 28%, transparent 36%); }
+  .sky { position: absolute; inset: 0; }
+  .sky .moon { position: absolute; right: 22%; top: 18px; width: 26px; height: 26px; border-radius: 50%; box-shadow: -7px 4px 0 0 #fff2c4; filter: drop-shadow(0 0 8px rgba(255,236,170,.6)); }
+  html[data-skin="sakura"] .sky .moon { box-shadow: none; background: #fff6c9; filter: drop-shadow(0 0 14px #fff1a8); }
+  .sky .star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: twinkle 3s ease-in-out infinite; }
+  html[data-skin="sakura"] .sky .star { display: none; }
+  .window-rain { position: absolute; inset: 0; display: none; background:
+      linear-gradient(185deg, transparent 0 46%, rgba(200,215,255,.28) 47% 49%, transparent 50%) 0 0 / 17px 70px,
+      linear-gradient(185deg, transparent 0 46%, rgba(200,215,255,.18) 47% 49%, transparent 50%) 7px 20px / 23px 95px; animation: rainfall .8s linear infinite; }
+  body.d-rain .window-rain { display: block; }
+  .open-sign { position: absolute; left: 11%; top: 24%; transform: rotate(-6deg); font: 700 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase;
+    color: #ffe8a8; padding: 2px 7px; border-radius: 6px; border: 1.5px solid #ffd56a; background: rgba(40,20,30,.55);
+    text-shadow: 0 0 6px #ffcf5a; box-shadow: 0 0 10px rgba(255,207,90,.35); }
+  .guests { position: relative; z-index: 1; display: flex; justify-content: space-between; width: 64%; height: 0; }
+  .guest-peek { position: relative; top: -44px; font-size: 38px; line-height: 1; background: none; border: none; padding: 0; cursor: pointer;
+    animation: peek 3.6s ease-in-out infinite; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
+  .guest-peek:nth-child(2) { animation-delay: -1.3s; } .guest-peek:nth-child(3) { animation-delay: -2.4s; }
+  @keyframes peek { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px) rotate(2deg); } }
+  .guest-peek .say { bottom: calc(100% + 4px); }
+  .bar-top { position: relative; z-index: 2; width: 100%; display: flex; justify-content: center; align-items: flex-end; gap: 8px;
+    margin-top: -18px; padding: 0 8px; min-height: 40px; border-bottom: 10px solid var(--wood); }
+  .counter-front { width: 100%; height: 26px; border-radius: 0 0 10px 10px;
+    background: repeating-linear-gradient(90deg, var(--wood-dark) 0 34px, color-mix(in srgb, var(--wood-dark) 80%, #000) 34px 36px);
+    box-shadow: 0 10px 22px rgba(0,0,0,.35); }
+  .counter-items { flex: 1; display: flex; gap: 2px; align-items: flex-end; font-size: 24px; line-height: 1.1; }
+  #sillL { justify-content: flex-end; } #sillR { justify-content: flex-start; }
+  .counter-items span { filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); animation: sway 5s ease-in-out infinite; transform-origin: 50% 100%; }
+  .counter-items span:nth-child(2n) { animation-delay: -2.1s; }
+  @keyframes sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  .logo-cup, .mini-cup { position: relative; height: 0; }
+  .logo-cup { width: 48px; height: 118px; }
+  .logo-cup > .slot, .mini-cup > .slot { position: absolute; left: 50%; bottom: 0; transform-origin: 50% 100%; }
+  .logo-cup > .slot { transform: translateX(-50%) scale(var(--lc, .68)); animation: logoBob 3.2s ease-in-out infinite; }
+  .mini-cup { width: 32px; height: 80px; }
+  .mini-cup > .slot { transform: translateX(-50%) scale(.46); }
+  .logo-cup .slot::after, .logo-cup .slot::before, .mini-cup .slot::after, .mini-cup .slot::before { display: none; }
+  .logo-cup .cup, .mini-cup .cup { cursor: default; }
+  @keyframes logoBob { 0%,100% { transform: translateX(-50%) scale(var(--lc, .68)) rotate(-2deg); } 50% { transform: translateX(-50%) scale(var(--lc, .68)) translateY(-5px) rotate(2deg); } }
+  .steam { position: absolute; left: 50%; bottom: 100%; width: 40px; height: 40px; transform: translateX(-50%); z-index: 1; pointer-events: none; }
+  .steam i { position: absolute; bottom: 0; width: 6px; height: 26px; border-radius: 6px; background: rgba(255,255,255,.35); filter: blur(3px);
+    animation: steam 3.2s ease-in infinite; }
+  .steam i:nth-child(1) { left: 6px; } .steam i:nth-child(2) { left: 17px; animation-delay: -1.1s; } .steam i:nth-child(3) { left: 28px; animation-delay: -2.2s; }
+  @keyframes steam { 0% { transform: translateY(6px) scaleY(.6); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-26px) translateX(4px) scaleY(1.2); opacity: 0; } }
+  .title-actions { display: grid; gap: 10px; width: min(340px, 100%); padding-bottom: 10px; }
+  .title-actions .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  #playBtn { padding: 10px 14px 12px; display: grid; justify-items: center; gap: 2px; }
+  #playBtn .play-label { font: 800 24px/1.05 var(--font-display); letter-spacing: .02em; }
+  #playBtn small { display: block; font-size: 13px; font-weight: 500; opacity: .9; }
+  .pbar { width: 70%; height: 6px; border-radius: 6px; background: rgba(0,0,0,.22); overflow: hidden; margin-top: 4px; }
+  .pbar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #fff3c4, #ffd56a); transition: width .6s ease-out; }
+  .daily-card { display: flex; align-items: center; gap: 12px; text-align: left; padding: 9px 14px; position: relative; }
+  .daily-card .dicon { font-size: 26px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--accent) 22%, transparent); flex: none; }
+  .daily-card .dtext { display: grid; flex: 1; min-width: 0; }
+  .daily-card b { font: 700 17px var(--font-display); }
+  .daily-card small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .daily-card.done .dicon { background: color-mix(in srgb, var(--good) 25%, transparent); }
+  .dnew, .tile .badge { font: 800 10px var(--font-body); letter-spacing: .08em; color: #fff; background: #ff6f9c; padding: 3px 7px; border-radius: 8px;
+    box-shadow: 0 0 0 2px var(--panel), 0 0 12px rgba(255,111,156,.6); animation: newPulse 1.8s ease-in-out infinite; }
+  @keyframes newPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .tile { display: grid; justify-items: center; gap: 2px; font-size: 14px; padding: 8px 4px; position: relative; }
+  .tile > span { font-size: 22px; line-height: 1.1; }
+  .tile .badge { position: absolute; top: -6px; right: -4px; padding: 2px 6px; font-style: normal; }
 
   /* level map */
   .world { margin: 6px 0 18px; }
@@ -469,6 +534,50 @@
   .say::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--panel-edge); }
   .legend.special span { background: color-mix(in srgb, var(--text) 8%, transparent); border-radius: 99px; padding: 3px 10px; }
 
+  /* tall phones: a bigger café fills the room */
+  @media (min-height: 860px) {
+    .awning { height: 36px; }
+    .logo-text { font-size: 44px; }
+    .tagline { font-size: 14px; }
+    .cafe-window { height: 196px; }
+    .guest-peek { font-size: 44px; top: -52px; }
+    #titleScreen { --lc: .84; }
+    .logo-cup { height: 146px; }
+    .mini-cup { height: 100px; } .mini-cup > .slot { transform: translateX(-50%) scale(.58); }
+    .counter-items { font-size: 28px; }
+    .counter-front { height: 32px; }
+  }
+  /* title on shorter screens: smaller window and counter so the buttons stay on screen */
+  @media (max-height: 800px) {
+    .storefront { padding-bottom: 8px; }
+    .awning { height: 24px; }
+    .logo-text { font-size: 33px; }
+    .tagline { font-size: 12px; }
+    .cafe-window { height: 118px; }
+    .guest-peek { font-size: 32px; top: -38px; }
+    #titleScreen { --lc: .56; }
+    .logo-cup { height: 98px; }
+    .mini-cup { height: 66px; } .mini-cup > .slot { transform: translateX(-50%) scale(.38); }
+    .counter-items { font-size: 20px; }
+    .counter-front { height: 18px; }
+    .title-actions { gap: 8px; }
+    #playBtn { padding: 8px 14px 10px; }
+    .daily-card { padding: 6px 12px; } .daily-card .dicon { width: 36px; height: 36px; font-size: 22px; }
+    .tile { grid-auto-flow: column; align-items: center; justify-content: center; gap: 6px; padding: 9px 4px; }
+    .tile > span { font-size: 18px; }
+  }
+  @media (max-height: 640px) {
+    .cafe-window { height: 84px; }
+    .sky .moon { top: 10px; }
+    .guest-peek { font-size: 26px; top: -30px; }
+    .logo-text { font-size: 29px; }
+    .signboard { padding: 6px 16px 7px; }
+    #titleScreen { --lc: .46; }
+    .logo-cup { height: 80px; }
+    .mini-cup { height: 54px; } .mini-cup > .slot { transform: translateX(-50%) scale(.31); }
+    #playBtn small { font-size: 12px; }
+    .daily-card small { font-size: 12px; }
+  }
   /* short phones (iPhone SE, mini): compact chrome so the shelf keeps its room */
   @media (max-height: 720px) {
     header { padding: 6px 0 2px; }
@@ -483,7 +592,7 @@
     .legend { padding-bottom: 2px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .logo-cup, .lvl.current, .layer.F, .cup::before, .cust, .progress i::after, #winNext, #vial.nudge, .fz i, .layer.surface::before, .face i, .cup.done { animation: none; }
+    .logo-cup > .slot, .signboard, .guest-peek, .steam i, .counter-items span, .dnew, .tile .badge, .window-rain, .lvl.current, .layer.F, .cup::before, .cust, .progress i::after, #winNext, #vial.nudge, .fz i, .layer.surface::before, .face i, .cup.done { animation: none; }
   }
 </style>
 </head>
@@ -506,7 +615,7 @@
 <div class="tray">
   <button id="undo" class="sq" aria-label="Undo" title="Undo">↶</button>
   <button id="restart" class="sq" aria-label="Restart" title="Restart">⟲</button>
-  <button id="vial">✨ Spare jar</button>
+  <button id="vial">📺 + Vial</button>
   <button id="hint" class="sq dev-only" aria-label="Hint" title="Hint">✨</button>
   <button id="nextBtn" class="sq dev-only" aria-label="Skip level" title="Skip level">›</button>
   <button id="shopCat" class="cat" aria-label="Shop cat, asleep. Tap to pet." hidden>🐈<i>z</i></button>
@@ -524,16 +633,29 @@
 
 <section class="screen" id="titleScreen" aria-label="Title">
   <div class="title-top"><span class="pill">🪙 <span class="coinN">0</span></span><button class="icon" data-open="settings" aria-label="Settings">⚙️</button></div>
-  <div class="logo">
-    <div class="logo-cup" id="logoCup" aria-hidden="true"></div>
-    <h1 class="logo-text">Magic<br>Boba</h1>
-    <p class="tagline">a cozy potion café</p>
+  <div class="storefront">
+    <div class="awning" aria-hidden="true"></div>
+    <div class="signboard"><i class="chain l" aria-hidden="true"></i><i class="chain r" aria-hidden="true"></i>
+      <h1 class="logo-text">Magic Boba</h1><p class="tagline">a cozy potion café</p></div>
+    <div class="cafe-window" aria-hidden="true">
+      <div class="sky" id="titleSky"><i class="moon"></i></div>
+      <div class="window-rain"></div>
+      <span class="open-sign">open</span>
+    </div>
+    <div class="guests" id="titleGuests"></div>
+    <div class="bar-top" id="sill" aria-label="Your café">
+      <div class="counter-items" id="sillL"></div>
+      <div class="mini-cup" id="cupL" aria-hidden="true"></div>
+      <div class="logo-cup" id="logoCup" aria-hidden="true"><div class="steam"><i></i><i></i><i></i></div></div>
+      <div class="mini-cup" id="cupR" aria-hidden="true"></div>
+      <div class="counter-items" id="sillR"></div>
+    </div>
+    <div class="counter-front" aria-hidden="true"></div>
   </div>
-  <div class="sill" id="sill" aria-label="Your café"></div>
   <div class="title-actions">
-    <button class="btn cta" id="playBtn">Play<small id="playSub"></small></button>
-    <button class="btn" id="dailyBtn">☕ Daily Brew<small id="dailySub"></small></button>
-    <div class="row three"><button class="btn" id="levelsBtn">🗺️ Levels</button><button class="btn" id="guestBtn">📖 Regulars</button><button class="btn" id="shopBtn">🛍️ Shop</button></div>
+    <button class="btn cta" id="playBtn"><span class="play-label">Play</span><small id="playSub"></small><span class="pbar" aria-hidden="true"><i id="playBar"></i></span></button>
+    <button class="btn daily-card" id="dailyBtn"><span class="dicon" aria-hidden="true">☕</span><span class="dtext"><b>Daily Brew</b><small id="dailySub"></small></span><span class="dnew" id="dailyNew" hidden>NEW</span></button>
+    <div class="row three"><button class="btn tile" id="levelsBtn"><span aria-hidden="true">🗺️</span>Levels</button><button class="btn tile" id="guestBtn"><span aria-hidden="true">📖</span>Regulars<i class="badge" id="guestBadge" hidden></i></button><button class="btn tile" id="shopBtn"><span aria-hidden="true">🛍️</span>Shop</button></div>
   </div>
 </section>
 
@@ -560,19 +682,27 @@
   <div class="toggle"><span>Music</span><button class="switch" id="musBtn" role="switch" aria-label="Music"></button></div>
   <div class="toggle"><span>Haptics</span><button class="switch" id="hapBtn" role="switch" aria-label="Haptics"></button></div>
   <div class="toggle"><span>Show moves &amp; stars<br><small class="fine" style="margin:0">Move counts, your best and star ratings</small></span><button class="switch" id="statsBtn" role="switch" aria-label="Show moves and stars"></button></div>
+  <div class="toggle native-only" id="passRow"><span>Vial Pass<br><small class="fine" style="margin:0" id="passInfo">Bonus vials without ads, forever</small></span><button class="btn cta" id="passBtn" style="padding:6px 12px;font-size:14px">Buy</button></div>
   <div class="toggle"><span>Colour symbols<br><small class="fine" style="margin:0">A shape on every flavour, for colour-blind play</small></span><button class="switch" id="symBtn" role="switch" aria-label="Colour symbols"></button></div>
   <div class="toggle" id="devRow"><span>Developer mode<br><small class="fine" style="margin:0">Unlock all levels, hints, level stats</small></span><button class="switch" id="devBtn" role="switch" aria-label="Developer mode"></button></div>
-  <div class="actions"><button class="native-only" id="gcBtn">🏆 Game Center</button></div>
+  <div class="actions"><button class="native-only" id="gcBtn">🏆 Game Center</button><button class="native-only" id="restoreBtn">Restore purchases</button><button class="native-only" id="adPrivacyBtn" hidden>Ad privacy choices</button></div>
   <div class="actions"><button id="resetBtn">Reset progress</button><button class="cta btn" id="settingsDone" style="padding:8px 18px">Done</button></div>
   <div class="links"><a href="#" id="privacyLink">Privacy</a> · <a href="#" id="supportLink">Support</a> · <a href="#" id="creditsLink">Credits</a></div>
   <div class="fine" id="version"></div>
+</div></div>
+
+<div class="overlay" id="ad"><div class="card">
+  <h2>📺 Ad break</h2>
+  <p>A rewarded ad plays here.<br>Watch it to get a <b id="adSize"></b>.</p>
+  <div class="adring" id="adRing"><b id="adCount"></b></div>
+  <button id="adCancel">No thanks</button>
 </div></div>
 
 <div class="overlay" id="credits"><div class="card" style="text-align:left">
   <h2 style="text-align:center">Credits</h2>
   <p>Game design, art, music and sound made for Magic Boba. Every sound and every note of music is synthesised live on your device.</p>
   <p><b>Fonts</b> (SIL Open Font License 1.1): Baloo 2 by Ek Type; Fredoka by Milena Brandão; Cinzel by Natanael Gama. Licence: scripts.sil.org/OFL</p>
-  <p class="fine">No ads, no purchases, no tracking. Your progress stays on your device and in your own iCloud.</p>
+  <p class="fine">Your progress stays on your device and in your own iCloud. See Privacy for what the App Store and our ad partner receive.</p>
   <div class="actions"><button class="cta btn" id="creditsDone" style="padding:8px 18px">Done</button></div>
 </div></div>
 <div id="sr" class="sr-only" aria-live="polite"></div>
@@ -731,7 +861,7 @@ function applySkin(name, announce) {
   }
 }
 
-let idx = 0, level, state, history = [], sel = null, moves = 0, hintCups = [], vialsUsed = 0;
+let idx = 0, level, state, history = [], sel = null, moves = 0, hintCups = [], vialsUsed = 0, adTimer = null;
 let levelStart = 0, wasStuck = false, lastServed = null;
 let busy = false, streak = 0, quietMoves = 0, hiddenCup = null, flying = null, knownOpen = new Set(), lastProgress = 0;
 
@@ -775,6 +905,7 @@ const DAILY = -1000;
 function load(i) {
   idx = i; level = i === DAILY ? BobaDaily.brew(LEVELS) : i >= 0 ? LEVELS[i] : EXPERIMENTS[-i - 1];
   if (i >= 0) pick.value = i;
+  clearInterval(adTimer); $('ad').classList.remove('show');
   $('lvlTitle').textContent = i === DAILY ? `☕ Daily Brew · ${BobaDaily.label(level.date)}` : i >= 0 ? `Level ${level.id} · ${level.title}` : `🧪 ${level.title}`;
   $('winNext').textContent = i === DAILY ? 'Back to the café' : 'Next level ›';
   hideCoach(); levelStart = Date.now();
@@ -981,8 +1112,8 @@ function render(anim = {}) {
   $('undo').disabled = !history.length;
   const sizes = vialSizes();
   $('vial').disabled = vialsUsed >= sizes.length;
-  $('vial').textContent = vialsUsed < sizes.length ? `✨ Spare jar (${sizes.length - vialsUsed})` : 'No spare jars';
-  $('vial').setAttribute('aria-label', vialsUsed < sizes.length ? `Add a spare jar that holds ${sizes[vialsUsed]}. ${sizes.length - vialsUsed} left this level` : 'No spare jars left this level');
+  $('vial').textContent = vialsUsed < sizes.length ? `${Save.get().pass ? '✨' : '📺'} +${sizes[vialsUsed]}-layer vial` : 'No vials left';
+  $('vial').setAttribute('aria-label', vialsUsed < sizes.length ? `${Save.get().pass ? 'Add' : 'Watch an ad for'} a bonus vial that holds ${sizes[vialsUsed]}` : 'No bonus vials left');
   // gently suggest the vial when the player has no useful moves left
   const stuck = !Boba.isWon(state) && !Boba.legalMoves(state).length;
   $('vial').classList.toggle('nudge', stuck && vialsUsed < sizes.length);
@@ -1435,8 +1566,8 @@ async function celebrate() {
   $('winTitle').textContent = daily ? 'Brewed! ☕' : showStats() ? ['Served!', 'Delicious!', 'Perfect brew!'][stars - 1] : 'Solved!';
   $('stars').hidden = !showStats();
   $('winText').textContent = showStats()
-    ? `Solved in ${moves} moves` + (bestMoves && bestMoves < moves ? ` · best ${bestMoves}` : bestMoves && moves < bestMoves ? ' · new best!' : '') + (vialsUsed ? ` · ${vialsUsed} spare jar${vialsUsed > 1 ? 's' : ''}` : '')
-    : (vialsUsed ? `With ${vialsUsed} spare jar${vialsUsed > 1 ? 's' : ''}` : '');
+    ? `Solved in ${moves} moves` + (bestMoves && bestMoves < moves ? ` · best ${bestMoves}` : bestMoves && moves < bestMoves ? ' · new best!' : '') + (vialsUsed ? ` · ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '')
+    : (vialsUsed ? `With ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '');
   if (daily) $('winText').textContent = `${Object.keys(sv.daily).length} day${Object.keys(sv.daily).length > 1 ? 's' : ''} brewed` + (firstBrewToday ? '' : ' · already brewed today');
   $('earnN').textContent = 0;
   $('tipLine').textContent = ''; $('tipLine').className = 'tip';
@@ -1527,7 +1658,7 @@ $('winLevels').onclick = () => {
 };
 $('restart').addEventListener('click', () => track('level_restart', { id: level.id, moves }));
 
-// A spare jar is added to every undo step too, so Undo never takes it back.
+// Rewarded-ad flow (simulated). The vial is added to every undo step too, so Undo never takes it back.
 function grantVial() {
   const size = vialSizes()[vialsUsed++];
   state = Boba.addVial(state, size);
@@ -1544,17 +1675,40 @@ function grantVial() {
     FX.ring(c.x, c.y, '#c9a7ff', 90);
   }, 450);
 }
-// Spare jars are free: a few per level, no strings attached. Every level is winnable without them.
 $('vial').onclick = () => {
   if (busy || vialsUsed >= vialSizes().length) return;
-  A.tap(); hideCoach();
-  track('spare_jar', { id: level.id, size: vialSizes()[vialsUsed] });
-  grantVial();
+  A.tap();
+  track('vial_offer', { id: level.id, size: vialSizes()[vialsUsed] });
+  hideCoach();
+  if (isDev() || Save.get().pass) return grantVial(); // Vial Pass owners skip the ad
+  if (Native.has) {
+    busy = true; A.pause();
+    Native.showRewardedAd('bonus_vial').then(({ ok, reason }) => {
+      busy = false; A.resume();
+      track(ok ? 'vial_granted' : 'ad_' + reason, { id: level.id });
+      if (ok) grantVial();
+      else toast(reason === 'unavailable' ? 'No ad is ready right now. Try again in a moment.' : 'Watch to the end to get the vial.');
+    });
+    return;
+  }
+  let t = 3;
+  $('adSize').textContent = `${vialSizes()[vialsUsed]}-layer vial`;
+  $('adCount').textContent = t; $('adRing').style.setProperty('--p', 0);
+  $('ad').classList.add('show');
+  const t0 = performance.now();
+  adTimer = setInterval(() => {
+    const el = (performance.now() - t0) / 1000;
+    $('adRing').style.setProperty('--p', Math.min(100, (el / 3) * 100));
+    const left = Math.max(0, Math.ceil(3 - el));
+    if (left !== t) { t = left; $('adCount').textContent = t || '✓'; }
+    if (el >= 3) { clearInterval(adTimer); track('vial_granted', { id: level.id }); setTimeout(() => { $('ad').classList.remove('show'); grantVial(); }, 200); }
+  }, 30);
 };
+$('adCancel').onclick = () => { clearInterval(adTimer); $('ad').classList.remove('show'); A.tap(); track('ad_cancel', { id: level.id }); };
 $('hint').onclick = () => {
   const sol = Boba.solve(level, 200000, state);
   if (sol.solvable && sol.path.length) { hintCups = sol.path[0]; sel = null; render(); }
-  else $('meta').insertAdjacentHTML('beforeend', '<br><b style="color:var(--warn)">Stuck! Undo, restart, or grab a spare jar.</b>');
+  else $('meta').insertAdjacentHTML('beforeend', '<br><b style="color:var(--warn)">Stuck! Undo, restart, or grab a vial.</b>');
 };
 
 
@@ -1565,7 +1719,7 @@ const SAVE_KEY = 'boba.save.v1';
 const Save = (() => {
   const fresh = () => ({ v: 1, coins: 0, current: 0, stars: {}, skin: 'twilight', straw: 'classic',
     owned: { skins: ['twilight'], straws: ['classic'], decor: [] }, placed: [], settings: { haptics: true, symbols: false, stats: false }, tutorials: {}, wins: 0, best: {},
-    reviewAsked: false, stats: { served: 0, golden: 0 }, regulars: {}, daily: {} });
+    reviewAsked: false, pass: false, stats: { served: 0, golden: 0 }, regulars: {}, daily: {}, notesSeen: {} });
   // Accept whatever is stored, but only keep fields of the right shape: a damaged or hand-edited
   // save can never crash the game, and good fields survive a bad one.
   const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
@@ -1584,6 +1738,7 @@ const Save = (() => {
     }
     if (Array.isArray(raw.placed)) d.placed = [...new Set(raw.placed.filter((x) => d.owned.decor.includes(x)))];
     if (isObj(raw.regulars)) for (const r of REGULARS) if (raw.regulars[r.name]) d.regulars[r.name] = nat(raw.regulars[r.name]);
+    if (isObj(raw.notesSeen)) for (const r of REGULARS) if (raw.notesSeen[r.name]) d.notesSeen[r.name] = Math.min(3, nat(raw.notesSeen[r.name]));
     if (isObj(raw.daily)) for (const k of Object.keys(raw.daily).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-800)) d.daily[k] = true;
     if (typeof raw.skin === 'string' && d.owned.skins.includes(raw.skin)) d.skin = raw.skin;
     if (typeof raw.straw === 'string' && d.owned.straws.includes(raw.straw)) d.straw = raw.straw;
@@ -1591,7 +1746,7 @@ const Save = (() => {
     if (isObj(raw.tutorials)) for (const [k, v] of Object.entries(raw.tutorials)) if (v) d.tutorials[k] = true;
     if (isObj(raw.stats)) { d.stats.served = nat(raw.stats.served); d.stats.golden = nat(raw.stats.golden); }
     if (isObj(raw.best)) for (const [k, v] of Object.entries(raw.best)) if (LEVELS.some((l) => l.id === k) && nat(v) > 0) d.best[k] = nat(v);
-    d.reviewAsked = !!raw.reviewAsked;
+    d.reviewAsked = !!raw.reviewAsked; d.pass = !!raw.pass;
     return d;
   }
   let data = fresh();
@@ -1623,10 +1778,12 @@ const Save = (() => {
       for (const [k, v] of Object.entries(rest.stars)) m.stars[k] = Math.max(m.stars[k] || 0, v);
       for (const [k, v] of Object.entries(rest.best)) m.best[k] = m.best[k] ? Math.min(m.best[k], v) : v;
       for (const [k, v] of Object.entries(rest.regulars)) m.regulars[k] = Math.max(m.regulars[k] || 0, v);
+      for (const [k, v] of Object.entries(rest.notesSeen)) m.notesSeen[k] = Math.max(m.notesSeen[k] || 0, v);
       Object.assign(m.daily, rest.daily); Object.assign(m.tutorials, rest.tutorials);
       for (const k of ['skins', 'straws', 'decor']) m.owned[k] = [...new Set([...m.owned[k], ...rest.owned[k]])];
       m.stats.served = Math.max(m.stats.served, rest.stats.served); m.stats.golden = Math.max(m.stats.golden, rest.stats.golden);
       m.reviewAsked = mine.reviewAsked || other.reviewAsked;
+      m.pass = mine.pass; // purchases come from StoreKit on each device, never from a synced save
       m.settings = mine.settings;
       if (JSON.stringify(m) === JSON.stringify(mine)) return false;
       data = m; this.write();
@@ -1639,11 +1796,27 @@ const Save = (() => {
 const Native = {
   has: !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.boba),
   post(type, payload = {}) { if (this.has) try { window.webkit.messageHandlers.boba.postMessage({ type, ...payload }); } catch {} },
+  _pending: {}, _id: 0,
+  // Rewarded ad: resolves { ok, reason } — ok only if the player earned the reward.
+  showRewardedAd(placement) {
+    return new Promise((resolve) => { const id = ++this._id; this._pending[id] = resolve; this.post('showRewardedAd', { id, placement }); });
+  },
 };
 // Called by the iOS app.
 window.BobaNative = {
   adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason: reason || (granted ? 'earned' : 'closed') }); },
+  adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason: reason || (granted ? 'earned' : 'closed') }); },
   pause() { A.pause(); },
+  // Purchases (StoreKit 2). `owned` lists product ids the player owns; the app sends it on every launch.
+  entitlements(owned) { const sv = Save.get(); const had = sv.pass; sv.pass = owned.includes('vialpass'); if (had !== sv.pass) { Save.write(); if (level) render(); } syncSwitches(); },
+  purchaseResult(product, ok, message) {
+    if (ok && product === 'vialpass') { Save.get().pass = true; Save.write(); A.vial(); toast('Vial Pass unlocked! Bonus vials are now ad-free ✨'); if (level) render(); }
+    else if (message) toast(message);
+    syncSwitches(); track(ok ? 'purchase_done' : 'purchase_failed', { product });
+  },
+  // Google consent: EEA players must be able to revisit their ad choices.
+  privacyOptions(required) { $('adPrivacyBtn').hidden = !required; },
+  price(product, text) { if (product === 'vialpass') { window.__BOBA_PASS_PRICE__ = text; syncSwitches(); } },
   resume() { A.resume(); },
   // The save another device wrote to iCloud (sent at launch and whenever it changes).
   cloudSave(raw) {
@@ -1665,12 +1838,12 @@ window.BobaHaptics = (kind) => {
 };
 
 // ==== Analytics ============================================================================
-// Events stay on the device: nothing is sent anywhere (Arcade-friendly, "Data Not Collected").
-// In dev mode they're logged to the console for playtesting.
+// Events go to the native layer (wire to your analytics SDK there). In dev mode they are logged.
 const EVENTS = [];
 function track(name, props = {}) {
   const e = { name, t: Date.now(), ...props };
   EVENTS.push(e); if (EVENTS.length > 300) EVENTS.shift();
+  Native.post('track', { name, props });
   if (isDev()) console.log('[track]', name, props);
 }
 
@@ -1736,9 +1909,11 @@ function applyDecor() {
     const x = 3 + n * 7.8, y = 8 + 26 * (1 - Math.pow((x - 50) / 50, 2));
     lights.insertAdjacentHTML('beforeend', `<i style="left:${x}%;top:${y}px;animation-delay:${-(n * 0.73) % 3.4}s"></i>`);
   }
-  const sill = $('sill');
-  sill.innerHTML = SHOP.decor.filter((d) => placed.has(d.id) && !DECOR_SCENE.has(d.id)).map((d) => `<span title="${d.name}">${d.icon}</span>`).join('');
-  sill.setAttribute('aria-label', sill.childElementCount ? 'Your café: ' + SHOP.decor.filter((d) => placed.has(d.id)).map((d) => d.name).join(', ') : 'Your café');
+  // Objects sit on the café counter on the title screen, shared between its two ends.
+  const items = SHOP.decor.filter((d) => placed.has(d.id) && !DECOR_SCENE.has(d.id)).map((d) => `<span title="${d.name}">${d.icon}</span>`);
+  const half = Math.ceil(items.length / 2);
+  $('sillL').innerHTML = items.slice(0, half).join(''); $('sillR').innerHTML = items.slice(half).join('');
+  $('sill').setAttribute('aria-label', placed.size ? 'Your café: ' + SHOP.decor.filter((d) => placed.has(d.id)).map((d) => d.name).join(', ') : 'Your café');
 }
 // The shop cat naps; a tap gets a purr. It wakes up to celebrate a solved level.
 function catWake(ms = 2400) {
@@ -1782,24 +1957,55 @@ document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = () => {
 const syncCoins = () => document.querySelectorAll('#coinN, .coinN').forEach((e) => (e.textContent = Save.get().coins));
 const unlockedUpTo = () => { const st = Save.get().stars; let i = 0; while (i < LEVELS.length - 1 && st[LEVELS[i].id]) i++; return i; };
 
+function miniCup(host, recipe, glow) {
+  host.insertAdjacentHTML('afterbegin', `<div class="slot"><div class="cup done" style="--cap:4;--glow:${glow}"></div><div class="lid"><i class="straw"></i></div></div>`);
+  const cup = host.querySelector('.cup');
+  fillCup(cup, recipe, 4);
+  cup.insertAdjacentHTML('beforeend', '<span class="face"><i></i><i></i><b></b></span>');
+}
 function renderTitle() {
   const sv = Save.get(), i = Math.min(sv.current, unlockedUpTo());
+  const solved = LEVELS.filter((l) => sv.stars[l.id]).length;
   $('playSub').textContent = `Level ${LEVELS[i].id} · ${LEVELS[i].title}`;
+  $('playBtn').querySelector('.play-label').textContent = solved ? 'Continue' : 'Play';
+  $('playBar').style.width = Math.max(3, solved / LEVELS.length * 100) + '%';
+  $('playBtn').setAttribute('aria-label', `${solved ? 'Continue' : 'Play'}: level ${LEVELS[i].id}, ${LEVELS[i].title}. ${solved} of ${LEVELS.length} solved`);
   // Daily Brew opens once the basics are learned (level 10 solved).
   const open = dailyOpen(), today = BobaDaily.today(), days = Object.keys(sv.daily).length;
   $('dailyBtn').disabled = !open;
   $('dailyBtn').classList.toggle('done', !!sv.daily[today]);
+  $('dailyNew').hidden = !open || !!sv.daily[today];
   $('dailySub').textContent = !open ? 'Opens after level 10' : sv.daily[today] ? `Brewed today ✓ · ${days} day${days > 1 ? 's' : ''}` : days ? `Today's brew is ready · ${days} day${days > 1 ? 's' : ''} so far` : 'A new puzzle every day';
-  const host = $('logoCup');
-  if (!host.firstChild) {
-    host.innerHTML = '<div class="slot"><div class="cup done" style="--cap:4;--glow:#ff94b6"></div><div class="lid"><i class="straw"></i></div></div>';
-    const cup = host.querySelector('.cup');
-    fillCup(cup, 'PTSS', 4);
-    cup.insertAdjacentHTML('beforeend', '<span class="face"><i></i><i></i><b></b></span>');
-  } else { // refresh colours after a theme change
-    const cup = host.querySelector('.cup'); cup.querySelectorAll('.layer').forEach((l) => l.remove());
-    const face = cup.querySelector('.face'); fillCup(cup, 'PTSS', 4); cup.appendChild(face);
+  // A badge when a regular has opened up since the book was last read.
+  const unread = REGULARS.reduce((n, r) => n + Math.max(0, heartsOf(r) - (sv.notesSeen[r.name] || 0)), 0);
+  $('guestBadge').hidden = !unread; $('guestBadge').textContent = unread;
+  // Cups on the counter: the signature drink in the middle, two favourites either side.
+  for (const [id, recipe, glow] of [['logoCup', 'PTSS', '#ff94b6'], ['cupL', 'MMWW', '#95e07d'], ['cupR', 'GGFF', '#ffd56a']]) {
+    const host = $(id);
+    host.querySelector('.slot')?.remove();
+    miniCup(host, recipe, glow);
   }
+  // Stars in the window (once).
+  const sky = $('titleSky');
+  if (!sky.querySelector('.star')) for (let n = 0; n < 14; n++) {
+    const x = (n * 37 + 11) % 92 + 3, y = (n * 53 + 7) % 60 + 6;
+    sky.insertAdjacentHTML('beforeend', `<span class="star" style="left:${x}%;top:${y}%;animation-delay:${-(n * 0.61) % 3}s;opacity:${0.5 + (n % 3) * 0.2}"></span>`);
+  }
+  // The regulars you know best are in tonight (a frog and a fox keep a new café company).
+  const known = REGULARS.filter((r) => sv.regulars[r.name]).sort((a, b) => (sv.regulars[b.name] || 0) - (sv.regulars[a.name] || 0));
+  const guests = (known.length ? known : [REGULARS[0], REGULARS[3]]).slice(0, 2); // two regulars, one each side of the house drink
+  $('titleGuests').innerHTML = guests.map((r) => `<button class="guest-peek" data-name="${r.name}" aria-label="${r.name} says hello">${r.emoji}</button>`).join('');
+  $('titleGuests').querySelectorAll('.guest-peek').forEach((b) => (b.onclick = () => greet(b, REGULARS.find((r) => r.name === b.dataset.name))));
+}
+// Tap a regular on the title screen: they say hello, or one of the notes they've shared.
+const GREETINGS = ['Evening!', 'Smells lovely in here.', 'The usual, please!', 'Cozy night, isn’t it?', 'Oh, hello!'];
+function greet(el, r) {
+  if (el.querySelector('.say')) return;
+  A.tap();
+  const h = heartsOf(r), notes = r.notes.slice(0, h);
+  const line = notes.length && Math.random() < 0.5 ? notes[Math.floor(Math.random() * notes.length)] : GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
+  say(el, line.length > 34 ? line.slice(0, 32).replace(/\s+\S*$/, '') + '…' : line);
+  if (!REDUCE) el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], { duration: 360, easing: 'ease-out' });
 }
 $('playBtn').onclick = () => { A.tap(); closeScreens(); load(Math.min(Save.get().current, unlockedUpTo())); };
 $('levelsBtn').onclick = () => { A.tap(); showScreen('levelsScreen'); };
@@ -1809,6 +2015,8 @@ $('guestBtn').onclick = () => { A.tap(); showScreen('guestScreen'); };
 
 function renderGuests() {
   const sv = Save.get();
+  for (const r of REGULARS) sv.notesSeen[r.name] = heartsOf(r);
+  Save.write();
   let met = 0;
   $('guestList').innerHTML = REGULARS.map((r) => {
     const visits = sv.regulars[r.name] || 0, h = heartsOf(r);
@@ -1943,6 +2151,9 @@ function toast(text, ms = 2200) {
 function syncSwitches() {
   $('symBtn').setAttribute('aria-checked', String(!!Save.get().settings.symbols));
   $('statsBtn').setAttribute('aria-checked', String(showStats()));
+  const pass = Save.get().pass;
+  $('passBtn').textContent = pass ? 'Owned ✓' : (window.__BOBA_PASS_PRICE__ || 'Buy');
+  $('passBtn').disabled = pass;
   $('devBtn').setAttribute('aria-checked', String(isDev()));
   $('sfxBtn').setAttribute('aria-checked', String(A.sfxOn));
   $('musBtn').setAttribute('aria-checked', String(A.musicOn));
@@ -1963,6 +2174,9 @@ $('symBtn').onclick = () => {
   const st = Save.get().settings; st.symbols = !st.symbols; Save.write(); syncSwitches(); A.tap();
   if (level) render(); track('symbols', { on: st.symbols });
 };
+$('passBtn').onclick = () => { A.tap(); Native.post('purchase', { product: 'vialpass' }); track('purchase_start', { product: 'vialpass' }); };
+$('restoreBtn').onclick = () => { A.tap(); Native.post('restore'); toast('Restoring purchases…'); };
+$('adPrivacyBtn').onclick = () => { A.tap(); Native.post('privacyChoices'); };
 $('gcBtn').onclick = () => { A.tap(); Native.post('showGameCenter'); };
 // The app passes the real URLs (Info.plist); these are placeholders for the browser build.
 const LINKS = window.__BOBA_LINKS__ || { privacy: 'https://example.com/magicboba/privacy', support: 'https://example.com/magicboba/support' };
@@ -2062,7 +2276,7 @@ function tutorial(event) {
     if (event === 'moved') { hideCoach(); markSeen(t); }
     return;
   }
-  if (event === 'stuck' && !seen('vial')) { showCoach($('vial'), 'Out of moves? Grab a spare jar from the cupboard, or tap ↶ to undo. No rush.'); markSeen('vial'); }
+  if (event === 'stuck' && !seen('vial')) { showCoach($('vial'), 'Out of moves? Watch a short ad for a bonus vial, or tap ↶ to undo.'); markSeen('vial'); }
   else if (event === 'moved' && !$('coach').hidden) hideCoach();
 }
 window.addEventListener('resize', hideCoach);
@@ -2174,7 +2388,7 @@ if (!Native.has && navigator.getGamepads) {
   devFlag = !!sv.settings.dev; syncDev();
   document.body.classList.toggle('native', Native.has);
   document.body.classList.toggle('release', RELEASE);
-  Native.post('ready'); // the app replies with the iCloud save, if there is one
+  Native.post('ready'); // the app replies with entitlements, prices and the iCloud save
   applySkin(sv.skin, false); applyStraw(sv.straw); applyDecor();
   load(Math.min(sv.current, unlockedUpTo()));
   showScreen('titleScreen');
