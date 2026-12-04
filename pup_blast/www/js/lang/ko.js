@@ -635,4 +635,12 @@ PB.I18N.add('ko', {
   "Starter Pack: one time only.": "스타터 팩은 한 번만 살 수 있어요.",
   "Waiting for approval. The bones arrive once it goes through": "승인을 기다리는 중이에요. 승인되면 뼈다귀가 도착해요",
   "Redeem a code": "코드 사용하기",
+  "Buried bones to dig up, and puddles": "파낼 수 있는 묻힌 뼈다귀와 물웅덩이",
+  "Cheeky squirrels, acorns and a leaf blower": "장난꾸러기 다람쥐, 도토리, 그리고 낙엽 송풍기",
+  "Fence posts that never clear, and boards in new shapes": "절대 사라지지 않는 울타리 기둥과 새로운 모양의 보드",
+  "Later": "나중에",
+  "New world unlocked!": "새로운 월드 잠금 해제!",
+  "Slippery ice and sticky mud": "미끄러운 얼음과 끈적한 진흙",
+  "World {0} · {1}": "월드 {0} · {1}",
+  "Let's go!": "가자!",
 });

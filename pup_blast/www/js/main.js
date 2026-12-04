@@ -1128,12 +1128,11 @@
       <p class="go-sub">${sum.got ? (sum.newBest ? 'New best for this level' : sum.got > sum.prevStars && sum.prevStars ? 'New star record' : 'Level cleared') : 'Not quite. Try again!'}</p>
       <ul class="reward-list">${lines.map((x) => `<li>${x}</li>`).join('')}</ul>
       <div class="stack">
-        ${sum.newWorld && !tutorial ? shareButton() : ''}
         ${tutorial ? '<button type="button" class="btn" data-act="home">Continue</button>' : `
         ${sum.got && nxt ? '<button type="button" class="btn" data-act="next">Next level</button>' : ''}
         <div class="pull-row"><button type="button" class="btn ${sum.got && nxt ? 'ghost' : ''}" data-act="retry">Retry</button><button type="button" class="btn ghost" data-act="map">Map</button></div>`}
       </div>`, { cls: 'gameover level-result' });
-    if (!tutorial && (sum.newWorld || (sum.got === 3 && sum.prevStars < 3))) markHappy();
+    if (!tutorial && !sum.newWorld && sum.got === 3 && sum.prevStars < 3) markHappy();
     countUp(sheet.querySelector('.go-score'), score);
     sheet.querySelectorAll('.result-stars span').forEach((el, k) => {
       el.classList.remove('on');
@@ -1142,19 +1141,56 @@
     sheet.onclick = (e) => {
       const a = e.target.closest('[data-act]');
       if (!a) return;
-      if (a.dataset.act === 'share') { bragWorld(sum.newWorld)(a); return; }
       closeModal();
-      if (a.dataset.act === 'next') startRun({ level: nxt });
-      else if (a.dataset.act === 'retry') startRun({ level: lvl });
-      else if (a.dataset.act === 'home') show('home');
-      else renderMap();
+      const act = a.dataset.act;
+      const go = () => {
+        if (act === 'next') startRun({ level: nxt });
+        else if (act === 'retry') startRun({ level: lvl });
+        else if (act === 'home') show('home');
+        else renderMap();
+      };
+      if (sum.newWorld && !tutorial) announceWorld(sum.newWorld, go); else go();
+    };
+  }
+
+  // A new world gets its own moment: its picture, what's new there, and a button straight to it.
+  // "Later" carries on with whatever the player picked on the result sheet.
+  const WORLD_NEWS = {
+    w2: 'Fence posts that never clear, and boards in new shapes',
+    w3: 'Buried bones to dig up, and puddles',
+    w4: 'Slippery ice and sticky mud',
+    w5: 'Cheeky squirrels, acorns and a leaf blower',
+  };
+  function announceWorld(w, later) {
+    const k = Levels.WORLDS.indexOf(w) + 1;
+    const sheet = openModal(`
+      <div class="nw-rays" aria-hidden="true"></div>
+      <div class="nw-art">${WORLD_ART[w.id] || ''}</div>
+      <p class="eyebrow nw-eyebrow">New world unlocked!</p>
+      <h2 class="nw-name">${w.name}</h2>
+      <p class="go-sub">World ${k} · ${WORLD_NEWS[w.id] || ''}</p>
+      <div class="stack">
+        <button type="button" class="btn" data-act="go">Let's go!</button>
+        <div class="pull-row">${shareButton()}<button type="button" class="btn ghost" data-act="later">Later</button></div>
+      </div>`, { cls: 'new-world' });
+    sfx.woof(); haptic('MEDIUM');
+    [0, 1, 2].forEach((n) => setTimeout(() => sfx.ding(n + 3), 250 + n * 160));
+    markHappy();
+    sheet.onclick = (e) => {
+      const a = e.target.closest('[data-act]');
+      if (!a) return;
+      if (a.dataset.act === 'share') { bragWorld(w)(a); return; }
+      closeModal();
+      if (a.dataset.act === 'later') { later(); return; }
+      mapWorld = w.id;
+      wipe(w.id, `<span class="wipe-art">${WORLD_ART[w.id] || ''}</span><small>World ${k}</small><b>${w.name}</b>`, 320).then(() => show('map'));
     };
   }
 
   // ---------------------------------------------------------------- map
   let mapWorld = 'w1';
   const cleared = (id) => (state.levels[id] || {}).stars > 0;
-  // A world opens when the level named by its unlockAfter is cleared (Dog Park: Living Room 30),
+  // A world opens when the level named by its unlockAfter is cleared (Dog Park: Living Room 10),
   // so a player stuck late in one world can move on.
   function worldOpen(world) { return dev() || !world.unlockAfter || cleared(world.unlockAfter); }
   // Clearing a level opens the next 3 in its world, so one hard level never blocks the way.
@@ -1280,6 +1316,7 @@
           <span class="wc-bar"><i style="width:${Math.round((100 * done) / w.levels.length)}%"></i></span>
           <span class="wc-meta">${done}/${w.levels.length} levels · <span class="pill-star">★</span> ${stars}/${w.levels.length * 3}</span></span>
         ${!open ? `<span class="wc-lock" aria-label="Locked">${Art.ICONS.lock}</span>` : ''}
+        ${open && k > 0 && !w.levels.some((l) => state.levels[l.id]) ? '<span class="wc-new">New!</span>' : ''}
         ${w.id === here && open ? `<span class="wc-buddy" aria-hidden="true">${Pups.renderPup(Pups.BY_ID[state.buddy], { plain: true })}</span>` : ''}
       </button>`;
     }).join('');
@@ -2144,6 +2181,7 @@
       run: () => run,
       redraw: () => { if (run) { renderBoard(); renderTray(); renderScore(); renderBuddyBar(); } },
       pull: (rarity) => { const results = Gacha.pullMany(state, rng, 1, { rarity }); save(); refreshAll(); reveal(results); },
+      announce: (id) => announceWorld(Levels.WORLDS.find((w) => w.id === id), () => show('home')),
     };
   }
 

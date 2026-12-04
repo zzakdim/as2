@@ -29,10 +29,10 @@ function quantiles(level) {
   switch (level.world) {
     case 'w1': // Living Room: 3 stars against a starter on 1-20, a maxed epic on 21-40
       return { one: nudge(band(0.15, 0.3, 0.45, 0.55)), oneFrom: 'starter', three: n < 40 ? band(0.45, 0.8, 0.72, 0.86) : 0.93, threeFrom: n <= 20 ? 'starter' : 'maxEpic' };
-    case 'w2': // Dog Park opens mid-Living Room, so it starts about where Living Room 20 sits
-      return { one: nudge(band(0.3, 0.4, 0.5, 0.6)), oneFrom: 'starter', three: n < 40 ? band(0.75, 0.65, 0.8, 0.9) : 0.95, threeFrom: n <= 10 ? 'starter' : 'maxEpic' };
-    case 'w3': // Beach: 1 star still a starter's; 3 stars need a maxed, bonded pup
-      return { one: nudge(band(0.35, 0.45, 0.55, 0.62)), oneFrom: 'starter', three: n < 40 ? band(0.7, 0.8, 0.88, 0.92) : 0.96, threeFrom: 'maxBond' };
+    case 'w2': // Dog Park opens after Living Room 10, with a starter pup: it starts about as gentle as Living Room 11-20
+      return { one: nudge(band(0.15, 0.25, 0.38, 0.5)), oneFrom: 'starter', three: n < 40 ? band(0.75, 0.65, 0.8, 0.9) : 0.95, threeFrom: n <= 10 ? 'starter' : 'maxEpic' };
+    case 'w3': // Beach (opens after Dog Park 10): 1 star still a starter's; 3 stars need a maxed, bonded pup
+      return { one: nudge(band(0.25, 0.4, 0.55, 0.62)), oneFrom: 'starter', three: n < 40 ? band(0.7, 0.8, 0.88, 0.92) : 0.96, threeFrom: 'maxBond' };
     case 'w4': // Snowy Hill: 1 star assumes a leveled rare
       return { one: nudge(band(0.35, 0.45, 0.55, 0.62)), oneFrom: 'mid', three: n < 40 ? band(0.75, 0.85, 0.9, 0.93) : 0.97, threeFrom: 'maxBond' };
     default: // Autumn Backyard

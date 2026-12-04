@@ -101,7 +101,7 @@ const W2 = Levels.WORLDS[1];
 test('World 2 is the Dog Park: 40 valid levels that open after Living Room 30', () => {
   assert.strictEqual(W2.name, 'Dog Park');
   assert.strictEqual(W2.levels.length, 40);
-  assert.strictEqual(W2.unlockAfter, 'w1-30');
+  assert.strictEqual(W2.unlockAfter, 'w1-10');
   const Tuning = require('../www/js/tuning.js');
   for (const l of W2.levels) {
     assert.strictEqual(l.start.length, 8, l.id);
@@ -163,7 +163,7 @@ test('every Dog Park line has 0 or at least 4 open cells', () => {
 
 test('Worlds 3-5: 40 valid, tuned levels each, opening in a chain', () => {
   const Tuning = require('../www/js/tuning.js');
-  const expect = { w3: ['Beach', 'w2-30'], w4: ['Snowy Hill', 'w3-30'], w5: ['Autumn Backyard', 'w4-30'] };
+  const expect = { w3: ['Beach', 'w2-10'], w4: ['Snowy Hill', 'w3-10'], w5: ['Autumn Backyard', 'w4-10'] };
   for (const [id, [name, after]] of Object.entries(expect)) {
     const w = Levels.WORLDS.find((x) => x.id === id);
     assert.strictEqual(w.name, name);

@@ -1041,3 +1041,23 @@ body:has(#modal:not([hidden])) .coach, body:has(#modal:not([hidden])) .dev-btn {
 @keyframes pupSlam { 0% { transform: scale(2.2); opacity: 0; } 35% { transform: scale(.9, 1.1); opacity: 1; } 55% { transform: scale(1.12, .88); } 75% { transform: scale(.97, 1.03); } 100% { transform: none; } }
 .dig-stage .tap-hint { font: 800 20px var(--display); color: var(--bone); text-shadow: 0 3px 0 #1a1240; }
 .pt.clump { width: 10px; height: 9px; border: 1.5px solid #4f3019; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .22), inset 1px 1px 0 rgba(255, 255, 255, .18); }
+
+/* New world unlocked: the world's picture big, with slow sunburst rays behind it. */
+.sheet.new-world { text-align: center; position: relative; overflow: hidden; }
+.nw-rays { position: absolute; left: 50%; top: 96px; width: 520px; height: 520px; margin: -260px 0 0 -260px; pointer-events: none; opacity: .5;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 208, 74, .22) 0 9deg, transparent 9deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%); mask: radial-gradient(circle, #000 18%, transparent 62%);
+  animation: nwSpin 18s linear infinite; }
+.nw-art { position: relative; width: 200px; margin: 10px auto 6px; border-radius: 20px; overflow: hidden;
+  box-shadow: 0 0 0 3px #fff7ec, 0 0 0 6px #9a6f00, 0 12px 30px rgba(0, 0, 0, .45); animation: nwPop .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+.nw-art svg { display: block; width: 100%; height: auto; }
+.nw-eyebrow { position: relative; color: var(--legend); animation: nwPop .5s .15s cubic-bezier(.3, 1.6, .5, 1) both; }
+.nw-name { position: relative; margin: 2px 0 4px; font: 800 34px/1.05 var(--display); color: var(--ink); text-shadow: 0 4px 0 var(--accent-deep);
+  animation: nwPop .5s .25s cubic-bezier(.3, 1.6, .5, 1) both; }
+.sheet.new-world .go-sub { position: relative; max-width: 300px; margin: 0 auto 14px; }
+.sheet.new-world .stack { position: relative; }
+@keyframes nwSpin { to { transform: rotate(360deg); } }
+@keyframes nwPop { from { transform: scale(.4); opacity: 0; } }
+.wc-new { position: absolute; right: 10px; top: 10px; background: var(--legend); color: #2a1630; font: 800 12px var(--body); border-radius: 999px; padding: 3px 9px;
+  box-shadow: inset 0 0 0 1.5px #9a6f00; animation: pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .nw-rays, .wc-new { animation: none; } }

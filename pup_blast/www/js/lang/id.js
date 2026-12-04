@@ -635,4 +635,12 @@ PB.I18N.add('id', {
   "Starter Pack: one time only.": "Paket Pemula: hanya sekali.",
   "Waiting for approval. The bones arrive once it goes through": "Menunggu persetujuan. Tulang tiba setelah disetujui",
   "Redeem a code": "Tukarkan kode",
+  "Buried bones to dig up, and puddles": "Tulang terkubur untuk digali, dan genangan air",
+  "Cheeky squirrels, acorns and a leaf blower": "Tupai jahil, biji ek, dan peniup daun",
+  "Fence posts that never clear, and boards in new shapes": "Tiang pagar yang tak pernah hilang, dan papan berbentuk baru",
+  "Later": "Nanti",
+  "New world unlocked!": "Dunia baru terbuka!",
+  "Slippery ice and sticky mud": "Es licin dan lumpur lengket",
+  "World {0} · {1}": "Dunia {0} · {1}",
+  "Let's go!": "Ayo!",
 });

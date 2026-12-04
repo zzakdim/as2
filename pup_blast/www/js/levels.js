@@ -77,7 +77,7 @@
 
 
   // World 2, Dog Park: fence posts ('P') stay forever and shaped boards ('x' is off the board).
-  // Lines complete around both. Opens once Living Room level 30 is cleared.
+  // Lines complete around both. Opens once Living Room level 10 is cleared.
   const ROUND = ['xx....xx', 'x......x', E, E, E, E, 'x......x', 'xx....xx'];
   const PLUS = ['xx....xx', 'xx....xx', E, E, E, E, 'xx....xx', 'xx....xx'];
   const BONE = ['..xxxx..', E, E, 'x......x', 'x......x', E, E, '..xxxx..'];
@@ -286,10 +286,10 @@
 
   const WORLDS = [
     buildWorld('w1', 'Living Room', W1),
-    buildWorld('w2', 'Dog Park', W2, { unlockAfter: 'w1-30' }),
-    buildWorld('w3', 'Beach', W3, { unlockAfter: 'w2-30' }),
-    buildWorld('w4', 'Snowy Hill', W4, { unlockAfter: 'w3-30' }),
-    buildWorld('w5', 'Autumn Backyard', W5, { unlockAfter: 'w4-30' }),
+    buildWorld('w2', 'Dog Park', W2, { unlockAfter: 'w1-10' }),
+    buildWorld('w3', 'Beach', W3, { unlockAfter: 'w2-10' }),
+    buildWorld('w4', 'Snowy Hill', W4, { unlockAfter: 'w3-10' }),
+    buildWorld('w5', 'Autumn Backyard', W5, { unlockAfter: 'w4-10' }),
   ];
   const LEVELS = WORLDS.flatMap((w) => w.levels);
   const BY_ID = Object.fromEntries(LEVELS.map((l) => [l.id, l]));

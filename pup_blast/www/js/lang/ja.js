@@ -635,4 +635,12 @@ PB.I18N.add('ja', {
   "Starter Pack: one time only.": "スターターパックは1回限り。",
   "Waiting for approval. The bones arrive once it goes through": "承認待ちです。承認されるとホネが届きます",
   "Redeem a code": "コードを使う",
+  "Buried bones to dig up, and puddles": "掘り出せる埋まったホネと、水たまり",
+  "Cheeky squirrels, acorns and a leaf blower": "いたずらリス、どんぐり、そしてリーフブロワー",
+  "Fence posts that never clear, and boards in new shapes": "消えないフェンスの柱と、新しい形のボード",
+  "Later": "あとで",
+  "New world unlocked!": "新しいワールドが解放！",
+  "Slippery ice and sticky mud": "すべる氷とねばねばの泥",
+  "World {0} · {1}": "ワールド{0}・{1}",
+  "Let's go!": "行こう！",
 });

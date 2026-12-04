@@ -635,4 +635,12 @@ PB.I18N.add('pt', {
   "Starter Pack: one time only.": "Pacote inicial: só uma vez.",
   "Waiting for approval. The bones arrive once it goes through": "Aguardando aprovação. Os ossos chegam assim que for aprovado",
   "Redeem a code": "Resgatar código",
+  "Buried bones to dig up, and puddles": "Ossos enterrados para desenterrar, e poças",
+  "Cheeky squirrels, acorns and a leaf blower": "Esquilos travessos, bolotas e um soprador de folhas",
+  "Fence posts that never clear, and boards in new shapes": "Postes de cerca que nunca somem, e tabuleiros com novos formatos",
+  "Later": "Depois",
+  "New world unlocked!": "Novo mundo desbloqueado!",
+  "Slippery ice and sticky mud": "Gelo escorregadio e lama grudenta",
+  "World {0} · {1}": "Mundo {0} · {1}",
+  "Let's go!": "Vamos!",
 });
