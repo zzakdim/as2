@@ -1222,17 +1222,17 @@
   {
     "id": "15",
     "title": "Pearl Diver",
-    "note": "Dig the pearls out from below.",
+    "note": "Dig the pearls out, with a tall jar to help.",
     "tier": "normal",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "PPBB",
-      "GTTG",
-      "TBMM",
-      "PBGS",
-      "PMTM",
-      "GSSS",
+      "GBBS",
+      "BTMM",
+      "PBSM",
+      "GTSG",
+      "TTGS",
+      "PPPM",
       "",
       ""
     ],
@@ -1244,16 +1244,15 @@
       4,
       4,
       4,
-      4
+      6
     ],
     "stats": {
-      "optimal": 15,
+      "optimal": 16,
       "target": 14,
-      "branching": 5.94,
-      "statesSearched": 69506,
-      "casualStuckPct": 1,
-      "randomPlayStuckPct": 14,
-      "seed": 2
+      "statesSearched": 78,
+      "casualStuckPct": 0,
+      "randomPlayStuckPct": 3,
+      "seed": 14
     },
     "solution": [
       [
@@ -1261,52 +1260,52 @@
         6
       ],
       [
-        2,
-        7
-      ],
-      [
-        2,
+        4,
         6
       ],
       [
-        4,
+        0,
         7
       ],
       [
         4,
-        2
-      ],
-      [
-        0,
-        4
+        0
       ],
       [
         3,
         0
       ],
       [
-        1,
-        3
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        3,
-        1
-      ],
-      [
         3,
         6
       ],
       [
-        4,
-        7
-      ],
-      [
         3,
         4
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        1
       ],
       [
         5,
@@ -1314,6 +1313,10 @@
       ],
       [
         1,
+        7
+      ],
+      [
+        2,
         5
       ]
     ]
@@ -1669,15 +1672,15 @@
       4,
       4,
       4,
-      4
+      6
     ],
     "stats": {
       "optimal": 13,
       "target": 13,
-      "branching": 6.24,
-      "statesSearched": 12980,
-      "casualStuckPct": 5,
-      "randomPlayStuckPct": 13,
+      "branching": 6.44,
+      "statesSearched": 62733,
+      "casualStuckPct": 7,
+      "randomPlayStuckPct": 8,
       "seed": 13
     },
     "solution": [
@@ -1937,12 +1940,12 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "SGGM",
-      "MTT",
-      "GGSF",
-      "MFF",
-      "STTF",
-      "SM",
+      "MTG",
+      "PTGG",
+      "TFFF",
+      "PMM",
+      "PPMT",
+      "GF",
       ""
     ],
     "caps": [
@@ -1955,62 +1958,65 @@
       4
     ],
     "stats": {
-      "optimal": 12,
+      "optimal": 13,
       "target": 12,
-      "branching": 13.09,
-      "statesSearched": 76078,
-      "casualStuckPct": 4,
-      "randomPlayStuckPct": 6,
-      "seed": 47
+      "statesSearched": 121,
+      "casualStuckPct": 14,
+      "randomPlayStuckPct": 15,
+      "seed": 4
     },
     "solution": [
+      [
+        0,
+        6
+      ],
       [
         1,
         6
       ],
       [
-        1,
-        3
-      ],
-      [
-        2,
+        0,
         1
       ],
       [
         3,
+        0
+      ],
+      [
+        4,
         1
       ],
       [
-        0,
+        4,
+        0
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        1,
         3
       ],
       [
-        4,
-        1
-      ],
-      [
-        4,
-        6
+        1,
+        4
       ],
       [
         2,
-        4
-      ],
-      [
-        0,
-        2
-      ],
-      [
-        0,
-        4
+        1
       ],
       [
         5,
+        1
+      ],
+      [
+        2,
         3
       ],
       [
         5,
-        4
+        6
       ]
     ]
   },
@@ -2131,7 +2137,7 @@
     "orders": [
       "TTTF",
       "MMFF",
-      "GGGG",
+      "PGGG",
       "SSSS"
     ],
     "slots": 2,
@@ -2139,13 +2145,15 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "GSSF",
+      "PSSF",
       "SMTF",
       "TTGF",
       "MGSG",
+      "",
       ""
     ],
     "caps": [
+      4,
       4,
       4,
       4,
@@ -2155,11 +2163,12 @@
     "stats": {
       "optimal": 11,
       "target": 11,
-      "branching": 6.24,
-      "statesSearched": 996,
-      "casualStuckPct": 30,
-      "randomPlayStuckPct": 52,
-      "seed": 1
+      "branching": 11.53,
+      "statesSearched": 20855,
+      "casualStuckPct": 1,
+      "randomPlayStuckPct": 3,
+      "seed": 1,
+      "extraSpareCup": true
     },
     "solution": [
       [
@@ -2211,19 +2220,20 @@
   {
     "id": "25",
     "title": "Eight Teas",
-    "note": "Eight flavours: scroll if you need to.",
+    "note": "Eight flavours and a locked helper: scroll if you need to.",
     "tier": "normal",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "TMKT",
-      "GSKM",
-      "BMKR",
-      "LRRB",
-      "RMSB",
-      "TGLG",
-      "BLTK",
-      "SSGL",
+      "SSGG",
+      "TRTM",
+      "KLSK",
+      "MBRR",
+      "BKLB",
+      "LTLG",
+      "GBMT",
+      "MSRK",
+      "",
       "",
       ""
     ],
@@ -2237,116 +2247,126 @@
       4,
       4,
       4,
+      4,
       4
     ],
+    "lock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
     "stats": {
-      "optimal": 25,
+      "optimal": 24,
       "target": 21,
       "statesSearched": 77,
-      "casualStuckPct": 24,
-      "randomPlayStuckPct": 28,
-      "seed": 3
+      "casualStuckPct": 30,
+      "randomPlayStuckPct": 27,
+      "seed": 4
     },
     "solution": [
       [
-        1,
+        0,
         8
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        1,
+        9
       ],
       [
         6,
         1
       ],
       [
-        0,
-        6
-      ],
-      [
-        0,
-        9
-      ],
-      [
-        0,
-        8
-      ],
-      [
-        1,
-        9
-      ],
-      [
         6,
-        0
+        9
       ],
       [
-        7,
+        4,
         6
       ],
       [
-        5,
-        7
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        7,
+        4,
         5
       ],
       [
-        1,
-        7
-      ],
-      [
-        5,
-        1
-      ],
-      [
-        0,
-        5
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        2,
-        9
-      ],
-      [
-        2,
-        8
-      ],
-      [
-        3,
-        2
-      ],
-      [
-        3,
-        0
-      ],
-      [
-        4,
-        2
-      ],
-      [
-        4,
-        7
-      ],
-      [
-        4,
-        8
-      ],
-      [
-        6,
-        3
-      ],
-      [
-        0,
+        7,
         4
       ],
       [
         2,
-        6
+        4
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        3,
+        10
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        7,
+        10
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        7,
+        9
       ]
     ]
   },
@@ -2565,23 +2585,21 @@
   {
     "id": "28",
     "title": "Brittle Glass",
-    "note": "Seven flavours and a cracked spare.",
-    "tier": "normal",
+    "note": "A cracked spare and a vault.",
+    "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "GRSL",
-      "RLBM",
-      "SSMM",
-      "BTTM",
-      "RRTB",
-      "TGBS",
-      "GLGL",
+      "SRGM",
+      "MGBS",
+      "GRTR",
+      "BSSM",
+      "MRGB",
+      "BTTT",
       "",
       ""
     ],
     "caps": [
-      4,
       4,
       4,
       4,
@@ -2598,98 +2616,103 @@
       -1,
       -1,
       -1,
-      -1,
-      -1,
-      5
+      6,
+      -1
+    ],
+    "lock": [
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
     ],
     "stats": {
-      "optimal": 20,
-      "target": 19,
-      "statesSearched": 88,
-      "casualStuckPct": 29,
-      "randomPlayStuckPct": 37,
-      "seed": 1
+      "optimal": 19,
+      "target": 17,
+      "statesSearched": 68,
+      "casualStuckPct": 8,
+      "randomPlayStuckPct": 32,
+      "seed": 2
     },
     "solution": [
       [
         0,
-        7
+        6
       ],
       [
-        5,
-        0
-      ],
-      [
-        4,
-        5
+        3,
+        6
       ],
       [
         1,
-        8
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        6
       ],
       [
         2,
-        8
+        7
       ],
       [
-        0,
-        2
+        2,
+        1
       ],
       [
-        3,
-        8
+        2,
+        7
       ],
       [
-        4,
-        3
+        5,
+        1
       ],
       [
-        0,
+        2,
         4
-      ],
-      [
-        6,
-        7
-      ],
-      [
-        6,
-        0
-      ],
-      [
-        6,
-        7
-      ],
-      [
-        0,
-        6
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        1,
-        7
-      ],
-      [
-        5,
-        0
-      ],
-      [
-        5,
-        6
       ],
       [
         3,
         5
-      ],
-      [
-        0,
-        3
-      ],
-      [
-        1,
-        4
       ]
     ]
   },
@@ -2988,16 +3011,16 @@
   {
     "id": "32",
     "title": "Misty Morning",
-    "note": "Five flavours in the fog.",
+    "note": "Pearls in the fog.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "STMB",
-      "MMBB",
-      "GMSS",
-      "GTGB",
-      "TSGT",
+      "PGGS",
+      "GMMM",
+      "PTTT",
+      "PGSM",
+      "PSST",
       "",
       ""
     ],
@@ -3012,13 +3035,13 @@
     ],
     "fog": true,
     "stats": {
-      "optimal": 13,
+      "optimal": 12,
       "target": 12,
-      "branching": 3.41,
-      "statesSearched": 961,
-      "casualStuckPct": 6,
-      "randomPlayStuckPct": 16,
-      "seed": 36
+      "branching": 6.61,
+      "statesSearched": 5533,
+      "casualStuckPct": 0,
+      "randomPlayStuckPct": 14,
+      "seed": 4
     },
     "solution": [
       [
@@ -3027,7 +3050,7 @@
       ],
       [
         1,
-        5
+        6
       ],
       [
         0,
@@ -3035,15 +3058,7 @@
       ],
       [
         3,
-        5
-      ],
-      [
-        4,
-        0
-      ],
-      [
-        3,
-        4
+        6
       ],
       [
         0,
@@ -3054,24 +3069,28 @@
         0
       ],
       [
-        2,
-        1
+        3,
+        5
       ],
       [
-        4,
-        2
+        2,
+        3
+      ],
+      [
+        3,
+        1
       ],
       [
         4,
         0
       ],
       [
-        3,
-        4
+        4,
+        5
       ],
       [
-        2,
-        3
+        3,
+        4
       ]
     ]
   },
@@ -3080,8 +3099,8 @@
     "title": "Fog Counter",
     "note": "Customers in the fog.",
     "orders": [
-      "TTTT",
-      "MMMM",
+      "PTTT",
+      "MMFF",
       "SSSS",
       "BBBB"
     ],
@@ -3090,10 +3109,10 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "BMMS",
-      "BMSB",
-      "TSTM",
-      "TSTB",
+      "PMBB",
+      "BTSS",
+      "BMSF",
+      "TSTF",
       "",
       ""
     ],
@@ -3107,18 +3126,35 @@
     ],
     "fog": true,
     "stats": {
-      "optimal": 13,
+      "optimal": 12,
       "target": 10,
-      "branching": 3.42,
-      "statesSearched": 402,
-      "casualStuckPct": 15,
-      "randomPlayStuckPct": 10,
-      "seed": 17
+      "branching": 9.77,
+      "statesSearched": 16634,
+      "casualStuckPct": 3,
+      "randomPlayStuckPct": 2,
+      "seed": 5,
+      "floorRelaxedTo": 7
     },
     "solution": [
       [
-        0,
+        1,
         4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        2
       ],
       [
         0,
@@ -3130,60 +3166,41 @@
       ],
       [
         1,
-        4
-      ],
-      [
-        1,
-        5
-      ],
-      [
-        0,
-        1
-      ],
-      [
-        2,
-        5
-      ],
-      [
-        3,
-        1
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        2,
-        4
-      ],
-      [
-        3,
         2
       ],
       [
         3,
+        5
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
         4
       ],
       [
-        2,
-        3
+        3,
+        0
       ]
     ]
   },
   {
     "id": "34",
-    "title": "Hidden Depths",
-    "note": "Six flavours, hidden.",
+    "title": "Hidden Fizz",
+    "note": "Soda and a half jar, hidden.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "RRTT",
-      "SRSB",
-      "MTBB",
-      "MRGS",
-      "TMSM",
-      "BGGG",
+      "BBBG",
+      "SSSF",
+      "TTMG",
+      "GMBF",
+      "TGM",
+      "SFF",
+      "TM",
       "",
       ""
     ],
@@ -3194,6 +3211,7 @@
       4,
       4,
       4,
+      2,
       4,
       4
     ],
@@ -3201,72 +3219,72 @@
     "stats": {
       "optimal": 15,
       "target": 15,
-      "branching": 3.28,
-      "statesSearched": 1510,
-      "casualStuckPct": 41,
-      "randomPlayStuckPct": 42,
-      "seed": 39
+      "statesSearched": 182,
+      "casualStuckPct": 1,
+      "randomPlayStuckPct": 6,
+      "seed": 7,
+      "floorRelaxedTo": 7
     },
     "solution": [
-      [
-        0,
-        6
-      ],
-      [
-        5,
-        7
-      ],
       [
         1,
         5
       ],
       [
-        2,
-        5
+        6,
+        4
+      ],
+      [
+        0,
+        7
       ],
       [
         2,
-        6
+        7
+      ],
+      [
+        2,
+        8
       ],
       [
         4,
+        8
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        5,
         2
       ],
       [
         1,
-        4
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        3,
-        1
+        5
       ],
       [
         3,
         7
       ],
       [
-        3,
-        0
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        4,
-        1
-      ],
-      [
-        4,
-        3
-      ],
-      [
-        4,
-        6
+        6,
+        4
       ]
     ]
   },
@@ -3278,12 +3296,12 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "RGTG",
-      "SSBR",
-      "GBMT",
-      "RSTT",
-      "RMMG",
-      "MSBB",
+      "PTTS",
+      "PBGS",
+      "TMMB",
+      "GGBS",
+      "MMGT",
+      "PPBS",
       "",
       ""
     ],
@@ -3299,78 +3317,73 @@
     ],
     "fog": true,
     "stats": {
-      "optimal": 16,
+      "optimal": 15,
       "target": 16,
-      "branching": 3.17,
-      "statesSearched": 4438,
-      "casualStuckPct": 46,
-      "randomPlayStuckPct": 44,
-      "seed": 8
+      "statesSearched": 106,
+      "casualStuckPct": 5,
+      "randomPlayStuckPct": 12,
+      "seed": 115
     },
     "solution": [
       [
-        2,
+        0,
         6
-      ],
-      [
-        3,
-        6
-      ],
-      [
-        5,
-        7
-      ],
-      [
-        3,
-        5
       ],
       [
         1,
+        6
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        2,
         3
       ],
       [
-        1,
-        7
+        4,
+        0
       ],
       [
-        5,
+        1,
+        4
+      ],
+      [
+        3,
         1
       ],
       [
-        2,
-        5
+        4,
+        3
       ],
       [
         2,
+        4
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        5,
         7
       ],
       [
         0,
-        2
+        1
       ],
       [
-        0,
-        6
-      ],
-      [
-        0,
-        2
-      ],
-      [
-        0,
-        3
-      ],
-      [
-        4,
-        2
-      ],
-      [
-        4,
+        1,
         5
-      ],
-      [
-        3,
-        4
       ]
     ]
   },
@@ -3520,7 +3533,7 @@
     "note": "Layered tea in the fog.",
     "orders": [
       "KKWW",
-      "KKKK",
+      "PKKK",
       "WWWW",
       "TTTT",
       "MMMM"
@@ -3530,11 +3543,12 @@
     "mode": "orders",
     "cap": 4,
     "cups": [
-      "KMMK",
-      "KTTM",
-      "WMWK",
-      "WKKW",
-      "TWWT",
+      "WMWW",
+      "KWK",
+      "TWKM",
+      "PTTM",
+      "KKMT",
+      "W",
       "",
       ""
     ],
@@ -3544,84 +3558,89 @@
       4,
       4,
       4,
+      1,
       4,
       4
     ],
     "fog": true,
     "stats": {
-      "optimal": 12,
+      "optimal": 13,
       "target": 13,
-      "branching": 5.21,
-      "statesSearched": 4538,
-      "casualStuckPct": 19,
-      "randomPlayStuckPct": 16,
-      "seed": 1
+      "branching": 8.27,
+      "statesSearched": 83762,
+      "casualStuckPct": 3,
+      "randomPlayStuckPct": 12,
+      "seed": 12
     },
     "solution": [
       [
-        1,
-        5
+        2,
+        6
       ],
       [
-        4,
+        1,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
         1
       ],
       [
         3,
-        4
-      ],
-      [
-        0,
-        3
-      ],
-      [
-        0,
-        5
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        2,
-        5
+        6
       ],
       [
         4,
+        3
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
         2
       ],
       [
         1,
+        3
+      ],
+      [
+        5,
         4
-      ],
-      [
-        3,
-        1
-      ],
-      [
-        3,
-        0
       ]
     ]
   },
   {
     "id": "38",
     "title": "Cracked Mist",
-    "note": "A cracked cup in the fog.",
+    "note": "Pearls and a cracked cup in the fog.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "STRB",
-      "RSBR",
-      "MRTG",
-      "BBSS",
-      "MMGT",
-      "TMGG",
+      "SGBT",
+      "TSBB",
+      "PPTM",
+      "MMBG",
+      "PPTG",
+      "SGMS",
       "",
       ""
     ],
@@ -3642,98 +3661,106 @@
       -1,
       -1,
       -1,
-      4,
+      6,
       -1
     ],
     "fog": true,
     "stats": {
-      "optimal": 15,
+      "optimal": 17,
       "target": 15,
-      "branching": 3.39,
-      "statesSearched": 24773,
-      "casualStuckPct": 24,
-      "randomPlayStuckPct": 36,
-      "seed": 8
+      "statesSearched": 105,
+      "casualStuckPct": 39,
+      "randomPlayStuckPct": 55,
+      "seed": 9
     },
     "solution": [
       [
-        2,
+        0,
         6
       ],
       [
-        4,
-        2
-      ],
-      [
-        4,
-        6
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        5,
-        4
-      ],
-      [
-        2,
-        5
+        0,
+        7
       ],
       [
         1,
-        2
-      ],
-      [
-        0,
-        1
-      ],
-      [
-        0,
-        2
-      ],
-      [
-        0,
-        5
+        7
       ],
       [
         3,
         0
       ],
       [
-        1,
+        3,
+        7
+      ],
+      [
+        2,
         3
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        2
       ],
       [
         1,
         0
       ],
       [
-        2,
-        1
+        5,
+        2
       ],
       [
-        2,
-        4
+        0,
+        5
+      ],
+      [
+        1,
+        6
       ]
     ]
   },
   {
     "id": "39",
-    "title": "Eight in the Fog",
-    "note": "Eight flavours, all hidden.",
+    "title": "Foggy Vault",
+    "note": "Eight flavours, a vault, all hidden.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "BLLK",
-      "KRRG",
-      "KMGK",
-      "SLSM",
-      "RSTB",
-      "MBMT",
-      "LTGR",
-      "GTSB",
+      "KMMB",
+      "SGBT",
+      "MGLL",
+      "SLGK",
+      "RBBS",
+      "LTTR",
+      "GRTS",
+      "KMRK",
+      "",
       "",
       ""
     ],
@@ -3747,33 +3774,100 @@
       4,
       4,
       4,
+      4,
       4
+    ],
+    "lock": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
     ],
     "fog": true,
     "stats": {
-      "optimal": 26,
+      "optimal": 24,
       "target": 21,
-      "statesSearched": 76,
-      "casualStuckPct": 35,
-      "randomPlayStuckPct": 37,
-      "seed": 25
+      "statesSearched": 85,
+      "casualStuckPct": 7,
+      "randomPlayStuckPct": 6,
+      "seed": 24,
+      "extraSpareCup": true
     },
     "solution": [
       [
-        0,
+        1,
         8
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        1,
+        10
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        10
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        6,
+        10
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        3,
+        10
       ],
       [
         0,
         9
       ],
       [
-        4,
-        0
-      ],
-      [
-        5,
-        4
+        0,
+        2
       ],
       [
         3,
@@ -3785,103 +3879,42 @@
       ],
       [
         7,
-        3
-      ],
-      [
-        4,
-        7
-      ],
-      [
-        2,
-        8
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        6,
-        1
-      ],
-      [
-        3,
         4
-      ],
-      [
-        3,
-        9
-      ],
-      [
-        4,
-        3
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        1,
-        8
-      ],
-      [
-        2,
-        1
-      ],
-      [
-        6,
-        1
-      ],
-      [
-        5,
-        2
-      ],
-      [
-        5,
-        0
-      ],
-      [
-        2,
-        5
-      ],
-      [
-        2,
-        8
-      ],
-      [
-        6,
-        2
       ],
       [
         7,
         2
       ],
       [
+        0,
+        6
+      ],
+      [
         1,
-        7
+        3
       ],
       [
         6,
-        9
+        7
       ]
     ]
   },
   {
     "id": "40",
     "title": "Fog Boss",
-    "note": "Fog and a half jar.",
+    "note": "Pearls, fog and a half jar.",
     "tier": "hard",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "MMTL",
-      "GMMT",
-      "BBTG",
-      "RSL",
-      "BRLS",
-      "GLT",
-      "SRSR",
-      "BG",
-      "",
+      "GBMM",
+      "BMRB",
+      "PB",
+      "GSMS",
+      "PPTS",
+      "STTG",
+      "RRRT",
+      "PG",
       ""
     ],
     "caps": [
@@ -3893,99 +3926,89 @@
       4,
       4,
       2,
-      4,
       4
     ],
     "fog": true,
     "stats": {
-      "optimal": 21,
+      "optimal": 19,
       "target": 20,
-      "statesSearched": 141,
-      "casualStuckPct": 0,
-      "randomPlayStuckPct": 0,
-      "seed": 3,
-      "extraSpareCup": true
+      "statesSearched": 132,
+      "casualStuckPct": 21,
+      "randomPlayStuckPct": 19,
+      "seed": 15
     },
     "solution": [
       [
         0,
-        3
+        8
       ],
       [
         0,
+        2
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        6,
         5
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        6
       ],
       [
         1,
         8
       ],
       [
-        1,
+        2,
+        1
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
         0
       ],
       [
         2,
-        1
-      ],
-      [
-        2,
-        8
-      ],
-      [
-        5,
-        8
-      ],
-      [
-        3,
         5
-      ],
-      [
-        4,
-        3
-      ],
-      [
-        7,
-        1
-      ],
-      [
-        3,
-        9
-      ],
-      [
-        6,
-        3
-      ],
-      [
-        6,
-        9
-      ],
-      [
-        6,
-        3
-      ],
-      [
-        6,
-        9
-      ],
-      [
-        4,
-        6
-      ],
-      [
-        4,
-        3
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        1,
-        5
-      ],
-      [
-        2,
-        4
       ],
       [
         7,
@@ -3996,17 +4019,17 @@
   {
     "id": "41",
     "title": "Night Market",
-    "note": "6 flavours.",
+    "note": "Pearls and 5 flavours.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "SGGR",
-      "RBGT",
-      "BMRT",
-      "SSBG",
-      "BRTM",
-      "MTSM",
+      "PBMM",
+      "PSMB",
+      "PGTG",
+      "GTTM",
+      "SGBS",
+      "PTSB",
       "",
       ""
     ],
@@ -4021,86 +4044,93 @@
       4
     ],
     "stats": {
-      "optimal": 18,
+      "optimal": 20,
       "target": 18,
-      "branching": 3.23,
-      "statesSearched": 2753,
-      "casualStuckPct": 24,
-      "randomPlayStuckPct": 28,
-      "seed": 3
+      "statesSearched": 184,
+      "casualStuckPct": 1,
+      "randomPlayStuckPct": 19,
+      "seed": 4
     },
     "solution": [
       [
-        1,
+        0,
         6
       ],
       [
         1,
-        7
+        0
       ],
       [
-        2,
+        1,
         6
-      ],
-      [
-        0,
-        2
-      ],
-      [
-        0,
-        7
       ],
       [
         3,
-        7
+        6
+      ],
+      [
+        5,
+        0
       ],
       [
         1,
+        5
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        2,
         3
       ],
       [
         2,
-        1
+        0
       ],
       [
-        4,
+        2,
+        3
+      ],
+      [
+        1,
         2
       ],
       [
-        4,
-        6
+        5,
+        1
+      ],
+      [
+        5,
+        0
       ],
       [
         4,
         1
       ],
       [
-        3,
+        4,
+        7
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        1,
         4
-      ],
-      [
-        0,
-        3
-      ],
-      [
-        5,
-        2
-      ],
-      [
-        5,
-        3
-      ],
-      [
-        5,
-        6
       ],
       [
         2,
         5
-      ],
-      [
-        2,
-        4
       ]
     ]
   },
@@ -4475,17 +4505,17 @@
   {
     "id": "45",
     "title": "Moonlit Fog",
-    "note": "6 flavours in the fog.",
+    "note": "Soda and a tall jar in the fog.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "BSGR",
-      "TBGT",
-      "GBMM",
-      "RBTS",
-      "MRGT",
-      "SSRM",
+      "GGTS",
+      "BMTF",
+      "GSTT",
+      "SMFF",
+      "MBBF",
+      "GBSM",
       "",
       ""
     ],
@@ -4497,17 +4527,17 @@
       4,
       4,
       4,
-      4
+      6
     ],
     "fog": true,
     "stats": {
-      "optimal": 18,
+      "optimal": 17,
       "target": 18,
-      "branching": 2.98,
-      "statesSearched": 2325,
-      "casualStuckPct": 24,
-      "randomPlayStuckPct": 29,
-      "seed": 6
+      "statesSearched": 158,
+      "casualStuckPct": 2,
+      "randomPlayStuckPct": 5,
+      "seed": 14,
+      "floorRelaxedTo": 10
     },
     "solution": [
       [
@@ -4515,68 +4545,64 @@
         6
       ],
       [
+        0,
+        7
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
         1,
         7
       ],
       [
-        4,
-        7
-      ],
-      [
-        4,
+        3,
         0
       ],
       [
-        4,
-        6
-      ],
-      [
-        2,
-        4
-      ],
-      [
-        5,
-        4
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        3,
-        5
-      ],
-      [
-        3,
-        7
-      ],
-      [
-        2,
+        1,
         3
       ],
       [
-        0,
-        2
-      ],
-      [
-        0,
-        5
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        1,
+        4,
         0
       ],
       [
-        1,
-        7
+        4,
+        1
       ],
       [
         3,
-        0
+        4
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        2,
+        5
       ],
       [
         3,
@@ -4982,17 +5008,17 @@
   {
     "id": "49",
     "title": "Night Market II",
-    "note": "6 flavours.",
+    "note": "Pearls and 5 flavours.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "SSGT",
-      "MBMR",
-      "RMGB",
-      "TTGB",
-      "RSGM",
-      "TBRS",
+      "PGSM",
+      "PTSB",
+      "GGMT",
+      "PBMG",
+      "PTSB",
+      "TSMB",
       "",
       ""
     ],
@@ -5007,62 +5033,37 @@
       4
     ],
     "stats": {
-      "optimal": 18,
+      "optimal": 20,
       "target": 18,
-      "branching": 2.84,
-      "statesSearched": 2103,
-      "casualStuckPct": 26,
-      "randomPlayStuckPct": 27,
-      "seed": 2
+      "statesSearched": 109,
+      "casualStuckPct": 10,
+      "randomPlayStuckPct": 20,
+      "seed": 23
     },
     "solution": [
       [
-        2,
-        6
-      ],
-      [
-        2,
-        7
-      ],
-      [
-        3,
-        6
-      ],
-      [
-        3,
-        7
-      ],
-      [
         0,
-        3
+        6
       ],
       [
         0,
         7
       ],
       [
-        4,
-        2
-      ],
-      [
-        4,
-        7
-      ],
-      [
-        4,
+        3,
         0
       ],
       [
-        1,
-        4
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        1,
+        3,
         6
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        7
       ],
       [
         2,
@@ -5070,7 +5071,31 @@
       ],
       [
         2,
+        6
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        1,
         4
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        0
       ],
       [
         5,
@@ -5078,34 +5103,43 @@
       ],
       [
         5,
-        4
-      ],
-      [
-        5,
         6
       ],
       [
-        3,
+        5,
+        7
+      ],
+      [
+        4,
         5
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        4
       ]
     ]
   },
   {
     "id": "50",
     "title": "Boss Night",
-    "note": "7 flavours, a half jar, one spare cup.",
+    "note": "Pearls, 6 flavours, a half jar and a locked helper.",
     "tier": "hard",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "GTBT",
-      "BLG",
-      "RMBG",
-      "LTSG",
-      "MMMS",
-      "TLSL",
-      "RBR",
-      "RS",
+      "GRBG",
+      "SB",
+      "PGMT",
+      "PPTS",
+      "RRST",
+      "MRSG",
+      "BMMB",
+      "PT",
+      "",
       ""
     ],
     "caps": [
@@ -5117,104 +5151,109 @@
       4,
       4,
       2,
+      4,
       4
     ],
+    "lock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
     "stats": {
-      "optimal": 23,
+      "optimal": 21,
       "target": 21,
-      "statesSearched": 67,
-      "casualStuckPct": 47,
-      "randomPlayStuckPct": 55,
-      "seed": 4
+      "statesSearched": 131,
+      "casualStuckPct": 32,
+      "randomPlayStuckPct": 37,
+      "seed": 2
     },
     "solution": [
       [
-        2,
-        1
-      ],
-      [
         1,
         8
       ],
       [
         3,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        6,
         8
       ],
       [
-        4,
-        3
+        2,
+        6
+      ],
+      [
+        5,
+        2
       ],
       [
         5,
         1
       ],
       [
-        7,
+        0,
+        2
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        0,
         5
       ],
       [
-        6,
-        7
-      ],
-      [
         2,
-        6
-      ],
-      [
-        2,
-        4
-      ],
-      [
-        7,
-        2
-      ],
-      [
-        1,
-        7
-      ],
-      [
-        6,
-        1
-      ],
-      [
-        2,
-        6
-      ],
-      [
-        3,
-        2
-      ],
-      [
-        5,
-        2
-      ],
-      [
-        0,
-        3
-      ],
-      [
-        0,
-        1
-      ],
-      [
-        0,
-        3
-      ],
-      [
-        0,
-        8
-      ],
-      [
-        3,
         0
       ],
       [
+        3,
+        2
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
         5,
+        4
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        2,
+        9
+      ],
+      [
+        7,
+        9
+      ],
+      [
+        2,
         3
       ],
       [
-        0,
-        5
+        6,
+        8
       ],
       [
         7,
@@ -5479,18 +5518,18 @@
   {
     "id": "53",
     "title": "Moonlit Fog II",
-    "note": "7 flavours in the fog.",
+    "note": "Soda and a tall jar in the fog.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "TBMM",
-      "SLRS",
-      "GGTL",
-      "RRSM",
-      "BMTB",
-      "GLLB",
-      "TGRS",
+      "SRSB",
+      "SMTF",
+      "GTRS",
+      "MBFF",
+      "MRBT",
+      "GBGR",
+      "GMTF",
       "",
       ""
     ],
@@ -5503,16 +5542,16 @@
       4,
       4,
       4,
-      4
+      6
     ],
     "fog": true,
     "stats": {
-      "optimal": 21,
+      "optimal": 26,
       "target": 21,
-      "statesSearched": 92,
+      "statesSearched": 299,
       "casualStuckPct": 36,
-      "randomPlayStuckPct": 40,
-      "seed": 3
+      "randomPlayStuckPct": 21,
+      "seed": 4
     },
     "solution": [
       [
@@ -5520,84 +5559,104 @@
         7
       ],
       [
-        3,
-        7
+        2,
+        0
       ],
       [
         5,
-        0
-      ],
-      [
-        2,
-        5
-      ],
-      [
-        6,
-        3
-      ],
-      [
-        0,
-        8
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        4,
-        8
-      ],
-      [
-        4,
-        0
-      ],
-      [
-        4,
-        7
-      ],
-      [
-        4,
-        8
-      ],
-      [
-        3,
-        4
-      ],
-      [
-        6,
-        3
-      ],
-      [
-        6,
         2
       ],
       [
         1,
+        8
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        2,
         4
+      ],
+      [
+        1,
+        2
       ],
       [
         1,
         3
       ],
       [
-        0,
-        6
+        6,
+        8
       ],
       [
-        1,
+        0,
+        1
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
         0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        6,
+        3
       ],
       [
         5,
-        0
+        2
       ],
       [
-        1,
-        4
+        5,
+        7
       ],
       [
         2,
         5
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        5,
+        6
       ]
     ]
   },
@@ -6029,18 +6088,18 @@
   {
     "id": "57",
     "title": "Night Market III",
-    "note": "7 flavours.",
+    "note": "Pearls and 6 flavours.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "BGLR",
-      "SMSR",
-      "TLGB",
-      "MLGL",
-      "STST",
-      "RTMG",
-      "BBMR",
+      "PGTB",
+      "SBSS",
+      "PMRR",
+      "MMBB",
+      "STRG",
+      "PRGG",
+      "PTMT",
       "",
       ""
     ],
@@ -6056,12 +6115,12 @@
       4
     ],
     "stats": {
-      "optimal": 23,
+      "optimal": 20,
       "target": 21,
-      "statesSearched": 82,
-      "casualStuckPct": 27,
-      "randomPlayStuckPct": 29,
-      "seed": 3
+      "statesSearched": 169,
+      "casualStuckPct": 9,
+      "randomPlayStuckPct": 23,
+      "seed": 1
     },
     "solution": [
       [
@@ -6069,11 +6128,7 @@
         7
       ],
       [
-        1,
-        7
-      ],
-      [
-        6,
+        3,
         7
       ],
       [
@@ -6081,23 +6136,11 @@
         8
       ],
       [
-        5,
+        4,
         0
       ],
       [
-        5,
-        6
-      ],
-      [
-        3,
-        8
-      ],
-      [
-        3,
-        0
-      ],
-      [
-        3,
+        6,
         8
       ],
       [
@@ -6105,56 +6148,60 @@
         3
       ],
       [
-        2,
-        6
-      ],
-      [
-        4,
-        5
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        1,
-        3
-      ],
-      [
-        4,
-        1
-      ],
-      [
-        4,
-        5
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        0,
-        1
-      ],
-      [
-        2,
-        1
-      ],
-      [
-        2,
+        6,
         8
       ],
       [
+        6,
+        0
+      ],
+      [
+        0,
+        6
+      ],
+      [
         5,
+        6
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
         2
       ],
       [
-        0,
-        6
+        4,
+        0
+      ],
+      [
+        4,
+        8
       ],
       [
         5,
+        0
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
         7
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        5
       ]
     ]
   },
@@ -6407,20 +6454,20 @@
   {
     "id": "60",
     "title": "Boss Moon",
-    "note": "8 flavours, a half jar, one spare cup.",
+    "note": "Pearls, 7 flavours, a half jar and a locked helper.",
     "tier": "hard",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "GS",
-      "SLKG",
-      "KRGT",
-      "KTSL",
-      "GMBL",
-      "MMLT",
-      "BRRS",
-      "BTKR",
-      "BM",
+      "PSTB",
+      "RMRL",
+      "GRLT",
+      "PLSB",
+      "MMRM",
+      "BL",
+      "GGGS",
+      "PPTT",
+      "SB",
       "",
       ""
     ],
@@ -6437,138 +6484,142 @@
       4,
       4
     ],
+    "lock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
     "stats": {
-      "optimal": 26,
+      "optimal": 24,
       "target": 24,
-      "statesSearched": 171,
-      "casualStuckPct": 10,
-      "randomPlayStuckPct": 13,
-      "seed": 1,
-      "extraSpareCup": true
+      "statesSearched": 154,
+      "casualStuckPct": 19,
+      "randomPlayStuckPct": 33,
+      "seed": 5
     },
     "solution": [
       [
-        6,
+        1,
+        5
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        2,
         0
       ],
       [
-        7,
+        2,
+        5
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        9
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        2,
         6
       ],
       [
         0,
-        9
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        1,
-        7
-      ],
-      [
-        3,
-        1
-      ],
-      [
-        3,
-        9
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        4,
-        1
-      ],
-      [
-        5,
-        3
-      ],
-      [
-        1,
-        10
-      ],
-      [
-        5,
-        10
-      ],
-      [
-        8,
-        5
-      ],
-      [
-        4,
-        8
-      ],
-      [
-        4,
-        5
+        2
       ],
       [
         0,
-        4
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        6,
-        0
+        8
       ],
       [
         7,
         2
       ],
       [
-        1,
-        9
-      ],
-      [
         3,
-        1
+        10
       ],
       [
-        7,
-        1
-      ],
-      [
-        2,
+        0,
         3
       ],
       [
-        6,
+        3,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        3,
         7
       ],
       [
+        1,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        5,
+        9
+      ],
+      [
         8,
-        7
+        10
       ]
     ]
   },
   {
     "id": "61",
     "title": "Moonlit Fog III",
-    "note": "8 flavours in the fog.",
+    "note": "Soda and a tall jar in the fog.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "GTBS",
-      "LTKR",
-      "STML",
-      "RGSB",
-      "LBGK",
-      "BKGS",
-      "KTMR",
-      "MMLR",
+      "LRSM",
+      "MSTR",
+      "LTFF",
+      "RMRL",
+      "BLMG",
+      "TBFF",
+      "SGBG",
+      "GBTS",
       "",
       ""
     ],
@@ -6582,16 +6633,16 @@
       4,
       4,
       4,
-      4
+      6
     ],
     "fog": true,
     "stats": {
-      "optimal": 26,
+      "optimal": 27,
       "target": 24,
-      "statesSearched": 151,
-      "casualStuckPct": 22,
-      "randomPlayStuckPct": 32,
-      "seed": 2
+      "statesSearched": 191,
+      "casualStuckPct": 35,
+      "randomPlayStuckPct": 30,
+      "seed": 6
     },
     "solution": [
       [
@@ -6599,48 +6650,68 @@
         8
       ],
       [
+        7,
+        0
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        0,
+        1
+      ],
+      [
         3,
         0
       ],
       [
         3,
-        8
-      ],
-      [
-        5,
-        8
+        1
       ],
       [
         3,
-        5
+        8
       ],
       [
         1,
         3
       ],
       [
-        4,
+        2,
         1
       ],
       [
-        6,
-        3
+        5,
+        1
       ],
       [
         7,
-        3
+        2
       ],
       [
-        2,
+        5,
         7
       ],
       [
         2,
-        6
-      ],
-      [
-        0,
-        9
+        5
       ],
       [
         0,
@@ -6652,50 +6723,34 @@
       ],
       [
         4,
-        9
+        8
       ],
       [
-        5,
-        0
-      ],
-      [
-        1,
-        5
-      ],
-      [
-        1,
+        4,
         2
       ],
       [
         7,
-        1
-      ],
-      [
-        6,
-        7
-      ],
-      [
-        1,
         4
       ],
       [
-        2,
-        1
+        6,
+        0
       ],
       [
         6,
-        1
+        4
       ],
       [
-        5,
-        6
+        6,
+        0
       ],
       [
-        2,
-        8
+        0,
+        7
       ],
       [
-        5,
+        6,
         9
       ]
     ]
@@ -7124,19 +7179,19 @@
   {
     "id": "65",
     "title": "Night Market IV",
-    "note": "8 flavours.",
+    "note": "Pearls and 7 flavours.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "BMTL",
-      "TKSB",
-      "GSRR",
-      "GTGL",
-      "RLTM",
-      "SRSL",
-      "GMKM",
-      "KKBB",
+      "LBMT",
+      "PTML",
+      "LBTG",
+      "MSSB",
+      "SLST",
+      "PPGG",
+      "GRRR",
+      "PMRB",
       "",
       ""
     ],
@@ -7153,12 +7208,12 @@
       4
     ],
     "stats": {
-      "optimal": 25,
+      "optimal": 24,
       "target": 24,
-      "statesSearched": 89,
-      "casualStuckPct": 32,
-      "randomPlayStuckPct": 48,
-      "seed": 13
+      "statesSearched": 117,
+      "casualStuckPct": 22,
+      "randomPlayStuckPct": 31,
+      "seed": 3
     },
     "solution": [
       [
@@ -7166,11 +7221,7 @@
         8
       ],
       [
-        3,
-        8
-      ],
-      [
-        5,
+        4,
         8
       ],
       [
@@ -7178,47 +7229,7 @@
         9
       ],
       [
-        4,
-        0
-      ],
-      [
-        4,
-        9
-      ],
-      [
-        4,
-        8
-      ],
-      [
-        2,
-        4
-      ],
-      [
-        2,
-        5
-      ],
-      [
         3,
-        2
-      ],
-      [
-        3,
-        9
-      ],
-      [
-        6,
-        0
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        0,
-        2
-      ],
-      [
-        1,
         0
       ],
       [
@@ -7226,31 +7237,11 @@
         0
       ],
       [
-        6,
-        7
-      ],
-      [
-        6,
-        2
-      ],
-      [
-        3,
-        6
-      ],
-      [
-        1,
+        4,
         3
       ],
       [
         1,
-        7
-      ],
-      [
-        5,
-        3
-      ],
-      [
-        5,
         4
       ],
       [
@@ -7258,8 +7249,68 @@
         9
       ],
       [
+        1,
+        8
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        4,
+        0
+      ],
+      [
         3,
-        5
+        4
+      ],
+      [
+        3,
+        9
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        7,
+        9
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        5,
+        7
       ]
     ]
   },
@@ -7679,19 +7730,19 @@
   {
     "id": "69",
     "title": "Moonlit Fog IV",
-    "note": "8 flavours in the fog.",
+    "note": "Soda and a tall jar in the fog.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "TLGG",
-      "KMSB",
-      "RMLB",
-      "TTRM",
-      "SBGL",
-      "SRKT",
-      "SKKG",
-      "LBMR",
+      "GSFF",
+      "TTLR",
+      "RTLS",
+      "SMGB",
+      "MMGM",
+      "SLRG",
+      "TBFF",
+      "BBLR",
       "",
       ""
     ],
@@ -7705,16 +7756,16 @@
       4,
       4,
       4,
-      4
+      6
     ],
     "fog": true,
     "stats": {
-      "optimal": 25,
+      "optimal": 22,
       "target": 24,
-      "statesSearched": 150,
-      "casualStuckPct": 37,
-      "randomPlayStuckPct": 34,
-      "seed": 10
+      "statesSearched": 133,
+      "casualStuckPct": 32,
+      "randomPlayStuckPct": 28,
+      "seed": 14
     },
     "solution": [
       [
@@ -7722,39 +7773,27 @@
         8
       ],
       [
-        4,
-        0
-      ],
-      [
-        4,
-        8
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        2,
-        4
-      ],
-      [
         2,
         0
-      ],
-      [
-        3,
-        2
       ],
       [
         6,
         8
       ],
       [
-        7,
+        3,
+        6
+      ],
+      [
+        5,
         3
       ],
       [
-        7,
+        1,
+        5
+      ],
+      [
+        1,
         2
       ],
       [
@@ -7762,59 +7801,59 @@
         9
       ],
       [
-        5,
+        3,
         0
       ],
       [
-        5,
-        6
+        4,
+        3
+      ],
+      [
+        4,
+        0
       ],
       [
         3,
-        5
+        4
       ],
       [
-        0,
+        3,
+        9
+      ],
+      [
+        2,
         3
       ],
       [
         2,
-        0
+        1
       ],
       [
         5,
         2
       ],
       [
-        1,
-        5
+        5,
+        3
       ],
       [
-        1,
-        0
+        7,
+        2
+      ],
+      [
+        7,
+        3
       ],
       [
         6,
-        1
+        7
+      ],
+      [
+        1,
+        6
       ],
       [
         5,
-        6
-      ],
-      [
-        4,
-        5
-      ],
-      [
-        7,
-        5
-      ],
-      [
-        4,
-        6
-      ],
-      [
-        7,
         9
       ]
     ]
@@ -7822,21 +7861,22 @@
   {
     "id": "70",
     "title": "Boss Stars",
-    "note": "9 flavours, a half jar, one spare cup.",
+    "note": "Pearls, 8 flavours, a half jar and a locked helper.",
     "tier": "hard",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "LWS",
-      "RKMG",
-      "SGG",
-      "WBWB",
-      "BSBM",
-      "TTRK",
-      "LRSW",
-      "MMTL",
-      "KRTL",
-      "KG",
+      "RKG",
+      "BLTM",
+      "GMM",
+      "KSKS",
+      "SGST",
+      "PPBL",
+      "RBGK",
+      "PTTR",
+      "PLBR",
+      "LM",
+      "",
       ""
     ],
     "caps": [
@@ -7850,14 +7890,29 @@
       4,
       4,
       2,
+      4,
       4
     ],
+    "lock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
     "stats": {
-      "optimal": 27,
+      "optimal": 28,
       "target": 27,
-      "statesSearched": 76,
-      "casualStuckPct": 5,
-      "randomPlayStuckPct": 27,
+      "statesSearched": 221,
+      "casualStuckPct": 30,
+      "randomPlayStuckPct": 26,
       "seed": 1,
       "floorRelaxedTo": 14
     },
@@ -7915,30 +7970,22 @@
         0
       ],
       [
-        7,
-        8
-      ],
-      [
-        1,
-        7
-      ],
-      [
-        5,
-        1
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        8,
-        5
-      ],
-      [
         6,
         8
       ],
       [
+        1,
+        11
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        11
+      ],
+      [
         0,
         6
       ],
@@ -7947,28 +7994,40 @@
         0
       ],
       [
+        5,
+        1
+      ],
+      [
         8,
         1
       ],
       [
-        0,
-        8
+        8,
+        0
+      ],
+      [
+        5,
+        7
       ],
       [
         2,
-        0
+        5
       ],
       [
         9,
-        0
+        5
       ],
       [
         2,
         10
       ],
       [
-        9,
+        7,
         8
+      ],
+      [
+        9,
+        0
       ]
     ]
   },
@@ -8268,20 +8327,20 @@
   {
     "id": "73",
     "title": "Night Market V",
-    "note": "9 flavours.",
+    "note": "Pearls and 8 flavours.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "STKM",
-      "MGGB",
-      "GRRW",
-      "RLBW",
-      "LKTT",
-      "WMMR",
-      "BKWT",
-      "SBLS",
-      "LKGS",
+      "PMBB",
+      "MLSR",
+      "PRGG",
+      "LTTM",
+      "GTLR",
+      "GKBR",
+      "PPSS",
+      "TKMK",
+      "KBSL",
       "",
       ""
     ],
@@ -8299,12 +8358,12 @@
       4
     ],
     "stats": {
-      "optimal": 27,
+      "optimal": 26,
       "target": 27,
-      "statesSearched": 94,
-      "casualStuckPct": 29,
-      "randomPlayStuckPct": 43,
-      "seed": 18
+      "statesSearched": 184,
+      "casualStuckPct": 28,
+      "randomPlayStuckPct": 39,
+      "seed": 20
     },
     "solution": [
       [
@@ -8312,108 +8371,104 @@
         9
       ],
       [
-        0,
+        3,
+        0
+      ],
+      [
+        1,
         10
       ],
       [
         4,
-        0
-      ],
-      [
-        10,
-        4
-      ],
-      [
-        0,
         10
-      ],
-      [
-        6,
-        10
-      ],
-      [
-        2,
-        6
       ],
       [
         5,
-        2
+        10
       ],
       [
         5,
         9
       ],
       [
-        3,
-        5
-      ],
-      [
-        1,
-        3
-      ],
-      [
-        6,
-        5
-      ],
-      [
-        4,
-        6
-      ],
-      [
         8,
-        0
-      ],
-      [
-        8,
-        1
-      ],
-      [
-        7,
-        0
-      ],
-      [
-        7,
         4
       ],
       [
-        3,
-        7
-      ],
-      [
-        3,
-        4
-      ],
-      [
-        2,
-        3
-      ],
-      [
         1,
-        2
-      ],
-      [
-        1,
-        9
-      ],
-      [
-        6,
-        1
-      ],
-      [
-        7,
-        6
-      ],
-      [
-        8,
-        1
-      ],
-      [
-        0,
-        7
-      ],
-      [
-        4,
         8
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        10
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        2,
+        6
       ]
     ]
   },
@@ -8874,20 +8929,21 @@
   {
     "id": "77",
     "title": "Moonlit Fog V",
-    "note": "9 flavours in the fog.",
+    "note": "Soda and a tall jar in the fog.",
     "tier": "tough",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "TBSW",
-      "LKRB",
-      "SSML",
-      "MGLK",
-      "TKRB",
-      "WMGT",
-      "TKMR",
-      "GWSG",
-      "BLWR",
+      "KRTS",
+      "SLKG",
+      "RMMF",
+      "TTGF",
+      "SRLL",
+      "GGMB",
+      "KKFF",
+      "BRTL",
+      "BBMS",
+      "",
       "",
       ""
     ],
@@ -8902,16 +8958,18 @@
       4,
       4,
       4,
-      4
+      4,
+      6
     ],
     "fog": true,
     "stats": {
-      "optimal": 31,
+      "optimal": 25,
       "target": 27,
-      "statesSearched": 82,
-      "casualStuckPct": 18,
-      "randomPlayStuckPct": 36,
-      "seed": 22
+      "statesSearched": 398,
+      "casualStuckPct": 25,
+      "randomPlayStuckPct": 16,
+      "seed": 12,
+      "extraSpareCup": true
     },
     "solution": [
       [
@@ -8919,92 +8977,28 @@
         9
       ],
       [
+        8,
+        9
+      ],
+      [
         0,
         10
+      ],
+      [
+        2,
+        11
+      ],
+      [
+        3,
+        11
       ],
       [
         1,
-        0
-      ],
-      [
-        4,
-        0
-      ],
-      [
-        6,
-        1
-      ],
-      [
-        8,
-        4
-      ],
-      [
-        8,
-        9
-      ],
-      [
-        2,
-        8
-      ],
-      [
-        2,
-        6
-      ],
-      [
-        2,
-        10
-      ],
-      [
-        0,
-        2
-      ],
-      [
-        5,
-        0
-      ],
-      [
-        7,
-        5
-      ],
-      [
-        7,
-        10
-      ],
-      [
-        7,
-        9
-      ],
-      [
-        5,
-        7
-      ],
-      [
-        6,
-        5
-      ],
-      [
-        3,
-        6
-      ],
-      [
-        3,
-        8
-      ],
-      [
-        3,
-        7
-      ],
-      [
-        5,
         3
       ],
       [
-        5,
-        9
-      ],
-      [
-        1,
-        5
+        6,
+        11
       ],
       [
         1,
@@ -9012,31 +9006,71 @@
       ],
       [
         4,
-        5
-      ],
-      [
-        8,
         1
-      ],
-      [
-        2,
-        8
-      ],
-      [
-        4,
-        2
-      ],
-      [
-        6,
-        2
       ],
       [
         0,
         4
       ],
       [
-        4,
+        8,
+        2
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        0,
         6
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        7,
+        10
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        3,
+        10
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        7,
+        8
       ]
     ]
   },
@@ -9384,21 +9418,23 @@
   {
     "id": "80",
     "title": "Grand Finale",
-    "note": "10 flavours, a half jar, one spare cup.",
+    "note": "Pearls, 9 flavours, a half jar and a locked helper.",
     "tier": "hard",
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "BRL",
-      "KMRL",
-      "SSMM",
-      "STMB",
-      "KWK",
-      "GGTL",
-      "TWWG",
-      "BWLS",
-      "KBTG",
-      "RR",
+      "BG",
+      "WRLT",
+      "LGMK",
+      "PRGT",
+      "SSSL",
+      "PPWB",
+      "RKST",
+      "PBLM",
+      "GWRT",
+      "WMKK",
+      "MB",
+      "",
       "",
       ""
     ],
@@ -9412,63 +9448,49 @@
       4,
       4,
       4,
+      4,
       2,
+      4,
       4,
       4
     ],
+    "lock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
     "stats": {
-      "optimal": 28,
+      "optimal": 32,
       "target": 30,
-      "statesSearched": 138,
-      "casualStuckPct": 50,
-      "randomPlayStuckPct": 52,
-      "seed": 2,
+      "statesSearched": 359,
+      "casualStuckPct": 5,
+      "randomPlayStuckPct": 10,
+      "seed": 3,
       "extraSpareCup": true
     },
     "solution": [
       [
-        1,
-        0
-      ],
-      [
         0,
-        10
-      ],
-      [
-        0,
-        1
-      ],
-      [
-        3,
-        0
+        11
       ],
       [
         5,
-        10
+        0
       ],
       [
-        1,
-        11
-      ],
-      [
-        1,
-        3
-      ],
-      [
-        4,
-        1
-      ],
-      [
-        9,
-        11
-      ],
-      [
-        2,
-        9
-      ],
-      [
-        7,
-        2
+        10,
+        0
       ],
       [
         7,
@@ -9480,63 +9502,111 @@
       ],
       [
         1,
-        4
+        12
       ],
       [
         3,
-        1
+        12
       ],
       [
         3,
-        5
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        5,
-        2
+        11
       ],
       [
         6,
-        5
-      ],
-      [
-        8,
-        5
-      ],
-      [
-        8,
-        2
-      ],
-      [
-        8,
-        0
-      ],
-      [
-        4,
-        8
+        12
       ],
       [
         6,
         4
-      ],
-      [
-        7,
-        4
-      ],
-      [
-        0,
-        7
       ],
       [
         2,
         6
       ],
       [
-        9,
+        8,
+        12
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        1,
+        13
+      ],
+      [
+        7,
+        13
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
         1
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        2,
+        13
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        9,
+        5
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        8,
+        11
+      ],
+      [
+        10,
+        5
       ]
     ]
   }
