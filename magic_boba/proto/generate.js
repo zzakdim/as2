@@ -147,7 +147,7 @@ const MECHANICS = [
   { id: 'soda', at: 48, tutorial: 'soda', title: 'Fizzy Hello', note: 'Sparkle soda floats to the top.' },
   { id: 'cracked', at: 56, tutorial: 'cracked', title: 'Cracked Cup', note: 'The cracked cup only takes a few more pours.', orders: false },
   { id: 'fog', at: 64, tutorial: 'fog', title: 'Into the Fog', note: 'Lower layers hide in the fog until you uncover them.' },
-  { id: 'fat', at: 72, tutorial: 'fat', title: 'Fat Jar', note: 'The fat jar only takes and gives two layers at a time. Careless pours can sink you.', orders: false, lessonTier: 'normal' },
+  { id: 'fat', at: 72, tutorial: 'fat', title: 'Fat Jar', note: 'The fat jar only takes and gives two layers at a time. Careless pours can sink you.', orders: false, lessonTier: 'normal', clashes: ['tall'] },   // two kinds of extra room: the fat jar stops mattering
 ];
 const PRACTICE = 3;                                                        // levels after a debut that reuse it
 const flavoursAt = (N) => Math.min(9, Math.round(3 + 6 * Math.sqrt((N - 1) / (LEVEL_COUNT - 1))));   // 3 → 9, fast early, gentle late
@@ -202,7 +202,10 @@ function campaign() {
     const known = MECHANICS.filter((m) => m.at <= N);
     const debut = MECHANICS.find((m) => m.at === N);
     const mech = new Set();
-    const ordersOk = (m, set) => !((set.has('customers') || m.id === 'customers') && [...set, m.id].some((x) => MECHANICS.find((y) => y.id === x).orders === false));
+    const byId = (x) => MECHANICS.find((y) => y.id === x);
+    const clash = (a, b) => (byId(a).clashes || []).includes(b) || (byId(b).clashes || []).includes(a);
+    const ordersOk = (m, set) => !((set.has('customers') || m.id === 'customers') && [...set, m.id].some((x) => byId(x).orders === false))
+      && ![...set].some((x) => clash(x, m.id));
     if (debut) mech.add(debut.id);
     else {
       // practise the newest mechanic, then fill up with whatever has waited longest (newer first on ties)
@@ -364,7 +367,7 @@ const build = (spec) => {
   cache[spec.id] = { sig, level: lvl };
   fs.writeFileSync(cacheFile, JSON.stringify(cache));
   const s = lvl.stats;
-  console.log(`${lvl.id.padEnd(4)} ${lvl.title.padEnd(16)} optimal=${String(s.optimal).padStart(2)} (target ${s.target})  branching=${s.branching}  casual stuck=${s.casualStuckPct}% (cap ${STUCK_CAP[lvl.tier]}%)  random stuck=${s.randomPlayStuckPct}%  [${Date.now() - t0}ms]`);
+  console.log(`${lvl.id.padEnd(4)} ${lvl.title.padEnd(16)} optimal=${String(s.optimal).padStart(2)} (target ${s.target})  branching=${s.branching}  casual stuck=${s.casualStuckPct}% (cap ${spec.casualCap ?? STUCK_CAP[lvl.tier]}%)${s.carelessFatJarLosesPct != null ? `  careless fat-jar pour loses=${s.carelessFatJarLosesPct}%` : ''}  random stuck=${s.randomPlayStuckPct}%  [${Date.now() - t0}ms]`);
   return lvl;
 };
 const levels = PACK.map(build);
