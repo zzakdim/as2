@@ -33,7 +33,7 @@
     poodle: { name: 'Poodle', fur: '#7d4b33', light: '#946049', ears: 'poodle', muzzle: 'long', tail: 'pompom', marks: ['curls'], eyes: 'sparkle', mouth: 'grin' },
     bernese: { name: 'Bernese', fur: '#2a2630', rust: '#c46a2f', light: '#ffffff', ears: 'drop', muzzle: 'long', tail: 'plume', size: 1.06, marks: ['blaze', 'tricolor', 'chest'], eyes: 'puppy', mouth: 'pant' },
     // Akita: broad red head, cream urajiro mask, small thick ears tipped forward, curled tail.
-    akita: { name: 'Akita', fur: '#d8652c', light: '#fff3e3', ears: 'akita', muzzle: 'long', tail: 'curl', size: 1.04, marks: ['urajiro', 'brows', 'chest'], eyes: 'almond', mouth: 'small' },
+    akita: { name: 'Akita', fur: '#e0a058', light: '#fdf6ec', ears: 'akita', muzzle: 'long', tail: 'curl', marks: ['urajiro', 'brows', 'chest'], eyes: 'almond', mouth: 'pant' },
     shihtzu: { name: 'Shih Tzu', fur: '#f4e6d2', dark: '#b07c4c', light: '#fffaf3', ears: 'hair', earColor: '#b07c4c', muzzle: 'short', tail: 'plume', marks: ['topknot'], eyes: 'sparkle', mouth: 'small' },
   };
 
@@ -61,7 +61,7 @@
     P('cocoa', 'Cocoa', 'poodle', 'rare', 'zigzag', { acc: 'bandana' }),
     P('ziggy', 'Ziggy', 'bernese', 'rare', 'tailwag', { acc: 'bandana' }),
     P('scoop', 'Scoop', 'shihtzu', 'rare', 'sniff', { acc: 'bandana' }),
-    P('dumpling', 'Dumpling', 'akita', 'rare', 'rolypoly', { acc: 'bandana', bandana: '#e0352b', bandana2: '#ffd23f', scrunchies: '#f7a8c4', tilt: -4 }),
+    P('dumpling', 'Dumpling', 'akita', 'rare', 'rolypoly', { acc: 'bandana', bandana: '#e23a55', bandana2: '#ffd23f', scrunchies: '#f7a8c4', tilt: -4 }),
 
     // Black pug (Peanut is fawn), tongue out, head cocked.
     P('disco', 'Disco', 'pug', 'epic', 'zoomies', { acc: 'shades', fur: '#4a4352', dark: '#1f1b25', light: '#6d6578', mouth: 'pant', tilt: -7 }),
@@ -124,7 +124,7 @@
       case 'huge': return both(`<path d="M32 40 C16 36 4 20 6 7 C21 8 40 17 50 29 Z" fill="${c}" ${L}/><path d="M33 33 C21 29 13 20 12 13 C23 14 36 20 43 28 Z" fill="${pink}"/>`);
       case 'bat': return both(`<path d="M34 32 C23 25 21 6 31 3 C42 0 51 12 51 25 Z" fill="${c}" ${L}/><path d="M36 26 C29 21 28 10 33 8 C40 7 46 15 46 23 Z" fill="${pink}"/>`);
       case 'tiny': return both(`<path d="M36 26 C34 19 35 12 38 8 C44 11 49 16 51 22 Z" fill="${c}" ${L}/><path d="M39 22 C38 18 38 15 40 12 C43 14 46 17 47 20 Z" fill="${pink}"/>`);
-      case 'akita': return both(`<path d="M26 40 C23 28 25 14 31 5 C33 3 36 3 38 5 C46 11 53 20 56 29 Z" fill="${c}" ${L}/><path d="M31 31 C30 23 31 15 34 10 C40 14 45 20 47 25 Z" fill="${inner}"/>`);
+      case 'akita': return both(`<path d="M26 40 C22 28 24 15 30 7 C32 5 35 5 37 7 C46 13 53 19 56 29 Z" fill="${c}" ${L}/><path d="M31 30 C29 23 30 15 33 10 C39 14 44 18 47 24 Z" fill="${inner}"/>`);
       case 'tipped': return both(`<path d="M32 34 C30 24 32 15 36 10 C44 12 51 19 53 26 Z" fill="${c}" ${L}/><path d="M36 10 C40 12 45 14 47 18 C42 20 38 17 36 10 Z" fill="${l.light}"/>`);
       case 'flop': return both(`<path d="M39 21 C25 19 16 37 17 57 C18 72 32 76 35 63 C38 51 40 37 43 25 Z" fill="${c}" ${L}/>`);
       case 'drop': return both(`<path d="M37 21 C26 21 21 33 22 46 C23 56 33 58 38 49 C42 41 43 31 41 24 Z" fill="${c}" ${L}/>`);
@@ -171,16 +171,17 @@
     return s;
   }
 
-  // Puffy hair ties around the base of each ear.
+  // Puffy hair ties wrapped around each ear, a ruffled band across the ear's width.
   function scrunchieSvg(l) {
     if (!l.scrunchies) return '';
-    const c = l.scrunchies, edge = shade(c, -0.35);
-    let ring = '';
-    for (let k = 0; k < 7; k++) {
-      const a = (k / 7) * Math.PI * 2;
-      ring += `<circle cx="${(Math.cos(a) * 6).toFixed(1)}" cy="${(Math.sin(a) * 2.6).toFixed(1)}" r="3.4" fill="${c}" stroke="${edge}" stroke-width="1.2"/>`;
+    const c = l.scrunchies, edge = shade(c, -0.35), hi = shade(c, 0.4);
+    let back = '', front = '';
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      const dot = `<circle cx="${(Math.cos(a) * 9).toFixed(1)}" cy="${(Math.sin(a) * 2.4).toFixed(1)}" r="2.4" fill="${c}" stroke="${edge}" stroke-width="1.1"/>`;
+      if (Math.sin(a) < 0) back += dot; else front += dot;
     }
-    const one = `<g transform="translate(36 22) rotate(-42)">${ring}<ellipse rx="4.4" ry="1.4" fill="${shade(c, 0.35)}"/></g>`;
+    const one = `<g transform="translate(37.5 19.5) rotate(-20)">${back}<ellipse rx="8.6" ry="2" fill="${shade(c, -0.15)}"/>${front}<path d="M-6 1.8 Q0 3.8 6 1.8" stroke="${hi}" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>`;
     return both(one);
   }
 
