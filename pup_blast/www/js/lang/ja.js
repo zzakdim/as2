@@ -656,4 +656,11 @@ PB.I18N.add('ja', {
   "Akita": "秋田犬",
   "Clear the fullest column": "いちばん埋まった列を消す",
   "Roly-Poly": "コロコロ",
+  "Bones: open the Bone Shop": "ほね：ほねショップを開く",
+  "Collection reset to Mochi (stays until Unlock all pups)": "コレクションをモチだけに戻しました（「全部解放」まで）",
+  "Developer mode on: everything unlocked. Tap DEV for tools.": "開発者モードON：すべて解放。DEVでツールを開けます。",
+  "Dismiss": "閉じる",
+  "Short on bones? Bone packs are in the shop": "ほねが足りない？ショップにパックがあるよ",
+  "Starter Pack: {0} bones and an Epic {1}": "スターターパック：ほね{0}個とエピック{1}",
+  "Take a look": "見てみる",
 });

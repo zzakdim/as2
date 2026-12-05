@@ -1090,3 +1090,25 @@ body:has(#modal:not([hidden])) .coach:not(.over-sheet), body:has(#modal:not([hid
 #tray .slot.hint-slot { animation-name: hintSlot; }
 @keyframes hintSlot { 50% { box-shadow: inset 0 0 0 2px rgba(255, 208, 74, .9), 0 0 20px rgba(255, 208, 74, .35); } }
 @media (prefers-reduced-motion: reduce) { .cell.hint::before, #tray .slot.hint-slot { animation: none; } }
+
+/* Bone counters open the shop: a small + on the pill, once the shop is open to the player. */
+.pill-plus { display: none; }
+.shop-on .bones-pill[role="button"] { padding-right: 6px; }
+.shop-on .bones-pill[role="button"] .pill-plus {
+  display: grid; place-items: center; width: 20px; height: 20px; margin-left: 2px; border-radius: 50%;
+  background: var(--bone); color: #2a1630; font-style: normal; font-size: 16px; line-height: 1; font-weight: 800;
+}
+/* The gentle reminder: a small card under the top bar, dismissable, gone on its own after a few seconds. */
+.shop-nudge {
+  position: fixed; right: 12px; top: calc(62px + env(safe-area-inset-top, 0px)); z-index: 65;
+  width: min(260px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px;
+  background: var(--panel); border: 2px solid color-mix(in srgb, var(--bone) 55%, transparent); border-radius: 18px;
+  padding: 12px 14px; box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
+}
+.shop-nudge[hidden] { display: none; }
+.shop-nudge.show { animation: toastIn .35s ease; }
+.shop-nudge::before { content: ''; position: absolute; top: -8px; right: 30px; width: 14px; height: 14px; background: var(--panel);
+  border-left: 2px solid color-mix(in srgb, var(--bone) 55%, transparent); border-top: 2px solid color-mix(in srgb, var(--bone) 55%, transparent); transform: rotate(45deg); }
+.sn-text { margin: 0 22px 0 0; font-weight: 700; font-size: 14px; line-height: 1.3; }
+.sn-go { align-self: flex-start; --b: var(--bone); --bd: #b98c3c; }
+.sn-close { position: absolute; top: 6px; right: 8px; border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; padding: 4px; cursor: pointer; }

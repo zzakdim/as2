@@ -656,4 +656,11 @@ PB.I18N.add('id', {
   "Akita": "Akita",
   "Clear the fullest column": "Hapus kolom yang paling penuh",
   "Roly-Poly": "Guling-guling",
+  "Bones: open the Bone Shop": "Tulang: buka Toko Tulang",
+  "Collection reset to Mochi (stays until Unlock all pups)": "Koleksi direset ke Mochi (sampai Buka semua)",
+  "Developer mode on: everything unlocked. Tap DEV for tools.": "Mode pengembang aktif: semua terbuka. Ketuk DEV untuk alat.",
+  "Dismiss": "Tutup",
+  "Short on bones? Bone packs are in the shop": "Kurang tulang? Ada paket di toko",
+  "Starter Pack: {0} bones and an Epic {1}": "Paket Pemula: {0} tulang dan {1} Epik",
+  "Take a look": "Lihat dulu",
 });

@@ -123,6 +123,8 @@
   function grantPack(key, txId) {
     const pack = Store.PACKS[key];
     if (!pack || !State.grantPack(state, pack, txId)) return;
+    state.tips.boughtAt = Date.now(); // reminders go quiet for a while after a purchase
+    hideShopNudge();
     save(); renderBones();
     if (!$('#screen-gacha').hidden) renderGacha();
     sfx.coin(); haptic('MEDIUM');
@@ -170,6 +172,8 @@
     Audio.setTheme(name === 'map' ? mapWorld : name === 'game' && run && run.lvl ? run.lvl.world : 'home');
     const el = $('#screen-' + name);
     el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
+    hideShopNudge();
+    if (name === 'home' || name === 'gacha') { const here = name; setTimeout(() => { if (!$('#screen-' + here).hidden) maybeShopNudge(here); }, 1400); }
     if (name === 'home') renderHome();
     if (name === 'gacha') renderGacha();
     if (name === 'kennel') renderKennel();
@@ -194,6 +198,7 @@
 
   function renderBones() {
     document.querySelectorAll('[data-bones]').forEach((el) => { el.textContent = state.bones.toLocaleString(); });
+    document.body.classList.toggle('shop-on', shopOpen());
   }
 
   let toastTimer = 0;
@@ -1992,6 +1997,40 @@
 
   // ---------------------------------------------------------------- bone shop
   let buying = false;
+  // ---- gentle shop reminder
+  // A small card under the bone counter, only when you can't afford a dig and have nothing free to dig with.
+  // At most once every few days, never in the tutorial or a run, and quiet for two weeks after a purchase.
+  const NUDGE_GAP = 3 * 864e5, NUDGE_AFTER_BUY = 14 * 864e5;
+  function shopOpen() { return !!ECON.BONE_PULLS && (state.tutorial.done || dev()); }
+  var nudgeTimer = 0; // var: show() can run before this line on boot
+  function hideShopNudge() { clearTimeout(nudgeTimer); const el = $('#shop-nudge'); if (el) el.hidden = true; }
+  function maybeShopNudge(where) {
+    const now = Date.now(), t = state.tips;
+    if (!shopOpen() || !state.tutorial.done || run || !$('#modal').hidden) return;
+    if (state.bones >= Gacha.COST_1) return;
+    if (state.weekly.pullsLeft > 0 || state.tokens.dig + state.tokens.epic > 0) return;
+    if (now - (t.shopNudgeAt || 0) < NUDGE_GAP || now - (t.boughtAt || 0) < NUDGE_AFTER_BUY) return;
+    t.shopNudgeAt = now; save();
+    const starter = !state.shop.starter;
+    const el = $('#shop-nudge');
+    const bones = Store.PACKS.starter.bones.toLocaleString(), dig = verb().toLowerCase();
+    const text = starter ? `Starter Pack: ${bones} bones and an Epic ${dig}` : 'Short on bones? Bone packs are in the shop';
+    el.innerHTML = `<button type="button" class="sn-close" data-act="x" aria-label="Dismiss">×</button>
+      <p class="sn-text">${text}</p>
+      <button type="button" class="btn small sn-go" data-act="shop">${starter ? store.packPrice('starter') : 'Take a look'}</button>`;
+    el.hidden = false;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    track('shop_nudge', { where, starter });
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(hideShopNudge, 9000);
+  }
+  $('#shop-nudge').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    hideShopNudge();
+    if (b.dataset.act === 'shop') { Audio.unlock(); sfx.tap(); track('shop_nudge_tap', {}); openShop(); }
+  });
+
   function openShop(note) {
     const P = Store.PACKS;
     const keys = Object.keys(P).filter((k) => !(P[k].once && state.shop.starter));
@@ -2027,10 +2066,12 @@
       });
     };
   }
-  // Every bone counter opens the shop, once the tutorial is over.
-  document.querySelectorAll('.bones-pill').forEach((el) => {
+  // Every bone counter opens the shop, once the tutorial is over. A small + says so.
+  document.querySelectorAll('.bones-pill:not(.earned):not(.star-pill)').forEach((el) => {
     el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', 'Bones: open the Bone Shop');
     el.tabIndex = 0;
+    el.insertAdjacentHTML('beforeend', '<i class="pill-plus" aria-hidden="true">+</i>');
     el.addEventListener('click', () => { if (!state.tutorial.done && !dev()) return; Audio.unlock(); sfx.tap(); openShop(); });
   });
   $('#btn-shop').addEventListener('click', () => { Audio.unlock(); sfx.tap(); openShop(state.bones < Gacha.COST_1 ? 'Need more bones?' : ''); });

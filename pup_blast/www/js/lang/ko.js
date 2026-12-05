@@ -656,4 +656,11 @@ PB.I18N.add('ko', {
   "Akita": "아키타",
   "Clear the fullest column": "가장 꽉 찬 세로줄을 지워요",
   "Roly-Poly": "데굴데굴",
+  "Bones: open the Bone Shop": "뼈다귀: 뼈다귀 상점 열기",
+  "Collection reset to Mochi (stays until Unlock all pups)": "컬렉션을 모찌로 초기화했어요 (전부 해제 전까지)",
+  "Developer mode on: everything unlocked. Tap DEV for tools.": "개발자 모드 켜짐: 모두 해제됨. DEV를 눌러 도구를 열어요.",
+  "Dismiss": "닫기",
+  "Short on bones? Bone packs are in the shop": "뼈다귀가 부족해요? 상점에 팩이 있어요",
+  "Starter Pack: {0} bones and an Epic {1}": "스타터 팩: 뼈다귀 {0}개와 에픽 {1}",
+  "Take a look": "둘러보기",
 });

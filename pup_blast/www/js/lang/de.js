@@ -656,4 +656,11 @@ PB.I18N.add('de', {
   "Akita": "Akita",
   "Clear the fullest column": "Leert die vollste Spalte",
   "Roly-Poly": "Purzelbaum",
+  "Bones: open the Bone Shop": "Knochen: Knochenladen öffnen",
+  "Collection reset to Mochi (stays until Unlock all pups)": "Sammlung auf Mochi zurückgesetzt (bis „Alle freischalten“)",
+  "Developer mode on: everything unlocked. Tap DEV for tools.": "Entwicklermodus an: alles freigeschaltet. Tippe auf DEV für Werkzeuge.",
+  "Dismiss": "Schließen",
+  "Short on bones? Bone packs are in the shop": "Zu wenig Knochen? Im Laden gibt es Pakete",
+  "Starter Pack: {0} bones and an Epic {1}": "Starterpaket: {0} Knochen und eine epische {1}",
+  "Take a look": "Mal ansehen",
 });

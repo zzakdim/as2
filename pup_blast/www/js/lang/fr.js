@@ -656,4 +656,11 @@ PB.I18N.add('fr', {
   "Akita": "Akita",
   "Clear the fullest column": "Vide la colonne la plus remplie",
   "Roly-Poly": "Roulé-boulé",
+  "Bones: open the Bone Shop": "Os : ouvrir la boutique d’os",
+  "Collection reset to Mochi (stays until Unlock all pups)": "Collection remise à Mochi (jusqu’à Tout débloquer)",
+  "Developer mode on: everything unlocked. Tap DEV for tools.": "Mode développeur activé : tout est débloqué. Touche DEV pour les outils.",
+  "Dismiss": "Fermer",
+  "Short on bones? Bone packs are in the shop": "Pas assez d’os ? Des packs t’attendent à la boutique",
+  "Starter Pack: {0} bones and an Epic {1}": "Pack de départ : {0} os et une {1} épique",
+  "Take a look": "Jeter un œil",
 });
