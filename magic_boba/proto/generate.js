@@ -284,9 +284,9 @@ const build = (spec) => {
 const levels = PACK.map(build);
 const experiments = EXPERIMENTS.map(build);
 
+if (failed.length) { console.log(`\n${failed.length} level(s) failed: ${failed.join(', ')}. Finished levels are cached; adjust the specs and rerun.`); process.exit(1); }
 const gaps = coverage(levels);
 if (gaps.length) { console.log('\nCoverage gaps:\n  ' + gaps.join('\n  ')); process.exit(1); }
-if (failed.length) { console.log(`\n${failed.length} level(s) failed: ${failed.join(', ')}. Finished levels are cached; adjust the specs and rerun.`); process.exit(1); }
 const out = path.join(__dirname, 'levels');
 fs.writeFileSync(out + '.json', JSON.stringify(levels, null, 2) + '\n');
 fs.writeFileSync(path.join(__dirname, 'experiments.json'), JSON.stringify(experiments, null, 2) + '\n');
