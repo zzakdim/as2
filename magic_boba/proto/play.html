@@ -832,13 +832,13 @@ const T = { lift: 180, unit: 110, back: 180 }; // pour timing (ms)
 // ---- Skins: same game, different visual designs (A/B/C test candidates) ----
 const SKINS = {
   twilight: { name: 'Sakura Twilight', family: 'sakura', ambient: { type: 'petal', colors: ['#ffb7cf', '#ffd6e4', '#d9c6ff'], count: 14 },
-    colors: { T: '#bfa2ff', M: '#95e07d', G: '#ffd056', S: '#ff94b6', B: '#86b8ff', R: '#d39461', L: '#fff1d6', K: '#9a6750', W: '#fffaf4', P: '#4a3030', F: '#5fe0ff' } },
+    colors: { T: '#bfa2ff', M: '#95e07d', G: '#ffd056', S: '#ff94b6', B: '#86b8ff', R: '#d39461', L: '#f2545b', K: '#9a6750', W: '#fffaf4', P: '#4a3030', F: '#5fe0ff' } },
   cafe: { name: 'Night Café', ambient: { type: 'mote', colors: ['#c9a7ff', '#ffe6a8'], count: 26 },
-    colors: { T: '#a689e0', M: '#7cc46a', G: '#f7b733', S: '#f47fa4', B: '#5b8def', R: '#a8693b', L: '#efe6cf', K: '#5a3b2e', W: '#f8f8ff', P: '#3b2621', F: '#4fd6ff' } },
+    colors: { T: '#a689e0', M: '#7cc46a', G: '#f7b733', S: '#f47fa4', B: '#5b8def', R: '#a8693b', L: '#e0474c', K: '#5a3b2e', W: '#f8f8ff', P: '#3b2621', F: '#4fd6ff' } },
   sakura: { name: 'Sakura Pastel', family: 'sakura', ambient: { type: 'petal', colors: ['#ffc1d6', '#ffd9e6', '#ffffff'], count: 18 },
-    colors: { T: '#b99cf5', M: '#8fd977', G: '#ffcc4d', S: '#ff8fb1', B: '#7fb2ff', R: '#c98a58', L: '#fff1d6', K: '#8a5a44', W: '#fffaf4', P: '#4a3030', F: '#5fdcff' } },
+    colors: { T: '#b99cf5', M: '#8fd977', G: '#ffcc4d', S: '#ff8fb1', B: '#7fb2ff', R: '#c98a58', L: '#ec4a52', K: '#8a5a44', W: '#fffaf4', P: '#4a3030', F: '#5fdcff' } },
   lab: { name: 'Potion Lab', ambient: { type: 'bubble', colors: ['#58ffb0', '#b26bff', '#4fb3ff'], count: 22 },
-    colors: { T: '#b46dff', M: '#3dffa0', G: '#ffb238', S: '#ff4f8b', B: '#3fb0ff', R: '#e08a3a', L: '#f0ffb8', K: '#7a4430', W: '#e6f6ff', P: '#3a2433', F: '#4ffff0' } },
+    colors: { T: '#b46dff', M: '#3dffa0', G: '#ffb238', S: '#ff4f8b', B: '#3fb0ff', R: '#e08a3a', L: '#ff5a3c', K: '#7a4430', W: '#e6f6ff', P: '#3a2433', F: '#4ffff0' } },
 };
 let skin = 'twilight'; // default look; the saved choice is applied at boot
 function applySkin(name, announce) {

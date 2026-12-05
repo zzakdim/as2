@@ -34,9 +34,7 @@
     const list = pool(levels);
     const base = list[Math.floor(r() * list.length)];
     const used = LIQUIDS.filter((f) => base.cups.some((c) => c.includes(f)) || (base.orders || []).some((o) => o.includes(f)));
-    // Lychee and moon milk are both pale: only put them side by side if the original level did.
-    let targets = LIQUIDS.slice();
-    if (!(used.includes('L') && used.includes('W'))) { const drop = r() < 0.5 ? 'L' : 'W'; targets = targets.filter((f) => f !== drop); }
+    const targets = LIQUIDS.slice();
     for (let i = targets.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [targets[i], targets[j]] = [targets[j], targets[i]]; }
     const map = {};
     used.forEach((f, n) => (map[f] = targets[n]));

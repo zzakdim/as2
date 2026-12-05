@@ -28,7 +28,7 @@
     S: { name: 'Strawberry', color: '#f47fa4' },
     B: { name: 'Blueberry', color: '#5b8def' },
     R: { name: 'Brown Sugar', color: '#a8693b' },
-    L: { name: 'Lychee', color: '#efe6cf' },
+    L: { name: 'Lychee', color: '#e0474c' },
     K: { name: 'Black Tea', color: '#5a3b2e' },
     W: { name: 'Moon Milk', color: '#f8f8ff' },
     P: { name: 'Pearls', color: '#2b1d1d', solid: true },

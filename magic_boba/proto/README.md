@@ -9,6 +9,7 @@ artifact) and inside the iOS app (`../ios`, a native Swift shell around a web vi
 | `generate.js` | Builds the test pack: deals many random seeds per level spec, solves each, keeps the one closest to the target move count |
 | `levels.json` / `levels.js` | Generated pack (same data; `.js` is for the browser) |
 | `play.html` | The game: title screen, level map, regulars, shop and café décor, settings, tutorial coach, the board, controller/keyboard focus ring, iCloud save merge, and the native bridge |
+| `concepts.js` | Which mechanics a level uses, and the "introduced mechanics keep coming back" coverage check |
 | `daily.js` | Daily Brew: picks and recolours a campaign level from the date (always solvable) |
 | `audio.js` / `fx.js` | Synthesized sound, music and rain ambience / particles and floating text |
 | `engine.test.js` | Rules and solver tests: `node engine.test.js` |
@@ -33,6 +34,8 @@ node magic_boba/proto/generate.js
 
 Edit the `PACK` array in `generate.js` to add or tune levels: 80 numbered levels on one path. Levels 1–40 are
 written by hand and bring in one mechanic at a time; 41–80 rotate through mixes with a boss every 10th level.
+Mechanics stay once introduced: every block of 10 after a mechanic's debut uses it at least once. The generator
+checks this (`concepts.js`) and refuses to write a campaign with a gap; `engine.test.js` checks it too.
 Boards with more than 8 cups use the fast any-solution solver (`solveAny`) instead of the exact one. If a level
 can't be dealt within its frustration cap, the generator relaxes the trap floor and finally adds one spare cup.
 `EXPERIMENTS` holds trial mechanics (fat jars) written to `experiments.json`; they show in dev mode only. Finished levels are

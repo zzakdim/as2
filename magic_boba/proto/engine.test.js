@@ -125,11 +125,12 @@ t('a year of Daily Brews: every one replays to a win, varies, and is stable per 
     const date = D.today(new Date(2027, 0, 1 + k));
     const l = D.brew(L, date);
     let s = B.initState(l); for (const m of l.solution) s = B.applyMove(s, m); assert.ok(B.isWon(s), date);
-    const all = (x) => x.cups.join('') + (x.orders || []).join(''), o = all(L.find((x) => x.id === l.baseId));
-    assert.ok(!(all(l).includes('L') && all(l).includes('W')) || (o.includes('L') && o.includes('W')), 'no lychee + moon milk unless the original had both: ' + date);
     seen.add(l.baseId + l.cups.join());
     assert.deepStrictEqual(D.brew(L, date), l, 'same date, same brew');
   }
   assert.ok(seen.size > 300, 'days differ: ' + seen.size);
+});
+t('every mechanic, once introduced, comes back in every later block of 10 levels', () => {
+  assert.deepStrictEqual(require('./concepts').coverage(L), []);
 });
 console.log(`${n} tests passed`);
