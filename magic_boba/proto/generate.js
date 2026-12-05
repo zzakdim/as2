@@ -147,7 +147,7 @@ const MECHANICS = [
   { id: 'soda', at: 48, tutorial: 'soda', title: 'Fizzy Hello', note: 'Sparkle soda floats to the top.' },
   { id: 'cracked', at: 56, tutorial: 'cracked', title: 'Cracked Cup', note: 'The cracked cup only takes a few more pours.', orders: false },
   { id: 'fog', at: 64, tutorial: 'fog', title: 'Into the Fog', note: 'Lower layers hide in the fog until you uncover them.' },
-  { id: 'fat', at: 72, tutorial: 'fat', title: 'Fat Jar', note: 'The fat jar only takes and gives two layers at a time. Careless pours can sink you.', orders: false },
+  { id: 'fat', at: 72, tutorial: 'fat', title: 'Fat Jar', note: 'The fat jar only takes and gives two layers at a time. Careless pours can sink you.', orders: false, lessonTier: 'normal' },
 ];
 const PRACTICE = 3;                                                        // levels after a debut that reuse it
 const flavoursAt = (N) => Math.min(9, Math.round(3 + 6 * Math.sqrt((N - 1) / (LEVEL_COUNT - 1))));   // 3 → 9, fast early, gentle late
@@ -236,7 +236,7 @@ function campaign() {
     // lessons are gentle: two fewer flavours, two spare cups, no trap floor
     const flavours = debut ? Math.max(3, n - 2) : n;
     const spec = {
-      tier: debut ? 'easy' : tierAt(N), minTrap: debut ? 0 : trapAt(N), fast: N > 36, tries: N > 36 ? 30 : 60,
+      tier: debut ? debut.lessonTier || 'easy' : tierAt(N), minTrap: debut ? 0 : trapAt(N), fast: N > 36, tries: N > 36 ? 30 : 60,
       empty: debut || N <= 10 || has('fog') || has('cracked') ? 2 : has('tall') || has('locked') || N > 80 ? 1 : 2,
     };
     if (has('tall')) spec.tall = 1;
@@ -247,7 +247,7 @@ function campaign() {
     if (has('cracked')) spec.cracked = [N > 100 ? 5 : 6];
     if (has('fog')) spec.fog = true;
     // Fat jar (pairs): it's extra room, so one fewer spare cup, and the deal must punish careless use of it.
-    if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = debut ? 20 : 30; }
+    if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = debut ? 15 : 30; spec.tries = 200; }
     if (debut) { spec.tutorial = debut.tutorial; }
     if (N === 1) spec.tutorial = 'basics';
     const extras = [...mech].filter((x) => x !== 'customers').map((x) => WORDS[x]);
