@@ -195,7 +195,6 @@ PB.I18N.add('fr', {
   "Dune Grass": "Oyats",
   "End game": "Terminer la partie",
   "Endless · all time": "Infini · tous les temps",
-  "Endless · best": "Infini · record",
   "Endless · this week": "Infini · cette semaine",
   "Epic": "Épique",
   "Epic {0} ×{1}": "{0} épique ×{1}",
@@ -652,4 +651,6 @@ PB.I18N.add('fr', {
   "Perfect!": "Parfait !",
   "Pick your buddy": "Choisis ton compagnon",
   "Placement hints in levels": "Aides au placement dans les niveaux",
+  "Adventure": "Aventure",
+  "Endless": "Infini",
 });

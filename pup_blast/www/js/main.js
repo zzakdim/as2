@@ -274,7 +274,7 @@
     $('#home-buddy-caption').innerHTML = `<b>${pup.name}</b> ${stars(pup.rarity)}<br><span><b class="perk">${powerOf(pup).name}</b> · ${n} ${chargeWord(n, pup)} per game</span><br><span class="bond-line">♥ <span>${bondText(pup.id)}</span></span>`;
     $('#home-best').textContent = state.best.toLocaleString();
     const nextLvl = nextLevel();
-    $('#play-sub').textContent = nextLvl ? `${Levels.WORLDS.find((w) => w.id === nextLvl.world).name} ${nextLvl.n} · ${nextLvl.name}` : 'All levels cleared';
+    $('#play-sub').textContent = nextLvl ? `${Levels.WORLDS.find((w) => w.id === nextLvl.world).name} ${nextLvl.n}` : 'All levels cleared';
     const owned = Object.keys(state.pups).length;
     $('#kennel-count').textContent = `${owned}/${Pups.ROSTER.length}`;
     const badge = $('#gacha-badge');

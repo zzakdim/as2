@@ -195,7 +195,6 @@ PB.I18N.add('ja', {
   "Dune Grass": "砂丘の草",
   "End game": "ゲーム終了",
   "Endless · all time": "エンドレス・歴代",
-  "Endless · best": "エンドレス・ベスト",
   "Endless · this week": "エンドレス・今週",
   "Epic": "エピック",
   "Epic {0} ×{1}": "エピック{0} ×{1}",
@@ -652,4 +651,6 @@ PB.I18N.add('ja', {
   "Perfect!": "パーフェクト！",
   "Pick your buddy": "相棒を選ぼう",
   "Placement hints in levels": "レベルで置き場所のヒントを表示",
+  "Adventure": "アドベンチャー",
+  "Endless": "エンドレス",
 });

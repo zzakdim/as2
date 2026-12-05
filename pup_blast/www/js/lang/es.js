@@ -195,7 +195,6 @@ PB.I18N.add('es', {
   "Dune Grass": "Pasto de duna",
   "End game": "Terminar partida",
   "Endless · all time": "Infinito · histórico",
-  "Endless · best": "Infinito · récord",
   "Endless · this week": "Infinito · esta semana",
   "Epic": "Épico",
   "Epic {0} ×{1}": "{0} épica ×{1}",
@@ -652,4 +651,6 @@ PB.I18N.add('es', {
   "Perfect!": "¡Perfecto!",
   "Pick your buddy": "Elige a tu compañero",
   "Placement hints in levels": "Pistas de colocación en los niveles",
+  "Adventure": "Aventura",
+  "Endless": "Infinito",
 });

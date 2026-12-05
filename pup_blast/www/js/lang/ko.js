@@ -195,7 +195,6 @@ PB.I18N.add('ko', {
   "Dune Grass": "모래 언덕 풀",
   "End game": "게임 끝내기",
   "Endless · all time": "무한 · 역대",
-  "Endless · best": "무한 · 최고",
   "Endless · this week": "무한 · 이번 주",
   "Epic": "에픽",
   "Epic {0} ×{1}": "에픽 {0} ×{1}",
@@ -652,4 +651,6 @@ PB.I18N.add('ko', {
   "Perfect!": "퍼펙트!",
   "Pick your buddy": "단짝을 골라요",
   "Placement hints in levels": "레벨에서 놓을 자리 힌트",
+  "Adventure": "어드벤처",
+  "Endless": "무한",
 });

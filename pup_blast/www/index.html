@@ -30,8 +30,10 @@
       <p id="home-buddy-caption" class="buddy-caption"></p>
     </div>
     <div class="home-actions">
-      <button id="btn-play" class="btn big" type="button"><span>Play</span><small id="play-sub" class="play-sub"></small></button>
-      <button id="btn-endless" class="btn ghost endless" type="button">Endless · best <b id="home-best">0</b></button>
+      <div class="mode-row">
+        <button id="btn-play" class="btn big mode adventure" type="button"><span>Adventure</span><small id="play-sub" class="play-sub"></small></button>
+        <button id="btn-endless" class="btn big mode endless" type="button"><span>Endless</span><small class="play-sub">Best <b id="home-best">0</b></small></button>
+      </div>
       <div class="home-row">
         <button id="btn-gacha" class="btn tile" type="button"><span data-gacha-name>Pup-a-Matic</span><span id="gacha-badge" class="badge" hidden></span></button>
         <button id="btn-kennel" class="btn tile" type="button"><span>Kennel</span><span id="kennel-count" class="count"></span></button>

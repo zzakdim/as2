@@ -195,7 +195,6 @@ PB.I18N.add('id', {
   "Dune Grass": "Rumput Bukit Pasir",
   "End game": "Akhiri permainan",
   "Endless · all time": "Tanpa Batas · sepanjang masa",
-  "Endless · best": "Tanpa Batas · terbaik",
   "Endless · this week": "Tanpa Batas · minggu ini",
   "Epic": "Epik",
   "Epic {0} ×{1}": "{0} epik ×{1}",
@@ -652,4 +651,6 @@ PB.I18N.add('id', {
   "Perfect!": "Sempurna!",
   "Pick your buddy": "Pilih temanmu",
   "Placement hints in levels": "Petunjuk penempatan di level",
+  "Adventure": "Petualangan",
+  "Endless": "Tanpa Batas",
 });

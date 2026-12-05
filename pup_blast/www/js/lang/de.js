@@ -195,7 +195,6 @@ PB.I18N.add('de', {
   "Dune Grass": "Dünengras",
   "End game": "Spiel beenden",
   "Endless · all time": "Endlos · Allzeit",
-  "Endless · best": "Endlos · Rekord",
   "Endless · this week": "Endlos · diese Woche",
   "Epic": "Episch",
   "Epic {0} ×{1}": "Epische {0} ×{1}",
@@ -652,4 +651,6 @@ PB.I18N.add('de', {
   "Perfect!": "Perfekt!",
   "Pick your buddy": "Wähle deinen Begleiter",
   "Placement hints in levels": "Platzierungshinweise in Levels",
+  "Adventure": "Abenteuer",
+  "Endless": "Endlos",
 });
