@@ -121,6 +121,7 @@
     tailwag: { tier: 2, name: 'Tail Wag', desc: 'Clear a whole row you tap', target: 'row', can: filled, apply: (g, r) => clear(g, Core.lineIndices([r], [])) },
     pounce: { tier: 2, name: 'Pounce', desc: 'Clear a whole column you tap', target: 'col', can: filled, apply: (g, r, c) => clear(g, Core.lineIndices([], [c])) },
     howl: { tier: 2, name: 'Howl', desc: 'Clear the fullest row', can: filled, apply: (g) => clear(g, Core.lineIndices(fullest(g, true, 1), [])) },
+    rolypoly: { tier: 2, name: 'Roly-Poly', desc: 'Clear the fullest column', can: filled, apply: (g) => clear(g, Core.lineIndices([], fullest(g, false, 1))) },
     spotted: { tier: 2, name: 'Spotted', desc: 'Clear 8 random blocks', can: filled, apply: (g) => clear(g, shuffle(g, blocks(g)).slice(0, 8)) },
     zigzag: { tier: 2, name: 'Zigzag', desc: 'Clear both diagonals', can: hasIn(() => all((r, c) => r === c || r + c === N - 1)), apply: (g) => clear(g, all((r, c) => r === c || r + c === N - 1)) },
     sniff: {
@@ -142,7 +143,7 @@
         return none();
       },
     },
-    bassdrop: { tier: 3, name: 'Bass Drop', desc: 'Clear the middle 4×4', can: hasIn(() => all((r, c) => r >= 2 && r < 6 && c >= 2 && c < 6)), apply: (g) => clear(g, all((r, c) => r >= 2 && r < 6 && c >= 2 && c < 6)) },
+    bassdrop: { tier: 3, reserved: true, name: 'Bass Drop', desc: 'Clear the middle 4×4', can: hasIn(() => all((r, c) => r >= 2 && r < 6 && c >= 2 && c < 6)), apply: (g) => clear(g, all((r, c) => r >= 2 && r < 6 && c >= 2 && c < 6)) },
     // ---- tier 4: legendary
     guardian: { tier: 4, name: 'Guardian', desc: 'Saves your run when you get stuck', passive: true, apply: (g) => Core.revive(g) },
     bigbang: { tier: 4, name: 'Big Bang', desc: 'Clear the entire board', can: filled, apply: (g) => clear(g, all(() => true)) },
@@ -152,7 +153,7 @@
     herd: { tier: 4, reserved: true, name: 'Herd', desc: 'Push every block to the left, then clear full lines', can: filled, apply: (g) => compact(g, false) },
     hopscotch: { tier: 4, reserved: true, name: 'Hopscotch', desc: 'Clear every other square, like a checkerboard', can: hasIn(() => all((r, c) => (r + c) % 2 === 0)), apply: (g) => clear(g, all((r, c) => (r + c) % 2 === 0)) },
     trim: { tier: 3, reserved: true, name: 'Trim', desc: 'Clear the outer edge of the board', can: hasIn(() => all((r, c) => r === 0 || c === 0 || r === N - 1 || c === N - 1)), apply: (g) => clear(g, all((r, c) => r === 0 || c === 0 || r === N - 1 || c === N - 1)) },
-    dropthebeat: { tier: 3, reserved: true, name: 'Drop the Beat', desc: 'Clear the two fullest rows and columns', can: filled, apply: (g) => clear(g, Core.lineIndices(fullest(g, true, 2), fullest(g, false, 2))) },
+    dropthebeat: { tier: 3, name: 'Drop the Beat', desc: 'Clear the two fullest rows and columns', can: filled, apply: (g) => clear(g, Core.lineIndices(fullest(g, true, 2), fullest(g, false, 2))) },
   };
 
   function canUse(id, game) {

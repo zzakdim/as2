@@ -653,4 +653,7 @@ PB.I18N.add('ko', {
   "Placement hints in levels": "레벨에서 놓을 자리 힌트",
   "Adventure": "어드벤처",
   "Endless": "무한",
+  "Akita": "아키타",
+  "Clear the fullest column": "가장 꽉 찬 세로줄을 지워요",
+  "Roly-Poly": "데굴데굴",
 });

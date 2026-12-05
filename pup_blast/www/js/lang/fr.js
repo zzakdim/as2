@@ -653,4 +653,7 @@ PB.I18N.add('fr', {
   "Placement hints in levels": "Aides au placement dans les niveaux",
   "Adventure": "Aventure",
   "Endless": "Infini",
+  "Akita": "Akita",
+  "Clear the fullest column": "Vide la colonne la plus remplie",
+  "Roly-Poly": "Roulé-boulé",
 });

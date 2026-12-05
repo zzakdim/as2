@@ -32,11 +32,14 @@
     collie: { name: 'Border Collie', fur: '#2c2832', light: '#ffffff', ears: 'drop', muzzle: 'long', tail: 'low', marks: ['blaze', 'collar', 'chest'], eyes: 'puppy', mouth: 'grin', brows: true },
     poodle: { name: 'Poodle', fur: '#7d4b33', light: '#946049', ears: 'poodle', muzzle: 'long', tail: 'pompom', marks: ['curls'], eyes: 'sparkle', mouth: 'grin' },
     bernese: { name: 'Bernese', fur: '#2a2630', rust: '#c46a2f', light: '#ffffff', ears: 'drop', muzzle: 'long', tail: 'plume', size: 1.06, marks: ['blaze', 'tricolor', 'chest'], eyes: 'puppy', mouth: 'pant' },
+    // Akita: broad red head, cream urajiro mask, small thick ears tipped forward, curled tail.
+    akita: { name: 'Akita', fur: '#d8652c', light: '#fff3e3', ears: 'akita', muzzle: 'long', tail: 'curl', size: 1.04, marks: ['urajiro', 'brows', 'chest'], eyes: 'almond', mouth: 'small' },
     shihtzu: { name: 'Shih Tzu', fur: '#f4e6d2', dark: '#b07c4c', light: '#fffaf3', ears: 'hair', earColor: '#b07c4c', muzzle: 'short', tail: 'plume', marks: ['topknot'], eyes: 'sparkle', mouth: 'small' },
   };
 
   // ---------------------------------------------------------------- roster
-  // Commons and rares are distinct breeds. Epics and legendaries are dressed-up versions of those breeds.
+  // Commons and rares are distinct breeds. Epics and legendaries are dressed-up versions of those breeds,
+  // but each gets its own coat, eyes, mouth and head tilt so it never reads as the common in a hat.
   const P = (id, name, breed, rarity, power, extra) => ({ id, name, breed, rarity, power, look: Object.assign({}, BREEDS[breed], extra), breedName: BREEDS[breed].name });
   const ROSTER = [
     // The game's face: sparkly eyes and a red bandana that's always his.
@@ -58,15 +61,23 @@
     P('cocoa', 'Cocoa', 'poodle', 'rare', 'zigzag', { acc: 'bandana' }),
     P('ziggy', 'Ziggy', 'bernese', 'rare', 'tailwag', { acc: 'bandana' }),
     P('scoop', 'Scoop', 'shihtzu', 'rare', 'sniff', { acc: 'bandana' }),
+    P('dumpling', 'Dumpling', 'akita', 'rare', 'rolypoly', { acc: 'bandana', bandana: '#e0352b', bandana2: '#ffd23f', scrunchies: '#f7a8c4', tilt: -4 }),
 
-    P('disco', 'Disco', 'pug', 'epic', 'zoomies', { acc: 'shades', mouth: 'pant' }),
-    P('captain', 'Captain Biscuit', 'corgi', 'epic', 'cannonball', { acc: 'captain', eyes: 'wink', mouth: 'grin' }),
-    P('duchess', 'Duchess', 'pomeranian', 'epic', 'doover', { acc: 'tiara', fur: '#fff3f7', light: '#ffffff', eyes: 'lashes', mouth: 'small' }),
-    P('merlin', 'Merlin', 'shiba', 'epic', 'clairvoyance', { acc: 'wizard' }),
-    P('dj', 'DJ Woofles', 'husky', 'epic', 'bassdrop', { acc: 'headphones', eyes: 'happy' }),
+    // Black pug (Peanut is fawn), tongue out, head cocked.
+    P('disco', 'Disco', 'pug', 'epic', 'zoomies', { acc: 'shades', fur: '#4a4352', dark: '#1f1b25', light: '#6d6578', mouth: 'pant', tilt: -7 }),
+    // Deep sable corgi with bushy brows and a smirk (Biscuit is bright red, wide-eyed and panting).
+    P('captain', 'Captain Bark', 'corgi', 'epic', 'cannonball', { acc: 'captain', fur: '#b3592a', light: '#fff4e6', eyes: 'wink', mouth: 'smug', brows: true, tilt: 6 }),
+    // Chocolate pom with lashes (Toffee is orange; the white pups are Marshmallow and Scoop).
+    P('duchess', 'Duchess', 'pomeranian', 'epic', 'doover', { acc: 'tiara', fur: '#8f5638', light: '#e2b38f', eyes: 'lashes', mouth: 'small', tilt: 8 }),
+    // Black-and-tan shiba, sleepy wise eyes and a long white beard (Mochi is the red one with sparkles).
+    P('merlin', 'Merlin', 'shiba', 'epic', 'clairvoyance', { acc: 'wizard', fur: '#3d3540', light: '#f1dcbc', eyes: 'sleepy', mouth: 'smug', beard: true, tilt: -5 }),
+    // Red husky with brown eyes closed in a grin, bopping (Clover is the grey one with blue eyes).
+    P('dj', 'DJ Woofles', 'husky', 'epic', 'dropthebeat', { acc: 'headphones', fur: '#b35e33', eyes: 'happy', mouth: 'grin', tilt: 9 }),
 
-    P('sunny', 'Sunny', 'golden', 'legendary', 'guardian', { acc: 'crown', fur: '#f2b443', light: '#ffe08f', aura: true }),
-    P('cosmo', 'Cosmo', 'samoyed', 'legendary', 'bigbang', { acc: 'halo', fur: '#efeaff', light: '#ffffff', aura: true, stars: true, eyes: 'sparkle' }),
+    // A lion-maned sun dog (Muffin is the plain golden).
+    P('sunny', 'Sunny', 'golden', 'legendary', 'guardian', { acc: 'crown', fur: '#f6ad2a', light: '#ffe6a0', mane: true, eyes: 'sparkle', mouth: 'grin', aura: true, tilt: -4 }),
+    // Midnight-indigo samoyed full of stars (Marshmallow is the white one).
+    P('cosmo', 'Cosmo', 'samoyed', 'legendary', 'bigbang', { acc: 'halo', fur: '#5a55c4', light: '#c7c2ff', aura: true, stars: true, eyes: 'sparkle', mouth: 'small', tilt: 5 }),
   ];
   ROSTER.forEach((p) => { p.breed = p.breedName; delete p.breedName; });
   const BY_ID = Object.fromEntries(ROSTER.map((p) => [p.id, p]));
@@ -101,7 +112,7 @@
   const both = (left) => left + `<g ${MIRROR}>${left}</g>`;
 
   // Ears that stand up sit behind the head; hanging ears are drawn over its sides.
-  const UP_EARS = { doge: 1, prick: 1, big: 1, huge: 1, bat: 1, tiny: 1, tipped: 1 };
+  const UP_EARS = { akita: 1, doge: 1, prick: 1, big: 1, huge: 1, bat: 1, tiny: 1, tipped: 1 };
 
   function earsSvg(l, L, inner) {
     const c = l.earColor || l.fur;
@@ -113,6 +124,7 @@
       case 'huge': return both(`<path d="M32 40 C16 36 4 20 6 7 C21 8 40 17 50 29 Z" fill="${c}" ${L}/><path d="M33 33 C21 29 13 20 12 13 C23 14 36 20 43 28 Z" fill="${pink}"/>`);
       case 'bat': return both(`<path d="M34 32 C23 25 21 6 31 3 C42 0 51 12 51 25 Z" fill="${c}" ${L}/><path d="M36 26 C29 21 28 10 33 8 C40 7 46 15 46 23 Z" fill="${pink}"/>`);
       case 'tiny': return both(`<path d="M36 26 C34 19 35 12 38 8 C44 11 49 16 51 22 Z" fill="${c}" ${L}/><path d="M39 22 C38 18 38 15 40 12 C43 14 46 17 47 20 Z" fill="${pink}"/>`);
+      case 'akita': return both(`<path d="M26 40 C23 28 25 14 31 5 C33 3 36 3 38 5 C46 11 53 20 56 29 Z" fill="${c}" ${L}/><path d="M31 31 C30 23 31 15 34 10 C40 14 45 20 47 25 Z" fill="${inner}"/>`);
       case 'tipped': return both(`<path d="M32 34 C30 24 32 15 36 10 C44 12 51 19 53 26 Z" fill="${c}" ${L}/><path d="M36 10 C40 12 45 14 47 18 C42 20 38 17 36 10 Z" fill="${l.light}"/>`);
       case 'flop': return both(`<path d="M39 21 C25 19 16 37 17 57 C18 72 32 76 35 63 C38 51 40 37 43 25 Z" fill="${c}" ${L}/>`);
       case 'drop': return both(`<path d="M37 21 C26 21 21 33 22 46 C23 56 33 58 38 49 C42 41 43 31 41 24 Z" fill="${c}" ${L}/>`);
@@ -157,6 +169,19 @@
     if (m.includes('wrinkles')) s += `<path d="M50 30 q10 -5 20 0 M52 35 q8 -3 16 0" stroke="${shade(l.fur, -0.3)}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     if (m.includes('curls') || l.ears === 'poodle') s += '';
     return s;
+  }
+
+  // Puffy hair ties around the base of each ear.
+  function scrunchieSvg(l) {
+    if (!l.scrunchies) return '';
+    const c = l.scrunchies, edge = shade(c, -0.35);
+    let ring = '';
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2;
+      ring += `<circle cx="${(Math.cos(a) * 6).toFixed(1)}" cy="${(Math.sin(a) * 2.6).toFixed(1)}" r="3.4" fill="${c}" stroke="${edge}" stroke-width="1.2"/>`;
+    }
+    const one = `<g transform="translate(36 22) rotate(-42)">${ring}<ellipse rx="4.4" ry="1.4" fill="${shade(c, 0.35)}"/></g>`;
+    return both(one);
   }
 
   function topknotSvg(l, L) {
@@ -243,7 +268,8 @@
     const shine = `<ellipse cx="57.6" cy="${noseY - 1.8}" rx="2.2" ry="1.2" fill="#fff" opacity=".55"/>`;
     const blush = `<ellipse cx="35" cy="53" rx="4.4" ry="2.6" fill="#ff8fab" opacity=".45"/><ellipse cx="85" cy="53" rx="4.4" ry="2.6" fill="#ff8fab" opacity=".45"/>`;
     const brows = l.brows ? `<path d="M41 37.5 q4 -2.6 8 -0.6 M71 36.9 q4 -2 8 0.6" stroke="${isLight(l.fur) ? '#6a6582' : shade(l.fur, 0.55)}" stroke-width="2" fill="none" stroke-linecap="round"/>` : '';
-    return muzzle + eyesSvg(l, ink) + brows + blush + mouthSvg(l, ink, noseY + 5) + nose + shine;
+    const beard = l.beard ? `<path d="M45 62 C44 72 50 80 54 86 C55 82 57 83 58 89 C59 85 61 85 62 89 C63 83 65 82 66 86 C70 80 76 72 75 62 Z" fill="#f6f3fb" stroke="#a9a3bd" stroke-width="1.5" stroke-linejoin="round"/><path d="M54 74 q1 5 0 8 M60 76 v8 M66 74 q-1 5 0 8" stroke="#cfc9de" stroke-width="1.3" fill="none" stroke-linecap="round"/>` : '';
+    return beard + muzzle + eyesSvg(l, ink) + brows + blush + mouthSvg(l, ink, noseY + 5) + nose + shine;
   }
 
   function accSvg(l, rarityColor) {
@@ -251,7 +277,13 @@
       case 'shades': return `<g><rect x="33" y="38" width="22" height="13" rx="5" fill="#1d1a2b"/><rect x="65" y="38" width="22" height="13" rx="5" fill="#1d1a2b"/><path d="M55 42 h10" stroke="#1d1a2b" stroke-width="3"/><path d="M33 41 L28 38 M87 41 L92 38" stroke="#1d1a2b" stroke-width="2.4" stroke-linecap="round"/><rect x="36" y="40.5" width="7" height="3" rx="1.5" fill="#ff8fd1" opacity=".85"/><rect x="68" y="40.5" width="7" height="3" rx="1.5" fill="#62bdff" opacity=".85"/></g>`;
       case 'captain': return `<g stroke="#1d1a2b" stroke-width="1.6" stroke-linejoin="round"><path d="M36 26 C38 8 82 8 84 26 Z" fill="#ffffff"/><path d="M32 24 h56 v6 q-28 6 -56 0 Z" fill="#24345f"/><path d="M40 30 q20 8 40 0 v3 q-20 8 -40 0 Z" fill="#1d1a2b"/></g><circle cx="60" cy="18" r="4.2" fill="#ffd04a" stroke="#c99a12" stroke-width="1.2"/>`;
       case 'tiara': return `<g stroke="#c99a12" stroke-width="1.4" stroke-linejoin="round"><path d="M40 26 L44 12 L51 21 L60 6 L69 21 L76 12 L80 26 Z" fill="#ffd04a"/></g><circle cx="60" cy="16" r="2.8" fill="#ff7aa8"/><circle cx="46" cy="18" r="1.8" fill="#62bdff"/><circle cx="74" cy="18" r="1.8" fill="#62bdff"/>`;
-      case 'wizard': return `<g stroke="#2a1f7a" stroke-width="1.6" stroke-linejoin="round"><path d="M38 24 L66 -6 L82 24 Z" fill="#5b4bd6"/><ellipse cx="60" cy="24" rx="30" ry="6" fill="#4637b8"/></g><path d="M63 6 l1.4 3 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z" fill="#ffd04a"/><circle cx="54" cy="16" r="1.6" fill="#ffd04a"/>`;
+      case 'wizard': return `<g stroke="#241a66" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">` +
+        `<path d="M41 25 C44 16 49 8 57 3 C63 -1 71 -2 77 2 C80 4 80 7 77 8 C72 6 68 8 68 12 C68 17 74 21 79 25 Z" fill="#5b4bd6"/>` +
+        `<path d="M55 6 C58 3 63 1 67 2" stroke="#8576f0" stroke-width="2" fill="none"/>` +
+        `<path d="M31 25 C31 20 89 20 89 25 C89 31 31 31 31 25 Z" fill="#4637b8"/>` +
+        `<path d="M43 21 C50 17.5 70 17.5 77 21 L77.5 24.5 C70 21.5 50 21.5 42.5 24.5 Z" fill="#ffd04a" stroke-width="1.4"/></g>` +
+        `<circle cx="78" cy="7" r="3.4" fill="#ffd04a" stroke="#c99a12" stroke-width="1.2"/>` +
+        `<path d="M57 11 l1.3 2.7 3 .4-2.2 2 .5 3-2.6-1.5-2.6 1.5.5-3-2.2-2 3-.4z" fill="#ffe680"/><circle cx="66" cy="15" r="1.3" fill="#ffe680"/><circle cx="51" cy="13" r="1" fill="#ffe680"/>`;
       case 'headphones': return `<g stroke="#8a2140" stroke-width="1.4"><path d="M27 48 C25 10 95 10 93 48" stroke="#ff5f7e" stroke-width="6" fill="none"/><rect x="19" y="40" width="13" height="20" rx="6" fill="#ff5f7e"/><rect x="88" y="40" width="13" height="20" rx="6" fill="#ff5f7e"/></g>`;
       case 'crown': return `<g stroke="#c58a0a" stroke-width="1.6" stroke-linejoin="round"><path d="M40 26 L42 8 L51 18 L60 3 L69 18 L78 8 L80 26 Z" fill="#ffd04a"/><path d="M40 26 h40 v5 h-40 Z" fill="#f2b42a"/></g><circle cx="60" cy="16" r="3" fill="#ff5f7e"/><circle cx="48" cy="21" r="1.8" fill="#62bdff"/><circle cx="72" cy="21" r="1.8" fill="#62bdff"/>`;
       case 'halo': return `<ellipse cx="60" cy="8" rx="20" ry="5" fill="none" stroke="#ffe680" stroke-width="4"/>`;
@@ -262,6 +294,12 @@
   function bandanaSvg(l, color) {
     if (l.acc !== 'bandana') return '';
     color = l.bandana || color;
+    if (l.bandana2) {
+      const y = l.bandana2;
+      return `<path d="M40 66 L80 66 L60 86 Z" fill="${color}" stroke="${shade(color, -0.35)}" stroke-width="1.6" stroke-linejoin="round"/>` +
+        `<path d="M44 70 L76 70 L60 86 Z" fill="none" stroke="${y}" stroke-width="2.4" stroke-linejoin="round" opacity=".95"/>` +
+        `<circle cx="60" cy="76" r="2" fill="${y}"/><path d="M40 66 Q37 62 34 64 Q36 68 40 67 Z M80 66 Q83 62 86 64 Q84 68 80 67 Z" fill="${y}" stroke="${shade(y, -0.4)}" stroke-width="1.2" stroke-linejoin="round"/>`;
+    }
     return `<path d="M40 66 L80 66 L60 86 Z" fill="${color}" stroke="${shade(color, -0.35)}" stroke-width="1.6" stroke-linejoin="round"/>` +
       `<circle cx="52" cy="72" r="1.4" fill="#fff" opacity=".8"/><circle cx="66" cy="74" r="1.4" fill="#fff" opacity=".8"/><circle cx="60" cy="80" r="1.4" fill="#fff" opacity=".8"/>`;
   }
@@ -328,7 +366,7 @@
           <use href="#${id}" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
           <use href="#${id}" stroke="${ink}" stroke-width="3.2" stroke-linejoin="round"/>
           <path d="${headPath(l)}" fill="${l.fur}"/>${up ? '' : earsSvg(l, `stroke="${ink}" stroke-width="3.2" stroke-linejoin="round"`, inner)}
-          ${headMarks(l)}${faceSvg(l, ink)}${accSvg(l, rc)}
+          ${headMarks(l)}${scrunchieSvg(l)}${faceSvg(l, ink)}${accSvg(l, rc)}
         </g>${twinkle}</svg>`;
     }
 
@@ -352,7 +390,7 @@
           ${bandanaSvg(l, rc)}
           ${up ? earsSvg(l, L, inner) : ''}${maneSvg(l, L)}${topknotSvg(l, L)}
           <path d="${headPath(l)}" fill="${l.fur}" ${L}/>
-          ${headMarks(l)}${up ? '' : earsSvg(l, L, inner)}
+          ${headMarks(l)}${up ? '' : earsSvg(l, L, inner)}${scrunchieSvg(l)}
           ${faceSvg(l, ink)}${accSvg(l, rc)}
         </g>
       </g>${twinkle}</svg>`;

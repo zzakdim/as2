@@ -653,4 +653,7 @@ PB.I18N.add('ja', {
   "Placement hints in levels": "レベルで置き場所のヒントを表示",
   "Adventure": "アドベンチャー",
   "Endless": "エンドレス",
+  "Akita": "秋田犬",
+  "Clear the fullest column": "いちばん埋まった列を消す",
+  "Roly-Poly": "コロコロ",
 });

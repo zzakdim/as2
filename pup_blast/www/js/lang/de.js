@@ -653,4 +653,7 @@ PB.I18N.add('de', {
   "Placement hints in levels": "Platzierungshinweise in Levels",
   "Adventure": "Abenteuer",
   "Endless": "Endlos",
+  "Akita": "Akita",
+  "Clear the fullest column": "Leert die vollste Spalte",
+  "Roly-Poly": "Purzelbaum",
 });

@@ -26,7 +26,7 @@ test('power strength matches rarity, and reserved powers stay off the roster', (
     assert.ok(!pw.reserved, `${p.name} uses reserved ${pw.name}`);
   }
   const reserved = Object.keys(Powers.POWERS).filter((id) => Powers.POWERS[id].reserved);
-  assert.deepStrictEqual(reserved.sort(), ['avalanche', 'dropthebeat', 'herd', 'hopscotch', 'trim']);
+  assert.deepStrictEqual(reserved.sort(), ['avalanche', 'bassdrop', 'herd', 'hopscotch', 'trim']);
 });
 
 test('piece-swap powers hand you a guaranteed shape', () => {
@@ -52,7 +52,7 @@ test('charges grow by one per level and copies needed grow too', () => {
 });
 
 test('area powers clear the expected number of blocks on a full board', () => {
-  const expect = { nibble: 1, scratch: 4, shakeoff: 4, dig: 9, cannonball: 25, tailwag: 8, pounce: 8, howl: 8, zigzag: 16, zoomies: 15, bassdrop: 16, trim: 28, hopscotch: 32, dropthebeat: 28, spotted: 8, bigbang: 64 };
+  const expect = { nibble: 1, scratch: 4, shakeoff: 4, dig: 9, cannonball: 25, tailwag: 8, pounce: 8, howl: 8, rolypoly: 8, zigzag: 16, zoomies: 15, bassdrop: 16, trim: 28, hopscotch: 32, dropthebeat: 28, spotted: 8, bigbang: 64 };
   for (const [id, n] of Object.entries(expect)) {
     const g = fullGame(1);
     const res = Powers.use(id, g, 3, 3);

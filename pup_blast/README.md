@@ -49,17 +49,18 @@ Targeted powers work in two taps: the first shows which blocks will clear, and t
 | Cocoa | Poodle | Rare | **Zigzag**: clear both diagonals |
 | Ziggy | Bernese | Rare | **Tail Wag**: clear a row you tap |
 | Scoop | Shih Tzu | Rare | **Sniff Out**: tap a block to clear every block of its color |
+| Dumpling | Akita | Rare | **Roly-Poly**: clear the fullest column |
 | Disco | Pug | Epic | **Zoomies**: clear the fullest row and column |
-| Captain Biscuit | Corgi | Epic | **Cannonball**: clear a 5×5 area you tap |
+| Captain Bark | Corgi | Epic | **Cannonball**: clear a 5×5 area you tap |
 | Duchess | Pomeranian | Epic | **Do-Over**: undo your last move |
 | Merlin | Shiba Inu | Epic | **Crystal Ball**: get three pieces that each complete a line |
-| DJ Woofles | Husky | Epic | **Bass Drop**: clear the middle 4×4 |
+| DJ Woofles | Husky | Epic | **Drop the Beat**: clear the two fullest rows and columns |
 | Sunny | Golden Retriever | Legendary | **Guardian** (automatic): saves your run when you get stuck |
-| Cosmo | Samoyed (halo) | Legendary | **Big Bang**: clear the entire board |
+| Cosmo | Samoyed (indigo, halo) | Legendary | **Big Bang**: clear the entire board |
 
 **Power tiers.** Each power has a tier, and a test enforces that it matches the pup's rarity. Tier 1 (common) covers piece tools and tiny clears of 1 to 4 blocks. Tier 2 (rare) clears one line or area of about 8 to 9 blocks. Tier 3 (epic) is big or clever: 15 to 25 blocks, undo, or made-to-fit pieces. Tier 4 (legendary) changes the game.
 
-**Reserved for future pups (DLC, events).** These are built and tested but not on anyone yet: Avalanche (gravity, then clear lines, which is very strong), Herd (push left, then clear lines), Hopscotch (checkerboard, 32 blocks), Trim (outer edge, 28) and Drop the Beat (two fullest rows and columns, about 28).
+**Reserved for future pups (DLC, events).** These are built and tested but not on anyone yet: Avalanche (gravity, then clear lines, which is very strong), Herd (push left, then clear lines), Hopscotch (checkerboard, 32 blocks), Trim (outer edge, 28) and Bass Drop (the middle 4×4, 16; retired from DJ Woofles because Cannonball beat it outright).
 
 Odds: Common 62%, Rare 27%, Epic 9%, Legendary 2%. Pity: Epic or better every 10 pulls, Legendary every 60. A bone pull costs 100 bones and a 10-pull costs 900. Odds are shown on the gacha screen and in settings, which App Store guideline 3.1.1 requires for loot boxes.
 
@@ -195,7 +196,7 @@ Each pup has a **bond** level from 1 to 10, separate from its copy level. Bond a
   - The **Leaf Blower** appears at 20 (every 4 moves) and as the finale boss at 40 (every 3). It marks a row, then pushes it one cell sideways, and the end block falls off. Gifts: Ziggy (20) and DJ Woofles (40).
 - Worlds 3–5 were drafted by `node tools/genlevels.mjs`: seeded, mostly symmetric boards on a difficulty ramp. A board is kept only if it passes the level rules and the starter bot neither dies at once nor plays forever. The boards are plain data now; edit them by hand.
 - A dig every 5 levels (paid as a free dig token at the Dig Spot), bones otherwise. A 3-star sweep of a world pays a crown on the map and an **Epic dig** token.
-- **Gift pups:** Living Room levels 20 and 40 start with a crate holding Sprout and Captain Biscuit. Two line clears through the crate free the pup the moment it breaks, even if the run is then lost, and it never repeats. Powers can't break crates.
+- **Gift pups:** Living Room levels 20 and 40 start with a crate holding Sprout and Captain Bark. Two line clears through the crate free the pup the moment it breaks, even if the run is then lost, and it never repeats. Powers can't break crates.
 - **Helpers (no fouls):** golden bones double a clear's points (from level 15), and tennis balls also clear their row (from level 17).
 - **Stars are bot-tuned.** `node tools/bot.mjs tune 120` replays every level with a greedy bot, once with a starter Mochi and once with a maxed epic, and writes `www/js/tuning.js`. 1★ comes from the starter bot. In the Living Room, 3★ comes from the starter bot on levels 1–20 and from the maxed-epic bot on 21–40, so late 3★ needs a leveled pup. The Dog Park is set a notch harder: 3★ uses the maxed-epic bot from level 11. Living Room bot results today:
 

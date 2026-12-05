@@ -11,7 +11,7 @@
 
   const FAMILY = {
     nibble: 'area', scratch: 'area', dig: 'area', cannonball: 'area', bassdrop: 'area', trim: 'area',
-    tailwag: 'line', pounce: 'line', howl: 'line', zoomies: 'line', zigzag: 'line', dropthebeat: 'line',
+    tailwag: 'line', pounce: 'line', howl: 'line', rolypoly: 'line', zoomies: 'line', zigzag: 'line', dropthebeat: 'line',
     shakeoff: 'scatter', spotted: 'scatter', sniff: 'scatter', hopscotch: 'scatter', treattoss: 'scatter',
     fetch: 'tray', spin: 'tray', goodsit: 'tray', stick: 'tray', nap: 'tray', pampered: 'tray', clairvoyance: 'tray',
     bigbang: 'big', doover: 'big', guardian: 'big', avalanche: 'big', herd: 'big',
@@ -89,7 +89,7 @@
     else {
       const full = (n) => n >= Math.max(2, Math.ceil(N / 3));
       if (ctx.id === 'tailwag' || ctx.id === 'howl') lines.push(['r', or]);
-      else if (ctx.id === 'pounce') lines.push(['c', oc]);
+      else if (ctx.id === 'pounce' || ctx.id === 'rolypoly') lines.push(['c', oc]);
       else {
         rows.forEach((n, k) => { if (full(n)) lines.push(['r', k]); });
         cols.forEach((n, k) => { if (full(n)) lines.push(['c', k]); });

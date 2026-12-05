@@ -653,4 +653,7 @@ PB.I18N.add('id', {
   "Placement hints in levels": "Petunjuk penempatan di level",
   "Adventure": "Petualangan",
   "Endless": "Tanpa Batas",
+  "Akita": "Akita",
+  "Clear the fullest column": "Hapus kolom yang paling penuh",
+  "Roly-Poly": "Guling-guling",
 });

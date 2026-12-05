@@ -653,4 +653,7 @@ PB.I18N.add('pt', {
   "Placement hints in levels": "Dicas de encaixe nas fases",
   "Adventure": "Aventura",
   "Endless": "Infinito",
+  "Akita": "Akita",
+  "Clear the fullest column": "Limpa a coluna mais cheia",
+  "Roly-Poly": "Cambalhota",
 });
