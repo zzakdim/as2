@@ -181,7 +181,7 @@ const PACK = [
   L('S', 'Tall Mist', 'A tall jar in the fog.', ['P', ...cols(5)], { empty: 1, tall: 1, fog: true, target: 16 }),
   L('S', 'Locked Mist', 'A locked helper opens after two cups.', cols(7), { empty: 1, lockEmpty: [2], fog: true, target: 19, fast: true, tries: 25 }),
   L('O', 'Night Tea', 'Layered tea in the fog.', ['KKWW', 'PKKK', 'WWWW', 'TTTT', 'MMMM'], { empty: 2, jars: [1], fog: true, target: 13, tries: 30 }),
-  L('S', 'Cracked Mist', 'Pearls, soda and a cracked cup in the fog.', ['P', 'F', ...cols(4)], { empty: 2, cracked: [4], fog: true, target: 15, fast: true, tries: 30 }),
+  L('S', 'Cracked Mist', 'Pearls and a cracked cup in the fog.', ['P', ...cols(5)], { empty: 2, cracked: [6], fog: true, target: 15, fast: true, tries: 60 }),
   L('S', 'Foggy Vault', 'Eight flavours, a vault, all hidden.', cols(8), { empty: 2, lockDealt: [2], fog: true, target: 21, fast: true, tries: 25 }),
   L('S', 'Fog Boss', 'Pearls, fog and a half jar.', ['P', ...cols(6)], { empty: 1, jars: [2], fog: true, target: 20, fast: true, tries: 25 }),
 ];
