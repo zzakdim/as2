@@ -2254,6 +2254,8 @@ function tutorial(event) {
   const cupTips = {
     tall: [(i) => state.caps[i] > state.cap, 'Tall jars hold six. Great for juggling, but they only count as done with exactly one cup of a flavour.'],
     locked: [(i) => state.lock[i] > 0, () => `This cup is locked. Finish ${level.mode === 'orders' ? 'serving customers' : 'cups'} to open it: the number shows how many more.`],
+    vault: [(i) => state.lock[i] > 0 && state.cups[i].length > 0, () => `A vault: these drinks are locked away until you finish ${level.mode === 'orders' ? 'serving customers' : 'cups'}. The number shows how many more.`],
+    single: [(i) => state.caps[i] === 1, 'A single jar holds just one layer. Handy for a quick swap, but it must be empty at the end.'],
     cracked: [(i) => state.uses[i] >= 0, 'Cracked cup: every pour in or out uses it up. Plan your few pours!'],
     fog: [(i) => fogHidden && fogHidden[i] > 0, 'Foggy cups hide their lower layers. Pour off the top to see what\'s underneath.'],
   };

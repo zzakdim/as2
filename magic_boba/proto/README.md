@@ -32,10 +32,13 @@ then open `http://<your-computer-ip>:8000/play.html` on the phone.
 node magic_boba/proto/generate.js
 ```
 
-Edit the `PACK` array in `generate.js` to add or tune levels: 80 numbered levels on one path. Levels 1–40 are
-written by hand and bring in one mechanic at a time; 41–80 rotate through mixes with a boss every 10th level.
-Mechanics stay once introduced: every block of 10 after a mechanic's debut uses it at least once. The generator
-checks this (`concepts.js`) and refuses to write a campaign with a gap; `engine.test.js` checks it too.
+The campaign is one continuous curve of 80 levels, built by `campaign()` in `generate.js` (no worlds, no
+bosses). Each mechanic in `MECHANICS` debuts on a gentle lesson level at its `at` level, is practised on the next
+two levels, and then stays in rotation: each level stacks the mechanics that have waited longest, preferring
+pairings that have been used least, so the mixes keep changing. Flavours (3 → 9), stacked mechanics (0 → 3), the
+trap floor and the frustration cap all rise smoothly. Every mechanic comes back within 8 levels all the way to the
+end; `concepts.js` checks this and the generator refuses to write a campaign with a gap. Preview the plan without
+generating: `node generate.js --plan`.
 Boards with more than 8 cups use the fast any-solution solver (`solveAny`) instead of the exact one. If a level
 can't be dealt within its frustration cap, the generator relaxes the trap floor and finally adds one spare cup.
 `EXPERIMENTS` holds trial mechanics (fat jars) written to `experiments.json`; they show in dev mode only. Finished levels are

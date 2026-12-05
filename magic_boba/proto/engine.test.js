@@ -130,7 +130,7 @@ t('a year of Daily Brews: every one replays to a win, varies, and is stable per 
   }
   assert.ok(seen.size > 300, 'days differ: ' + seen.size);
 });
-t('every mechanic, once introduced, comes back in every later block of 10 levels', () => {
+t('every mechanic, once introduced, comes back within 8 levels, all the way to the end', () => {
   assert.deepStrictEqual(require('./concepts').coverage(L), []);
 });
 console.log(`${n} tests passed`);
