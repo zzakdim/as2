@@ -33,7 +33,7 @@
     poodle: { name: 'Poodle', fur: '#7d4b33', light: '#946049', ears: 'poodle', muzzle: 'long', tail: 'pompom', marks: ['curls'], eyes: 'sparkle', mouth: 'grin' },
     bernese: { name: 'Bernese', fur: '#2a2630', rust: '#c46a2f', light: '#ffffff', ears: 'drop', muzzle: 'long', tail: 'plume', size: 1.06, marks: ['blaze', 'tricolor', 'chest'], eyes: 'puppy', mouth: 'pant' },
     // Akita: broad red head, cream urajiro mask, small thick ears tipped forward, curled tail.
-    akita: { name: 'Akita', fur: '#e0a058', light: '#fdf6ec', ears: 'akita', muzzle: 'long', tail: 'curl', marks: ['urajiro', 'brows', 'chest'], eyes: 'almond', mouth: 'pant' },
+    akita: { name: 'Akita', fur: '#e0a058', light: '#fdf6ec', ears: 'scrunch', muzzle: 'long', tail: 'curl', marks: ['urajiro', 'brows', 'chest'], eyes: 'almond', mouth: 'pant' },
     shihtzu: { name: 'Shih Tzu', fur: '#f4e6d2', dark: '#b07c4c', light: '#fffaf3', ears: 'hair', earColor: '#b07c4c', muzzle: 'short', tail: 'plume', marks: ['topknot'], eyes: 'sparkle', mouth: 'small' },
   };
 
@@ -112,7 +112,7 @@
   const both = (left) => left + `<g ${MIRROR}>${left}</g>`;
 
   // Ears that stand up sit behind the head; hanging ears are drawn over its sides.
-  const UP_EARS = { akita: 1, doge: 1, prick: 1, big: 1, huge: 1, bat: 1, tiny: 1, tipped: 1 };
+  const UP_EARS = { scrunch: 1, doge: 1, prick: 1, big: 1, huge: 1, bat: 1, tiny: 1, tipped: 1 };
 
   function earsSvg(l, L, inner) {
     const c = l.earColor || l.fur;
@@ -124,7 +124,8 @@
       case 'huge': return both(`<path d="M32 40 C16 36 4 20 6 7 C21 8 40 17 50 29 Z" fill="${c}" ${L}/><path d="M33 33 C21 29 13 20 12 13 C23 14 36 20 43 28 Z" fill="${pink}"/>`);
       case 'bat': return both(`<path d="M34 32 C23 25 21 6 31 3 C42 0 51 12 51 25 Z" fill="${c}" ${L}/><path d="M36 26 C29 21 28 10 33 8 C40 7 46 15 46 23 Z" fill="${pink}"/>`);
       case 'tiny': return both(`<path d="M36 26 C34 19 35 12 38 8 C44 11 49 16 51 22 Z" fill="${c}" ${L}/><path d="M39 22 C38 18 38 15 40 12 C43 14 46 17 47 20 Z" fill="${pink}"/>`);
-      case 'akita': return both(`<path d="M26 40 C22 28 24 15 30 7 C32 5 35 5 37 7 C46 13 53 19 56 29 Z" fill="${c}" ${L}/><path d="M31 30 C29 23 30 15 33 10 C39 14 44 18 47 24 Z" fill="${inner}"/>`);
+      // Dumpling's ears: a soft rounded tip gathered into a narrow waist by a scrunchie, the back of the band behind the ear.
+      case 'scrunch': return both(`<g transform="${EAR_SCRUNCH}">${L ? scrunchRing(l, false) : ''}<path d="M-9 15 C-6 9 -4.5 5 -4 0 C-8 -3 -11 -7 -11 -11 C-9 -15 -4 -20 -0.5 -23 C1 -23.8 2 -23.4 2.6 -22 C6 -17 10 -11 10.5 -7 C10.5 -3 7 -1 4 0 C4.5 5 6.5 9 9 15 Z" fill="${c}" ${L}/><path d="M-1.5 -5.5 C-4.5 -7.5 -6.5 -9.5 -6.5 -11.5 C-5 -14 -2.5 -16.8 -0.4 -18 C2.4 -14.5 5 -10.5 5.5 -7.5 C3 -5.8 0.5 -5.4 -1.5 -5.5 Z" fill="${inner}"/></g>`);
       case 'tipped': return both(`<path d="M32 34 C30 24 32 15 36 10 C44 12 51 19 53 26 Z" fill="${c}" ${L}/><path d="M36 10 C40 12 45 14 47 18 C42 20 38 17 36 10 Z" fill="${l.light}"/>`);
       case 'flop': return both(`<path d="M39 21 C25 19 16 37 17 57 C18 72 32 76 35 63 C38 51 40 37 43 25 Z" fill="${c}" ${L}/>`);
       case 'drop': return both(`<path d="M37 21 C26 21 21 33 22 46 C23 56 33 58 38 49 C42 41 43 31 41 24 Z" fill="${c}" ${L}/>`);
@@ -171,18 +172,23 @@
     return s;
   }
 
-  // Puffy hair ties wrapped around each ear, a ruffled band across the ear's width.
-  function scrunchieSvg(l) {
-    if (!l.scrunchies) return '';
-    const c = l.scrunchies, edge = shade(c, -0.35), hi = shade(c, 0.4);
-    let back = '', front = '';
+  // Where Dumpling's ear is pinched: above the head line, leaning out.
+  const EAR_SCRUNCH = 'translate(35 23) rotate(-26)';
+  // Half of a puffy hair tie around the ear's waist: the back half goes behind the ear, the front half over it.
+  function scrunchRing(l, front) {
+    const c = l.scrunchies || '#f7a8c4', edge = shade(c, -0.35);
+    let out = front ? '' : `<ellipse rx="8" ry="2.6" fill="${shade(c, -0.2)}"/>`;
     for (let k = 0; k < 12; k++) {
       const a = (k / 12) * Math.PI * 2;
-      const dot = `<circle cx="${(Math.cos(a) * 9).toFixed(1)}" cy="${(Math.sin(a) * 2.4).toFixed(1)}" r="2.4" fill="${c}" stroke="${edge}" stroke-width="1.1"/>`;
-      if (Math.sin(a) < 0) back += dot; else front += dot;
+      if ((Math.sin(a) >= 0) !== front) continue;
+      out += `<circle cx="${(Math.cos(a) * 8).toFixed(1)}" cy="${(Math.sin(a) * 2.8).toFixed(1)}" r="3.1" fill="${c}" stroke="${edge}" stroke-width="1.1"/>`;
     }
-    const one = `<g transform="translate(37.5 19.5) rotate(-20)">${back}<ellipse rx="8.6" ry="2" fill="${shade(c, -0.15)}"/>${front}<path d="M-6 1.8 Q0 3.8 6 1.8" stroke="${hi}" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>`;
-    return both(one);
+    if (front) out += `<path d="M-5.5 2.4 Q0 4.6 5.5 2.4" stroke="${shade(c, 0.45)}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+    return out;
+  }
+  function scrunchieSvg(l) {
+    if (l.ears !== 'scrunch') return '';
+    return both(`<g transform="${EAR_SCRUNCH}">${scrunchRing(l, true)}</g>`);
   }
 
   function topknotSvg(l, L) {
