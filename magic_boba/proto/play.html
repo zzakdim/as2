@@ -456,7 +456,6 @@
   .world h3 { color: var(--muted); font-size: 14px; letter-spacing: .04em; }
   .lvl .st { font-size: 10px; letter-spacing: 1px; color: var(--gold); min-height: 12px; }
   .lvl .st i { font-style: normal; color: color-mix(in srgb, var(--text) 20%, transparent); }
-  .lvl.boss { border-color: var(--gold); }
   .lvl.counter::after { content: "☕"; position: absolute; top: -6px; right: -4px; font-size: 13px; }
   .lvl.current { background: var(--cta); color: #fff; border-color: transparent; animation: cta 1.6s ease-in-out infinite; }
   .lvl:disabled { opacity: .45; }
@@ -1943,7 +1942,7 @@ function showScreen(id) {
   screenStack.push(id);
   hideCoach();
   if (id === 'titleScreen') renderTitle();
-  if (id === 'levelsScreen') renderLevels();
+  if (id === 'levelsScreen') { renderLevels(); requestAnimationFrame(() => $('worlds').querySelector('.lvl.current')?.scrollIntoView({ block: 'center' })); } // 160 levels: open at where you are
   if (id === 'shopScreen') renderShop();
   if (id === 'guestScreen') renderGuests();
   syncCoins();
@@ -2039,14 +2038,14 @@ function renderLevels() {
   const sv = Save.get(), open = isDev() ? LEVELS.length - 1 : unlockedUpTo(), host = $('worlds');
   host.innerHTML = '';
   let total = 0, solved = 0;
-  for (let start = 0; start < LEVELS.length; start += 10) {
+  { // one continuous path: no sections, just every level in order
     const sec = document.createElement('div'); sec.className = 'world';
-    sec.innerHTML = `<h3>${start + 1}–${Math.min(start + 10, LEVELS.length)}</h3><div class="lvl-grid"></div>`;
-    LEVELS.slice(start, start + 10).forEach((l, n) => {
-      const i = start + n, st = sv.stars[l.id] || 0;
+    sec.innerHTML = '<div class="lvl-grid"></div>';
+    LEVELS.forEach((l, i) => {
+      const st = sv.stars[l.id] || 0;
       total += st; if (st) solved++;
       const b = document.createElement('button');
-      b.className = 'lvl' + (l.tier === 'hard' ? ' boss' : '') + (l.mode === 'orders' ? ' counter' : '') + (i === open && !st ? ' current' : '');
+      b.className = 'lvl' + (l.mode === 'orders' ? ' counter' : '') + (i === open && !st ? ' current' : '');
       b.disabled = i > open;
       const mark = !st ? '' : showStats() ? `${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i>` : '✓';
       b.innerHTML = i > open ? '🔒' : `${l.id}<span class="st">${mark}</span>`;
@@ -2255,6 +2254,7 @@ function tutorial(event) {
     tall: [(i) => state.caps[i] > state.cap, 'Tall jars hold six. Great for juggling, but they only count as done with exactly one cup of a flavour.'],
     locked: [(i) => state.lock[i] > 0, () => `This cup is locked. Finish ${level.mode === 'orders' ? 'serving customers' : 'cups'} to open it: the number shows how many more.`],
     vault: [(i) => state.lock[i] > 0 && state.cups[i].length > 0, () => `A vault: these drinks are locked away until you finish ${level.mode === 'orders' ? 'serving customers' : 'cups'}. The number shows how many more.`],
+    fat: [(i) => state.kind[i] === 'pairs', 'The fat jar holds six, but every pour in or out moves exactly two layers. A lone layer on top is stuck until it has a partner, so pour carefully: a careless pour can sink the level.'],
     single: [(i) => state.caps[i] === 1, 'A single jar holds just one layer. Handy for a quick swap, but it must be empty at the end.'],
     cracked: [(i) => state.uses[i] >= 0, 'Cracked cup: every pour in or out uses it up. Plan your few pours!'],
     fog: [(i) => fogHidden && fogHidden[i] > 0, 'Foggy cups hide their lower layers. Pour off the top to see what\'s underneath.'],

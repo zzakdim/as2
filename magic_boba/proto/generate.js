@@ -147,6 +147,7 @@ const MECHANICS = [
   { id: 'soda', at: 48, tutorial: 'soda', title: 'Fizzy Hello', note: 'Sparkle soda floats to the top.' },
   { id: 'cracked', at: 56, tutorial: 'cracked', title: 'Cracked Cup', note: 'The cracked cup only takes a few more pours.', orders: false },
   { id: 'fog', at: 64, tutorial: 'fog', title: 'Into the Fog', note: 'Lower layers hide in the fog until you uncover them.' },
+  { id: 'fat', at: 72, tutorial: 'fat', title: 'Fat Jar', note: 'The fat jar only takes and gives two layers at a time. Careless pours can sink you.', orders: false },
 ];
 const PRACTICE = 3;                                                        // levels after a debut that reuse it
 const flavoursAt = (N) => Math.min(9, Math.round(3 + 6 * Math.sqrt((N - 1) / (LEVEL_COUNT - 1))));   // 3 → 9, fast early, gentle late
@@ -176,7 +177,7 @@ const NAMES = ['Warm Up', 'Gentle Start', 'Busy Counter', 'Tight Shelf', 'Big Sh
 
 const LIST = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 const WORDS = { customers: 'customers', tall: 'a tall jar', pearls: 'pearls', half: 'a half jar', locked: 'a locked cup', vault: 'a vault',
-  single: 'a single jar', soda: 'soda', cracked: 'a cracked cup', fog: 'fog' };
+  single: 'a single jar', soda: 'soda', cracked: 'a cracked cup', fog: 'fog', fat: 'a fat jar' };
 
 // Customer orders over `n` flavour groups: plain drinks, pearl drinks, soda toppers and the odd layered one.
 function ordersFor(n, mech, N) {
@@ -205,8 +206,10 @@ function campaign() {
     if (debut) mech.add(debut.id);
     else {
       // practise the newest mechanic, then fill up with whatever has waited longest (newer first on ties)
+      // overdue first (about to go 8 levels unseen), then practise the newest mechanic
+      for (const m of known) if (N - (last[m.id] ?? m.at) >= 7 && ordersOk(m, mech)) mech.add(m.id);
       const fresh = known.find((m) => N - m.at <= PRACTICE);
-      if (fresh) mech.add(fresh.id);
+      if (fresh && !mech.has(fresh.id) && ordersOk(fresh, mech)) mech.add(fresh.id);
       // Then fill up: each pick weighs how long a mechanic has waited against how many new pairings
       // it makes with what's already chosen (rarely paired = better; an exact repeat of an earlier mix is
       // discouraged), so the mixes keep changing instead of cycling.
@@ -243,6 +246,8 @@ function campaign() {
     if (has('vault')) spec.lockDealt = [2];
     if (has('cracked')) spec.cracked = [N > 100 ? 5 : 6];
     if (has('fog')) spec.fog = true;
+    // Fat jar (pairs): it's extra room, so one fewer spare cup, and the deal must punish careless use of it.
+    if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = debut ? 20 : 30; }
     if (debut) { spec.tutorial = debut.tutorial; }
     if (N === 1) spec.tutorial = 'basics';
     const extras = [...mech].filter((x) => x !== 'customers').map((x) => WORDS[x]);
@@ -285,7 +290,7 @@ function generate(spec) {
     catch (e) { if (floor !== 0) continue; }
   }
   // Still nothing fair and solvable: give the shelf one more spare cup and try once more.
-  const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1 });
+  const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1, ...(spec.fatTrap ? { fatTrap: Math.ceil(spec.fatTrap / 2), tries: 120 } : {}) });
   lvl.stats.extraSpareCup = true;
   return lvl;
 }
@@ -304,19 +309,25 @@ function generateWith(spec) {
     let sol = lvl.cups.length <= 8 && !spec.fast ? Boba.solve(lvl, 250000) : { solvable: null };
     if (sol.solvable === null) sol = Boba.solveAny(lvl, 400000); // proves solvable; par = its move count
     if (!sol.solvable || sol.optimal < 3) continue;
+    let fatTrap;
+    if (spec.fatTrap) {
+      if (!sol.path.some(([a, b]) => lvl.kind[a] || lvl.kind[b])) continue;          // the solution must need the fat jar
+      fatTrap = Boba.fatTrapRate(lvl, 16, rng(seed + 5));
+      if (fatTrap === null || fatTrap < spec.fatTrap) continue;                      // careless fat-jar pours must be able to lose
+    }
     const score = Math.abs(sol.optimal - spec.target);
-    if (!best || score < best.score) best = { score, seed, lvl, sol };
+    if (!best || score < best.score) best = { score, seed, lvl, sol, fatTrap };
     if (score <= (sol.exact === false ? 2 : 0)) break;
   }
   if (!best) throw new Error(`No deal for ${spec.id} with casual stuck ≤ ${cap}% and random dead-ends ≥ ${spec.minTrap || 0}%`);
   const trap = Boba.trapRate(best.lvl, 300, rng(best.seed));
   const casual = Boba.casualStuckRate(best.lvl, 400, rng(best.seed + 1));
-  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, ...meta } = spec;
+  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, ...meta } = spec;
   return {
     ...meta,
     tier,
     ...best.lvl,
-    stats: { optimal: best.sol.optimal, target, branching: best.sol.branching, statesSearched: best.sol.states, casualStuckPct: casual, randomPlayStuckPct: trap, seed: best.seed },
+    stats: { optimal: best.sol.optimal, target, branching: best.sol.branching, statesSearched: best.sol.states, casualStuckPct: casual, randomPlayStuckPct: trap, seed: best.seed, ...(best.fatTrap != null ? { carelessFatJarLosesPct: best.fatTrap } : {}) },
     solution: best.sol.path,
   };
 }

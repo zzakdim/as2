@@ -351,6 +351,31 @@
     return Math.round((100 * stuck) / runs);
   }
 
+  // Fat jar trap: how often a careless pour into or out of a fat jar loses the level. Each run plays a
+  // few random moves, then one random fat-jar pour, and asks the solver whether the level can still be
+  // won. Returns the % of decided runs that became unwinnable (null if the level has no fat jar move).
+  function fatTrapRate(level, runs = 16, rng = Math.random, budget = 40000) {
+    let lost = 0, decided = 0;
+    for (let r = 0; r < runs; r++) {
+      let s = initState(level);
+      const isFat = (m) => typeof m[1] === 'number' && (s.kind[m[0]] || s.kind[m[1]]);
+      let fatMove = null;
+      for (let step = 0; step < 8 && !fatMove; step++) {
+        const moves = legalMoves(s);
+        const fats = moves.filter(isFat);
+        if (fats.length && (step >= 1 || rng() < 0.4)) fatMove = fats[Math.floor(rng() * fats.length)];
+        else { const rest = moves.filter((m) => !isFat(m)); if (!rest.length) break; s = applyMove(s, rest[Math.floor(rng() * rest.length)]); }
+      }
+      if (!fatMove) continue;
+      const after = applyMove(s, fatMove);
+      const res = solveAny(level, budget, after);
+      if (res.solvable === null) continue;
+      decided++;
+      if (!res.solvable) lost++;
+    }
+    return decided ? Math.round((100 * lost) / decided) : null;
+  }
+
   // Bonus vial (e.g. reward for watching an ad): an extra empty cup of the given size.
   function addVial(s, size) {
     const n = clone(s);
@@ -391,7 +416,7 @@
     return Math.round((100 * stuck) / runs);
   }
 
-  const api = { FLAVORS, addVial, pourAmount, solveAny, estimate, progress, isLocked, usable, pour, serveStep, serveAll, landIndex, sodaStart, casualStuckRate, topRun, addToCup, accepts, initState, legalMoves, applyMove, isWon, key, solve, trapRate };
+  const api = { FLAVORS, addVial, fatTrapRate, pourAmount, solveAny, estimate, progress, isLocked, usable, pour, serveStep, serveAll, landIndex, sodaStart, casualStuckRate, topRun, addToCup, accepts, initState, legalMoves, applyMove, isWon, key, solve, trapRate };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Boba = api;
 })(typeof window !== 'undefined' ? window : globalThis);
