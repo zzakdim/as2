@@ -141,8 +141,14 @@
     if (crateCells.length) game.crate = { cells: crateCells, hp: CRATE_HP, freed: false };
   }
 
+  // Each kind of shape always comes in the same colour, so a glance at the tray tells you what you
+  // have: lines blue, squares and rectangles yellow, L's orange, T's red, S's green, corners purple,
+  // single dots pink. (Colour never affects play: any full line clears.)
+  const KIND_COLOR = { dot: 7, i: 5, o: 3, r: 3, l: 2, t: 1, s: 4, c: 6, b: 6 };
+  const colorFor = (shape) => KIND_COLOR[shape.id === 'dot' ? 'dot' : shape.id[0]] || 1;
   function makePiece(game, shape) {
-    const color = 1 + Math.floor(game.rng() * COLORS);
+    game.rng(); // was the colour roll; kept so every seeded deal (and the bot-tuned levels) stays the same
+    const color = colorFor(shape);
     const treat = game.rng() < TREAT_CHANCE ? Math.floor(game.rng() * shape.cells.length) : -1;
     let special = null;
     const h = game.helpers;
@@ -545,7 +551,7 @@
     SIZE, COLORS, SHAPES, SHAPE_BY_ID, SMALL_SHAPES, BONES_PER_TREAT, SPECIAL, CRATE_COLOR, CRATE_HP, POST_COLOR, HOLE_COLOR,
     PUDDLE_COLOR, SQUIRREL_COLOR, ICE_COLOR, MUD_COLOR, ACORN_COLOR, DUG_POINTS, CHASE_POINTS,
     isFixed, isBlock, tickHazards, blowRow,
-    mulberry32, idx, createGame, loadPattern, makePiece, canPlace, fitsAnywhere, fullLines, previewClears,
+    mulberry32, idx, createGame, loadPattern, makePiece, colorFor, canPlace, fitsAnywhere, fullLines, previewClears,
     placePiece, isGameOver, dealTray, findHelpfulShape, lineScore, lineIndices, clearCells,
     settleLines, snapshot, restore, revive, bonesForRun,
   };

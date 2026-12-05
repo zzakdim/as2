@@ -503,7 +503,57 @@
     return el;
   }
 
+  // ---- Placement hint: in levels, after a few idle seconds, a soft outline shows one good spot for
+  // one of the tray pieces. Any touch clears it. Off in Endless (leaderboard scores stay earned)
+  // and switchable in Settings.
+  const HINT_IDLE_MS = 6000;
+  let hintTimer = 0;
+  function clearHint() {
+    clearTimeout(hintTimer);
+    document.querySelectorAll('.cell.hint').forEach((c) => { c.classList.remove('hint'); if (!c.classList.contains('preview') && !c.classList.contains('will-clear')) c.className = c.className.replace(/\bpc\d\b/g, '').trim(); });
+    document.querySelectorAll('#tray .slot.hint-slot').forEach((el) => el.classList.remove('hint-slot'));
+  }
+  function armHint() {
+    clearHint();
+    if (!run || !run.lvl || run.tut || state.settings.hints === false) return;
+    const thisRun = run;
+    hintTimer = setTimeout(() => { if (run === thisRun) showHint(); }, HINT_IDLE_MS);
+  }
+  // The best spot: most lines cleared, then the snuggest fit (most neighbours and walls touching).
+  function bestMove(g) {
+    const N = Core.SIZE;
+    let best = null;
+    g.tray.forEach((p, i) => {
+      if (!p) return;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const cl = Core.previewClears(g.board, p, r, c);
+        if (!cl) continue;
+        const cells = p.cells.map(([dr, dc]) => [r + dr, c + dc]);
+        const mine = new Set(cells.map(([rr, cc]) => rr * N + cc));
+        let snug = 0;
+        for (const [rr, cc] of cells) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const y = rr + dr, x = cc + dc;
+          if (y < 0 || x < 0 || y >= N || x >= N) snug++;
+          else if (!mine.has(y * N + x) && g.board[y * N + x]) snug++;
+        }
+        const score = (cl.rows.length + cl.cols.length) * 100 + snug;
+        if (!best || score > best.score) best = { i, cells: [...mine], color: p.color, score };
+      }
+    });
+    return best;
+  }
+  function showHint() {
+    if (!run || run.over || run.targeting || drag || !$('#modal').hidden || !$('#screen-game').offsetParent) return;
+    const m = bestMove(run.game);
+    if (!m) return;
+    for (const k of m.cells) cellEls[k].classList.add('hint', 'pc' + m.color);
+    const slot = document.querySelectorAll('#tray .slot')[m.i];
+    if (slot) slot.classList.add('hint-slot');
+  }
+  document.addEventListener('pointerdown', () => { if (run) armHint(); }, true);
+
   function renderTray() {
+    armHint();
     const slots = document.querySelectorAll('#tray .slot');
     const slotW = slots[0].getBoundingClientRect().width || 100;
     const size = Math.min(22, Math.floor((slotW - 12) / 5));
@@ -802,6 +852,18 @@
       const k = run.starsShown;
       setTimeout(() => { floatText(k === 1 ? 'Level clear! Keep going' : `${'★'.repeat(k)}!`, 'combo'); sfx.ding(k + 2); haptic('MEDIUM'); if (run) buddyReact('cheer'); }, 400 + k * 150);
     }
+    // Three stars is the most a level gives, so the level ends right there on a high instead of
+    // running on until the board jams. A trapped pup still waiting in its crate keeps the level going.
+    const giftWaiting = run.lvl.gift && !state.gifts[run.lvl.id];
+    if (n >= 3 && !run.perfect && !giftWaiting && !run.tut) {
+      run.perfect = true;
+      run.over = true;
+      cancelDrag();
+      clearTimeout(run.stuckTimer);
+      const thisRun = run;
+      setTimeout(() => { if (run !== thisRun) return; floatText('Perfect!', 'praise'); sfx.woof(); haptic('HEAVY'); PullFX.burst($('.board-wrap'), '#ffd04a', 22, 140); }, 1000);
+      setTimeout(() => { if (run === thisRun) showGameOver(); }, 2300);
+    }
   }
 
   function freeGift() {
@@ -928,6 +990,11 @@
       return;
     }
     sfx.gameOver(); haptic('HEAVY');
+    // Once, for a player still on their first pup: there's more than Fetch out there.
+    if (!run.tut && state.tutorial.done && !state.tips.morePups && Object.keys(state.pups).length === 1) {
+      state.tips.morePups = true; save();
+      setTimeout(() => toast(`Other pups bring other powers, like clearing blocks or a whole row. ${verb()} at the ${gachaName()}!`), 1600);
+    }
     setTimeout(() => { if (run === thisRun) showGameOver(); }, 650);
   }
 
@@ -960,7 +1027,7 @@
     const nextMilestone = !lvl && MILESTONES.find(([m]) => !state.endless.milestones.includes(m) && g.score < m);
     const mood = `<div class="res-buddy ${lvl ? (got ? 'happy' : 'sad') : (isBest ? 'happy' : 'sad')}" aria-hidden="true">${Pups.renderPup(run.pup, { plain: true })}</div>`;
     const head = mood + (lvl
-      ? `<p class="eyebrow">Level ${lvl.n} · ${got ? 'Cleared' : 'Out of room'}</p>${starRow(got)}
+      ? `<p class="eyebrow">Level ${lvl.n} · ${run.perfect ? 'Perfect!' : got ? 'Cleared' : 'Out of room'}</p>${starRow(got)}
          <p class="go-score">${g.score.toLocaleString()}</p>
          <p class="go-sub">${got ? (got < 3 ? `${(t[got] - g.score).toLocaleString()} more for ${'★'.repeat(got + 1)}` : 'Perfect run!') : `${(t[0] - g.score).toLocaleString()} short of ${t[0].toLocaleString()}`}</p>`
       : `<p class="eyebrow">${isBest ? 'New best score' : 'Out of room'}</p>
@@ -970,7 +1037,7 @@
       ${head}
       ${bones > 0 ? `<p class="go-bones">${BONE_SVG}<span>+${bones.toLocaleString()}</span> ${bones === 1 ? 'bone' : 'bones'}</p>` : ''}
       <div class="stack">
-        ${run.revived || !state.tutorial.done ? '' : '<button type="button" class="btn ad" data-act="revive"><span class="ad-chip">AD</span>Keep playing</button>'}
+        ${run.revived || run.perfect || !state.tutorial.done ? '' : '<button type="button" class="btn ad" data-act="revive"><span class="ad-chip">AD</span>Keep playing</button>'}
         ${run.doubled || bones <= 0 || !state.tutorial.done ? '' : `<button type="button" class="btn ad alt" data-act="double"><span class="ad-chip">AD</span>Double to ${(bones * 2).toLocaleString()} bones</button>`}
         ${lvl ? '<button type="button" class="btn" data-act="collect">Collect</button>'
     : `<button type="button" class="btn" data-act="again">Collect &amp; play again</button>
@@ -1404,15 +1471,47 @@
       ${NOTE_HELP[lvl.note] ? `<p class="go-sub ls-note">New: <b>${lvl.note}</b>. <span>${NOTE_HELP[lvl.note]}</span></p>` : ''}
       <div class="ls-stars">${t.map((v, k) => `<div><span>${'★'.repeat(k + 1)}</span><b>${v.toLocaleString()}</b></div>`).join('')}</div>
       ${giftLine}
+      ${buddyRow()}
       ${bondOf(state.buddy) > 1 ? `<p class="go-sub">${Pups.BY_ID[state.buddy].name}'s bond: <b>${pct(Pups.bondBonus(bondOf(state.buddy)))} score</b></p>` : ''}
       <p class="go-sub">First clear: ${rec && rec.stars ? 'claimed' : reward}${rec ? ` · Best ${rec.best.toLocaleString()}` : ''}</p>
       <div class="stack"><button type="button" class="btn big" data-act="play">Play</button><button type="button" class="btn ghost" data-act="close">Close</button></div>`)
       .onclick = (e) => {
         const a = e.target.closest('[data-act]');
         if (!a) return;
+        if (a.dataset.act === 'buddy') { pickBuddy(() => openLevelSheet(lvl)); return; }
         closeModal();
         if (a.dataset.act === 'play') startRun({ level: lvl });
       };
+  }
+
+  // Who's coming along, right where a level starts: the buddy, its power, and a way to swap.
+  function powerLine(pup) {
+    const rec = state.pups[pup.id] || { level: 1 };
+    const pw = powerOf(pup);
+    return `${pw.name}${pw.passive ? '' : ` ×${Pups.chargesFor(pup, rec.level)}`} · ${pw.desc}`;
+  }
+  function buddyRow() {
+    const pup = Pups.BY_ID[state.buddy];
+    const many = Object.keys(state.pups).length > 1;
+    return `<button type="button" class="ls-buddy" data-act="${many ? 'buddy' : 'none'}">
+      <span class="lsb-face" aria-hidden="true">${Pups.renderPup(pup, { plain: true })}</span>
+      <span class="lsb-info"><b>${pup.name}</b><small>${powerLine(pup)}</small></span>
+      ${many ? '<em>Change</em>' : `<em class="lsb-more">More pups at the ${gachaName()}</em>`}</button>`;
+  }
+  function pickBuddy(done) {
+    const mine = Pups.ROSTER.filter((p) => state.pups[p.id])
+      .sort((a, b) => Gacha.rarityRank(b.rarity) - Gacha.rarityRank(a.rarity));
+    const sheet = openModal(`<p class="eyebrow">Pick your buddy</p>
+      <p class="go-sub">Every pup brings a different power into the run</p>
+      <div class="buddy-pick">${mine.map((p) => `<button type="button" class="bp-row${p.id === state.buddy ? ' on' : ''}" data-pup="${p.id}" style="--rc:${Pups.RARITY[p.rarity].color}">
+        <span class="lsb-face" aria-hidden="true">${Pups.renderPup(p, { plain: true })}</span>
+        <span class="lsb-info"><b>${p.name} <i>${'★'.repeat(Pups.RARITY[p.rarity].stars)}</i></b><small>${powerLine(p)}</small></span></button>`).join('')}</div>
+      <div class="stack"><button type="button" class="btn ghost" data-act="back">Back</button></div>`, { cls: 'buddy-sheet' });
+    sheet.onclick = (e) => {
+      const row = e.target.closest('[data-pup]');
+      if (row) { state.buddy = row.dataset.pup; save(); sfx.woof(); haptic('LIGHT'); track('buddy_pick', { pup: row.dataset.pup, from: 'level' }); refreshAll(); done(); return; }
+      if (e.target.closest('[data-act="back"]')) done();
+    };
   }
 
   $('#btn-giveup').addEventListener('click', () => { track('gave_up', {}); giveUpIfStuck(); });
@@ -1675,12 +1774,21 @@
             ${canAgain() ? `<button type="button" class="btn alt" data-act="again">${again.label}</button>` : ''}
           </div>`,
       }));
+      // First dig in the tutorial: point at the new pup's power and the Make buddy button, so
+      // "every pup brings a different power" lands while the player is looking at one.
+      if (!state.tutorial.done && state.tutorial.step === TUT.DIG && state.buddy !== r.pup.id) {
+        const pw = powerOf(r.pup);
+        setTimeout(() => {
+          if (!sheet.isConnected || !sheet.querySelector('[data-act="buddy"]')) return;
+          coachShow({ text: `${r.pup.name}'s power, ${pw.name}: ${pw.desc}. Make ${r.pup.name} your buddy to bring it into every run!`, spot: '#modal-sheet [data-act="buddy"]', tap: '#modal-sheet [data-act="buddy"]', overSheet: true });
+        }, 700);
+      }
       sheet.onclick = (e) => {
         const act = e.target.closest('[data-act]');
         if (!act) return;
         if (act.dataset.act === 'share') { brag(act); return; }
         if (act.dataset.act === 'buddy') { state.buddy = r.pup.id; save(); sfx.woof(); toast(`${r.pup.name} is your buddy now`); }
-        closeModal(); renderGacha();
+        coachHide(); closeModal(); renderGacha();
         tutorialAfterReveal();
         if (act.dataset.act === 'again') again.run();
       };
@@ -1730,7 +1838,7 @@
       if (!o) {
         return `<button type="button" class="card locked r-${p.rarity}" data-id="${p.id}">
           <div class="card-art">${Pups.renderPup(p, { silhouette: true })}</div>
-          <p class="card-name">???</p><p class="card-meta">${stars(p.rarity)}</p></button>`;
+          <p class="card-name">???</p><p class="card-meta">${stars(p.rarity)}</p><p class="card-power">${powerOf(p).name}</p></button>`;
       }
       return `<button type="button" class="card r-${p.rarity}${state.buddy === p.id ? ' is-buddy' : ''}" data-id="${p.id}">
         <div class="card-art">${Pups.renderPup(p)}</div>
@@ -1925,6 +2033,7 @@
         <label class="switch"><span>Sound</span><input id="set-sound" type="checkbox" ${s.sound ? 'checked' : ''}></label>
         <label class="switch"><span>Music</span><input id="set-music" type="checkbox" ${s.music !== false ? 'checked' : ''}></label>
         <label class="switch"><span>Vibration</span><input id="set-haptics" type="checkbox" ${s.haptics ? 'checked' : ''}></label>
+        <label class="switch"><span>Placement hints in levels</span><input id="set-hints" type="checkbox" ${s.hints !== false ? 'checked' : ''}></label>
         <label class="switch"><span>Language</span><select id="set-lang" class="lang-select">
           <option value="auto" data-no-i18n>${I18N.t('Automatic')}</option>
           ${Object.entries(I18N.LANGS).map(([code, name]) => `<option value="${code}" data-no-i18n ${s.lang === code ? 'selected' : ''}>${name}</option>`).join('')}
@@ -1944,6 +2053,7 @@
     sheet.querySelector('#set-sound').onchange = (e) => { s.sound = e.target.checked; Audio.setSound(s.sound); save(); };
     sheet.querySelector('#set-music').onchange = (e) => { s.music = e.target.checked; Audio.setMusic(s.music); save(); };
     sheet.querySelector('#set-haptics').onchange = (e) => { s.haptics = e.target.checked; Audio.setHaptics(s.haptics); save(); };
+    sheet.querySelector('#set-hints').onchange = (e) => { s.hints = e.target.checked; save(); if (!s.hints) clearHint(); };
     // A new language reloads the page, so every screen is drawn fresh in it.
     sheet.querySelector('#set-lang').onchange = (e) => { s.lang = e.target.value; save(); track('language_set', { lang: s.lang }); location.reload(); };
     const devBox = sheet.querySelector('#set-dev');
@@ -2012,6 +2122,7 @@
   function coachShow(opts) {
     coachOpts = opts;
     coachEl.hidden = false;
+    coachEl.classList.toggle('over-sheet', !!opts.overSheet);
     $('.coach-face').innerHTML = Pups.renderPup(Pups.BY_ID[Pups.STARTER_ID], { plain: true });
     $('.coach-text').textContent = opts.text;
     const spot = $('.coach-spot'), paw = $('.coach-paw'), bubble = $('.coach-bubble');
@@ -2141,7 +2252,10 @@
     // The tutorial is done once the first dig is revealed; the last message is just a goodbye.
     setStep(TUT.KENNEL);
     finishTutorial();
-    coachShow({ text: 'Your pups live in the Kennel. Your buddy brings its power into every run. Have fun!', next: 'Got it' });
+    const b = Pups.BY_ID[state.buddy];
+    coachShow({ text: b.id === Pups.STARTER_ID
+      ? 'Every pup brings a different power. Pick your buddy in the Kennel, or right before any level. Have fun!'
+      : `${b.name}'s ${powerOf(b).name} is on the Power button in every run now. You can swap buddies before any level. Have fun!`, next: 'Got it' });
   }
 
   // ---------------------------------------------------------------- developer tools
@@ -2181,6 +2295,7 @@
       run: () => run,
       redraw: () => { if (run) { renderBoard(); renderTray(); renderScore(); renderBuddyBar(); } },
       pull: (rarity) => { const results = Gacha.pullMany(state, rng, 1, { rarity }); save(); refreshAll(); reveal(results); },
+      place: (i, r, c) => place(i, r, c),
       announce: (id) => announceWorld(Levels.WORLDS.find((w) => w.id === id), () => show('home')),
     };
   }

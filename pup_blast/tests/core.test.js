@@ -122,3 +122,18 @@ test('undo puts the dice back: the same move after a restore deals the same next
   Core.placePiece(g, ...move);
   assert.strictEqual(JSON.stringify(g.tray), dealt);
 });
+
+test('every kind of shape always comes in the same colour, and rotations share it', () => {
+  const g = Core.createGame(7);
+  const seen = {};
+  for (let k = 0; k < 400; k++) {
+    const shape = Core.SHAPES[k % Core.SHAPES.length];
+    const p = Core.makePiece(g, shape);
+    const kind = shape.id === 'dot' ? 'dot' : shape.id[0];
+    seen[kind] = seen[kind] || p.color;
+    assert.strictEqual(p.color, seen[kind], shape.id);
+    assert.ok(p.color >= 1 && p.color <= Core.COLORS);
+  }
+  assert.strictEqual(Core.colorFor(Core.SHAPE_BY_ID.l1), Core.colorFor(Core.SHAPE_BY_ID.l8));
+  assert.notStrictEqual(Core.colorFor(Core.SHAPE_BY_ID.i4h), Core.colorFor(Core.SHAPE_BY_ID.t1));
+});

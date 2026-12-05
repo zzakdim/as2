@@ -60,6 +60,7 @@
       boards: {}, // browser stand-in for Game Center: best score per leaderboard
       review: { last: 0, count: 0 }, // Apple rating prompt: when last asked, how many times
       shop: { starter: false, paid: [] }, // starter pack bought; paid: recent App Store transaction ids already granted
+      tips: {}, // one-time tips already shown, by name
     };
   }
 
@@ -70,7 +71,7 @@
     const out = Object.assign(base, raw);
     const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
     const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-    for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards', 'shop', 'review']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
+    for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards', 'shop', 'review', 'tips']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
     out.bones = Math.max(0, num(out.bones, STARTING_BONES));
     out.best = Math.max(0, num(out.best, 0));
     if (!Array.isArray(out.endless.milestones)) out.endless.milestones = [];

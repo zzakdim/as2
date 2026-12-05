@@ -222,3 +222,8 @@ test('every level note has a help line on the level card', () => {
     assert.ok(block.includes(`'${l.note}'`) || block.includes(`${l.note}:`), `${l.id} note "${l.note}" has no NOTE_HELP entry`);
   }
 });
+
+test('the first level is a quick win: a small 1-star target', () => {
+  const first = Levels.WORLDS[0].levels[0];
+  assert.ok(Levels.starsFor(first)[0] <= 250, `1 star at ${Levels.starsFor(first)[0]}`);
+});
