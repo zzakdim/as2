@@ -250,7 +250,7 @@ function campaign() {
     if (has('cracked')) spec.cracked = [N > 100 ? 5 : 6];
     if (has('fog')) spec.fog = true;
     // Fat jar (pairs): it's extra room, so one fewer spare cup, and the deal must punish careless use of it.
-    if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = 25; spec.casualCap = debut ? 45 : 75; spec.tries = 200; }
+    if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = 25; spec.casualCap = debut ? 45 : 75; spec.tries = 600; }   // trappy deals are rare: search wide
     if (debut) { spec.tutorial = debut.tutorial; }
     if (N === 1) spec.tutorial = 'basics';
     const extras = [...mech].filter((x) => x !== 'customers').map((x) => WORDS[x]);
