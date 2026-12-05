@@ -2,7 +2,8 @@
 
 > **Built so far:** 160 levels on one linear path, each a little harder, with more cups later on (busy shelves
 > scroll). No worlds or bosses: each mechanic debuts on a lesson level, then stays in an ever-changing rotation. Moves and stars are hidden unless switched on in Settings; the game is about solving.
-> Experimental fat jars (dev mode ▸ 🧪 Experiments): one only moves two layers at a time, one never gives back.
+> Fat jars (from level 72) only move two layers at a time, and careless use can lose the level. A one-way jar is
+> still an experiment (dev mode ▸ 🧪 Experiments).
 > Daily Brew, regulars with hearts and notes, café décor (fairy lights, rain, a shop cat), iCloud sync and
 > controller play. Pearls, sparkle soda, tall/half/single jars, locked cups, cracked cups, fog, and customers who take
 > matching jars (leaving an empty coaster). Tutorial, shop, Sakura Twilight look, synthesized sound, iOS app

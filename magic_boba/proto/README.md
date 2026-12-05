@@ -79,9 +79,11 @@ needs an ad, and later levels have a floor on `randomPlayStuckPct` (`minTrap`) s
 - **Finished cups** (lid and straw) can't be picked up again.
 - **Moves and stars** are off by default; the win card just says *Solved!* Settings ▸ *Show moves & stars* brings
   back the move counter, "solved in X · best Y" and star ratings. Stars are still recorded either way.
-- **Experimental fat jars** (dev mode ▸ level map ▸ 🧪 Experiments): a wide gold-rimmed jar. *Pairs* (`×2 only`)
-  takes and gives exactly two layers per pour, so a lone top layer can't move in or out. *One-way* (`no way out`)
-  accepts anything and never pours back out: a bin for junk that can also bury something you needed.
+- **Fat jar** (from level 72): a wide gold-rimmed jar (`×2 only`) that takes and gives exactly two layers per pour,
+  so a lone top layer can't move in or out. Fat-jar levels are chosen so that it matters: the solution uses it, and
+  a careless pour into or out of it loses the level often (`engine.fatTrapRate`, at least 30% of careless pours;
+  20% on the lesson). The *one-way* jar (`no way out`, never pours back out) stays an experiment (dev mode ▸ level
+  map ▸ 🧪 Experiments).
 
 ## Feel: animation & audio (`fx.js`, `audio.js`)
 
