@@ -392,7 +392,9 @@
   //  - prefers productive pours (onto the same flavour, or into an order cup) ~75% of the time
   //  - looks one move ahead and avoids moves that leave no fresh moves at all
   // Returns the % of playthroughs that get stuck without any bonus vials.
-  function casualStuckRate(level, runs = 200, rng = Math.random) {
+  // `carefulFat`: on fat-jar levels, model a player who is careful with the fat jar (the point of the
+  // mechanic): fat-jar pours the solver says would lose are skipped; everything else stays casual.
+  function casualStuckRate(level, runs = 200, rng = Math.random, carefulFat = false) {
     let stuck = 0;
     for (let r = 0; r < runs; r++) {
       let s = initState(level);
@@ -404,6 +406,10 @@
           .map((m) => ({ m, n: applyMove(s, m) }))
           .filter((o) => !seen.has(key(o.n)));
         if (!opts.length) break;
+        if (carefulFat) {
+          const safe = opts.filter(({ m, n }) => !(typeof m[1] === 'number' && (s.kind[m[0]] || s.kind[m[1]])) || solveAny(level, 4000, n).solvable !== false);
+          if (safe.length) opts = safe;
+        }
         const alive = opts.filter((o) => isWon(o.n) || legalMoves(o.n).some((m2) => !seen.has(key(applyMove(o.n, m2)))));
         if (alive.length) opts = alive;
         const productive = opts.filter(({ m }) => typeof m[1] === 'string' || s.cups[m[1]].length > 0);

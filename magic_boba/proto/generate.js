@@ -234,7 +234,7 @@ function campaign() {
     for (const m of mech) last[m] = N;
     const has = (x) => mech.has(x);
     // lessons are gentle: two fewer flavours, two spare cups, no trap floor
-    const flavours = debut ? Math.max(3, n - 2) : n;
+    const flavours = debut ? Math.max(3, n - 2) : mech.has('fat') ? n - 1 : n;   // fat-jar levels are tight: one flavour fewer
     const spec = {
       tier: debut ? debut.lessonTier || 'easy' : tierAt(N), minTrap: debut ? 0 : trapAt(N), fast: N > 36, tries: N > 36 ? 30 : 60,
       empty: debut || N <= 10 || has('fog') || has('cracked') ? 2 : has('tall') || has('locked') || N > 80 ? 1 : 2,
@@ -247,13 +247,13 @@ function campaign() {
     if (has('cracked')) spec.cracked = [N > 100 ? 5 : 6];
     if (has('fog')) spec.fog = true;
     // Fat jar (pairs): it's extra room, so one fewer spare cup, and the deal must punish careless use of it.
-    if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = debut ? 15 : 30; spec.tries = 200; }
+    if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = 25; spec.casualCap = debut ? 45 : 75; spec.tries = 200; }
     if (debut) { spec.tutorial = debut.tutorial; }
     if (N === 1) spec.tutorial = 'basics';
     const extras = [...mech].filter((x) => x !== 'customers').map((x) => WORDS[x]);
     const title = debut ? debut.title : N === 1 ? 'First Pour' : N === LEVEL_COUNT ? 'Grand Finale' : NAMES[names % NAMES.length] + ['', ' II', ' III', ' IV'][Math.floor(names++ / NAMES.length)];
     const note = debut ? debut.note : N === 1 ? 'Tap a cup, then tap where to pour.'
-      : has('customers') ? `Customers${extras.length ? ' with ' + LIST(extras) : ''}.` : extras.length ? `${n} flavours, ${LIST(extras)}.` : `${n} flavours.`;
+      : has('customers') ? `Customers${extras.length ? ' with ' + LIST(extras) : ''}.` : extras.length ? `${flavours} flavours, ${LIST(extras)}.` : `${flavours} flavours.`;
     if (has('customers')) {
       const orders = debut ? ['TTTT', 'MMMM', 'GGGG'] : ordersFor(n, mech, N);
       pack.push(O(id, title, note, orders, Math.round(orders.length * 2.6), { ...spec, empty: debut ? 2 : spec.empty }));
@@ -290,7 +290,7 @@ function generate(spec) {
     catch (e) { if (floor !== 0) continue; }
   }
   // Still nothing fair and solvable: give the shelf one more spare cup and try once more.
-  const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1, ...(spec.fatTrap ? { fatTrap: Math.ceil(spec.fatTrap / 2), tries: 120 } : {}) });
+  const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1, ...(spec.fatTrap ? { fatTrap: Math.ceil(spec.fatTrap / 2), empty: spec.empty, casualCap: 90 } : {}) });
   lvl.stats.extraSpareCup = true;
   return lvl;
 }
@@ -298,12 +298,12 @@ function generate(spec) {
 function generateWith(spec) {
   let best = null;
   const tier = spec.tier || 'normal';
-  const cap = STUCK_CAP[tier];
+  const cap = spec.casualCap ?? STUCK_CAP[tier];   // fat-jar levels set their own: misusing the jar is meant to sink you
   for (let seed = 1; seed <= (spec.tries || 120); seed++) {
     const r = rng(seed * 7919 + [...spec.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 17)); // whole id, any length
     const lvl = spec.kind === 'sort' ? buildSort(spec, r) : buildOrders(spec, r);
     if (!lvl) continue;
-    const casual = Boba.casualStuckRate(lvl, 150, rng(seed));
+    const casual = Boba.casualStuckRate(lvl, spec.fatTrap ? 60 : 150, rng(seed), !!spec.fatTrap);
     if (casual > cap) continue; // too punishing without an ad
     if (spec.minTrap && Boba.trapRate(lvl, 150, rng(seed + 99)) < spec.minTrap) continue; // too forgiving for this point in the game
     let sol = lvl.cups.length <= 8 && !spec.fast ? Boba.solve(lvl, 250000) : { solvable: null };
@@ -321,8 +321,8 @@ function generateWith(spec) {
   }
   if (!best) throw new Error(`No deal for ${spec.id} with casual stuck ≤ ${cap}% and random dead-ends ≥ ${spec.minTrap || 0}%`);
   const trap = Boba.trapRate(best.lvl, 300, rng(best.seed));
-  const casual = Boba.casualStuckRate(best.lvl, 400, rng(best.seed + 1));
-  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, ...meta } = spec;
+  const casual = Boba.casualStuckRate(best.lvl, best.fatTrap != null ? 120 : 400, rng(best.seed + 1), best.fatTrap != null);
+  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, casualCap, ...meta } = spec;
   return {
     ...meta,
     tier,
@@ -332,6 +332,21 @@ function generateWith(spec) {
   };
 }
 
+if (process.argv[2] === '--probe') { // node generate.js --probe 73 [seeds]: why do deals get rejected?
+  const spec = { ...PACK.find((l) => l.id === process.argv[3]), ...JSON.parse(process.argv[5] || '{}') }, seeds = +process.argv[4] || 20;
+  console.log(JSON.stringify(spec));
+  for (let seed = 1; seed <= seeds; seed++) {
+    const r = rng(seed * 7919 + [...spec.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 17));
+    const lvl = spec.kind === 'sort' ? buildSort(spec, r) : buildOrders(spec, r);
+    if (!lvl) { console.log(seed, 'no deal'); continue; }
+    const casual = Boba.casualStuckRate(lvl, spec.fat ? 60 : 150, rng(seed), !!spec.fat);
+    const sol = Boba.solveAny(lvl, 400000);
+    const usesFat = sol.solvable && sol.path.some(([a, b]) => (lvl.kind || [])[a] || (lvl.kind || [])[b]);
+    const fat = lvl.kind ? Boba.fatTrapRate(lvl, 16, rng(seed + 5)) : '-';
+    console.log(seed, 'casual', casual, 'solvable', sol.solvable, 'moves', sol.optimal, 'usesFat', usesFat, 'fatTrap', fat);
+  }
+  process.exit(0);
+}
 const only = process.argv.slice(2);
 const previous = only.length ? require('./levels.json') : [];
 // Cache finished levels by their spec so reruns only redo what changed (levels.cache.json, not shipped).
