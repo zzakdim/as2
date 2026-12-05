@@ -57,7 +57,7 @@ Magic Boba to get the web inspector and console.
 |---|---|---|
 | Bundle ID, team | `project.yml` / Xcode ▸ Signing | `com.example.magicboba` (change it) |
 | In-app purchase | App Store Connect ▸ In-App Purchases ▸ **Non-Consumable** | `BobaVialPassProductID` in `project.yml` (also update `MagicBoba.storekit`) |
-| Game Center | App Store Connect ▸ Game Center | Leaderboard `boba.levels_solved`; achievements `boba.first_win`, `boba.level_20`, `boba.level_40`, `boba.level_60`, `boba.level_80`, `boba.perfect_10`, `boba.regular`, `boba.golden_tip`, `boba.all_stars` |
+| Game Center | App Store Connect ▸ Game Center | Leaderboard `boba.levels_solved`; achievements `boba.first_win`, `boba.level_40`, `boba.level_80`, `boba.level_120`, `boba.level_160`, `boba.perfect_10`, `boba.regular`, `boba.golden_tip`, `boba.all_stars` |
 | Privacy/support pages | Host `magic_boba/site/` (e.g. GitHub Pages) | `BobaPrivacyURL`, `BobaSupportURL` in `project.yml` |
 
 **Testing purchases without App Store Connect:** the Run scheme uses `MagicBoba/Support/MagicBoba.storekit`, so the

@@ -32,7 +32,7 @@ then open `http://<your-computer-ip>:8000/play.html` on the phone.
 node magic_boba/proto/generate.js
 ```
 
-The campaign is one continuous curve of 80 levels, built by `campaign()` in `generate.js` (no worlds, no
+The campaign is one continuous curve of 160 levels, built by `campaign()` in `generate.js` (no worlds, no
 bosses). Each mechanic in `MECHANICS` debuts on a gentle lesson level at its `at` level, is practised on the next
 two levels, and then stays in rotation: each level stacks the mechanics that have waited longest, preferring
 pairings that have been used least, so the mixes keep changing. Flavours (3 → 9), stacked mechanics (0 → 3), the

@@ -1,6 +1,6 @@
 # Magic Boba — Game Design Draft (v0.2)
 
-> **Built so far:** 80 levels on one linear path, each a little harder, with more cups later on (busy shelves
+> **Built so far:** 160 levels on one linear path, each a little harder, with more cups later on (busy shelves
 > scroll). No worlds or bosses: each mechanic debuts on a lesson level, then stays in an ever-changing rotation. Moves and stars are hidden unless switched on in Settings; the game is about solving.
 > Experimental fat jars (dev mode ▸ 🧪 Experiments): one only moves two layers at a time, one never gives back.
 > Daily Brew, regulars with hearts and notes, café décor (fairy lights, rain, a shop cat), iCloud sync and

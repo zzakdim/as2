@@ -7,7 +7,7 @@ import UIKit
 /// Create these in App Store Connect ▸ your app ▸ Game Center (ids must match the game's
 /// `reportGameCenter()` in play.html):
 ///   Leaderboard: boba.levels_solved (classic, high score, integer)
-///   Achievements: boba.first_win, boba.level_20, boba.level_40, boba.level_60, boba.level_80, boba.perfect_10, boba.regular,
+///   Achievements: boba.first_win, boba.level_40, boba.level_80, boba.level_120, boba.level_160, boba.perfect_10, boba.regular,
 ///                 boba.golden_tip, boba.all_stars
 final class GameCenter {
     static let shared = GameCenter()

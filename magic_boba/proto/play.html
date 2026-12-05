@@ -1862,8 +1862,8 @@ function reportGameCenter() {
     'boba.golden_tip': sv.stats.golden ? 100 : 0,
     'boba.all_stars': Math.round(total / (LEVELS.length * 3) * 100),
   };
-  // Milestones along the single path: levels 20, 40, 60 and 80 solved.
-  for (const m of [20, 40, 60, 80]) ach['boba.level_' + m] = Math.min(100, Math.round(solved / Math.min(m, LEVELS.length) * 100));
+  // Milestones along the single path: levels 40, 80, 120 and 160 solved.
+  for (const m of [40, 80, 120, 160]) ach['boba.level_' + m] = Math.min(100, Math.round(solved / Math.min(m, LEVELS.length) * 100));
   for (const [id, percent] of Object.entries(ach)) if (percent > 0) Native.post('gameCenter', { kind: 'achievement', id, percent });
 }
 

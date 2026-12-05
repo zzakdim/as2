@@ -10,7 +10,7 @@ and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
 | Item | Status | Notes |
 |---|---|---|
 | 4.2 Minimum functionality / 4.7 HTML5 games: must not look like a wrapped website | 🟡 | Game is bundled and fully offline, and adds native haptics, Game Center, StoreKit, iCloud sync, game controllers, audio session, consent. Review notes explain this (`store/metadata.md`). Biggest residual risk, see §9 |
-| 2.1 App completeness: no placeholders, no crashes | ✅ / 👤 | 80 levels, no "coming soon" screens. Replace `example.com` links and `com.example` IDs |
+| 2.1 App completeness: no placeholders, no crashes | ✅ / 👤 | 160 levels, no "coming soon" screens. Replace `example.com` links and `com.example` IDs |
 | 2.3 Accurate metadata and screenshots | ✅ | Screenshots are captured from the real game (`store/make_screenshots.js`) |
 | 3.1.1 Purchases through IAP only; non-consumables restorable | 🟡 | StoreKit 2 Vial Pass, **Restore purchases** in Settings, entitlements re-checked from Apple each launch (refunds honoured) |
 | 3.1.2 No paid loot boxes; disclose odds | ✅ | The golden tip is a free in-game coin reward; nothing random is sold |
@@ -103,7 +103,7 @@ and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
 | Age rating answers | ✅ / 👤 | Expected 4+ (answers drafted). Apple's questionnaire changed in 2025–26, so answer the current version |
 | Support and privacy URLs | 👤 | Host `site/` (e.g. GitHub Pages) and put the URLs in `project.yml` |
 | Apple Developer account, bundle ID, signing | 👤 | |
-| Game Center leaderboard + 9 achievements created (ids changed: `boba.levels_solved`, `boba.level_20…80`) | 👤 | IDs in `ios/README.md` |
+| Game Center leaderboard + 9 achievements created (ids changed: `boba.levels_solved`, `boba.level_40…160`) | 👤 | IDs in `ios/README.md` |
 | TestFlight beta with 5–10 players | 👤 | `PLAYTEST.md` |
 | Export compliance | ✅ | `ITSAppUsesNonExemptEncryption = NO` |
 

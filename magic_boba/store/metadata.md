@@ -18,14 +18,14 @@ Copy-paste into App Store Connect. Character limits are Apple's.
 Keywords avoid words already in the name and subtitle (Apple indexes those separately) and avoid competitor names.
 
 ## Promotional text (170, can change without review)
-80 levels on one path, each a little harder. Locked cups, cracked glass and foggy shelves. Can you serve every regular?
+160 levels on one path, each a little harder. Locked cups, cracked glass and foggy shelves. Can you serve every regular?
 
 ## Description
 Welcome to Magic Boba, a cozy little café where the drinks are alive.
 
 Pour, sort and serve! Tap a cup, tap another, and watch the tea flow. Fill every cup with a single flavour, or build exactly the drink your customers ordered. They'll take it right off your shelf.
 
-• 80 levels on a single path, each a little harder than the last, with more cups as you go
+• 160 levels on a single path, each a little harder than the last, with more cups as you go
 • Magic ingredients: pearls always sink, sparkle soda always floats
 • Charming regulars (a frog who loves matcha, a ghost who lives on moon milk) with favourite orders and the odd surprise
 • Satisfying pours with gentle haptics, and sound and music that play along in key
@@ -41,7 +41,7 @@ Pour, sort and serve! Tap a cup, tap another, and watch the tea flow. Fill every
 Made for everyone: colour symbols for colour-blind players, VoiceOver support, and Reduce Motion respected.
 
 ## What's new (1.0)
-Grand opening! 80 levels, a Daily Brew, 4 themes, and a café full of regulars.
+Grand opening! 160 levels, a Daily Brew, 4 themes, and a café full of regulars.
 
 ## App Review notes
 Magic Boba is a native iOS puzzle game. Its gameplay engine is bundled in the app and runs fully offline; nothing

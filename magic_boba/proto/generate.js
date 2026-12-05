@@ -126,35 +126,35 @@ const STUCK_CAP = { easy: 5, normal: 25, tough: 40, hard: 50 };
 
 const S = (id, title, note, colors, empty, target, extra = {}) => ({ id, title, note, kind: 'sort', colors, empty, target, ...extra });
 const O = (id, title, note, orders, target, extra = {}) => ({ id, title, note, kind: 'orders', orders, slots: 2, empty: 0, extraCups: 1, target, ...extra });
-// ---- Campaign: one continuous curve of 80 levels -------------------------------------------
+// ---- Campaign: one continuous curve of 160 levels -------------------------------------------
 // No blocks or bosses. Each mechanic debuts on a gentle lesson level (fewer flavours, nothing else
 // going on), is practised on the next two levels, and from then on stays in rotation: every level
 // stacks the mechanics that have gone longest unused. Flavours, stacked mechanics, the trap floor
 // and the frustration cap all rise smoothly with the level number.
 const FLAV = ['T', 'M', 'G', 'S', 'B', 'R', 'L', 'K', 'W'];
 const cols = (n) => FLAV.slice(0, n);
-const LEVEL_COUNT = 80;
+const LEVEL_COUNT = 160;
 
 // Debut order. `orders: false` = can't go on a customer level (locks and cracks are about finishing cups).
 const MECHANICS = [
-  { id: 'customers', at: 4, tutorial: 'counter', title: 'First Customers', note: 'Make the drink a customer wants. They take the jar!' },
-  { id: 'tall', at: 6, tutorial: 'tall', title: 'Tall Order', note: 'A tall jar holds six.' },
-  { id: 'pearls', at: 9, tutorial: 'pearls', title: 'Sinking Feeling', note: 'Pearls sink under any drink.' },
-  { id: 'half', at: 12, tutorial: 'jars', title: 'Half Jar', note: 'A half jar holds two. Empty it to finish.' },
-  { id: 'locked', at: 15, tutorial: 'locked', title: 'Locked Cup', note: 'The locked cup opens after you finish a cup.', orders: false },
-  { id: 'vault', at: 18, tutorial: 'vault', title: 'The Vault', note: 'A cup of drinks stays locked until two cups are done.', orders: false },
-  { id: 'single', at: 21, tutorial: 'single', title: 'Tiny Jar', note: 'A single jar holds one layer. Empty it to finish.' },
-  { id: 'soda', at: 24, tutorial: 'soda', title: 'Fizzy Hello', note: 'Sparkle soda floats to the top.' },
-  { id: 'cracked', at: 28, tutorial: 'cracked', title: 'Cracked Cup', note: 'The cracked cup only takes a few more pours.', orders: false },
-  { id: 'fog', at: 32, tutorial: 'fog', title: 'Into the Fog', note: 'Lower layers hide in the fog until you uncover them.' },
+  { id: 'customers', at: 8, tutorial: 'counter', title: 'First Customers', note: 'Make the drink a customer wants. They take the jar!' },
+  { id: 'tall', at: 12, tutorial: 'tall', title: 'Tall Order', note: 'A tall jar holds six.' },
+  { id: 'pearls', at: 18, tutorial: 'pearls', title: 'Sinking Feeling', note: 'Pearls sink under any drink.' },
+  { id: 'half', at: 24, tutorial: 'jars', title: 'Half Jar', note: 'A half jar holds two. Empty it to finish.' },
+  { id: 'locked', at: 30, tutorial: 'locked', title: 'Locked Cup', note: 'The locked cup opens after you finish a cup.', orders: false },
+  { id: 'vault', at: 36, tutorial: 'vault', title: 'The Vault', note: 'A cup of drinks stays locked until two cups are done.', orders: false },
+  { id: 'single', at: 42, tutorial: 'single', title: 'Tiny Jar', note: 'A single jar holds one layer. Empty it to finish.' },
+  { id: 'soda', at: 48, tutorial: 'soda', title: 'Fizzy Hello', note: 'Sparkle soda floats to the top.' },
+  { id: 'cracked', at: 56, tutorial: 'cracked', title: 'Cracked Cup', note: 'The cracked cup only takes a few more pours.', orders: false },
+  { id: 'fog', at: 64, tutorial: 'fog', title: 'Into the Fog', note: 'Lower layers hide in the fog until you uncover them.' },
 ];
-const PRACTICE = 2;                                                        // levels after a debut that reuse it
+const PRACTICE = 3;                                                        // levels after a debut that reuse it
 const flavoursAt = (N) => Math.min(9, Math.round(3 + 6 * Math.sqrt((N - 1) / (LEVEL_COUNT - 1))));   // 3 → 9, fast early, gentle late
-const stackAt = (N) => (N < 6 ? 0 : N < 16 ? 1 : N < 40 ? 2 : 3);       // older mechanics mixed into a level
-const tierAt = (N) => (N <= 3 ? 'easy' : N <= 25 ? 'normal' : N <= 60 ? 'tough' : 'hard');
-const trapAt = (N) => (N <= 6 ? 0 : Math.min(30, Math.round(N * 0.42)));
+const stackAt = (N) => (N < 12 ? 0 : N < 32 ? 1 : N < 80 ? 2 : 3);       // older mechanics mixed into a level
+const tierAt = (N) => (N <= 5 ? 'easy' : N <= 50 ? 'normal' : N <= 120 ? 'tough' : 'hard');
+const trapAt = (N) => (N <= 10 ? 0 : Math.min(30, Math.round(N * 0.21)));
 
-const NAMES = ['Warm Up', 'Easy Does It', 'Busy Counter', 'Tight Shelf', 'Big Shelf', 'Night Market', 'Lantern Line',
+const NAMES = ['Warm Up', 'Gentle Start', 'Busy Counter', 'Tight Shelf', 'Big Shelf', 'Night Market', 'Lantern Line',
   'Velvet Hour', 'Rainy Window', 'Cozy Corner', 'Paper Lanterns', 'Sugar Moon', 'Quiet Queue', 'Steam & Stars', 'Honey Lamp',
   'Blossom Rush', 'Owl Shift', 'Kettle Song', 'Ginger Glow', 'Lamp Lighter', 'Plum Rain', 'Fox Hour', 'Frog Pond',
   'Witching Tea', 'Ghost Story', 'Mushroom Ring', 'Bunny Hop', 'Dragon Steam', 'Cinnamon Drift', 'Tea Leaf Reading',
@@ -162,7 +162,17 @@ const NAMES = ['Warm Up', 'Easy Does It', 'Busy Counter', 'Tight Shelf', 'Big Sh
   'Moth Lantern', 'Copper Kettle', 'Silver Spoon', 'Comet Tail', 'Brew Storm', 'Last Orders', 'Lucky Cat', 'Midnight Garden',
   'Aurora Pour', 'Star Anise', 'Wishing Well', 'Long Night', 'Golden Hour', 'Starlit Shelf', 'Midnight Rush', 'Party Order',
   'Grand Brew', 'Night Tea', 'Petal Drift', 'Teacup Parade', 'Sleepy Owl', 'Rooftop Tea', 'Pumpkin Spice', 'Lavender Haze',
-  'Little Dipper', 'Cloud Nine', 'Peony Path', 'Twilight Tray', 'Busy Bees', 'Full Moon'];
+  'Little Dipper', 'Cloud Nine', 'Peony Path', 'Twilight Tray', 'Busy Bees', 'Full Moon',
+  'Maple Syrup', 'Hot Cocoa', 'Rose Garden', 'Pine Needles', 'Rain Boots', 'Woolly Socks', 'Fireside', 'Candlelight',
+  'Morning Dew', 'Sea Breeze', 'Tide Pool', 'Lighthouse', 'Harbor Lights', 'Moon Lantern', 'Coral Reef', 'Seashell',
+  'Clover Field', 'Bramble Path', 'Acorn Cap', 'Hedgehog Hollow', 'Badger Den', 'Robin Song', 'Wren Nest', 'Sparrow Hop',
+  'Cherry Orchard', 'Apple Cart', 'Pear Tree', 'Fig Jam', 'Honeycomb', 'Butter Toast', 'Sugar Cube', 'Vanilla Bean',
+  'Mint Leaf', 'Sage Smoke', 'Chamomile', 'Jasmine Night', 'Oolong Hill', 'Rooibos Sunset', 'Hibiscus', 'Yuzu Zest',
+  'Paper Crane', 'Origami Boat', 'Wind Chime', 'Music Box', 'Pocket Watch', 'Old Library', 'Ink & Quill', 'Map Room',
+  'Clock Tower', 'Bell Tower', 'Cobblestones', 'Market Day', 'Fair Lights', 'Carousel', 'Kite Day', 'Picnic Blanket',
+  'Hammock', 'Stargazer', 'Meteor Shower', 'Polar Lights', 'Ice Skates', 'Sleigh Bells', 'Hearth & Home', 'Last Light',
+  'Velvet Night', 'Plum Blossom', 'Rice Paper', 'Bamboo Grove', 'Lotus Pond', 'Koi Pond', 'Stone Bridge', 'Misty Valley',
+  'Fern Gully', 'Moss Garden', 'Lilac Lane', 'Bluebell Wood', 'Daisy Chain', 'Marigold', 'Sunflower Row', 'Poppy Field', 'Thistle Down'];
 
 const LIST = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 const WORDS = { customers: 'customers', tall: 'a tall jar', pearls: 'pearls', half: 'a half jar', locked: 'a locked cup', vault: 'a vault',
@@ -177,7 +187,7 @@ function ordersFor(n, mech, N) {
     const f = fl[i % fl.length], g = fl[(i + 2) % fl.length];
     if (mech.has('pearls') && i % 3 === 0) out.push('P' + f.repeat(3));
     else if (mech.has('soda') && i % 3 === 1) out.push(f.repeat(i % 2 ? 3 : 2) + 'F'.repeat(i % 2 ? 1 : 2));
-    else if (N > 14 && i === count - 1) out.push(f + f + g + g);                // a layered drink
+    else if (N > 28 && i === count - 1) out.push(f + f + g + g);                // a layered drink
     else out.push(f.repeat(4));
   }
   return out;
@@ -191,6 +201,7 @@ function campaign() {
     const known = MECHANICS.filter((m) => m.at <= N);
     const debut = MECHANICS.find((m) => m.at === N);
     const mech = new Set();
+    const ordersOk = (m, set) => !((set.has('customers') || m.id === 'customers') && [...set, m.id].some((x) => MECHANICS.find((y) => y.id === x).orders === false));
     if (debut) mech.add(debut.id);
     else {
       // practise the newest mechanic, then fill up with whatever has waited longest (newer first on ties)
@@ -199,7 +210,6 @@ function campaign() {
       // Then fill up: each pick weighs how long a mechanic has waited against how many new pairings
       // it makes with what's already chosen (rarely paired = better; an exact repeat of an earlier mix is
       // discouraged), so the mixes keep changing instead of cycling.
-      const ordersOk = (m, set) => !((set.has('customers') || m.id === 'customers') && [...set, m.id].some((x) => MECHANICS.find((y) => y.id === x).orders === false));
       while (mech.size < stackAt(N)) {
         let best = null, bestScore = -Infinity;
         for (const m of known) {
@@ -214,6 +224,8 @@ function campaign() {
         mech.add(best.id);
       }
     }
+    // Safety net: anything about to go 8 levels unseen joins this level, even past the stack size.
+    for (const m of known) if (!mech.has(m.id) && N - (last[m.id] ?? m.at) >= 7 && ordersOk(m, mech)) mech.add(m.id);
     for (const x of mech) for (const y of mech) if (x < y) pairs.set(x + '+' + y, (pairs.get(x + '+' + y) || 0) + 1);
     combos.add([...mech].sort().join('+'));
     for (const m of mech) last[m] = N;
@@ -221,20 +233,20 @@ function campaign() {
     // lessons are gentle: two fewer flavours, two spare cups, no trap floor
     const flavours = debut ? Math.max(3, n - 2) : n;
     const spec = {
-      tier: debut ? 'easy' : tierAt(N), minTrap: debut ? 0 : trapAt(N), fast: N > 18, tries: N > 18 ? 30 : 60,
-      empty: debut || N <= 5 || has('fog') || has('cracked') ? 2 : has('tall') || has('locked') || N > 40 ? 1 : 2,
+      tier: debut ? 'easy' : tierAt(N), minTrap: debut ? 0 : trapAt(N), fast: N > 36, tries: N > 36 ? 30 : 60,
+      empty: debut || N <= 10 || has('fog') || has('cracked') ? 2 : has('tall') || has('locked') || N > 80 ? 1 : 2,
     };
     if (has('tall')) spec.tall = 1;
     const jars = [...(has('half') ? [2] : []), ...(has('single') ? [1] : [])];
     if (jars.length) spec.jars = jars;
-    if (has('locked')) spec.lockEmpty = [N > 50 ? 2 : 1];
+    if (has('locked')) spec.lockEmpty = [N > 100 ? 2 : 1];
     if (has('vault')) spec.lockDealt = [2];
-    if (has('cracked')) spec.cracked = [N > 50 ? 5 : 6];
+    if (has('cracked')) spec.cracked = [N > 100 ? 5 : 6];
     if (has('fog')) spec.fog = true;
     if (debut) { spec.tutorial = debut.tutorial; }
     if (N === 1) spec.tutorial = 'basics';
     const extras = [...mech].filter((x) => x !== 'customers').map((x) => WORDS[x]);
-    const title = debut ? debut.title : N === 1 ? 'First Pour' : N === LEVEL_COUNT ? 'Grand Finale' : NAMES[names++ % NAMES.length];
+    const title = debut ? debut.title : N === 1 ? 'First Pour' : N === LEVEL_COUNT ? 'Grand Finale' : NAMES[names % NAMES.length] + ['', ' II', ' III', ' IV'][Math.floor(names++ / NAMES.length)];
     const note = debut ? debut.note : N === 1 ? 'Tap a cup, then tap where to pour.'
       : has('customers') ? `Customers${extras.length ? ' with ' + LIST(extras) : ''}.` : extras.length ? `${n} flavours, ${LIST(extras)}.` : `${n} flavours.`;
     if (has('customers')) {
