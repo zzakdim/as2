@@ -125,7 +125,7 @@
       case 'bat': return both(`<path d="M34 32 C23 25 21 6 31 3 C42 0 51 12 51 25 Z" fill="${c}" ${L}/><path d="M36 26 C29 21 28 10 33 8 C40 7 46 15 46 23 Z" fill="${pink}"/>`);
       case 'tiny': return both(`<path d="M36 26 C34 19 35 12 38 8 C44 11 49 16 51 22 Z" fill="${c}" ${L}/><path d="M39 22 C38 18 38 15 40 12 C43 14 46 17 47 20 Z" fill="${pink}"/>`);
       // Dumpling's ears: a soft rounded tip gathered into a narrow waist by a scrunchie, the back of the band behind the ear.
-      case 'scrunch': return both(`<g transform="${EAR_SCRUNCH}">${L ? scrunchRing(l, false) : ''}<path d="M-9 15 C-6 9 -4.5 5 -4 0 C-8 -3 -11 -7 -11 -11 C-9 -15 -4 -20 -0.5 -23 C1 -23.8 2 -23.4 2.6 -22 C6 -17 10 -11 10.5 -7 C10.5 -3 7 -1 4 0 C4.5 5 6.5 9 9 15 Z" fill="${c}" ${L}/><path d="M-1.5 -5.5 C-4.5 -7.5 -6.5 -9.5 -6.5 -11.5 C-5 -14 -2.5 -16.8 -0.4 -18 C2.4 -14.5 5 -10.5 5.5 -7.5 C3 -5.8 0.5 -5.4 -1.5 -5.5 Z" fill="${inner}"/></g>`);
+      case 'scrunch': return both(`<g transform="${EAR_SCRUNCH}">${L ? scrunchRing(l, false) : ''}<path d="M-11 15 C-8.5 9 -7 5 -6.5 0 C-9 -3 -11.5 -7 -11.5 -11 C-9 -15 -4 -20 -0.5 -23 C1 -23.8 2 -23.4 2.6 -22 C6 -17 10 -11 10.5 -7 C11 -3 8.5 -1 6.5 0 C7 5 8.5 9 11 15 Z" fill="${c}" ${L}/><path d="M-1.5 -5.5 C-4.5 -7.5 -6.5 -9.5 -6.5 -11.5 C-5 -14 -2.5 -16.8 -0.4 -18 C2.4 -14.5 5 -10.5 5.5 -7.5 C3 -5.8 0.5 -5.4 -1.5 -5.5 Z" fill="${inner}"/></g>`);
       case 'tipped': return both(`<path d="M32 34 C30 24 32 15 36 10 C44 12 51 19 53 26 Z" fill="${c}" ${L}/><path d="M36 10 C40 12 45 14 47 18 C42 20 38 17 36 10 Z" fill="${l.light}"/>`);
       case 'flop': return both(`<path d="M39 21 C25 19 16 37 17 57 C18 72 32 76 35 63 C38 51 40 37 43 25 Z" fill="${c}" ${L}/>`);
       case 'drop': return both(`<path d="M37 21 C26 21 21 33 22 46 C23 56 33 58 38 49 C42 41 43 31 41 24 Z" fill="${c}" ${L}/>`);
@@ -177,13 +177,13 @@
   // Half of a puffy hair tie around the ear's waist: the back half goes behind the ear, the front half over it.
   function scrunchRing(l, front) {
     const c = l.scrunchies || '#f7a8c4', edge = shade(c, -0.35);
-    let out = front ? '' : `<ellipse rx="8" ry="2.6" fill="${shade(c, -0.2)}"/>`;
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
+    let out = front ? '' : `<ellipse rx="10" ry="3" fill="${shade(c, -0.2)}"/>`;
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
       if ((Math.sin(a) >= 0) !== front) continue;
-      out += `<circle cx="${(Math.cos(a) * 8).toFixed(1)}" cy="${(Math.sin(a) * 2.8).toFixed(1)}" r="3.1" fill="${c}" stroke="${edge}" stroke-width="1.1"/>`;
+      out += `<circle cx="${(Math.cos(a) * 10).toFixed(1)}" cy="${(Math.sin(a) * 3.2).toFixed(1)}" r="3.1" fill="${c}" stroke="${edge}" stroke-width="1.1"/>`;
     }
-    if (front) out += `<path d="M-5.5 2.4 Q0 4.6 5.5 2.4" stroke="${shade(c, 0.45)}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+    if (front) out += `<path d="M-7 2.8 Q0 5.2 7 2.8" stroke="${shade(c, 0.45)}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
     return out;
   }
   function scrunchieSvg(l) {
