@@ -170,7 +170,7 @@ const PACK = [
   L('S', 'Eight Teas', 'Eight flavours and a locked helper: scroll if you need to.', cols(8), { empty: 2, lockEmpty: [2], target: 21, fast: true, tries: 25 }),
   L('S', 'Sink & Float', 'Pearls sink, soda floats, and a tall jar.', ['F', 'P', ...cols(4)], { empty: 1, tall: 1, target: 15, fast: true, tries: 30 }),
   L('O', 'Party Order', 'Pearls, tea, fizz and a cracked cup.', ['PTTF', 'PMMF', 'SSSS', 'GGGF', 'BBBB'], { empty: 2, cracked: [8], target: 15, tries: 80, tier: 'tough' }),
-  L('S', 'Brittle Glass', 'Pearls, a cracked spare and a vault.', ['P', ...cols(6)], { empty: 2, cracked: [5], lockDealt: [2], target: 19, fast: true, tries: 25 }),
+  L('S', 'Brittle Glass', 'A cracked spare and a vault.', cols(6), { empty: 2, cracked: [6], lockDealt: [2], target: 17, fast: true, tries: 60, tier: 'tough' }),
   L('S', 'Grand Brew', 'Pearls, soda and four teas.', ['F', 'P', ...cols(4)], { empty: 1, jars: [2], target: 16, fast: true, tries: 30 }),
   L('O', 'Grand Opening', 'The whole town is here.', ['PTTF', 'MMMF', 'PGGF', 'SSSS', 'BBBB', 'RRRR'], { empty: 2, jars: [1], target: 18, fast: true, tries: 25 }),
   // 31–40: fog, over everything you already know
