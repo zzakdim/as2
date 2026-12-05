@@ -67,6 +67,16 @@
   const dev = () => ALLOW_DEV && state.settings.dev;
   // Tester builds start with dev mode on, so a wiped save (new device, cleared browser data) never hides the tools.
   if (ALLOW_DEV && firstBoot) { state.settings.dev = true; save(); }
+  // Dev mode owns every pup (new ones included, so they show up after an update), unless the
+  // tester chose "Back to starter only" to try the dig flow from scratch.
+  function devUnlockAll() {
+    if (!dev() || state.settings.devStarter) return false;
+    let added = false;
+    Pups.ROSTER.forEach((p) => { if (!state.pups[p.id]) { state.pups[p.id] = { level: 1, dupes: 0 }; added = true; } });
+    if (added) save();
+    return added;
+  }
+  devUnlockAll();
 
   // Anonymous play statistics (TelemetryDeck). Browser previews and developer mode count as test data.
   const APP_VERSION = '1.1';
@@ -246,7 +256,7 @@
   // Level 1 greets the starter by whatever the player named him.
   { const first = Levels.WORLDS[0].levels[0]; if (/Mochi/.test(first.name)) { const t = first.name; Object.defineProperty(first, 'name', { configurable: true, get: () => t.replace('Mochi', Pups.BY_ID[Pups.STARTER_ID].name) }); } }
   window.PB.wearFor = (p) => (state.pups[p.id] && state.pups[p.id].wear) || null;
-  const ownsCosmetic = (c) => !!state.pups[c.from];
+  const ownsCosmetic = (c) => dev() || !!state.pups[c.from];
   const pct = (b) => `+${Math.round(b * 100)}%`;
   function bondText(id) {
     const b = bondOf(id);
@@ -1613,7 +1623,7 @@
     weekly.querySelector('.label').textContent = wLeft > 0
       ? `Weekly ${verb().toLowerCase()} · ${Pups.RARITY[ECON.WEEKLY_MIN_RARITY].label} or better`
       : `Next weekly ${verb().toLowerCase()} in ${fmtWait(State.msToNextWeek(Date.now()))}`;
-    $('#btn-invite').hidden = !inviteReady() || !state.tutorial.done;
+    $('#btn-invite').hidden = !inviteReady() || !(state.tutorial.done || dev());
     const free = $('#btn-pull-free');
     const left = state.daily.freePullsLeft;
     free.hidden = ECON.DAILY_AD_PULLS <= 0;
@@ -1622,7 +1632,7 @@
     $('#bone-pulls').hidden = !ECON.BONE_PULLS;
     $('#btn-pull-1').disabled = state.bones < Gacha.COST_1;
     $('#btn-pull-10').disabled = state.bones < Gacha.COST_10;
-    $('#btn-shop').hidden = !ECON.BONE_PULLS || !state.tutorial.done;
+    $('#btn-shop').hidden = !ECON.BONE_PULLS || !(state.tutorial.done || dev());
     $('#btn-shop').classList.toggle('nudge', state.bones < Gacha.COST_1);
     $('#pity').textContent = digMode() ? 'Every dig finds a pup. Rarer pups glow brighter!' : 'Every capsule holds a pup!';
   }
@@ -2021,7 +2031,7 @@
   document.querySelectorAll('.bones-pill').forEach((el) => {
     el.setAttribute('role', 'button');
     el.tabIndex = 0;
-    el.addEventListener('click', () => { if (!state.tutorial.done) return; Audio.unlock(); sfx.tap(); openShop(); });
+    el.addEventListener('click', () => { if (!state.tutorial.done && !dev()) return; Audio.unlock(); sfx.tap(); openShop(); });
   });
   $('#btn-shop').addEventListener('click', () => { Audio.unlock(); sfx.tap(); openShop(state.bones < Gacha.COST_1 ? 'Need more bones?' : ''); });
 
@@ -2057,7 +2067,7 @@
     // A new language reloads the page, so every screen is drawn fresh in it.
     sheet.querySelector('#set-lang').onchange = (e) => { s.lang = e.target.value; save(); track('language_set', { lang: s.lang }); location.reload(); };
     const devBox = sheet.querySelector('#set-dev');
-    if (devBox) devBox.onchange = (e) => { s.dev = e.target.checked; save(); renderDevButton(); if (s.dev) toast('Developer mode on. Tap DEV for tools.'); };
+    if (devBox) devBox.onchange = (e) => { s.dev = e.target.checked; save(); renderDevButton(); if (s.dev) { devUnlockAll(); refreshAll(); toast('Developer mode on: everything unlocked. Tap DEV for tools.'); } };
     sheet.onclick = (e) => {
       const a = e.target.closest('[data-act]');
       if (!a) return;
@@ -2345,12 +2355,12 @@
       let msg = '';
       if (act === 'bones') { state.bones += 1000; msg = '+1,000 bones'; }
       if (act === 'pulls') { state.weekly.pullsLeft = Gacha.ECONOMY.WEEKLY_FREE_PULLS; state.daily.freePullsLeft = Gacha.ECONOMY.DAILY_AD_PULLS; msg = 'Free pulls refilled'; }
-      if (act === 'unlock') { Pups.ROSTER.forEach((p) => { if (!state.pups[p.id]) state.pups[p.id] = { level: 1, dupes: 0 }; }); msg = 'All pups unlocked'; }
+      if (act === 'unlock') { state.settings.devStarter = false; Pups.ROSTER.forEach((p) => { if (!state.pups[p.id]) state.pups[p.id] = { level: 1, dupes: 0 }; }); msg = 'All pups unlocked'; }
       if (act === 'max') { Pups.ROSTER.forEach((p) => { state.pups[p.id] = Object.assign(state.pups[p.id] || {}, { level: Pups.MAX_LEVEL, dupes: 0 }); }); msg = 'All pups at max level'; }
       if (act === 'pity') { state.pity = { sinceEpic: 0, sinceLegendary: 0 }; msg = 'Pity reset'; }
       if (act === 'levels') { state.levels = {}; state.gifts = {}; state.sweeps = {}; msg = 'Level progress reset (dev mode unlocks every level)'; }
       if (act === 'tutorial') { state.tutorial = { step: 0, done: false }; save(); closeModal(); run = null; startTutorial(); return; }
-      if (act === 'starter') { state.pups = { [Pups.STARTER_ID]: { level: 1, dupes: 0 } }; state.buddy = Pups.STARTER_ID; msg = 'Collection reset to Mochi'; }
+      if (act === 'starter') { state.settings.devStarter = true; state.pups = { [Pups.STARTER_ID]: { level: 1, dupes: 0 } }; state.buddy = Pups.STARTER_ID; msg = 'Collection reset to Mochi (stays until Unlock all pups)'; }
       if (act.startsWith('pull-')) {
         const results = Gacha.pullMany(state, rng, 1, { rarity: act.slice(5) });
         save(); closeModal(); refreshAll(); reveal(results);
