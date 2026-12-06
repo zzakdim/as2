@@ -176,6 +176,7 @@
   function show(name) {
     screens.forEach((s) => { $('#screen-' + s).hidden = s !== name; });
     if (state.tutorial.done && coachOpts) coachHide(); // the goodbye bubble doesn't follow you around
+    if (name === 'home') setTimeout(maybeDaily, 450);
     // Music follows the place: each world has its own tune, everywhere else plays the home one.
     Audio.setTheme(name === 'map' ? mapWorld : name === 'game' && run && run.lvl ? run.lvl.world : 'home');
     const el = $('#screen-' + name);
@@ -2114,6 +2115,55 @@
     if (b.dataset.act === 'shop') { Audio.unlock(); sfx.tap(); track('shop_nudge_tap', {}); openShop(); }
   });
 
+  // ---- Daily treats: a 7-day calendar on the home screen. Today's reward waits (State.rollDaily) until
+  // the player taps Claim; a reward left unclaimed is paid out the next day anyway.
+  const DIG_TICKET = '<svg class="dt-dig" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" fill="#ffd04a" stroke="#8a5a00" stroke-width="1.4"/><path d="M9 9.5l3 5 3-5" fill="none" stroke="#8a5a00" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function maybeDaily() {
+    if (!state.daily.unclaimed || !state.tutorial.done || run || !$('#modal').hidden || $('#screen-home').hidden) return;
+    openDaily();
+  }
+  function openDaily() {
+    const today = state.daily.unclaimed;
+    if (!today) return;
+    hideShopNudge();
+    const R = State.DAILY_REWARDS;
+    const tile = (r, k) => {
+      const d = k + 1, cls = d < today.day ? 'done' : d === today.day ? 'today' : '';
+      const dayLabel = `Day ${d}`;
+      return `<div class="dt-day ${cls}${r.dig ? ' big' : ''}" data-day="${d}">
+        <span class="dt-label">${dayLabel}</span>
+        <span class="dt-icons">${r.dig ? DIG_TICKET : ''}${BONE_SVG}</span>
+        <b>${r.bones}</b>${r.dig ? `<span class="dt-extra">+ free ${verb().toLowerCase()}</span>` : ''}
+      </div>`;
+    };
+    const sheet = openModal(`<p class="eyebrow">Daily treats</p>
+      <p class="dt-title">Day ${today.day} of 7</p>
+      <div class="dt-grid">${R.map(tile).join('')}</div>
+      <p class="fine">Come back each day for a bigger treat. Miss a day and you pick up where you left off.</p>
+      <div class="stack"><button type="button" class="btn" data-act="claim">Claim</button></div>`, { cls: 'daily' });
+    sheet.onclick = (e) => {
+      const b = e.target.closest('[data-act="claim"]');
+      if (!b || b.disabled) return;
+      b.disabled = true;
+      const got = State.claimDaily(state);
+      save(); renderBones();
+      if (!got) { closeModal(); return; }
+      Audio.unlock(); sfx.coin(); haptic('MEDIUM');
+      const t = sheet.querySelector('.dt-day.today');
+      if (t) { t.classList.add('claimed'); PullFX.burst(t, '#ffd04a', got.dig ? 16 : 10, 70); }
+      if (got.dig) { sfx.ding(5); hapticNotify('SUCCESS'); }
+      track('daily_claim', { day: got.day, streak: state.daily.streak, _value: got.bones });
+      setTimeout(() => { closeModal(); renderHome(); if (got.dig) toast(`A free ${verb().toLowerCase()} is waiting at the ${gachaName()}!`); }, 900);
+    };
+  }
+
+  // "+32% bones": the pack's real extra bones per dollar against the smallest pack (Store.bonusPercent).
+  function bonusChip(key) {
+    const pct = store.packBonus(key);
+    if (pct < 5) return '';
+    const label = `+${pct}% bones`;
+    return `<span class="sp-bonus">${label}</span>`;
+  }
   function openShop(note) {
     const P = Store.PACKS;
     const keys = Object.keys(P).filter((k) => !(P[k].once && state.shop.starter));
@@ -2122,6 +2172,7 @@
       return `<button type="button" class="shop-pack${p.once ? ' starter' : ''}" data-pack="${k}">
         ${p.once ? '<span class="sp-badge">Starter Pack</span>' : p.tag ? `<span class="sp-badge">${p.tag}</span>` : ''}
         <span class="sp-amt">${BONE_SVG}<b>${p.bones.toLocaleString()}</b></span>
+        ${bonusChip(k)}
         ${p.epic ? `<span class="sp-extra">+ Epic ${verb().toLowerCase()}</span>` : ''}
         <span class="sp-price">${store.packPrice(k)}</span></button>`;
     };
@@ -2505,6 +2556,7 @@
         <button type="button" class="btn ghost small" data-dev="mechtips">Replay mechanic tips</button>
         <button type="button" class="btn ghost small" data-dev="levels">Reset level progress</button>
         <button type="button" class="btn ghost small" data-dev="perfect">Watch 3-star finish</button>
+        <button type="button" class="btn ghost small" data-dev="daily">Next daily treat</button>
       </div>
       <p class="eyebrow">Pull a specific rarity</p>
       <div class="dev-grid four">
@@ -2551,6 +2603,7 @@
         save(); closeModal(); openDev(); return;
       }
       // Plays the 3-star celebration on the current board (or a fresh Endless one) without ending the run.
+      if (act === 'daily') { state.daily.date = ''; State.rollDaily(state, Date.now()); save(); closeModal(); run = null; show('home'); return; }
       if (act === 'perfect') {
         closeModal();
         const go = () => perfectFinish(() => {});
@@ -2580,13 +2633,13 @@
   }
 
   // ---------------------------------------------------------------- boot
-  $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal' && !$('#modal-sheet').classList.contains('gameover') && !$('#modal-sheet').classList.contains('reveal')) closeModal(); });
+  $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal' && !$('#modal-sheet').classList.contains('gameover') && !$('#modal-sheet').classList.contains('reveal') && !$('#modal-sheet').classList.contains('daily')) closeModal(); });
   renderGachaTheme();
   show('home');
   renderDevButton();
   if (!state.tutorial.done) startTutorial();
   if (!state.tutorial.done) { /* no toasts over the tutorial */ } else if (newWeek) setTimeout(() => toast(`Your weekly ${verb().toLowerCase()} is ready at the ${gachaName()}`), 500);
-  else if (loginBonus) setTimeout(() => toast(`Daily treat: +${loginBonus} bones${state.daily.streak > 1 ? ` · ${state.daily.streak}-day streak` : ''}`), 500);
+  // (today's login reward waits on the home screen as the daily calendar: see maybeDaily)
 
   // Phones resume apps from the background for days: roll the day and week over on resume too.
   document.addEventListener('visibilitychange', () => {
@@ -2600,6 +2653,6 @@
     if (!$('#screen-gacha').hidden) renderGacha();
     if (!state.tutorial.done) return;
     if (week) toast(`Your weekly ${verb().toLowerCase()} is ready at the ${gachaName()}`);
-    else toast(`Daily treat: +${bonus} bones${state.daily.streak > 1 ? ` · ${state.daily.streak}-day streak` : ''}`);
+    if (bonus && !$('#screen-home').hidden) maybeDaily();
   });
 })();

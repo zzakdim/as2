@@ -979,6 +979,7 @@ body:has(#modal:not([hidden])) .coach:not(.over-sheet), body:has(#modal:not([hid
 .starter .sp-amt { font-size: 26px; }
 .sp-amt .bone { width: 24px; height: 24px; }
 .sp-extra { font-size: 13px; color: var(--ink); }
+.sp-bonus { font-size: 12px; font-weight: 800; color: #1f5a33; background: #9fdcb4; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .sp-price { margin-top: 4px; background: var(--accent); color: #2a1630; border-radius: 999px; padding: 4px 14px; font-size: 15px; }
 .sp-badge { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); white-space: nowrap;
   background: var(--bone); color: #2a1630; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 9px; }
@@ -1159,3 +1160,22 @@ body:has(#modal:not([hidden])) .coach:not(.over-sheet), body:has(#modal:not([hid
 @keyframes pfGlow { 50% { transform: translate(-50%, -50%) scale(1.5); } }
 .perfect-fx.quick .pf-dim, .perfect-fx.quick .pf-star, .perfect-fx.quick .pf-title span { animation: none; opacity: 1; }
 .perfect-fx.quick .pf-rays, .perfect-fx.quick .pf-shine { display: none; }
+
+/* ---------- Daily treats calendar */
+.dt-title { margin: 0 0 4px; font: 900 24px/1.1 var(--display); color: var(--bone); }
+.dt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin: 6px 0; }
+.dt-day { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 8px; border-radius: 14px;
+  background: var(--well); box-shadow: inset 0 -3px 0 #0003; font: 800 15px var(--display); color: var(--ink); }
+.dt-day.big { grid-column: span 2; background: linear-gradient(160deg, #5a3fb0, #3a2a86); }
+.dt-label { font-size: 11px; color: var(--muted); letter-spacing: .03em; text-transform: uppercase; }
+.dt-icons { display: inline-flex; align-items: center; gap: 2px; color: var(--bone); }
+.dt-icons .bone { width: 22px; height: 22px; }
+.dt-dig { width: 26px; height: 26px; }
+.dt-extra { font-size: 11px; color: var(--bone); }
+.dt-day.done { opacity: .5; }
+.dt-day.done::after { content: '✓'; position: absolute; top: 4px; right: 7px; font-size: 13px; color: var(--c4, #9fdcb4); }
+.dt-day.today { box-shadow: inset 0 0 0 2px var(--bone), 0 0 16px rgba(255, 208, 74, .45); animation: dtGlow 1.4s ease-in-out infinite; }
+.dt-day.today .dt-label { color: var(--bone); }
+.dt-day.claimed { animation: dtClaim .5s cubic-bezier(.2, 1.6, .4, 1); opacity: .6; }
+@keyframes dtGlow { 50% { transform: translateY(-2px); box-shadow: inset 0 0 0 2px var(--bone), 0 0 24px rgba(255, 208, 74, .7); } }
+@keyframes dtClaim { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(.96); } }

@@ -134,3 +134,39 @@ test('levels cap at 5 and duplicates past the cap still refund', () => {
   assert.strictEqual(s.pups[id].level, 5);
   assert.strictEqual(s.bones, bones + extra.refund);
 });
+
+test('daily calendar: a reward waits for Claim, day 7 adds a free dig, and nothing is lost', () => {
+  const s = State.freshState();
+  const t0 = new Date(2026, 9, 15, 9).getTime(), day = 864e5;
+  const bones0 = s.bones;
+  State.rollDaily(s, t0);
+  assert.strictEqual(s.bones, bones0, 'not paid until claimed');
+  assert.deepStrictEqual(s.daily.unclaimed, { day: 1, bones: 50 });
+  assert.strictEqual(State.claimDaily(s).bones, 50);
+  assert.strictEqual(State.claimDaily(s), null, 'only once');
+  // Days 2-6 left unclaimed: each is paid out when the next day rolls in.
+  for (let d = 1; d < 6; d++) State.rollDaily(s, t0 + d * day);
+  State.rollDaily(s, t0 + 6 * day);
+  assert.strictEqual(s.daily.unclaimed.day, 7);
+  assert.strictEqual(s.bones, bones0 + 50 + 60 + 70 + 80 + 90 + 100);
+  const digs = s.tokens.dig;
+  State.claimDaily(s);
+  assert.strictEqual(s.tokens.dig, digs + 1);
+  // A missed day doesn't reset the calendar; after day 7 it starts again at day 1.
+  State.rollDaily(s, t0 + 9 * day);
+  assert.strictEqual(s.daily.unclaimed.day, 1);
+  assert.strictEqual(s.daily.streak, 1);
+});
+
+test('shop bonus badges are the real extra bones per dollar against the smallest pack', () => {
+  const Store = require('../www/js/store.js');
+  const usd = (k) => Store.PACKS[k].usd;
+  assert.strictEqual(Store.bonusPercent('handful', usd), 0);
+  assert.strictEqual(Store.bonusPercent('bag', usd), 10);
+  assert.strictEqual(Store.bonusPercent('crate', usd), 32);
+  assert.strictEqual(Store.bonusPercent('starter', usd), 65);
+  // Same ratio in another currency; and no badge without prices.
+  const eur = { handful: 1.09, bag: 3.49, crate: 5.49, starter: 2.29 };
+  assert.ok(Store.bonusPercent('crate', (k) => eur[k]) > 30);
+  assert.strictEqual(Store.bonusPercent('crate', () => 0), 0);
+});

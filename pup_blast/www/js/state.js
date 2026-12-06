@@ -12,6 +12,9 @@
   const DAILY_FREE_PULLS = Gacha.ECONOMY.DAILY_AD_PULLS; // rewarded-ad pulls per day
   const WEEKLY_FREE_PULLS = Gacha.ECONOMY.WEEKLY_FREE_PULLS;
   const DAILY_LOGIN_BONES = 50;
+  // The 7-day login calendar: bones that grow each day you show up, and a free dig on day 7. Missing
+  // a day doesn't knock you back to day 1; the calendar just carries on where you left it.
+  const DAILY_REWARDS = [{ bones: 50 }, { bones: 60 }, { bones: 70 }, { bones: 80 }, { bones: 90 }, { bones: 100 }, { bones: 100, dig: 1 }];
   const STARTING_BONES = 100; // exactly one pull, so the gacha shows up after the first game
 
   function dayKey(now) {
@@ -46,7 +49,7 @@
       buddy: Pups.STARTER_ID,
       pups: { [Pups.STARTER_ID]: { level: 1, dupes: 0 } },
       pity: { sinceEpic: 0, sinceLegendary: 0 },
-      daily: { date: '', freePullsLeft: DAILY_FREE_PULLS, loginClaimed: false, streak: 0, seen: 0 }, // seen: latest clock time seen
+      daily: { date: '', freePullsLeft: DAILY_FREE_PULLS, loginClaimed: false, streak: 0, seen: 0, days: 0, unclaimed: null }, // seen: latest clock time seen; days: calendar days collected
       weekly: { week: '', pullsLeft: 0 },
       ads: { gamesSinceInterstitial: 0, lastInterstitialAt: 0, rewardedToday: 0 },
       settings: { sound: true, music: true, haptics: true, noAds: false, dev: false, devSkipAds: false, devInfinite: false },
@@ -78,6 +81,8 @@
     out.shop.starter = out.shop.starter === true;
     out.shop.paid = Array.isArray(out.shop.paid) ? out.shop.paid.filter((x) => typeof x === 'string').slice(-50) : [];
     for (const k of ['dig', 'epic']) out.tokens[k] = Math.max(0, num(out.tokens[k], 0));
+    out.daily.days = Math.max(0, Math.floor(num(out.daily.days, 0)));
+    if (!out.daily.unclaimed || typeof out.daily.unclaimed !== 'object') out.daily.unclaimed = null;
     for (const k of ['sinceEpic', 'sinceLegendary']) out.pity[k] = Math.max(0, num(out.pity[k], 0));
     // Level records: { stars 0-3, best }. Anything else is dropped rather than crashing the map.
     for (const id of Object.keys(out.levels)) {
@@ -136,9 +141,22 @@
     state.daily.date = today;
     state.daily.freePullsLeft = DAILY_FREE_PULLS;
     state.ads.rewardedToday = 0;
-    const bonus = DAILY_LOGIN_BONES + 10 * Math.min(state.daily.streak - 1, 6);
-    state.bones += bonus;
-    return bonus;
+    // Yesterday's reward never goes to waste: if it wasn't claimed, it's paid out now.
+    claimDaily(state);
+    const day = (state.daily.days % DAILY_REWARDS.length) + 1;
+    state.daily.days++;
+    state.daily.unclaimed = Object.assign({ day }, DAILY_REWARDS[day - 1]);
+    return state.daily.unclaimed.bones;
+  }
+
+  // Pays out today's calendar reward (waiting since rollDaily). Returns it, or null if there was none.
+  function claimDaily(state) {
+    const r = state.daily.unclaimed;
+    if (!r || typeof r !== 'object') { state.daily.unclaimed = null; return null; }
+    state.daily.unclaimed = null;
+    state.bones += Math.max(0, Number(r.bones) || 0);
+    if (r.dig) state.tokens.dig += r.dig;
+    return r;
   }
 
   // An unreadable save is copied to KEY + '.bak' before the game starts over, so it can be recovered.
@@ -179,7 +197,7 @@
       && now - r.last >= RATING.GAP_DAYS * 86400000;
   }
 
-  const State = { KEY, grantPack, RATING, shouldAskRating, DAILY_FREE_PULLS, WEEKLY_FREE_PULLS, DAILY_LOGIN_BONES, STARTING_BONES, dayKey, weekKey, msToNextWeek, freshState, normalize, rollDaily, rollWeekly, load, save };
+  const State = { KEY, grantPack, claimDaily, DAILY_REWARDS, RATING, shouldAskRating, DAILY_FREE_PULLS, WEEKLY_FREE_PULLS, DAILY_LOGIN_BONES, STARTING_BONES, dayKey, weekKey, msToNextWeek, freshState, normalize, rollDaily, rollWeekly, load, save };
 
   root.PB = root.PB || {};
   root.PB.State = State;

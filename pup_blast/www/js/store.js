@@ -11,11 +11,21 @@
   // Bone packs (App Store Connect → In-App Purchases → Consumable). The starter pack is sold once per player
   // (the game hides it after it's bought) and adds a guaranteed Epic-or-better dig.
   const PACKS = {
-    starter: { id: 'com.bonepile.pupblast.starter', bones: 1000, epic: 1, price: '$1.99', once: true },
-    handful: { id: 'com.bonepile.pupblast.bones300', bones: 300, price: '$0.99' },
-    bag: { id: 'com.bonepile.pupblast.bones1000', bones: 1000, price: '$2.99', tag: '+10%' },
-    crate: { id: 'com.bonepile.pupblast.bones2000', bones: 2000, price: '$4.99', tag: 'Best value' },
+    starter: { id: 'com.bonepile.pupblast.starter', bones: 1000, epic: 1, price: '$1.99', usd: 1.99, once: true },
+    handful: { id: 'com.bonepile.pupblast.bones300', bones: 300, price: '$0.99', usd: 0.99 },
+    bag: { id: 'com.bonepile.pupblast.bones1000', bones: 1000, price: '$2.99', usd: 2.99 },
+    crate: { id: 'com.bonepile.pupblast.bones2000', bones: 2000, price: '$4.99', usd: 4.99, tag: 'Best value' },
   };
+  // How many more bones per unit of money a pack gives than the smallest pack, in whole percent, rounded
+  // down so the badge never overstates it. `priceOf(key)` is the price in the player's own currency;
+  // the Epic dig in the Starter Pack is on top and not counted. 0 when it can't be worked out.
+  const BASE_PACK = 'handful';
+  function bonusPercent(key, priceOf) {
+    const p = PACKS[key], b = PACKS[BASE_PACK];
+    const price = priceOf(key), base = priceOf(BASE_PACK);
+    if (!p || key === BASE_PACK || !(price > 0) || !(base > 0)) return 0;
+    return Math.max(0, Math.floor(((p.bones / price) / (b.bones / base)) * 100 - 100 + 1e-9));
+  }
   const packFor = (productId) => Object.keys(PACKS).find((k) => PACKS[k].id === productId) || null;
 
   function nativePlugin() {
@@ -25,7 +35,7 @@
 
   function createNativeStore(NP) {
     let price = FALLBACK_PRICE;
-    const packPrices = {};
+    const packPrices = {}, packValues = {};
     // Current entitlements only: excludes refunded purchases and other Apple IDs' history on shared devices.
     const ownsRemoveAds = async () => {
       const { purchases } = await NP.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true });
@@ -74,13 +84,15 @@
             if (!p || !p.priceString) continue;
             if (p.identifier === PRODUCTS.removeAds) price = p.priceString;
             const key = packFor(p.identifier);
-            if (key) packPrices[key] = p.priceString;
+            if (key) { packPrices[key] = p.priceString; if (typeof p.price === 'number' && p.price > 0) packValues[key] = p.price; }
           }
         } catch (e) { /* offline or products not live yet: keep the fallback prices */ }
         try { return { removeAds: await ownsRemoveAds() }; } catch (e) { return { removeAds: null }; }
       },
       price: () => price,
       packPrice: (key) => packPrices[key] || PACKS[key].price,
+      // Badge value from the real store prices; the US prices until both are known (same tier, same ratio).
+      packBonus: (key) => bonusPercent(key, (k) => (packValues[key] && packValues[BASE_PACK] ? packValues[k] : PACKS[k].usd)),
       // Resolves { ok } once the pack is paid for and granted; otherwise says why (cancelled, pending, error).
       async buyPack(key) {
         try {
@@ -137,6 +149,7 @@
       async init(grant, grantPack) { onPack = grantPack || null; return { removeAds: null }; }, // null = no answer; keep the saved flag
       price: () => FALLBACK_PRICE,
       packPrice: (key) => PACKS[key].price,
+      packBonus: (key) => bonusPercent(key, (k) => PACKS[k].usd),
       buyPack: (key) => confirm(`${PACKS[key].bones.toLocaleString()} bones`, `${PACKS[key].price} · StoreKit handles this in the iOS build.`, `Buy for ${PACKS[key].price}`).then((ok) => {
         if (ok && onPack) onPack(key, `mock-${Date.now()}-${n++}`);
         return { ok, cancelled: !ok };
@@ -152,7 +165,7 @@
     return plugin ? createNativeStore(plugin) : createMockStore(doc);
   }
 
-  const Store = { PRODUCTS, PACKS, packFor, createStore };
+  const Store = { PRODUCTS, PACKS, packFor, bonusPercent, createStore };
 
   root.PB = root.PB || {};
   root.PB.Store = Store;
