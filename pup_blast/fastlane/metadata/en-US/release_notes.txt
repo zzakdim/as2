@@ -7,5 +7,4 @@ What's new in Pup Blast:
 • Each new board feature now starts with a quick how-to
 • A big celebration when you earn 3 stars
 • Richer vibration: feel pieces snap into place and lines break
-• The Bone Shop: grab extra bones, including a one-time Starter Pack with a guaranteed Epic or better pup
 • Smoother animations and lots of small fixes

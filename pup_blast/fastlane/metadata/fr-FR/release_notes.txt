@@ -7,5 +7,4 @@ Nouveautés dans Pup Blast :
 • Chaque nouvelle mécanique du plateau commence par un petit tutoriel
 • Une grande fête quand vous obtenez 3 étoiles
 • Vibrations améliorées : sentez les pièces s'emboîter et les lignes se briser
-• La Boutique d'os : obtenez des os en plus, dont un Pack de départ unique avec un toutou Épique ou mieux garanti
 • Des animations plus fluides et plein de petites corrections
