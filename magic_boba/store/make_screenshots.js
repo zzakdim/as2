@@ -31,13 +31,15 @@ const SHOTS = [
 
   await snap('1-title');
   // mid-pour on a pearl level
-  await go('15');
+  // pick levels by content, so the campaign can be reordered freely
+  const pick = (fn) => page.evaluate((src) => LEVELS.find(new Function('l', 'return ' + src)).id, fn);
+  await go(await pick("l.mode !== 'orders' && !l.tutorial && l.cups.join('').includes('P') && l.cups.length <= 8"));
   let sol = await page.evaluate(() => LEVELS[idx].solution);
   await move(sol[0]); await page.waitForFunction(() => !busy); await page.waitForTimeout(300);
   await move(sol[1]); await page.waitForTimeout(330); await snap('2-pour');
   await page.waitForFunction(() => !busy);
   // a customer level, caught as a jar flies to its customer
-  await go('13');
+  await go(await pick("l.mode === 'orders' && !l.tutorial && l.orders.length >= 4"));
   sol = await page.evaluate(() => LEVELS[idx].solution);
   for (const m of sol) {
     const serving = await page.evaluate((m) => Boba.serveStep(Boba.pour(state, m)).taken.length > 0, m);
