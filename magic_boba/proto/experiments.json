@@ -33,10 +33,10 @@
     "stats": {
       "optimal": 12,
       "target": 12,
-      "branching": 3.14,
-      "statesSearched": 609,
-      "casualStuckPct": 10,
-      "randomPlayStuckPct": 17,
+      "branching": 3.19,
+      "statesSearched": 626,
+      "casualStuckPct": 12,
+      "randomPlayStuckPct": 25,
       "seed": 3
     },
     "solution": [
@@ -85,8 +85,8 @@
         3
       ],
       [
-        3,
-        5
+        5,
+        3
       ]
     ]
   },
