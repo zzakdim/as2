@@ -1,0 +1,94 @@
+# Shipping kit: build, upload and store text for a Capacitor iOS app, settings from ship.config.json.
+#   fastlane ship       build the app and upload it to App Store Connect (TestFlight)
+#   fastlane metadata   send the App Store text (every language in fastlane/metadata)
+#   fastlane preflight  only check: API key, one version in Xcode, and that Apple still takes builds for it
+# Usually run all together through: npm run ship
+require 'json'
+default_platform(:ios)
+
+ROOT = File.expand_path('..', __dir__)
+CFG = JSON.parse(File.read(File.join(ROOT, 'ship.config.json')))
+KEY = File.join(__dir__, 'asc_api_key.json')
+PROJECT = File.join(ROOT, CFG['xcodeproj'])
+OUT = File.join(File.dirname(PROJECT), 'output')
+BUNDLE = CFG['bundleId']
+
+# Once a version is submitted or approved, Apple closes it to new builds ("train is closed").
+CLOSED = %w[WAITING_FOR_REVIEW IN_REVIEW PENDING_DEVELOPER_RELEASE PENDING_APPLE_RELEASE PROCESSING_FOR_APP_STORE
+            PROCESSING_FOR_DISTRIBUTION READY_FOR_SALE READY_FOR_DISTRIBUTION ACCEPTED REPLACED_WITH_NEW_VERSION
+            PREORDER_READY_FOR_SALE REMOVED_FROM_SALE DEVELOPER_REMOVED_FROM_SALE].freeze
+
+# The app version (MARKETING_VERSION) from the Xcode project: the one place it lives.
+def marketing_version
+  pbx = File.read(File.join(PROJECT, 'project.pbxproj'))
+  versions = pbx.scan(/MARKETING_VERSION = ([\d.]+);/).flatten.uniq
+  UI.user_error!("No MARKETING_VERSION in #{CFG['xcodeproj']}. Set a version in Xcode (General → Version).") if versions.empty?
+  UI.user_error!("Xcode has more than one version (#{versions.join(', ')}). Run: node scripts/ship/bump-version.mjs #{versions.max}") if versions.size > 1
+  versions.first
+end
+
+platform :ios do
+  desc 'Check the API key, the version, and that App Store Connect still accepts builds for it'
+  lane :preflight do
+    UI.user_error!('No fastlane/asc_api_key.json yet. Run: node scripts/ship/asc-key.mjs <ISSUER_ID>') unless File.exist?(KEY)
+    version = marketing_version
+    begin
+      key = JSON.parse(File.read(KEY))
+      app_store_connect_api_key(key_id: key['key_id'], issuer_id: key['issuer_id'], key_content: key['key'], in_house: false)
+      app = Spaceship::ConnectAPI::App.find(BUNDLE)
+      raise "no app with bundle ID #{BUNDLE} in App Store Connect" unless app
+      found = app.get_app_store_versions(filter: { versionString: version, platform: 'IOS' }).first
+      state = found && ((found.respond_to?(:app_version_state) && found.app_version_state) || found.app_store_state)
+      if state && CLOSED.include?(state)
+        UI.user_error!("Version #{version} is already #{state.downcase.tr('_', ' ')} on App Store Connect, so it takes no new builds.\n" \
+                       "Bump it, then ship again:  node scripts/ship/bump-version.mjs && npm run ship")
+      end
+      UI.message("Version #{version}: #{state ? state.downcase.tr('_', ' ') : 'new (created when the store text is sent)'}")
+    rescue FastlaneCore::Interface::FastlaneError
+      raise
+    rescue StandardError => e
+      UI.important("Couldn't check version #{version} on App Store Connect (#{e.message}). Carrying on; the upload will say if it's closed.")
+    end
+    version
+  end
+
+  desc 'Archive the app and upload it to App Store Connect (shows up in TestFlight)'
+  lane :ship do
+    version = preflight
+    latest = latest_testflight_build_number(api_key_path: KEY, app_identifier: BUNDLE, initial_build_number: 0)
+    build = [latest.to_i + 1, (CFG['minBuildNumber'] || 1).to_i].max
+    UI.message("Version #{version}, build #{build}")
+
+    build_app(
+      project: PROJECT,
+      scheme: CFG['scheme'] || 'App',
+      configuration: 'Release',
+      export_method: 'app-store',
+      output_directory: OUT,
+      output_name: "#{CFG['outputName'] || 'App'}.ipa",
+      clean: true,
+      xcargs: "-allowProvisioningUpdates CURRENT_PROJECT_VERSION=#{build}",
+      export_xcargs: '-allowProvisioningUpdates'
+    )
+
+    upload_to_testflight(api_key_path: KEY, skip_waiting_for_build_processing: true)
+    UI.success("#{version} (#{build}) uploaded. Apple emails you when it has finished processing (15-30 min).")
+  end
+
+  desc 'Send the App Store text in every language (no build, no screenshots, nothing submitted)'
+  lane :metadata do
+    deliver(
+      app_identifier: BUNDLE,
+      app_version: marketing_version, # created in App Store Connect if it isn't there yet
+      api_key_path: KEY,
+      metadata_path: File.join(__dir__, 'metadata'),
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      skip_app_version_update: false,
+      submit_for_review: false,
+      automatic_release: false,
+      force: true, # no HTML preview to confirm in the browser
+      precheck_include_in_app_purchases: false
+    )
+  end
+end

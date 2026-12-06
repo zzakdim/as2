@@ -1,0 +1,108 @@
+{
+  "_comment": "Copy to your project root as ship.config.json and change every value. Filled in with Pup Blast's settings, which passed App Review.",
+  "appName": "Pup Blast",
+  "bundleId": "com.bonepile.pupblast",
+  "ascAppId": "6826938640",
+  "xcodeproj": "ios/App/App.xcodeproj",
+  "scheme": "App",
+  "outputName": "PupBlast",
+  "minBuildNumber": 4,
+  "versionFiles": [
+    {
+      "file": "www/js/main.js",
+      "pattern": "const APP_VERSION = '([\\d.]+)'"
+    }
+  ],
+  "ship": {
+    "test": "npm test --silent",
+    "build": "",
+    "prepare": [
+      "rm -rf \"ios/App/Pup Blast Stickers\""
+    ],
+    "afterSync": [
+      "node scripts/ship/ios-setup.mjs >/dev/null"
+    ]
+  },
+  "ios": {
+    "iphoneOnly": true,
+    "portraitOnly": true,
+    "usesNonExemptEncryption": false,
+    "statusBar": "light",
+    "launchBackground": "#1f1b45",
+    "gameCenter": true,
+    "swiftFiles": [
+      "native/ios/GameCenterPlugin.swift",
+      "native/ios/ReviewPlugin.swift",
+      "native/ios/AppViewController.swift"
+    ],
+    "rootViewController": "AppViewController",
+    "admobAppId": "ca-app-pub-6694593592282571~7797930009",
+    "skadnetworkFile": "native/ios/skadnetwork-items.plist.xml",
+    "trackingText": {
+      "de": "Wir nutzen dies, um dir passendere Werbung zu zeigen und Pup Blast kostenlos zu halten.",
+      "en": "We use this to show you more relevant ads and keep Pup Blast free.",
+      "es": "Usamos esto para mostrarte anuncios más relevantes y mantener Pup Blast gratis.",
+      "fr": "Cela nous permet de te montrer des pubs plus pertinentes et de garder Pup Blast gratuit.",
+      "id": "Kami menggunakan ini untuk menampilkan iklan yang lebih relevan dan menjaga Pup Blast tetap gratis.",
+      "ja": "より関連性の高い広告を表示し、Pup Blastを無料で提供し続けるために使用します。",
+      "ko": "더 관련성 높은 광고를 보여 드리고 Pup Blast를 무료로 유지하기 위해 사용해요.",
+      "pt-BR": "Usamos isso para mostrar anúncios mais relevantes e manter o Pup Blast grátis."
+    }
+  },
+  "privacy": {
+    "tracking": false,
+    "trackingDomains": [],
+    "collected": [
+      {
+        "type": "ProductInteraction",
+        "purposes": [
+          "Analytics"
+        ],
+        "linked": false,
+        "tracking": false
+      },
+      {
+        "type": "DeviceID",
+        "purposes": [
+          "Analytics"
+        ],
+        "linked": false,
+        "tracking": false
+      },
+      {
+        "type": "PurchaseHistory",
+        "purposes": [
+          "Analytics"
+        ],
+        "linked": false,
+        "tracking": false
+      }
+    ],
+    "apis": [
+      {
+        "type": "UserDefaults",
+        "reasons": [
+          "CA92.1"
+        ]
+      }
+    ]
+  },
+  "iaps": {
+    "reviewNote": "Tap the bone counter at the top of the Dig Spot (or \"Get more bones\" there) to open the Bone Shop. Bones buy digs, which find a random pup; the odds are listed in Settings.",
+    "screenshot": "store/iap/bone-shop.png",
+    "products": [
+      {
+        "id": "com.bonepile.pupblast.bones300",
+        "ref": "Bones 300",
+        "type": "CONSUMABLE",
+        "price": "0.99",
+        "names": {
+          "en-US": [
+            "Handful of Bones",
+            "300 bones for digs and snacks"
+          ]
+        }
+      }
+    ]
+  }
+}
