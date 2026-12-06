@@ -4,6 +4,7 @@
 # generates the Xcode project, builds, uploads to App Store Connect (TestFlight) and sends the store text.
 # Submitting for review stays one click in App Store Connect.
 set -euo pipefail
+export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8   # fastlane needs a UTF-8 locale
 # Wrapped in a function so bash reads it all before git pull can change this file.
 main() {
   cd "$(dirname "$0")/../.."
