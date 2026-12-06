@@ -62,7 +62,7 @@ function usePower(g, b) {
 
 export function play(level, kind, seed) {
   const b = BUDDIES[kind];
-  const g = Core.createGame(seed, { start: level.start, helpers: level.helpers, squirrels: level.squirrels, blower: level.blower, scoreBonus: b.bonus });
+  const g = Core.createGame(seed, { start: level.start, helpers: level.helpers, squirrels: level.squirrels, blower: level.blower, scoreBonus: b.bonus, assist: process.env.ASSIST ? Number(process.env.ASSIST) : undefined }); // ASSIST=0.8 to measure the piece help; tuning runs without it
   let charges = b.charges;
   let moves = 0;
   for (; moves < 3000; moves++) {

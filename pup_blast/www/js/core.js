@@ -110,6 +110,7 @@
       treatsCollected: 0,
       scoreMult: 1, multMoves: 0,
       scoreBonus: o.scoreBonus || 0,
+      assist: o.assist, // chance a deal includes the piece that best fills your gaps (see dealTray)
       history: null,
       rng: mulberry32(seed == null ? (Date.now() & 0xffffffff) : seed),
     };
@@ -512,13 +513,37 @@
     return null;
   }
 
+  // The shape and spot that complete the most lines right now (the piece that fills the gap you left).
+  // Ties are broken at random so the help doesn't feel scripted.
+  function bestHelpfulShape(game) {
+    let best = [], top = 0;
+    for (const shape of game.pool || SHAPES) {
+      let most = 0;
+      for (let r = 0; r <= SIZE - shape.h; r++) {
+        for (let c = 0; c <= SIZE - shape.w; c++) {
+          const clears = previewClears(game.board, shape, r, c);
+          if (clears) most = Math.max(most, clears.rows.length + clears.cols.length);
+        }
+      }
+      if (most > top) { top = most; best = [shape]; } else if (most && most === top) best.push(shape);
+    }
+    return best.length ? best[Math.floor(game.rng() * best.length)] : null;
+  }
+
+  // Deals three pieces. Without game.assist, about a third of deals include one piece that completes some line.
+  // game.assist (0..1, set for early levels and new players) is the chance a deal includes the piece that
+  // completes the MOST lines, which is what makes a well-built board pay off. The bot tunes star targets with
+  // the plain dealer, so assist is help on top of the targets. Pieces are never dealt to end a run.
   function dealTray(game, opts) {
     const small = opts && (opts.small || opts.pool);
     const pool = (opts && opts.pool) || (small ? SMALL_SHAPES : game.pool || SHAPES);
     let tray = null;
     for (let attempt = 0; attempt < 30; attempt++) {
       const shapes = [0, 1, 2].map(() => weightedShape(game.rng, pool));
-      if (!small && game.rng() < 0.35) {
+      if (!small && game.assist != null && game.rng() < game.assist) {
+        const helpful = bestHelpfulShape(game);
+        if (helpful) shapes[Math.floor(game.rng() * 3)] = helpful;
+      } else if (!small && game.assist == null && game.rng() < 0.35) {
         const helpful = findHelpfulShape(game);
         if (helpful) shapes[Math.floor(game.rng() * 3)] = helpful;
       }

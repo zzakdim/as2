@@ -371,6 +371,15 @@
   }
 
   // opts.level: play a map level; opts.pup: force a buddy (tutorial). No level = Endless.
+  // How often a deal includes the gap-filling piece: generous while learning, easing off as levels go on.
+  // Endless gets extra help for a player's first few games. Star targets are tuned without it.
+  function assistFor(lvl) {
+    if (!lvl) return state.stats.games < 5 ? 0.7 : 0.45;
+    const n = lvl.n;
+    if (lvl.world === 'w1') return n <= 10 ? 0.8 : n <= 20 ? 0.65 : 0.5;
+    return n <= 5 ? 0.7 : n <= 20 ? 0.55 : 0.45;
+  }
+
   function startRun(opts) {
     const o = opts || {};
     const pup = o.pup || Pups.BY_ID[state.buddy];
@@ -383,7 +392,7 @@
       gameOpts = { start: crate ? lvl.start : lvl.start.map((row) => row.replace(/C/g, '.')), helpers: lvl.helpers, squirrels: lvl.squirrels, blower: lvl.blower };
     }
     const bond = o.pup ? 1 : bondOf(pup.id);
-    gameOpts = Object.assign({}, gameOpts, { scoreBonus: Pups.bondBonus(bond) });
+    gameOpts = Object.assign({}, gameOpts, { scoreBonus: Pups.bondBonus(bond), assist: assistFor(lvl) });
     run = {
       game: Core.createGame((rng() * 4294967296) >>> 0, gameOpts),
       pup, level, lvl, bond,
