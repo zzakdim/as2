@@ -202,6 +202,49 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     assert.ok(await p.isVisible('#titleScreen'));
     assert.match(await p.textContent('#dailySub'), /Brewed today ✓ · 1 day/);
   });
+  await step('Endless: opens after level 20; serving brings deliveries, coins and a best score; no pour left ends the run', async () => {
+    await p.evaluate(() => showScreen('titleScreen'));
+    assert.match(await p.textContent('#endlessBest'), /Level 20/);
+    await p.click('#endlessBtn'); await p.waitForTimeout(300);
+    assert.ok(await p.isVisible('#titleScreen'), 'locked before level 20');
+    await p.evaluate(() => { for (let n = 1; n <= 20; n++) Save.get().stars[n] = 1; Save.get().tutorials.endless = true; Save.write(); renderTitle(); });
+    await p.click('#endlessBtn'); await p.waitForTimeout(700);
+    assert.match(await p.textContent('#lvlTitle'), /^♾️ Endless · 0 served/);
+    const coins = await p.evaluate(() => Save.get().coins);
+    for (let n = 1; n <= 3; n++) {
+      // find the shortest way to the next serve, then tap it like a player
+      const path = await p.evaluate(() => {
+        const base = BobaEndless.servedOf(state), seen = new Set([Boba.key(state)]);
+        let fr = [{ s: state, path: [] }];
+        while (fr.length) { const nf = []; for (const nd of fr) for (const m of Boba.legalMoves(nd.s)) { const x = Boba.applyMove(nd.s, m), k = Boba.key(x); if (seen.has(k)) continue; seen.add(k); if (BobaEndless.servedOf(x) > base) return nd.path.concat([m]); nf.push({ s: x, path: nd.path.concat([m]) }); } fr = nf; }
+        return null;
+      });
+      assert.ok(path, 'a serve is reachable');
+      for (const [a, b] of path) { await p.evaluate(([a, b]) => { tap(a); tap(b); }, [a, b]); await p.waitForFunction(() => !busy, null, { timeout: 8000 }); }
+      await p.waitForTimeout(200);
+      const st = await p.evaluate(() => ({ served: endless.served, coasters: state.caps.filter((c) => c === 0).length, undo: history.length }));
+      assert.ok(st.served >= n, 'served ' + n);
+      assert.strictEqual(st.coasters, 0, 'every emptied spot got a delivery');
+      assert.strictEqual(st.undo, 0, 'no undo past a delivery');
+    }
+    const served = await p.evaluate(() => endless.served);
+    assert.match(await p.textContent('#lvlTitle'), new RegExp(`· ${served} served`));
+    assert.strictEqual(await p.evaluate(() => Save.get().coins), coins + served, 'a coin per drink');
+    assert.strictEqual(await p.evaluate(() => Save.get().endless.best), served);
+    // jam the shelf: no pour left ends the run, with a rescue vial on offer
+    await p.evaluate(() => { state.cups = state.cups.map(() => 'TMTM'); render(); });
+    assert.strictEqual(await p.evaluate(() => Boba.legalMoves(state).length), 0);
+    await p.evaluate(() => endlessOver());
+    assert.ok(await p.isVisible('#over'));
+    assert.match(await p.textContent('#overText'), new RegExp(`served ${served} drink`));
+    assert.ok(await p.isVisible('#overRescue'), 'a bonus vial can rescue the run');
+    await p.click('#overAgain'); await p.waitForTimeout(600);
+    assert.ok(!(await p.isVisible('#over')));
+    assert.match(await p.textContent('#lvlTitle'), /· 0 served/);
+    assert.strictEqual(await p.evaluate(() => Save.get().endless.runs), 2);
+    await p.evaluate(() => showScreen('titleScreen'));
+    assert.match(await p.textContent('#endlessBest'), new RegExp(`Best ${served}`));
+  });
   await step('regulars: visits add hearts, hearts reveal notes, the third heart brings a gift', async () => {
     await p.evaluate(() => { Save.get().regulars = { Frog: 14 }; Save.write(); visit(REGULARS[0]); });
     await p.waitForTimeout(3600);

@@ -124,6 +124,39 @@ t('solver solves a soda level', () => {
   const r = B.solve(lvl(['TTFF', 'MTFF', 'MMT', 'M']));
   assert.ok(r.solvable);
 });
+t('endless: fair deliveries (everything an opened customer needs has arrived), no lost layers, deterministic', () => {
+  const E = require('./endless.js');
+  for (let seed = 1; seed <= 40; seed++) {
+    const { level, run } = E.start(seed);
+    let s = B.initState(level);
+    assert.strictEqual(E.servedOf(s), 0, 'nothing is served before the first pour');
+    let r = seed; const rnd = () => ((r = (r * 1103515245 + 12345) >>> 0) / 4294967296);
+    for (let step = 0; step < 600; step++) {
+      const moves = B.legalMoves(s);
+      if (!moves.length) break;
+      const before = E.servedOf(s);
+      s = B.applyMove(s, moves[Math.floor(rnd() * moves.length)]);
+      const served = E.servedOf(s) - before;
+      if (served) {
+        s = E.deliver(run, s).state;
+        assert.ok(!s.caps.includes(0), 'every emptied spot gets a cup');
+        for (let k = 0; k <= s.next; k++) assert.strictEqual((run.owed[k] || []).length, 0, `customer ${k}'s layers all delivered before they step up`);
+        // layers on the shelf = everything delivered for customers not yet served (nothing lost or duplicated)
+        const want = {}, have = {};
+        for (let k = 0; k < run.orders.length; k++) {
+          if (k < s.next && !s.open.some((o) => o.i === k)) continue; // already served (customers can be served in any order)
+          const got = run.orders[k].split(''); for (const c of run.owed[k] || []) got.splice(got.indexOf(c), 1);
+          for (const c of got) want[c] = (want[c] || 0) + 1;
+        }
+        for (const c of s.cups.join('')) have[c] = (have[c] || 0) + 1;
+        assert.deepStrictEqual(have, want, 'seed ' + seed + ' step ' + step);
+      }
+    }
+  }
+  assert.deepStrictEqual(E.start(7).level.cups, E.start(7).level.cups, 'same seed, same run');
+  assert.ok(E.stage(0).spare === 3 && E.stage(60).spare === 2 && E.stage(100).spare === 1, 'spare room shrinks');
+  assert.ok(E.stage(0).horizon === 1 && E.stage(40).horizon === 8, 'deliveries reach further ahead');
+});
 const L = require('./levels.json');
 t(`all ${L.length} shipped solutions replay to a win`, () => {
   for (const l of L) { let s = B.initState(l); for (const m of l.solution) s = B.applyMove(s, m); assert.ok(B.isWon(s), l.id); }

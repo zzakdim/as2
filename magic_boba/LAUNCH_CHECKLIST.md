@@ -47,9 +47,9 @@ and mobile-game QA checklists (sources at the end). Status as of 6 Dec 2026.
 
 | Item | Status | Notes |
 |---|---|---|
-| Rules engine tests | ✅ | 33 tests (`proto/engine.test.js`), including the long-flavour and finished-cup rules |
+| Rules engine tests | ✅ | 34 tests (`proto/engine.test.js`), including the long-flavour and finished-cup rules and endless-mode fairness |
 | Every level solvable | ✅ | Each level's stored solution replays to a win in the engine, and all 160 are also played through the real UI by tapping (`proto/playthrough.test.js`) |
-| Player-flow tests incl. native bridge | ✅ | 31 checks (`proto/ui.test.js`), including ads, purchases, iCloud merge, Daily Brew, regulars, café and keyboard play |
+| Player-flow tests incl. native bridge | ✅ | 32 checks (`proto/ui.test.js`), including ads, purchases, iCloud merge, Daily Brew, Endless, regulars, café and keyboard play |
 | Random-input stress test | ✅ | `proto/monkey.test.js`: 4 × 1,500 random actions (taps, double-taps, undo, restart, vials, menus) with state/DOM invariants. **Found and fixed 2 bugs** (see §10) |
 | Swift compiles | 🟡 | Every file passes `swiftc -parse`; `SaveStore` compiled and unit-tested on Linux. Full build needs Xcode |
 | Web content process crash recovery | 🟡 | Reloads automatically; save survives (it's in UserDefaults) |
@@ -103,7 +103,7 @@ and mobile-game QA checklists (sources at the end). Status as of 6 Dec 2026.
 | Age rating answers | ✅ / 👤 | Expected 4+ (answers drafted). Apple's questionnaire changed in 2025–26, so answer the current version |
 | Support and privacy URLs | 👤 | Host `site/` (e.g. GitHub Pages) and put the URLs in `project.yml` |
 | Apple Developer account, bundle ID, signing | 👤 | |
-| Game Center leaderboard + 9 achievements created (ids changed: `boba.levels_solved`, `boba.level_40…160`) | 👤 | IDs in `ios/README.md` |
+| Game Center leaderboards (`boba.levels_solved`, `boba.endless_best`) + 9 achievements created (ids changed: `boba.level_40…160`) | 👤 | IDs in `ios/README.md` |
 | TestFlight beta with 5–10 players | 👤 | `PLAYTEST.md` |
 | Export compliance | ✅ | `ITSAppUsesNonExemptEncryption = NO` |
 

@@ -32,20 +32,21 @@ Pour, sort and serve! Tap a cup, tap another, and watch the tea flow. Fill every
 • Tall jars, half jars, fat jars, locked cups, cracked cups and foggy shelves, introduced one at a time, and every one changes how you play: a six-layer flavour that only the tall jar can hold, a cracked cup you can't win without
 • Every level can be finished without help, but bonus vials are there when you're stuck
 • A Daily Brew: one new puzzle every day, the same for everyone
+• Endless mode: keep serving as the orders pile up, and chase your best night on the leaderboard
 • Get to know nine regulars: every visit unlocks a little more of their story, and a gift for your café
 • Decorate your café with fairy lights, a rainy window and a sleepy shop cat, plus dreamy themes and straws, all with the coins you earn
-• Game Center achievements and a leaderboard
+• Game Center achievements and leaderboards
 • Relaxed by default: no move counter or stars unless you switch them on in Settings
 • Plays offline, no account, no timers, no lives. Syncs with iCloud and works with game controllers
 
 Made for everyone: colour symbols for colour-blind players, VoiceOver support, and Reduce Motion respected.
 
 ## What's new (1.0)
-Grand opening! 160 levels, a Daily Brew, 4 themes, and a café full of regulars.
+Grand opening! 160 levels, a Daily Brew, Endless mode, 4 themes, and a café full of regulars.
 
 ## App Review notes
 Magic Boba is a native iOS puzzle game. Its gameplay engine is bundled in the app and runs fully offline; nothing
-is downloaded. Native features: haptics (Taptic Engine), Game Center achievements and leaderboard, iCloud key-value save sync, game controller support, StoreKit 2
+is downloaded. Native features: haptics (Taptic Engine), Game Center achievements and leaderboards, iCloud key-value save sync, game controller support, StoreKit 2
 in-app purchase with Restore Purchases (Settings), and the ambient audio session.
 - No login required.
 - The Vial Pass (non-consumable) removes the ad from bonus vials. Rewarded ads are optional: they only play if the

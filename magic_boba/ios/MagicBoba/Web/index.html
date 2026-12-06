@@ -494,7 +494,9 @@
   .steam i:nth-child(1) { left: 6px; } .steam i:nth-child(2) { left: 17px; animation-delay: -1.1s; } .steam i:nth-child(3) { left: 28px; animation-delay: -2.2s; }
   @keyframes steam { 0% { transform: translateY(6px) scaleY(.6); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-26px) translateX(4px) scaleY(1.2); opacity: 0; } }
   .title-actions { display: grid; gap: 10px; width: min(340px, 100%); padding-bottom: 10px; }
-  .title-actions .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .title-actions .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .tile.locked { opacity: .55; }
+  .tile small.best { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: -2px; }
   #playBtn { padding: 10px 14px 12px; display: grid; justify-items: center; gap: 2px; }
   #playBtn .play-label { font: 800 24px/1.05 var(--font-display); letter-spacing: .02em; }
   #playBtn small { display: block; font-size: 13px; font-weight: 500; opacity: .9; }
@@ -509,7 +511,7 @@
   .dnew, .tile .badge { font: 800 10px var(--font-body); letter-spacing: .08em; color: #fff; background: #ff6f9c; padding: 3px 7px; border-radius: 8px;
     box-shadow: 0 0 0 2px var(--panel), 0 0 12px rgba(255,111,156,.6); animation: newPulse 1.8s ease-in-out infinite; }
   @keyframes newPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-  .tile { display: grid; justify-items: center; gap: 2px; font-size: 14px; padding: 8px 4px; position: relative; }
+  .tile { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 14px; padding: 8px 4px; position: relative; }
   .tile > span { font-size: 22px; line-height: 1.1; }
   .tile .badge { position: absolute; top: -6px; right: -4px; padding: 2px 6px; font-style: normal; }
 
@@ -629,8 +631,8 @@
     .title-actions { gap: 8px; }
     #playBtn { padding: 8px 14px 10px; }
     .daily-card { padding: 6px 12px; } .daily-card .dicon { width: 36px; height: 36px; font-size: 22px; }
-    .tile { grid-auto-flow: column; align-items: center; justify-content: center; gap: 6px; padding: 9px 4px; }
-    .tile > span { font-size: 18px; }
+    .tile { gap: 0; padding: 5px 2px; font-size: 13px; }
+    .tile > span { font-size: 17px; }
   }
   @media (max-height: 640px) {
     .cafe-window { height: 84px; }
@@ -697,6 +699,15 @@
   <div><button id="winLevels" style="margin-top:10px;background:transparent;border:none;color:var(--muted)">Level map</button></div>
 </div></div>
 
+<div class="overlay" id="over"><div class="card">
+  <h2>Last orders!</h2>
+  <div class="tip" id="overText"></div>
+  <div class="earn" id="overBest"></div>
+  <button id="overRescue"></button>
+  <button id="overAgain">Play again</button>
+  <div><button id="overHome" style="margin-top:10px;background:transparent;border:none;color:var(--muted)">Back to the café</button></div>
+</div></div>
+
 <section class="screen" id="titleScreen" aria-label="Title">
   <div class="title-top"><span class="pill">🪙 <span class="coinN">0</span></span><button class="icon" data-open="settings" aria-label="Settings">⚙️</button></div>
   <div class="storefront">
@@ -721,7 +732,7 @@
   <div class="title-actions">
     <button class="btn cta" id="playBtn"><span class="play-label">Play</span><small id="playSub"></small><span class="pbar" aria-hidden="true"><i id="playBar"></i></span></button>
     <button class="btn daily-card" id="dailyBtn"><span class="dicon" aria-hidden="true">☕</span><span class="dtext"><b>Daily Brew</b><small id="dailySub"></small></span><span class="dnew" id="dailyNew" hidden>NEW</span></button>
-    <div class="row three"><button class="btn tile" id="levelsBtn"><span aria-hidden="true">🗺️</span>Levels</button><button class="btn tile" id="guestBtn"><span aria-hidden="true">📖</span>Regulars<i class="badge" id="guestBadge" hidden></i></button><button class="btn tile" id="shopBtn"><span aria-hidden="true">🛍️</span>Shop</button></div>
+    <div class="row three"><button class="btn tile" id="levelsBtn"><span aria-hidden="true">🗺️</span>Levels</button><button class="btn tile" id="guestBtn"><span aria-hidden="true">📖</span>Regulars<i class="badge" id="guestBadge" hidden></i></button><button class="btn tile" id="shopBtn"><span aria-hidden="true">🛍️</span>Shop</button><button class="btn tile" id="endlessBtn"><span aria-hidden="true">♾️</span>Endless<small class="best" id="endlessBest"></small></button></div>
   </div>
 </section>
 
@@ -1947,6 +1958,138 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
 
 </script>
 <script>
+// Endless mode: customers keep coming and every drink served brings a delivery.
+//
+// It's an ordinary customer level whose order list keeps growing. When customers take jars, each
+// empty coaster they leave gets a delivered cup: a scramble of layers for upcoming customers.
+//
+// Fairness: everything a customer needs has been delivered before they reach the counter, so a run
+// is never lost to a missing ingredient, only to how the layers got stacked.
+// Difficulty: the delivery horizon. Early on a delivery carries what the next customer needs; later,
+// deliveries mix in layers for customers further and further down the line (up to 8 ahead), so the
+// layer you need now is more and more often buried under drinks for later. The menu also widens:
+// more flavours, then pearls, layered drinks and sparkle soda.
+(function (root) {
+  const PLAIN = ['T', 'M', 'G', 'S', 'B', 'R', 'L', 'K', 'W'];
+  const CAP = 4, START_CUPS = 4, SPARE = 3, SLOTS = 2;
+
+  function rng(seed) { // mulberry32: a seed gives the same run everywhere
+    return () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // pearls rest at the bottom, sparkle soda floats on top
+  const settle = (cup) => cup.replace(/[^P]/g, '') + cup.replace(/[PF]/g, '') + cup.replace(/[^F]/g, '');
+
+  // What the café serves after `served` drinks.
+  function stage(served) {
+    return {
+      flavours: Math.min(PLAIN.length, 4 + Math.floor(served / 8)),   // 4 → 9 flavours
+      horizon: Math.min(8, 1 + Math.floor(served / 5)),             // how far ahead deliveries reach
+      pearls: served >= 10, layered: served >= 18, soda: served >= 28,
+      plain: served < 40 ? 2 : served < 70 ? 1 : 0,                 // late on, almost every drink is a special
+      spare: served < 60 ? 3 : served < 100 ? 2 : 1,                // the café gets busier: spare room shrinks
+    };
+  }
+  // Menu milestones, announced in the game.
+  const NEWS = [[10, 'Pearls are on the menu!'], [18, 'Layered drinks are on the menu!'], [28, 'Sparkle soda is on the menu!'],
+    [40, 'Fancier orders from now on!'], [60, 'Busy night! A delivery fills one spare cup.'], [70, 'Only specials now!'], [100, 'Rush hour! Down to one spare cup.']];
+
+  function makeOrder(r, st) {
+    const pool = PLAIN.slice(0, st.flavours);
+    const f = pool[Math.floor(r() * pool.length)];
+    const kinds = [...Array(st.plain).fill('plain'), ...(st.pearls ? ['pearls'] : []), ...(st.layered ? ['layered'] : []), ...(st.soda ? ['soda'] : [])];
+    const kind = kinds[Math.floor(r() * kinds.length)];
+    if (kind === 'pearls') return 'P' + f.repeat(3);
+    if (kind === 'soda') return r() < 0.5 ? f.repeat(3) + 'F' : f.repeat(2) + 'FF';
+    if (kind === 'layered') { const others = pool.filter((x) => x !== f); const g = others[Math.floor(r() * others.length)]; return f + f + g + g; }
+    return f.repeat(4);
+  }
+
+  // A new run. Returns { level, run }: `level` is a normal customer level for the engine; `run`
+  // holds the generator (pass it to `deliver`).
+  function start(seed = Date.now()) {
+    const r = rng(seed | 0);
+    const run = { r, seed, orders: [], owed: [] };
+    const st = stage(0);
+    // the first customers each want a different flavour, so the opening deal is a real scramble
+    for (const f of shuffle(PLAIN.slice(0, st.flavours), r).slice(0, START_CUPS)) run.orders.push(f.repeat(CAP));
+    let cups;
+    for (let tries = 0; tries < 50; tries++) { // deal the first customers' layers; never hand out a finished drink
+      const bag = shuffle(run.orders.join('').split(''), r);
+      cups = Array.from({ length: START_CUPS }, (_, k) => settle(bag.slice(k * CAP, k * CAP + CAP).join('')));
+      if (!cups.some((c) => run.orders.includes(c))) break;
+    }
+    run.orders.forEach(() => run.owed.push([]));          // dealt: nothing owed
+    plan(run, { next: SLOTS, open: [] }, START_CUPS + 2);  // a few customers already in the queue
+    const level = {
+      id: 'endless', title: 'Endless', endless: true, mode: 'orders', cap: CAP, slots: SLOTS,
+      note: 'Customers keep coming, and every drink served brings a delivery.',
+      cups: cups.concat(Array(SPARE).fill('')), caps: Array(START_CUPS + SPARE).fill(CAP),
+      orders: run.orders, bonusVials: [2],
+    };
+    return { level, run };
+  }
+
+  const servedOf = (s) => s.next - s.open.length;
+
+  // Make sure orders exist (and are owed) up to index `upto`.
+  function plan(run, s, upto) {
+    const st = stage(servedOf(s));
+    while (run.orders.length <= upto) {
+      const o = makeOrder(run.r, st);
+      run.orders.push(o); run.owed.push(o.split(''));
+    }
+  }
+
+  // Fill every empty coaster (a spot a customer emptied) with a delivery. Mutates and returns `s`
+  // (call it on the state right after serving); returns the indices that got a cup in `filled`.
+  // `s.orders` is the run's growing order list, shared with the level.
+  function deliver(run, s) {
+    const coasters = s.caps.map((c, i) => i).filter((i) => s.caps[i] === 0);
+    if (!coasters.length) return { state: s, filled: [] };
+    const st = stage(servedOf(s));
+    // busier café: while there's more spare room than this stage allows, a delivery also fills an empty cup
+    const free = s.caps.reduce((n, c, i) => n + c - s.cups[i].length, 0);
+    const empties = s.cups.map((c, i) => i).filter((i) => !s.cups[i].length && s.caps[i] === CAP && !(s.vial && s.vial[i]));
+    if (free > st.spare * CAP && empties.length) coasters.push(empties[Math.floor(run.r() * empties.length)]);
+    plan(run, s, s.next + st.horizon + 1);
+    const room = coasters.length * CAP;
+    // 1) due now: the customer who steps up next must have everything on the shelf
+    const tokens = [];
+    for (let k = 0; k <= s.next; k++) while (run.owed[k] && run.owed[k].length) tokens.push(run.owed[k].pop());
+    // 2) the rest of the room: layers for customers within the horizon, chosen at random
+    const ahead = [];
+    for (let k = s.next + 1; k <= s.next + st.horizon; k++) for (let n = 0; n < (run.owed[k] || []).length; n++) ahead.push(k);
+    shuffle(ahead, run.r);
+    for (const k of ahead) { if (tokens.length >= room) break; tokens.push(run.owed[k].pop()); }
+    // deal them out, scrambled; never hand over a drink someone at the counter (or next in line) wants
+    const wanted = new Set([...s.open.map((o) => s.orders[o.i]), s.orders[s.next]]);
+    let cups;
+    for (let tries = 0; tries < 30; tries++) {
+      const bag = shuffle(tokens.slice(), run.r);
+      cups = coasters.map((_, n) => settle(bag.slice(n * CAP, n * CAP + CAP).join('')));
+      if (!cups.some((c) => wanted.has(c))) break;
+    }
+    coasters.forEach((i, n) => { s.cups[i] = cups[n]; s.caps[i] = CAP; s.uses[i] = -1; s.lock[i] = 0; s.kind[i] = ''; });
+    s.orders = run.orders; // keep the queue topped up
+    return { state: s, filled: coasters };
+  }
+
+  // The menu news for reaching `served` drinks (or null).
+  const news = (served) => (NEWS.find(([n]) => n === served) || [])[1] || null;
+
+  const api = { start, deliver, stage, news, servedOf, unlockAt: 20 };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.BobaEndless = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 const { FLAVORS } = Boba;
 const A = window.BobaAudio, FX = window.BobaFX;
 const REDUCE = FX.reduce;
@@ -2133,12 +2276,19 @@ function setCoins(n, bump = true) {
 
 // ------------------------------------------------------------------------------------------
 // idx: a campaign level (0…), an experiment (-1, -2, …) or today's Daily Brew (DAILY).
-const DAILY = -1000;
+const DAILY = -1000, ENDLESS = -2000;
+let endless = null; // the current endless run: { run, served }
 function load(i) {
-  idx = i; level = i === DAILY ? BobaDaily.brew(LEVELS) : i >= 0 ? LEVELS[i] : EXPERIMENTS[-i - 1];
+  if (i === ENDLESS) { // a fresh run every time
+    const e = BobaEndless.start((Date.now() ^ (Math.random() * 1e9)) | 0);
+    endless = { run: e.run, level: e.level, served: 0 };
+    Save.get().endless.runs++; Save.write(); track('endless_start');
+  }
+  idx = i; level = i === ENDLESS ? endless.level : i === DAILY ? BobaDaily.brew(LEVELS) : i >= 0 ? LEVELS[i] : EXPERIMENTS[-i - 1];
   if (i >= 0) pick.value = i;
   clearInterval(adTimer); $('ad').classList.remove('show');
-  $('lvlTitle').textContent = i === DAILY ? `☕ Daily Brew · ${BobaDaily.label(level.date)}` : i >= 0 ? `Level ${level.id} · ${level.title}` : `🧪 ${level.title}`;
+  $('lvlTitle').textContent = i === ENDLESS ? endlessTitle() : i === DAILY ? `☕ Daily Brew · ${BobaDaily.label(level.date)}` : i >= 0 ? `Level ${level.id} · ${level.title}` : `🧪 ${level.title}`;
+  $('over').classList.remove('show');
   $('winNext').textContent = i === DAILY ? 'Back to the café' : 'Next level ›';
   hideCoach(); levelStart = Date.now();
   state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0;
@@ -2162,6 +2312,7 @@ function load(i) {
 }
 
 function progress(s) {
+  if (level && level.endless) return (BobaEndless.servedOf(s) % 10) / 10; // every 10 drinks
   if (s.mode === 'orders') {
     const total = s.orders.join('').length;
     let done = s.orders.slice(0, s.next).join('').length;
@@ -2380,7 +2531,7 @@ function renderCounter(anim = {}) {
       counter.appendChild(wrap);
     });
     const waiting = state.orders.length - state.next;
-    counter.insertAdjacentHTML('beforeend', `<div class="queue">${waiting ? 'In queue: ' + state.orders.slice(state.next).map((o, n) => cast[state.next + n].emoji).join(' ') : 'No one else waiting'}</div>`);
+    counter.insertAdjacentHTML('beforeend', `<div class="queue">${waiting ? 'In queue: ' + state.orders.slice(state.next, state.next + 5).map((o, n) => cast[state.next + n]?.emoji || '🙂').join(' ') + (waiting > 5 ? ' …' : '') : 'No one else waiting'}</div>`);
   }
 
 }
@@ -2587,6 +2738,7 @@ async function pour(m) {
     state = mid;
     render({ sealed });
     const trip = willServe ? collectJars(mid) : { served: [], done: null };
+    if (willServe && level.endless) endlessDeliver();
     await afterMove({ sealed, served: trip.served, servedDone: trip.done, dstEl: cupEl(j), t });
     return;
   }
@@ -2656,7 +2808,7 @@ async function pour(m) {
 
   // 4) customers take any jar that matches their order (input stays blocked: jars are moving)
   let trip = { served: [], done: null };
-  if (willServe) { await wait(T.back); finishFlight(); trip = collectJars(state); }
+  if (willServe) { await wait(T.back); finishFlight(); trip = collectJars(state); if (level.endless) endlessDeliver(); }
   await afterMove({ sealed, served: trip.served, servedDone: trip.done, dstEl: cupEl(j), t });
 }
 
@@ -2741,8 +2893,49 @@ async function afterMove({ sealed, served, servedDone, dstEl, t }) {
   tutorial('moved');
   // Input stays locked until here, so nothing can slip in between the last pour and the win check.
   if (Boba.isWon(state)) { if (servedDone) await servedDone; await celebrate(); }
+  else if (level.endless && !Boba.legalMoves(state).length) { if (servedDone) await servedDone; busy = false; endlessOver(); }
   else busy = false;
 }
+
+// ==== Endless mode ==========================================================================
+const endlessOpen = () => isDev() || Object.keys(Save.get().stars).length >= BobaEndless.unlockAt;
+const endlessTitle = () => `♾️ Endless · ${endless.served} served`;
+// Customers just took jars: deliveries fill their spots (BobaEndless keeps every order fair).
+function endlessDeliver() {
+  const { filled } = BobaEndless.deliver(endless.run, state);
+  const before = endless.served;
+  endless.served = BobaEndless.servedOf(state);
+  history = []; // no undoing past a delivery
+  level.orders = state.orders;
+  const more = castFor({ id: 'endless', orders: state.orders, slots: level.slots, tutorial: true });
+  for (let k = cast.length; k < more.length; k++) cast[k] = more[k];
+  const sv = Save.get();
+  setCoins(sv.coins + (endless.served - before)); // a coin per drink
+  if (endless.served > sv.endless.best) sv.endless.best = endless.served;
+  Save.write();
+  $('lvlTitle').textContent = endlessTitle();
+  for (let n = before + 1; n <= endless.served; n++) { const news = BobaEndless.news(n); if (news) toast(news, 2600); }
+  render();
+  filled.forEach((k, n) => {
+    const slot = cupEl(k)?.parentElement;
+    if (slot && !REDUCE) slot.animate([{ transform: 'translateY(-60px) scale(.85)', opacity: 0 }, { transform: 'translateY(4px) scale(1.03)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }],
+      { duration: 420, delay: 250 + n * 90, easing: 'ease-out', fill: 'backwards' });
+    setTimeout(() => A.hop(k), 400 + n * 90);
+  });
+}
+// No pour left: the run is over, unless a bonus vial can rescue it.
+function endlessOver() {
+  const sv = Save.get(), canRescue = vialsUsed < vialSizes().length;
+  $('overText').textContent = `You served ${endless.served} drink${endless.served === 1 ? '' : 's'}.`;
+  $('overBest').textContent = endless.served >= sv.endless.best && endless.served ? '🏆 New best!' : `Best: ${sv.endless.best}`;
+  $('overRescue').hidden = !canRescue;
+  $('overRescue').textContent = `${sv.pass || isDev() ? '✨' : '📺'} Keep going with a +${vialSizes()[vialsUsed] || 2} vial`;
+  $('over').classList.add('show');
+  if (!canRescue) { track('endless_over', { served: endless.served }); reportGameCenter(); }
+}
+$('overRescue').onclick = () => { A.tap(); $('over').classList.remove('show'); $('vial').click(); };
+$('overAgain').onclick = () => { A.tap(); track('endless_over', { served: endless.served }); reportGameCenter(); load(ENDLESS); };
+$('overHome').onclick = () => { A.tap(); track('endless_over', { served: endless.served }); reportGameCenter(); $('over').classList.remove('show'); showScreen('titleScreen'); };
 
 function praise(x, y) {
   const word = PRAISE[Math.min(Math.max(streak - 1, 0), PRAISE.length - 1)];
@@ -2952,7 +3145,7 @@ const SAVE_KEY = 'boba.save.v1';
 const Save = (() => {
   const fresh = () => ({ v: 1, coins: 0, current: 0, stars: {}, skin: 'twilight', straw: 'classic',
     owned: { skins: ['twilight'], straws: ['classic'], decor: [] }, placed: [], settings: { haptics: true, symbols: false, stats: false }, tutorials: {}, wins: 0, best: {},
-    reviewAsked: false, pass: false, stats: { served: 0, golden: 0 }, regulars: {}, daily: {}, notesSeen: {} });
+    reviewAsked: false, pass: false, stats: { served: 0, golden: 0 }, regulars: {}, daily: {}, notesSeen: {}, endless: { best: 0, runs: 0 } });
   // Accept whatever is stored, but only keep fields of the right shape: a damaged or hand-edited
   // save can never crash the game, and good fields survive a bad one.
   const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
@@ -2979,6 +3172,7 @@ const Save = (() => {
     if (isObj(raw.tutorials)) for (const [k, v] of Object.entries(raw.tutorials)) if (v) d.tutorials[k] = true;
     if (isObj(raw.stats)) { d.stats.served = nat(raw.stats.served); d.stats.golden = nat(raw.stats.golden); }
     if (isObj(raw.best)) for (const [k, v] of Object.entries(raw.best)) if (LEVELS.some((l) => l.id === k) && nat(v) > 0) d.best[k] = nat(v);
+    if (isObj(raw.endless)) { d.endless.best = nat(raw.endless.best); d.endless.runs = nat(raw.endless.runs); }
     d.reviewAsked = !!raw.reviewAsked; d.pass = !!raw.pass;
     return d;
   }
@@ -3015,6 +3209,7 @@ const Save = (() => {
       Object.assign(m.daily, rest.daily); Object.assign(m.tutorials, rest.tutorials);
       for (const k of ['skins', 'straws', 'decor']) m.owned[k] = [...new Set([...m.owned[k], ...rest.owned[k]])];
       m.stats.served = Math.max(m.stats.served, rest.stats.served); m.stats.golden = Math.max(m.stats.golden, rest.stats.golden);
+      m.endless = { best: Math.max(mine.endless.best, other.endless.best), runs: Math.max(mine.endless.runs, other.endless.runs) };
       m.reviewAsked = mine.reviewAsked || other.reviewAsked;
       m.pass = mine.pass; // purchases come from StoreKit on each device, never from a synced save
       m.settings = mine.settings;
@@ -3088,6 +3283,7 @@ function reportGameCenter() {
   const total = stars.reduce((a, b) => a + b, 0), threes = stars.filter((x) => x === 3).length;
   const solved = LEVELS.filter((l) => sv.stars[l.id]).length;
   Native.post('gameCenter', { kind: 'score', board: 'boba.levels_solved', value: solved });
+  if (sv.endless.best) Native.post('gameCenter', { kind: 'score', board: 'boba.endless_best', value: sv.endless.best });
   const ach = {
     'boba.first_win': solved ? 100 : 0,
     'boba.perfect_10': Math.min(100, threes * 10),
@@ -3210,6 +3406,10 @@ function renderTitle() {
   $('dailyNew').hidden = !open || !!sv.daily[today];
   $('dailySub').textContent = !open ? 'Opens after level 10' : sv.daily[today] ? `Brewed today ✓ · ${days} day${days > 1 ? 's' : ''}` : days ? `Today's brew is ready · ${days} day${days > 1 ? 's' : ''} so far` : 'A new puzzle every day';
   // A badge when a regular has opened up since the book was last read.
+  const eo = endlessOpen();
+  $('endlessBtn').classList.toggle('locked', !eo);
+  $('endlessBest').textContent = !eo ? `Level ${BobaEndless.unlockAt}` : sv.endless.best ? `Best ${sv.endless.best}` : 'New!';
+  $('endlessBtn').setAttribute('aria-label', !eo ? `Endless: opens after level ${BobaEndless.unlockAt}` : `Endless${sv.endless.best ? ', best ' + sv.endless.best + ' drinks' : ''}`);
   const unread = REGULARS.reduce((n, r) => n + Math.max(0, heartsOf(r) - (sv.notesSeen[r.name] || 0)), 0);
   $('guestBadge').hidden = !unread; $('guestBadge').textContent = unread;
   // Cups on the counter: the signature drink in the middle, two favourites either side.
@@ -3245,6 +3445,10 @@ $('levelsBtn').onclick = () => { A.tap(); showScreen('levelsScreen'); };
 const dailyOpen = () => isDev() || Object.keys(Save.get().stars).length >= 10;
 $('dailyBtn').onclick = () => { if (!dailyOpen()) return; A.tap(); closeScreens(); load(DAILY); };
 $('guestBtn').onclick = () => { A.tap(); showScreen('guestScreen'); };
+$('endlessBtn').onclick = () => {
+  if (!endlessOpen()) { A.invalid(); toast(`Endless opens after level ${BobaEndless.unlockAt}.`); return; }
+  A.tap(); closeScreens(); load(ENDLESS);
+};
 
 function renderGuests() {
   const sv = Save.get();
@@ -3466,6 +3670,11 @@ function tutorial(event) {
   if (SCREENS.some((id) => $(id).classList.contains('show')) || $('win').classList.contains('show')) return hideCoach();
   const t = level.tutorial;
   if (event === 'start') tutorialPours = 0;
+  if (level.endless && !seen('endless')) {
+    if (event === 'start') later(() => showCoach(null, 'Endless! Every drink you serve brings a delivery. Later deliveries carry drinks for customers further down the line, so mind what gets buried.', { hand: false }), 700);
+    if (event === 'moved') { hideCoach(); markSeen('endless'); }
+    return;
+  }
   if (t === 'basics' && !seen('basics')) {
     if (event === 'moved') tutorialPours++;
     if (tutorialPours >= 2) {

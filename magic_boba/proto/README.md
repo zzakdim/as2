@@ -11,6 +11,8 @@ artifact) and inside the iOS app (`../ios`, a native Swift shell around a web vi
 | `play.html` | The game: title screen, level map, regulars, shop and café décor, settings, tutorial coach, the board, controller/keyboard focus ring, iCloud save merge, and the native bridge |
 | `concepts.js` | Which mechanics a level uses, and the "introduced mechanics keep coming back" coverage check |
 | `daily.js` | Daily Brew: picks and recolours a campaign level from the date (always solvable) |
+| `endless.js` | Endless mode: the opening shelf, the order queue and the delivery after each drink (always fair) |
+| `playthrough.test.js` | Taps every level's solution through the real UI: `node playthrough.test.js [from] [to]` |
 | `audio.js` / `fx.js` | Synthesized sound, music and rain ambience / particles and floating text |
 | `engine.test.js` | Rules and solver tests: `node engine.test.js` |
 | `ui.test.js` | End-to-end player-flow tests with a fake iOS bridge: `node ui.test.js` |
@@ -149,6 +151,26 @@ one layer from finished, rows balanced so no cup sits alone, and a themed counte
 Comparison screenshots are in `magic_boba/design/` (`skins-play.jpg`, `skins-orders.jpg`, `skins-win.jpg`,
 `sakura-variants.jpg` for Pastel vs Dusk vs Twilight, and `twilight.jpg`). Sakura Dusk, a mid-tone mauve, was tried and
 dropped because it looked muddy; its CSS is kept for reference but it isn't in the 🎨 rotation.
+
+## Endless mode (`endless.js`)
+
+Opens after level 20 (a ♾️ tile on the title screen). Customers keep coming; every drink you serve brings a
+**delivery** that refills the counter, and the run ends ("Last orders!") when no pour is left. Score is drinks
+served; the best goes to the `boba.endless_best` Game Center leaderboard.
+
+- **Always fair.** Every layer an order needs is delivered before (or with) the delivery that makes it due, so a
+  run never ends because an ingredient never came. It ends because the ingredient is buried.
+- **The horizon grows.** Early deliveries carry only what the next order needs. The horizon grows by one order
+  every 5 drinks, up to 8, so later deliveries mix in layers for orders far down the queue and the one you need
+  is more and more often under something else.
+- **Space shrinks.** Free space is the real difficulty lever. A delivery only fills empty cups while you have more
+  than the allowed spare room: 3 empty cups until 60 drinks, 2 until 100, then 1.
+- **The menu grows.** More flavours every 8 drinks; pearls at 10, layered drinks at 18, sparkle soda at 28,
+  only specials from 70. A toast announces each change.
+- Undo can't cross a delivery. One +2 vial per run, offered on the game-over card as "Keep going".
+  1 coin per drink.
+- Bot tuning: a greedy-search bot serves 51–121 (median about 75); a random-move bot's median
+  is about 49.
 
 ## Regulars (customers)
 
