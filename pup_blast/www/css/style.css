@@ -281,6 +281,8 @@ p.count-done { display: block; }
 .buddy-info b .bb-lv { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .buddy-info span { color: var(--muted); font-size: 13px; }
 .btn.power { --b: var(--legend); --bd: #c99a12; font-size: 16px; min-height: 46px; padding: 8px 14px; }
+/* Japanese and Korean labels are wide glyphs: on small phones a slimmer button leaves the pup's name room. */
+@media (max-width: 400px) { :lang(ja) .btn.power, :lang(ko) .btn.power { font-size: 14px; padding: 8px 10px; letter-spacing: -.02em; } }
 .btn.power.armed { --b: var(--c4); --bd: #2e9a59; }
 .btn.power.nudge { animation: pulse 1s ease-in-out infinite; }
 .icon-btn.undo { position: relative; flex: none; color: var(--ink); background: var(--well, #2a2560); }

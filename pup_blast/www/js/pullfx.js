@@ -178,7 +178,7 @@
       const st = sheet.querySelector('.lvl');
       if (st) { st.classList.add('in'); if (result.isNew || result.leveledUp) ctx.sfx.upgrade(3); }
     }, after);
-    setTimeout(() => sheet.querySelector('.result').classList.add('ready'), after + 250);
+    setTimeout(() => { const r = sheet.querySelector('.result'); if (r) r.classList.add('ready'); }, after + 250); // the player may have tapped on already
   }
 
   // --- Ten capsules: they drop in, then open one by one (tap one, or open all).
