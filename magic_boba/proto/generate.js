@@ -237,7 +237,7 @@ function campaign() {
     for (const m of mech) last[m] = N;
     const has = (x) => mech.has(x);
     // lessons are gentle: two fewer flavours, two spare cups, no trap floor
-    const flavours = debut ? Math.max(3, n - 2) : mech.has('fat') ? n - 1 : n;   // fat-jar levels are tight: one flavour fewer
+    const flavours = debut ? Math.max(3, n - 2) : mech.has('fat') ? Math.min(6, n - 1) : n;   // fat-jar levels are compact puzzle boxes (≤ 6 flavours)
     const spec = {
       tier: debut ? debut.lessonTier || 'easy' : tierAt(N), minTrap: debut ? 0 : trapAt(N), fast: N > 36, tries: N > 36 ? 30 : 60,
       empty: debut || N <= 10 || has('fog') || has('cracked') ? 2 : has('tall') || has('locked') || N > 80 ? 1 : 2,
@@ -250,7 +250,7 @@ function campaign() {
     if (has('cracked')) spec.cracked = [N > 100 ? 5 : 6];
     if (has('fog')) spec.fog = true;
     // Fat jar (pairs): it's extra room, so one fewer spare cup, and the deal must punish careless use of it.
-    if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = 25; spec.casualCap = debut ? 45 : 75; spec.tries = 600; }   // trappy deals are rare: search wide
+    if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = 25; spec.casualCap = debut ? 45 : 75; spec.tries = 600; spec.timeLimitMs = 240000; }   // trappy deals are rare: search wide, within 4 minutes
     if (debut) { spec.tutorial = debut.tutorial; }
     if (N === 1) spec.tutorial = 'basics';
     const extras = [...mech].filter((x) => x !== 'customers').map((x) => WORDS[x]);
@@ -286,6 +286,10 @@ const EXPERIMENTS = [
 ];
 
 function generate(spec) {
+  if (spec.fatTrap) { // fat-jar levels: one 4-minute search; if no deal reaches the bar, take the trappiest fair one
+    try { return generateWith({ ...spec, minTrap: 0, acceptTrappiest: true }); }
+    catch (e) { const lvl = generateWith({ ...spec, minTrap: 0, casualCap: 90, acceptTrappiest: true }); lvl.stats.casualCapRelaxedTo = 90; return lvl; }
+  }
   // If no deal reaches the difficulty floor, relax it (half, then none) rather than failing.
   const floors = spec.minTrap ? [spec.minTrap, Math.floor(spec.minTrap / 2), 0] : [0];
   for (const floor of floors) {
@@ -293,44 +297,58 @@ function generate(spec) {
     catch (e) { if (floor !== 0) continue; }
   }
   // Still nothing fair and solvable: give the shelf one more spare cup and try once more.
-  const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1, ...(spec.fatTrap ? { fatTrap: Math.ceil(spec.fatTrap / 2), empty: spec.empty, casualCap: 90 } : {}) });
+  const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1, ...(spec.fatTrap ? { fatTrap: Math.ceil(spec.fatTrap / 2), empty: spec.empty, casualCap: 90, acceptTrappiest: true } : {}) });
   lvl.stats.extraSpareCup = true;
   return lvl;
 }
 
 function generateWith(spec) {
-  let best = null;
+  let best = null, trappiest = null;
   const tier = spec.tier || 'normal';
   const cap = spec.casualCap ?? STUCK_CAP[tier];   // fat-jar levels set their own: misusing the jar is meant to sink you
+  const t0 = Date.now();
   for (let seed = 1; seed <= (spec.tries || 120); seed++) {
+    if (spec.timeLimitMs && Date.now() - t0 > spec.timeLimitMs) break;
     const r = rng(seed * 7919 + [...spec.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 17)); // whole id, any length
     const lvl = spec.kind === 'sort' ? buildSort(spec, r) : buildOrders(spec, r);
     if (!lvl) continue;
-    const casual = Boba.casualStuckRate(lvl, spec.fatTrap ? 60 : 150, rng(seed), !!spec.fatTrap);
-    if (casual > cap) continue; // too punishing without an ad
-    if (spec.minTrap && Boba.trapRate(lvl, 150, rng(seed + 99)) < spec.minTrap) continue; // too forgiving for this point in the game
-    let sol = lvl.cups.length <= 8 && !spec.fast ? Boba.solve(lvl, 250000) : { solvable: null };
-    if (sol.solvable === null) sol = Boba.solveAny(lvl, 400000); // proves solvable; par = its move count
-    if (!sol.solvable || sol.optimal < 3) continue;
-    let fatTrap;
+    let sol, fatTrap, casual;
+    const solveIt = () => {
+      sol = lvl.cups.length <= 8 && !spec.fast ? Boba.solve(lvl, 250000) : { solvable: null };
+      if (sol.solvable === null) sol = Boba.solveAny(lvl, 400000); // proves solvable; par = its move count
+      return sol.solvable && sol.optimal >= 3;
+    };
     if (spec.fatTrap) {
+      // fat-jar levels: cheapest decisive checks first (solvable, uses the jar, careless pours lose), then frustration
+      if (!solveIt()) continue;
       if (!sol.path.some(([a, b]) => lvl.kind[a] || lvl.kind[b])) continue;          // the solution must need the fat jar
       fatTrap = Boba.fatTrapRate(lvl, 16, rng(seed + 5));
-      if (fatTrap === null || fatTrap < spec.fatTrap) continue;                      // careless fat-jar pours must be able to lose
+      if (fatTrap === null) continue;
+      casual = Boba.casualStuckRate(lvl, 60, rng(seed));
+      if (casual > cap) continue;
+      if (!trappiest || fatTrap > trappiest.fatTrap) trappiest = { score: Math.abs(sol.optimal - spec.target), seed, lvl, sol, fatTrap };
+      if (fatTrap < spec.fatTrap) continue;                                           // careless fat-jar pours must be able to lose
+    } else {
+      casual = Boba.casualStuckRate(lvl, 150, rng(seed));
+      if (casual > cap) continue; // too punishing without an ad
+      if (spec.minTrap && Boba.trapRate(lvl, 150, rng(seed + 99)) < spec.minTrap) continue; // too forgiving for this point in the game
+      if (!solveIt()) continue;
     }
     const score = Math.abs(sol.optimal - spec.target);
     if (!best || score < best.score) best = { score, seed, lvl, sol, fatTrap };
     if (score <= (sol.exact === false ? 2 : 0)) break;
   }
+  // Last resort for fat-jar levels: the trappiest fair deal found, with its real numbers recorded.
+  if (!best && spec.acceptTrappiest && trappiest) best = { ...trappiest, belowFatBar: true };
   if (!best) throw new Error(`No deal for ${spec.id} with casual stuck ≤ ${cap}% and random dead-ends ≥ ${spec.minTrap || 0}%`);
   const trap = Boba.trapRate(best.lvl, 300, rng(best.seed));
-  const casual = Boba.casualStuckRate(best.lvl, best.fatTrap != null ? 120 : 400, rng(best.seed + 1), best.fatTrap != null);
-  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, casualCap, ...meta } = spec;
+  const casual = Boba.casualStuckRate(best.lvl, best.fatTrap != null ? 120 : 400, rng(best.seed + 1));
+  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, casualCap, timeLimitMs, acceptTrappiest, ...meta } = spec;
   return {
     ...meta,
     tier,
     ...best.lvl,
-    stats: { optimal: best.sol.optimal, target, branching: best.sol.branching, statesSearched: best.sol.states, casualStuckPct: casual, randomPlayStuckPct: trap, seed: best.seed, ...(best.fatTrap != null ? { carelessFatJarLosesPct: best.fatTrap } : {}) },
+    stats: { optimal: best.sol.optimal, target, branching: best.sol.branching, statesSearched: best.sol.states, casualStuckPct: casual, randomPlayStuckPct: trap, seed: best.seed, ...(best.fatTrap != null ? { carelessFatJarLosesPct: best.fatTrap } : {}), ...(best.belowFatBar ? { belowFatBar: true } : {}) },
     solution: best.sol.path,
   };
 }
