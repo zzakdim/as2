@@ -691,4 +691,5 @@ PB.I18N.add('fr', {
   "Watch out: a squirrel you chase off comes back after 6 moves.": "Attention : un écureuil chassé revient après 6 coups.",
   'A/B tests': 'Tests A/B',
   'Use my real variants': 'Utiliser mes vraies variantes',
+  'Watch 3-star finish': 'Voir la fin 3 étoiles',
 });

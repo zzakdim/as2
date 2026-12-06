@@ -691,4 +691,5 @@ PB.I18N.add('ko', {
   "Watch out: a squirrel you chase off comes back after 6 moves.": "조심하세요: 쫓아낸 다람쥐는 6수 뒤에 돌아와요.",
   'A/B tests': 'A/B 테스트',
   'Use my real variants': '내 실제 변형 사용',
+  'Watch 3-star finish': '별 3개 연출 보기',
 });

@@ -691,4 +691,5 @@ PB.I18N.add('id', {
   "Watch out: a squirrel you chase off comes back after 6 moves.": "Awas: tupai yang diusir kembali setelah 6 langkah.",
   'A/B tests': 'Uji A/B',
   'Use my real variants': 'Pakai varian asliku',
+  'Watch 3-star finish': 'Lihat akhir 3 bintang',
 });

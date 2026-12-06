@@ -691,4 +691,5 @@ PB.I18N.add('ja', {
   "Watch out: a squirrel you chase off comes back after 6 moves.": "気をつけて：追い払ったリスは6手後に戻ってくるよ。",
   'A/B tests': 'A/Bテスト',
   'Use my real variants': '本来のバリアントに戻す',
+  'Watch 3-star finish': '3つ星演出を見る',
 });

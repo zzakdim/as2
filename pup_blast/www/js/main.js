@@ -2483,6 +2483,7 @@
         <button type="button" class="btn ghost small" data-dev="tutorial">Replay tutorial</button>
         <button type="button" class="btn ghost small" data-dev="mechtips">Replay mechanic tips</button>
         <button type="button" class="btn ghost small" data-dev="levels">Reset level progress</button>
+        <button type="button" class="btn ghost small" data-dev="perfect">Watch 3-star finish</button>
       </div>
       <p class="eyebrow">Pull a specific rarity</p>
       <div class="dev-grid four">
@@ -2527,6 +2528,13 @@
         const [, name, v] = act.split(':');
         s.expForce = Object.assign({}, s.expForce, { [name]: v });
         save(); closeModal(); openDev(); return;
+      }
+      // Plays the 3-star celebration on the current board (or a fresh Endless one) without ending the run.
+      if (act === 'perfect') {
+        closeModal();
+        const go = () => perfectFinish(() => {});
+        if (run) go(); else { startRun(); setTimeout(go, 900); }
+        return;
       }
       if (act === 'exp-reset') { delete s.expForce; save(); closeModal(); openDev(); return; }
       if (act === 'mechtips') { Object.keys(state.tips).filter((k) => k.startsWith('mech:')).forEach((k) => delete state.tips[k]); msg = 'Mechanic tips will show again'; }

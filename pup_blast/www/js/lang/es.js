@@ -691,4 +691,5 @@ PB.I18N.add('es', {
   "Watch out: a squirrel you chase off comes back after 6 moves.": "Cuidado: una ardilla espantada vuelve después de 6 jugadas.",
   'A/B tests': 'Pruebas A/B',
   'Use my real variants': 'Usar mis variantes reales',
+  'Watch 3-star finish': 'Ver final de 3 estrellas',
 });
