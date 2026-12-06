@@ -297,9 +297,20 @@ function generate(spec) {
     catch (e) { if (floor !== 0) continue; }
   }
   // Still nothing fair and solvable: give the shelf one more spare cup and try once more.
-  const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1, ...(spec.fatTrap ? { fatTrap: Math.ceil(spec.fatTrap / 2), empty: spec.empty, casualCap: 90, acceptTrappiest: true } : {}) });
-  lvl.stats.extraSpareCup = true;
-  return lvl;
+  try {
+    const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1, ...(spec.fatTrap ? { fatTrap: Math.ceil(spec.fatTrap / 2), empty: spec.empty, casualCap: 90, acceptTrappiest: true } : {}) });
+    lvl.stats.extraSpareCup = true;
+    return lvl;
+  } catch (e) {
+    // Last resort for crowded shelves (soda on 7-9 flavours): drop one plain flavour and try again.
+    const plain = spec.kind === 'sort' ? spec.colors.filter((c) => c !== 'P' && c !== 'F') : [];
+    if (plain.length <= 3) throw e;
+    const colors = spec.colors.slice(0, spec.colors.lastIndexOf(plain[plain.length - 1])).concat(spec.colors.slice(spec.colors.lastIndexOf(plain[plain.length - 1]) + 1));
+    const note = spec.note.replace(/^(\d+) flavours/, (m, k) => `${k - 1} flavours`);
+    const lvl = generate({ ...spec, colors, note, target: Math.round(colors.length * 2.9) });
+    lvl.stats.flavourDropped = true;
+    return lvl;
+  }
 }
 
 function generateWith(spec) {

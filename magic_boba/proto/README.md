@@ -80,9 +80,11 @@ needs an ad, and later levels have a floor on `randomPlayStuckPct` (`minTrap`) s
 - **Moves and stars** are off by default; the win card just says *Solved!* Settings ▸ *Show moves & stars* brings
   back the move counter, "solved in X · best Y" and star ratings. Stars are still recorded either way.
 - **Fat jar** (from level 72): a wide gold-rimmed jar (`×2 only`) that takes and gives exactly two layers per pour,
-  so a lone top layer can't move in or out. Fat-jar levels are chosen so that it matters: the solution uses it, and
-  a careless pour into or out of it loses the level often (`engine.fatTrapRate`, at least 30% of careless pours;
-  15% on the lesson, which is normal rather than easy difficulty). The *one-way* jar (`no way out`, never pours back out) stays an experiment (dev mode ▸ level
+  so a lone top layer can't move in or out. Fat-jar levels are compact (at most 6 flavours, one spare cup) and chosen
+  so that it matters: the solution uses it, and a careless pour into or out of it often loses the level
+  (`engine.fatTrapRate`, target 25% of careless pours). Each searches for up to 4 minutes; if no deal reaches the bar,
+  the trappiest fair deal is kept and its real rate is recorded (`stats.carelessFatJarLosesPct`, `stats.belowFatBar`).
+  Fat jars never share a level with tall cups, which make the jar harmless. The *one-way* jar (`no way out`, never pours back out) stays an experiment (dev mode ▸ level
   map ▸ 🧪 Experiments).
 
 ## Feel: animation & audio (`fx.js`, `audio.js`)
