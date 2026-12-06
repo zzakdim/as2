@@ -165,6 +165,8 @@
     return { shapeId: shape.id, cells: shape.cells, w: shape.w, h: shape.h, color, treat, special };
   }
 
+  const BIG_PIECE = 5; // blocks
+  const BIG_REDRAW = 0.85; // chance an unplaceable big piece is redrawn (assisted games only)
   function weightedShape(rng, pool) {
     let total = 0;
     for (const s of pool) total += s.weight;
@@ -539,7 +541,13 @@
     const pool = (opts && opts.pool) || (small ? SMALL_SHAPES : game.pool || SHAPES);
     let tray = null;
     for (let attempt = 0; attempt < 30; attempt++) {
-      const shapes = [0, 1, 2].map(() => weightedShape(game.rng, pool));
+      const shapes = [0, 1, 2].map(() => {
+        let sh = weightedShape(game.rng, pool);
+        // Big pieces (5+ blocks) are the hardest to fit. With assist on, one that has no spot right now
+        // is usually swapped for another draw.
+        for (let k = 0; k < 3 && game.assist != null && sh.cells.length >= BIG_PIECE && game.rng() < BIG_REDRAW && !fitsAnywhere(game.board, sh); k++) sh = weightedShape(game.rng, pool);
+        return sh;
+      });
       if (!small && game.assist != null && game.rng() < game.assist) {
         const helpful = bestHelpfulShape(game);
         if (helpful) shapes[Math.floor(game.rng() * 3)] = helpful;

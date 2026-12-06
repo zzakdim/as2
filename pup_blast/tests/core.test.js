@@ -137,3 +137,19 @@ test('every kind of shape always comes in the same colour, and rotations share i
   assert.strictEqual(Core.colorFor(Core.SHAPE_BY_ID.l1), Core.colorFor(Core.SHAPE_BY_ID.l8));
   assert.notStrictEqual(Core.colorFor(Core.SHAPE_BY_ID.i4h), Core.colorFor(Core.SHAPE_BY_ID.t1));
 });
+
+test('assisted deals rarely hand you a big piece with nowhere to go', () => {
+  // A board with only small gaps: no 5+ block piece fits anywhere.
+  const g = Core.createGame(99, { assist: 0.5 });
+  for (let i = 0; i < 64; i++) g.board[i] = (i % 4 === 0) ? 0 : 1;
+  let dead = 0, total = 0;
+  for (let k = 0; k < 300; k++) {
+    Core.dealTray(g);
+    for (const p of g.tray) { total++; if (p.cells.length >= 5 && !Core.fitsAnywhere(g.board, p)) dead++; }
+  }
+  const plain = Core.createGame(99);
+  for (let i = 0; i < 64; i++) plain.board[i] = g.board[i];
+  let deadPlain = 0;
+  for (let k = 0; k < 300; k++) { Core.dealTray(plain); for (const p of plain.tray) if (p.cells.length >= 5 && !Core.fitsAnywhere(plain.board, p)) deadPlain++; }
+  assert.ok(dead * 4 < deadPlain, `assisted ${dead} vs plain ${deadPlain} unplaceable big pieces of ${total}`);
+});
