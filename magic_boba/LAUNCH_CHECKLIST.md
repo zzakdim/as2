@@ -1,7 +1,7 @@
 # Magic Boba: launch checklist
 
 Compiled from App Store submission checklists, Apple's App Review Guidelines, Google's AdMob/UMP setup guide
-and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
+and mobile-game QA checklists (sources at the end). Status as of 6 Dec 2026.
 
 ✅ done and tested · 🟡 done in code, needs a real device/Xcode to confirm · 👤 needs you (accounts, money, legal)
 
@@ -47,8 +47,8 @@ and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
 
 | Item | Status | Notes |
 |---|---|---|
-| Rules engine tests | ✅ | 29 tests (`proto/engine.test.js`) |
-| Every level solvable | ✅ | Each level's stored solution replays to a win |
+| Rules engine tests | ✅ | 33 tests (`proto/engine.test.js`), including the long-flavour and finished-cup rules |
+| Every level solvable | ✅ | Each level's stored solution replays to a win in the engine, and all 160 are also played through the real UI by tapping (`proto/playthrough.test.js`) |
 | Player-flow tests incl. native bridge | ✅ | 31 checks (`proto/ui.test.js`), including ads, purchases, iCloud merge, Daily Brew, regulars, café and keyboard play |
 | Random-input stress test | ✅ | `proto/monkey.test.js`: 4 × 1,500 random actions (taps, double-taps, undo, restart, vials, menus) with state/DOM invariants. **Found and fixed 2 bugs** (see §10) |
 | Swift compiles | 🟡 | Every file passes `swiftc -parse`; `SaveStore` compiled and unit-tested on Linux. Full build needs Xcode |
@@ -82,7 +82,7 @@ and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
 | Keyboard, game controllers, Switch Control | ✅ / 🟡 | A focus ring moves over cups and buttons (arrows/d-pad, Enter/A, Esc/B). Test real controllers on a device |
 | Reduce Motion | ✅ | Flights, shakes, confetti and ambient motion off |
 | No flashing | ✅ | |
-| Small screens | ✅ | All 80 levels checked on iPhone 13 and iPhone SE: cups never shrink below a comfortable tap size (about 37 px wide); busy shelves scroll instead, with the buttons pinned at the bottom |
+| Small screens | ✅ | All 160 levels checked on iPhone 13 and iPhone SE: cups never shrink below a comfortable tap size (about 37 px wide); busy shelves scroll instead, with the buttons pinned at the bottom |
 
 ## 8. Performance
 
@@ -114,6 +114,14 @@ and mobile-game QA checklists (sources at the end). Status as of 1 Dec 2026.
 3. **Frame drops** (profiling). Per-layer bubble and glint animations forced full repaints every frame. They are now compositor-only, which took play from 38 to 54 fps on a throttled CPU.
 4. **First-tap hitch** (profiling). Building the reverb used about 200k `Math.pow` calls; it's now a running multiply.
 5. **Stale tips across levels**. Delayed tips could appear on the next level (fixed in the previous pass, now covered by tests).
+6. **Tall jar could never be filled from a pure cup** (6 Dec). The solver treated "pour a one-flavour cup into an empty cup"
+   as pointless even when the empty cup was a different size, so six layers could never be gathered in the tall jar.
+7. **Pour into a locked cup** (6 Dec). The UI's allowance for pure-cup-into-empty-cup pours skipped the lock and
+   cracked-cup checks; a pure cup could be poured into an empty locked cup.
+8. **"Done" too early** (6 Dec). Four layers of a six-layer flavour glowed as finished and stayed put. A cup now only
+   counts as done once its whole flavour is finished (`engine.finished`).
+9. **Stale level solutions** (6 Dec). Cached levels whose spec hadn't changed kept solutions from the old win rule;
+   every shipped solution is now replayed under the current rules before shipping.
 
 ## Sources
 
