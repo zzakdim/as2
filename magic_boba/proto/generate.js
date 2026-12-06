@@ -151,9 +151,9 @@ const MECHANICS = [
   { id: 'vault', at: 36, tutorial: 'vault', title: 'The Vault', note: 'A cup of drinks stays locked until two cups are done.', orders: false },
   { id: 'single', at: 42, tutorial: 'single', title: 'Tiny Jar', note: 'One flavour has five layers: a full cup plus the single jar.' },
   { id: 'soda', at: 48, tutorial: 'soda', title: 'Fizzy Hello', note: 'Sparkle soda floats to the top.' },
-  { id: 'cracked', at: 56, tutorial: 'cracked', title: 'Cracked Cup', note: 'The cracked cup only takes a few more pours, and you will need every one.', orders: false },
+  { id: 'cracked', at: 56, tutorial: 'cracked', title: 'Cracked Cup', note: 'The cracked cup only takes a few more pours, and you will need every one.', orders: false, clashes: ['soda'] },   // soda + a cracked cup jams casual play (>90% stuck even at 6 flavours),
   { id: 'fog', at: 64, tutorial: 'fog', title: 'Into the Fog', note: 'Lower layers hide in the fog until you uncover them.' },
-  { id: 'fat', at: 72, tutorial: 'fat', title: 'Fat Jar', note: 'The fat jar only takes and gives two layers at a time. Careless pours can sink you.', orders: false, lessonTier: 'normal', clashes: ['tall'] },   // two kinds of extra room: the fat jar stops mattering
+  { id: 'fat', at: 72, tutorial: 'fat', title: 'Fat Jar', note: 'The fat jar only takes and gives two layers at a time. Careless pours can sink you.', orders: false, lessonTier: 'normal', clashes: ['tall', 'soda'] },   // tall: two kinds of extra room; soda: careless fat-jar pours never lose
 ];
 const PRACTICE = 3;                                                        // levels after a debut that reuse it
 const flavoursAt = (N) => Math.min(9, Math.round(3 + 6 * Math.sqrt((N - 1) / (LEVEL_COUNT - 1))));   // 3 → 9, fast early, gentle late
@@ -243,9 +243,6 @@ function campaign() {
     for (const x of mech) for (const y of mech) if (x < y) pairs.set(x + '+' + y, (pairs.get(x + '+' + y) || 0) + 1);
     combos.add([...mech].sort().join('+'));
     for (const m of mech) last[m] = N;
-    // Soda and a cracked cup on one crowded shelf jams casual play almost every time (>90% stuck even at
-    // 6 flavours), so that pairing keeps the cracked cup and serves the soda elsewhere. (Fat-jar shelves are small enough.)
-    if (mech.has('soda') && mech.has('cracked') && !mech.has('fat')) mech.delete('soda');
     const has = (x) => mech.has(x);
     // lessons are gentle: two fewer flavours, two spare cups, no trap floor
     const flavours = debut ? Math.max(3, n - 2) : mech.has('fat') ? Math.min(6, n - 1)

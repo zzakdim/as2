@@ -29,7 +29,7 @@ Pour, sort and serve! Tap a cup, tap another, and watch the tea flow. Fill every
 • Magic ingredients: pearls always sink, sparkle soda always floats
 • Charming regulars (a frog who loves matcha, a ghost who lives on moon milk) with favourite orders and the odd surprise
 • Satisfying pours with gentle haptics, and sound and music that play along in key
-• Tall jars, half jars, locked cups, cracked cups and foggy shelves, introduced one at a time
+• Tall jars, half jars, fat jars, locked cups, cracked cups and foggy shelves, introduced one at a time, and every one changes how you play: a six-layer flavour that only the tall jar can hold, a cracked cup you can't win without
 • Every level can be finished without help, but bonus vials are there when you're stuck
 • A Daily Brew: one new puzzle every day, the same for everyone
 • Get to know nine regulars: every visit unlocks a little more of their story, and a gift for your café

@@ -2,7 +2,8 @@
 
 > **Built so far:** 160 levels on one linear path, each a little harder, with more cups later on (busy shelves
 > scroll). No worlds or bosses: each mechanic debuts on a lesson level, then stays in an ever-changing rotation. Moves and stars are hidden unless switched on in Settings; the game is about solving.
-> Fat jars (from level 72) only move two layers at a time, and careless use can lose the level. A one-way jar is
+> Fat jars (from level 72) only move two layers at a time, and careless use can lose the level. Every special cup
+> has a job: tall/half/single jars come with a flavour too long for a cup, and locked/cracked cups are needed. A one-way jar is
 > still an experiment (dev mode ▸ 🧪 Experiments).
 > Daily Brew, regulars with hearts and notes, café décor (fairy lights, rain, a shop cat), iCloud sync and
 > controller play. Pearls, sparkle soda, tall/half/single jars, locked cups, cracked cups, fog, and customers who take
