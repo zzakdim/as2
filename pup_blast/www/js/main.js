@@ -404,6 +404,7 @@
       $('#squirrel').hidden = !(lvl && lvl.tease === 'squirrel');
       renderBoard(); renderTray(); renderBuddyBar(); renderScore();
       boardEnter(delay);
+      if (lvl) setTimeout(() => { if (run === thisRun && !$('#screen-game').hidden) mechTip(lvl); }, delay + 950);
     };
     // A level opens on a title card: world, name, star targets and your buddy.
     if (lvl && state.tutorial.done && !reducedMotion()) {
@@ -2197,6 +2198,7 @@
     const focusY = sr ? sr.top + sr.height / 2 : opts.drag ? rectOf(opts.drag[1]).top : 0;
     bubble.classList.toggle('at-top', focusY > innerHeight * 0.55);
     bubble.classList.toggle('at-bottom', !(focusY > innerHeight * 0.55));
+    $('.coach-skip').hidden = !!opts.noSkip;
     const next = $('.coach-next');
     next.hidden = !opts.next;
     if (opts.next) { next.textContent = opts.next; next.onclick = () => { const fn = opts.onNext; coachHide(); if (fn) fn(); }; }
@@ -2211,6 +2213,59 @@
     else renderHome();
     track('tutorial_skipped', {});
   });
+
+  // ---- mechanic walkthroughs
+  // The level that introduces a mechanic walks you through it the first time you play it: Mochi points at
+  // the real thing on the board (a post, a puddle, the squirrel) and explains it in a step or two.
+  const ofColor = (color) => (g) => g.board.map((v, i) => (v === color ? i : -1)).filter((i) => i >= 0);
+  const traySpecial = (type) => () => [...document.querySelectorAll('#tray .slot')].filter((el, k) => run.game.tray[k] && run.game.tray[k].special && run.game.tray[k].special.type === type);
+  const MECH_TIPS = {
+    'Fence posts': [
+      { cells: ofColor(Core.POST_COLOR), text: 'These are fence posts. They never clear, and you can\'t build on them.' },
+      { cells: (g) => { const p = ofColor(Core.POST_COLOR)(g)[0]; const r = Math.floor(p / Core.SIZE); return Core.lineIndices([r], []); }, text: 'A row with a post still clears: just fill every other square in it.' },
+    ],
+    'Shaped boards': [{ cells: ofColor(Core.HOLE_COLOR), text: 'These squares are off the board. A line only needs the squares that are on it.' }],
+    'Golden bones': [{ el: traySpecial(Core.SPECIAL.GOLDEN), text: 'Some pieces carry a golden bone. Clear a line through it for double points!' }],
+    'Tennis balls': [{ el: traySpecial(Core.SPECIAL.BALL), text: 'Some pieces carry a tennis ball. Clear a line through it and its whole row clears too!' }],
+    'Buried bones': [
+      { cells: (g) => g.buried.map((v, i) => (v ? i : -1)).filter((i) => i >= 0), text: 'Bones are buried under the dashed squares.' },
+      { text: 'Clear a line over a buried bone to dig it up: +50 points and 10 bones.' },
+    ],
+    Puddles: [
+      { cells: ofColor(Core.PUDDLE_COLOR), text: 'Puddles! You can\'t put blocks on water.' },
+      { text: 'Clear a line through a puddle to dry it up, and the square is free again.' },
+    ],
+    Ice: [{ cells: ofColor(Core.ICE_COLOR), text: 'Ice is tough: the first line through it cracks it, the next one breaks it.' }],
+    Mud: [{ cells: ofColor(Core.MUD_COLOR), text: 'Mud is even stickier: it takes two extra clears to wash away.' }],
+    'Small boards': [{ el: () => '#board', text: 'Less room on this smaller board. Plan your moves ahead!' }],
+    Squirrels: [
+      { cells: ofColor(Core.SQUIRREL_COLOR), text: 'A cheeky squirrel! It hops every 3 moves, and looks where it\'s going first.' },
+      { text: 'Clear a line through the squirrel to chase it off: +100 points.' },
+    ],
+    Acorns: [{ cells: ofColor(Core.SQUIRREL_COLOR), text: 'Now a hopping squirrel drops an acorn block where it was. Clear acorns like any block.' }],
+    'Leaf Blower': [{ el: () => '#blower', text: 'The Leaf Blower! Every few moves it pushes the marked row one square sideways, and the end block falls off.' }],
+    'Squirrels come back': [{ cells: ofColor(Core.SQUIRREL_COLOR), text: 'Watch out: a squirrel you chase off comes back after 6 moves.' }],
+  };
+  function mechTip(lvl) {
+    const steps = MECH_TIPS[lvl.note];
+    const key = 'mech:' + lvl.note;
+    if (!steps || !state.tutorial.done || state.tips[key] || !$('#modal').hidden) return;
+    state.tips[key] = true; save();
+    track('mechanic_tip', { note: lvl.note });
+    const thisRun = run;
+    const showStep = (k) => {
+      if (run !== thisRun || run.over) return coachHide();
+      const st = steps[k];
+      document.querySelectorAll('.cell.tut-target').forEach((c) => c.classList.remove('tut-target'));
+      const cells = st.cells ? [...st.cells(run.game)] : [];
+      cells.forEach((i) => cellEls[i] && cellEls[i].classList.add('tut-target'));
+      let spot = st.el ? st.el() : cells.length ? cells.map((i) => cellEls[i]) : null;
+      if (Array.isArray(spot) && !spot.length) spot = null;
+      const last = k === steps.length - 1;
+      coachShow({ text: st.text, spot, noSkip: true, next: last ? 'Got it' : 'Next', onNext: last ? null : () => showStep(k + 1) });
+    };
+    showStep(0);
+  }
 
   function setStep(n) { if (state.tutorial.done) return; state.tutorial.step = n; save(); track('tutorial_step', { step: n }); }
   // Tutorial timers only act on the run that started them, and never after the tutorial is done or skipped.
@@ -2362,6 +2417,7 @@
         <button type="button" class="btn ghost small" data-dev="pity">Reset pity</button>
         <button type="button" class="btn ghost small" data-dev="starter">Back to starter only</button>
         <button type="button" class="btn ghost small" data-dev="tutorial">Replay tutorial</button>
+        <button type="button" class="btn ghost small" data-dev="mechtips">Replay mechanic tips</button>
         <button type="button" class="btn ghost small" data-dev="levels">Reset level progress</button>
       </div>
       <p class="eyebrow">Pull a specific rarity</p>
@@ -2398,6 +2454,7 @@
       if (act === 'pulls') { state.weekly.pullsLeft = Gacha.ECONOMY.WEEKLY_FREE_PULLS; state.daily.freePullsLeft = Gacha.ECONOMY.DAILY_AD_PULLS; msg = 'Free pulls refilled'; }
       if (act === 'unlock') { state.settings.devStarter = false; Pups.ROSTER.forEach((p) => { if (!state.pups[p.id]) state.pups[p.id] = { level: 1, dupes: 0 }; }); msg = 'All pups unlocked'; }
       if (act === 'max') { Pups.ROSTER.forEach((p) => { state.pups[p.id] = Object.assign(state.pups[p.id] || {}, { level: Pups.MAX_LEVEL, dupes: 0 }); }); msg = 'All pups at max level'; }
+      if (act === 'mechtips') { Object.keys(state.tips).filter((k) => k.startsWith('mech:')).forEach((k) => delete state.tips[k]); msg = 'Mechanic tips will show again'; }
       if (act === 'pity') { state.pity = { sinceEpic: 0, sinceLegendary: 0 }; msg = 'Pity reset'; }
       if (act === 'levels') { state.levels = {}; state.gifts = {}; state.sweeps = {}; msg = 'Level progress reset (dev mode unlocks every level)'; }
       if (act === 'tutorial') { state.tutorial = { step: 0, done: false }; save(); closeModal(); run = null; startTutorial(); return; }
