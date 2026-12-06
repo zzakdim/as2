@@ -44,8 +44,8 @@ targets:
         LSApplicationCategoryType: public.app-category.puzzle-games
         # IDs and links below are written by scripts/ship/apply-config.mjs from ../ship.config.json: edit them there.
         # Links shown in Settings (the pages are magic_boba/site/).
-        BobaPrivacyURL: https://example.com/magicboba/privacy.html
-        BobaSupportURL: https://example.com/magicboba/support.html
+        BobaPrivacyURL: https://zzakdim.github.io/magicboba/privacy.html
+        BobaSupportURL: https://zzakdim.github.io/magicboba/support.html
         # Game controllers: the game moves a focus ring over cups and buttons (Controller.swift).
         GCSupportsControllerUserInteraction: true
         GCSupportedGameControllers:

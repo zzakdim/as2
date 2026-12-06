@@ -10,10 +10,10 @@
   "outputName": "MagicBoba",
   "minBuildNumber": 1,
   "links": {
-    "privacy": "TODO e.g. https://zzakdim.github.io/magicboba/privacy.html",
-    "support": "TODO e.g. https://zzakdim.github.io/magicboba/support.html",
-    "marketing": "TODO e.g. https://zzakdim.github.io/magicboba/",
-    "supportEmail": "TODO the address players write to"
+    "privacy": "https://zzakdim.github.io/magicboba/privacy.html",
+    "support": "https://zzakdim.github.io/magicboba/support.html",
+    "marketing": "https://zzakdim.github.io/magicboba/",
+    "supportEmail": "pupblastsupport@gmail.com"
   },
   "copyright": "TODO e.g. 2026 Your Name",
   "ship": {
@@ -41,7 +41,10 @@
         "price": "2.99",
         "familySharable": true,
         "names": {
-          "en-US": ["Vial Pass", "Bonus vials without watching ads"]
+          "en-US": [
+            "Vial Pass",
+            "Bonus vials without watching ads"
+          ]
         }
       }
     ]
