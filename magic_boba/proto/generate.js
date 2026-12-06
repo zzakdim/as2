@@ -235,6 +235,9 @@ function campaign() {
     for (const x of mech) for (const y of mech) if (x < y) pairs.set(x + '+' + y, (pairs.get(x + '+' + y) || 0) + 1);
     combos.add([...mech].sort().join('+'));
     for (const m of mech) last[m] = N;
+    // Soda and a cracked cup on one crowded shelf jams casual play almost every time (>90% stuck even at
+    // 6 flavours), so that pairing keeps the cracked cup and serves the soda elsewhere. (Fat-jar shelves are small enough.)
+    if (mech.has('soda') && mech.has('cracked') && !mech.has('fat')) mech.delete('soda');
     const has = (x) => mech.has(x);
     // lessons are gentle: two fewer flavours, two spare cups, no trap floor
     const flavours = debut ? Math.max(3, n - 2) : mech.has('fat') ? Math.min(6, n - 1) : n;   // fat-jar levels are compact puzzle boxes (≤ 6 flavours)
