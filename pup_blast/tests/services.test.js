@@ -145,3 +145,29 @@ test('the purchase plugin never finishes transactions on its own, so none can be
   const config = require('../capacitor.config.json');
   assert.strictEqual(config.plugins.NativePurchases.autoFinishTransactions, false);
 });
+
+test('analytics signals carry TelemetryDeck default fields, a new-install signal and floatValue', async () => {
+  const sent = [];
+  const saved = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { sent.push(...JSON.parse(init.body)); return { ok: true, status: 200 }; };
+  try {
+    const Analytics = require('../www/js/analytics.js');
+    let ready = false;
+    const a = Analytics.create({ version: '9.9', testMode: () => true, context: () => { if (!ready) throw new Error('booting'); return { stars: 3 }; } });
+    ready = true;
+    await new Promise((r) => setTimeout(r, 5));
+    a.track('run_end', { _value: 1234, level: 'w1-01' });
+    await a.flush();
+    const types = sent.map((s) => s.type);
+    assert.ok(types.includes('TelemetryDeck.Acquisition.newInstallDetected'));
+    const run = sent.find((s) => s.type === 'run_end');
+    assert.strictEqual(run.floatValue, 1234);
+    assert.strictEqual(run.isTestMode, true);
+    assert.strictEqual(run.payload['TelemetryDeck.AppInfo.version'], '9.9');
+    assert.strictEqual(run.payload['PupBlast.level'], 'w1-01');
+    assert.strictEqual(run.payload['PupBlast.stars'], '3');
+    assert.strictEqual(run.payload['TelemetryDeck.Retention.totalSessionsCount'], '1');
+    assert.ok(!('PupBlast._value' in run.payload));
+    assert.ok(run.clientUser && run.appID && run.sessionID);
+  } finally { globalThis.fetch = saved; }
+});

@@ -45,3 +45,9 @@ test('iOS declares the game languages, and the tracking prompt is translated for
     assert.match(strings, /"NSUserTrackingUsageDescription" = ".+";/);
   }
 });
+
+test('analytics reports the same app version as the Xcode project', () => {
+  const pbx = fs.readFileSync(path.join(__dirname, '../ios/App/App.xcodeproj/project.pbxproj'), 'utf8');
+  const xcode = pbx.match(/MARKETING_VERSION = ([\d.]+);/)[1];
+  assert.strictEqual(main.match(/const APP_VERSION = '([\d.]+)'/)[1], xcode);
+});

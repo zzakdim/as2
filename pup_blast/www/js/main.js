@@ -79,10 +79,11 @@
   devUnlockAll();
 
   // Anonymous play statistics (TelemetryDeck). Browser previews and developer mode count as test data.
-  const APP_VERSION = '1.1';
+  const APP_VERSION = '1.3'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
   const analytics = Analytics.create({
     version: APP_VERSION,
     testMode: () => !native || dev(),
+    onResume: () => track('app_open', { resumed: true }),
     // Sent with every signal, so any event can be split by how far along the player is.
     context: () => ({
       levelsCleared: Object.values(state.levels).filter((r) => r.stars > 0).length,
@@ -909,7 +910,7 @@
     const quick = reducedMotion();
     const N = Math.round(Math.sqrt(cellEls.length));
     if (!quick) {
-      cellEls.forEach((c, i) => c.style.setProperty('--pfd', ((Math.floor(i / N) + (i % N)) * 45) + 'ms'));
+      cellEls.forEach((c, i) => c.style.setProperty('--pfd', ((Math.floor(i / N) + (i % N)) * 40) + 'ms'));
       board.classList.add('pf-sweep');
       sfx.riser(0.7);
     }
@@ -917,7 +918,7 @@
     const title = [...word.toLocaleUpperCase()].map((ch, k) => `<span style="--k:${k}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
     const fx = document.createElement('div');
     fx.className = 'perfect-fx' + (quick ? ' quick' : '');
-    fx.innerHTML = `<div class="pf-dim"></div><div class="pf-rays"></div>
+    fx.innerHTML = `<div class="pf-shine"></div><div class="pf-dim"></div><div class="pf-rays"></div>
       <div class="pf-stars">${[0, 1, 2].map((k) => `<span class="pf-star s${k}" style="--k:${k}">${PF_STAR}</span>`).join('')}</div>
       <p class="pf-title" aria-label="${word}">${title}</p>`;
     wrap.appendChild(fx);
@@ -927,12 +928,13 @@
       sfx.stamp(); sfx.ding(3 + n * 2); haptic(n === 2 ? 'HEAVY' : 'MEDIUM');
       if (n === 2) sfx.boom(2);
       const star = fx.querySelector('.s' + k);
-      if (star) PullFX.burst(star, '#ffd04a', n === 2 ? 16 : 8, n === 2 ? 110 : 60);
+      if (star) PullFX.burst(star, '#ffd04a', n === 2 ? 12 : 7, n === 2 ? 110 : 60);
     }));
     at(1700, () => {
       sfx.fanfare(3); sfx.woof(); haptic('HEAVY');
       buddyReact('cheer');
-      ['#ffd04a', '#ff8fab', '#62bdff', '#9fdcb4'].forEach((c, k) => setTimeout(() => PullFX.burst(wrap, c, 14, 150 + k * 20), k * 90));
+      // Spread out over a few frames so the finale doesn't build ~60 particles in one go.
+      ['#ffd04a', '#ff8fab', '#62bdff', '#9fdcb4'].forEach((c, k) => setTimeout(() => PullFX.burst(wrap, c, 9, 150 + k * 20), k * 120));
       document.querySelectorAll('.lb-star').forEach((st) => st.classList.add('pf-glow'));
     });
     setTimeout(() => {
@@ -1233,7 +1235,7 @@
     const bondNotes = gainBond(run.pup, g.score);
     submitScores(lvl, g.score);
     if (summary) summary.rewards.push(...bondNotes);
-    track('run_end', { score: g.score, bones, revived: run.revived, doubled: run.doubled, level: lvl ? lvl.id : 'endless', stars: summary ? summary.got : null,
+    track('run_end', { _value: g.score, score: g.score, bones, revived: run.revived, doubled: run.doubled, level: lvl ? lvl.id : 'endless', stars: summary ? summary.got : null,
       newStars: summary ? Math.max(0, summary.got - (summary.prevStars || 0)) : null, seconds: Math.round((Date.now() - (run.startedAt || Date.now())) / 1000), buddy: run.pup.id, powersLeft: run.charges });
     run = null;
     closeModal();
