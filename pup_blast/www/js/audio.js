@@ -133,12 +133,40 @@
     gameOver() { [392, 330, 262].forEach((f, i) => { tone(f, i * 0.16, 0.3, 'triangle', 0.1); tone(f / 2, i * 0.16, 0.4, 'sine', 0.06); }); },
   };
 
+  // Haptics through Capacitor (Core Haptics on iPhone); Android browsers fall back to navigator.vibrate.
+  const plugin = () => (hapticsOn && root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.Haptics) || null;
+  const buzz = (ms) => { if (hapticsOn && root.navigator && root.navigator.vibrate) root.navigator.vibrate(ms); };
+  // One tap: 'LIGHT', 'MEDIUM' or 'HEAVY'.
   function haptic(style) {
-    if (!hapticsOn) return;
-    const h = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.Haptics;
+    const h = plugin();
     if (h) { h.impact({ style: style || 'LIGHT' }).catch(() => {}); return; }
-    if (root.navigator && root.navigator.vibrate) root.navigator.vibrate(style === 'HEAVY' ? 30 : 10);
+    buzz(style === 'HEAVY' ? 30 : style === 'MEDIUM' ? 18 : 10);
   }
+  // The faint detent iOS uses for pickers: for a dragged piece snapping from spot to spot.
+  // Call hapticDrag(true) when a drag starts and hapticDrag(false) when it ends.
+  let lastTick = 0;
+  function hapticDrag(on) { const h = plugin(); if (h) (on ? h.selectionStart() : h.selectionEnd()).catch(() => {}); }
+  function hapticTick() {
+    const now = Date.now();
+    if (now - lastTick < 35) return; // a fast swipe shouldn't turn into a buzz
+    lastTick = now;
+    const h = plugin();
+    if (h) h.selectionChanged().catch(() => {}); else buzz(4);
+  }
+  // A continuous rumble, for big moments.
+  function rumble(ms) {
+    const h = plugin();
+    if (h) { h.vibrate({ duration: ms }).catch(() => {}); return; }
+    buzz(ms);
+  }
+  // 'SUCCESS', 'WARNING' or 'ERROR': the system's own two- and three-tap patterns.
+  function hapticNotify(type) {
+    const h = plugin();
+    if (h) { h.notification({ type }).catch(() => {}); return; }
+    buzz(type === 'SUCCESS' ? [12, 60, 24] : type === 'ERROR' ? [30, 50, 30, 50, 30] : [16, 60, 16]);
+  }
+  // Taps in a row: [[delayMs, style], ...].
+  function hapticPattern(steps) { steps.forEach(([ms, style]) => (ms ? setTimeout(() => haptic(style), ms) : haptic(style))); }
 
   // ---- Music: a quiet generated loop. Four soft chords, a bass note per bar and a wandering
   // pentatonic melody that never repeats exactly. Each place has its own key, tempo and mood.
@@ -235,7 +263,7 @@
 
   root.PB = root.PB || {};
   root.PB.Audio = {
-    unlock, sfx, haptic,
+    unlock, sfx, haptic, hapticTick, hapticDrag, rumble, hapticNotify, hapticPattern,
     setSound(on) { enabled = on; sync(); }, // off also stops the audio clock, to save battery
     setMusic(on) { musicOn = on; if (on) startMusic(); else stopMusic(); },
     // Which place the music is for: 'home' or a world id. The next bar plays in its key and tempo.

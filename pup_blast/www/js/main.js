@@ -4,7 +4,7 @@
 
   const { Core, Pups, Powers, Gacha, State, Ads, Audio, PullFX, PowerFX, Levels, Store, Leaderboards, Analytics, Art } = window.PB;
   const ECON = Gacha.ECONOMY;
-  const { sfx, haptic } = Audio;
+  const { sfx, haptic, hapticTick, hapticDrag, rumble, hapticNotify, hapticPattern } = Audio;
   const $ = (sel) => document.querySelector(sel);
 
   const BONE_SVG = '<svg class="bone" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" fill="currentColor"/></svg>';
@@ -679,7 +679,7 @@
     if (run.targeting) cancelTargeting();
     e.preventDefault();
     cancelDrag(); // never two drags at once
-    Audio.unlock(); sfx.pick(); haptic('LIGHT');
+    Audio.unlock(); sfx.pick(); haptic('LIGHT'); hapticDrag(true);
     const m = boardMetrics();
     const ghost = pieceEl(piece, m.cell, m.gap);
     ghost.classList.add('ghost');
@@ -713,6 +713,10 @@
     const clears = Core.previewClears(run.game.board, piece, r, c);
     drag.target = clears ? { r, c } : null;
     if (!clears) return;
+    // A tick each time the shadow snaps to a new spot, a firmer one when the spot would clear lines.
+    const willClear = clears.rows.length + clears.cols.length > 0;
+    if (willClear && !drag.wasClearing) haptic('LIGHT'); else hapticTick();
+    drag.wasClearing = willClear;
     const mark = (i, cls) => { cellEls[i].classList.add(cls, 'pc' + piece.color); drag.preview.push(i); };
     piece.cells.forEach(([dr, dc]) => mark((r + dr) * Core.SIZE + c + dc, 'preview'));
     for (const rr of clears.rows) for (let k = 0; k < Core.SIZE; k++) mark(rr * Core.SIZE + k, 'will-clear');
@@ -728,17 +732,18 @@
     drag.slot.classList.remove('dragging');
   }
 
-  function cancelDrag(e) { if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId)) return; detachDrag(); drag = null; }
+  function cancelDrag(e) { if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId)) return; detachDrag(); drag = null; hapticDrag(false); }
 
   function endDrag(e) {
     if (!drag || e.pointerId !== drag.pointerId) return;
     const { i, target } = drag;
     detachDrag();
     drag = null;
+    hapticDrag(false);
     const want = run.tutTarget;
     if (want && (!target || i !== want.i || target.r !== want.r || target.c !== want.c)) { sfx.nope(); coachBump(); return; }
     if (target) place(i, target.r, target.c);
-    else sfx.nope();
+    else { sfx.nope(); haptic('LIGHT'); }
   }
 
   // ---- placing and clearing
@@ -829,10 +834,19 @@
     })(t0);
   }
 
+  // Lines breaking: one hit per line, in step with the beams (55ms apart), getting heavier with more
+  // lines; a rumble on top for big clears and combos, scaled to how big; a success pattern for a clean board.
+  function clearHaptics(res) {
+    const n = Math.max(1, res.lines || 1), combo = res.combo || 0;
+    hapticPattern(Array.from({ length: n }, (_, k) => [k * 55, n >= 2 || combo >= 2 ? 'HEAVY' : 'MEDIUM']));
+    if (res.boardClear) { setTimeout(() => rumble(320), n * 55); setTimeout(() => hapticNotify('SUCCESS'), n * 55 + 380); }
+    else if (n >= 3 || combo >= 3) setTimeout(() => rumble(Math.min(260, 90 + n * 30 + combo * 20)), n * 55);
+  }
+
   function celebrate(res) {
     lineFx(res); buddyReact('hop');
     sfx.clear(res.lines || 1, res.combo || 0);
-    haptic(res.lines >= 2 ? 'HEAVY' : 'MEDIUM');
+    clearHaptics(res);
     const word = res.boardClear ? 'Squeaky clean! +300' : PRAISE[Math.min(res.lines - 1 + Math.floor(res.combo / 3), PRAISE.length - 1)];
     floatText(word, 'praise');
     if (res.combo >= 2) setTimeout(() => floatText(`Combo ×${res.combo}`, 'combo'), 180);
@@ -843,7 +857,7 @@
   function place(i, r, c) {
     const res = Core.placePiece(run.game, i, r, c);
     if (!res.ok) return;
-    sfx.place(); haptic('LIGHT');
+    sfx.place(); if (!res.lines) haptic('MEDIUM'); // a clear has its own, bigger feel
     renderBoard();
     if (res.lines > 0) { popCells(res.cleared.filter((x) => x.special !== Core.SPECIAL.CRATE)); celebrate(res); }
     if (res.golden) setTimeout(() => floatText('Golden bone ×2!', 'combo'), 260);
@@ -926,12 +940,12 @@
     // Stars land left, right, then the big middle one.
     [[0, 750], [2, 1020], [1, 1320]].forEach(([k, ms], n) => at(ms, () => {
       sfx.stamp(); sfx.ding(3 + n * 2); haptic(n === 2 ? 'HEAVY' : 'MEDIUM');
-      if (n === 2) sfx.boom(2);
+      if (n === 2) { sfx.boom(2); rumble(180); }
       const star = fx.querySelector('.s' + k);
       if (star) PullFX.burst(star, '#ffd04a', n === 2 ? 12 : 7, n === 2 ? 110 : 60);
     }));
     at(1700, () => {
-      sfx.fanfare(3); sfx.woof(); haptic('HEAVY');
+      sfx.fanfare(3); sfx.woof(); hapticNotify('SUCCESS');
       buddyReact('cheer');
       // Spread out over a few frames so the finale doesn't build ~60 particles in one go.
       ['#ffd04a', '#ff8fab', '#62bdff', '#9fdcb4'].forEach((c, k) => setTimeout(() => PullFX.burst(wrap, c, 9, 150 + k * 20), k * 120));
@@ -1069,7 +1083,7 @@
       renderBuddyBar();
       return;
     }
-    sfx.gameOver(); haptic('HEAVY');
+    sfx.gameOver(); hapticNotify('ERROR');
     // Once, for a player still on their first pup: there's more than Fetch out there.
     if (!run.tut && state.tutorial.done && !state.tips.morePups && Object.keys(state.pups).length === 1) {
       state.tips.morePups = true; save();
