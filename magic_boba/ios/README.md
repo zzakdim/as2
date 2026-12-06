@@ -53,6 +53,9 @@ Magic Boba to get the web inspector and console.
 
 ## Accounts and IDs to set up (once)
 
+Put every ID and link in `../ship.config.json` and run `npm run apply` (from `magic_boba/`): it writes them into
+`project.yml` and the other files below. Release steps are in `../SHIPPING.md`.
+
 | What | Where | Value in this project |
 |---|---|---|
 | Bundle ID, team | `project.yml` / Xcode ▸ Signing | `com.example.magicboba` (change it) |

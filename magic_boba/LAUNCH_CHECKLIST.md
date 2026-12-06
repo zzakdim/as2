@@ -3,6 +3,8 @@
 Compiled from App Store submission checklists, Apple's App Review Guidelines, Google's AdMob/UMP setup guide
 and mobile-game QA checklists (sources at the end). Status as of 6 Dec 2026.
 
+**All IDs and links now live in `ship.config.json`; `SHIPPING.md` has the step-by-step release plan.**
+
 ✅ done and tested · 🟡 done in code, needs a real device/Xcode to confirm · 👤 needs you (accounts, money, legal)
 
 ## 1. App Review guidelines
@@ -36,10 +38,10 @@ and mobile-game QA checklists (sources at the end). Status as of 6 Dec 2026.
 |---|---|---|
 | Rewarded ads optional and only for a reward the player chose | ✅ | Vial button only; never interrupts play |
 | Reward only on completion; handles no-fill and closing early | ✅ | Tested with the fake bridge |
-| `SKAdNetworkItems` in Info.plist | 🟡 / 👤 | Google's id added; paste Google's full current list when enabling AdMob |
-| AdMob app ID / ad unit (replace Google's test IDs) | 👤 | `project.yml` |
-| `app-ads.txt` on your developer website | 👤 | AdMob asks for it to verify inventory |
-| IAP product created in App Store Connect | 👤 | `com.example.magicboba.vialpass` (rename to your bundle) |
+| `SKAdNetworkItems` in Info.plist | 🟡 | Google's full list (50, from Pup Blast) in `ios/skadnetwork-ids.txt`, written in by `npm run apply` |
+| AdMob app ID / ad unit (replace Google's test IDs) | 👤 | `ship.config.json` → `ios.ads`; the SDK packages are added automatically |
+| `app-ads.txt` on your developer website | ✅ / 👤 | Already at zzakdim.github.io (same AdMob account as Pup Blast); set the Marketing URL to that site |
+| IAP product created in App Store Connect | 👤 | `npm run iaps` creates it from `ship.config.json` |
 | Local purchase testing | ✅ | `MagicBoba.storekit` wired into the Run scheme |
 | No level requires paying or watching ads | ✅ | Every level is solver-proven winnable with no vial, under a frustration cap |
 
@@ -101,9 +103,10 @@ and mobile-game QA checklists (sources at the end). Status as of 6 Dec 2026.
 | Screenshots 6.9" | ✅ | 5 × 1320×2868 in `store/screenshots/` |
 | App icon 1024 px, no alpha | ✅ | |
 | Age rating answers | ✅ / 👤 | Expected 4+ (answers drafted). Apple's questionnaire changed in 2025–26, so answer the current version |
-| Support and privacy URLs | 👤 | Host `site/` (e.g. GitHub Pages) and put the URLs in `project.yml` |
+| Support and privacy URLs | 👤 | Host `site/` at zzakdim.github.io/magicboba/ and put the URLs in `ship.config.json` |
 | Apple Developer account, bundle ID, signing | 👤 | |
 | Game Center leaderboards (`boba.levels_solved`, `boba.endless_best`, recurring daily `boba.daily_moves` low-first at 00:00 UTC) + 9 achievements created (ids changed: `boba.level_40…160`) | 👤 | IDs in `ios/README.md` |
+| Build, upload, store text | 🟡 | `npm run ship` (Pup Blast's pipeline, adapted; see `SHIPPING.md`) |
 | TestFlight beta with 5–10 players | 👤 | `PLAYTEST.md` |
 | Export compliance | ✅ | `ITSAppUsesNonExemptEncryption = NO` |
 
