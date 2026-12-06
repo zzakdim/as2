@@ -65,14 +65,24 @@ needs an ad, and later levels have a floor on `randomPlayStuckPct` (`minTrap`) s
   leaves the shelf for good and the next customer steps up. Win when everyone is served. Normally a liquid only
   pours onto the same liquid, but a pour is also allowed when the jar then holds the start of a drink a customer
   at the counter ordered (e.g. moon milk onto black tea for a tea-and-milk order). That's how layered drinks get built.
-- **Odd jars:** half jars (2) and single jars (1) can start with drinks in them and must end empty, so they
-  are cramped scratch space. Bonus vials from ads work the same way. **Tall jars** (6) are roomy scratch space; they
-  only count as finished holding exactly one cup's worth of a flavour.
+- **Every special cup has a job.** A cup is finished when it's full, to its own size, of one flavour, and a cup
+  only counts as done (glows and stays put) once every layer of its flavour is finished (`engine.finished`).
+  Normal flavours have 4 layers and finish in one cup; the generator gives one flavour extra layers so each odd
+  jar is needed (`spec.extra`):
+  - **Tall jar** (6): one flavour has six layers and only the tall jar fits them all. It starts with two layers
+    dealt in, which have to be dug out first. On customer levels, one customer orders a six-layer drink.
+  - **Half jar** (2): one flavour has six layers, so it finishes as a full cup plus the full half jar.
+  - **Single jar** (1): one flavour has five layers: a full cup plus the single jar.
+  - Otherwise odd jars and bonus vials must end empty. On customer levels half and single jars stay scratch space.
 - **Served jars leave a coaster:** when a customer takes a jar, its spot becomes an empty coaster, so nothing on the
   shelf moves and you can keep playing while the jar flies to them.
 - **Locked cups** open once you've finished N cups (or served N customers); the badge counts down.
 - **Cracked cups** take a limited number of pours (in or out), shown as pips under the cup; the cracks spread as it
   wears, and when spent it's out of play. Cracked cups always come with a normal spare and never with soda.
+- **Locked and cracked spare cups are needed:** the generator only keeps deals that can't be solved without them
+  (`needsCups`: the solver finds no solution with those cups removed). The lock lesson (level 30) is exempt; if no
+  such deal is fair enough, casual-stuck may go 20 points over the cap, and as a last resort the cup is optional
+  (`stats.cupNotNeeded`).
 - **Fog** (from level 31): only each cup's top layer shows. When everything visible has been poured off, exactly one
   more layer is uncovered (two of the same flavour are never revealed together). Uncovered layers stay uncovered,
   even after an undo.

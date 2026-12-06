@@ -54,6 +54,20 @@ t('odd jars: half and single jars must end empty', () => {
   assert.ok(!B.isWon({ cups: ['TTTT', 'MM', 'MM'], caps: [4, 2, 2], cap: 4, mode: 'sort' }));
   assert.ok(B.isWon({ cups: ['TTTT', 'MMMM', '', ''], caps: [4, 4, 2, 1], cap: 4, mode: 'sort' }));
 });
+t('long flavours: six layers fill the tall jar, or a cup plus a half jar; five need the single jar', () => {
+  const S = (cups, caps) => ({ cups, caps, cap: 4, mode: 'sort' });
+  assert.ok(B.isWon(S(['TTTTTT', 'MMMM', ''], [6, 4, 4])), 'six in the tall jar');
+  assert.ok(!B.isWon(S(['MMMM', 'TTTT', 'TT'], [6, 4, 4])), 'not four in a cup and two loose');
+  assert.ok(!B.isWon(S(['MMMM', 'TTTT', ''], [6, 4, 4])), 'four in the tall jar is not done any more');
+  assert.ok(B.isWon(S(['TTTT', 'TT', 'MMMM'], [4, 2, 4])), 'cup + half jar');
+  assert.ok(B.isWon(S(['TTTT', 'T', 'MMMM'], [4, 1, 4])), 'cup + single jar');
+});
+t('a cup only counts as done (and stays put) once its whole flavour is finished', () => {
+  const s = B.initState({ cups: ['TTTT', 'TT', 'MMMM', ''], caps: [4, 4, 4, 6], cap: 4, mode: 'sort' });
+  assert.deepStrictEqual(B.finished(s), [false, false, true, false]);
+  assert.ok(B.legalMoves(s).some(([a, b]) => a === 0 && b === 3), 'four of six can still move to the tall jar');
+  assert.strictEqual(B.progress(s), 1);
+});
 t('cracked cup: each pour in or out uses one; at 0 it is spent', () => {
   let s = B.initState({ cups: ['TT', 'T', '', ''], cap: 4, mode: 'sort', uses: [-1, -1, 2, -1] });
   s = B.applyMove(s, [0, 2]);                       // in: 2 -> 1

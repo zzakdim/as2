@@ -891,7 +891,7 @@ pick.onchange = () => load(+pick.value);
 const cupEl = (i) => $('board').children[i]?.querySelector('.cup');
 const orderEl = (k) => $('counter').querySelectorAll('.order')[k];
 const center = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; };
-const isDone = (s, i) => s.mode === 'sort' && s.cups[i].length === s.cap && Boba.topRun(s.cups[i]) === s.cups[i].length;
+const isDone = (s, i) => s.mode === 'sort' && Boba.finished(s)[i];   // its whole flavour is complete (6-layer flavours fill the tall jar)
 
 function setCoins(n, bump = true) {
   Save.get().coins = n; Save.write(); syncCoins();
@@ -1046,7 +1046,7 @@ function render(anim = {}) {
     const done = isDone(state, i);
     const locked = lockedNow.has(i), uses = state.uses[i];
     const isVial = !!(state.vial && state.vial[i]);
-    cup.className = 'cup' + (isVial ? ' vial' : '') + (sel === i ? ' sel' : '') + (done ? ' done' : '') + (hintCups.includes(i) ? ' hint' : '') + (c.length ? '' : ' empty') + (!done && c.length === state.cap - 1 && Boba.topRun(c) === c.length ? ' almost' : '');
+    cup.className = 'cup' + (isVial ? ' vial' : '') + (sel === i ? ' sel' : '') + (done ? ' done' : '') + (hintCups.includes(i) ? ' hint' : '') + (c.length ? '' : ' empty') + (!done && c.length === state.caps[i] - 1 && Boba.topRun(c) === c.length ? ' almost' : '');
     cup.style.setProperty('--gd', ((i * 0.9) % 7) + 's');
     if (c.length) cup.style.setProperty('--glow', FLAVORS[c[c.length - 1]].color);
     fillCup(cup, c, state.caps[i], fogHidden ? fogHidden[i] : 0);
@@ -1301,7 +1301,8 @@ function tryMove(m) {
   const legal = Boba.legalMoves(state).some(([a, b]) => a === m[0] && b === m[1]);
   // allow "pointless" pure-cup -> empty-cup moves for the player even though the solver prunes them
   const src = state.cups[m[0]], dst = typeof m[1] === 'number' ? state.cups[m[1]] : null;
-  const pointless = dst !== null && !dst.length && src.length && Boba.topRun(src) === src.length;
+  const pointless = dst !== null && !dst.length && src.length && Boba.topRun(src) === src.length
+    && Boba.usable(state, m[0]) && Boba.usable(state, m[1]) && Boba.pourAmount(state, m[0], m[1]) > 0;   // never into a locked or spent cup
   if (!legal && !pointless) return false;
   pour(m);
   return true;
@@ -2251,12 +2252,12 @@ function tutorial(event) {
   }
   // New cup types: point at the first cup of that kind the first time it appears.
   const cupTips = {
-    tall: [(i) => state.caps[i] > state.cap, 'Tall jars hold six. Great for juggling, but they only count as done with exactly one cup of a flavour.'],
+    tall: [(i) => state.caps[i] > state.cap && !state.kind[i], () => level.mode === 'orders' ? 'This tall jar holds six. One customer wants a six-layer drink, and only the tall jar can make it.' : 'This tall jar holds six. One flavour has six layers, and only the tall jar fits them all. Dig out what is in it first!'],
     locked: [(i) => state.lock[i] > 0, () => `This cup is locked. Finish ${level.mode === 'orders' ? 'serving customers' : 'cups'} to open it: the number shows how many more.`],
     vault: [(i) => state.lock[i] > 0 && state.cups[i].length > 0, () => `A vault: these drinks are locked away until you finish ${level.mode === 'orders' ? 'serving customers' : 'cups'}. The number shows how many more.`],
     fat: [(i) => state.kind[i] === 'pairs', 'The fat jar holds six, but every pour in or out moves exactly two layers. A lone layer on top is stuck until it has a partner, so pour carefully: a careless pour can sink the level.'],
-    single: [(i) => state.caps[i] === 1, 'A single jar holds just one layer. Handy for a quick swap, but it must be empty at the end.'],
-    cracked: [(i) => state.uses[i] >= 0, 'Cracked cup: every pour in or out uses it up. Plan your few pours!'],
+    single: [(i) => state.caps[i] === 1, () => level.mode === 'orders' ? 'A single jar holds just one layer. Handy for a quick swap, but it must be empty at the end.' : 'A single jar holds just one layer. One flavour has five: a full cup plus this jar.'],
+    cracked: [(i) => state.uses[i] >= 0, 'Cracked cup: every pour in or out uses it up, and you can\'t win without it. Plan your few pours!'],
     fog: [(i) => fogHidden && fogHidden[i] > 0, 'Foggy cups hide their lower layers. Pour off the top to see what\'s underneath.'],
   };
   if (cupTips[t] && !seen(t)) {
@@ -2268,7 +2269,7 @@ function tutorial(event) {
   }
   if (t === 'jars' && !seen('jars')) {
     const k = state.caps.findIndex((c, i) => c < state.cap && !(state.vial && state.vial[i]));
-    if (event === 'start' && k >= 0) later(() => showCoach(cupEl(k), 'Half jars hold just two. Handy for juggling, but they must be empty at the end.'), 700);
+    if (event === 'start' && k >= 0) later(() => showCoach(cupEl(k), level.mode === 'orders' ? 'Half jars hold just two. Handy for juggling, but they must be empty at the end.' : 'Half jars hold just two. One flavour has six layers: finish it as a full cup plus a full half jar.'), 700);
     if (event === 'moved') { hideCoach(); markSeen('jars'); }
     return;
   }

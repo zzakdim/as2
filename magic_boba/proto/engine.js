@@ -6,7 +6,9 @@
 // it slide underneath. Invariant: pearls form a run at the bottom, soda a run at the top.
 //
 // Modes
-//  - "sort":   win when every non-empty cup is full of a single ingredient.
+//  - "sort":   win when every non-empty cup is full (to its own size) of a single ingredient. Most
+//              flavours have 4 layers; a level may give one flavour 5 or 6, which can only be finished
+//              with a matching odd jar (a tall jar holds 6; a cup plus a half jar holds 6, plus a single 5).
 // Special cups (all optional, per cup index):
 //  - caps[i]:  capacity. 2 = half jar, 1 = single jar, 6 = tall jar. 0 = an empty slot where a
 //              customer took the jar away (nothing can go in or out; the shelf doesn't shift).
@@ -127,12 +129,31 @@
     return s.open.some((o) => s.orders[o.i].startsWith(result));
   }
 
+  // Finished cups (sort mode): a flavour is complete when every layer of it sits in cups that are full
+  // to their own size with nothing else in them. Only then do its cups count as done (and stay put):
+  // four mango in a cup isn't done if the level has six mango and they belong in the tall jar.
+  function finished(s) {
+    const out = s.cups.map(() => false);
+    if (s.mode !== 'sort') return out;
+    const bad = new Set(), full = {};
+    s.cups.forEach((c, i) => {
+      if (!c.length) return;
+      if (c.length === s.caps[i] && topRun(c) === c.length) (full[c[0]] = full[c[0]] || []).push(i);
+      else for (const ch of c) bad.add(ch);
+    });
+    for (const ch in full) {
+      if (bad.has(ch)) continue;
+      // a standard flavour finishes in a single cup; only a longer one (5-6 layers) may be split
+      const total = full[ch].reduce((n, i) => n + s.cups[i].length, 0);
+      if (full[ch].length === 1 || total > s.cap) for (const i of full[ch]) out[i] = true;
+    }
+    return out;
+  }
+
   // Progress that opens locked cups: cups finished (sort) or customers served (orders).
-  function progress(s) {
+  function progress(s, fin) {
     if (s.mode === 'orders') return s.next - s.open.length;
-    let n = 0;
-    for (const c of s.cups) if (c.length === s.cap && topRun(c) === c.length) n++;
-    return n;
+    return (fin || finished(s)).filter(Boolean).length;
   }
   const isLocked = (s, i, prog = progress(s)) => s.lock[i] > prog;
   // Can this cup take part in a pour right now? (not a gone slot, not locked, not spent)
@@ -149,21 +170,21 @@
   // Moves are [from, to] cup indices.
   function legalMoves(s) {
     const moves = [];
-    const prog = progress(s);
+    const fin = finished(s), prog = progress(s, fin);
     for (let i = 0; i < s.cups.length; i++) {
       const src = s.cups[i];
       if (!src.length || !usable(s, i, prog)) continue;
       const t = src[src.length - 1];
       const run = topRun(src);
       const uniform = run === src.length;
-      if (s.mode === 'sort' && uniform && src.length === s.cap) continue; // finished cup
+      if (fin[i]) continue; // finished cup
       for (let j = 0; j < s.cups.length; j++) {
         if (i === j) continue;
         const dst = s.cups[j];
         if (!usable(s, j, prog)) continue;
         if (!accepts(dst, t, capOf(s, j)) && !buildsOrder(s, dst, t, run, capOf(s, j))) continue;
         if (!pourAmount(s, i, j)) continue;
-        if (uniform && !dst.length && !s.kind[i] && !s.kind[j]) continue; // pointless: a pure cup into an empty one
+        if (uniform && !dst.length && !s.kind[i] && !s.kind[j] && s.caps[i] === s.caps[j]) continue; // pointless: a pure cup into an empty one of the same size
         moves.push([i, j]);
       }
     }
@@ -211,11 +232,12 @@
     return serveAll(pour(s, m)); // clones keep lastAmount from the pour
   }
 
-  // Sort win: every non-empty cup holds exactly one standard cup's worth (s.cap) of a single
-  // ingredient. Bonus vials smaller than s.cap must therefore end up empty.
+  // Sort win: every cup is empty or finished (see `finished`). With 4-layer flavours the odd jars must
+  // end empty; a 6-layer flavour must fill the tall jar (or a cup + a half jar).
   function isWon(s) {
     if (s.mode === 'orders') return s.open.length === 0 && s.next === s.orders.length;
-    return s.cups.every((c) => !c.length || (c.length === s.cap && topRun(c) === c.length));
+    const fin = finished(s);
+    return s.cups.every((c, i) => !c.length || fin[i]);
   }
 
   function key(s) {
@@ -422,7 +444,7 @@
     return Math.round((100 * stuck) / runs);
   }
 
-  const api = { FLAVORS, addVial, fatTrapRate, pourAmount, solveAny, estimate, progress, isLocked, usable, pour, serveStep, serveAll, landIndex, sodaStart, casualStuckRate, topRun, addToCup, accepts, initState, legalMoves, applyMove, isWon, key, solve, trapRate };
+  const api = { FLAVORS, finished, addVial, fatTrapRate, pourAmount, solveAny, estimate, progress, isLocked, usable, pour, serveStep, serveAll, landIndex, sodaStart, casualStuckRate, topRun, addToCup, accepts, initState, legalMoves, applyMove, isWon, key, solve, trapRate };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Boba = api;
 })(typeof window !== 'undefined' ? window : globalThis);

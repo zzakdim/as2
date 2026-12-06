@@ -57,21 +57,27 @@ function dealCaps(tokens, caps, r) {
 
 // `jars`: extra odd-sized jars (2 = half jar, 1 = single jar) that are dealt into too, so they start
 // with drinks in them; they must end up empty, which makes them awkward scratch space.
+// `extra`: {flavour: n} gives that flavour n more layers than a cup holds, so it can only be finished
+// with the odd jar that fits the rest (tall jar: 6 in one; half jar: cup + 2; single jar: cup + 1).
+// A tall jar on such a level is dealt two layers at the bottom (dug out before it can take its six).
 function buildSort(spec, r) {
   const cap = spec.cap || 4, tokens = [];
-  for (const c of spec.colors) tokens.push(...c.repeat(cap));
+  for (const c of spec.colors) tokens.push(...c.repeat(cap + ((spec.extra || {})[c] || 0)));
   let cups, caps;
-  if (spec.jars) {
-    caps = spec.colors.map(() => cap).concat(spec.jars);
+  const tallDealt = spec.tall && spec.extra;
+  if (spec.jars || tallDealt) {
+    caps = spec.colors.map(() => cap).concat(spec.jars || [], tallDealt ? [2] : []);
     cups = dealCaps(tokens, caps, r);
+    if (tallDealt) caps[caps.length - 1] = 6;
   } else {
     cups = deal(tokens, spec.colors.length, cap, r, true);
     caps = cups.map(() => cap);
   }
   for (let i = 0; i < spec.empty; i++) { cups.push(''); caps.push(cap); }
+  const lvl = addSpecials({ mode: 'sort', cap, cups, caps }, tallDealt ? { ...spec, tall: 0 } : spec, r);
   // Reject deals where a cup is already finished.
-  if (cups.some((c, i) => c.length === cap && caps[i] >= cap && Boba.topRun(c) === c.length)) return null;
-  return addSpecials({ mode: 'sort', cap, cups, caps }, spec, r);
+  if (!lvl || Boba.finished(Boba.initState(lvl)).some(Boolean)) return null;
+  return lvl;
 }
 
 // Special cups (see engine.js). All optional:
@@ -85,7 +91,7 @@ function addSpecials(lvl, spec, r) {
   const uses = cups.map(() => -1), lock = cups.map(() => 0);
   for (let i = 0; i < (spec.tall || 0); i++) { cups.push(''); caps.push(6); uses.push(-1); lock.push(0); }
   for (const k of spec.lockEmpty || []) { cups.push(''); caps.push(lvl.cap); uses.push(-1); lock.push(k); }
-  const dealt = cups.map((c, i) => i).filter((i) => cups[i].length && caps[i] >= lvl.cap && !lock[i]);
+  const dealt = cups.map((c, i) => i).filter((i) => cups[i].length && caps[i] === lvl.cap && !lock[i]);
   for (const k of spec.lockDealt || []) {
     if (!dealt.length) return null;
     lock[dealt.splice(Math.floor(r() * dealt.length), 1)[0]] = k;
@@ -138,14 +144,14 @@ const LEVEL_COUNT = 160;
 // Debut order. `orders: false` = can't go on a customer level (locks and cracks are about finishing cups).
 const MECHANICS = [
   { id: 'customers', at: 8, tutorial: 'counter', title: 'First Customers', note: 'Make the drink a customer wants. They take the jar!' },
-  { id: 'tall', at: 12, tutorial: 'tall', title: 'Tall Order', note: 'A tall jar holds six.' },
+  { id: 'tall', at: 12, tutorial: 'tall', title: 'Tall Order', note: 'One flavour has six layers. Only the tall jar holds them all.' },
   { id: 'pearls', at: 18, tutorial: 'pearls', title: 'Sinking Feeling', note: 'Pearls sink under any drink.' },
-  { id: 'half', at: 24, tutorial: 'jars', title: 'Half Jar', note: 'A half jar holds two. Empty it to finish.' },
+  { id: 'half', at: 24, tutorial: 'jars', title: 'Half Jar', note: 'One flavour has six layers: a full cup plus a full half jar.' },
   { id: 'locked', at: 30, tutorial: 'locked', title: 'Locked Cup', note: 'The locked cup opens after you finish a cup.', orders: false },
   { id: 'vault', at: 36, tutorial: 'vault', title: 'The Vault', note: 'A cup of drinks stays locked until two cups are done.', orders: false },
-  { id: 'single', at: 42, tutorial: 'single', title: 'Tiny Jar', note: 'A single jar holds one layer. Empty it to finish.' },
+  { id: 'single', at: 42, tutorial: 'single', title: 'Tiny Jar', note: 'One flavour has five layers: a full cup plus the single jar.' },
   { id: 'soda', at: 48, tutorial: 'soda', title: 'Fizzy Hello', note: 'Sparkle soda floats to the top.' },
-  { id: 'cracked', at: 56, tutorial: 'cracked', title: 'Cracked Cup', note: 'The cracked cup only takes a few more pours.', orders: false },
+  { id: 'cracked', at: 56, tutorial: 'cracked', title: 'Cracked Cup', note: 'The cracked cup only takes a few more pours, and you will need every one.', orders: false },
   { id: 'fog', at: 64, tutorial: 'fog', title: 'Into the Fog', note: 'Lower layers hide in the fog until you uncover them.' },
   { id: 'fat', at: 72, tutorial: 'fat', title: 'Fat Jar', note: 'The fat jar only takes and gives two layers at a time. Careless pours can sink you.', orders: false, lessonTier: 'normal', clashes: ['tall'] },   // two kinds of extra room: the fat jar stops mattering
 ];
@@ -191,6 +197,8 @@ function ordersFor(n, mech, N) {
     else if (N > 28 && i === count - 1) out.push(f + f + g + g);                // a layered drink
     else out.push(f.repeat(4));
   }
+  // a tall jar on a customer level has a job too: one drink is six layers, only the tall jar holds it
+  if (mech.has('tall')) { const k = out.findIndex((o) => /^(.)\1{3}$/.test(o)); out[k >= 0 ? k : 0] = (k >= 0 ? out[k][0] : fl[0]).repeat(6); }
   return out;
 }
 
@@ -261,11 +269,19 @@ function campaign() {
     const note = debut ? debut.note : N === 1 ? 'Tap a cup, then tap where to pour.'
       : has('customers') ? `Customers${extras.length ? ' with ' + LIST(extras) : ''}.` : extras.length ? `${flavours} flavours, ${LIST(extras)}.` : `${flavours} flavours.`;
     if (has('customers')) {
-      const orders = debut ? ['TTTT', 'MMMM', 'GGGG'] : ordersFor(n, mech, N);
+      const orders = debut ? ['TTTT', 'MMMM', 'GGGG'] : ordersFor(n, mech, N);   // (customers debut before the tall jar)
       pack.push(O(id, title, note, orders, Math.round(orders.length * 2.6), { ...spec, empty: debut ? 2 : spec.empty }));
     } else {
       const groups = cols(flavours - (has('pearls') ? 1 : 0) - (has('soda') ? 1 : 0));
       const colors = [...(has('pearls') ? ['P'] : []), ...(has('soda') ? ['F'] : []), ...groups];
+      // Every odd jar has a job: one flavour is too long for a cup and needs exactly that jar.
+      const extra = {}, long = groups.slice();
+      if (has('tall')) extra[long.shift()] = 2;
+      if (has('half')) extra[long.shift()] = 2;
+      if (has('single')) extra[long.shift()] = 1;
+      if (Object.keys(extra).length) spec.extra = extra;
+      // Locked and cracked spare cups must be needed: without them the level can't be solved.
+      if ((has('locked') || has('cracked')) && !(debut && debut.id === 'locked')) spec.needCups = true;   // (the lock lesson just teaches the rule)
       pack.push(S(id, title, note, colors, spec.empty, Math.round(colors.length * 2.9), spec));
     }
   }
@@ -299,6 +315,15 @@ function generate(spec) {
     try { const lvl = generateWith({ ...spec, minTrap: floor }); if (floor !== (spec.minTrap || 0)) lvl.stats.floorRelaxedTo = floor; return lvl; }
     catch (e) { if (floor !== 0) continue; }
   }
+  if (spec.needCups) {
+    // A needed locked / cracked cup makes the level harder by design: allow more casual stumbles first...
+    const relaxed = (spec.casualCap ?? STUCK_CAP[spec.tier || 'normal']) + 20;
+    try { const lvl = generateWith({ ...spec, minTrap: 0, casualCap: relaxed }); lvl.stats.casualCapRelaxedTo = relaxed; return lvl; } catch (e) { /* fall through */ }
+    // ...and only then let the cup be optional (recorded).
+    const lvl = generate({ ...spec, needCups: false });
+    lvl.stats.cupNotNeeded = true;
+    return lvl;
+  }
   // Still nothing fair and solvable: give the shelf one more spare cup and try once more.
   try {
     const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1, ...(spec.fatTrap ? { fatTrap: Math.ceil(spec.fatTrap / 2), empty: spec.empty, casualCap: 90, acceptTrappiest: true } : {}) });
@@ -321,6 +346,16 @@ function generate(spec) {
   }
 }
 
+// Is the level unsolvable without its locked and cracked spare cups? (If the search can't find a
+// solution within its budget, that counts too: the cup is what makes it reasonable.)
+function needsCups(lvl, budget = 60000) {
+  const drop = lvl.cups.map((c, i) => i).filter((i) => !lvl.cups[i].length && ((lvl.lock && lvl.lock[i] > 0) || (lvl.uses && lvl.uses[i] >= 0)));
+  if (!drop.length) return true;
+  const keep = (arr) => arr && arr.filter((x, i) => !drop.includes(i));
+  const without = { ...lvl, cups: keep(lvl.cups), caps: keep(lvl.caps), uses: keep(lvl.uses), lock: keep(lvl.lock), kind: keep(lvl.kind) };
+  return Boba.solveAny(without, budget).solvable !== true;
+}
+
 function generateWith(spec) {
   let best = null, trappiest = null;
   const tier = spec.tier || 'normal';
@@ -341,6 +376,7 @@ function generateWith(spec) {
       // fat-jar levels: cheapest decisive checks first (solvable, uses the jar, careless pours lose), then frustration
       if (!solveIt()) continue;
       if (!sol.path.some(([a, b]) => lvl.kind[a] || lvl.kind[b])) continue;          // the solution must need the fat jar
+      if (spec.needCups && !needsCups(lvl)) continue;                                  // and the locked / cracked cup too
       fatTrap = Boba.fatTrapRate(lvl, 16, rng(seed + 5));
       if (fatTrap === null) continue;
       casual = Boba.casualStuckRate(lvl, 60, rng(seed));
@@ -352,6 +388,7 @@ function generateWith(spec) {
       if (casual > cap) continue; // too punishing without an ad
       if (spec.minTrap && Boba.trapRate(lvl, 150, rng(seed + 99)) < spec.minTrap) continue; // too forgiving for this point in the game
       if (!solveIt()) continue;
+      if (spec.needCups && !needsCups(lvl)) continue;                                  // the locked / cracked cup must be needed
     }
     const score = Math.abs(sol.optimal - spec.target);
     if (!best || score < best.score) best = { score, seed, lvl, sol, fatTrap };
@@ -362,12 +399,12 @@ function generateWith(spec) {
   if (!best) throw new Error(`No deal for ${spec.id} with casual stuck ≤ ${cap}% and random dead-ends ≥ ${spec.minTrap || 0}%`);
   const trap = Boba.trapRate(best.lvl, 300, rng(best.seed));
   const casual = Boba.casualStuckRate(best.lvl, best.fatTrap != null ? 120 : 400, rng(best.seed + 1));
-  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, casualCap, timeLimitMs, acceptTrappiest, flavourDropped, ...meta } = spec;
+  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, casualCap, timeLimitMs, acceptTrappiest, flavourDropped, extra, needCups, ...meta } = spec;
   return {
     ...meta,
     tier,
     ...best.lvl,
-    stats: { optimal: best.sol.optimal, target, branching: best.sol.branching, statesSearched: best.sol.states, casualStuckPct: casual, randomPlayStuckPct: trap, seed: best.seed, ...(best.fatTrap != null ? { carelessFatJarLosesPct: best.fatTrap } : {}), ...(best.belowFatBar ? { belowFatBar: true } : {}) },
+    stats: { optimal: best.sol.optimal, target, branching: best.sol.branching, statesSearched: best.sol.states, casualStuckPct: casual, randomPlayStuckPct: trap, seed: best.seed, ...(best.fatTrap != null ? { carelessFatJarLosesPct: best.fatTrap } : {}), ...(best.belowFatBar ? { belowFatBar: true } : {}), ...(spec.needCups ? { cupNeeded: true } : {}) },
     solution: best.sol.path,
   };
 }
@@ -383,21 +420,30 @@ if (process.argv[2] === '--probe') { // node generate.js --probe 73 [seeds]: why
     const sol = Boba.solveAny(lvl, 400000);
     const usesFat = sol.solvable && sol.path.some(([a, b]) => (lvl.kind || [])[a] || (lvl.kind || [])[b]);
     const fat = lvl.kind ? Boba.fatTrapRate(lvl, 16, rng(seed + 5)) : '-';
-    console.log(seed, 'casual', casual, 'solvable', sol.solvable, 'moves', sol.optimal, 'usesFat', usesFat, 'fatTrap', fat);
+    console.log(seed, 'casual', casual, 'solvable', sol.solvable, 'moves', sol.optimal, 'usesFat', usesFat, 'fatTrap', fat, 'needs', spec.needCups ? needsCups(lvl) : '-');
   }
   process.exit(0);
 }
-const only = process.argv.slice(2);
+// --shard k/n: generate only every n-th uncached level (run n of these side by side, then a plain run
+// merges their caches and writes the output).
+const shardArg = process.argv.indexOf('--shard');
+const shard = shardArg > 0 ? process.argv[shardArg + 1].split('/').map(Number) : null;
+const only = shard ? [] : process.argv.slice(2);
 const previous = only.length ? require('./levels.json') : [];
 // Cache finished levels by their spec so reruns only redo what changed (levels.cache.json, not shipped).
-const cacheFile = path.join(__dirname, 'levels.cache.json');
+const mainCache = path.join(__dirname, 'levels.cache.json');
+const cacheFile = shard ? path.join(__dirname, `levels.cache.shard${shard[0]}.json`) : mainCache;
 let cache = {};
-try { cache = JSON.parse(fs.readFileSync(cacheFile, 'utf8')); } catch {}
+try { cache = JSON.parse(fs.readFileSync(mainCache, 'utf8')); } catch {}
+for (const f of fs.readdirSync(__dirname).filter((f) => /^levels\.cache\.shard\d+\.json$/.test(f))) {
+  try { Object.assign(cache, JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'))); } catch {}
+}
 const failed = [];
 const build = (spec) => {
   const sig = JSON.stringify(spec);
   if (!only.length && cache[spec.id] && cache[spec.id].sig === sig) { console.log(`${spec.id.padEnd(4)} (cached)`); return cache[spec.id].level; }
   if (only.length && !only.includes(spec.id)) return previous.find((l) => l.id === spec.id);
+  if (shard && (PACK.indexOf(spec) < 0 || PACK.indexOf(spec) % shard[1] !== shard[0])) return null;
   const t0 = Date.now();
   let lvl;
   try { lvl = generate(spec); } catch (e) { failed.push(spec.id); console.log(`${spec.id.padEnd(4)} FAILED: ${e.message}`); return null; }
@@ -408,7 +454,11 @@ const build = (spec) => {
   return lvl;
 };
 const levels = PACK.map(build);
+if (shard) { console.log(`shard ${shard.join('/')} done; failed: ${failed.join(', ') || 'none'}`); process.exit(0); }
 const experiments = EXPERIMENTS.map(build);
+// fold any shard caches into the main one
+fs.writeFileSync(mainCache, JSON.stringify(cache));
+for (const f of fs.readdirSync(__dirname).filter((f) => /^levels\.cache\.shard\d+\.json$/.test(f))) fs.unlinkSync(path.join(__dirname, f));
 
 if (failed.length) { console.log(`\n${failed.length} level(s) failed: ${failed.join(', ')}. Finished levels are cached; adjust the specs and rerun.`); process.exit(1); }
 const gaps = coverage(levels);
