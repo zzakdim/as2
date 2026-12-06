@@ -875,7 +875,10 @@
     while (run.starsShown < n) {
       run.starsShown++;
       const k = run.starsShown;
-      setTimeout(() => { floatText(k === 1 ? 'Level clear! Keep going' : `${'★'.repeat(k)}!`, 'combo'); sfx.ding(k + 2); haptic('MEDIUM'); if (run) buddyReact('cheer'); }, 400 + k * 150);
+      setTimeout(() => {
+        if (run && run.perfect) return; // the 3-star finish has its own show
+        floatText(k === 1 ? 'Level clear! Keep going' : `${'★'.repeat(k)}!`, 'combo'); sfx.ding(k + 2); haptic('MEDIUM'); if (run) buddyReact('cheer');
+      }, 400 + k * 150);
     }
     // Three stars is the most a level gives, so the level ends right there on a high instead of
     // running on until the board jams. A trapped pup still waiting in its crate keeps the level going.
@@ -886,9 +889,49 @@
       cancelDrag();
       clearTimeout(run.stuckTimer);
       const thisRun = run;
-      setTimeout(() => { if (run !== thisRun) return; floatText('Perfect!', 'praise'); sfx.woof(); haptic('HEAVY'); PullFX.burst($('.board-wrap'), '#ffd04a', 22, 140); }, 1000);
-      setTimeout(() => { if (run === thisRun) showGameOver(); }, 2300);
+      setTimeout(() => { if (run === thisRun) perfectFinish(() => { if (run === thisRun) showGameOver(); }); }, 700);
     }
+  }
+
+  // The 3-star finish: a gold wave across the board, three stars slamming in one by one, then PERFECT!
+  const PF_STAR = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L62 36 L94 38 L69 59 L77 91 L50 73 L23 91 L31 59 L6 38 L38 36 Z" fill="#ffd04a" stroke="#8a5a00" stroke-width="6" stroke-linejoin="round"/><path d="M50 18 L58 39 L80 41 L63 55" fill="none" stroke="#fff6c8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg>';
+  function perfectFinish(done) {
+    const wrap = $('.board-wrap'), board = $('#board');
+    const quick = reducedMotion();
+    const N = Math.round(Math.sqrt(cellEls.length));
+    if (!quick) {
+      cellEls.forEach((c, i) => c.style.setProperty('--pfd', ((Math.floor(i / N) + (i % N)) * 45) + 'ms'));
+      board.classList.add('pf-sweep');
+      sfx.riser(0.7);
+    }
+    const word = I18N.t('Perfect!');
+    const title = [...word.toLocaleUpperCase()].map((ch, k) => `<span style="--k:${k}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+    const fx = document.createElement('div');
+    fx.className = 'perfect-fx' + (quick ? ' quick' : '');
+    fx.innerHTML = `<div class="pf-dim"></div><div class="pf-rays"></div>
+      <div class="pf-stars">${[0, 1, 2].map((k) => `<span class="pf-star s${k}" style="--k:${k}">${PF_STAR}</span>`).join('')}</div>
+      <p class="pf-title" aria-label="${word}">${title}</p>`;
+    wrap.appendChild(fx);
+    const at = (ms, fn) => setTimeout(fn, quick ? 0 : ms);
+    // Stars land left, right, then the big middle one.
+    [[0, 750], [2, 1020], [1, 1320]].forEach(([k, ms], n) => at(ms, () => {
+      sfx.stamp(); sfx.ding(3 + n * 2); haptic(n === 2 ? 'HEAVY' : 'MEDIUM');
+      if (n === 2) sfx.boom(2);
+      const star = fx.querySelector('.s' + k);
+      if (star) PullFX.burst(star, '#ffd04a', n === 2 ? 16 : 8, n === 2 ? 110 : 60);
+    }));
+    at(1700, () => {
+      sfx.fanfare(3); sfx.woof(); haptic('HEAVY');
+      buddyReact('cheer');
+      ['#ffd04a', '#ff8fab', '#62bdff', '#9fdcb4'].forEach((c, k) => setTimeout(() => PullFX.burst(wrap, c, 14, 150 + k * 20), k * 90));
+      document.querySelectorAll('.lb-star').forEach((st) => st.classList.add('pf-glow'));
+    });
+    setTimeout(() => {
+      board.classList.remove('pf-sweep');
+      cellEls.forEach((c) => c.style.removeProperty('--pfd'));
+      fx.remove();
+      done();
+    }, quick ? 1400 : 3300);
   }
 
   function freeGift() {
@@ -986,6 +1029,7 @@
   }
 
   function handleStuck() {
+    if (run.perfect) return; // a 3-star finish already ended the level; its celebration owns the screen
     run.over = true;
     cancelDrag(); // a piece in hand goes back to the tray
     renderBuddyBar(); // undo and the power go dark at once
