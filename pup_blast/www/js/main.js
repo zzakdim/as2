@@ -87,9 +87,16 @@
     context: () => ({
       levelsCleared: Object.values(state.levels).filter((r) => r.stars > 0).length,
       stars: totalStars(), pups: Object.keys(state.pups).length, games: state.stats.games, noAds: !!state.settings.noAds,
+      ...(exp ? exp.tags() : {}),
     }),
   });
   window.PB_TRACK = analytics.track;
+  // A/B tests (experiments.js). Dev mode can force a variant from the developer tools.
+  var exp = window.PB.Experiments.create({
+    id: analytics.installId, since: analytics.installedAt,
+    forced: () => (dev() && state.settings.expForce) || {},
+    track: (e, p) => analytics.track(e, p),
+  });
 
   const adProvider = Ads.createProvider(document, dev); // test ads while developer mode is on
   // The ad consent form and Apple's tracking prompt wait until the tutorial is done, so a new player
@@ -374,6 +381,9 @@
   // How often a deal includes the gap-filling piece: generous while learning, easing off as levels go on.
   // Endless gets extra help for a player's first few games. Star targets are tuned without it.
   function assistFor(lvl) {
+    return Math.min(0.95, baseAssist(lvl) * exp.value('assist'));
+  }
+  function baseAssist(lvl) {
     if (!lvl) return state.stats.games < 5 ? 0.7 : 0.45;
     const n = lvl.n;
     if (lvl.world === 'w1') return n <= 10 ? 0.8 : n <= 20 ? 0.65 : 0.5;
@@ -531,7 +541,6 @@
   // ---- Placement hint: in levels, after a few idle seconds, a soft outline shows one good spot for
   // one of the tray pieces. Any touch clears it. Off in Endless (leaderboard scores stay earned)
   // and switchable in Settings.
-  const HINT_IDLE_MS = 6000;
   let hintTimer = 0;
   function clearHint() {
     clearTimeout(hintTimer);
@@ -542,7 +551,7 @@
     clearHint();
     if (!run || !run.lvl || run.tut || state.settings.hints === false) return;
     const thisRun = run;
-    hintTimer = setTimeout(() => { if (run === thisRun) showHint(); }, HINT_IDLE_MS);
+    hintTimer = setTimeout(() => { if (run === thisRun) showHint(); }, exp.value('hint_delay'));
   }
   // The best spot: most lines cleared, then the snuggest fit (most neighbours and walls touching).
   function bestMove(g) {
@@ -2054,7 +2063,7 @@
   // ---- gentle shop reminder
   // A small card under the bone counter, only when you can't afford a dig and have nothing free to dig with.
   // At most once every few days, never in the tutorial or a run, and quiet for two weeks after a purchase.
-  const NUDGE_GAP = 3 * 864e5, NUDGE_AFTER_BUY = 14 * 864e5;
+  const NUDGE_AFTER_BUY = 14 * 864e5;
   function shopOpen() { return !!ECON.BONE_PULLS && (state.tutorial.done || dev()); }
   var nudgeTimer = 0; // var: show() can run before this line on boot
   function hideShopNudge() { clearTimeout(nudgeTimer); const el = $('#shop-nudge'); if (el) el.hidden = true; }
@@ -2063,7 +2072,7 @@
     if (!shopOpen() || !state.tutorial.done || run || !$('#modal').hidden) return;
     if (state.bones >= Gacha.COST_1) return;
     if (state.weekly.pullsLeft > 0 || state.tokens.dig + state.tokens.epic > 0) return;
-    if (now - (t.shopNudgeAt || 0) < NUDGE_GAP || now - (t.boughtAt || 0) < NUDGE_AFTER_BUY) return;
+    if (now - (t.shopNudgeAt || 0) < exp.value('nudge_gap') * 864e5 || now - (t.boughtAt || 0) < NUDGE_AFTER_BUY) return;
     t.shopNudgeAt = now; save();
     const starter = !state.shop.starter;
     const el = $('#shop-nudge');
@@ -2477,6 +2486,11 @@
       <div class="dev-grid four">
         ${Gacha.ORDER.map((r) => `<button type="button" class="btn ghost small r-${r}" data-dev="pull-${r}"><span class="stars">${'★'.repeat(Pups.RARITY[r].stars)}</span></button>`).join('')}
       </div>
+      <p class="eyebrow">A/B tests</p>
+      <div class="dev-exp">${exp.list().map((x) => `<div class="dev-exp-row"><span class="dx-name">${x.name}</span>
+        ${x.variants.map((v) => `<button type="button" class="btn ghost small${v === x.variant ? ' on' : ''}" data-dev="exp:${x.name}:${v}">${v}</button>`).join('')}</div>`).join('')}
+        <button type="button" class="btn ghost small" data-dev="exp-reset">Use my real variants</button>
+      </div>
       <div class="settings">
         <label class="switch"><span>Skip ads (instant reward)</span><input id="dev-skipads" type="checkbox" ${s.devSkipAds ? 'checked' : ''}></label>
         <label class="switch"><span>Unlimited power charges</span><input id="dev-infinite" type="checkbox" ${s.devInfinite ? 'checked' : ''}></label>
@@ -2507,6 +2521,12 @@
       if (act === 'pulls') { state.weekly.pullsLeft = Gacha.ECONOMY.WEEKLY_FREE_PULLS; state.daily.freePullsLeft = Gacha.ECONOMY.DAILY_AD_PULLS; msg = 'Free pulls refilled'; }
       if (act === 'unlock') { state.settings.devStarter = false; Pups.ROSTER.forEach((p) => { if (!state.pups[p.id]) state.pups[p.id] = { level: 1, dupes: 0 }; }); msg = 'All pups unlocked'; }
       if (act === 'max') { Pups.ROSTER.forEach((p) => { state.pups[p.id] = Object.assign(state.pups[p.id] || {}, { level: Pups.MAX_LEVEL, dupes: 0 }); }); msg = 'All pups at max level'; }
+      if (act.startsWith('exp:')) {
+        const [, name, v] = act.split(':');
+        s.expForce = Object.assign({}, s.expForce, { [name]: v });
+        save(); closeModal(); openDev(); return;
+      }
+      if (act === 'exp-reset') { delete s.expForce; save(); closeModal(); openDev(); return; }
       if (act === 'mechtips') { Object.keys(state.tips).filter((k) => k.startsWith('mech:')).forEach((k) => delete state.tips[k]); msg = 'Mechanic tips will show again'; }
       if (act === 'pity') { state.pity = { sinceEpic: 0, sinceLegendary: 0 }; msg = 'Pity reset'; }
       if (act === 'levels') { state.levels = {}; state.gifts = {}; state.sweeps = {}; msg = 'Level progress reset (dev mode unlocks every level)'; }

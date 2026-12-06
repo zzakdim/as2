@@ -689,4 +689,6 @@ PB.I18N.add('de', {
   "These are fence posts. They never clear, and you can't build on them.": "Das sind Zaunpfosten. Sie werden nie frei und du kannst nicht darauf bauen.",
   "These squares are off the board. A line only needs the squares that are on it.": "Diese Felder gehören nicht zum Brett. Eine Linie braucht nur die Felder auf dem Brett.",
   "Watch out: a squirrel you chase off comes back after 6 moves.": "Achtung: Ein verjagtes Eichhörnchen kommt nach 6 Zügen zurück.",
+  'A/B tests': 'A/B-Tests',
+  'Use my real variants': 'Meine echten Varianten nutzen',
 });

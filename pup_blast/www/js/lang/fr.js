@@ -689,4 +689,6 @@ PB.I18N.add('fr', {
   "These are fence posts. They never clear, and you can't build on them.": "Ce sont des poteaux de clôture. Ils ne se vident jamais et on ne peut pas construire dessus.",
   "These squares are off the board. A line only needs the squares that are on it.": "Ces cases sont hors du plateau. Une ligne n’a besoin que des cases du plateau.",
   "Watch out: a squirrel you chase off comes back after 6 moves.": "Attention : un écureuil chassé revient après 6 coups.",
+  'A/B tests': 'Tests A/B',
+  'Use my real variants': 'Utiliser mes vraies variantes',
 });

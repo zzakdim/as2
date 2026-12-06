@@ -80,7 +80,7 @@
     // Send what's waiting when the app goes to the background.
     if (root.document) root.document.addEventListener('visibilitychange', () => { if (root.document.visibilityState === 'hidden') flush(true); });
     if (queue.length) schedule();
-    return { track, flush, installedAt: rec.since };
+    return { track, flush, installedAt: rec.since, installId: rec.id };
   }
 
   root.PB = root.PB || {};

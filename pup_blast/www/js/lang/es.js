@@ -689,4 +689,6 @@ PB.I18N.add('es', {
   "These are fence posts. They never clear, and you can't build on them.": "Son postes de valla. Nunca se limpian y no puedes construir encima.",
   "These squares are off the board. A line only needs the squares that are on it.": "Estas casillas están fuera del tablero. Una línea solo necesita las casillas del tablero.",
   "Watch out: a squirrel you chase off comes back after 6 moves.": "Cuidado: una ardilla espantada vuelve después de 6 jugadas.",
+  'A/B tests': 'Pruebas A/B',
+  'Use my real variants': 'Usar mis variantes reales',
 });

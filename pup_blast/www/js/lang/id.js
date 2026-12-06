@@ -689,4 +689,6 @@ PB.I18N.add('id', {
   "These are fence posts. They never clear, and you can't build on them.": "Ini tiang pagar. Tidak pernah bersih dan tidak bisa ditumpuki.",
   "These squares are off the board. A line only needs the squares that are on it.": "Kotak ini di luar papan. Garis hanya butuh kotak yang ada di papan.",
   "Watch out: a squirrel you chase off comes back after 6 moves.": "Awas: tupai yang diusir kembali setelah 6 langkah.",
+  'A/B tests': 'Uji A/B',
+  'Use my real variants': 'Pakai varian asliku',
 });

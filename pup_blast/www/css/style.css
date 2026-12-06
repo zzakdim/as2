@@ -670,6 +670,10 @@ p.count-done { display: block; }
 .dev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .dev-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .dev-grid .stars { font-size: 14px; }
+.dev-exp { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.dev-exp-row { display: flex; align-items: center; gap: 6px; }
+.dev-exp-row .dx-name { flex: 1; font-size: 13px; font-weight: 700; text-align: left; }
+.dev-exp-row .btn.on { background: var(--accent, #ffb800); color: #fff; }
 .dev-row { display: flex; gap: 8px; align-items: center; }
 .dev-row .btn { flex: 1; }
 .dev-tag { background: var(--c2); color: #2a1630; font-weight: 800; font-size: 11px; letter-spacing: .08em; border-radius: 999px; padding: 3px 8px; }

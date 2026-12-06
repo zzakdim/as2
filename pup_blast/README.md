@@ -241,6 +241,14 @@ New players start inside a scripted first run (in `www/js/main.js`, the tutorial
 
 Each step is saved, so closing the app resumes at the right step. A Skip link is always available. Saves from before the tutorial existed skip it automatically, and dev mode has a **Replay tutorial** button.
 
+## A/B tests
+
+`www/js/experiments.js` splits players into variants with no server: each install's random ID is hashed with the experiment name, so a player always gets the same variant and experiments split independently. Every analytics signal carries the player's variants as `exp_<name>`, and the first time a session reaches a tested feature it sends `exp_exposure`.
+
+Live tests: `assist` (gap-filling deals ×1 vs ×1.2, new installs from 2026-12-08 only), `hint_delay` (6s vs 4s), `nudge_gap` (shop reminder every 3 vs 2 days).
+
+To read one in TelemetryDeck, filter real (non-test) data and break a metric down by `PupBlast.exp_<name>`, for example stars from `run_end`, `daysSinceInstall` on `app_open` (retention), or purchases per user. Wait for a few hundred players per variant before calling it. To end a test, set `winner:` on it, ship, and later hard-code the value. Developer tools can force any variant.
+
 ## Developer mode
 
 Settings → Developer mode shows an orange **DEV** tab on the left edge of every screen. While `ALLOW_DEV` is true, a brand-new save starts with it on, so a wiped save never hides the tools. It has tools for bones, free pulls, unlocking or maxing every pup, resetting pity, pulling a chosen rarity, skipping ads, unlimited power charges, and in-run helpers (refill charges, new pieces, clear the board, get stuck on purpose, +score). While it's on, the Kennel detail sheet also gets Level −/+ buttons. Set `ALLOW_DEV = false` in `www/js/main.js` for App Store builds.

@@ -689,4 +689,6 @@ PB.I18N.add('ja', {
   "These are fence posts. They never clear, and you can't build on them.": "これは柵の柱。消えないし、上に置けないよ。",
   "These squares are off the board. A line only needs the squares that are on it.": "このマスは盤の外。列は盤の上のマスだけで消せるよ。",
   "Watch out: a squirrel you chase off comes back after 6 moves.": "気をつけて：追い払ったリスは6手後に戻ってくるよ。",
+  'A/B tests': 'A/Bテスト',
+  'Use my real variants': '本来のバリアントに戻す',
 });

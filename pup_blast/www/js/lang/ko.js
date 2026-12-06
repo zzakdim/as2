@@ -689,4 +689,6 @@ PB.I18N.add('ko', {
   "These are fence posts. They never clear, and you can't build on them.": "울타리 기둥이에요. 지워지지 않고 위에 놓을 수도 없어요.",
   "These squares are off the board. A line only needs the squares that are on it.": "이 칸들은 판 밖이에요. 줄은 판 위의 칸만 채우면 돼요.",
   "Watch out: a squirrel you chase off comes back after 6 moves.": "조심하세요: 쫓아낸 다람쥐는 6수 뒤에 돌아와요.",
+  'A/B tests': 'A/B 테스트',
+  'Use my real variants': '내 실제 변형 사용',
 });
