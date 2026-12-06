@@ -15,7 +15,7 @@
     "marketing": "https://zzakdim.github.io/magicboba/",
     "supportEmail": "pupblastsupport@gmail.com"
   },
-  "copyright": "TODO e.g. 2026 Your Name",
+  "copyright": "2026 Eric F Wu",
   "ship": {
     "test": "node proto/engine.test.js",
     "prepare": []
