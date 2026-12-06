@@ -3780,7 +3780,6 @@
       "MMRT",
       "TMMG",
       "TT",
-      "",
       ""
     ],
     "caps": [
@@ -3791,11 +3790,9 @@
       4,
       4,
       6,
-      4,
       4
     ],
     "lock": [
-      0,
       0,
       0,
       0,
@@ -3808,11 +3805,13 @@
     "stats": {
       "optimal": 15,
       "target": 17,
-      "statesSearched": 105,
+      "statesSearched": 42,
       "casualStuckPct": 18,
-      "randomPlayStuckPct": 25,
+      "randomPlayStuckPct": 81,
       "seed": 8,
-      "cupNotNeeded": true
+      "cupNeeded": true,
+      "casualCapRelaxedTo": 45,
+      "spareRemoved": true
     },
     "solution": [
       [
@@ -6833,11 +6832,9 @@
       "GTLL",
       "RRGM",
       "",
-      "",
       ""
     ],
     "caps": [
-      4,
       4,
       4,
       4,
@@ -6857,18 +6854,19 @@
       0,
       0,
       0,
-      0,
       1
     ],
     "fog": true,
     "stats": {
       "optimal": 21,
       "target": 20,
-      "statesSearched": 122,
-      "casualStuckPct": 6,
-      "randomPlayStuckPct": 12,
+      "statesSearched": 55,
+      "casualStuckPct": 36,
+      "randomPlayStuckPct": 47,
       "seed": 2,
-      "cupNotNeeded": true
+      "cupNeeded": true,
+      "casualCapRelaxedTo": 60,
+      "spareRemoved": true
     },
     "solution": [
       [
@@ -6916,8 +6914,12 @@
         3
       ],
       [
+        1,
+        8
+      ],
+      [
         3,
-        9
+        1
       ],
       [
         6,
@@ -6933,7 +6935,7 @@
       ],
       [
         4,
-        9
+        1
       ],
       [
         5,
@@ -6942,10 +6944,6 @@
       [
         5,
         7
-      ],
-      [
-        1,
-        4
       ],
       [
         3,
@@ -8356,15 +8354,14 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "RTMM",
-      "MTBB",
-      "LSGR",
-      "TTBS",
-      "BTMS",
-      "RTLL",
-      "LRSG",
-      "GG",
-      "",
+      "TRSM",
+      "RTTG",
+      "GMTS",
+      "TRGL",
+      "LTRG",
+      "MLBB",
+      "SMLS",
+      "BB",
       ""
     ],
     "caps": [
@@ -8376,7 +8373,6 @@
       4,
       4,
       6,
-      4,
       4
     ],
     "uses": [
@@ -8388,93 +8384,58 @@
       -1,
       -1,
       -1,
-      -1,
       6
     ],
     "stats": {
-      "optimal": 23,
+      "optimal": 24,
       "target": 20,
-      "statesSearched": 149,
-      "casualStuckPct": 15,
-      "randomPlayStuckPct": 23,
-      "seed": 16,
-      "cupNotNeeded": true
+      "statesSearched": 91,
+      "casualStuckPct": 56,
+      "randomPlayStuckPct": 65,
+      "seed": 7,
+      "cupNeeded": true,
+      "casualCapRelaxedTo": 60,
+      "spareRemoved": true
     },
     "solution": [
       [
-        6,
+        5,
         7
       ],
       [
         3,
-        6
-      ],
-      [
-        0,
-        8
-      ],
-      [
-        0,
-        9
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        2,
-        7
-      ],
-      [
-        4,
-        2
-      ],
-      [
-        4,
-        8
-      ],
-      [
-        4,
-        9
+        5
       ],
       [
         1,
-        4
-      ],
-      [
-        1,
-        9
-      ],
-      [
-        3,
-        4
-      ],
-      [
-        1,
-        8
-      ],
-      [
-        2,
-        1
-      ],
-      [
-        5,
-        2
-      ],
-      [
-        5,
         3
       ],
       [
-        6,
-        1
+        0,
+        8
       ],
       [
-        6,
+        2,
         0
       ],
       [
+        2,
+        1
+      ],
+      [
+        8,
+        2
+      ],
+      [
         0,
+        8
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        6,
         5
       ],
       [
@@ -8482,15 +8443,55 @@
         6
       ],
       [
-        7,
+        3,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
         0
       ],
       [
         3,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        7,
+        6
+      ],
+      [
+        0,
         7
       ],
       [
-        9,
+        3,
         7
       ]
     ]
@@ -20266,17 +20267,16 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "TSSR",
-      "LTMM",
-      "MKBT",
-      "KRRR",
-      "BGTT",
-      "GKLG",
-      "PKBM",
-      "PTGL",
-      "PPBS",
-      "LS",
-      "",
+      "SMKG",
+      "PGTT",
+      "MSBT",
+      "PRMB",
+      "RGRK",
+      "LLRM",
+      "PPSG",
+      "TTSL",
+      "BTKL",
+      "BK",
       ""
     ],
     "caps": [
@@ -20290,7 +20290,6 @@
       4,
       4,
       6,
-      4,
       4
     ],
     "uses": [
@@ -20304,21 +20303,22 @@
       -1,
       -1,
       -1,
-      -1,
       5
     ],
     "stats": {
-      "optimal": 29,
+      "optimal": 31,
       "target": 26,
-      "statesSearched": 400,
-      "casualStuckPct": 49,
-      "randomPlayStuckPct": 58,
-      "seed": 21,
-      "cupNotNeeded": true
+      "statesSearched": 286,
+      "casualStuckPct": 72,
+      "randomPlayStuckPct": 80,
+      "seed": 10,
+      "cupNeeded": true,
+      "casualCapRelaxedTo": 70,
+      "spareRemoved": true
     },
     "solution": [
       [
-        8,
+        4,
         9
       ],
       [
@@ -20330,107 +20330,115 @@
         9
       ],
       [
-        2,
+        5,
         0
       ],
       [
-        2,
-        8
+        5,
+        4
       ],
       [
-        3,
+        6,
         10
       ],
       [
-        2,
-        3
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        6,
-        2
-      ],
-      [
         7,
-        1
-      ],
-      [
-        4,
-        11
-      ],
-      [
-        4,
-        7
-      ],
-      [
-        6,
-        4
-      ],
-      [
-        6,
-        3
-      ],
-      [
-        8,
-        4
-      ],
-      [
-        6,
-        8
-      ],
-      [
-        7,
-        6
-      ],
-      [
-        7,
-        0
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        5,
-        1
-      ],
-      [
-        5,
-        3
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        9,
         5
       ],
       [
+        6,
+        7
+      ],
+      [
+        8,
+        5
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        1,
+        10
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        10
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        9,
+        8
+      ],
+      [
         1,
         9
       ],
       [
         7,
-        8
-      ],
-      [
-        9,
-        1
-      ],
-      [
-        0,
-        9
-      ],
-      [
-        11,
         9
       ]
     ]
