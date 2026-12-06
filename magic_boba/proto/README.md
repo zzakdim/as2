@@ -152,9 +152,9 @@ Comparison screenshots are in `magic_boba/design/` (`skins-play.jpg`, `skins-ord
 `sakura-variants.jpg` for Pastel vs Dusk vs Twilight, and `twilight.jpg`). Sakura Dusk, a mid-tone mauve, was tried and
 dropped because it looked muddy; its CSS is kept for reference but it isn't in the 🎨 rotation.
 
-## Endless mode (`endless.js`)
+## Endless mode (`endless.js`, beta)
 
-Opens after level 20 (a ♾️ tile on the title screen). Customers keep coming; every drink you serve brings a
+Opens after level 20 (a ♾️ tile on the title screen, marked **BETA** while the balance is still being tuned). Customers keep coming; every drink you serve brings a
 **delivery** that refills the counter, and the run ends ("Last orders!") when no pour is left. Score is drinks
 served; the best goes to the `boba.endless_best` Game Center leaderboard.
 

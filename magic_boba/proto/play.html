@@ -447,6 +447,7 @@
   .tile { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 14px; padding: 8px 4px; position: relative; }
   .tile > span { font-size: 22px; line-height: 1.1; }
   .tile .badge { position: absolute; top: -6px; right: -4px; padding: 2px 6px; font-style: normal; }
+  .tile .badge.beta { background: #8a6fd6; box-shadow: 0 0 0 2px var(--panel); animation: none; font-size: 8px; padding: 1px 5px; top: -8px; right: -6px; }
 
   /* level map */
   .world { margin: 6px 0 18px; }
@@ -665,7 +666,7 @@
   <div class="title-actions">
     <button class="btn cta" id="playBtn"><span class="play-label">Play</span><small id="playSub"></small><span class="pbar" aria-hidden="true"><i id="playBar"></i></span></button>
     <button class="btn daily-card" id="dailyBtn"><span class="dicon" aria-hidden="true">☕</span><span class="dtext"><b>Daily Brew</b><small id="dailySub"></small></span><span class="dnew" id="dailyNew" hidden>NEW</span></button>
-    <div class="row three"><button class="btn tile" id="levelsBtn"><span aria-hidden="true">🗺️</span>Levels</button><button class="btn tile" id="guestBtn"><span aria-hidden="true">📖</span>Regulars<i class="badge" id="guestBadge" hidden></i></button><button class="btn tile" id="shopBtn"><span aria-hidden="true">🛍️</span>Shop</button><button class="btn tile" id="endlessBtn"><span aria-hidden="true">♾️</span>Endless<small class="best" id="endlessBest"></small></button></div>
+    <div class="row three"><button class="btn tile" id="levelsBtn"><span aria-hidden="true">🗺️</span>Levels</button><button class="btn tile" id="guestBtn"><span aria-hidden="true">📖</span>Regulars<i class="badge" id="guestBadge" hidden></i></button><button class="btn tile" id="shopBtn"><span aria-hidden="true">🛍️</span>Shop</button><button class="btn tile" id="endlessBtn"><span aria-hidden="true">♾️</span>Endless<small class="best" id="endlessBest"></small><i class="badge beta" aria-hidden="true">BETA</i></button></div>
   </div>
 </section>
 
@@ -2045,7 +2046,7 @@ function renderTitle() {
   const eo = endlessOpen();
   $('endlessBtn').classList.toggle('locked', !eo);
   $('endlessBest').textContent = !eo ? `Level ${BobaEndless.unlockAt}` : sv.endless.best ? `Best ${sv.endless.best}` : 'New!';
-  $('endlessBtn').setAttribute('aria-label', !eo ? `Endless: opens after level ${BobaEndless.unlockAt}` : `Endless${sv.endless.best ? ', best ' + sv.endless.best + ' drinks' : ''}`);
+  $('endlessBtn').setAttribute('aria-label', !eo ? `Endless, beta: opens after level ${BobaEndless.unlockAt}` : `Endless, beta${sv.endless.best ? ', best ' + sv.endless.best + ' drinks' : ''}`);
   const unread = REGULARS.reduce((n, r) => n + Math.max(0, heartsOf(r) - (sv.notesSeen[r.name] || 0)), 0);
   $('guestBadge').hidden = !unread; $('guestBadge').textContent = unread;
   // Cups on the counter: the signature drink in the middle, two favourites either side.
@@ -2307,7 +2308,7 @@ function tutorial(event) {
   const t = level.tutorial;
   if (event === 'start') tutorialPours = 0;
   if (level.endless && !seen('endless')) {
-    if (event === 'start') later(() => showCoach(null, 'Endless! Every drink you serve brings a delivery. Later deliveries carry drinks for customers further down the line, so mind what gets buried.', { hand: false }), 700);
+    if (event === 'start') later(() => showCoach(null, 'Endless (beta, so the balance may still change)! Every drink you serve brings a delivery. Later deliveries carry drinks for customers further down the line, so mind what gets buried.', { hand: false }), 700);
     if (event === 'moved') { hideCoach(); markSeen('endless'); }
     return;
   }
