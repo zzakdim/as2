@@ -18,10 +18,11 @@
   }
   const hash = (text) => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 2166136261);
 
-  // Local calendar date as YYYY-MM-DD: the brew changes at the player's midnight.
+  // UTC calendar date as YYYY-MM-DD: the brew changes at the same moment for everyone (midnight UTC),
+  // so a whole day's players share one puzzle and one Game Center leaderboard occurrence.
   function today(d = new Date()) {
     const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
   }
 
   // The pool: levels 10–60, skipping lesson levels (they lean on their tutorial text).

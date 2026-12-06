@@ -16,12 +16,14 @@ import StoreKit
 /// | `purchase`       | `product`               | StoreKit 2 purchase (`Store`)                  |
 /// | `restore`        | —                       | Restore purchases (`AppStore.sync`)            |
 /// | `gameCenter`     | `kind`, ids, values     | leaderboard score / achievement progress       |
+/// | `dailyScore`     | `board`, `value`, `day` | Daily Brew moves (context = day), replies `dailyRank` |
+/// | `dailyRanks`     | `board`                 | today's live and yesterday's final rank → `dailyRank` |
 /// | `showGameCenter` | —                       | Game Center dashboard                          |
 /// | `privacyChoices` | —                       | Google consent form (EEA ad privacy choices)   |
 /// | `openURL`        | `url`                   | opens privacy/support pages in Safari          |
 ///
 /// Native → game calls go through `window.BobaNative` (`adResult`, `pause`, `resume`,
-/// `entitlements`, `purchaseResult`, `price`, `privacyOptions`, `cloudSave`, `pad`).
+/// `entitlements`, `purchaseResult`, `price`, `privacyOptions`, `cloudSave`, `pad`, `dailyRank`).
 final class GameViewController: UIViewController {
     private var webView: WKWebView!
     private let saves = SaveStore()
@@ -118,6 +120,10 @@ final class GameViewController: UIViewController {
     @objc private func appPaused() { callGame("window.BobaNative && window.BobaNative.pause()") }
     @objc private func appResumed() { callGame("window.BobaNative && window.BobaNative.resume()") }
 
+    private func sendDailyRank(_ info: [String: Any]) {
+        callGame("window.BobaNative && BobaNative.dailyRank && BobaNative.dailyRank(\(Self.jsonString(info)))")
+    }
+
     private func callGame(_ js: String) {
         webView.evaluateJavaScript(js, completionHandler: nil)
     }
@@ -159,6 +165,15 @@ final class GameViewController: UIViewController {
                 GameCenter.shared.submit(score: value, leaderboard: board)
             } else if body["kind"] as? String == "achievement", let id = body["id"] as? String, let percent = (body["percent"] as? NSNumber)?.doubleValue {
                 GameCenter.shared.report(achievement: id, percent: percent)
+            }
+        case "dailyScore":
+            if let board = body["board"] as? String, let value = (body["value"] as? NSNumber)?.intValue,
+               let day = (body["day"] as? NSNumber)?.intValue {
+                GameCenter.shared.submitDaily(moves: value, leaderboard: board, day: day) { [weak self] info in self?.sendDailyRank(info) }
+            }
+        case "dailyRanks":
+            if let board = body["board"] as? String {
+                GameCenter.shared.loadDailyRanks(leaderboard: board, includePrevious: true) { [weak self] info in self?.sendDailyRank(info) }
             }
         case "showGameCenter":
             GameCenter.shared.showDashboard(from: self)

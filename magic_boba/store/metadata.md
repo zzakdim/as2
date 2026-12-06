@@ -31,7 +31,7 @@ Pour, sort and serve! Tap a cup, tap another, and watch the tea flow. Fill every
 • Satisfying pours with gentle haptics, and sound and music that play along in key
 • Tall jars, half jars, fat jars, locked cups, cracked cups and foggy shelves, introduced one at a time, and every one changes how you play: a six-layer flavour that only the tall jar can hold, a cracked cup you can't win without
 • Every level can be finished without help, but bonus vials are there when you're stuck
-• A Daily Brew: one new puzzle every day, the same for everyone
+• A Daily Brew: one new puzzle every day, the same for everyone, with a daily leaderboard and medals to collect
 • Endless mode: keep serving as the orders pile up, and chase your best night on the leaderboard
 • Get to know nine regulars: every visit unlocks a little more of their story, and a gift for your café
 • Decorate your café with fairy lights, a rainy window and a sleepy shop cat, plus dreamy themes and straws, all with the coins you earn

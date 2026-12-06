@@ -185,7 +185,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
   // Cozy features: Daily Brew, regulars, café decorations, controller/keyboard play.
   const ten = Object.fromEntries(Array.from({ length: 10 }, (_, n) => [String(n + 1), 1]));
   const allTips = Object.fromEntries(['basics', 'counter', 'pearls', 'soda', 'jars', 'tall', 'locked', 'cracked', 'fog', 'layered', 'vial'].map((k) => [k, true]));
-  p = await open({ save: { ...owned, coins: 1000, current: 10, wins: 10, stars: ten, tutorials: allTips } });
+  p = await open({ native: true, save: { ...owned, coins: 1000, current: 10, wins: 10, stars: ten, tutorials: allTips } });
   await step('Daily Brew: opens after level 10, solvable, counted once per day, then back to the café', async () => {
     assert.match(await p.textContent('#dailySub'), /new puzzle every day/);
     await p.click('#dailyBtn'); await p.waitForTimeout(700);
@@ -193,14 +193,34 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     assert.strictEqual(await p.evaluate(() => level.id), await p.evaluate(() => 'daily-' + BobaDaily.today()));
     const coins = await p.evaluate(() => Save.get().coins);
     await solveCurrent(p);
-    assert.strictEqual(await p.textContent('#winTitle'), 'Brewed! ☕');
-    assert.match(await p.textContent('#winText'), /^1 day brewed/);
+    assert.strictEqual(await p.textContent('#winTitle'), 'Perfect brew! 🥇', 'the stored solution is the fewest possible moves');
+    const opt = await p.evaluate(() => level.stats.optimal), today = await p.evaluate(() => BobaDaily.today());
+    assert.match(await p.textContent('#winText'), new RegExp(`^${opt} moves · fewest possible ${opt}`));
+    assert.deepStrictEqual(await p.evaluate(() => Save.get().dailyBest[BobaDaily.today()]), { m: opt, o: opt });
+    const sent = await p.evaluate(() => window.__native.filter((m) => m.type === 'dailyScore'));
+    assert.deepStrictEqual(sent, [{ type: 'dailyScore', board: 'boba.daily_moves', value: opt, day: +today.replaceAll('-', '') }], 'a clean win goes to the daily leaderboard, tagged with the day');
+    assert.match(await p.textContent('#dailyRec'), /🥇 Perfect × 1/);
+    assert.match(await p.textContent('#dailyRec'), /🔥 1-day streak/);
+    // The app answers with ranks: live for today, final for an earlier day.
+    await p.evaluate((d) => { BobaNative.dailyRank({ day: +d.replaceAll('-', ''), rank: 2, total: 40, final: false }); BobaNative.dailyRank({ day: 20261130, rank: 1, total: 55, final: true }); BobaNative.dailyRank({ day: 20261130, rank: 4, total: 60, final: false }); }, today);
+    const rec = await p.textContent('#dailyRec');
+    assert.match(rec, /Today #2 of 40 so far/); assert.match(rec, /👑 1st × 1/); assert.match(rec, /🏅 Top 10 × 2/);
+    assert.deepStrictEqual(await p.evaluate(() => Save.get().dailyRank['2026-11-30']), { r: 1, t: 55, f: true }, 'a live rank never replaces a final one');
     assert.ok(await p.evaluate(() => Save.get().coins) >= coins + 41, 'first brew of the day earns 40 + tip');
     assert.strictEqual(await p.evaluate(() => Save.get().stars['daily-' + BobaDaily.today()]), undefined, 'not a campaign level');
     assert.strictEqual(await p.textContent('#winNext'), 'Back to the café');
     await p.evaluate(() => $('winNext').click()); await p.waitForTimeout(500); // the button pulses, so click it directly
     assert.ok(await p.isVisible('#titleScreen'));
-    assert.match(await p.textContent('#dailySub'), /Brewed today ✓ · 1 day/);
+    assert.match(await p.textContent('#dailySub'), /Brewed ✓ · #2 of 40 today/);
+    // Replaying with a hint still brews, but doesn't count for the board or the record.
+    await p.evaluate(() => { window.__native.length = 0; });
+    await p.click('#dailyBtn'); await p.waitForTimeout(700);
+    await p.evaluate(() => $('hint').click());
+    await solveCurrent(p);
+    assert.strictEqual(await p.textContent('#winTitle'), 'Brewed! ☕');
+    assert.match(await p.textContent('#winText'), /win without a hint or vial to count for today/);
+    assert.strictEqual(await p.evaluate(() => window.__native.filter((m) => m.type === 'dailyScore').length), 0);
+    await p.evaluate(() => $('winNext').click()); await p.waitForTimeout(500);
   });
   await step('Endless: opens after level 20; serving brings deliveries, coins and a best score; no pour left ends the run', async () => {
     await p.evaluate(() => showScreen('titleScreen'));

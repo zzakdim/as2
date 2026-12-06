@@ -116,7 +116,9 @@ Each new ingredient is introduced with a 1-level **"spell lesson"**
 - **Weekly Rush:** timed order event with a leaderboard (Game Center).
 - **Seasonal events:** Halloween cauldron, winter cocoa, Lunar New Year
   red-bean, summer fruit tea — new cups, decor, customers.
-- A gentle "days brewed" tally for the Daily Brew (no streak that can break).
+- **Daily Brew record** (built): medals per day (🥇 fewest possible moves, 🥈 within the 2-star margin),
+  a daily Game Center leaderboard (fewest moves, wins without a hint or vial only) and a tally of 1st places
+  and top-10 finishes. The day streak is gentle: no "streak lost" message, and the best streak is kept.
 - **Regulars** (built): hearts at 3, 8 and 15 visits unlock notes and a gift for the café.
 - **Café décor** (built): fairy lights, rainy window, shop cat and shelf items, bought with tips.
 

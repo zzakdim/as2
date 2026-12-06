@@ -14,7 +14,7 @@ only a native app can do:
 | Analytics | `Sources/Analytics.swift` | Receives every game event; logs to Xcode's console until you plug in an SDK |
 | Ratings | `GameViewController.swift` | App Store review prompt after the 6th win with 3 stars (once per install) |
 | Purchases | `Sources/Store.swift` | StoreKit 2 Vial Pass (non-consumable), Restore purchases, refunds honoured |
-| Game Center | `Sources/GameCenter.swift` | Quiet sign-in, levels-solved and endless-best leaderboards, 9 achievements, dashboard from Settings |
+| Game Center | `Sources/GameCenter.swift` | Quiet sign-in, levels-solved, endless-best and daily-moves leaderboards, 9 achievements, dashboard from Settings |
 | Ad consent | `Sources/Consent.swift` | Google UMP (EEA/UK) before any ad request; privacy-options entry point |
 | Privacy manifest | `Support/PrivacyInfo.xcprivacy` | Declares UserDefaults (CA92.1), no tracking |
 | Audio | `Sources/MagicBobaApp.swift` | `.ambient` session: respects the silent switch and lets the player's own music keep playing |
@@ -57,7 +57,7 @@ Magic Boba to get the web inspector and console.
 |---|---|---|
 | Bundle ID, team | `project.yml` / Xcode ▸ Signing | `com.example.magicboba` (change it) |
 | In-app purchase | App Store Connect ▸ In-App Purchases ▸ **Non-Consumable** | `BobaVialPassProductID` in `project.yml` (also update `MagicBoba.storekit`) |
-| Game Center | App Store Connect ▸ Game Center | Leaderboards `boba.levels_solved` and `boba.endless_best` (classic, high score, integer); achievements `boba.first_win`, `boba.level_40`, `boba.level_80`, `boba.level_120`, `boba.level_160`, `boba.perfect_10`, `boba.regular`, `boba.golden_tip`, `boba.all_stars` |
+| Game Center | App Store Connect ▸ Game Center | Leaderboards `boba.levels_solved` and `boba.endless_best` (classic, high score, integer), and `boba.daily_moves` (**recurring**: every 1 day starting 00:00 UTC, **low score first**, integer); achievements `boba.first_win`, `boba.level_40`, `boba.level_80`, `boba.level_120`, `boba.level_160`, `boba.perfect_10`, `boba.regular`, `boba.golden_tip`, `boba.all_stars` |
 | Privacy/support pages | Host `magic_boba/site/` (e.g. GitHub Pages) | `BobaPrivacyURL`, `BobaSupportURL` in `project.yml` |
 
 **Testing purchases without App Store Connect:** the Run scheme uses `MagicBoba/Support/MagicBoba.storekit`, so the

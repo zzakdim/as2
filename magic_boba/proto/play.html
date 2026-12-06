@@ -440,6 +440,9 @@
   .daily-card .dtext { display: grid; flex: 1; min-width: 0; }
   .daily-card b { font: 700 17px var(--font-display); }
   .daily-card small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .drec { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 2px; }
+  .drec span { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .drec span.live { background: color-mix(in srgb, var(--good) 22%, transparent); }
   .daily-card.done .dicon { background: color-mix(in srgb, var(--good) 25%, transparent); }
   .dnew, .tile .badge { font: 800 10px var(--font-body); letter-spacing: .08em; color: #fff; background: #ff6f9c; padding: 3px 7px; border-radius: 8px;
     box-shadow: 0 0 0 2px var(--panel), 0 0 12px rgba(255,111,156,.6); animation: newPulse 1.8s ease-in-out infinite; }
@@ -627,6 +630,7 @@
   <h2 id="winTitle">Served!</h2>
   <div class="stars" id="stars"><span>★</span><span>★</span><span>★</span></div>
   <div id="winText" class="tip"></div>
+  <div class="drec" id="dailyRec" hidden></div>
   <div class="earn">🪙 +<span id="earnN">0</span></div>
   <div class="tip" id="tipLine"></div>
   <button id="winNext">Next level ›</button>
@@ -873,7 +877,7 @@ function applySkin(name, announce) {
   }
 }
 
-let idx = 0, level, state, history = [], sel = null, moves = 0, hintCups = [], vialsUsed = 0, adTimer = null;
+let idx = 0, level, state, history = [], sel = null, moves = 0, hintCups = [], vialsUsed = 0, adTimer = null, hinted = false;
 let levelStart = 0, wasStuck = false, lastServed = null;
 let busy = false, streak = 0, quietMoves = 0, hiddenCup = null, flying = null, knownOpen = new Set(), lastProgress = 0;
 
@@ -928,7 +932,7 @@ function load(i) {
   $('over').classList.remove('show');
   $('winNext').textContent = i === DAILY ? 'Back to the café' : 'Next level ›';
   hideCoach(); levelStart = Date.now();
-  state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0;
+  state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0; hinted = false;
   streak = 0; quietMoves = 0; busy = false; lastProgress = 0; celebrating = false;
   finishFlight();
   knownOpen = new Set((state.open || []).map((o) => o.i));
@@ -1034,7 +1038,7 @@ function unlockFx(i) {
 function render(anim = {}) {
   const s = level.stats;
   const best = idx >= 0 ? Save.get().best[level.id] : 0;
-  $('meta').innerHTML = `${level.note}` + (showStats() ? `<br>Moves <b>${moves}</b>${best ? ` · best <b>${best}</b>` : ''} · ★★★ in <b>${s.optimal}</b>` : '') +
+  $('meta').innerHTML = `${level.note}` + (level.daily ? `<br>Moves <b>${moves}</b> · fewest possible <b>${s.optimal}</b>` : showStats() ? `<br>Moves <b>${moves}</b>${best ? ` · best <b>${best}</b>` : ''} · ★★★ in <b>${s.optimal}</b>` : '') +
     (isDev() ? ` · ${level.tier} · casual stuck ${s.casualStuckPct ?? '?'}% (random ${s.randomPlayStuckPct}%)${s.branching != null ? ' · branching ' + s.branching : ''}` : '');
 
   // progress bar (+ sparkle when it grows)
@@ -1609,7 +1613,15 @@ async function celebrate() {
   const sv = Save.get(), best = sv.stars[level.id] || 0, bestMoves = sv.best[level.id] || 0;
   const campaign = idx >= 0; // experiments and the Daily Brew don't count towards progress
   const daily = idx === DAILY, firstBrewToday = daily && !sv.daily[level.date];
-  if (daily) { sv.daily[level.date] = true; Save.write(); }
+  const clean = daily && !vialsUsed && !hinted; // help would let anyone match the fewest possible moves
+  let dailyNewBest = false;
+  if (daily) {
+    sv.daily[level.date] = true;
+    const had = sv.dailyBest[level.date];
+    if (clean && (!had || moves < had.m)) { sv.dailyBest[level.date] = { m: moves, o: opt }; dailyNewBest = !!had; }
+    Save.write();
+    if (clean) Native.post('dailyScore', { board: DAILY_BOARD, value: moves, day: +level.date.replaceAll('-', '') });
+  }
   if (campaign) {
     if (stars > best) sv.stars[level.id] = stars;
     if (!bestMoves || moves < bestMoves) sv.best[level.id] = moves;
@@ -1626,12 +1638,18 @@ async function celebrate() {
   if (!lastServed) visit(tipper);
   catWake();
 
-  $('winTitle').textContent = daily ? 'Brewed! ☕' : showStats() ? ['Served!', 'Delicious!', 'Perfect brew!'][stars - 1] : 'Solved!';
+  $('winTitle').textContent = daily ? (clean ? ['Brewed! ☕', 'Great brew! 🥈', 'Perfect brew! 🥇'][medalOf(moves, opt) - 1] : 'Brewed! ☕') : showStats() ? ['Served!', 'Delicious!', 'Perfect brew!'][stars - 1] : 'Solved!';
   $('stars').hidden = !showStats();
   $('winText').textContent = showStats()
     ? `Solved in ${moves} moves` + (bestMoves && bestMoves < moves ? ` · best ${bestMoves}` : bestMoves && moves < bestMoves ? ' · new best!' : '') + (vialsUsed ? ` · ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '')
     : (vialsUsed ? `With ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '');
-  if (daily) $('winText').textContent = `${Object.keys(sv.daily).length} day${Object.keys(sv.daily).length > 1 ? 's' : ''} brewed` + (firstBrewToday ? '' : ' · already brewed today');
+  if (daily) {
+    const had = sv.dailyBest[level.date];
+    $('winText').textContent = `${moves} moves · fewest possible ${opt}` +
+      (!clean ? ' · win without a hint or vial to count for today' : dailyNewBest ? ' · new best today!' : had && had.m < moves ? ` · your best today ${had.m}` : '') +
+      (firstBrewToday ? '' : ' · already brewed today');
+  }
+  renderDailyRecord(daily);
   $('earnN').textContent = 0;
   $('tipLine').textContent = ''; $('tipLine').className = 'tip';
   const starEls = [...$('stars').children];
@@ -1770,7 +1788,7 @@ $('vial').onclick = () => {
 $('adCancel').onclick = () => { clearInterval(adTimer); $('ad').classList.remove('show'); A.tap(); track('ad_cancel', { id: level.id }); };
 $('hint').onclick = () => {
   const sol = Boba.solve(level, 200000, state);
-  if (sol.solvable && sol.path.length) { hintCups = sol.path[0]; sel = null; render(); }
+  if (sol.solvable && sol.path.length) { hintCups = sol.path[0]; sel = null; hinted = true; render(); }
   else $('meta').insertAdjacentHTML('beforeend', '<br><b style="color:var(--warn)">Stuck! Undo, restart, or grab a vial.</b>');
 };
 
@@ -1782,7 +1800,7 @@ const SAVE_KEY = 'boba.save.v1';
 const Save = (() => {
   const fresh = () => ({ v: 1, coins: 0, current: 0, stars: {}, skin: 'twilight', straw: 'classic',
     owned: { skins: ['twilight'], straws: ['classic'], decor: [] }, placed: [], settings: { haptics: true, symbols: false, stats: false }, tutorials: {}, wins: 0, best: {},
-    reviewAsked: false, pass: false, stats: { served: 0, golden: 0 }, regulars: {}, daily: {}, notesSeen: {}, endless: { best: 0, runs: 0 } });
+    reviewAsked: false, pass: false, stats: { served: 0, golden: 0 }, regulars: {}, daily: {}, dailyBest: {}, dailyRank: {}, notesSeen: {}, endless: { best: 0, runs: 0 } });
   // Accept whatever is stored, but only keep fields of the right shape: a damaged or hand-edited
   // save can never crash the game, and good fields survive a bad one.
   const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
@@ -1802,7 +1820,10 @@ const Save = (() => {
     if (Array.isArray(raw.placed)) d.placed = [...new Set(raw.placed.filter((x) => d.owned.decor.includes(x)))];
     if (isObj(raw.regulars)) for (const r of REGULARS) if (raw.regulars[r.name]) d.regulars[r.name] = nat(raw.regulars[r.name]);
     if (isObj(raw.notesSeen)) for (const r of REGULARS) if (raw.notesSeen[r.name]) d.notesSeen[r.name] = Math.min(3, nat(raw.notesSeen[r.name]));
-    if (isObj(raw.daily)) for (const k of Object.keys(raw.daily).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-800)) d.daily[k] = true;
+    const days = (o) => (isObj(o) ? Object.keys(o).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-800) : []);
+    for (const k of days(raw.daily)) d.daily[k] = true;
+    for (const k of days(raw.dailyBest)) { const v = raw.dailyBest[k]; if (isObj(v) && nat(v.m) > 0 && nat(v.o) > 0) d.dailyBest[k] = { m: nat(v.m), o: nat(v.o) }; }
+    for (const k of days(raw.dailyRank)) { const v = raw.dailyRank[k]; if (isObj(v) && nat(v.r) > 0) d.dailyRank[k] = { r: nat(v.r), t: Math.max(nat(v.r), nat(v.t)), f: !!v.f }; }
     if (typeof raw.skin === 'string' && d.owned.skins.includes(raw.skin)) d.skin = raw.skin;
     if (typeof raw.straw === 'string' && d.owned.straws.includes(raw.straw)) d.straw = raw.straw;
     if (isObj(raw.settings)) for (const k of ['haptics', 'symbols', 'dev', 'stats']) if (typeof raw.settings[k] === 'boolean') d.settings[k] = raw.settings[k];
@@ -1844,6 +1865,9 @@ const Save = (() => {
       for (const [k, v] of Object.entries(rest.regulars)) m.regulars[k] = Math.max(m.regulars[k] || 0, v);
       for (const [k, v] of Object.entries(rest.notesSeen)) m.notesSeen[k] = Math.max(m.notesSeen[k] || 0, v);
       Object.assign(m.daily, rest.daily); Object.assign(m.tutorials, rest.tutorials);
+      for (const [k, v] of Object.entries(rest.dailyBest)) if (!m.dailyBest[k] || v.m < m.dailyBest[k].m) m.dailyBest[k] = v;
+      // A final rank (the day is over) beats a live one; between live ones, the later check has more players.
+      for (const [k, v] of Object.entries(rest.dailyRank)) { const o = m.dailyRank[k]; if (!o || (v.f && !o.f) || (v.f === o.f && v.t > o.t)) m.dailyRank[k] = v; }
       for (const k of ['skins', 'straws', 'decor']) m.owned[k] = [...new Set([...m.owned[k], ...rest.owned[k]])];
       m.stats.served = Math.max(m.stats.served, rest.stats.served); m.stats.golden = Math.max(m.stats.golden, rest.stats.golden);
       m.endless = { best: Math.max(mine.endless.best, other.endless.best), runs: Math.max(mine.endless.runs, other.endless.runs) };
@@ -1893,6 +1917,19 @@ window.BobaNative = {
     toast('Synced with your other devices ☁️');
   },
   pad(button) { Pad.press(button); }, // game controller (Controller.swift)
+  // Game Center rank on a Daily Brew: { day: 20261206 (the score's context), rank, total, final }.
+  dailyRank(info) {
+    if (!info || !(info.rank >= 1)) return;
+    const m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(info.day)); if (!m) return;
+    const date = `${m[1]}-${m[2]}-${m[3]}`, sv = Save.get(), had = sv.dailyRank[date];
+    const v = { r: Math.floor(info.rank), t: Math.max(Math.floor(info.rank), Math.floor(info.total) || 0), f: !!info.final };
+    if (had && had.f && !v.f) return; // keep the final standing
+    if (had && had.r === v.r && had.t === v.t && had.f === v.f) return;
+    sv.dailyRank[date] = v; Save.write();
+    if (v.f && v.r === 1 && !(had && had.f)) toast('👑 You came 1st on a Daily Brew!');
+    if ($('titleScreen').classList.contains('show')) renderTitle();
+    if ($('win').classList.contains('show') && level && level.daily) renderDailyRecord(true);
+  },
 };
 // Haptics: native Taptic patterns in the app; returning false lets audio.js fall back to navigator.vibrate.
 window.BobaHaptics = (kind) => {
@@ -1910,6 +1947,45 @@ function track(name, props = {}) {
   EVENTS.push(e); if (EVENTS.length > 300) EVENTS.shift();
   Native.post('track', { name, props });
   if (isDev()) console.log('[track]', name, props);
+}
+
+// ==== Daily Brew record =====================================================================
+// Every Daily Brew won without a hint or vial earns a medal: 🥇 Perfect (the fewest possible moves),
+// 🥈 Great (within the 2-star margin), otherwise just brewed. In the iOS app the moves also go to a
+// Game Center leaderboard that resets every day at midnight UTC (low score wins); the app reports the
+// player's rank back so we can count first places and top-10 finishes to chase.
+const DAILY_BOARD = 'boba.daily_moves';
+const medalOf = (m, o) => (m <= o ? 3 : m <= Math.ceil(o * 1.4) ? 2 : 1);
+const dayAdd = (date, n) => new Date(Date.parse(date + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+function dailyRecord() {
+  const sv = Save.get(), today = BobaDaily.today();
+  const best = Object.values(sv.dailyBest), ranks = Object.values(sv.dailyRank);
+  let streak = 0, d = sv.daily[today] ? today : dayAdd(today, -1); // today's brew still keeps yesterday's streak alive
+  while (sv.daily[d]) { streak++; d = dayAdd(d, -1); }
+  let bestStreak = 0, run = 0, prev = null;
+  for (const k of Object.keys(sv.daily).sort()) { run = prev && dayAdd(prev, 1) === k ? run + 1 : 1; bestStreak = Math.max(bestStreak, run); prev = k; }
+  return {
+    perfect: best.filter((b) => medalOf(b.m, b.o) === 3).length, great: best.filter((b) => medalOf(b.m, b.o) === 2).length,
+    streak, bestStreak, firsts: ranks.filter((r) => r.r === 1).length, top10: ranks.filter((r) => r.r <= 10).length,
+  };
+}
+function renderDailyRecord(show) {
+  const el = $('dailyRec'); el.hidden = !show; if (!show) return;
+  const r = dailyRecord(), today = Save.get().dailyRank[BobaDaily.today()];
+  const chips = [
+    today && level && level.date === BobaDaily.today() ? `<span class="live">Today #${today.r} of ${today.t} so far</span>` : '',
+    r.firsts ? `<span>👑 1st × ${r.firsts}</span>` : '', r.top10 ? `<span>🏅 Top 10 × ${r.top10}</span>` : '',
+    r.perfect ? `<span>🥇 Perfect × ${r.perfect}</span>` : '', r.great ? `<span>🥈 Great × ${r.great}</span>` : '',
+    `<span>🔥 ${r.streak}-day streak${r.bestStreak > r.streak ? ` · best ${r.bestStreak}` : ''}</span>`,
+  ];
+  el.innerHTML = chips.join('');
+}
+// Ask the app for live and final ranks (at most every 5 minutes; nothing happens without Game Center).
+let dailyRankAsked = 0;
+function askDailyRanks() {
+  if (!Native.has || !dailyOpen() || Date.now() - dailyRankAsked < 300000) return;
+  dailyRankAsked = Date.now();
+  Native.post('dailyRanks', { board: DAILY_BOARD });
 }
 
 // ==== Game Center (iOS) ====================================================================
@@ -2037,11 +2113,14 @@ function renderTitle() {
   $('playBar').style.width = Math.max(3, solved / LEVELS.length * 100) + '%';
   $('playBtn').setAttribute('aria-label', `${solved ? 'Continue' : 'Play'}: level ${LEVELS[i].id}, ${LEVELS[i].title}. ${solved} of ${LEVELS.length} solved`);
   // Daily Brew opens once the basics are learned (level 10 solved).
-  const open = dailyOpen(), today = BobaDaily.today(), days = Object.keys(sv.daily).length;
+  const open = dailyOpen(), today = BobaDaily.today(), days = Object.keys(sv.daily).length, rec = dailyRecord();
   $('dailyBtn').disabled = !open;
   $('dailyBtn').classList.toggle('done', !!sv.daily[today]);
   $('dailyNew').hidden = !open || !!sv.daily[today];
-  $('dailySub').textContent = !open ? 'Opens after level 10' : sv.daily[today] ? `Brewed today ✓ · ${days} day${days > 1 ? 's' : ''}` : days ? `Today's brew is ready · ${days} day${days > 1 ? 's' : ''} so far` : 'A new puzzle every day';
+  const todayRank = sv.dailyRank[today], todayBest = sv.dailyBest[today];
+  const brewedNote = todayRank ? `#${todayRank.r} of ${todayRank.t} today` : todayBest ? ['', 'Great 🥈', 'Perfect 🥇'][medalOf(todayBest.m, todayBest.o) - 1] || `${todayBest.m} moves` : `${days} day${days > 1 ? 's' : ''}`;
+  $('dailySub').textContent = !open ? 'Opens after level 10' : sv.daily[today] ? `Brewed ✓ · ${brewedNote}` : rec.streak ? `Keep your 🔥 ${rec.streak}-day streak` : days ? `Today's brew is ready · ${days} day${days > 1 ? 's' : ''} so far` : 'A new puzzle every day';
+  askDailyRanks();
   // A badge when a regular has opened up since the book was last read.
   const eo = endlessOpen();
   $('endlessBtn').classList.toggle('locked', !eo);

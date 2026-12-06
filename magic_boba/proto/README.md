@@ -10,7 +10,7 @@ artifact) and inside the iOS app (`../ios`, a native Swift shell around a web vi
 | `levels.json` / `levels.js` | Generated pack (same data; `.js` is for the browser) |
 | `play.html` | The game: title screen, level map, regulars, shop and café décor, settings, tutorial coach, the board, controller/keyboard focus ring, iCloud save merge, and the native bridge |
 | `concepts.js` | Which mechanics a level uses, and the "introduced mechanics keep coming back" coverage check |
-| `daily.js` | Daily Brew: picks and recolours a campaign level from the date (always solvable) |
+| `daily.js` | Daily Brew: picks and recolours a campaign level from the UTC date (always solvable) |
 | `endless.js` | Endless mode: the opening shelf, the order queue and the delivery after each drink (always fair) |
 | `playthrough.test.js` | Taps every level's solution through the real UI: `node playthrough.test.js [from] [to]` |
 | `audio.js` / `fx.js` | Synthesized sound, music and rain ambience / particles and floating text |
@@ -151,6 +151,23 @@ one layer from finished, rows balanced so no cup sits alone, and a themed counte
 Comparison screenshots are in `magic_boba/design/` (`skins-play.jpg`, `skins-orders.jpg`, `skins-win.jpg`,
 `sakura-variants.jpg` for Pastel vs Dusk vs Twilight, and `twilight.jpg`). Sakura Dusk, a mid-tone mauve, was tried and
 dropped because it looked muddy; its CSS is kept for reference but it isn't in the 🎨 rotation.
+
+## Daily Brew (`daily.js`)
+
+One puzzle a day, the same for everyone. It changes at **midnight UTC** so the whole world shares one puzzle and
+one leaderboard day. Opens after level 10.
+
+- **Moves count.** The board always shows "Moves N · fewest possible M" on the Daily Brew, even with stats off.
+- **Medals.** A win without a hint or bonus vial earns 🥇 Perfect (the fewest possible moves) or 🥈 Great
+  (within the 2-star margin, 1.4×); any other win just brews. The best clean result per day is kept (`dailyBest`).
+- **Leaderboard.** Clean wins go to the Game Center board `boba.daily_moves` (recurring, resets daily at
+  00:00 UTC, fewest moves first). The score's context is the day (YYYYMMDD), so a rank is always filed under the
+  puzzle it was for. Replays can only improve it. Ties are ordered by Game Center.
+- **Record to chase.** The app reports your live rank today and your final rank once a day ends (`dailyRank`;
+  a final rank is never replaced by a live one). The win screen shows: today's rank so far, 👑 1st places,
+  🏅 top-10 finishes, 🥇/🥈 medal counts, and the day streak (with your best). Game Center only keeps the
+  previous day's standings, so a day you don't check the next day keeps the last live rank the app saw.
+- Ranks, medals and best moves sync over iCloud with the rest of the save.
 
 ## Endless mode (`endless.js`, beta)
 
