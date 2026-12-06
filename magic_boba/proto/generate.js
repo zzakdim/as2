@@ -248,7 +248,8 @@ function campaign() {
     if (mech.has('soda') && mech.has('cracked') && !mech.has('fat')) mech.delete('soda');
     const has = (x) => mech.has(x);
     // lessons are gentle: two fewer flavours, two spare cups, no trap floor
-    const flavours = debut ? Math.max(3, n - 2) : mech.has('fat') ? Math.min(6, n - 1) : n;   // fat-jar levels are compact puzzle boxes (≤ 6 flavours)
+    const flavours = debut ? Math.max(3, n - 2) : mech.has('fat') ? Math.min(6, n - 1)
+      : mech.has('soda') && (mech.has('tall') || mech.has('half') || mech.has('single')) ? Math.min(8, n) : n;   // soda + long flavours jams 9-flavour shelves   // fat-jar levels are compact puzzle boxes (≤ 6 flavours)
     const spec = {
       tier: debut ? debut.lessonTier || 'easy' : tierAt(N), minTrap: debut ? 0 : trapAt(N), fast: N > 36, tries: N > 36 ? 30 : 60,
       empty: debut || N <= 10 || has('fog') || has('cracked') ? 2 : has('tall') || has('locked') || N > 80 ? 1 : 2,
@@ -307,7 +308,15 @@ const EXPERIMENTS = [
 function generate(spec) {
   if (spec.fatTrap) { // fat-jar levels: one 4-minute search; if no deal reaches the bar, take the trappiest fair one
     try { return generateWith({ ...spec, minTrap: 0, acceptTrappiest: true }); }
-    catch (e) { const lvl = generateWith({ ...spec, minTrap: 0, casualCap: 90, acceptTrappiest: true }); lvl.stats.casualCapRelaxedTo = 90; return lvl; }
+    catch (e) {
+      try { const lvl = generateWith({ ...spec, minTrap: 0, casualCap: 90, acceptTrappiest: true }); lvl.stats.casualCapRelaxedTo = 90; return lvl; }
+      catch (e2) {
+        if (!spec.needCups) throw e2;
+        // a fat jar plus a needed locked / cracked cup on six flavours can be too much: let the cup be optional
+        const lvl = generateWith({ ...spec, minTrap: 0, casualCap: 90, acceptTrappiest: true, needCups: false });
+        Object.assign(lvl.stats, { casualCapRelaxedTo: 90, cupNotNeeded: true }); return lvl;
+      }
+    }
   }
   // If no deal reaches the difficulty floor, relax it (half, then none) rather than failing.
   const floors = spec.minTrap ? [spec.minTrap, Math.floor(spec.minTrap / 2), 0] : [0];
@@ -331,7 +340,7 @@ function generate(spec) {
     return lvl;
   } catch (e) {
     // Crowded shelves (soda on 7-9 flavours): first let casual play stick a little more often...
-    if (!spec.fatTrap && !spec.flavourDropped) {
+    if (!spec.fatTrap) {
       const relaxed = (spec.casualCap ?? STUCK_CAP[spec.tier || 'normal']) + 15;
       try { const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1, casualCap: relaxed }); lvl.stats.casualCapRelaxedTo = relaxed; lvl.stats.extraSpareCup = true; return lvl; } catch (e2) { /* fall through */ }
     }
