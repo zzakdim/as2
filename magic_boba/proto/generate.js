@@ -328,6 +328,10 @@ function generate(spec) {
     // A needed locked / cracked cup makes the level harder by design: allow more casual stumbles first...
     const relaxed = (spec.casualCap ?? STUCK_CAP[spec.tier || 'normal']) + 20;
     try { const lvl = generateWith({ ...spec, minTrap: 0, casualCap: relaxed }); lvl.stats.casualCapRelaxedTo = relaxed; return lvl; } catch (e) { /* fall through */ }
+    // ...then take away a normal spare, so the locked / cracked cup is the room you need...
+    if (spec.empty >= 1) {
+      try { const lvl = generateWith({ ...spec, empty: spec.empty - 1, minTrap: 0, casualCap: relaxed }); Object.assign(lvl.stats, { casualCapRelaxedTo: relaxed, spareRemoved: true }); return lvl; } catch (e) { /* fall through */ }
+    }
     // ...and only then let the cup be optional (recorded).
     const lvl = generate({ ...spec, needCups: false });
     lvl.stats.cupNotNeeded = true;
@@ -444,10 +448,14 @@ const mainCache = path.join(__dirname, 'levels.cache.json');
 const cacheFile = shard ? path.join(__dirname, `levels.cache.shard${shard[0]}.json`) : mainCache;
 let cache = {};
 try { cache = JSON.parse(fs.readFileSync(mainCache, 'utf8')); } catch {}
-for (const f of fs.readdirSync(__dirname).filter((f) => /^levels\.cache\.shard\d+\.json$/.test(f))) {
-  try { Object.assign(cache, JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'))); } catch {}
+{ // merge shard caches: for each level keep the entry that matches its current spec
+  const want = new Map([...PACK, ...EXPERIMENTS].map((sp) => [sp.id, JSON.stringify(sp)]));
+  for (const f of fs.readdirSync(__dirname).filter((f) => /^levels\.cache\.shard\d+\.json$/.test(f))) {
+    let c = {}; try { c = JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8')); } catch {}
+    for (const [id, e] of Object.entries(c)) if (e.sig === want.get(id) || !cache[id]) cache[id] = e;
+  }
 }
-const failed = [];
+const failed = [], mine = {};
 const build = (spec) => {
   const sig = JSON.stringify(spec);
   if (!only.length && cache[spec.id] && cache[spec.id].sig === sig) { console.log(`${spec.id.padEnd(4)} (cached)`); return cache[spec.id].level; }
@@ -457,7 +465,8 @@ const build = (spec) => {
   let lvl;
   try { lvl = generate(spec); } catch (e) { failed.push(spec.id); console.log(`${spec.id.padEnd(4)} FAILED: ${e.message}`); return null; }
   cache[spec.id] = { sig, level: lvl };
-  fs.writeFileSync(cacheFile, JSON.stringify(cache));
+  if (shard) (mine[spec.id] = cache[spec.id], fs.writeFileSync(cacheFile, JSON.stringify(mine)));
+  else fs.writeFileSync(cacheFile, JSON.stringify(cache));
   const s = lvl.stats;
   console.log(`${lvl.id.padEnd(4)} ${lvl.title.padEnd(16)} optimal=${String(s.optimal).padStart(2)} (target ${s.target})  branching=${s.branching}  casual stuck=${s.casualStuckPct}% (cap ${spec.casualCap ?? STUCK_CAP[lvl.tier]}%)${s.carelessFatJarLosesPct != null ? `  careless fat-jar pour loses=${s.carelessFatJarLosesPct}%` : ''}  random stuck=${s.randomPlayStuckPct}%  [${Date.now() - t0}ms]`);
   return lvl;
