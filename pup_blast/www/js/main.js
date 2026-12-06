@@ -578,7 +578,7 @@
     return best;
   }
   function showHint() {
-    if (!run || run.over || run.targeting || drag || !$('#modal').hidden || !$('#screen-game').offsetParent) return;
+    if (!run || run.over || run.targeting || drag || coachOpts || !$('#modal').hidden || !$('#screen-game').offsetParent) return; // not over a tip either
     const m = bestMove(run.game);
     if (!m) return;
     for (const k of m.cells) cellEls[k].classList.add('hint', 'pc' + m.color);
@@ -826,7 +826,8 @@
     let lastTick = 0;
     (function frame(now) {
       if (!el.isConnected) return;
-      const k = Math.min(1, (now - t0) / ms), eased = 1 - Math.pow(1 - k, 3);
+      // rAF timestamps can be a little older than t0, so clamp at 0 (else the first frame shows a negative number).
+      const k = Math.max(0, Math.min(1, (now - t0) / ms)), eased = 1 - Math.pow(1 - k, 3);
       show(Math.round(to * eased));
       if (now - lastTick > 70 && k < 1) { sfx.tick(); lastTick = now; }
       if (k < 1) requestAnimationFrame(frame);
@@ -949,11 +950,13 @@
       buddyReact('cheer');
       // Spread out over a few frames so the finale doesn't build ~60 particles in one go.
       ['#ffd04a', '#ff8fab', '#62bdff', '#9fdcb4'].forEach((c, k) => setTimeout(() => PullFX.burst(wrap, c, 9, 150 + k * 20), k * 120));
-      document.querySelectorAll('.lb-star').forEach((st) => st.classList.add('pf-glow'));
+      // The bar's stars live for the whole session, so the glow restarts each time (and is cleared below).
+      document.querySelectorAll('.lb-star').forEach((st) => { st.classList.remove('pf-glow'); void st.offsetWidth; st.classList.add('pf-glow'); });
     });
     setTimeout(() => {
       board.classList.remove('pf-sweep');
       cellEls.forEach((c) => c.style.removeProperty('--pfd'));
+      document.querySelectorAll('.lb-star.pf-glow').forEach((st) => st.classList.remove('pf-glow'));
       fx.remove();
       done();
     }, quick ? 1400 : 3300);
@@ -986,7 +989,8 @@
     sfx.woof(); haptic('HEAVY');
     const treated = (res.treated || []).map((i) => ({ i }));
     const fx = powerFx(id, res.cleared && res.cleared.length ? res.cleared : treated, r, c);
-    setTimeout(() => floatText(`${powerOf(run.pup).name}!`, 'praise'), Math.min(fx.lead, 400));
+    const powerName = powerOf(run.pup).name; // read now: the player may have left the run by the time it shows
+    setTimeout(() => floatText(`${powerName}!`, 'praise'), Math.min(fx.lead, 400));
     if (id === 'doover') renderBoard();
     else if (res.cleared && res.cleared.length) {
       renderBoard();
@@ -2480,6 +2484,9 @@
       redraw: () => { if (run) { renderBoard(); renderTray(); renderScore(); renderBuddyBar(); } },
       pull: (rarity) => { const results = Gacha.pullMany(state, rng, 1, { rarity }); save(); refreshAll(); reveal(results); },
       place: (i, r, c) => place(i, r, c),
+      // For the automated soak test (tools): start any level (or Endless) with any pup, end a stuck run.
+      start: (levelId, pupId) => { closeModal(); run = null; if (pupId) { if (!state.pups[pupId]) state.pups[pupId] = { level: 1, dupes: 0 }; state.buddy = pupId; } startRun({ level: levelId ? Levels.BY_ID[levelId] : null }); },
+      giveUp: () => giveUpIfStuck(),
       announce: (id) => announceWorld(Levels.WORLDS.find((w) => w.id === id), () => show('home')),
     };
   }
