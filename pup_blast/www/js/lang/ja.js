@@ -663,4 +663,10 @@ PB.I18N.add('ja', {
   "Short on bones? Bone packs are in the shop": "ほねが足りない？ショップにパックがあるよ",
   "Starter Pack: {0} bones and an Epic {1}": "スターターパック：ほね{0}個とエピック{1}",
   "Take a look": "見てみる",
+  "Clear 3 blocks in a row you tap": "タップした所の横3マスを消す",
+  "Flip your pieces left to right": "ピースを左右反転する",
+  "German Shepherd": "ジャーマン・シェパード",
+  "Jack Russell": "ジャック・ラッセル",
+  "Paw Swipe": "パンチ",
+  "Roll Over": "ごろーん",
 });

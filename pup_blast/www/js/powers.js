@@ -67,6 +67,11 @@
     return Object.assign({}, piece, { cells, w: piece.h, h: piece.w });
   }
 
+  function mirror(piece) {
+    const cells = piece.cells.map(([r, c]) => [r, piece.w - 1 - c]);
+    return Object.assign({}, piece, { cells });
+  }
+
   // Shapes are compared by their cells: rotate() keeps a piece's old id, so a spun i4h is still 'i4h'.
   const cellKey = (p) => p.cells.map(String).sort().join('|');
   const sameShape = (p, id) => cellKey(p) === cellKey(Core.SHAPE_BY_ID[id]);
@@ -95,6 +100,15 @@
       tier: 1, name: 'Spin', desc: 'Rotate all your pieces a quarter turn',
       can: (g) => g.tray.some((p) => p && cellKey(rotate(p)) !== cellKey(p)), // squares and dots look the same turned
       apply: (g) => { g.tray = g.tray.map((p) => (p ? rotate(p) : null)); return none(); },
+    },
+    rollover: {
+      tier: 1, name: 'Roll Over', desc: 'Flip your pieces left to right',
+      can: (g) => g.tray.some((p) => p && cellKey(mirror(p)) !== cellKey(p)), // most shapes look the same flipped
+      apply: (g) => { g.tray = g.tray.map((p) => (p ? mirror(p) : null)); return none(); },
+    },
+    swipe: {
+      tier: 1, name: 'Paw Swipe', desc: 'Clear 3 blocks in a row you tap', target: 'cell', can: filled,
+      apply: (g, r, c) => { const s0 = Math.min(Math.max(c - 1, 0), N - 3); return clear(g, all((rr, cc) => rr === r && cc >= s0 && cc < s0 + 3)); },
     },
     goodsit: { tier: 1, name: 'Good Sit', desc: 'Swap your worst piece for a 2×2 square', can: swapCan(['o2']), apply: (g) => swapPiece(g, ['o2']) },
     stick: { tier: 1, name: 'Stick!', desc: 'Swap your worst piece for a 4-long stick', can: swapCan(['i4h', 'i4v']), apply: (g) => swapPiece(g, ['i4h', 'i4v']) },

@@ -663,4 +663,10 @@ PB.I18N.add('id', {
   "Short on bones? Bone packs are in the shop": "Kurang tulang? Ada paket di toko",
   "Starter Pack: {0} bones and an Epic {1}": "Paket Pemula: {0} tulang dan {1} Epik",
   "Take a look": "Lihat dulu",
+  "Clear 3 blocks in a row you tap": "Hapus 3 blok sebaris di tempat kamu ketuk",
+  "Flip your pieces left to right": "Balik kepingmu dari kiri ke kanan",
+  "German Shepherd": "Gembala Jerman",
+  "Jack Russell": "Jack Russell",
+  "Paw Swipe": "Sapuan Cakar",
+  "Roll Over": "Berguling",
 });

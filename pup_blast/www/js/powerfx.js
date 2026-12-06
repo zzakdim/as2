@@ -10,10 +10,10 @@
   'use strict';
 
   const FAMILY = {
-    nibble: 'area', scratch: 'area', dig: 'area', cannonball: 'area', bassdrop: 'area', trim: 'area',
+    nibble: 'area', scratch: 'area', swipe: 'area', dig: 'area', cannonball: 'area', bassdrop: 'area', trim: 'area',
     tailwag: 'line', pounce: 'line', howl: 'line', rolypoly: 'line', zoomies: 'line', zigzag: 'line', dropthebeat: 'line',
     shakeoff: 'scatter', spotted: 'scatter', sniff: 'scatter', hopscotch: 'scatter', treattoss: 'scatter',
-    fetch: 'tray', spin: 'tray', goodsit: 'tray', stick: 'tray', nap: 'tray', pampered: 'tray', clairvoyance: 'tray',
+    fetch: 'tray', spin: 'tray', rollover: 'tray', goodsit: 'tray', stick: 'tray', nap: 'tray', pampered: 'tray', clairvoyance: 'tray',
     bigbang: 'big', doover: 'big', guardian: 'big', avalanche: 'big', herd: 'big',
   };
   const RANK = { common: 0, rare: 1, epic: 2, legendary: 3 };

@@ -52,7 +52,7 @@ test('charges grow by one per level and copies needed grow too', () => {
 });
 
 test('area powers clear the expected number of blocks on a full board', () => {
-  const expect = { nibble: 1, scratch: 4, shakeoff: 4, dig: 9, cannonball: 25, tailwag: 8, pounce: 8, howl: 8, rolypoly: 8, zigzag: 16, zoomies: 15, bassdrop: 16, trim: 28, hopscotch: 32, dropthebeat: 28, spotted: 8, bigbang: 64 };
+  const expect = { nibble: 1, swipe: 3, scratch: 4, shakeoff: 4, dig: 9, cannonball: 25, tailwag: 8, pounce: 8, howl: 8, rolypoly: 8, zigzag: 16, zoomies: 15, bassdrop: 16, trim: 28, hopscotch: 32, dropthebeat: 28, spotted: 8, bigbang: 64 };
   for (const [id, n] of Object.entries(expect)) {
     const g = fullGame(1);
     const res = Powers.use(id, g, 3, 3);
@@ -156,4 +156,19 @@ test('board-clearing powers are unavailable on an empty board', () => {
   for (const id of ['dig', 'bigbang', 'avalanche', 'sniff', 'scratch', 'nibble', 'shakeoff']) assert.ok(!Powers.canUse(id, g), id);
   for (const id of ['fetch', 'nap', 'pampered', 'spin', 'goodsit', 'stick']) assert.ok(Powers.canUse(id, g), id);
   assert.ok(!Powers.canUse('guardian', g), 'guardian is passive');
+});
+
+test('roll over mirrors the pieces, and paw swipe stays on the board at the edge', () => {
+  const g = fullGame(5);
+  g.board.fill(0);
+  const L = Core.SHAPES.find((sh) => sh.cells.length >= 3 && Powers.POWERS.rollover.can(Object.assign({}, g, { tray: [Core.makePiece(g, sh)] })));
+  g.tray = [Core.makePiece(g, L), null, null];
+  const before = g.tray[0].cells.map(String).sort().join('|');
+  Powers.use('rollover', g);
+  const after = g.tray[0].cells.map(String).sort().join('|');
+  assert.notStrictEqual(after, before);
+  assert.deepStrictEqual(g.tray[0].cells.map(([r, c]) => [r, g.tray[0].w - 1 - c]).map(String).sort().join('|'), before);
+  const h = fullGame(6);
+  const res = Powers.use('swipe', h, 2, 7);
+  assert.deepStrictEqual(res.cleared.map((x) => (typeof x === 'number' ? x : x.i)).sort((a, b) => a - b), [21, 22, 23]);
 });

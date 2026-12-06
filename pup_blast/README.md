@@ -42,6 +42,8 @@ Targeted powers work in two taps: the first shows which blocks will clear, and t
 | Toffee | Pomeranian | Common | **Pampered**: turn your pieces into single blocks |
 | Bean | French Bulldog | Common | **Shake Off**: clear 4 random blocks |
 | Muffin | Golden Retriever | Common | **Treat Toss**: hide 4 bone treats in your blocks |
+| Pretzel | Jack Russell | Common | **Roll Over**: flip your pieces left to right |
+| Nacho | German Shepherd | Common | **Paw Swipe**: clear 3 blocks in a row you tap |
 | Sprout | Dalmatian | Rare | **Spotted**: clear 8 random blocks |
 | Clover | Husky | Rare | **Howl**: clear the fullest row |
 | Marshmallow | Samoyed | Rare | **Dig**: clear a 3×3 patch you tap |

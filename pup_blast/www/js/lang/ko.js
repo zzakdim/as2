@@ -663,4 +663,10 @@ PB.I18N.add('ko', {
   "Short on bones? Bone packs are in the shop": "뼈다귀가 부족해요? 상점에 팩이 있어요",
   "Starter Pack: {0} bones and an Epic {1}": "스타터 팩: 뼈다귀 {0}개와 에픽 {1}",
   "Take a look": "둘러보기",
+  "Clear 3 blocks in a row you tap": "누른 곳의 가로 3칸을 지워요",
+  "Flip your pieces left to right": "조각을 좌우로 뒤집어요",
+  "German Shepherd": "저먼 셰퍼드",
+  "Jack Russell": "잭 러셀",
+  "Paw Swipe": "앞발 휘두르기",
+  "Roll Over": "데굴 구르기",
 });

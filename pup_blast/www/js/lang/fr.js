@@ -663,4 +663,10 @@ PB.I18N.add('fr', {
   "Short on bones? Bone packs are in the shop": "Pas assez d’os ? Des packs t’attendent à la boutique",
   "Starter Pack: {0} bones and an Epic {1}": "Pack de départ : {0} os et une {1} épique",
   "Take a look": "Jeter un œil",
+  "Clear 3 blocks in a row you tap": "Vide 3 blocs alignés là où tu touches",
+  "Flip your pieces left to right": "Retourne tes pièces de gauche à droite",
+  "German Shepherd": "Berger allemand",
+  "Jack Russell": "Jack Russell",
+  "Paw Swipe": "Coup de patte",
+  "Roll Over": "Roulade",
 });

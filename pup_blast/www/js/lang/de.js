@@ -663,4 +663,10 @@ PB.I18N.add('de', {
   "Short on bones? Bone packs are in the shop": "Zu wenig Knochen? Im Laden gibt es Pakete",
   "Starter Pack: {0} bones and an Epic {1}": "Starterpaket: {0} Knochen und eine epische {1}",
   "Take a look": "Mal ansehen",
+  "Clear 3 blocks in a row you tap": "Leert 3 Blöcke in einer Reihe, wo du tippst",
+  "Flip your pieces left to right": "Spiegelt deine Teile von links nach rechts",
+  "German Shepherd": "Deutscher Schäferhund",
+  "Jack Russell": "Jack Russell",
+  "Paw Swipe": "Pfotenhieb",
+  "Roll Over": "Rolle",
 });

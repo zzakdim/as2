@@ -25,6 +25,10 @@
     chihuahua: { name: 'Chihuahua', fur: '#e2b67c', light: '#f7e4c6', ears: 'huge', muzzle: 'short', tail: 'thin', size: 0.84, marks: ['chest'], eyes: 'sparkle', mouth: 'small' },
     pomeranian: { name: 'Pomeranian', fur: '#f2a24a', light: '#ffd9a3', ears: 'tiny', muzzle: 'short', tail: 'plume', size: 0.86, mane: true, eyes: 'sparkle', mouth: 'pant' },
     frenchie: { name: 'French Bulldog', fur: '#9b98aa', dark: '#5f5c6e', light: '#dcdae6', ears: 'bat', muzzle: 'flat', tail: 'nub', marks: ['blaze', 'chest'], eyes: 'puppy', mouth: 'pug' },
+    // Jack Russell: white with a tan patch over one eye and tan folded ears.
+    jackrussell: { name: 'Jack Russell', fur: '#fbf8f2', dark: '#c98a45', light: '#ffffff', ears: 'fold', muzzle: 'long', tail: 'wag', marks: ['patch'], eyes: 'puppy', mouth: 'pant' },
+    // German Shepherd pup: tan with a black saddle, black ears and a dark muzzle.
+    shepherd: { name: 'German Shepherd', fur: '#c98a45', dark: '#2e2730', light: '#ecc994', earColor: '#3a3036', ears: 'prick', muzzle: 'long', tail: 'plume', muzzleColor: '#5e4535', marks: ['saddle', 'chest'], eyes: 'puppy', mouth: 'pant', brows: true },
     golden: { name: 'Golden Retriever', fur: '#e2a64c', light: '#f5d08c', ears: 'drop', muzzle: 'long', tail: 'plume', marks: ['chest'], eyes: 'happy', mouth: 'pant' },
     dalmatian: { name: 'Dalmatian', fur: '#fbfaf7', dark: '#2f2a36', light: '#ffffff', ears: 'drop', earColor: '#2f2a36', muzzle: 'long', tail: 'thin', marks: ['spots'], eyes: 'puppy', mouth: 'grin' },
     husky: { name: 'Husky', fur: '#6d7790', light: '#ffffff', ears: 'doge', head: 'fox', muzzle: 'long', tail: 'plume', marks: ['huskymask'], eye: '#3aa6f0', eyes: 'husky', mouth: 'pant', ruff: true },
@@ -53,6 +57,8 @@
     P('toffee', 'Toffee', 'pomeranian', 'common', 'pampered'),
     P('bean', 'Bean', 'frenchie', 'common', 'shakeoff'),
     P('muffin', 'Muffin', 'golden', 'common', 'treattoss'),
+    P('pretzel', 'Pretzel', 'jackrussell', 'common', 'rollover', { tilt: 6 }),
+    P('nacho', 'Nacho', 'shepherd', 'common', 'swipe'),
 
     P('sprout', 'Sprout', 'dalmatian', 'rare', 'spotted', { acc: 'bandana' }),
     P('clover', 'Clover', 'husky', 'rare', 'howl', { acc: 'bandana' }),
@@ -166,6 +172,7 @@
     if (m.includes('urajiro')) s += `<path d="M33 52 C37 46 49 46 60 50 C71 46 83 46 87 52 C88 62 77 70 60 70 C43 70 32 62 33 52 Z" fill="${l.light}"/>`;
     if (m.includes('brows')) s += `<ellipse cx="46" cy="34.5" rx="3.6" ry="2.3" fill="${l.light}"/><ellipse cx="74" cy="34.5" rx="3.6" ry="2.3" fill="${l.light}"/>`;
     if (m.includes('tricolor')) s += `<ellipse cx="46" cy="35" rx="3.4" ry="2.2" fill="${l.rust}"/><ellipse cx="74" cy="35" rx="3.4" ry="2.2" fill="${l.rust}"/><ellipse cx="42" cy="58" rx="7" ry="6" fill="${l.rust}"/><ellipse cx="78" cy="58" rx="7" ry="6" fill="${l.rust}"/>`;
+    if (m.includes('patch')) s += `<path d="M31 46 C30 34 38 27 47 28 C55 29 58 36 56 44 C54 52 46 55 39 54 C34 53 31 50 31 46 Z" fill="${l.dark}"/>`;
     if (m.includes('spots')) s += `<circle cx="38" cy="34" r="3.2" fill="${l.dark}"/><circle cx="70" cy="25" r="2.6" fill="${l.dark}"/><circle cx="84" cy="50" r="2.4" fill="${l.dark}"/><circle cx="52" cy="24" r="1.8" fill="${l.dark}"/>`;
     if (m.includes('wrinkles')) s += `<path d="M50 30 q10 -5 20 0 M52 35 q8 -3 16 0" stroke="${shade(l.fur, -0.3)}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     if (m.includes('curls') || l.ears === 'poodle') s += '';
@@ -268,7 +275,7 @@
     } else {
       // Long snout: wide, sits low, carries a big nose. The nose and open mouth are what read as "dog".
       const edge = isLight(l.fur) ? `stroke="${shade(l.light, -0.12)}" stroke-width="1.4"` : '';
-      muzzle = `<path d="M44 57 C44 47 76 47 76 57 C76 66 69 71 60 71 C51 71 44 66 44 57 Z" fill="${l.light}" ${edge}/>`;
+      muzzle = `<path d="M44 57 C44 47 76 47 76 57 C76 66 69 71 60 71 C51 71 44 66 44 57 Z" fill="${l.muzzleColor || l.light}" ${edge}/>`;
       noseY = 52;
       nose = `<path d="M52.5 ${noseY - 2} C52.5 ${noseY - 5.5} 67.5 ${noseY - 5.5} 67.5 ${noseY - 2} C67.5 ${noseY + 2.5} 62.5 ${noseY + 4.5} 60 ${noseY + 4.5} C57.5 ${noseY + 4.5} 52.5 ${noseY + 2.5} 52.5 ${noseY - 2} Z" fill="#1d1622"/>`;
     }
@@ -332,6 +339,7 @@
     if (m.includes('saddle')) s += `<path d="M33 88 C33 74 45 67 60 67 C75 67 87 74 87 88 C76 81 44 81 33 88 Z" fill="${l.dark}"/>`;
     if (m.includes('chest') || m.includes('urajiro') || l.marks == null || m.includes('huskymask')) s += `<path d="M47 104 C45 88 51 77 60 77 C69 77 75 88 73 104 Z" fill="${l.light}"/>`;
     if (m.includes('collar')) s += `<path d="M35 76 C44 82 76 82 85 76 C84 69 75 65 60 65 C45 65 36 69 35 76 Z" fill="${l.light}"/>`;
+    if (m.includes('patch')) s += `<ellipse cx="74" cy="86" rx="9" ry="7" fill="${l.dark}"/>`;
     if (m.includes('tricolor')) s += `<ellipse cx="45" cy="104" rx="7" ry="3" fill="${l.rust}"/><ellipse cx="75" cy="104" rx="7" ry="3" fill="${l.rust}"/>`;
     if (m.includes('spots')) s += `<circle cx="42" cy="90" r="3.4" fill="${l.dark}"/><circle cx="80" cy="84" r="2.6" fill="${l.dark}"/><circle cx="74" cy="98" r="3.6" fill="${l.dark}"/><circle cx="38" cy="78" r="2" fill="${l.dark}"/>`;
     if (m.includes('curls')) s += `<path d="M40 84 q3 -4 6 0 M70 80 q3 -4 6 0 M44 96 q3 -4 6 0 M72 94 q3 -4 6 0" stroke="${shade(l.fur, 0.25)}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
