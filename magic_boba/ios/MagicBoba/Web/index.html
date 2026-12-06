@@ -3697,7 +3697,7 @@ $('restoreBtn').onclick = () => { A.tap(); Native.post('restore'); toast('Restor
 $('adPrivacyBtn').onclick = () => { A.tap(); Native.post('privacyChoices'); };
 $('gcBtn').onclick = () => { A.tap(); Native.post('showGameCenter'); };
 // The app passes the real URLs (Info.plist); these are placeholders for the browser build.
-const LINKS = window.__BOBA_LINKS__ || { privacy: 'https://example.com/magicboba/privacy', support: 'https://example.com/magicboba/support' };
+const LINKS = window.__BOBA_LINKS__ || { privacy: 'https://zzakdim.github.io/magicboba/privacy.html', support: 'https://zzakdim.github.io/magicboba/support.html' };
 const openLink = (url) => { if (Native.has) Native.post('openURL', { url }); else window.open(url, '_blank', 'noopener'); };
 $('privacyLink').onclick = (e) => { e.preventDefault(); openLink(LINKS.privacy); };
 $('supportLink').onclick = (e) => { e.preventDefault(); openLink(LINKS.support); };

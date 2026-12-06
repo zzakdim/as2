@@ -23,8 +23,8 @@ final class Controllers {
     deinit { observers.forEach(NotificationCenter.default.removeObserver) }
 
     private func attach(_ controller: GCController) {
-        let press: (String) -> GCControllerButtonValueChangedHandler = { name in
-            { [weak self] _, _, pressed in if pressed { self?.send(name) } }
+        let press: (String) -> GCControllerButtonValueChangedHandler = { [weak self] name in
+            { _, _, pressed in if pressed { self?.send(name) } }
         }
         if let pad = controller.extendedGamepad {
             pad.dpad.up.pressedChangedHandler = press("up")

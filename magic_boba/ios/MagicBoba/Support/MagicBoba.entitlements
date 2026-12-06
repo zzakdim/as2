@@ -4,7 +4,6 @@
 <dict>
 	<key>com.apple.developer.game-center</key>
 	<true/>
-	<!-- iCloud key-value storage: the save follows the player across iPhone, iPad and Mac. -->
 	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
 	<string>$(TeamIdentifierPrefix)$(CFBundleIdentifier)</string>
 </dict>

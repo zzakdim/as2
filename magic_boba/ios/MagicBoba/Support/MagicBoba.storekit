@@ -13,7 +13,7 @@
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.example.magicboba.vialpass",
+      "productID" : "com.bonepile.magicboba.vialpass",
       "referenceName" : "Vial Pass",
       "type" : "NonConsumable"
     }
