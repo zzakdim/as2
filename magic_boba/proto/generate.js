@@ -302,12 +302,17 @@ function generate(spec) {
     lvl.stats.extraSpareCup = true;
     return lvl;
   } catch (e) {
-    // Last resort for crowded shelves (soda on 7-9 flavours): drop one plain flavour and try again.
+    // Crowded shelves (soda on 7-9 flavours): first let casual play stick a little more often...
+    if (!spec.fatTrap && !spec.flavourDropped) {
+      const relaxed = (spec.casualCap ?? STUCK_CAP[spec.tier || 'normal']) + 15;
+      try { const lvl = generateWith({ ...spec, minTrap: 0, empty: (spec.empty || 0) + 1, casualCap: relaxed }); lvl.stats.casualCapRelaxedTo = relaxed; lvl.stats.extraSpareCup = true; return lvl; } catch (e2) { /* fall through */ }
+    }
+    // ...then, as a last resort, drop one plain flavour and try again.
     const plain = spec.kind === 'sort' ? spec.colors.filter((c) => c !== 'P' && c !== 'F') : [];
-    if (plain.length <= 3) throw e;
+    if (plain.length <= 3 || spec.flavourDropped) throw e;
     const colors = spec.colors.slice(0, spec.colors.lastIndexOf(plain[plain.length - 1])).concat(spec.colors.slice(spec.colors.lastIndexOf(plain[plain.length - 1]) + 1));
     const note = spec.note.replace(/^(\d+) flavours/, (m, k) => `${k - 1} flavours`);
-    const lvl = generate({ ...spec, colors, note, target: Math.round(colors.length * 2.9) });
+    const lvl = generate({ ...spec, colors, note, flavourDropped: true, target: Math.round(colors.length * 2.9) });
     lvl.stats.flavourDropped = true;
     return lvl;
   }
@@ -354,7 +359,7 @@ function generateWith(spec) {
   if (!best) throw new Error(`No deal for ${spec.id} with casual stuck ≤ ${cap}% and random dead-ends ≥ ${spec.minTrap || 0}%`);
   const trap = Boba.trapRate(best.lvl, 300, rng(best.seed));
   const casual = Boba.casualStuckRate(best.lvl, best.fatTrap != null ? 120 : 400, rng(best.seed + 1));
-  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, casualCap, timeLimitMs, acceptTrappiest, ...meta } = spec;
+  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, casualCap, timeLimitMs, acceptTrappiest, flavourDropped, ...meta } = spec;
   return {
     ...meta,
     tier,
