@@ -3,18 +3,18 @@
   "nonRenewingSubscriptions" : [ ],
   "products" : [
     {
-      "displayPrice" : "2.99",
+      "displayPrice" : "4.99",
       "familyShareable" : true,
       "internalID" : "6740000001",
       "localizations" : [
         {
-          "description" : "Bonus vials without watching ads, forever.",
-          "displayName" : "Vial Pass",
+          "description" : "No more ads between levels, forever.",
+          "displayName" : "Remove Ads",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.bonepile.magicboba.vialpass",
-      "referenceName" : "Vial Pass",
+      "productID" : "com.bonepile.magicboba.noads",
+      "referenceName" : "Remove Ads",
       "type" : "NonConsumable"
     }
   ],

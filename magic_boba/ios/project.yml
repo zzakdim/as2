@@ -56,7 +56,7 @@ targets:
           - ProfileName: ExtendedGamepad
           - ProfileName: MicroGamepad
         # In-app purchase (App Store Connect ▸ In-App Purchases ▸ Non-Consumable)
-        BobaVialPassProductID: com.bonepile.magicboba.vialpass
+        BobaNoAdsProductID: com.bonepile.magicboba.noads
         # Ad attribution: Google's SKAdNetwork list, from ../ios/skadnetwork-ids.txt.
         SKAdNetworkItems:
           - SKAdNetworkIdentifier: cstr6suwn9.skadnetwork
@@ -113,6 +113,8 @@ targets:
         GADApplicationIdentifier: ca-app-pub-6694593592282571~6427454659
         # Your rewarded ad unit (empty = Google's test unit).
         BobaRewardedAdUnitID: "ca-app-pub-6694593592282571/1965465463"
+        # Your interstitial ad unit, shown every 3 levels (empty = Google's test unit).
+        BobaInterstitialAdUnitID: ""
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bonepile.magicboba
@@ -150,6 +152,6 @@ schemes:
         MagicBoba: all
     run:
       config: Debug
-      storeKitConfiguration: MagicBoba/Support/MagicBoba.storekit   # test the Vial Pass without App Store Connect
+      storeKitConfiguration: MagicBoba/Support/MagicBoba.storekit   # test Remove Ads without App Store Connect
     archive:
       config: Release

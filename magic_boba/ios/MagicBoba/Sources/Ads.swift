@@ -12,6 +12,12 @@ protocol RewardedAdProvider: AnyObject {
     func showRewarded(from controller: UIViewController, completion: @escaping (AdOutcome) -> Void)
 }
 
+/// Full-screen ad between levels. `completion` runs once it is closed, or at once if none is ready.
+protocol InterstitialAdProvider: AnyObject {
+    func start()
+    func showInterstitial(from controller: UIViewController, completion: @escaping () -> Void)
+}
+
 enum Ads {
     /// Uses Google AdMob when its Swift package is added to the project (see ios/README.md);
     /// until then a simulated ad runs, so the whole flow can be tested without an ad account.
@@ -20,6 +26,14 @@ enum Ads {
         return AdMobRewardedProvider(adUnitID: AdMobRewardedProvider.unitIDFromInfoPlist)
         #else
         return SimulatedRewardedAd()
+        #endif
+    }()
+
+    static let interstitial: InterstitialAdProvider = {
+        #if canImport(GoogleMobileAds)
+        return AdMobInterstitialProvider(adUnitID: AdMobInterstitialProvider.unitIDFromInfoPlist)
+        #else
+        return SimulatedInterstitialAd()
         #endif
     }()
 }
@@ -38,14 +52,31 @@ final class SimulatedRewardedAd: RewardedAdProvider {
     }
 }
 
+/// A 3-second stand-in for a real interstitial.
+final class SimulatedInterstitialAd: InterstitialAdProvider {
+    func start() {}
+
+    func showInterstitial(from controller: UIViewController, completion: @escaping () -> Void) {
+        let ad = SimulatedAdViewController(message: "A real interstitial ad will play here\nonce AdMob is connected.", closeTitle: "Close") { _ in completion() }
+        ad.modalPresentationStyle = .overFullScreen
+        ad.modalTransitionStyle = .crossDissolve
+        controller.present(ad, animated: true)
+    }
+}
+
 private final class SimulatedAdViewController: UIViewController {
     private let completion: (AdOutcome) -> Void
+    private let message: String
+    private let closeTitle: String
     private var remaining = 3
     private var timer: Timer?
     private let countdown = UILabel()
 
-    init(completion: @escaping (AdOutcome) -> Void) {
+    init(message: String = "A real rewarded ad will play here\nonce AdMob is connected.", closeTitle: String = "Close (no reward)",
+         completion: @escaping (AdOutcome) -> Void) {
         self.completion = completion
+        self.message = message
+        self.closeTitle = closeTitle
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -61,7 +92,7 @@ private final class SimulatedAdViewController: UIViewController {
         title.textColor = .white
 
         let body = UILabel()
-        body.text = "A real rewarded ad will play here\nonce AdMob is connected."
+        body.text = message
         body.numberOfLines = 0
         body.textAlignment = .center
         body.textColor = UIColor.white.withAlphaComponent(0.8)
@@ -71,7 +102,7 @@ private final class SimulatedAdViewController: UIViewController {
         countdown.text = "\(remaining)"
 
         let close = UIButton(type: .system)
-        close.setTitle("Close (no reward)", for: .normal)
+        close.setTitle(closeTitle, for: .normal)
         close.tintColor = UIColor.white.withAlphaComponent(0.7)
         close.addTarget(self, action: #selector(closeEarly), for: .touchUpInside)
 
@@ -169,5 +200,55 @@ final class AdMobRewardedProvider: NSObject, RewardedAdProvider, FullScreenConte
         self.ad = nil
         load()
     }
+}
+
+/// Interstitials through Google Mobile Ads SDK 12.x. Unit ID from Info.plist `BobaInterstitialAdUnitID`
+/// (empty = Google's test unit). `MobileAds.shared.start` is called by the rewarded provider.
+final class AdMobInterstitialProvider: NSObject, InterstitialAdProvider, FullScreenContentDelegate {
+    static let testUnitID = "ca-app-pub-3940256099942544/4411468910"
+    static var unitIDFromInfoPlist: String {
+        (Bundle.main.object(forInfoDictionaryKey: "BobaInterstitialAdUnitID") as? String).flatMap { $0.isEmpty ? nil : $0 } ?? testUnitID
+    }
+
+    private let adUnitID: String
+    private var ad: InterstitialAd?
+    private var completion: (() -> Void)?
+    private var started = false   // never request an ad before consent is settled
+
+    init(adUnitID: String) {
+        self.adUnitID = adUnitID
+    }
+
+    func start() { started = true; load() }
+
+    private func load() {
+        guard started else { return }
+        InterstitialAd.load(with: adUnitID, request: Request()) { [weak self] ad, error in
+            if let error { print("Interstitial failed to load: \(error.localizedDescription)") }
+            self?.ad = ad
+            ad?.fullScreenContentDelegate = self
+        }
+    }
+
+    func showInterstitial(from controller: UIViewController, completion: @escaping () -> Void) {
+        guard let ad else {
+            completion()
+            load()
+            return
+        }
+        self.completion = completion
+        ad.present(from: controller)
+    }
+
+    private func finish() {
+        completion?()
+        completion = nil
+        ad = nil
+        load()
+    }
+
+    func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) { finish() }
+
+    func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { finish() }
 }
 #endif

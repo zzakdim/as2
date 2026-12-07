@@ -14,7 +14,7 @@ and mobile-game QA checklists (sources at the end). Status as of 6 Dec 2026.
 | 4.2 Minimum functionality / 4.7 HTML5 games: must not look like a wrapped website | 🟡 | Game is bundled and fully offline, and adds native haptics, Game Center, StoreKit, iCloud sync, game controllers, audio session, consent. Review notes explain this (`store/metadata.md`). Biggest residual risk, see §9 |
 | 2.1 App completeness: no placeholders, no crashes | ✅ / 👤 | 160 levels, no "coming soon" screens. Replace `example.com` links and `com.example` IDs |
 | 2.3 Accurate metadata and screenshots | ✅ | Screenshots are captured from the real game (`store/make_screenshots.js`) |
-| 3.1.1 Purchases through IAP only; non-consumables restorable | 🟡 | StoreKit 2 Vial Pass, **Restore purchases** in Settings, entitlements re-checked from Apple each launch (refunds honoured) |
+| 3.1.1 Purchases through IAP only; non-consumables restorable | 🟡 | StoreKit 2 Remove Ads, **Restore purchases** in Settings, entitlements re-checked from Apple each launch (refunds honoured) |
 | 3.1.2 No paid loot boxes; disclose odds | ✅ | The golden tip is a free in-game coin reward; nothing random is sold |
 | 4.5.1 Game Center used correctly | 🟡 | Quiet sign-in, achievements and leaderboard, dashboard from Settings |
 | 5.1.1 Privacy policy linked in app and in App Store Connect | ✅ / 👤 | Settings ▸ Privacy. Pages written (`site/`); you need to host them |
@@ -37,6 +37,7 @@ and mobile-game QA checklists (sources at the end). Status as of 6 Dec 2026.
 | Item | Status | Notes |
 |---|---|---|
 | Rewarded ads optional and only for a reward the player chose | ✅ | Vial button only; never interrupts play |
+| Interstitials only between levels, never mid-level; Remove Ads turns them off | ✅ | Every 3 wins, as the player leaves the win card (`afterInterstitial` in play.html) |
 | Reward only on completion; handles no-fill and closing early | ✅ | Tested with the fake bridge |
 | `SKAdNetworkItems` in Info.plist | 🟡 | Google's full list (50, from Pup Blast) in `ios/skadnetwork-ids.txt`, written in by `npm run apply` |
 | AdMob app ID / ad unit (replace Google's test IDs) | 👤 | `ship.config.json` → `ios.ads`; the SDK packages are added automatically |

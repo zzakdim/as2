@@ -1,6 +1,6 @@
 // Writes ship.config.json into the places Magic Boba reads it from, so every ID and link lives in one file:
-//   ios/project.yml            bundle ID, team, links, Vial Pass product ID, AdMob IDs + SDK packages, SKAdNetwork list, iPhone only
-//   ios/.../MagicBoba.storekit Vial Pass product ID (local purchase testing)
+//   ios/project.yml            bundle ID, team, links, Remove Ads product ID, AdMob IDs + SDK packages, SKAdNetwork list, iPhone only
+//   ios/.../MagicBoba.storekit Remove Ads product ID (local purchase testing)
 //   fastlane/metadata          privacy, support and marketing URLs, copyright
 //   site/*.html                support email
 //   proto/play.html            fallback links (browser version)
@@ -17,7 +17,7 @@ const ios = cfg.ios || {};
 const ads = ios.ads || {};
 const links = cfg.links || {};
 const products = (cfg.iaps || {}).products || [];
-const pass = products.find((p) => p.key === 'vialpass') || {};
+const pass = products.find((p) => p.key === 'noads') || {};
 const PASS = `iaps.products.${products.indexOf(pass)}.id`;
 
 // ---- 1. Nothing may still be a placeholder.
@@ -33,11 +33,12 @@ const rules = [
   ['links.privacy', links.privacy, /^https:\/\//, 'an https:// URL'],
   ['links.support', links.support, /^https:\/\//, 'an https:// URL'],
   ['links.supportEmail', links.supportEmail, /^[^@\s]+@[^@\s]+\.[^@\s]+$/, 'an email address'],
-  [PASS, pass.id, /^[A-Za-z0-9.-]+$/, 'e.g. <bundleId>.vialpass'],
+  [PASS, pass.id, /^[A-Za-z0-9.-]+$/, 'e.g. <bundleId>.noads'],
 ];
 if (ads.enabled) {
   rules.push(['ios.ads.admobAppId', ads.admobAppId, /^ca-app-pub-\d{16}~\d{10}$/, 'ca-app-pub-1234567890123456~1234567890']);
   rules.push(['ios.ads.rewardedAdUnitId', ads.rewardedAdUnitId, /^ca-app-pub-\d{16}\/\d{10}$/, 'ca-app-pub-1234567890123456/1234567890']);
+  if (ads.interstitialAdUnitId) rules.push(['ios.ads.interstitialAdUnitId', ads.interstitialAdUnitId, /^ca-app-pub-\d{16}\/\d{10}$/, 'ca-app-pub-1234567890123456/1234567890']);
 }
 const bad = rules.filter(([k, v, re]) => !todo.includes(k) && !re.test(v || '')).map(([k, v, , want]) => `${k} = "${v}" (expected ${want})`);
 const banned = [[/com\.example/, 'com.example'], [/example\.com/, 'example.com'], [/3940256099942544/, "Google's test ad IDs"]];
@@ -73,7 +74,7 @@ if (ok('bundleId')) {
 if (ok('teamId')) { setLine('DEVELOPMENT_TEAM', cfg.teamId); done.push('team'); }
 if (ok('links.privacy')) setLine('BobaPrivacyURL', links.privacy, false);
 if (ok('links.support')) setLine('BobaSupportURL', links.support, false);
-if (ok(PASS) && pass.id) { setLine('BobaVialPassProductID', pass.id, false); done.push('Vial Pass ID'); }
+if (ok(PASS) && pass.id) { setLine('BobaNoAdsProductID', pass.id, false); done.push('Remove Ads ID'); }
 
 // iPhone only: no iPad layout to review and no iPad screenshots (what Pup Blast shipped with).
 setLine('TARGETED_DEVICE_FAMILY', ios.iphoneOnly ? '1' : '1,2');
@@ -95,6 +96,7 @@ if (ads.enabled) {
 - package: GoogleUserMessagingPlatform`);
   if (ok('ios.ads.admobAppId')) setLine('GADApplicationIdentifier', ads.admobAppId, false);
   if (ok('ios.ads.rewardedAdUnitId')) setLine('BobaRewardedAdUnitID', ads.rewardedAdUnitId);
+  if (!ads.interstitialAdUnitId || ok('ios.ads.interstitialAdUnitId')) setLine('BobaInterstitialAdUnitID', ads.interstitialAdUnitId || ''); // empty = Google's test unit
   const ids = readFileSync(ads.skadnetworkFile || 'ios/skadnetwork-ids.txt', 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
   if (!ids.every((i) => /^[a-z0-9]+\.skadnetwork$/.test(i))) throw new Error(`${ads.skadnetworkFile}: every line should look like abc123.skadnetwork`);
   yml = yml.replace(/^(\s*)SKAdNetworkItems:\n(?:\1  - SKAdNetworkIdentifier: .*\n)+/m, (_, ind) => `${ind}SKAdNetworkItems:\n${ids.map((i) => `${ind}  - SKAdNetworkIdentifier: ${i}\n`).join('')}`);
@@ -110,7 +112,7 @@ writeFileSync(ymlPath, yml);
 const skPath = 'ios/MagicBoba/Support/MagicBoba.storekit';
 if (ok(PASS) && pass.id && existsSync(skPath)) {
   const sk = readFileSync(skPath, 'utf8');
-  const out = sk.replace(/("productID" : ")[^"]*(",\s*"referenceName" : "Vial Pass")/, `$1${pass.id}$2`);
+  const out = sk.replace(/("productID" : ")[^"]*(",\s*"referenceName" : "Remove Ads")/, `$1${pass.id}$2`);
   if (out !== sk) writeFileSync(skPath, out);
 }
 

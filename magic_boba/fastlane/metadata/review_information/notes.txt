@@ -1,4 +1,5 @@
 Magic Boba is a native iOS puzzle game. Its gameplay engine is bundled in the app and runs fully offline; nothing is downloaded. Native features: haptics (Taptic Engine), Game Center achievements and leaderboards, iCloud key-value save sync, game controller support, StoreKit 2 in-app purchase with Restore Purchases (Settings), and the ambient audio session.
 - No login required.
-- The Vial Pass (non-consumable) removes the ad from bonus vials. Rewarded ads are optional: they only play if the player taps the vial button under the shelf during a level. The Vial Pass offer is in Settings > Vial Pass; Restore purchases is in Settings.
+- Ads (Google AdMob): an interstitial ad plays every 3 levels, after the win screen when the player taps Next. Rewarded ads are optional: they only play if the player taps the vial button under the shelf during a level, for a bonus vial.
+- Remove Ads (non-consumable, Settings > Remove Ads) turns off the interstitials. Bonus vials still use the optional rewarded ad. Restore purchases is in Settings.
 - Developer tools are disabled in Release builds.

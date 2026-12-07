@@ -410,17 +410,33 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       assert.ok(await q.isVisible('#restoreBtn'), 'Restore purchases shown in the app');
       await q.click('#settingsDone');
     });
-    await step('app asks for purchases on launch; Vial Pass makes vials ad-free', async () => {
+    await step('app asks for purchases on launch; vials always cost an ad, even with Remove Ads', async () => {
       assert.ok(await q.evaluate(() => window.__native.some((m) => m.type === 'ready')));
-      await q.evaluate(() => { BobaNative.price('vialpass', '$2.99'); BobaNative.entitlements(['vialpass']); closeScreens(); load(5); });
+      await q.evaluate(() => { BobaNative.price('noads', '$4.99'); BobaNative.entitlements(['noads']); closeScreens(); load(5); });
       await q.waitForTimeout(500);
-      assert.match(await q.textContent('#vial'), /✨/);
-      const cups = await q.locator('#board .cup').count();
+      assert.strictEqual(await q.evaluate(() => Save.get().pass), true);
+      assert.match(await q.textContent('#vial'), /📺/);
       await q.click('#vial'); await q.waitForTimeout(300);
-      assert.strictEqual(await q.locator('#board .cup').count(), cups + 1, 'vial without an ad');
-      assert.ok(!(await q.evaluate(() => window.__native.some((m) => m.type === 'showRewardedAd'))));
+      assert.ok(await q.evaluate(() => window.__native.some((m) => m.type === 'showRewardedAd')), 'vial asks for a rewarded ad');
+      const id = await q.evaluate(() => window.__native.filter((m) => m.type === 'showRewardedAd').pop().id);
+      await q.evaluate((id) => BobaNative.adResult(id, false, 'closed'), id); await q.waitForTimeout(200);
       await q.evaluate(() => BobaNative.entitlements([])); // refunded
       assert.strictEqual(await q.evaluate(() => Save.get().pass), false);
+    });
+    await step('an interstitial plays every 3 wins as the player leaves the win card, unless ads are removed', async () => {
+      const inters = () => q.evaluate(() => window.__native.filter((m) => m.type === 'showInterstitial').length);
+      // auto-close every interstitial, like the app does when the player dismisses it
+      await q.evaluate(() => { const push = window.__native.push.bind(window.__native); window.__native.push = (m) => { const n = push(m); if (m.type === 'showInterstitial') setTimeout(() => BobaNative.adResult(m.id, true, 'closed'), 50); return n; }; });
+      await q.evaluate(() => { Save.get().sinceAd = 0; closeScreens(); load(0); }); await q.waitForTimeout(400);
+      for (let n = 1; n <= 3; n++) {
+        await solveCurrent(q);
+        await q.evaluate(() => $('winNext').click()); await q.waitForTimeout(400);
+        assert.strictEqual(await inters(), n === 3 ? 1 : 0, `after win ${n}`);
+      }
+      await q.evaluate(() => { BobaNative.entitlements(['noads']); Save.get().sinceAd = 0; closeScreens(); load(0); }); await q.waitForTimeout(400);
+      for (let n = 1; n <= 3; n++) { await solveCurrent(q); await q.evaluate(() => $('winNext').click()); await q.waitForTimeout(400); }
+      assert.strictEqual(await inters(), 1, 'no interstitial with Remove Ads');
+      await q.evaluate(() => BobaNative.entitlements([]));
     });
     await step('winning reports Game Center score and achievements', async () => {
       await q.evaluate(() => { closeScreens(); load(0); }); await q.waitForTimeout(400);

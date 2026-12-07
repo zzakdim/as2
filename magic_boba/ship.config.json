@@ -26,24 +26,25 @@
       "enabled": true,
       "admobAppId": "ca-app-pub-6694593592282571~6427454659",
       "rewardedAdUnitId": "ca-app-pub-6694593592282571/1965465463",
-      "skadnetworkFile": "ios/skadnetwork-ids.txt"
+      "skadnetworkFile": "ios/skadnetwork-ids.txt",
+      "interstitialAdUnitId": ""
     }
   },
   "iaps": {
-    "reviewNote": "Tap the vial button under the shelf during any level. Without the Vial Pass it offers an optional rewarded ad for a bonus vial; the Vial Pass offer is in Settings > Vial Pass. Restore purchases is in Settings.",
-    "screenshot": "store/iap/vial-pass.png",
+    "reviewNote": "Remove Ads (non-consumable) turns off the interstitial ad that plays every 3 levels, after the win screen. It does not affect bonus vials: tapping the vial button under the shelf always offers an optional rewarded ad. The offer is in Settings > Remove Ads; Restore purchases is in Settings.",
+    "screenshot": "store/iap/remove-ads.png",
     "products": [
       {
-        "key": "vialpass",
-        "id": "com.bonepile.magicboba.vialpass",
-        "ref": "Vial Pass",
+        "key": "noads",
+        "id": "com.bonepile.magicboba.noads",
+        "ref": "Remove Ads",
         "type": "NON_CONSUMABLE",
-        "price": "2.99",
+        "price": "4.99",
         "familySharable": true,
         "names": {
           "en-US": [
-            "Vial Pass",
-            "Bonus vials without watching ads"
+            "Remove Ads",
+            "No more ads between levels"
           ]
         }
       }
