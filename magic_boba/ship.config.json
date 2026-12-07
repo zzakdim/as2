@@ -2,7 +2,7 @@
   "_comment": "Every Magic Boba release setting in one place. `npm run apply` (also run by `npm run ship`) writes these into ios/project.yml, the StoreKit test file, the store text and the privacy/support pages. Values marked TODO must be replaced before the first ship; the ship stops while any are left.",
   "appName": "Magic Boba",
   "bundleId": "com.bonepile.magicboba",
-  "ascAppId": "TODO App Store Connect > App Information > Apple ID (digits)",
+  "ascAppId": "6843879695",
   "teamId": "35NS844KDQ",
   "xcodeproj": "ios/MagicBoba.xcodeproj",
   "projectYml": "ios/project.yml",
