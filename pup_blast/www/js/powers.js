@@ -32,6 +32,17 @@
       .slice(0, count)
       .map((x) => x.k);
   }
+  // Two neighbouring lines starting at k (the last line pairs with the one before it).
+  const pair = (k) => { const a = Math.min(k, N - 2); return [a, a + 1]; };
+  // Replaces a tray piece with the first of `options` that fits somewhere, else with a small `fallback` shape that does.
+  function refit(game, piece, options, fallback) {
+    const fit = options.find((o) => Core.fitsAnywhere(game.board, o));
+    if (fit) return fit;
+    const small = fallback.map((id) => Core.SHAPE_BY_ID[id]).find((sh) => Core.fitsAnywhere(game.board, sh)) || Core.SHAPE_BY_ID.dot;
+    return Core.makePiece(game, small);
+  }
+  // A piece's quarter, half and three-quarter turns, then the piece as it is.
+  const turns = (p) => { const r1 = rotate(p), r2 = rotate(r1); return [r1, r2, rotate(r2), p]; };
   function shuffle(game, list) {
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(game.rng() * (i + 1));
@@ -91,24 +102,28 @@
     return Object.assign(none(), { swapped: i });
   }
 
+  // Zigzag's two diagonals, each two cells wide (an X that's 30 cells).
+  const zigzagCell = (r, c) => r - c === 0 || r - c === 1 || r + c === N - 1 || r + c === N;
+
   // tier: 1 common, 2 rare, 3 epic, 4 legendary. Pups only get powers of their own tier.
   // Tier 1 = piece tools and tiny clears, 2 = one line or area, 3 = big or clever, 4 = game-changing.
   const POWERS = {
     // ---- tier 1: common
     fetch: { tier: 1, name: 'Fetch', desc: 'Swap your three pieces for new ones', apply: (g) => { Core.dealTray(g); return none(); } },
+    // Spin and Roll Over each turn a piece to a way it fits; a piece that fits no way turned shrinks.
     spin: {
-      tier: 1, name: 'Spin', desc: 'Rotate all your pieces a quarter turn',
-      can: (g) => g.tray.some((p) => p && cellKey(rotate(p)) !== cellKey(p)), // squares and dots look the same turned
-      apply: (g) => { g.tray = g.tray.map((p) => (p ? rotate(p) : null)); return none(); },
+      tier: 1, name: 'Spin', desc: 'Turn your pieces to fit, shrinking any that can’t',
+      can: (g) => g.tray.some((p) => p && (cellKey(rotate(p)) !== cellKey(p) || !Core.fitsAnywhere(g.board, p))),
+      apply: (g) => { g.tray = g.tray.map((p) => (p ? refit(g, p, turns(p), ['i2h', 'i2v']) : null)); return none(); },
     },
     rollover: {
-      tier: 1, name: 'Roll Over', desc: 'Flip your pieces left to right',
-      can: (g) => g.tray.some((p) => p && cellKey(mirror(p)) !== cellKey(p)), // most shapes look the same flipped
-      apply: (g) => { g.tray = g.tray.map((p) => (p ? mirror(p) : null)); return none(); },
+      tier: 1, name: 'Roll Over', desc: 'Flip your pieces; any that still can’t fit become 1 block',
+      can: (g) => g.tray.some((p) => p && (cellKey(mirror(p)) !== cellKey(p) || !Core.fitsAnywhere(g.board, p))),
+      apply: (g) => { g.tray = g.tray.map((p) => (p ? refit(g, p, [mirror(p)], []) : null)); return none(); },
     },
     swipe: {
-      tier: 1, name: 'Paw Swipe', desc: 'Clear 3 blocks in a row you tap', target: 'cell', can: filled,
-      apply: (g, r, c) => { const s0 = Math.min(Math.max(c - 1, 0), N - 3); return clear(g, all((rr, cc) => rr === r && cc >= s0 && cc < s0 + 3)); },
+      tier: 1, name: 'Paw Swipe', desc: 'Clear 4 blocks in a row you tap', target: 'cell', can: filled,
+      apply: (g, r, c) => { const s0 = Math.min(Math.max(c - 1, 0), N - 4); return clear(g, all((rr, cc) => rr === r && cc >= s0 && cc < s0 + 4)); },
     },
     goodsit: { tier: 1, name: 'Good Sit', desc: 'Swap your worst piece for a 2×2 square', can: swapCan(['o2']), apply: (g) => swapPiece(g, ['o2']) },
     stick: { tier: 1, name: 'Stick!', desc: 'Swap your worst piece for a 4-long stick', can: swapCan(['i4h', 'i4v']), apply: (g) => swapPiece(g, ['i4h', 'i4v']) },
@@ -118,8 +133,8 @@
       apply: (g) => { g.tray = g.tray.map(() => Core.makePiece(g, Core.SHAPE_BY_ID.dot)); return none(); },
     },
     scratch: { tier: 1, name: 'Scratch', desc: 'Clear a 2×2 patch you tap', target: 'cell', can: filled, apply: (g, r, c) => clear(g, all((rr, cc) => rr >= Math.min(r, N - 2) && rr < Math.min(r, N - 2) + 2 && cc >= Math.min(c, N - 2) && cc < Math.min(c, N - 2) + 2)) },
-    nibble: { tier: 1, name: 'Nibble', desc: 'Clear one block you tap', target: 'block', can: filled, apply: (g, r, c) => clear(g, [idx(r, c)]) },
-    shakeoff: { tier: 1, name: 'Shake Off', desc: 'Clear 4 random blocks', can: filled, apply: (g) => clear(g, shuffle(g, blocks(g)).slice(0, 4)) },
+    nibble: { tier: 1, name: 'Nibble', desc: 'Clear a block you tap and the 4 around it', target: 'block', can: filled, apply: (g, r, c) => clear(g, all((rr, cc) => Math.abs(rr - r) + Math.abs(cc - c) <= 1)) },
+    shakeoff: { tier: 1, name: 'Shake Off', desc: 'Clear 6 random blocks', can: filled, apply: (g) => clear(g, shuffle(g, blocks(g)).slice(0, 6)) },
     treattoss: {
       tier: 1, name: 'Treat Toss', desc: 'Hide 4 bone treats in your blocks',
       // Not on cells with a golden bone or tennis ball (they'd hide the treat) or the crate.
@@ -132,23 +147,28 @@
     },
     // ---- tier 2: rare
     dig: { tier: 2, name: 'Dig', desc: 'Clear a 3×3 patch you tap', target: 'cell', can: filled, apply: (g, r, c) => clear(g, square(r, c, 1)) },
-    tailwag: { tier: 2, name: 'Tail Wag', desc: 'Clear a whole row you tap', target: 'row', can: filled, apply: (g, r) => clear(g, Core.lineIndices([r], [])) },
-    pounce: { tier: 2, name: 'Pounce', desc: 'Clear a whole column you tap', target: 'col', can: filled, apply: (g, r, c) => clear(g, Core.lineIndices([], [c])) },
-    howl: { tier: 2, name: 'Howl', desc: 'Clear the fullest row', can: filled, apply: (g) => clear(g, Core.lineIndices(fullest(g, true, 1), [])) },
-    rolypoly: { tier: 2, name: 'Roly-Poly', desc: 'Clear the fullest column', can: filled, apply: (g) => clear(g, Core.lineIndices([], fullest(g, false, 1))) },
-    spotted: { tier: 2, name: 'Spotted', desc: 'Clear 8 random blocks', can: filled, apply: (g) => clear(g, shuffle(g, blocks(g)).slice(0, 8)) },
-    zigzag: { tier: 2, name: 'Zigzag', desc: 'Clear both diagonals', can: hasIn(() => all((r, c) => r === c || r + c === N - 1)), apply: (g) => clear(g, all((r, c) => r === c || r + c === N - 1)) },
+    tailwag: { tier: 2, name: 'Tail Wag', desc: 'Clear 2 rows where you tap', target: 'row', can: filled, apply: (g, r) => clear(g, Core.lineIndices(pair(r), [])) },
+    pounce: { tier: 2, name: 'Pounce', desc: 'Clear 2 columns where you tap', target: 'col', can: filled, apply: (g, r, c) => clear(g, Core.lineIndices([], pair(c))) },
+    howl: { tier: 2, name: 'Howl', desc: 'Clear the 2 fullest rows', can: filled, apply: (g) => clear(g, Core.lineIndices(fullest(g, true, 2), [])) },
+    rolypoly: { tier: 2, name: 'Roly-Poly', desc: 'Clear the 2 fullest columns', can: filled, apply: (g) => clear(g, Core.lineIndices([], fullest(g, false, 2))) },
+    spotted: { tier: 2, name: 'Spotted', desc: 'Clear 15 random blocks', can: filled, apply: (g) => clear(g, shuffle(g, blocks(g)).slice(0, 15)) },
+    zigzag: { tier: 2, name: 'Zigzag', desc: 'Clear both diagonals, double wide', can: hasIn(() => all(zigzagCell)), apply: (g) => clear(g, all(zigzagCell)) },
     sniff: {
       tier: 2, name: 'Sniff Out', desc: 'Tap a block to clear every block of its color', target: 'block', can: filled,
       apply: (g, r, c) => { const color = g.board[idx(r, c)]; return clear(g, all((rr, cc) => g.board[idx(rr, cc)] === color)); },
     },
     // ---- tier 3: epic
-    zoomies: { tier: 3, name: 'Zoomies', desc: 'Clear the fullest row and column', can: filled, apply: (g) => clear(g, Core.lineIndices(fullest(g, true, 1), fullest(g, false, 1))) },
+    zoomies: { tier: 3, name: 'Zoomies', desc: 'Clear the 2 fullest rows and the fullest column', can: filled, apply: (g) => clear(g, Core.lineIndices(fullest(g, true, 2), fullest(g, false, 1))) },
     cannonball: { tier: 3, name: 'Cannonball', desc: 'Clear a 5×5 area you tap', target: 'cell', can: filled, apply: (g, r, c) => clear(g, square(r, c, 2)) },
     doover: {
-      tier: 3, name: 'Do-Over', desc: 'Undo your last move',
+      tier: 3, name: 'Do-Over', desc: 'Undo your last move; pieces that can’t fit get swapped',
       can: (g) => !!g.history,
-      apply: (g) => { Core.restore(g, g.history); return none(); },
+      apply: (g) => {
+        Core.restore(g, g.history);
+        // Undoing alone rarely gets a stuck board moving (the same pieces come back), so ones with no spot are re-dealt.
+        g.tray = g.tray.map((p) => (p && !Core.fitsAnywhere(g.board, p) ? refit(g, p, [], ['o2', 'c1', 'i3h', 'i3v', 'i2h', 'i2v']) : p));
+        return none();
+      },
     },
     clairvoyance: {
       tier: 3, name: 'Crystal Ball', desc: 'Get three pieces that each complete a line',
@@ -208,7 +228,7 @@
     if (id === 'treattoss') return false;
     if (id === 'goodsit') return fits(Core.SHAPE_BY_ID.o2);
     if (id === 'stick') return fits(Core.SHAPE_BY_ID.i4h) || fits(Core.SHAPE_BY_ID.i4v);
-    if (id === 'spin') return game.tray.some((p) => p && fits(rotate(p)));
+    if (id === 'spin' || id === 'rollover') return true; // a piece that still can't fit shrinks to one that does
     return true;
   }
 
