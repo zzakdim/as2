@@ -11,7 +11,7 @@ and one command uploads it.
 | Register bundle ID, create the app record | `fastlane setup` (Apple ID login once; Apple's API can't create apps) |
 | Screenshots, iPhone 6.9" and iPad 13" | Generated from the game: `fastlane screenshots` |
 | Name, subtitle, description, keywords, promo text | `fastlane/metadata/en-US/*.txt` |
-| Categories, price (free), copyright, age rating, review notes | `fastlane/Deliverfile`, `fastlane/age_rating.json`, `fastlane/metadata/review_information/` |
+| Categories, copyright, age rating, review notes | `fastlane/Deliverfile`, `fastlane/age_rating.json`, `fastlane/metadata/review_information/` |
 | App Privacy answers | `fastlane/app_privacy_details.json` via `fastlane privacy` (Apple ID login) |
 | Signing certificates and profiles | Automatic, using the API key, during `fastlane beta` |
 | Build, upload to TestFlight | `fastlane beta` |
