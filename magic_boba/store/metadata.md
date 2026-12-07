@@ -5,7 +5,7 @@ Copy-paste into App Store Connect. Character limits are Apple's.
 | Field | Value | Limit |
 |---|---|---|
 | **Name** | Magic Boba: Bubble Tea Sort | 27 / 30 |
-| **Subtitle** | Cozy water sort puzzle café | 27 / 30 |
+| **Subtitle** | A cozy café of magic drinks | 27 / 30 |
 | **Primary category** | Games › Puzzle | |
 | **Secondary category** | Games › Casual | |
 | **Keywords** | water,sort,color,liquid,potion,boba,bubble,tea,puzzle,cozy,cute,relaxing,brain,pour,drink,cafe | 94 / 100 |
@@ -17,8 +17,8 @@ Copy-paste into App Store Connect. Character limits are Apple's.
 
 Keywords avoid words already in the name and subtitle (Apple indexes those separately) and avoid competitor names.
 
-## Promotional text (170, can change without review)
-160 levels on one path, each a little harder. Locked cups, cracked glass and foggy shelves. Can you serve every regular?
+## Promotional text (158 / 170, can change without review)
+Grand opening! Pour, sort and serve magic bubble tea across 160 cozy levels. New Daily Brew every day and an Endless night shift. Can you serve every regular?
 
 ## Description
 Welcome to Magic Boba, a cozy little café where the drinks are alive.
