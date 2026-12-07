@@ -31,7 +31,7 @@
   },
   "iaps": {
     "reviewNote": "Tap the vial button under the shelf during any level. Without the Vial Pass it offers an optional rewarded ad for a bonus vial; the Vial Pass offer is in Settings > Vial Pass. Restore purchases is in Settings.",
-    "screenshot": "",
+    "screenshot": "store/iap/vial-pass.png",
     "products": [
       {
         "key": "vialpass",
