@@ -9,7 +9,7 @@ export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8   # fastlane needs a UTF-8 locale
 main() {
   cd "$(dirname "$0")/../.."
   cfg() { node -e "const c=require('./ship.config.json').ship||{}; const v=c['$1']; if (Array.isArray(v)) console.log(v.join('\n')); else if (v) console.log(v);"; }
-  hooks() { local cmd; while IFS= read -r cmd; do [ -n "$cmd" ] && bash -c "$cmd"; done < <(cfg "$1"); }
+  hooks() { local cmd; while IFS= read -r cmd; do if [ -n "$cmd" ]; then bash -c "$cmd"; fi; done < <(cfg "$1"); }
 
   echo "== Checking the setup"
   command -v fastlane >/dev/null || { echo "fastlane isn't installed. Run: brew install fastlane"; exit 1; }
