@@ -12,6 +12,7 @@
     "bump": "node scripts/ship/bump-version.mjs",
     "ship": "bash scripts/ship/ship.sh",
     "screenshots": "fastlane screenshots",
-    "xcode": "node scripts/ship/apply-config.mjs; python3 ios/build_web.py && cd ios && xcodegen generate && open MagicBoba.xcodeproj"
+    "xcode": "node scripts/ship/apply-config.mjs; python3 ios/build_web.py && cd ios && xcodegen generate && open MagicBoba.xcodeproj",
+    "gamecenter": "node scripts/ship/make-gamecenter.mjs"
   }
 }
