@@ -1,0 +1,230 @@
+// Mole Patch engine: logic solver, difficulty grading and level generator.
+// Shared by the game page (window.MoleEngine) and the level builder (require('./engine.js')).
+(function (root) {
+  const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], GLYPHS = "ABCDEFGHI";
+
+  function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function* subsets(arr, k, start = 0, pre = []) {
+    if (pre.length === k) { yield pre; return; }
+    for (let i = start; i < arr.length; i++) yield* subsets(arr, k, i + 1, [...pre, arr[i]]);
+  }
+  const numList = a => a.map(v => v + 1).join(", ");
+  const conflictIdx = (n, beds, a, b) => {
+    const ay = Math.floor(a / n), ax = a % n, by = Math.floor(b / n), bx = b % n;
+    return ay === by || ax === bx || beds[ay][ax] === beds[by][bx] || (Math.abs(ay - by) < 2 && Math.abs(ax - bx) < 2);
+  };
+
+  // ---------- one deduction step ----------
+  // state: { n, beds, open: Uint8Array (square may still hold a mole), mole: Uint8Array }
+  // Steps are tried easiest-first, and each carries a grade:
+  // 1 one open square left · 2 one bed in one line (or one line in one bed) · 3 "nowhere to go"
+  // 4 two-way squeeze · 5 three-or-more-way squeeze
+  function units(n, beds) {
+    const u = [];
+    for (let i = 0; i < n; i++) {
+      const r = [], c = [], b = [];
+      for (let j = 0; j < n; j++) { r.push(i * n + j); c.push(j * n + i); }
+      for (let k = 0; k < n * n; k++) if (beds[Math.floor(k / n)][k % n] === i) b.push(k);
+      u.push({ kind: "row", i, name: `Row ${i + 1}`, cells: r }, { kind: "col", i, name: `Column ${i + 1}`, cells: c }, { kind: "bed", i, name: `Bed ${GLYPHS[i]}`, cells: b });
+    }
+    return u;
+  }
+  function liveUnits({ n, beds, open, mole }) {
+    return units(n, beds).filter(u => !u.cells.some(c => mole[c])).map(u => ({ ...u, open: u.cells.filter(c => open[c]) }));
+  }
+  function logicStep(st) {
+    const { n, beds, open } = st;
+    const live = liveUnits(st);
+    if (live.some(u => !u.open.length)) return { type: "stuck" };
+    for (const u of live) if (u.open.length === 1)
+      return { type: "place", g: 1, cells: [u.open[0]], text: `${u.name} has only one open square left, so the mole is there. Double-tap it.` };
+    const liveBeds = live.filter(u => u.kind === "bed"), bedOf = c => beds[Math.floor(c / n)][c % n];
+    const squeeze = size => {
+      for (const kind of ["row", "col"]) {
+        const lineOf = c => kind === "row" ? Math.floor(c / n) : c % n, word = kind === "row" ? "row" : "column";
+        for (const sub of subsets(liveBeds, size)) {
+          const L = [...new Set(sub.flatMap(b => b.open.map(lineOf)))].sort((a, b) => a - b);
+          if (L.length !== size) continue;
+          const ids = new Set(sub.map(b => b.i)), kill = [];
+          for (let c = 0; c < n * n; c++) if (open[c] && L.includes(lineOf(c)) && !ids.has(bedOf(c))) kill.push(c);
+          if (kill.length) return { cells: kill, text: size === 1
+            ? `${sub[0].name} fits only in ${word} ${L[0] + 1}, so the rest of that ${word} is empty.`
+            : `${sub.map(b => b.name).join(", ")} fit only in ${word}s ${numList(L)}, so no other bed can use those ${word}s.` };
+        }
+        for (const sub of subsets(live.filter(u => u.kind === kind), size)) {
+          const B = [...new Set(sub.flatMap(l => l.open.map(bedOf)))].sort((a, b) => a - b);
+          if (B.length !== size) continue;
+          const ids = new Set(sub.map(l => l.i)), kill = [];
+          for (let c = 0; c < n * n; c++) if (open[c] && B.includes(bedOf(c)) && !ids.has(lineOf(c))) kill.push(c);
+          if (kill.length) return { cells: kill, text: size === 1
+            ? `${sub[0].name} only touches bed ${GLYPHS[B[0]]}, so the rest of that bed is empty.`
+            : `${word[0].toUpperCase() + word.slice(1)}s ${numList(sub.map(l => l.i))} only touch beds ${B.map(k => GLYPHS[k]).join(", ")}, so the rest of those beds is empty.` };
+        }
+      }
+      return null;
+    };
+    let sq = squeeze(1);
+    if (sq) return { type: "elim", g: 2, ...sq };
+    for (let c = 0; c < n * n; c++) {
+      if (!open[c]) continue;
+      for (const v of live) if (!v.cells.includes(c) && v.open.every(o => conflictIdx(n, beds, c, o)))
+        return { type: "elim", g: 3, cells: [c], text: `A mole here would leave ${v.name} with nowhere to go, so it gets an X.` };
+    }
+    for (let size = 2; size < liveBeds.length; size++) if ((sq = squeeze(size))) return { type: "elim", g: size === 2 ? 4 : 5, ...sq };
+    return null;
+  }
+  function place(st, m) {
+    const { n, beds, open, mole } = st;
+    mole[m] = 1; open[m] = 0;
+    for (let c = 0; c < n * n; c++) if (open[c] && conflictIdx(n, beds, m, c)) open[c] = 0;
+  }
+  function applyLogic(st, step) {
+    if (step.type === "place") place(st, step.cells[0]);
+    else step.cells.forEach(c => st.open[c] = 0);
+  }
+  const clone = st => ({ ...st, open: st.open.slice(), mole: st.mole.slice() });
+  const freshState = (n, beds) => ({ n, beds, open: new Uint8Array(n * n).fill(1), mole: new Uint8Array(n * n) });
+  const placedCount = st => st.mole.reduce((a, b) => a + b, 0);
+
+  // Run logic until solved or stuck. Returns { done, stuck, hardest, hardSteps }.
+  function runLogic(st) {
+    let hardest = 0, hardSteps = 0;
+    for (;;) {
+      if (placedCount(st) === st.n) return { done: true, hardest, hardSteps };
+      const step = logicStep(st);
+      if (!step || step.type === "stuck") return { done: false, stuck: step?.type === "stuck", hardest, hardSteps };
+      hardest = Math.max(hardest, step.g);
+      if (step.g >= 3) hardSteps++;
+      applyLogic(st, step);
+    }
+  }
+
+  // A true 50/50: a row, column or bed with exactly two open squares, where both choices finish as a valid garden
+  // (so no amount of reasoning can tell them apart). `sol` picks which one is the real mole.
+  function findCoinFlip(st, sol) {
+    const n = st.n;
+    for (const u of liveUnits(st)) {
+      if (u.open.length !== 2) continue;
+      const real = u.open.find(c => sol[Math.floor(c / n)] === c % n);
+      if (real === undefined) continue;
+      const decoy = u.open.find(c => c !== real);
+      const alt = clone(st); place(alt, decoy);
+      if (solveWithGuesses(alt, null).done) return { unit: u, real, decoy };
+    }
+    return null;
+  }
+  // Solve along the real answer, taking coin flips where logic runs out. With sol = null any branch may be followed.
+  function solveWithGuesses(st, sol) {
+    let hardest = 0, hardSteps = 0, guesses = 0;
+    for (;;) {
+      const r = runLogic(st);
+      hardest = Math.max(hardest, r.hardest); hardSteps += r.hardSteps;
+      if (r.done || r.stuck) return { done: r.done, hardest, hardSteps, guesses };
+      if (!sol) {
+        // any valid completion: try each pair branch
+        for (const u of liveUnits(st)) if (u.open.length === 2) for (const c of u.open) {
+          const alt = clone(st); place(alt, c);
+          const s = solveWithGuesses(alt, null);
+          if (s.done) return { done: true, hardest: Math.max(hardest, s.hardest), hardSteps: hardSteps + s.hardSteps, guesses: guesses + 1 + s.guesses };
+        }
+        return { done: false, hardest, hardSteps, guesses };
+      }
+      const flip = findCoinFlip(st, sol);
+      if (!flip) return { done: false, hardest, hardSteps, guesses };
+      guesses++;
+      place(st, flip.real);
+    }
+  }
+  // Grade a board against its real answer. ok = solvable with logic plus `guesses` fair coin flips.
+  function analyze(n, beds, sol) {
+    const st = freshState(n, beds);
+    const r = solveWithGuesses(st, sol);
+    return { ok: r.done, hardest: r.hardest, hardSteps: r.hardSteps, guesses: r.guesses };
+  }
+
+  // ---------- generator ----------
+  function countSolutions(n, g, limit) {
+    const sols = [], s = [];
+    const go = (row, cm, rm) => {
+      if (sols.length >= limit) return;
+      if (row === n) { sols.push([...s]); return; }
+      for (let c = 0; c < n && sols.length < limit; c++) {
+        const k = g[row][c];
+        if (cm >> c & 1 || rm >> k & 1 || (row && Math.abs(c - s[row - 1]) < 2)) continue;
+        s[row] = c; go(row + 1, cm | 1 << c, rm | 1 << k);
+      }
+    };
+    go(0, 0, 0); return sols;
+  }
+  // spec: { n, grade: [lo, hi], minHard, maxHard, guesses }. Deterministic for a given seed.
+  function generate(spec, seed, maxBoards = 20000) {
+    const N = spec.n, r = rng(seed), wantFlips = spec.guesses || 0, maxSols = 1 << wantFlips;
+    const inside = (y, x) => y >= 0 && y < N && x >= 0 && x < N;
+    const placeMoles = () => {
+      const p = [], used = Array(N).fill(false);
+      const go = row => {
+        if (row === N) return true;
+        for (const c of shuffle([...Array(N).keys()], r)) {
+          if (used[c] || (row && Math.abs(c - p[row - 1]) < 2)) continue;
+          used[c] = true; p[row] = c;
+          if (go(row + 1)) return true;
+          used[c] = false;
+        }
+        return false;
+      };
+      go(0); return p;
+    };
+    const growBeds = p => {
+      const g = Array.from({ length: N }, () => Array(N).fill(-1));
+      p.forEach((c, i) => g[i][c] = i);
+      for (let left = N * N - N; left; left--) {
+        const cands = [];
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (g[y][x] < 0)
+          for (const [dy, dx] of D4) { const yy = y + dy, xx = x + dx; if (inside(yy, xx) && g[yy][xx] >= 0) cands.push([y, x, g[yy][xx]]); }
+        const [y, x, k] = cands[Math.floor(r() * cands.length)]; g[y][x] = k;
+      }
+      return g;
+    };
+    const connected = (g, k) => {
+      let start = null, cnt = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (g[y][x] === k) { cnt++; start = start || [y, x]; }
+      const seen = new Set([start + ""]), q = [start];
+      while (q.length) { const [y, x] = q.pop(); for (const [dy, dx] of D4) { const yy = y + dy, xx = x + dx, key = yy + "," + xx; if (inside(yy, xx) && g[yy][xx] === k && !seen.has(key)) { seen.add(key); q.push([yy, xx]); } } }
+      return seen.size === cnt;
+    };
+    const fits = a => a.ok && a.guesses === wantFlips && a.hardest >= spec.grade[0] && a.hardest <= spec.grade[1]
+      && a.hardSteps >= (spec.minHard || 0) && a.hardSteps <= (spec.maxHard ?? 99);
+    for (let board = 0; board < maxBoards; board++) {
+      const p = placeMoles(), g = growBeds(p);
+      for (let it = 0; it < 300; it++) {
+        const sols = countSolutions(N, g, maxSols + 1);
+        if (sols.length <= maxSols) {
+          const a = analyze(N, g, p);
+          if (fits(a)) return { n: N, sol: p, beds: g, ...a, solutions: sols.length };
+          if (sols.length === 1) break; // can't add solutions back; start a new board
+        }
+        // move one square of a rival solution into a neighbouring bed to break it
+        const s = sols.find(x => x.some((c, i) => c !== p[i]));
+        let done = false;
+        for (const y of shuffle(s.map((_, i) => i).filter(i => s[i] !== p[i]), r)) {
+          const x = s[y], k = g[y][x];
+          for (const [dy, dx] of shuffle([...D4], r)) {
+            const yy = y + dy, xx = x + dx;
+            if (!inside(yy, xx) || g[yy][xx] === k) continue;
+            g[y][x] = g[yy][xx];
+            if (connected(g, k)) { done = true; break; }
+            g[y][x] = k;
+          }
+          if (done) break;
+        }
+        if (!done) break;
+      }
+    }
+    return null;
+  }
+
+  const api = { GLYPHS, rng, conflictIdx, logicStep, applyLogic, place, freshState, liveUnits, findCoinFlip, analyze, countSolutions, generate };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.MoleEngine = api;
+})(typeof window !== "undefined" ? window : globalThis);

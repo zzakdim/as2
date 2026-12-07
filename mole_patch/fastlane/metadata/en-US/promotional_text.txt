@@ -1,0 +1,1 @@
+100 garden puzzles, each checked by a solver so logic always finds the next move. Hints explain the reasoning instead of just giving answers.

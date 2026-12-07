@@ -1,0 +1,3 @@
+This app does not track users. It does not request App Tracking Transparency, does not use the advertising identifier, and requests non-personalized ads only from Google AdMob. App Privacy has been updated to declare no tracking.
+
+Ads appear only when the player asks for help, as optional rewarded videos: the first hint in each level is free, further hints play a short rewarded ad, and Sniff out (reveals one mole) plays a longer one. The reward is given only when the ad finishes. No account or login is needed. Level 1 shows the controls: tap marks a square empty, double-tap digs for a mole.

@@ -1,0 +1,1143 @@
+<title>Mole Patch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Layout: one phone-width column — header, HUD, rule cards, garden board (5×5 to 9×9) with bed outlines, tool tray; settings in a bottom sheet. Garden-plot palette: each region is a different crop bed. */
+:root {
+  --bg: #eef2e6;
+  --panel: #fbfdf6;
+  --ink: #2f3a22;
+  --muted: #6b7559;
+  --line: #d3dbc2;
+  --soil: #7a5236;
+  --soil-dark: #4c321f;
+  --heart: #e2483d;
+  --accent: #3f8a3a;
+  --accent-ink: #ffffff;
+  --bad: #d9443a;
+  --mark: rgba(60, 40, 20, .55);
+  --shadow: 0 2px 0 rgba(47, 58, 34, .18);
+  --soft-shadow: 0 6px 18px -8px rgba(47, 58, 34, .35);
+  --edge: rgba(47, 58, 34, .5);
+  --glow: #f8fbef;
+  --hill1: #cfe3b2; --hill2: #b4d48f;
+  /* nine beds */
+  --r0: #a8d672; --r1: #f6c453; --r2: #f39a5b; --r3: #f2a7b8; --r4: #b9a6e0;
+  --r5: #7cc6de; --r6: #6fc3a4; --r7: #d8c89c; --r8: #e88579;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171c13; --panel: #222a1c; --ink: #eef3e2; --muted: #a3ad90; --line: #364028;
+    --soil: #8a5f3f; --soil-dark: #2a1b10; --accent: #6cbf5e; --accent-ink: #10200d;
+    --mark: rgba(30, 18, 8, .7); --shadow: 0 2px 0 rgba(0, 0, 0, .45);
+    --soft-shadow: 0 6px 18px -8px rgba(0, 0, 0, .7); --edge: rgba(238, 243, 226, .5); --glow: #222b1a; --hill1: #22301a; --hill2: #2c3d20;
+    --r0: #86b556; --r1: #d6a63c; --r2: #d77f44; --r3: #d2899b; --r4: #9886c4;
+    --r5: #5aa7c0; --r6: #4fa486; --r7: #b9a97d; --r8: #c9685d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171c13; --panel: #222a1c; --ink: #eef3e2; --muted: #a3ad90; --line: #364028;
+  --soil: #8a5f3f; --soil-dark: #2a1b10; --accent: #6cbf5e; --accent-ink: #10200d;
+  --mark: rgba(30, 18, 8, .7); --shadow: 0 2px 0 rgba(0, 0, 0, .45);
+  --soft-shadow: 0 6px 18px -8px rgba(0, 0, 0, .7); --edge: rgba(238, 243, 226, .5); --glow: #222b1a; --hill1: #22301a; --hill2: #2c3d20;
+  --r0: #86b556; --r1: #d6a63c; --r2: #d77f44; --r3: #d2899b; --r4: #9886c4;
+  --r5: #5aa7c0; --r6: #4fa486; --r7: #b9a97d; --r8: #c9685d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: radial-gradient(120% 60% at 50% -10%, var(--glow), transparent 70%) no-repeat, var(--bg);
+  color: var(--ink); font-family: var(--body); min-height: 100vh;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 28px;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none;
+}
+.app { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
+header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; margin: 0; letter-spacing: .01em; line-height: 1.1; }
+.ttl { text-align: center; }
+.sub { display: block; font-size: .78rem; font-weight: 800; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.back {
+  justify-self: start; border: 2px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px;
+  padding: 6px 12px 6px 9px; font-family: var(--display); font-weight: 600; font-size: .9rem; cursor: pointer; box-shadow: var(--shadow);
+}
+.back:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.iconbtn {
+  justify-self: end; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line); background: var(--panel);
+  color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow); padding: 0;
+}
+.iconbtn svg { width: 22px; height: 22px; }
+.iconbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.iconbtn:active, .back:active { transform: translateY(1px); box-shadow: none; }
+
+/* ---- start screen ---- */
+.home { max-width: 460px; margin: 0 auto; min-height: 88vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+.home-art { position: relative; width: min(62vw, 230px); aspect-ratio: 1; }
+.home-art .plot { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; transform: rotate(-6deg); }
+.home-art .plot span { border-radius: 12px; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .1); }
+.home-art svg { position: absolute; width: 48%; left: 26%; top: 22%; animation: peek 2.6s ease-in-out infinite, blink 4.1s 1.3s infinite; }
+@keyframes peek { 0%, 100% { transform: translateY(14%); } 18%, 70% { transform: translateY(-4%); } }
+.home h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.6rem, 12vw, 3.6rem); margin: 0; line-height: 1; letter-spacing: -.01em; }
+.home .tag { margin: 0; color: var(--muted); font-weight: 800; max-width: 30ch; }
+.home .btn { font-size: 1.15rem; padding: 12px 28px; min-width: 220px; }
+.home .stack { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.home .btn small { display: block; font-size: .78rem; opacity: .85; font-weight: 500; }
+.progress { color: var(--muted); font-weight: 800; font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+/* ---- level select ---- */
+.levels { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.levels-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.levels-head h1 { font-family: var(--display); font-size: 1.6rem; margin: 0; }
+.world { display: flex; flex-direction: column; gap: 10px; }
+.world h2 { font-family: var(--display); font-size: 1.2rem; margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.world h2 small { font-family: var(--body); font-size: .8rem; color: var(--muted); font-weight: 800; }
+.world p { margin: 0; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.tile {
+  position: relative; aspect-ratio: 1; max-width: 100%; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--wc); color: #2b2117; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-family: var(--display); font-weight: 700; font-size: 1.25rem;
+}
+.tile:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tile:active { transform: translateY(2px); }
+.tile .stars { display: flex; gap: 2px; }
+.tile .stars svg { width: 13px; height: 13px; }
+.tile .stars svg.off { opacity: .25; filter: grayscale(1); }
+.tile.locked { cursor: default; opacity: .45; filter: saturate(.4); }
+.tile.locked:active { transform: none; }
+.tile.bonk-tile { animation: shake .3s; }
+.tile.next { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14), 0 0 0 3px var(--ink); }
+.tile.wide { grid-column: span 2; aspect-ratio: auto; font-size: 1.1rem; padding: 10px; }
+.hearts { display: flex; gap: 4px; }
+.hearts svg { width: 22px; height: 22px; transition: transform .2s, opacity .2s; }
+.hearts svg.gone { opacity: .2; transform: scale(.8); filter: grayscale(1); }
+
+.hud { display: flex; gap: 10px; }
+.hud .pill { flex: 1; }
+.hud .pill.hearts-pill { flex: 0 0 auto; padding-inline: 14px; }
+.pill {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 999px; padding: 5px 12px; min-height: 44px;
+  font-family: var(--display); font-weight: 600; font-size: 1rem; color: var(--muted); box-shadow: var(--shadow);
+}
+.pill b { font-size: 1.4rem; color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; }
+.pill svg { width: 24px; height: 24px; flex: none; }
+
+.rules {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--panel); border: 2px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+}
+.rules div {
+  padding: 12px 8px; text-align: center; font-weight: 800; font-size: .86rem; line-height: 1.25;
+  display: flex; align-items: center; justify-content: center; text-wrap: balance;
+}
+.rules div + div { border-left: 2px dashed var(--line); }
+
+.board-wrap { position: relative; padding: 8px; border-radius: 20px; background: var(--panel); border: 2px solid var(--line); box-shadow: var(--soft-shadow); }
+.bedlines { position: absolute; left: 8px; top: 8px; pointer-events: none; z-index: 2; overflow: visible; animation: fadeIn .4s .25s both; }
+.bedlines path { fill: none; stroke: var(--edge); stroke-linecap: round; }
+@keyframes fadeIn { from { opacity: 0; } }
+.board {
+  display: grid; gap: 4px;
+  grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); grid-template-rows: repeat(var(--n, 9), minmax(0, 1fr));
+  width: 100%; max-width: 100%; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.cell {
+  position: relative; border: 0; padding: 0; border-radius: 7px; cursor: pointer;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 55%), var(--c);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .1);
+  transition: filter .35s ease;
+  display: block; overflow: hidden; font: inherit; color: inherit; min-width: 0; min-height: 0;
+}
+.cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; z-index: 2; }
+.cell .glyph { position: absolute; top: 2px; left: 4px; font-size: .62rem; font-weight: 800; color: rgba(0, 0, 0, .5); display: none; }
+.cb .cell .glyph { display: block; }
+.cell.flag::after { content: ""; position: absolute; left: 28%; top: 28%; width: 44%; height: 44%;
+  background-image: linear-gradient(45deg, transparent 42%, var(--mark) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--mark) 42% 58%, transparent 58%);
+}
+.cell svg.mole { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; animation: pop .38s cubic-bezier(.3, 1.6, .5, 1) both, blink 5.2s var(--bd, 1s) infinite; }
+.cell.bonk { animation: shake .35s; }
+.cell.bonk::before { content: ""; position: absolute; inset: 0; background: var(--bad); opacity: .55; animation: fade .7s forwards; }
+.board.dead .cell { cursor: default; }
+.cell.broken { box-shadow: inset 0 0 0 3px var(--bad); }
+.cell.hint { animation: glow .5s ease-in-out 2; z-index: 1; }
+@keyframes glow { 50% { box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 3px var(--ink); } }
+.cell.reveal svg.mole { opacity: .55; }
+.cell.settled { filter: saturate(.55) brightness(1.05); }
+:root[data-theme="dark"] .cell.settled { filter: saturate(.55) brightness(.82); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cell.settled { filter: saturate(.55) brightness(.82); } }
+@property --blink { syntax: "<number>"; inherits: true; initial-value: 1; }
+@keyframes blink { 0%, 93%, 100% { --blink: 1; } 96% { --blink: .1; } }
+
+@keyframes pop { from { transform: translateY(60%) scale(.6); } to { transform: none; } }
+@keyframes shake { 0%,100% { transform: none } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+@keyframes fade { to { opacity: 0 } }
+
+/* ---- short feedback animations (transform/opacity only, so the grid never resizes) ---- */
+.board.intro .cell { animation: cellIn .26s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d); }
+@keyframes cellIn { from { transform: scale(.4); opacity: 0; } }
+.cell.flag::after { animation: xIn .14s ease-out; }
+@keyframes xIn { from { transform: scale(1.6) rotate(-20deg); opacity: 0; } }
+.cell.ripple { animation: ripple .32s ease-out both; animation-delay: var(--rd); }
+@keyframes ripple { 45% { transform: scale(.9); filter: brightness(1.18); } }
+.cell svg.mole.cheer { animation: cheer .4s ease-out var(--wd) both, blink 5.2s var(--bd, 1s) infinite; }
+@keyframes cheer { 40% { transform: translateY(-18%) scale(1.08); } 70% { transform: translateY(4%); } }
+.dirt { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.dirt i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--soil); animation: fling .42s ease-out forwards; }
+@keyframes fling { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+.hearts svg.lost { animation: heartLost .4s ease-in both; }
+@keyframes heartLost { 0% { transform: scale(1); opacity: 1; filter: none; } 35% { transform: scale(1.45); opacity: 1; filter: none; } 100% { transform: scale(.8); } }
+.bump { display: inline-block; animation: bump .25s ease-out; }
+@keyframes bump { 40% { transform: scale(1.4); } }
+.status.show { animation: statusIn .2s ease-out; }
+@keyframes statusIn { from { opacity: 0; transform: translateY(4px); } }
+.overlay:not([hidden]) { animation: overlayIn .18s ease-out; }
+.overlay:not([hidden]) .card { animation: cardIn .26s cubic-bezier(.2, 1.5, .5, 1); }
+@keyframes overlayIn { from { opacity: 0; } }
+@keyframes cardIn { from { transform: scale(.85); opacity: 0; } }
+
+.tray { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.tool {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+  padding: 10px 2px 8px; transition: transform .1s, opacity .2s; cursor: pointer; font-family: var(--display); font-weight: 600; font-size: .8rem; color: var(--ink);
+  position: relative;
+}
+.tool svg { width: 30px; height: 30px; }
+.tool:active { transform: translateY(2px); box-shadow: none; }
+.tool:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tool[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tool:disabled { opacity: .45; cursor: default; }
+.badge {
+  position: absolute; top: -6px; right: -4px; min-width: 22px; height: 22px; border-radius: 11px;
+  background: var(--bad); color: #fff; font-size: .78rem; display: grid; place-items: center; padding: 0 6px;
+}
+.badge.ad { background: var(--accent); color: var(--accent-ink); font-size: .68rem; letter-spacing: .04em; }
+.admodal {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  background: color-mix(in srgb, #000 55%, transparent);
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  animation: overlayIn .18s ease-out;
+}
+.adcard {
+  width: min(100%, 360px); background: var(--panel); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+  border: 2px solid var(--line); box-shadow: var(--shadow); animation: cardIn .26s cubic-bezier(.2, 1.5, .5, 1);
+}
+.adtop { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.adlabel { background: var(--ink); color: var(--bg); border-radius: 6px; padding: 2px 8px; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+.adbody {
+  aspect-ratio: 16 / 10; max-width: 100%; border-radius: 14px; background: var(--r5); color: #1f2a33;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 12px;
+}
+.adbody svg { width: 64px; height: 64px; }
+.adbody b { font-family: var(--display); font-size: 1.2rem; }
+.adbody p { margin: 0; font-size: .82rem; font-weight: 700; max-width: 28ch; }
+.adbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.adbar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.native .kbd { display: none; }
+.tip { text-align: center; color: var(--muted); font-size: .82rem; margin: 0; }
+.status { min-height: 2.6em; text-align: center; font-weight: 800; font-size: .92rem; margin: 0; display: grid; place-items: center; text-wrap: balance; }
+.status.warn { color: var(--bad); }
+
+.overlay {
+  position: absolute; inset: -6px; border-radius: 14px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(2px); z-index: 5;
+}
+.card {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+  padding: 22px 26px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; max-width: 85%;
+}
+.card h2 { font-family: var(--display); font-size: 1.6rem; margin: 0; }
+.card p { margin: 0; color: var(--muted); }
+.card svg { width: 84px; height: 84px; }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  border: 0; border-radius: 999px; padding: 10px 20px; font-family: var(--display); font-weight: 600; font-size: 1rem;
+  background: var(--accent); color: var(--accent-ink); cursor: pointer; box-shadow: var(--shadow);
+}
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.card .kept { display: flex; gap: 8px; }
+.card .kept svg { width: 34px; height: 34px; animation: heartIn .35s cubic-bezier(.3, 1.7, .5, 1) both; animation-delay: var(--hd); }
+.card .kept svg.off { opacity: .2; filter: grayscale(1); }
+@keyframes heartIn { from { transform: scale(0) rotate(-25deg); } }
+.newbest { font-family: var(--display); font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--r1); color: #3a2a08; border-radius: 999px; padding: 3px 10px; }
+.petal { position: absolute; left: 50%; top: 45%; width: 10px; height: 14px; border-radius: 60% 0; pointer-events: none; z-index: 6;
+  background: var(--pc); animation: petal 1.25s cubic-bezier(.2, .7, .4, 1) forwards; }
+@keyframes petal { 0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--px), var(--py)) rotate(var(--pr)); opacity: 0; } }
+.view-in { animation: viewIn .26s ease-out both; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(10px); } }
+
+.sheet {
+  position: fixed; inset: 0; z-index: 15; display: flex; align-items: flex-end; justify-content: center;
+  background: color-mix(in srgb, #000 40%, transparent); animation: overlayIn .18s ease-out;
+}
+.sheet-card {
+  width: min(100%, 440px); max-height: 92vh; overflow-y: auto; background: var(--panel); border-radius: 24px 24px 0 0;
+  padding: 10px max(18px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; gap: 6px; box-shadow: 0 -8px 30px rgba(0, 0, 0, .2); animation: sheetUp .28s cubic-bezier(.2, 1, .4, 1);
+}
+.sheet-card::before { content: ""; align-self: center; width: 42px; height: 5px; border-radius: 3px; background: var(--line); margin-bottom: 4px; }
+@keyframes sheetUp { from { transform: translateY(100%); } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-head h2 { font-family: var(--display); font-size: 1.4rem; margin: 0; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); cursor: pointer; font-weight: 800; position: relative; }
+.switch small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch i { flex: none; width: 50px; height: 30px; border-radius: 15px; background: var(--line); position: relative; transition: background .2s; }
+.switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s cubic-bezier(.3, 1.4, .5, 1); }
+.switch input:checked + i { background: var(--accent); }
+.switch input:checked + i::after { transform: translateX(20px); }
+.switch input:focus-visible + i { outline: 3px solid var(--accent); outline-offset: 2px; }
+.howto { padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.howto summary { font-weight: 800; cursor: pointer; }
+.howto p { margin: 8px 0 0; color: var(--muted); font-weight: 600; font-size: .9rem; line-height: 1.45; }
+.danger { color: var(--bad) !important; border-color: color-mix(in srgb, var(--bad) 40%, transparent) !important; margin-top: 10px; }
+.fine { text-align: center; color: var(--muted); font-size: .75rem; margin: 6px 0 0; }
+
+.home { position: relative; }
+.home .corner { position: absolute; top: 0; right: 0; }
+.hills { position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; z-index: -1; pointer-events: none; }
+.hills svg { width: 100%; height: 100%; display: block; }
+.tile.next { animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14), 0 0 0 5px color-mix(in srgb, var(--ink) 70%, transparent); } }
+
+@media (max-width: 380px) { .rules div { font-size: .76rem; } .board { gap: 3px; } header h1 { font-size: 1.45rem; } .tool { font-size: .72rem; } }
+/* tablets: same layout, scaled up so the board fills the screen */
+@media (min-width: 760px) and (min-height: 900px) {
+  .app, .home, .levels { zoom: 1.45; }
+  .home { min-height: calc(88vh / 1.45); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mole" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="86" rx="44" ry="13" fill="var(--soil-dark)"/>
+      <path d="M18 88 C18 40 30 22 50 22 C70 22 82 40 82 88 Z" fill="#6b4a3a"/>
+      <path d="M30 88 C30 58 38 46 50 46 C62 46 70 58 70 88 Z" fill="#9a735c"/>
+      <g style="transform-box: fill-box; transform-origin: center; transform: scaleY(var(--blink, 1))">
+        <circle cx="39" cy="44" r="4" fill="#1d130c"/><circle cx="61" cy="44" r="4" fill="#1d130c"/>
+        <circle cx="40.3" cy="42.6" r="1.3" fill="#fff"/><circle cx="62.3" cy="42.6" r="1.3" fill="#fff"/>
+      </g>
+      <ellipse cx="50" cy="55" rx="9" ry="6.5" fill="#f08aa0"/>
+      <ellipse cx="47.5" cy="53.5" rx="2.6" ry="1.6" fill="#fff" opacity=".7"/>
+      <path d="M38 60 h-14 M38 63 l-13 4 M62 60 h14 M62 63 l13 4" stroke="#2b1d14" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M22 78 q-6 -8 2 -12 q8 -2 10 8 Z" fill="#f2b6a6"/><path d="M78 78 q6 -8 -2 -12 q-8 -2 -10 8 Z" fill="#f2b6a6"/>
+      <path d="M8 88 q10 -12 22 -4 q8 -8 20 -2 q12 -6 20 2 q12 -8 22 4 Z" fill="var(--soil)"/>
+    </symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.1 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3 1.8-1.9 3.3-3 5.4-3 3.6 0 5.7 3.6 4.2 7.1C19.5 16.4 12 21 12 21z" fill="var(--heart)"/></symbol>
+  </defs>
+</svg>
+
+<section class="home" id="home">
+  <button class="iconbtn corner" id="gearHome" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  <div class="hills" aria-hidden="true"><svg viewBox="0 0 400 100" preserveAspectRatio="none">
+    <path d="M0 55 C70 20 140 30 210 50 S330 70 400 40 V100 H0Z" fill="var(--hill1)"/>
+    <path d="M0 80 C90 55 170 60 250 75 S350 90 400 70 V100 H0Z" fill="var(--hill2)"/>
+  </svg></div>
+  <div class="home-art" aria-hidden="true">
+    <div class="plot"><span style="background:var(--r1)"></span><span style="background:var(--r0)"></span><span style="background:var(--r3)"></span><span style="background:var(--r5)"></span><span style="background:var(--r6)"></span><span style="background:var(--r2)"></span><span style="background:var(--r4)"></span><span style="background:var(--r7)"></span><span style="background:var(--r8)"></span></div>
+    <svg viewBox="0 0 100 100"><use href="#mole"/></svg>
+  </div>
+  <h1>Mole Patch</h1>
+  <p class="tag">One mole hides in every garden bed. Work out where, without guessing.</p>
+  <div class="stack">
+    <button class="btn" id="play" type="button">Play<small id="playSub">Level 1</small></button>
+    <button class="btn ghost" id="openLevels" type="button">Choose a level</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</section>
+
+<section class="levels" id="levels" hidden>
+  <div class="levels-head">
+    <button class="back" id="levelsBack" type="button">‹ Home</button>
+    <h1>Levels</h1>
+    <button class="iconbtn" id="gearLevels" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  </div>
+  <div id="worlds"></div>
+</section>
+
+<div class="admodal" id="ad" hidden role="dialog" aria-modal="true" aria-labelledby="adTitle">
+  <div class="adcard">
+    <div class="adtop"><span class="adlabel">Ad</span><span id="adCount">Reward in 5s</span></div>
+    <div class="adbody">
+      <svg viewBox="0 0 100 100"><use href="#mole"/></svg>
+      <b id="adTitle">Rewarded ad</b>
+      <p id="adText">Stand-in for a real video ad. Watch to the end to get your hint.</p>
+    </div>
+    <div class="adbar"><i id="adBar"></i></div>
+    <button class="btn ghost" id="adBtn" type="button">Skip, no hint</button>
+  </div>
+</div>
+
+<div class="sheet" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet-card">
+    <div class="sheet-head"><h2 id="setTitle">Settings</h2>
+      <button class="iconbtn" id="setClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="switch"><span>Sound</span><input type="checkbox" id="sSound"><i></i></label>
+    <label class="switch" id="rowHaptics"><span>Vibration</span><input type="checkbox" id="sHaptics"><i></i></label>
+    <label class="switch"><span>Timer<small>Race the clock on every level</small></span><input type="checkbox" id="sTimer"><i></i></label>
+    <label class="switch"><span>Bed labels<small>A letter on every square, for color-blind play</small></span><input type="checkbox" id="sLabels"><i></i></label>
+    <details class="howto"><summary>How to play</summary>
+      <p>Every colored bed, row and column hides exactly one mole, and moles never touch, not even diagonally.</p>
+      <p>Tap a square to mark it empty with an X. Drag across squares to mark several. Double-tap to dig for a mole.
+        A wrong dig, or an X on a square that hides a mole, costs a heart. Three hearts per level.</p>
+      <p>Your first hint in each level is free. More hints play a short ad; Sniff out plays a longer one and reveals a mole.</p>
+      <p class="kbd">Keyboard: arrows move, Space marks, Enter digs.</p>
+    </details>
+    <button class="btn ghost danger" id="sReset" type="button">Reset progress</button>
+    <p class="fine">Mole Patch 1.0</p>
+  </div>
+</div>
+
+<main class="app" id="app" hidden>
+  <header>
+    <button class="back" id="toLevels" type="button">‹ Levels</button>
+    <div class="ttl"><h1 id="title">Level 1</h1><span class="sub" id="worldName"></span></div>
+    <button class="iconbtn" id="gearGame" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  </header>
+
+  <section class="hud">
+    <div class="pill hearts-pill"><div class="hearts" id="hearts" aria-label="Lives"></div></div>
+    <div class="pill"><svg viewBox="0 0 100 100"><use href="#mole"/></svg>Left <b id="left">9</b></div>
+    <div class="pill" id="timePill" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5" fill="none" stroke="var(--r2)" stroke-width="2.5"/><path d="M12 8.5V13l3 2" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 2.5h6" stroke="var(--r2)" stroke-width="2.5" stroke-linecap="round"/></svg>Time <b id="time">180</b></div>
+  </section>
+
+  <section class="rules" aria-label="Rules">
+    <div>One mole in every bed</div>
+    <div>One mole per row and column</div>
+    <div>Moles never touch, even diagonally</div>
+  </section>
+
+  <div class="board-wrap">
+    <div class="board" id="board" role="grid" aria-label="Garden"></div>
+    <svg class="bedlines" id="bedLines" aria-hidden="true"></svg>
+    <div class="overlay" id="overlay" hidden>
+      <div class="card">
+        <svg viewBox="0 0 100 100"><use href="#mole"/></svg>
+        <h2 id="ovTitle"></h2>
+        <div class="kept" id="ovKept" hidden></div>
+        <span class="newbest" id="ovBest" hidden>New best</span>
+        <p id="ovText"></p>
+        <div class="btns" id="ovBtns"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="status" id="status" aria-live="polite"></p>
+
+  <section class="tray">
+    <button class="tool" id="tUndo" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Undo</button>
+    <button class="tool" id="tClear" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Clear X's</button>
+    <button class="tool" id="tHint" type="button">
+      <span class="badge ad" id="hintCount">AD</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>Hint</button>
+    <button class="tool" id="tSniff" type="button">
+      <span class="badge ad" id="sniffCount">AD</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg>Sniff out</button>
+    <button class="tool" id="tRestart" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Restart</button>
+  </section>
+  <p class="tip" id="tip" hidden>Tap to mark a square empty, drag to mark several, double-tap to dig. Settings has the full how-to.</p>
+</main>
+
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script>
+(() => {
+  const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHI", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10, FREE_HINTS_PER_LEVEL = 1;
+
+  // ---------- native layer (iOS app via Capacitor); every call is a safe no-op in a browser ----------
+  const Native = (() => {
+    const C = window.Capacitor, isNative = !!C?.isNativePlatform?.(), P = C?.Plugins || {};
+    if (isNative) document.documentElement.classList.add("native");
+    const HAPTIC = { tick: ["impact", "LIGHT"], dig: ["impact", "MEDIUM"], error: ["notification", "ERROR"], success: ["notification", "SUCCESS"] };
+    return {
+      isNative, plugins: P,
+      allow: () => true, // replaced once settings load
+      haptic(kind) {
+        if (!isNative || !P.Haptics || !this.allow()) return;
+        const [method, value] = HAPTIC[kind];
+        (method === "impact" ? P.Haptics.impact({ style: value }) : P.Haptics.notification({ type: value })).catch(() => {});
+      },
+      // iOS can clear a web view's localStorage, so the app keeps progress in native storage too
+      async load(key) { if (!isNative || !P.Preferences) return null; try { return (await P.Preferences.get({ key })).value; } catch { return null; } },
+      save(key, value) { if (isNative && P.Preferences) P.Preferences.set({ key, value }).catch(() => {}); },
+    };
+  })();
+
+  // ---------- sound: small synthesized effects (no audio files), quiet and short ----------
+  const Sfx = (() => {
+    let ctx = null, out = null, noiseBuf = null, unlocked = false, enabled = () => true;
+    // iOS: behave like a game, not a music player: respect the silent switch and let the player's music keep going
+    try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch { }
+    function ready() {
+      if (!unlocked || !enabled()) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+        ctx = new AC(); out = ctx.createGain(); out.gain.value = .55;
+        const comp = ctx.createDynamicsCompressor(); out.connect(comp); comp.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+    const midi = m => 440 * Math.pow(2, (m - 69) / 12);
+    function tone(f, t, dur, { type = "sine", gain = .15, to = null, attack = .006 } = {}) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .03);
+    }
+    function noise(t, dur, { freq = 1000, to = null, q = 1, gain = .15, type = "bandpass" } = {}) {
+      if (!noiseBuf) {
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .6, ctx.sampleRate);
+        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = noiseBuf; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t);
+      if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+      g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(out); src.start(t); src.stop(t + dur + .02);
+    }
+    const SOUNDS = {
+      ui: t => tone(700, t, .05, { gain: .05 }),
+      mark: t => { tone(1180, t, .05, { type: "triangle", gain: .06 }); noise(t, .03, { freq: 3200, gain: .025 }); },
+      unmark: t => tone(760, t, .06, { type: "triangle", gain: .045, to: 620 }),
+      dig: t => { noise(t, .18, { freq: 900, to: 260, q: .7, gain: .2 }); tone(250, t + .06, .18, { to: 640, gain: .14 }); },
+      wrong: t => { tone(160, t, .28, { to: 78, gain: .22 }); noise(t, .14, { freq: 260, type: "lowpass", gain: .14 }); },
+      hint: t => { tone(midi(88), t, .4, { type: "triangle", gain: .07 }); tone(midi(95), t + .09, .5, { type: "triangle", gain: .06 }); },
+      sniff: t => { [0, .11, .22].forEach((d, i) => noise(t + d, .07, { freq: 1700 + i * 450, q: 2.5, gain: .09 })); tone(midi(79), t + .33, .32, { type: "triangle", gain: .08 }); },
+      undo: t => tone(720, t, .08, { type: "triangle", gain: .05, to: 470 }),
+      start: t => noise(t, .4, { freq: 350, to: 2200, q: .6, gain: .035 }),
+      win: t => { [72, 76, 79, 84].forEach((m, i) => tone(midi(m), t + i * .09, .45, { type: "triangle", gain: .1 })); tone(midi(91), t + .4, .8, { gain: .05 }); },
+      heart: (t, i = 0) => tone(midi(79 + i * 5), t, .28, { gain: .08 }),
+      lose: t => [67, 63, 60].forEach((m, i) => tone(midi(m), t + i * .17, .45, { type: "triangle", gain: .09 })),
+      toggle: t => tone(980, t, .05, { gain: .05 }),
+    };
+    function unlock() { unlocked = true; ready(); }
+    ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
+    return {
+      setEnabled(fn) { enabled = fn; },
+      play(name, delay = 0, arg) { const c = ready(); if (c) try { SOUNDS[name](c.currentTime + .01 + delay, arg); } catch { } },
+    };
+  })();
+
+  // Levels are pre-built and pre-graded by tools/build_levels.js (see engine.js for the solver and generator).
+  const E = window.MoleEngine, LEVELS = window.MOLE_LEVELS, WORLDS = window.MOLE_WORLDS;
+  const { conflictIdx, logicStep } = E;
+  const LAST_LEVEL = LEVELS.length - 1;
+  function levelInfo(level) {
+    const L = LEVELS[level];
+    const w = WORLDS.find(w => level >= w.from && level <= w.to);
+    return { n: L.n, guesses: L.guesses, world: w };
+  }
+  const levelName = level => `Level ${level}`;
+  function makeLevel(level) {
+    const L = LEVELS[level];
+    return { n: L.n, sol: [...L.sol].map(Number), beds: L.beds.map(r => [...r].map(c => GLYPHS.indexOf(c))) };
+  }
+
+  // ---------- state ----------
+  const $ = id => document.getElementById(id);
+  const boardEl = $("board");
+  let S;
+
+  function newGame(level) {
+    const lv = makeLevel(level), n = lv.n, info = levelInfo(level);
+    S = {
+      level, n, sol: lv.sol, beds: lv.beds,
+      cells: Array.from({ length: n }, () => Array(n).fill("")), // "", "mole", "flag", "reveal"
+      lives: LIVES, time: n * 20, timeMax: n * 20, elapsed: 0, started: false, over: false,
+      freeHints: FREE_HINTS_PER_LEVEL, undo: [],
+    };
+    if (pending) { clearTimeout(pending.timer); pending = null; }
+    drag = null; lastTap = null;
+    hideOverlay();
+    say(isFirstGame() ? "Tap a square to mark it empty. Double-tap a square to dig for a mole." : "");
+    render(true);
+    if (view === "game") Sfx.play("start");
+  }
+
+  // ---------- rules helpers ----------
+  const isMole = st => st === "mole" || st === "reveal";
+  const found = () => S.cells.flat().filter(isMole).length;
+  const conflicts = (y, x, yy, xx) => yy === y || xx === x || S.beds[yy][xx] === S.beds[y][x] || (Math.abs(yy - y) < 2 && Math.abs(xx - x) < 2);
+
+  function ruledOut() { // squares no mole can occupy, given moles already found
+    const b = new Set(), n = S.n;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      if (!isMole(S.cells[y][x])) continue;
+      for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++)
+        if (!(yy === y && xx === x) && conflicts(y, x, yy, xx)) b.add(yy * n + xx);
+    }
+    return b;
+  }
+  // every row, column and bed that still needs its mole, with the squares left open in it
+  function openUnits() {
+    const n = S.n, out = ruledOut(), units = [];
+    const open = (y, x) => S.cells[y][x] === "" && !out.has(y * n + x);
+    for (let i = 0; i < n; i++) {
+      const row = [], col = [];
+      for (let j = 0; j < n; j++) { row.push([i, j]); col.push([j, i]); }
+      units.push({ name: `Row ${i + 1}`, sq: row }, { name: `Column ${i + 1}`, sq: col });
+      const bed = [];
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (S.beds[y][x] === i) bed.push([y, x]);
+      units.push({ name: `Bed ${GLYPHS[i]}`, sq: bed });
+    }
+    return units.filter(u => !u.sq.some(([y, x]) => isMole(S.cells[y][x])))
+      .map(u => ({ ...u, open: u.sq.filter(([y, x]) => open(y, x)) }));
+  }
+
+  // ---------- render ----------
+  function render(rebuild) {
+    const n = S.n;
+    if (rebuild) {
+      boardEl.innerHTML = "";
+      boardEl.classList.add("intro"); clearTimeout(boardEl._intro);
+      boardEl._intro = setTimeout(() => boardEl.classList.remove("intro"), 900);
+      boardEl.style.setProperty("--n", n);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "cell"; b.dataset.y = y; b.dataset.x = x;
+        b.style.setProperty("--d", `${(y + x) * 22}ms`);
+        b.style.setProperty("--c", `var(--r${S.beds[y][x]})`);
+        b.innerHTML = `<span class="glyph">${GLYPHS[S.beds[y][x]]}</span>`;
+        boardEl.appendChild(b);
+      }
+      requestAnimationFrame(drawBedLines);
+    }
+    const doneBeds = new Set();
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (isMole(S.cells[y][x])) doneBeds.add(S.beds[y][x]);
+    // rule check: a row/column/bed with every square X'd out means one of the X's is wrong
+    const broken = new Set();
+    for (const u of openUnits()) if (!u.open.length) u.sq.forEach(([y, x]) => broken.add(y * n + x));
+    [...boardEl.children].forEach(b => {
+      const y = +b.dataset.y, x = +b.dataset.x, st = S.cells[y][x], m = isMole(st);
+      b.classList.toggle("flag", st === "flag");
+      b.classList.toggle("reveal", st === "reveal");
+      b.classList.toggle("broken", !S.over && broken.has(y * n + x));
+      b.classList.toggle("settled", !m && doneBeds.has(S.beds[y][x]));
+      const has = b.querySelector("svg.mole");
+      if (m && !has) b.insertAdjacentHTML("beforeend", `<svg class="mole" viewBox="0 0 100 100" style="--bd:${(1 + Math.random() * 4).toFixed(2)}s"><use href="#mole"/></svg>`);
+      if (!m && has) has.remove();
+      b.setAttribute("aria-label", `Row ${y + 1}, column ${x + 1}, bed ${GLYPHS[S.beds[y][x]]}${m ? ", mole" : st === "flag" ? ", X" : ""}`);
+    });
+    if (broken.size && !S.over && !$("status").dataset.hint) say("A row, column or bed has no room left. One of your X's is wrong.", true, true);
+    else if (!broken.size && $("status").dataset.broken) say("");
+    $("title").textContent = levelName(S.level);
+    const w = levelInfo(S.level).world;
+    const flips = levelInfo(S.level).guesses;
+    $("worldName").textContent = `${w.name} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? "one 50/50" : flips + " 50/50s"}` : ""}`;
+    const left = n - found(), leftEl = $("left");
+    if (leftEl.textContent !== String(left)) { leftEl.textContent = left; if (!rebuild) replay(leftEl, "bump"); }
+    $("time").textContent = S.time;
+    $("timePill").hidden = !settings.timer;
+    $("tip").hidden = !isFirstGame();
+    const heartsEl = $("hearts");
+    if (heartsEl.dataset.lives !== String(S.lives)) {
+      const lostNow = !rebuild && +heartsEl.dataset.lives > S.lives;
+      heartsEl.dataset.lives = S.lives;
+      heartsEl.innerHTML = Array.from({ length: LIVES }, (_, i) => `<svg class="${i < S.lives ? "" : "gone"}${lostNow && i === S.lives ? " lost" : ""}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
+    }
+    // the first hint per level is free; then hints cost an ad and sniffs a long ad
+    $("hintCount").textContent = S.freeHints > 0 ? "FREE" : "AD";
+    $("sniffCount").textContent = "AD";
+    $("tSniff").disabled = S.over || adBusy;
+    $("tHint").disabled = S.over || adBusy;
+    $("tUndo").disabled = !S.undo.length || S.over;
+    boardEl.classList.toggle("cb", settings.labels);
+    boardEl.classList.toggle("dead", S.over);
+  }
+  function say(text, warn = false, broken = false) {
+    const el = $("status");
+    if (el.textContent !== text && text) replay(el, "show");
+    el.textContent = text; el.classList.toggle("warn", warn);
+    el.dataset.broken = broken ? "1" : ""; el.dataset.hint = "";
+  }
+
+  // ---------- bed outlines: a line in the gap wherever two neighbouring squares belong to different beds ----------
+  function drawBedLines() {
+    const svg = $("bedLines"), n = S.n, W = boardEl.clientWidth;
+    if (!W) return;
+    const gap = parseFloat(getComputedStyle(boardEl).columnGap) || 4, step = (W - gap * (n - 1)) / n + gap, pad = gap / 2;
+    const clamp = v => Math.max(0, Math.min(W, v)), seg = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      if (x < n - 1 && S.beds[y][x] !== S.beds[y][x + 1]) { const X = (x + 1) * step - pad; seg.push(`M${X.toFixed(1)} ${clamp(y * step - pad).toFixed(1)}V${clamp((y + 1) * step - pad).toFixed(1)}`); }
+      if (y < n - 1 && S.beds[y][x] !== S.beds[y + 1][x]) { const Y = (y + 1) * step - pad; seg.push(`M${clamp(x * step - pad).toFixed(1)} ${Y.toFixed(1)}H${clamp((x + 1) * step - pad).toFixed(1)}`); }
+    }
+    svg.setAttribute("width", W); svg.setAttribute("height", W); svg.setAttribute("viewBox", `0 0 ${W} ${W}`);
+    svg.innerHTML = `<path d="${seg.join("")}" stroke-width="${Math.max(2, gap * .8).toFixed(1)}"/>`;
+    svg.style.animation = "none"; void svg.getBoundingClientRect(); svg.style.animation = "";
+  }
+  new ResizeObserver(() => S && drawBedLines()).observe(boardEl);
+
+  // ---------- animation helpers ----------
+  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  function digFx(y, x) {
+    if (calm.matches) return;
+    const n = S.n, cell = boardEl.children[y * n + x], wrap = boardEl.parentElement;
+    // dirt flies out of the hole
+    const r = cell.getBoundingClientRect(), w = wrap.getBoundingClientRect(), puff = document.createElement("span");
+    puff.className = "dirt"; puff.style.left = `${r.left - w.left + r.width / 2}px`; puff.style.top = `${r.top - w.top + r.height * .7}px`;
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI * (1.1 + i * .8 / 6), d = r.width * (.45 + Math.random() * .3);
+      const s = document.createElement("i"); s.style.setProperty("--dx", `${Math.cos(a) * d}px`); s.style.setProperty("--dy", `${Math.sin(a) * d}px`);
+      puff.appendChild(s);
+    }
+    wrap.appendChild(puff); setTimeout(() => puff.remove(), 500);
+    // the mole's bed ripples outward from the hole
+    for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++) if (S.beds[yy][xx] === S.beds[y][x] && !(yy === y && xx === x)) {
+      const c = boardEl.children[yy * n + xx];
+      c.style.setProperty("--rd", `${(Math.abs(yy - y) + Math.abs(xx - x)) * 35}ms`); replay(c, "ripple");
+      clearTimeout(c._rip); c._rip = setTimeout(() => c.classList.remove("ripple"), 700);
+    }
+  }
+
+  function petals() {
+    if (calm.matches) return;
+    const wrap = boardEl.parentElement;
+    for (let i = 0; i < 26; i++) {
+      const p = document.createElement("i"), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 160;
+      p.className = "petal";
+      p.style.setProperty("--pc", `var(--r${i % 9})`);
+      p.style.setProperty("--px", `${Math.cos(a) * d}px`); p.style.setProperty("--py", `${Math.sin(a) * d * .8 + 60}px`);
+      p.style.setProperty("--pr", `${Math.round(Math.random() * 720 - 360)}deg`);
+      p.style.animationDelay = `${Math.random() * .12}s`;
+      wrap.appendChild(p); setTimeout(() => p.remove(), 1500);
+    }
+  }
+
+  // ---------- clock ----------
+  setInterval(() => {
+    if (!S || !S.started || S.over || document.hidden || view !== "game" || !$("ad").hidden) return;
+    S.elapsed++;
+    if (!settings.timer) return;
+    S.time--; $("time").textContent = S.time;
+    if (S.time <= 0) lose("Time's up", "The moles tunneled away before you found them all.");
+  }, 1000);
+
+  // ---------- actions ----------
+  function dig(y, x) {
+    if (S.over || isMole(S.cells[y][x])) return;
+    S.started = true;
+    const cell = boardEl.children[y * S.n + x];
+    if (S.sol[y] === x) {
+      S.cells[y][x] = "mole"; say(""); render(); digFx(y, x); Native.haptic("dig"); Sfx.play("dig");
+      if (found() === S.n) win();
+    } else {
+      S.lives--; S.cells[y][x] = "flag";
+      cell.classList.remove("bonk"); void cell.offsetWidth; cell.classList.add("bonk"); Native.haptic("error"); Sfx.play("wrong");
+      say(S.lives ? "Empty hole! That cost a heart." : "", true);
+      render();
+      if (S.lives <= 0) lose("Out of hearts", "Three wrong guesses. The moles are laughing underground.");
+    }
+  }
+  // set a square's X; returns an undo record or null
+  function setMark(y, x, on) {
+    const st = S.cells[y][x];
+    if (isMole(st) || (st === "flag") === on) return null;
+    S.cells[y][x] = on ? "flag" : "";
+    return [y, x, st];
+  }
+  // an X on a square that really hides a mole is a wrong guess: it costs a heart and the X is refused
+  function wrongMark(y, x) {
+    if (S.over || S.sol[y] !== x || S.cells[y][x] !== "flag") return false;
+    S.cells[y][x] = ""; S.lives--;
+    const cell = boardEl.children[y * S.n + x];
+    cell.classList.remove("bonk"); void cell.offsetWidth; cell.classList.add("bonk");
+    Native.haptic("error"); Sfx.play("wrong");
+    say(S.lives ? "There's a mole under that one! That X cost a heart." : "", true);
+    render();
+    if (S.lives <= 0) lose("Out of hearts", "Three wrong guesses. The moles are laughing underground.");
+    return true;
+  }
+  // A single tap's X is only placed once the double-tap window has passed, so a double-tap digs
+  // without an X flashing up first.
+  let pending = null;
+  function commitPending() {
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    const { y, x } = pending; pending = null;
+    if (S.over) return;
+    const on = S.cells[y][x] !== "flag", ch = setMark(y, x, on);
+    if (!ch) return;
+    S.started = true;
+    if (on && wrongMark(y, x)) return;
+    pushUndo([ch]); render(); Native.haptic("tick"); Sfx.play(on ? "mark" : "unmark");
+  }
+  function pushUndo(changes) { if (changes.length) S.undo.push(changes); if (S.undo.length > 200) S.undo.shift(); }
+
+  const WIN_TITLES = ["Patch cleared!", "Garden sorted!", "Every mole found!", "Lovely digging!"];
+  function win() {
+    S.over = true; render(); Native.haptic("success");
+    const before = progress.best[S.level] || 0, improved = before > 0 && S.lives > before;
+    progress.best[S.level] = Math.max(before, S.lives); saveProgress();
+    const wave = calm.matches ? 0 : 380 + S.n * 60;
+    if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
+      const c = m.parentElement; m.style.setProperty("--wd", `${+c.dataset.y * 60}ms`); m.classList.add("cheer");
+    });
+    Sfx.play("win");
+    const used = S.elapsed, game = S; // skip the card if the player already moved to another level
+    setTimeout(() => {
+      if (S !== game) return;
+      showOverlay(WIN_TITLES[S.level % WIN_TITLES.length], `All ${S.n} moles found in ${Math.floor(used / 60)}:${String(used % 60).padStart(2, "0")}.`,
+        S.level < LAST_LEVEL ? [["Next level", () => newGame(S.level + 1)], ["Levels", () => showView("levels"), true]]
+                             : [["Levels", () => showView("levels")], ["Play again", () => newGame(S.level), true]],
+        { kept: S.lives, best: improved });
+      petals();
+      for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
+    }, wave);
+  }
+  function lose(t, msg) {
+    S.over = true;
+    for (let y = 0; y < S.n; y++) if (S.cells[y][S.sol[y]] !== "mole") S.cells[y][S.sol[y]] = "reveal";
+    say(""); render(); Sfx.play("lose", .25);
+    showOverlay(t, msg, [["Try again", () => newGame(S.level)], ["See answer", hideOverlay, true]]);
+  }
+  function showOverlay(title, text, btns, extra = {}) {
+    $("ovTitle").textContent = title; $("ovText").textContent = text;
+    const kept = $("ovKept");
+    kept.hidden = extra.kept === undefined; $("ovBest").hidden = !extra.best;
+    kept.innerHTML = kept.hidden ? "" : Array.from({ length: LIVES }, (_, i) =>
+      `<svg class="${i < extra.kept ? "" : "off"}" style="--hd:${.15 + i * .14}s" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
+    kept.setAttribute("aria-label", `${extra.kept} of ${LIVES} hearts kept`);
+    const box = $("ovBtns"); box.innerHTML = "";
+    btns.forEach(([label, fn, ghost]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (ghost ? " ghost" : "");
+      b.textContent = label; b.onclick = () => { Sfx.play("ui"); hideOverlay(); fn(); }; box.appendChild(b);
+    });
+    $("overlay").hidden = false; box.firstChild.focus();
+  }
+  function hideOverlay() { $("overlay").hidden = true; }
+
+  // ---------- ads ----------
+  // Single integration point for a real ad network. rewarded() must resolve true only when the reward is earned.
+  // Ship: swap the stand-in for AdMob rewarded, wx.createRewardedVideoAd (WeChat), etc.
+  // rewarded() resolves "earned", "cancelled" (closed early: no reward) or "unavailable" (no ad could load).
+  const Ads = {
+    rewarded(placement) { return Native.isNative && Native.plugins.AdMob ? nativeRewardedAd(placement) : standInRewardedAd(placement).then(ok => ok ? "earned" : "cancelled"); },
+  };
+  // AdMob rewarded units, one per placement. These are Google's public TEST units: replace them and set testing: false
+  // before release (SHIPPING.md). Ad length is up to the ad network, so a sniff can ask for several ads in a row (count).
+  const AD_CONFIG = {
+    testing: true,
+    hint: { unit: "ca-app-pub-3940256099942544/1712485313", count: 1 },
+    sniff: { unit: "ca-app-pub-3940256099942544/1712485313", count: 2 },
+  };
+  let adsSetup = null, adReady = null; // adReady: { placement, loaded: Promise<boolean> } (the SDK holds one rewarded ad at a time)
+  // The app does not track: it never asks for App Tracking Transparency and requests non-personalized ads only (npa).
+  function startAds() { return setupAds().then(() => preloadAd("hint")).catch(() => {}); }
+  function setupAds() { // once per launch: start the SDK, then show Google's privacy consent form where the law requires it
+    return adsSetup ||= (async () => {
+      const A = Native.plugins.AdMob;
+      await A.initialize({ initializeForTesting: AD_CONFIG.testing });
+      try { const info = await A.requestConsentInfo(); if (info.isConsentFormAvailable && info.status === "REQUIRED") await A.showConsentForm(); } catch { }
+    })();
+  }
+  function preloadAd(placement = "hint") {
+    const loaded = Native.plugins.AdMob.prepareRewardVideoAd({ adId: AD_CONFIG[placement].unit, isTesting: AD_CONFIG.testing, npa: true }).then(() => true, () => false);
+    adReady = { placement, loaded };
+    return loaded;
+  }
+  async function nativeRewardedAd(placement) {
+    const A = Native.plugins.AdMob;
+    try {
+      await setupAds();
+      for (let i = 0; i < AD_CONFIG[placement].count; i++) {
+        const ready = adReady?.placement === placement ? adReady.loaded : preloadAd(placement);
+        const loaded = (await ready) || (await preloadAd(placement));
+        adReady = null;
+        if (!loaded) return i ? "earned" : "unavailable"; // ran out of ads partway: what was watched counts
+        try { await A.showRewardVideoAd(); }
+        catch (e) { return e?.code === "REWARDED_AD_CANCELLED" ? "cancelled" : (i ? "earned" : "unavailable"); }
+      }
+      return "earned";
+    } catch { return "unavailable"; }
+    finally { if (!adReady) preloadAd("hint"); } // hints are the common case: keep one ready
+  }
+  const STAND_IN_SECONDS = { hint: 5, sniff: 15 };
+  function standInRewardedAd(placement) {
+    const seconds = STAND_IN_SECONDS[placement], reward = placement === "sniff" ? "Sniff out" : "Get hint";
+    return new Promise(resolve => {
+      const modal = $("ad"), btn = $("adBtn"), bar = $("adBar"), count = $("adCount");
+      let left = seconds, earned = false;
+      const prevFocus = document.activeElement;
+      $("adTitle").textContent = placement === "sniff" ? "Long rewarded ad" : "Rewarded ad";
+      $("adText").textContent = `Stand-in for a real video ad. Watch to the end to ${placement === "sniff" ? "sniff out a mole" : "get your hint"}.`;
+      const tick = () => {
+        count.textContent = earned ? "Reward earned" : `Reward in ${left}s`;
+        bar.style.width = `${(seconds - left) / seconds * 100}%`;
+        btn.textContent = earned ? reward : `Skip, no ${placement === "sniff" ? "sniff" : "hint"}`;
+        btn.className = earned ? "btn" : "btn ghost";
+      };
+      const timer = setInterval(() => { if (--left <= 0) { earned = true; clearInterval(timer); } tick(); }, 1000);
+      bar.style.transition = calm.matches ? "none" : "width 1s linear";
+      tick(); modal.hidden = false; btn.focus();
+      btn.onclick = () => { clearInterval(timer); modal.hidden = true; bar.style.width = "0"; prevFocus?.focus?.(); resolve(earned); };
+    });
+  }
+  // runs the ad for a placement; returns a note to show ("" normally), or null when the player gets nothing
+  let adBusy = false;
+  async function payWithAd(placement, label) {
+    adBusy = true; render();
+    const result = await Ads.rewarded(placement);
+    adBusy = false; render();
+    if (result === "cancelled") { say(`No ${label} this time. Watch the ad to the end to get one.`); return null; }
+    return result === "unavailable" ? `No ad available right now, so this ${label} is free. ` : "";
+  }
+
+  // ---------- hint: the next deduction from what's on the board (X's are always correct) ----------
+  function planHint() {
+    const n = S.n, open = new Uint8Array(n * n), mole = new Uint8Array(n * n);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { mole[y * n + x] = isMole(S.cells[y][x]) ? 1 : 0; open[y * n + x] = S.cells[y][x] === "" ? 1 : 0; }
+    for (let m = 0; m < n * n; m++) if (mole[m]) for (let c = 0; c < n * n; c++) if (open[c] && conflictIdx(n, S.beds, m, c)) open[c] = 0;
+    // first offer the squares already ruled out by a mole you found
+    const ruled = [];
+    for (let c = 0; c < n * n; c++) if (S.cells[Math.floor(c / n)][c % n] === "" && !open[c] && !mole[c]) ruled.push(c);
+    if (ruled.length) return { type: "elim", cells: ruled, text: "These squares share a row, column, bed or corner with a mole you found, so they're empty." };
+    const step = logicStep({ n, beds: S.beds, open, mole });
+    if (step && step.type !== "stuck") return step;
+    // logic has run out: on coin-flip levels this is the designed 50/50
+    const flip = !step && E.findCoinFlip({ n, beds: S.beds, open, mole }, S.sol);
+    if (flip) return { type: "flip", cells: [flip.real, flip.decoy].sort((a, b) => a - b),
+      text: `Logic runs out here. ${flip.unit.name} has two open squares and either one completes the garden. It's a true 50/50, so pick one.` };
+    return null;
+  }
+  async function useHint() {
+    if (S.over || adBusy) return;
+    let freeNote = "";
+    if (!planHint()) { say("No step found. Try Sniff out to reveal a mole."); return; }
+    if (S.freeHints > 0) { S.freeHints--; freeNote = "Free hint used. "; }
+    else { freeNote = await payWithAd("hint", "hint"); if (freeNote === null) return; }
+    const step = S.over ? null : planHint();
+    if (!step) return;
+    const n = S.n;
+    if (step.type === "elim") pushUndo(step.cells.map(c => setMark(Math.floor(c / n), c % n, true)).filter(Boolean));
+    render(); Sfx.play("hint");
+    say(freeNote + step.text); $("status").dataset.hint = "1";
+    boardEl.querySelectorAll(".hint").forEach(el => el.classList.remove("hint"));
+    step.cells.forEach(c => { const el = boardEl.children[c]; el.classList.remove("hint"); void el.offsetWidth; el.classList.add("hint"); });
+  }
+
+  // ---------- input: tap/drag = X, double-tap = dig ----------
+  // A second tap counts as a double-tap if it lands within ~¾ of a square of the first tap, so a
+  // slightly-off finger still digs the square you meant instead of marking its neighbour.
+  let drag = null, lastTap = null;
+  const cellAt = (cx, cy) => document.elementFromPoint(cx, cy)?.closest?.(".cell");
+  boardEl.addEventListener("pointerdown", e => {
+    const c = e.target.closest(".cell");
+    if (!c || S.over || (e.pointerType === "mouse" && e.button !== 0)) return;
+    e.preventDefault();
+    const now = performance.now(), reach = c.getBoundingClientRect().width * 0.75;
+    if (lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(e.clientX - lastTap.px, e.clientY - lastTap.py) < reach) {
+      const { y, x } = lastTap;
+      if (pending) { clearTimeout(pending.timer); pending = null; } // the first tap never becomes an X
+      lastTap = null; drag = null;
+      dig(y, x); return;
+    }
+    commitPending(); // an earlier tap elsewhere is settled now
+    if (S.over) return;
+    const y = +c.dataset.y, x = +c.dataset.x;
+    lastTap = { y, x, t: now, px: e.clientX, py: e.clientY };
+    drag = { y, x, c, id: e.pointerId, sx: e.clientX, sy: e.clientY, t: now, moving: false, on: true, visited: new Set([c]), changes: [] };
+  });
+  window.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moving) {
+      if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < DRAG_START_PX) return; // finger jitter, not a drag
+      // it's a drag: mark the starting square now, and paint the same way from here on
+      drag.moving = true; lastTap = null; S.started = true;
+      const { y, x } = drag;
+      if (isMole(S.cells[y][x])) drag.on = true;
+      else {
+        drag.on = S.cells[y][x] !== "flag";
+        const ch = setMark(y, x, drag.on);
+        if (ch) { Native.haptic("tick"); Sfx.play(drag.on ? "mark" : "unmark"); }
+        if (ch && drag.on && wrongMark(y, x)) { drag = null; return; }
+        if (ch) drag.changes.push(ch);
+        render();
+      }
+    }
+    const c = cellAt(e.clientX, e.clientY);
+    if (!c || drag.visited.has(c) || !boardEl.contains(c)) return;
+    drag.visited.add(c);
+    const y = +c.dataset.y, x = +c.dataset.x;
+    const ch = setMark(y, x, drag.on);
+    if (!ch) return;
+    Native.haptic("tick"); Sfx.play(drag.on ? "mark" : "unmark");
+    if (drag.on && wrongMark(y, x)) { endDrag(); return; } // stop painting after a wrong X
+    drag.changes.push(ch); render();
+  });
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const d = drag; drag = null;
+    if (d.moving) { pushUndo(d.changes); render(); return; }
+    // a plain tap: wait out the rest of the double-tap window before placing the X
+    if (e?.type === "pointercancel" || isMole(S.cells[d.y][d.x])) return;
+    const wait = Math.max(0, DOUBLE_TAP_MS - (performance.now() - d.t));
+    pending = { y: d.y, x: d.x, timer: setTimeout(commitPending, wait) };
+  }
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  boardEl.addEventListener("contextmenu", e => e.preventDefault());
+  boardEl.addEventListener("click", e => e.preventDefault());
+  boardEl.addEventListener("keydown", e => {
+    const c = e.target.closest(".cell"); if (!c) return;
+    let y = +c.dataset.y, x = +c.dataset.x;
+    const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (mv) { e.preventDefault(); y = Math.min(S.n - 1, Math.max(0, y + mv[0])); x = Math.min(S.n - 1, Math.max(0, x + mv[1])); boardEl.children[y * S.n + x].focus(); }
+    else if (e.key === " " || e.key === "x" || e.key === "X") { e.preventDefault(); if (S.over) return; const ch = setMark(y, x, S.cells[y][x] !== "flag"); if (ch) { S.started = true; if (!wrongMark(y, x)) { pushUndo([ch]); render(); Sfx.play(ch[2] === "flag" ? "unmark" : "mark"); } } }
+    else if (e.key === "Enter") { e.preventDefault(); dig(y, x); }
+  });
+
+  // ---------- tools ----------
+  $("tUndo").onclick = () => {
+    if (S.over || !S.undo.length) return;
+    for (const [y, x, prev] of S.undo.pop().reverse()) if (!isMole(S.cells[y][x])) S.cells[y][x] = prev;
+    say(""); render(); Sfx.play("undo");
+  };
+  $("tClear").onclick = () => {
+    if (S.over) return;
+    const changes = [];
+    for (let y = 0; y < S.n; y++) for (let x = 0; x < S.n; x++) { const ch = setMark(y, x, false); if (ch) changes.push(ch); }
+    pushUndo(changes); say(changes.length ? "Cleared all X's. Undo brings them back." : ""); render(); if (changes.length) Sfx.play("undo");
+  };
+  $("tHint").onclick = useHint;
+  $("tSniff").onclick = async () => {
+    if (S.over || adBusy) return;
+    if (![...Array(S.n).keys()].some(y => !isMole(S.cells[y][S.sol[y]]))) return;
+    const note = await payWithAd("sniff", "sniff");
+    if (note === null || S.over) return;
+    const rows = [...Array(S.n).keys()].filter(y => !isMole(S.cells[y][S.sol[y]]));
+    const y = rows[Math.floor(Math.random() * rows.length)];
+    S.started = true; S.cells[y][S.sol[y]] = "mole"; say(note + "Sniffed out a mole."); render(); digFx(y, S.sol[y]); Sfx.play("sniff"); Native.haptic("dig");
+    if (found() === S.n) win();
+  };
+  $("tRestart").onclick = () => newGame(S.level);
+  $("toLevels").onclick = () => { Sfx.play("ui"); showView("levels"); };
+  $("levelsBack").onclick = () => { Sfx.play("ui"); showView("home"); };
+  $("openLevels").onclick = () => { Sfx.play("ui"); showView("levels"); };
+  $("play").onclick = () => { showView("game"); newGame(nextLevel()); };
+
+  // ---------- progress (kept in this browser only) ----------
+  const KEY = "molepatch.progress.v1";
+  let progress = { best: {} };
+  try { progress = JSON.parse(localStorage.getItem(KEY)) || progress; progress.best ||= {}; } catch { }
+  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false }, progress.settings);
+  progress.settings = settings;
+  Sfx.setEnabled(() => settings.sound);
+  Native.allow = () => settings.haptics;
+  function saveProgress() { const json = JSON.stringify(progress); try { localStorage.setItem(KEY, json); } catch { } Native.save(KEY, json); }
+  // in the app, merge native storage (the durable copy) into whatever the web view still has
+  Native.load(KEY).then(json => {
+    if (!json) return;
+    try {
+      const data = JSON.parse(json), saved = data.best || {};
+      for (const l in saved) progress.best[l] = Math.max(progress.best[l] || 0, saved[l]);
+      Object.assign(settings, data.settings || {});
+    } catch { return; }
+    if (S) render();
+    if (view === "home") renderHome(); else if (view === "levels") renderLevels();
+  });
+  const cleared = l => (progress.best[l] || 0) > 0;
+  const unlocked = l => l <= 1 || cleared(l - 1);
+  const isFirstGame = () => S?.level === 1 && !cleared(1); // first-time help on Level 1
+  function nextLevel() {
+    for (let l = 1; l <= LAST_LEVEL; l++) if (!cleared(l)) return l;
+    return LAST_LEVEL;
+  }
+
+  // ---------- screens ----------
+  let view = "home";
+  function showView(v) {
+    view = v;
+    if (v !== "game") hideOverlay();
+    $("home").hidden = v !== "home"; $("levels").hidden = v !== "levels"; $("app").hidden = v !== "game";
+    replay($({ home: "home", levels: "levels", game: "app" }[v]), "view-in");
+    if (v === "home") renderHome();
+    if (v === "levels") renderLevels();
+    window.scrollTo(0, 0);
+  }
+  function renderHome() {
+    const n = nextLevel(), done = Object.keys(progress.best).filter(l => +l > 0 && cleared(+l)).length;
+    $("playSub").textContent = `Level ${n} · ${levelInfo(n).world.name}`;
+    $("progress").textContent = done ? `${done} of ${LAST_LEVEL} levels cleared` : "";
+  }
+  const heartsRow = lives => `<span class="stars">${[0, 1, 2].map(i => `<svg class="${i < lives ? "" : "off"}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("")}</span>`;
+  function tile(level, extra = "") {
+    const open = unlocked(level), best = progress.best[level] || 0, isNext = level === nextLevel() && !cleared(level);
+    return `<button class="tile${open ? "" : " locked"}${isNext ? " next" : ""}${extra}" type="button" data-level="${level}" ${open ? "" : "aria-disabled=\"true\""}
+      aria-label="${levelName(level)}${open ? (best ? `, cleared with ${best} hearts` : "") : ", locked"}">
+      ${level}${open ? (best ? heartsRow(best) : "") : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>`}</button>`;
+  }
+  function renderLevels() {
+    let html = "";
+    for (const w of WORLDS) {
+      const sizes = [...new Set(w.sizes)], range = sizes.length > 1 ? `${sizes[0]}×${sizes[0]} to ${sizes.at(-1)}×${sizes.at(-1)}` : `${sizes[0]}×${sizes[0]}`;
+      const tiles = [];
+      for (let l = w.from; l <= w.to; l++) tiles.push(tile(l));
+      html += `<div class="world" style="--wc:var(${w.color})"><h2>${w.name} <small>Levels ${w.from}–${w.to} · ${range}</small></h2><p>${w.desc}</p><div class="tiles">${tiles.join("")}</div></div>`;
+    }
+    $("worlds").innerHTML = html;
+    requestAnimationFrame(() => $("worlds").querySelector(".tile.next")?.scrollIntoView({ block: "center" }));
+  }
+  $("worlds").addEventListener("click", e => {
+    const t = e.target.closest(".tile"); if (!t) return;
+    if (t.classList.contains("locked")) { replay(t, "bonk-tile"); Sfx.play("unmark"); return; }
+    showView("game"); newGame(+t.dataset.level);
+  });
+
+  // ---------- settings sheet ----------
+  const SWITCHES = { sSound: "sound", sHaptics: "haptics", sTimer: "timer", sLabels: "labels" };
+  let resetArmed = null;
+  function openSettings() {
+    for (const [id, key] of Object.entries(SWITCHES)) $(id).checked = settings[key];
+    $("rowHaptics").hidden = !Native.isNative;
+    disarmReset();
+    $("settings").hidden = false; Sfx.play("ui"); $("setClose").focus();
+  }
+  function closeSettings() { $("settings").hidden = true; disarmReset(); }
+  function disarmReset() { clearTimeout(resetArmed); resetArmed = null; $("sReset").textContent = "Reset progress"; }
+  ["gearHome", "gearLevels", "gearGame"].forEach(id => $(id).onclick = openSettings);
+  $("setClose").onclick = closeSettings;
+  $("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("settings").hidden) closeSettings(); });
+  for (const [id, key] of Object.entries(SWITCHES)) $(id).addEventListener("change", () => {
+    settings[key] = $(id).checked; saveProgress();
+    if (key === "timer" && settings.timer && S && !S.over) S.time = S.timeMax;
+    Sfx.play("toggle"); if (key === "haptics") Native.haptic("tick");
+    if (S) render();
+  });
+  $("sReset").onclick = () => {
+    if (!resetArmed) { $("sReset").textContent = "Tap again to erase all progress"; resetArmed = setTimeout(disarmReset, 4000); return; }
+    disarmReset(); progress.best = {}; saveProgress(); Sfx.play("undo");
+    $("sReset").textContent = "Progress erased";
+    if (view === "home") renderHome(); else if (view === "levels") renderLevels();
+  };
+
+  window.claude?.hot?.snapshot?.(() => ({ S, view }));
+  const saved = window.claude?.hot?.data;
+  if (saved?.S?.n && saved.S.undo && saved.S.level >= 1) { S = saved.S; showView(saved.view || "game"); render(true); }
+  else { newGame(nextLevel()); showView("home"); }
+  if (Native.isNative && Native.plugins.AdMob) startAds();
+})();
+</script>
