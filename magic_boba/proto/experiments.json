@@ -1,0 +1,291 @@
+[
+  {
+    "id": "X1",
+    "title": "Fat Jar: pairs",
+    "note": "Experimental: the fat jar only takes and gives two layers at a time.",
+    "tier": "normal",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "MTSS",
+      "SMSM",
+      "GTTG",
+      "TGGM",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      6
+    ],
+    "kind": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "pairs"
+    ],
+    "stats": {
+      "optimal": 12,
+      "target": 12,
+      "branching": 3.19,
+      "statesSearched": 626,
+      "casualStuckPct": 12,
+      "randomPlayStuckPct": 25,
+      "seed": 3
+    },
+    "solution": [
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        5,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "X2",
+    "title": "Fat Jar: one-way",
+    "note": "Experimental: whatever goes into the fat jar stays there.",
+    "tier": "tough",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "GSBM",
+      "MGSS",
+      "GGMT",
+      "TTBB",
+      "BTSM",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "kind": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "oneway"
+    ],
+    "stats": {
+      "optimal": 13,
+      "target": 13,
+      "branching": 3.14,
+      "statesSearched": 1738,
+      "casualStuckPct": 25,
+      "randomPlayStuckPct": 20,
+      "seed": 34
+    },
+    "solution": [
+      [
+        1,
+        5
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        6
+      ]
+    ]
+  },
+  {
+    "id": "X3",
+    "title": "Fat Jar: pairs+",
+    "note": "Experimental: pairs, with pearls and a half jar.",
+    "tier": "normal",
+    "mode": "sort",
+    "cap": 4,
+    "cups": [
+      "STMM",
+      "GGGS",
+      "PM",
+      "TGSM",
+      "PPTT",
+      "PS",
+      "",
+      ""
+    ],
+    "caps": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      2,
+      4,
+      6
+    ],
+    "kind": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "pairs"
+    ],
+    "stats": {
+      "optimal": 13,
+      "target": 14,
+      "statesSearched": 154,
+      "casualStuckPct": 0,
+      "randomPlayStuckPct": 4,
+      "seed": 1
+    },
+    "solution": [
+      [
+        0,
+        2
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        5,
+        3
+      ]
+    ]
+  }
+]

@@ -1,0 +1,183 @@
+// Run: node magic_boba/proto/engine.test.js
+const assert = require('assert');
+const B = require('./engine');
+let n = 0;
+const t = (name, fn) => { fn(); n++; console.log('  ✓', name); };
+const lvl = (cups, extra = {}) => ({ cups, cap: 4, mode: 'sort', ...extra });
+const move = (cups, m) => B.applyMove(B.initState(lvl(cups)), m).cups;
+
+t('liquid pours onto same liquid', () => assert.deepStrictEqual(move(['TT', 'T'], [0, 1]), ['', 'TTT']));
+t('liquid refused on different liquid', () => assert.ok(!B.legalMoves(B.initState(lvl(['T', 'M']))).some(([a, b]) => a === 0 && b === 1)));
+t('pearls sink under liquid', () => assert.deepStrictEqual(move(['P', 'MM'], [0, 1]), ['', 'PMM']));
+t('soda floats onto anything', () => assert.deepStrictEqual(move(['F', 'TM'], [0, 1]), ['', 'TMF']));
+t('liquid slides under soda onto matching liquid', () => assert.deepStrictEqual(move(['M', 'TMF'], [0, 1]), ['', 'TMMF']));
+t('liquid refused when the layer under the soda differs', () =>
+  assert.ok(!B.legalMoves(B.initState(lvl(['T', 'MF']))).some(([a, b]) => a === 0 && b === 1)));
+t('liquid onto soda-only cup goes to the bottom', () => assert.deepStrictEqual(move(['T', 'FF'], [0, 1]), ['', 'TFF']));
+t('pearls sink below liquid and soda', () => assert.deepStrictEqual(move(['P', 'TF'], [0, 1]), ['', 'PTF']));
+t('pour amount limited by space', () => assert.deepStrictEqual(move(['TTT', 'TT'], [0, 1]), ['T', 'TTTT']));
+t('landIndex: liquid under soda', () => assert.strictEqual(B.landIndex('PTF', 'T'), 2));
+t('small vial leftovers do not win', () => assert.ok(!B.isWon({ cups: ['TTTT', 'MM', 'MM'], caps: [4, 4, 2], cap: 4, mode: 'sort' })));
+t('orders: a customer takes the matching jar and it leaves the shelf', () => {
+  const s = B.initState({ cups: ['TTT', 'MT', ''], cap: 4, mode: 'orders', orders: ['TTTT', 'MMMM'], slots: 1 });
+  const n = B.applyMove(s, [1, 0]); // pour the T onto TTT -> TTTT -> served
+  assert.deepStrictEqual(n.cups, ['', 'M', ''], 'the served jar leaves an empty slot; nothing shifts');
+  assert.strictEqual(n.caps[0], 0, 'the slot takes nothing');
+  assert.ok(!B.legalMoves(n).some(([a, b]) => b === 0));
+  assert.deepStrictEqual(n.open.map((o) => o.i), [1]);
+});
+t('orders: no pouring into customers any more', () => {
+  const s = B.initState({ cups: ['TT', 'TT'], cap: 4, mode: 'orders', orders: ['TTTT'], slots: 1 });
+  assert.ok(B.legalMoves(s).every(([, b]) => typeof b === 'number'));
+});
+t('orders: a newly arrived customer takes a ready jar at once', () => {
+  const s = B.initState({ cups: ['TTT', 'T', 'MMMM'], cap: 4, mode: 'orders', orders: ['TTTT', 'MMMM'], slots: 1 });
+  const n = B.applyMove(s, [1, 0]);
+  assert.deepStrictEqual(n.cups, ['', '', '']);
+  assert.ok(B.isWon(n));
+});
+t('orders: layered recipe must match exactly', () => {
+  const s = B.initState({ cups: ['P', 'TTT', ''], cap: 4, mode: 'orders', orders: ['PTTT'], slots: 1 });
+  const n = B.applyMove(s, [0, 1]); // pearls sink under the taro -> PTTT
+  assert.ok(B.isWon(n));
+});
+t('orders: a layered drink can be built for a waiting customer (milk onto tea)', () => {
+  const s = B.initState({ cups: ['KK', 'WW', ''], cap: 4, mode: 'orders', orders: ['KKWW'], slots: 1 });
+  assert.ok(B.legalMoves(s).some(([a, b]) => a === 1 && b === 0), 'milk onto tea allowed: it starts the order');
+  assert.ok(B.isWon(B.applyMove(s, [1, 0])));
+});
+t('orders: mixing that builds no order is still refused', () => {
+  const s = B.initState({ cups: ['KK', 'TT', ''], cap: 4, mode: 'orders', orders: ['KKWW'], slots: 1 });
+  assert.ok(!B.legalMoves(s).some(([a, b]) => a === 1 && b === 0));
+});
+t('odd jars: half and single jars must end empty', () => {
+  assert.ok(!B.isWon({ cups: ['TTTT', 'MM', 'MM'], caps: [4, 2, 2], cap: 4, mode: 'sort' }));
+  assert.ok(B.isWon({ cups: ['TTTT', 'MMMM', '', ''], caps: [4, 4, 2, 1], cap: 4, mode: 'sort' }));
+});
+t('long flavours: six layers fill the tall jar, or a cup plus a half jar; five need the single jar', () => {
+  const S = (cups, caps) => ({ cups, caps, cap: 4, mode: 'sort' });
+  assert.ok(B.isWon(S(['TTTTTT', 'MMMM', ''], [6, 4, 4])), 'six in the tall jar');
+  assert.ok(!B.isWon(S(['MMMM', 'TTTT', 'TT'], [6, 4, 4])), 'not four in a cup and two loose');
+  assert.ok(!B.isWon(S(['MMMM', 'TTTT', ''], [6, 4, 4])), 'four in the tall jar is not done any more');
+  assert.ok(B.isWon(S(['TTTT', 'TT', 'MMMM'], [4, 2, 4])), 'cup + half jar');
+  assert.ok(B.isWon(S(['TTTT', 'T', 'MMMM'], [4, 1, 4])), 'cup + single jar');
+});
+t('a cup only counts as done (and stays put) once its whole flavour is finished', () => {
+  const s = B.initState({ cups: ['TTTT', 'TT', 'MMMM', ''], caps: [4, 4, 4, 6], cap: 4, mode: 'sort' });
+  assert.deepStrictEqual(B.finished(s), [false, false, true, false]);
+  assert.ok(B.legalMoves(s).some(([a, b]) => a === 0 && b === 3), 'four of six can still move to the tall jar');
+  assert.strictEqual(B.progress(s), 1);
+});
+t('cracked cup: each pour in or out uses one; at 0 it is spent', () => {
+  let s = B.initState({ cups: ['TT', 'T', '', ''], cap: 4, mode: 'sort', uses: [-1, -1, 2, -1] });
+  s = B.applyMove(s, [0, 2]);                       // in: 2 -> 1
+  assert.strictEqual(s.uses[2], 1);
+  s = B.applyMove(s, [1, 2]);                       // in: 1 -> 0
+  assert.strictEqual(s.uses[2], 0);
+  assert.ok(!B.legalMoves(s).some(([a, b]) => a === 2 || b === 2), 'spent cup is out of play');
+});
+t('locked cup opens after enough cups are finished', () => {
+  const s = B.initState({ cups: ['TTT', 'T', 'GM', ''], cap: 4, mode: 'sort', lock: [0, 0, 0, 1] });
+  assert.ok(B.isLocked(s, 3));
+  assert.ok(!B.legalMoves(s).some(([a, b]) => b === 3), 'locked: nothing goes in');
+  const n = B.applyMove(s, [1, 0]);                 // finish TTTT
+  assert.strictEqual(B.progress(n), 1);
+  assert.ok(!B.isLocked(n, 3) && B.legalMoves(n).some(([a, b]) => a === 2 && b === 3));
+});
+t('locked cup opens after a customer is served', () => {
+  let s = B.initState({ cups: ['TTT', 'T', 'MM', 'MM'], cap: 4, mode: 'orders', orders: ['TTTT', 'MMMM'], slots: 1, lock: [0, 0, 0, 1] });
+  assert.ok(!B.legalMoves(s).some(([a, b]) => a === 3 || b === 3));
+  s = B.applyMove(s, [1, 0]);                       // serve the taro
+  assert.ok(B.legalMoves(s).some(([a, b]) => a === 3 && b === 2), 'unlocked after the first serve');
+});
+t('locks and uses are part of the solver key (cups with different limits are not the same)', () => {
+  const a = B.initState({ cups: ['T', 'T'], cap: 4, mode: 'sort', uses: [1, -1] });
+  const b = B.initState({ cups: ['T', 'T'], cap: 4, mode: 'sort', uses: [-1, -1] });
+  assert.notStrictEqual(B.key(a), B.key(b));
+});
+t('fat jar (pairs): pours in and out move exactly 2', () => {
+  const s = B.initState({ cups: ['TTT', 'M', ''], caps: [4, 4, 6], cap: 4, mode: 'sort', kind: ['', '', 'pairs'] });
+  assert.ok(!B.legalMoves(s).some(([a, b]) => a === 1 && b === 2), 'a single layer cannot go in');
+  const n = B.applyMove(s, [0, 2]);
+  assert.deepStrictEqual(n.cups, ['T', 'M', 'TT'], 'exactly two moved');
+  assert.strictEqual(B.pourAmount(n, 2, 0), 2);
+});
+t('fat jar (pairs): a lone layer on top is stuck until paired', () => {
+  const s = B.initState({ cups: ['TT', 'M', 'TTM'], caps: [4, 4, 6], cap: 4, mode: 'sort', kind: ['', '', 'pairs'] });
+  assert.ok(!B.legalMoves(s).some(([a]) => a === 2), 'top run of 1: nothing can leave');
+});
+t('fat jar (one-way): in yes, out never', () => {
+  const s = B.initState({ cups: ['TT', 'M', 'GG'], caps: [4, 4, 6], cap: 4, mode: 'sort', kind: ['', '', 'oneway'] });
+  assert.ok(B.legalMoves(s).some(([a, b]) => a === 0 && b === 2) === false, 'T onto G refused by the normal rule');
+  const t2 = B.initState({ cups: ['GG', 'M', 'GG'], caps: [4, 4, 6], cap: 4, mode: 'sort', kind: ['', '', 'oneway'] });
+  assert.ok(B.legalMoves(t2).some(([a, b]) => a === 0 && b === 2));
+  assert.ok(!B.legalMoves(t2).some(([a]) => a === 2));
+});
+t('fast solver finds a solution on a big shelf the exact solver gives up on', () => {
+  const lvl = { cups: ['TMGS', 'BRLK', 'MGSB', 'RLKT', 'GSBR', 'LKTM', 'SBRL', 'KTMG', '', ''], cap: 4, mode: 'sort' };
+  const fast = B.solveAny(lvl, 300000);
+  assert.ok(fast.solvable, 'fast solver proves it');
+  let st = B.initState(lvl); for (const m of fast.path) st = B.applyMove(st, m);
+  assert.ok(B.isWon(st), 'and its path really wins');
+});
+t('solver solves a soda level', () => {
+  const r = B.solve(lvl(['TTFF', 'MTFF', 'MMT', 'M']));
+  assert.ok(r.solvable);
+});
+t('endless: fair deliveries (everything an opened customer needs has arrived), no lost layers, deterministic', () => {
+  const E = require('./endless.js');
+  for (let seed = 1; seed <= 40; seed++) {
+    const { level, run } = E.start(seed);
+    let s = B.initState(level);
+    assert.strictEqual(E.servedOf(s), 0, 'nothing is served before the first pour');
+    let r = seed; const rnd = () => ((r = (r * 1103515245 + 12345) >>> 0) / 4294967296);
+    for (let step = 0; step < 600; step++) {
+      const moves = B.legalMoves(s);
+      if (!moves.length) break;
+      const before = E.servedOf(s);
+      s = B.applyMove(s, moves[Math.floor(rnd() * moves.length)]);
+      const served = E.servedOf(s) - before;
+      if (served) {
+        s = E.deliver(run, s).state;
+        assert.ok(!s.caps.includes(0), 'every emptied spot gets a cup');
+        for (let k = 0; k <= s.next; k++) assert.strictEqual((run.owed[k] || []).length, 0, `customer ${k}'s layers all delivered before they step up`);
+        // layers on the shelf = everything delivered for customers not yet served (nothing lost or duplicated)
+        const want = {}, have = {};
+        for (let k = 0; k < run.orders.length; k++) {
+          if (k < s.next && !s.open.some((o) => o.i === k)) continue; // already served (customers can be served in any order)
+          const got = run.orders[k].split(''); for (const c of run.owed[k] || []) got.splice(got.indexOf(c), 1);
+          for (const c of got) want[c] = (want[c] || 0) + 1;
+        }
+        for (const c of s.cups.join('')) have[c] = (have[c] || 0) + 1;
+        assert.deepStrictEqual(have, want, 'seed ' + seed + ' step ' + step);
+      }
+    }
+  }
+  assert.deepStrictEqual(E.start(7).level.cups, E.start(7).level.cups, 'same seed, same run');
+  assert.ok(E.stage(0).spare === 3 && E.stage(60).spare === 2 && E.stage(100).spare === 1, 'spare room shrinks');
+  assert.ok(E.stage(0).horizon === 1 && E.stage(40).horizon === 8, 'deliveries reach further ahead');
+});
+const L = require('./levels.json');
+t(`all ${L.length} shipped solutions replay to a win`, () => {
+  for (const l of L) { let s = B.initState(l); for (const m of l.solution) s = B.applyMove(s, m); assert.ok(B.isWon(s), l.id); }
+});
+t('fat-jar experiments replay to a win', () => {
+  const X = JSON.parse(require('fs').readFileSync(__dirname + '/experiments.json', 'utf8'));
+  for (const l of X) { let s = B.initState(l); for (const m of l.solution) s = B.applyMove(s, m); assert.ok(B.isWon(s), l.id); }
+});
+t('a year of Daily Brews: every one replays to a win, varies, and is stable per date', () => {
+  const D = require('./daily.js');
+  const seen = new Set();
+  for (let k = 0; k < 366; k++) {
+    const date = D.today(new Date(2027, 0, 1 + k));
+    const l = D.brew(L, date);
+    let s = B.initState(l); for (const m of l.solution) s = B.applyMove(s, m); assert.ok(B.isWon(s), date);
+    seen.add(l.baseId + l.cups.join());
+    assert.deepStrictEqual(D.brew(L, date), l, 'same date, same brew');
+  }
+  assert.ok(seen.size > 300, 'days differ: ' + seen.size);
+});
+t('every mechanic, once introduced, comes back within 8 levels, all the way to the end', () => {
+  assert.deepStrictEqual(require('./concepts').coverage(L), []);
+});
+console.log(`${n} tests passed`);

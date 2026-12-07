@@ -1,0 +1,12 @@
+magic_boba/proto/levels.cache*.json
+# XcodeGen output (regenerate with `xcodegen generate` in magic_boba/ios)
+magic_boba/ios/MagicBoba.xcodeproj/
+magic_boba/ios/MagicBoba/Info.plist
+# Magic Boba shipping: App Store Connect API key (never commit it) and build output
+magic_boba/fastlane/asc_api_key.json
+magic_boba/fastlane/*.p8
+magic_boba/fastlane/report.xml
+magic_boba/fastlane/README.md
+magic_boba/fastlane/screenshots/
+magic_boba/ios/output/
+magic_boba/node_modules/
