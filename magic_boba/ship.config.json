@@ -1,0 +1,52 @@
+{
+  "_comment": "Every Magic Boba release setting in one place. `npm run apply` (also run by `npm run ship`) writes these into ios/project.yml, the StoreKit test file, the store text and the privacy/support pages. Values marked TODO must be replaced before the first ship; the ship stops while any are left.",
+  "appName": "Magic Boba",
+  "bundleId": "com.bonepile.magicboba",
+  "ascAppId": "6843879695",
+  "teamId": "35NS844KDQ",
+  "xcodeproj": "ios/MagicBoba.xcodeproj",
+  "projectYml": "ios/project.yml",
+  "scheme": "MagicBoba",
+  "outputName": "MagicBoba",
+  "minBuildNumber": 1,
+  "links": {
+    "privacy": "https://zzakdim.github.io/magicboba/privacy.html",
+    "support": "https://zzakdim.github.io/magicboba/support.html",
+    "marketing": "https://zzakdim.github.io/magicboba/",
+    "supportEmail": "pupblastsupport@gmail.com"
+  },
+  "copyright": "2026 Eric F Wu",
+  "ship": {
+    "test": "node proto/engine.test.js",
+    "prepare": []
+  },
+  "ios": {
+    "iphoneOnly": true,
+    "ads": {
+      "enabled": true,
+      "admobAppId": "ca-app-pub-6694593592282571~6427454659",
+      "rewardedAdUnitId": "ca-app-pub-6694593592282571/1965465463",
+      "skadnetworkFile": "ios/skadnetwork-ids.txt"
+    }
+  },
+  "iaps": {
+    "reviewNote": "Tap the vial button under the shelf during any level. Without the Vial Pass it offers an optional rewarded ad for a bonus vial; the Vial Pass offer is in Settings > Vial Pass. Restore purchases is in Settings.",
+    "screenshot": "store/iap/vial-pass.png",
+    "products": [
+      {
+        "key": "vialpass",
+        "id": "com.bonepile.magicboba.vialpass",
+        "ref": "Vial Pass",
+        "type": "NON_CONSUMABLE",
+        "price": "2.99",
+        "familySharable": true,
+        "names": {
+          "en-US": [
+            "Vial Pass",
+            "Bonus vials without watching ads"
+          ]
+        }
+      }
+    ]
+  }
+}

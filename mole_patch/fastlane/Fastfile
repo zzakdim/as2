@@ -1,0 +1,174 @@
+# Mole Patch release automation. Run from mole_patch/:  bundle exec fastlane <lane>
+# Credentials come from fastlane/.env (see .env.example).
+#
+#   setup      once: register the bundle ID and create the App Store Connect app (Apple ID login)
+#   privacy    upload App Privacy answers from app_privacy_details.json (Apple ID login)
+#   listing    screenshots + text + categories + age rating + price (API key)
+#   beta       build, sign, upload to TestFlight (API key)
+#   release    submit the latest TestFlight build for App Review (API key)
+default_platform(:ios)
+
+XCODEPROJ = "ios/App/App.xcodeproj"
+
+platform :ios do
+  def api_key
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH")
+    )
+  end
+
+  def bundle_id
+    ENV["APP_IDENTIFIER"] || "app.molepatch.game"
+  end
+
+  desc "Once: register the bundle ID and create the app record. Apple's API can't create apps, so this logs in with your Apple ID (2FA once)."
+  lane :setup do
+    create_app_online(
+      username: ENV.fetch("FASTLANE_USER"),
+      app_identifier: bundle_id,
+      app_name: "Mole Patch",
+      language: "en-US",
+      sku: "molepatch-ios-1",
+      platforms: ["ios"],
+      team_id: ENV["TEAM_ID"]
+    )
+  end
+
+  desc "Upload App Privacy answers. Apple's API key can't do this, so it logs in with your Apple ID."
+  lane :privacy do
+    begin
+      upload_app_privacy_details_to_app_store(
+        username: ENV.fetch("FASTLANE_USER"),
+        app_identifier: bundle_id,
+        json_path: "fastlane/app_privacy_details.json"
+      )
+    rescue => e
+      raise unless e.message.include?("binary indicates that your app tracks users")
+      UI.user_error!("Apple won't drop the tracking declaration while your newest processed build still asks to track. " \
+                     "Run `fastlane beta`, wait for the 'finished processing' email, run `fastlane release` " \
+                     "(it attaches the new build), then run `fastlane privacy` again.")
+    end
+  end
+
+  # Real AdMob IDs live in fastlane/.env (never committed), so a fresh checkout or `git reset` can't lose them.
+  # Info.plist gets the app ID here; tools/build_web.js puts the ad unit IDs into the game.
+  # Also refuses to build if the tracking-prompt text is back in Info.plist (the app does not track).
+  private_lane :check_release_config do
+    # Ruby in a Fastfile runs from inside fastlane/, while actions run from the project folder: try both.
+    plist_path = ["../ios/App/App/Info.plist", "ios/App/App/Info.plist"].find { |p| File.exist?(p) } ||
+                 UI.user_error!("Can't find ios/App/App/Info.plist. Run fastlane from the mole_patch folder.")
+    plist = Xcodeproj::Plist.read_from_path(plist_path)
+    if plist.key?("NSUserTrackingUsageDescription")
+      UI.user_error!("#{plist_path} still has NSUserTrackingUsageDescription. Mole Patch does not track; remove it (or `git checkout` that file) and run again.")
+    end
+    ids = %w[ADMOB_APP_ID ADMOB_HINT_UNIT ADMOB_SNIFF_UNIT].map { |k| [k, ENV[k].to_s.strip] }.to_h
+    if ids.values.all?(&:empty?)
+      UI.important("No ADMOB_* IDs in fastlane/.env: this build shows Google's TEST ads and earns nothing.")
+    elsif ids.values.any?(&:empty?)
+      UI.user_error!("Set all three of ADMOB_APP_ID, ADMOB_HINT_UNIT and ADMOB_SNIFF_UNIT in fastlane/.env (missing: #{ids.select { |_, v| v.empty? }.keys.join(', ')})")
+    else
+      plist["GADApplicationIdentifier"] = ids["ADMOB_APP_ID"]
+      Xcodeproj::Plist.write_to_path(plist, plist_path)
+      UI.success("Using your AdMob IDs from fastlane/.env")
+    end
+  end
+
+  desc "Build the web game and copy it into the Xcode project"
+  lane :web do
+    sh("cd .. && npm run build && npx cap sync ios")
+  end
+
+  desc "Render App Store screenshots from the game"
+  lane :screenshots do
+    web
+    sh("cd .. && node tools/screenshots.js")
+  end
+
+  desc "Upload the store listing: screenshots, text, categories, age rating, price. No binary."
+  lane :listing do
+    screenshots
+    deliver(
+      api_key: api_key,
+      app_identifier: bundle_id,
+      skip_binary_upload: true,
+      overwrite_screenshots: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
+
+  desc "Build a signed App Store build and upload it to TestFlight"
+  lane :beta do
+    key = api_key
+    check_release_config
+    web
+    update_code_signing_settings(
+      path: XCODEPROJ, targets: ["App"], use_automatic_signing: true,
+      team_id: ENV.fetch("TEAM_ID"), bundle_identifier: bundle_id
+    )
+    increment_build_number(
+      xcodeproj: XCODEPROJ,
+      build_number: latest_testflight_build_number(api_key: key, app_identifier: bundle_id, initial_build_number: 0) + 1
+    )
+    # Signs with the Apple account signed in to Xcode (Xcode > Settings > Accounts). The API key can't use
+    # Apple's cloud-managed distribution certificate unless it has the Admin role, so it isn't passed here.
+    auth = "-allowProvisioningUpdates"
+    build_app(
+      project: XCODEPROJ,
+      scheme: "App",
+      configuration: "Release",
+      export_method: "app-store",
+      xcargs: auth,
+      export_xcargs: auth,
+      output_directory: "build",
+      clean: true
+    )
+    upload_to_testflight(api_key: key, app_identifier: bundle_id, skip_waiting_for_build_processing: true)
+  end
+
+  desc "Submit the latest TestFlight build for App Review. Waits for Apple to finish processing it first."
+  lane :release do
+    key = api_key
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: key)
+    app = Spaceship::ConnectAPI::App.find(bundle_id) || UI.user_error!("No app with bundle ID #{bundle_id} in App Store Connect")
+
+    # the newest upload, once Apple has processed it (usually 5-30 minutes after `beta`)
+    build_number = latest_testflight_build_number(api_key: key, app_identifier: bundle_id).to_s
+    build = nil
+    60.times do
+      build = Spaceship::ConnectAPI::Build.all(app_id: app.id, build_number: build_number, platform: "IOS").first
+      break if build&.processed?
+      UI.message("Waiting for Apple to finish processing build #{build_number}...")
+      sleep(30)
+    end
+    UI.user_error!("Build #{build_number} is still processing. Run `fastlane release` again in a few minutes.") unless build&.processed?
+    UI.user_error!("Build #{build_number} failed Apple's processing (#{build.processing_state}). Check your email from App Store Connect.") unless build.processing_state == "VALID"
+
+    # listing text, review notes, age rating and release type on the editable version
+    deliver(
+      api_key: key, app_identifier: bundle_id,
+      skip_binary_upload: true, skip_screenshots: true, submit_for_review: false,
+      automatic_release: true, run_precheck_before_submit: false, force: true
+    )
+
+    open_submission = app.get_in_progress_review_submission(platform: "IOS")
+    if open_submission && open_submission.state == "UNRESOLVED_ISSUES"
+      # After a rejection Apple keeps the old submission open; it is resubmitted from App Store Connect, not created anew.
+      version = app.get_edit_app_store_version(platform: "IOS") || UI.user_error!("No editable App Store version found")
+      version.select_build(build_id: build.id)
+      UI.success("Build #{build_number} is attached to version #{version.version_string}.")
+      UI.important("Apple still has the rejected submission open. Finish in App Store Connect: App Review > your submission > reply to the message > Resubmit to App Review.")
+    elsif open_submission
+      UI.user_error!("A review is already #{open_submission.state.downcase.tr('_', ' ')}. Nothing to submit.")
+    else
+      deliver(
+        api_key: key, app_identifier: bundle_id, build_number: build_number,
+        skip_binary_upload: true, skip_screenshots: true, skip_metadata: true,
+        submit_for_review: true, run_precheck_before_submit: false, force: true
+      )
+    end
+  end
+end

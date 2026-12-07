@@ -1,0 +1,10 @@
+{
+  "appId": "com.bonepile.molepatch",
+  "appName": "Mole Patch",
+  "webDir": "www",
+  "backgroundColor": "#eef2e6",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#eef2e6"
+  }
+}
