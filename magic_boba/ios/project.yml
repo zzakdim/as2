@@ -114,7 +114,7 @@ targets:
         # Your rewarded ad unit (empty = Google's test unit).
         BobaRewardedAdUnitID: "ca-app-pub-6694593592282571/1965465463"
         # Your interstitial ad unit, shown every 3 levels (empty = Google's test unit).
-        BobaInterstitialAdUnitID: ""
+        BobaInterstitialAdUnitID: "ca-app-pub-6694593592282571/3585612392"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bonepile.magicboba
