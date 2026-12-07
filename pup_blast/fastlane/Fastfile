@@ -1,0 +1,35 @@
+# Build the iPhone app and upload it to App Store Connect, no Xcode clicking. Run from pup_blast/:
+#   fastlane ship        (or the whole flow: npm run ship)
+# Uses the same API key as deliver (fastlane/asc_api_key.json) and the team set in the Xcode project.
+# The build number is picked automatically: one higher than the newest build Apple has.
+default_platform(:ios)
+
+KEY = File.expand_path('asc_api_key.json', __dir__)
+PROJECT = File.expand_path('../ios/App/App.xcodeproj', __dir__)
+OUT = File.expand_path('../ios/App/output', __dir__)
+
+platform :ios do
+  desc 'Archive the App target and upload it to App Store Connect (shows up in TestFlight)'
+  lane :ship do
+    UI.user_error!('No fastlane/asc_api_key.json yet. Run: node scripts/asc-key.mjs <ISSUER_ID>') unless File.exist?(KEY)
+
+    latest = latest_testflight_build_number(api_key_path: KEY, app_identifier: 'com.bonepile.pupblast', initial_build_number: 0)
+    build = [latest.to_i + 1, 4].max
+    UI.message("Build number #{build}")
+
+    build_app(
+      project: PROJECT,
+      scheme: 'App',
+      configuration: 'Release',
+      export_method: 'app-store',
+      output_directory: OUT,
+      output_name: 'PupBlast.ipa',
+      clean: true,
+      xcargs: "-allowProvisioningUpdates CURRENT_PROJECT_VERSION=#{build}",
+      export_xcargs: '-allowProvisioningUpdates'
+    )
+
+    upload_to_testflight(api_key_path: KEY, skip_waiting_for_build_processing: true)
+    UI.success("Build #{build} uploaded. Apple emails you when it has finished processing (15-30 min).")
+  end
+end
