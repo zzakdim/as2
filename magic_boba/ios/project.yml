@@ -110,9 +110,9 @@ targets:
           - SKAdNetworkIdentifier: 97r2b46745.skadnetwork
           - SKAdNetworkIdentifier: 3qcr597p9d.skadnetwork
         # Google Mobile Ads app ID (starts as Google's public TEST ID until ship.config.json has yours).
-        GADApplicationIdentifier: ca-app-pub-3940256099942544~1458002511
+        GADApplicationIdentifier: ca-app-pub-6694593592282571~6427454659
         # Your rewarded ad unit (empty = Google's test unit).
-        BobaRewardedAdUnitID: ""
+        BobaRewardedAdUnitID: "ca-app-pub-6694593592282571/1965465463"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bonepile.magicboba
