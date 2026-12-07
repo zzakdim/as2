@@ -1,10 +1,9 @@
-Nouveautés dans Pup Blast :
+Nouveautés de Pup Blast :
 
-• 3 nouveaux toutous : Dumpling l'Akita, Pretzel et Nacho
-• Friandises du jour : un calendrier de 7 jours avec une fouille gratuite le 7e jour
-• Un nouveau look pour beaucoup de vos toutous préférés
-• Des premiers niveaux plus doux, avec des pièces plus utiles quand vous êtes coincé
-• Chaque nouvelle mécanique du plateau commence par un petit tutoriel
-• Une grande fête quand vous obtenez 3 étoiles
-• Vibrations améliorées : sentez les pièces s'emboîter et les lignes se briser
-• Des animations plus fluides et plein de petites corrections
+• Plus de puissance ! 13 chiots ont des pouvoirs renforcés, pour que chacun vaille le coup
+• Dumpling, Clover, Ziggy et Domino vident maintenant 2 lignes d’un coup
+• Sprout retire 15 blocs, et le zigzag de Cocoa est deux fois plus large
+• Waffles et Pretzel tournent tes pièces pour qu’elles rentrent et rétrécissent les autres
+• Pickles, Nacho et Bean retirent plus de blocs
+• Disco vide une ligne de plus, et Duchess change les pièces bloquées après une annulation
+• Petites améliorations

@@ -1,10 +1,9 @@
 Novedades en Pup Blast:
 
-• 3 perritos nuevos: Dumpling el Akita, Pretzel y Nacho
-• Premios diarios: un calendario de 7 días con una excavación gratis el día 7
-• Nuevo look para muchos de tus perritos favoritos
-• Primeros niveles más amables, con piezas que ayudan cuando te atoras
-• Cada nueva mecánica del tablero empieza con una guía rápida
-• Una gran celebración al conseguir 3 estrellas
-• Vibración mejorada: siente cómo encajan las piezas y se rompen las líneas
-• Animaciones más fluidas y muchas pequeñas mejoras
+• ¡Más poder! 13 perritos tienen poderes más fuertes para que todos valgan la pena
+• Dumpling, Clover, Ziggy y Domino ahora quitan 2 líneas a la vez
+• Sprout quita 15 bloques y el zigzag de Cocoa es el doble de ancho
+• Waffles y Pretzel giran tus piezas para que encajen y achican las que no
+• Pickles, Nacho y Bean quitan más bloques
+• Disco quita una fila más y Duchess cambia las piezas atascadas al deshacer
+• Pequeñas mejoras

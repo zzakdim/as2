@@ -1,10 +1,9 @@
 Neu in Pup Blast:
 
-• 3 neue Welpen: Dumpling der Akita, Pretzel und Nacho
-• Tägliche Leckerlis: ein 7-Tage-Kalender mit einer Gratis-Grabung an Tag 7
-• Neuer Look für viele deiner Lieblingswelpen
-• Sanftere erste Level, mit hilfreicheren Teilen, wenn du feststeckst
-• Jede neue Spielfeld-Mechanik startet mit einer kurzen Anleitung
-• Eine große Feier, wenn du 3 Sterne holst
-• Bessere Vibration: Spüre, wie Teile einrasten und Reihen zerbrechen
-• Flüssigere Animationen und viele kleine Verbesserungen
+• Mehr Power! 13 Welpen haben stärkere Kräfte, damit sich jeder Welpe lohnt
+• Dumpling, Clover, Ziggy und Domino leeren jetzt 2 Reihen auf einmal
+• Sprout entfernt 15 Blöcke, und Cocoas Zickzack ist doppelt so breit
+• Waffles und Pretzel drehen deine Teile passend und verkleinern die, die nicht passen
+• Pickles, Nacho und Bean entfernen mehr Blöcke
+• Disco leert eine Reihe mehr, und Duchess tauscht nach dem Rückgängigmachen unpassende Teile
+• Kleine Verbesserungen
