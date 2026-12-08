@@ -145,8 +145,8 @@ final class GameViewController: UIViewController {
             }
         case "showInterstitial":
             let id = (body["id"] as? NSNumber)?.intValue ?? 0
-            Ads.interstitial.showInterstitial(from: self) { [weak self] in
-                self?.callGame("window.BobaNative.adResult(\(id), true, 'closed')")
+            Ads.interstitial.showInterstitial(from: self) { [weak self] shown in
+                self?.callGame("window.BobaNative.adResult(\(id), \(shown), '\(shown ? "closed" : "unavailable")')")
             }
         case "requestReview":
             if let scene = view.window?.windowScene { AppStore.requestReview(in: scene) }

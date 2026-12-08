@@ -1731,7 +1731,11 @@ function afterInterstitial(then) {
   if (!Native.has || sv.pass || isDev() || sv.sinceAd < INTERSTITIAL_EVERY) return then();
   sv.sinceAd = 0; Save.write();
   busy = true; A.pause(); track('interstitial', { id: level && level.id });
-  Native.showInterstitial('between_levels').then(() => { busy = false; A.resume(); then(); });
+  Native.showInterstitial('between_levels').then(({ ok }) => {
+    busy = false; A.resume();
+    if (!ok) { sv.sinceAd = INTERSTITIAL_EVERY; Save.write(); track('interstitial_unavailable', {}); } // none loaded yet: try again after the next win
+    then();
+  });
 }
 $('winNext').onclick = () => { A.tap(); afterInterstitial(winNext); };
 function winNext() {

@@ -12,10 +12,11 @@ protocol RewardedAdProvider: AnyObject {
     func showRewarded(from controller: UIViewController, completion: @escaping (AdOutcome) -> Void)
 }
 
-/// Full-screen ad between levels. `completion` runs once it is closed, or at once if none is ready.
+/// Full-screen ad between levels. `completion(shown)` runs once it is closed, or at once with
+/// `false` if none is ready.
 protocol InterstitialAdProvider: AnyObject {
     func start()
-    func showInterstitial(from controller: UIViewController, completion: @escaping () -> Void)
+    func showInterstitial(from controller: UIViewController, completion: @escaping (Bool) -> Void)
 }
 
 enum Ads {
@@ -56,8 +57,8 @@ final class SimulatedRewardedAd: RewardedAdProvider {
 final class SimulatedInterstitialAd: InterstitialAdProvider {
     func start() {}
 
-    func showInterstitial(from controller: UIViewController, completion: @escaping () -> Void) {
-        let ad = SimulatedAdViewController(message: "A real interstitial ad will play here\nonce AdMob is connected.", closeTitle: "Close") { _ in completion() }
+    func showInterstitial(from controller: UIViewController, completion: @escaping (Bool) -> Void) {
+        let ad = SimulatedAdViewController(message: "A real interstitial ad will play here\nonce AdMob is connected.", closeTitle: "Close") { _ in completion(true) }
         ad.modalPresentationStyle = .overFullScreen
         ad.modalTransitionStyle = .crossDissolve
         controller.present(ad, animated: true)
@@ -212,8 +213,10 @@ final class AdMobInterstitialProvider: NSObject, InterstitialAdProvider, FullScr
 
     private let adUnitID: String
     private var ad: InterstitialAd?
-    private var completion: (() -> Void)?
-    private var started = false   // never request an ad before consent is settled
+    private var completion: ((Bool) -> Void)?
+    private var started = false
+    private var loading = false
+    private var retryDelay: TimeInterval = 15   // never request an ad before consent is settled
 
     init(adUnitID: String) {
         self.adUnitID = adUnitID
@@ -222,17 +225,28 @@ final class AdMobInterstitialProvider: NSObject, InterstitialAdProvider, FullScr
     func start() { started = true; load() }
 
     private func load() {
-        guard started else { return }
+        guard started, !loading, ad == nil else { return }
+        loading = true
         InterstitialAd.load(with: adUnitID, request: Request()) { [weak self] ad, error in
-            if let error { print("Interstitial failed to load: \(error.localizedDescription)") }
-            self?.ad = ad
+            guard let self else { return }
+            self.loading = false
+            self.ad = ad
             ad?.fullScreenContentDelegate = self
+            if let error {
+                // No fill is common for a new ad unit: keep retrying, backing off up to 5 minutes.
+                print("Interstitial failed to load: \(error.localizedDescription)")
+                let delay = self.retryDelay
+                self.retryDelay = min(self.retryDelay * 2, 300)
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.load() }
+            } else {
+                self.retryDelay = 15
+            }
         }
     }
 
-    func showInterstitial(from controller: UIViewController, completion: @escaping () -> Void) {
+    func showInterstitial(from controller: UIViewController, completion: @escaping (Bool) -> Void) {
         guard let ad else {
-            completion()
+            completion(false)
             load()
             return
         }
@@ -240,15 +254,15 @@ final class AdMobInterstitialProvider: NSObject, InterstitialAdProvider, FullScr
         ad.present(from: controller)
     }
 
-    private func finish() {
-        completion?()
+    private func finish(shown: Bool) {
+        completion?(shown)
         completion = nil
         ad = nil
         load()
     }
 
-    func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) { finish() }
+    func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) { finish(shown: true) }
 
-    func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { finish() }
+    func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { finish(shown: false) }
 }
 #endif
