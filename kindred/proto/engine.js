@@ -74,8 +74,9 @@
     return catOf(top) === c; // a word of c, or c's own category card
   }
 
-  // Moves: ['draw'] | [from, to]; from = 'W' (waste) or column index; to = 'T' (the tray that takes
-  // it: the open one for its category, else the first empty one for a category card) or column index.
+  // Moves: ['draw'] | [from, to, tray?]; from = 'W' (waste) or column index; to = 'T' (the tray that
+  // takes it: the open one for its category; a category card goes to the empty tray `tray` if given,
+  // else the first empty one) or column index.
   function legalMoves(s) {
     const out = [];
     const C = s.cols.length;
@@ -104,13 +105,13 @@
     return legalMoves(s).some((x) => x[0] === m[0] && x[1] === m[1]);
   }
 
-  function fileIntoTray(s, cards) {
-    // cards: one category, optional category card first
+  function fileIntoTray(s, cards, pref) {
+    // cards: one category, optional category card first; pref: the empty tray the player chose
     const c = catOf(cards[0]);
     let t = trayOf(s, c);
     let words = cards;
     if (isCat(cards[0])) {
-      t = emptyTray(s);
+      t = pref != null && pref >= 0 && !s.trays[pref] ? pref : emptyTray(s);
       s.trays[t] = { c, n: 0 };
       words = cards.slice(1);
     }
@@ -141,7 +142,7 @@
       if (s.down[from] > 0 && s.down[from] >= len) { s.down[from] = Math.max(0, len - 1); if (len) info.flipped = from; }
     }
     info.cards = cards;
-    if (to === 'T') Object.assign(info, fileIntoTray(s, cards));
+    if (to === 'T') Object.assign(info, fileIntoTray(s, cards, m[2]));
     else s.cols[to].push(...cards);
     return s;
   }

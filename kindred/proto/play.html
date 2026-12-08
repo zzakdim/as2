@@ -82,6 +82,7 @@ button { font-family: inherit; color: inherit; }
 .levels { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 2px 2px; }
 .lv { width: 48px; height: 48px; border-radius: 10px; border: 2px solid var(--line); background: var(--paper); font-weight: 700; font-size: 18px; cursor: pointer; }
 .lv.done { background: var(--ink); color: var(--card); }
+.lv.done.g2, .lv.done.g1 { color: var(--ink); }
 .lv.next { background: var(--accent); color: #fff; border-color: var(--accent); }
 .lv:disabled { opacity: .35; cursor: default; }
 
@@ -113,12 +114,13 @@ button { font-family: inherit; color: inherit; }
 .card.down::after { content: ''; position: absolute; inset: 5px; border-radius: 6px; border: 1.5px solid rgba(255,250,240,.35);
   background: repeating-linear-gradient(45deg, rgba(255,250,240,.08) 0 3px, transparent 3px 9px); }
 .card.lift { z-index: 500 !important; transition: none; transform: scale(1.04); box-shadow: 0 10px 18px rgba(0,0,0,.25); }
+.card.sel { box-shadow: 0 0 0 4px var(--accent), 0 6px 12px rgba(0,0,0,.18); transform: translateY(-5px); }
 .card.shake { animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .card.flip { animation: flip .3s ease; }
 @keyframes flip { 0% { transform: scaleX(.05); } 100% { transform: scaleX(1); } }
-.card.hint, .tray.hint, .deckbtn.hint { box-shadow: 0 0 0 4px #e8b13a, 0 2px 0 rgba(42,41,51,.18); }
-.card.gone { opacity: 0; transform: scale(.55); }
+.card.hint, .tray.hint, .slot.hint, .deckbtn.hint { box-shadow: 0 0 0 4px #e8b13a, 0 2px 0 rgba(42,41,51,.18); }
+.card.gone { opacity: 0; transform: scale(.55); pointer-events: none; }
 .deckbtn { position: absolute; border-radius: 10px; border: 2px solid #1d2a44; background: var(--back); cursor: pointer; color: #fff; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-weight: 700; font-size: 15px; }
 .deckbtn::after { content: ''; position: absolute; inset: 5px; border-radius: 6px; border: 1.5px solid rgba(255,250,240,.35); background: repeating-linear-gradient(45deg, rgba(255,250,240,.08) 0 3px, transparent 3px 9px); pointer-events: none; }
 .deckbtn.empty { background: transparent; border: 2px dashed rgba(42,41,51,.4); color: var(--ink2); align-items: center; padding: 0; font-size: 30px; }
@@ -155,6 +157,11 @@ button { font-family: inherit; color: inherit; }
 .postcard svg { width: 100%; display: block; aspect-ratio: 3 / 2; }
 .postcard .cap { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 4px 0; font-size: calc(15px * var(--fs)); color: var(--ink2); }
 .postcard .cap b { font-family: var(--display); color: var(--ink); font-size: calc(19px * var(--fs)); }
+.stampline { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: calc(17px * var(--fs)); font-weight: 700; margin: 0 0 12px; }
+.tier { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: inline-block; flex: none; }
+.tier.t2, .lv.g2 { background: #e2b33c; }
+.tier.t1, .lv.g1 { background: #c9ccd3; }
+.tier.t0 { background: var(--card); }
 .learned { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 16px; }
 .learned span { border: 2px solid; border-radius: 999px; padding: 3px 10px; font-size: calc(14px * var(--fs)); font-weight: 700; }
 .toast { position: fixed; left: 50%; top: calc(64px + var(--safe-top)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; z-index: 1000; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center; }
@@ -206,6 +213,7 @@ button { font-family: inherit; color: inherit; }
 <div class="sheet-bg" id="winBg"><div class="sheet" id="winSheet">
   <h3 id="winTitle">Lovely!</h3>
   <div class="postcard" id="winCard"></div>
+  <div class="stampline" id="stampLine"></div>
   <div class="learned" id="learned"></div>
   <div class="stack"><button class="btn" id="nextBtn">Next level</button><button class="btn ghost small" id="winHome">Home</button></div>
 </div></div>
@@ -372,13 +380,18 @@ const Game = {
     if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]);
     const lv = PACK.levels[n - 1];
     if (!lv) return;
-    this.level = lv; this.st = E.initState(lv); this.hist = []; this.extra = 0; this.busy = false;
+    this.level = lv; this.st = E.initState(lv); this.hist = []; this.extra = 0; this.busy = false; this.sel = null; this.slips = 0;
     $('table').innerHTML = ''; this.els.clear();
-    const ch = chapterOf(n);
-    $('lvTitle').innerHTML = `${ch.name}<small>Level ${n} · ${lv.cats.length} categories</small>`;
+    this.title();
     show('game');
     this.layout(); this.render(true); this.coach();
     track('level_start', { level: n });
+  },
+
+  title() {
+    const n = this.level.n, ch = chapterOf(n);
+    const sl = this.slips ? ` · ${this.slips} slip${this.slips > 1 ? 's' : ''}` : '';
+    $('lvTitle').innerHTML = `${ch.name}<small>Level ${n} · ${this.level.cats.length} categories${sl}</small>`;
   },
 
   // ---- layout ----
@@ -448,6 +461,7 @@ const Game = {
       const box = document.createElement('div');
       Object.assign(box.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
       box.dataset.tray = i;
+      box.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.tapTarget({ tray: i }); });
       if (!t) {
         box.className = 'slot' + (i >= this.level.trays ? ' extra' : '');
         box.textContent = this.level.n <= 3 ? 'Category card goes here' : '';
@@ -461,7 +475,8 @@ const Game = {
     st.cols.forEach((col, i) => {
       if (col.length) return;
       const s = document.createElement('div');
-      s.className = 'slot col';
+      s.className = 'slot col'; s.dataset.col = i;
+      s.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.tapTarget({ col: i }); });
       Object.assign(s.style, { left: this.colX(i) + 'px', top: d.colY + 'px', width: d.cw + 'px', height: d.ch + 'px' });
       s.textContent = this.level.n <= 4 ? 'Only a category card starts a pile' : '';
       T.appendChild(s);
@@ -472,7 +487,7 @@ const Game = {
     deck.className = 'deckbtn' + (st.deck.length ? '' : st.waste.length > 1 ? ' empty' : ' none');
     Object.assign(deck.style, { left: deckX + 'px', top: d.dockY + 'px', width: d.cw + 'px', height: d.ch + 'px' });
     deck.textContent = st.deck.length ? st.deck.length : '↻';
-    deck.addEventListener('pointerdown', (e) => { e.preventDefault(); this.draw(); });
+    deck.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.deselect(); this.draw(); });
     T.appendChild(deck);
     const tools = [
       { id: 'undo', label: 'Undo', svg: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>', on: this.hist.length > 0, fn: () => this.undo() },
@@ -521,7 +536,7 @@ const Game = {
       if (live.has(card)) { if (!st.deck.includes(card) && !st.waste.includes(card)) el.style.visibility = ''; continue; }
       // filed into a tray: fly there and fade
       if (!el.classList.contains('gone')) {
-        const ti = el.dataset.tray != null ? +el.dataset.tray : 0;
+        const ti = el.dataset.flew != null ? +el.dataset.flew : 0;
         const r = this.trayRect(Math.min(ti, st.trays.length - 1));
         el.style.visibility = '';
         this.place(el, r.x, r.y, 400); el.classList.add('gone');
@@ -550,12 +565,40 @@ const Game = {
     const r = E.runOf(this.st, src);
     return this.st.cols[src].slice(r.start);
   },
+  // Placing is the player's job: tap a card (or its run) to pick it up, then tap where it goes; or drag.
+  // A word put with the wrong category bounces back and counts as a slip. Rule mistakes (a word into an
+  // empty tray, say) just bounce with an explanation.
+  where(card) {
+    const st = this.st;
+    if (st.waste.includes(card)) return { waste: true };
+    for (let j = 0; j < st.cols.length; j++) if (st.cols[j].includes(card)) return { col: j };
+    return {};
+  },
+  select(src) {
+    this.deselect();
+    this.sel = src;
+    for (const c of this.runCards(src)) { const el = this.els.get(c); if (el) el.classList.add('sel'); }
+    Sound.play('draw'); haptic('select');
+    this.coach();
+  },
+  deselect() {
+    if (this.sel == null) return;
+    for (const el of this.els.values()) el.classList.remove('sel');
+    this.sel = null;
+  },
   down(e, card) {
     if (this.busy) return;
-    e.preventDefault();
+    e.preventDefault(); e.stopPropagation();
     this.clearHint();
+    const at = this.where(card);
+    if (this.sel != null) {
+      const own = this.sel === 'W' ? at.waste : at.col === this.sel;
+      if (at.col != null && !own) { const s = this.sel; this.deselect(); return this.tryPlace(s, { col: at.col }); }
+      if (own) { this.deselect(); return; }
+      this.deselect();
+    }
     const src = this.sourceOf(card);
-    if (src == null) { const el = this.els.get(card); if (!el.classList.contains('down')) this.nope([card]); return; }
+    if (src == null) { const el = this.els.get(card); if (el && !el.classList.contains('down')) this.nope([card], 'Only the cards on top of a pile can move.'); return; }
     const cards = this.runCards(src);
     const els = cards.map((c) => this.els.get(c));
     const starts = els.map((el) => ({ x: parseFloat(el.style.left), y: parseFloat(el.style.top) }));
@@ -572,28 +615,52 @@ const Game = {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       const dr = this.drag; this.drag = null;
       els.forEach((el) => el.classList.remove('lift'));
-      if (!dr.moved) return this.tap(src);
-      const to = this.dropTarget(ev.clientX, ev.clientY);
-      if (to != null && E.isLegal(this.st, [src, to])) this.move([src, to]);
-      else { this.render(); if (to != null) this.nope(cards); }
+      if (!dr.moved) return this.select(src);
+      const tg = this.dropTarget(ev.clientX, ev.clientY);
+      if (!tg || tg.col === src) return this.render();
+      this.tryPlace(src, tg);
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   },
+  // a tap on a tray or an empty pile while a card is picked up
+  tapTarget(tg) {
+    if (this.busy || this.sel == null) return;
+    const s = this.sel; this.deselect();
+    this.tryPlace(s, tg);
+  },
   dropTarget(cx, cy) {
     const rect = $('table').getBoundingClientRect(), x = cx - rect.left, y = cy - rect.top, d = this.dims;
-    if (y < d.colY - 8) return 'T';
-    for (let i = 0; i < this.st.cols.length; i++) { const cx0 = this.colX(i); if (x >= cx0 - d.gap / 2 && x <= cx0 + d.cw + d.gap / 2) return i; }
+    if (y < d.colY - 8) {
+      for (let i = 0; i < this.st.trays.length; i++) { const r = this.trayRect(i); if (x >= r.x - 4 && x <= r.x + r.w + 4) return { tray: i }; }
+      return null;
+    }
+    if (y > d.dockY - 6) return null;
+    for (let i = 0; i < this.st.cols.length; i++) { const cx0 = this.colX(i); if (x >= cx0 - d.gap / 2 && x <= cx0 + d.cw + d.gap / 2) return { col: i }; }
     return null;
   },
-  bestMove(src) {
-    const ms = E.legalMoves(this.st).filter((m) => m[0] === src);
-    return ms.find((m) => m[1] === 'T') || ms.find((m) => m[1] !== 'T' && this.st.cols[m[1]].length) || ms.find((m) => m[1] !== 'T') || null;
+  tryPlace(src, tg) {
+    const st = this.st, cards = this.runCards(src), c = E.catOf(cards[0]), hasCat = E.isCat(cards[0]);
+    if (tg.tray != null) {
+      const t = st.trays[tg.tray];
+      if (hasCat) return t ? this.nope(cards, 'A category card needs an empty tray.') : this.move([src, 'T', tg.tray]);
+      if (!t) return this.nope(cards, 'Open this tray with a category card first.');
+      return t.c === c ? this.move([src, 'T']) : this.slip(cards, tg);
+    }
+    const col = st.cols[tg.col];
+    if (!col.length) return hasCat ? this.move([src, tg.col]) : this.nope(cards, 'Only a category card can start an empty pile.');
+    if (hasCat) return this.nope(cards, 'A category card goes in an empty tray or an empty pile.');
+    return E.catOf(col[col.length - 1]) === c ? this.move([src, tg.col]) : this.slip(cards, tg);
   },
-  tap(src) {
-    const m = this.bestMove(src);
-    if (m) this.move(m); else this.nope(this.runCards(src));
+  slip(cards, tg) {
+    this.lastSlip = { cards, tg, src: this.sel };
+    this.slips++;
+    this.render();
+    this.nope(cards);
+    this.title();
+    track('slip', { level: this.level.n });
   },
-  nope(cards) {
+  nope(cards, why) {
+    if (why) { this.render(); toast(why); }
     for (const c of cards) { const el = this.els.get(c); if (!el) continue; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
     Sound.play('nope'); haptic('error');
   },
@@ -607,6 +674,7 @@ const Game = {
     this.render(); this.after();
   },
   move(m) {
+    this.deselect();
     const info = {};
     const filedTo = m[1] === 'T';
     this.hist.push(this.st);
@@ -614,7 +682,7 @@ const Game = {
     if (filedTo) {
       // remember which tray each card flew into, and show the last word filed
       const t = info.tray;
-      for (const c of info.cards) { const el = this.els.get(c); if (el) el.dataset.tray = t; }
+      for (const c of info.cards) { const el = this.els.get(c); if (el) el.dataset.flew = t; }
       const lastWord = info.cards.filter((c) => !E.isCat(c)).pop();
       if (next.trays[t] && lastWord) next.trays[t].last = this.level.cats[E.catOf(lastWord)].words[+lastWord.split('.')[1]];
       else if (next.trays[t] && this.st.trays[t]) next.trays[t].last = this.st.trays[t].last;
@@ -642,7 +710,7 @@ const Game = {
   },
   undo() {
     if (!this.hist.length || this.busy) return;
-    this.clearHint();
+    this.clearHint(); this.deselect();
     this.st = this.hist.pop();
     // cards that came back out of a tray need fresh elements
     Sound.play('undo'); haptic('select');
@@ -679,10 +747,10 @@ const Game = {
     }
     this.restart();
   },
-  showHint(m) {
+  showHint(m, targetOnly) {
     const T = $('table');
     if (m[0] === 'draw') { const d = T.querySelector('.deckbtn'); if (d) { d.classList.add('hint'); this.hintEls.push(d); } return; }
-    for (const c of this.runCards(m[0])) { const el = this.els.get(c); el.classList.add('hint'); this.hintEls.push(el); }
+    if (!targetOnly) for (const c of this.runCards(m[0])) { const el = this.els.get(c); el.classList.add('hint'); this.hintEls.push(el); }
     if (m[1] === 'T') {
       const c = E.catOf(this.runCards(m[0])[0]);
       let t = this.st.trays.findIndex((x) => x && x.c === c); if (t < 0) t = this.st.trays.findIndex((x) => !x);
@@ -719,11 +787,11 @@ const Game = {
     let text = '';
     if (n === 1) {
       const open = st.trays.some(Boolean);
-      if (!open && !st.done) text = 'Tap a <b>category card</b> to open it in a tray.';
-      else if (open && !st.done) text = 'Now tap the words that belong to it. A full tray is finished.';
+      if (!open && !st.done) text = this.sel != null ? 'Now tap an <b>empty tray</b> to open the category.' : 'Tap a <b>category card</b> to pick it up.';
+      else if (open && !st.done) text = this.sel != null ? 'Tap its tray. A wrong guess bounces back and counts as a slip.' : 'Pick up a word that belongs, then tap its tray.';
       else if (st.done && !E.isWon(st)) text = 'Clear a pile to turn the card underneath. Tap the deck for more cards.';
     } else if (n === 2 && !sv.seen.stack) {
-      if (this.hist.length < 3) text = 'Words can also wait on a word of the <b>same category</b> in the piles.';
+      if (this.hist.length < 3) text = 'Words can also wait on a word of the <b>same category</b>: pick one up, then tap that pile.';
       else { sv.seen.stack = 1; Save.write(); }
     } else if (n === 3 && !sv.seen.undo) {
       if (this.hist.length < 2) text = 'Undo is always free. Stuck? Tap <b>Hint</b>.';
@@ -736,7 +804,11 @@ const Game = {
     if (n === 1 && !this.hintEls.length) {
       const lvl = { ...this.level, trays: st.trays.length };
       const r = E.solve(lvl, 20000, st);
-      if (r.solvable === true && r.path.length) this.showHint(E.realMoves(st, r.path[0])[0]);
+      if (r.solvable === true && r.path.length) {
+        const m = E.realMoves(st, r.path[0])[0];
+        if (this.sel == null) this.showHint(m);
+        else if (m[0] === this.sel) this.showHint(m, true);
+      }
     }
   },
 
@@ -744,10 +816,14 @@ const Game = {
   async win() {
     const n = this.level.n, sv = Save.get();
     const firstTime = !sv.done[n];
+    const tier = this.slips === 0 ? 2 : this.slips <= 2 ? 1 : 0; // gold, silver, plain
+    sv.stamps = sv.stamps || {};
+    const best = Math.max(tier, sv.stamps[n] == null ? -1 : sv.stamps[n]);
+    sv.stamps[n] = best;
     sv.done[n] = true; sv.unlocked = Math.max(sv.unlocked, Math.min(PACK.levels.length, n + 1));
     if (n > ADS_FROM_LEVEL) sv.sinceAd = (sv.sinceAd || 0) + 1;
     Save.write();
-    track('level_win', { level: n, moves: this.hist.length, extra: this.extra });
+    track('level_win', { level: n, moves: this.hist.length, extra: this.extra, slips: this.slips });
     Sound.play('win'); haptic('win');
     const ch = chapterOf(n);
     const idx = (n - 1) % 10;
@@ -755,6 +831,7 @@ const Game = {
     $('winTitle').textContent = ['Lovely!', 'Well sorted!', 'Splendid!', 'Neatly done!', 'Bravo!'][n % 5];
     $('winCard').innerHTML = Postcards.svg(ch.id, PACK.levels.filter((l) => l.chapter === ch.id).map((l) => !!sv.done[l.n]), firstTime ? got - 1 : -1) +
       `<div class="cap"><b>${ch.name}</b><span>${got} of 10 stamps</span></div>`;
+    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips. Fewer than 3 earns silver.`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}. No slips earns gold.`, 'Gold stamp · no slips!'][tier];
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
     $('nextBtn').textContent = n >= PACK.levels.length ? 'Back to trips' : got === 10 && firstTime && idx === 9 ? 'Next trip' : 'Next level';
     if (n === 6 && !sv.reviewAsked) { sv.reviewAsked = true; Save.write(); Native.post('requestReview'); }
@@ -802,7 +879,7 @@ function renderTrips() {
     div.className = 'trip' + (open ? '' : ' locked');
     div.innerHTML = Postcards.svg(ch.id, lv.map((l) => !!sv.done[l.n]), -1, !open) +
       `<div class="meta"><b>${ch.name}</b><span>${open ? got + ' / 10' : 'Locked'}</span></div>` +
-      (open ? `<div class="levels">${lv.map((l) => `<button class="lv ${sv.done[l.n] ? 'done' : l.n === sv.unlocked ? 'next' : ''}" data-n="${l.n}" ${l.n > sv.unlocked && !isDev() ? 'disabled' : ''}>${l.n}</button>`).join('')}</div>` : '');
+      (open ? `<div class="levels">${lv.map((l) => `<button class="lv ${sv.done[l.n] ? 'done g' + ((sv.stamps || {})[l.n] ?? 0) : l.n === sv.unlocked ? 'next' : ''}" data-n="${l.n}" ${l.n > sv.unlocked && !isDev() ? 'disabled' : ''}>${l.n}</button>`).join('')}</div>` : '');
     list.appendChild(div);
   });
   list.querySelectorAll('.lv').forEach((b) => b.addEventListener('click', () => Game.start(+b.dataset.n)));
@@ -838,6 +915,7 @@ document.querySelectorAll('[data-link]').forEach((a) => a.addEventListener('clic
   if (Native.has) Native.post('openURL', { url }); else window.open(url, '_blank');
 }));
 $('nextBtn').addEventListener('click', () => Game.next());
+$('table').addEventListener('pointerdown', (e) => { if (e.target === $('table')) Game.deselect(); });
 $('winHome').addEventListener('click', () => { sheet('winBg', false); Game.level = null; renderTitle(); show('title'); });
 $('stuckUndo').addEventListener('click', () => { sheet('stuckBg', false); Game.rewind(); });
 $('stuckTray').addEventListener('click', () => { sheet('stuckBg', false); Game.extraTray(); });
