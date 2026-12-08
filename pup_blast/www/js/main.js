@@ -1686,7 +1686,7 @@
     }
     const sheet = openModal(`
       <p class="eyebrow">Leave this run?</p>
-      <p class="go-sub">You keep the ${runBones().toLocaleString()} bones earned so far.</p>
+      ${runBones() > 0 ? `<p class="go-sub">You keep the ${runBones().toLocaleString()} bones earned so far.</p>` : ''}
       <div class="stack">
         <button type="button" class="btn" data-act="stay">Keep playing</button>
         <button type="button" class="btn ghost" data-act="leave">Leave run</button>

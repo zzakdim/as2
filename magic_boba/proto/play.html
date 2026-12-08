@@ -2389,9 +2389,23 @@ function showCoach(target, text, { hand = true, below = false } = {}) {
   h.style.left = r.left + r.width / 2 + 'px'; h.style.top = r.bottom - 10 + 'px';
   bubble.style.visibility = 'hidden'; bubble.style.left = '0px'; bubble.style.top = '0px';
   const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
-  let top = below ? r.bottom + 56 : r.top - bh - 18; if (top < 70) top = r.bottom + 56;
-  if (top + bh > H - 10) top = H - bh - 10;
-  bubble.style.left = Math.min(W - bw - 16, Math.max(16, r.left + r.width / 2 - bw / 2)) + 'px';
+  const left = Math.min(W - bw - 16, Math.max(16, r.left + r.width / 2 - bw / 2));
+  // Try above the cup, then below it, then below / above the whole board, and take the first
+  // spot that stays on screen and doesn't cover another cup (the bubble used to hide one on level 1).
+  const cx = r.left + r.width / 2;
+  const blocks = [...document.querySelectorAll('#board .cup, .tray button')].filter((el) => el.offsetParent)
+    .map((el) => el.getBoundingClientRect())
+    .concat(hand && target ? [{ left: cx - 20, right: cx + 24, top: r.bottom - 10, bottom: r.bottom + 32 }] : []);
+  const hb = document.querySelector('header').getBoundingClientRect().bottom;
+  const clear = (y) => y >= Math.max(44, hb + 4) && y + bh <= H - 10 &&
+    !blocks.some((c) => c.right > left && c.left < left + bw && c.bottom > y && c.top < y + bh);
+  const spots = [];
+  if (!below) spots.push(r.top - bh - 18, r.top - bh - 6); // the tight spot may cover the level's one-line hint, which says the same
+  for (let y = r.bottom + 4; y + bh <= H - 10; y += 6) spots.push(y);
+  if (below) spots.push(r.top - bh - 18);
+  let top = spots.find(clear);
+  if (top === undefined) { top = below || r.top - bh - 18 < 70 ? r.bottom + 56 : r.top - bh - 18; top = Math.min(top, H - bh - 10); }
+  bubble.style.left = left + 'px';
   bubble.style.top = top + 'px'; bubble.style.visibility = '';
 }
 const seen = (k) => !!Save.get().tutorials[k];

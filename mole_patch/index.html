@@ -315,6 +315,20 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .tile.next { animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 50% { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14), 0 0 0 5px color-mix(in srgb, var(--ink) 70%, transparent); } }
 
+/* short phones (iPhone SE and mini): tighten the spacing and shrink the board so the tool tray stays on screen */
+@media (max-height: 740px) {
+  body { padding-block: 10px 14px; }
+  .app { gap: 9px; }
+  .pill { min-height: 38px; padding-block: 3px; }
+  .rules div { padding: 7px 6px; }
+  .board-wrap { width: min(100%, calc(100vh - 330px)); align-self: center; }
+  .status { min-height: 2.3em; font-size: .86rem; }
+  .tool { padding: 7px 2px 6px; gap: 2px; }
+  .tool svg { width: 24px; height: 24px; }
+  .tip { display: none; }
+  .card { padding: 14px 18px; gap: 7px; }
+  .card svg { width: 60px; height: 60px; }
+}
 @media (max-width: 380px) { .rules div { font-size: .76rem; } .board { gap: 3px; } header h1 { font-size: 1.45rem; } .tool { font-size: .72rem; } }
 /* tablets: same layout, scaled up so the board fills the screen */
 @media (min-width: 760px) and (min-height: 900px) {
@@ -455,7 +469,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     <button class="tool" id="tRestart" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Restart</button>
   </section>
-  <p class="tip" id="tip" hidden>Tap to mark a square empty, drag to mark several, double-tap to dig. Settings has the full how-to.</p>
+  <p class="tip" id="tip" hidden>Drag across squares to mark several at once. Settings has the full how-to.</p>
 </main>
 
 <script src="engine.js"></script>

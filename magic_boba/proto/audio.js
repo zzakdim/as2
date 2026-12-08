@@ -112,7 +112,7 @@
   function glass(f, t = 0, g = 0.22, rev = 0.25, pan = 0, bright = 1) {
     const P = [[1, 1, 0.55], [2.76, 0.45, 0.32], [5.4, 0.22, 0.18], [8.93, 0.1, 0.1]];
     const j = jitter(10);
-    for (const [r, gg, dd] of P) tone({ f: f * r * j, t, a: 0.002, dur: dd, g: g * gg * (r > 1 ? bright : 1), rev, pan });
+    for (const [r, gg, dd] of P) if (f * r * j < 18000) tone({ f: f * r * j, t, a: 0.002, dur: dd, g: g * gg * (r > 1 ? bright : 1), rev, pan });
   }
 
   // Bell / chime: near-harmonic partials, long tail.
