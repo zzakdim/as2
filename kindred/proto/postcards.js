@@ -1,5 +1,5 @@
 // Trip postcards: an ink drawing per chapter, built from 10 pieces. Each level won draws one piece.
-// Postcards.svg(chapterId, done[10], newIndex, locked) -> SVG string (viewBox 300 x 200).
+// Postcards.svg(chapterId, done[10], newIndex (the piece to animate, or -1), locked) -> SVG string (viewBox 300 x 200).
 (function (root) {
   const K = '#23222b';
   const s = (d, w = 2) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -70,8 +70,10 @@
   function svg(id, done, newIdx = -1, locked = false) {
     const pieces = ART[id] || [];
     let body = '';
+    // pieces ink in, in order, one per level won; the rest show as a faint pencil sketch
+    const got = locked ? 0 : done.filter(Boolean).length;
     pieces.forEach((p, k) => {
-      const on = !locked && done[k];
+      const on = k < got;
       body += `<g class="piece${on ? ' on' : ''}${k === newIdx ? ' new' : ''}">${p}</g>`;
     });
     const stamp = `<g transform="translate(252 150) rotate(6)"><rect x="0" y="0" width="38" height="44" fill="#fffaf0" stroke="${K}" stroke-width="1.4" stroke-dasharray="3 2"/><text x="19" y="27" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="14" fill="#8c2f39">K</text></g>`;
