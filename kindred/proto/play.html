@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Kindred – Test Levels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap">
+<style>
+:root {
+  --paper: #f3ead8;
+  --paper2: #ebe0c9;
+  --card: #fffaf0;
+  --ink: #23222b;
+  --ink2: #5b5664;
+  --line: #2a2933;
+  --back: #2f4166;
+  --accent: #8c2f39;
+  --serif: 'Literata', Georgia, 'Times New Roman', serif;
+  --display: 'Fraunces', 'Literata', Georgia, serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+  --fs: 1;
+}
+body.xl { --fs: 1.14; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--serif); }
+body {
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.55), transparent 55%),
+    radial-gradient(ellipse at 80% 90%, rgba(120,90,40,.10), transparent 60%),
+    var(--paper);
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+/* paper grain */
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .35; z-index: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .18 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+button { font-family: inherit; color: inherit; }
+.screen { position: fixed; inset: 0; display: none; flex-direction: column; z-index: 1; }
+.screen.show { display: flex; }
+
+/* ---------- title ---------- */
+#title { align-items: center; justify-content: center; padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bot)); text-align: center; }
+.wordmark { font-family: var(--display); font-weight: 800; font-size: 64px; letter-spacing: -.5px; margin: 0; line-height: 1; }
+.wordmark span { color: var(--accent); }
+.tagline { font-size: 19px; color: var(--ink2); margin: 10px 0 28px; font-style: italic; }
+.fan { position: relative; width: 220px; height: 150px; margin: 6px auto 26px; }
+.fan .card { position: absolute; left: 68px; top: 14px; width: 84px; height: 108px; transform-origin: 50% 140%; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 220px; min-height: 58px; padding: 0 28px; border-radius: 14px;
+  border: 2px solid var(--line); background: var(--ink); color: var(--card);
+  font-size: calc(21px * var(--fs)); font-weight: 700; font-family: var(--serif);
+  box-shadow: 0 3px 0 rgba(0,0,0,.25); cursor: pointer;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: none; }
+.btn.small { min-width: 0; min-height: 48px; font-size: calc(18px * var(--fs)); padding: 0 18px; }
+.stack { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.sub { color: var(--ink2); font-size: calc(16px * var(--fs)); margin-top: 6px; }
+
+/* ---------- trips (chapter list) ---------- */
+#trips { padding: calc(10px + var(--safe-top)) 0 0; }
+.topbar { display: flex; align-items: center; gap: 8px; padding: 4px 12px 8px; min-height: 52px; position: relative; z-index: 3; }
+.topbar h2 { flex: 1; margin: 0; text-align: center; font-family: var(--display); font-weight: 600; font-size: calc(21px * var(--fs)); line-height: 1.15; }
+.topbar h2 small { display: block; font-family: var(--serif); font-weight: 500; font-size: calc(14px * var(--fs)); color: var(--ink2); }
+.icon { width: 48px; height: 48px; border-radius: 12px; border: 2px solid transparent; background: transparent; font-size: 24px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.icon:active { background: rgba(0,0,0,.06); }
+.icon svg { width: 26px; height: 26px; stroke: var(--ink); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#tripList { flex: 1; overflow-y: auto; padding: 8px 16px calc(24px + var(--safe-bot)); display: flex; flex-direction: column; gap: 18px; }
+.trip { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 10px; box-shadow: 0 4px 0 rgba(42,41,51,.12); cursor: pointer; position: relative; }
+.trip.locked { opacity: .55; cursor: default; }
+.trip .pc { width: 100%; aspect-ratio: 3 / 2; display: block; }
+.trip .meta { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 4px 2px; }
+.trip .meta b { font-family: var(--display); font-size: calc(20px * var(--fs)); }
+.trip .meta span { color: var(--ink2); font-size: calc(16px * var(--fs)); }
+.levels { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 2px 2px; }
+.lv { width: 48px; height: 48px; border-radius: 10px; border: 2px solid var(--line); background: var(--paper); font-weight: 700; font-size: 18px; cursor: pointer; }
+.lv.done { background: var(--ink); color: var(--card); }
+.lv.next { background: var(--accent); color: #fff; border-color: var(--accent); }
+.lv:disabled { opacity: .35; cursor: default; }
+
+/* ---------- game ---------- */
+#game { padding-top: var(--safe-top); }
+#table { position: relative; flex: 1; margin: 0 auto; width: 100%; max-width: 520px; touch-action: none; }
+.slot { position: absolute; border-radius: 10px; border: 2px dashed rgba(42,41,51,.35); display: flex; align-items: center; justify-content: center; text-align: center; color: rgba(42,41,51,.5); font-size: calc(13px * var(--fs)); padding: 6px; line-height: 1.2; }
+.slot.col { border-style: solid; border-color: rgba(42,41,51,.12); background: rgba(255,255,255,.18); }
+.tray { position: absolute; border-radius: 10px; overflow: hidden; background: var(--card); border: 2px solid var(--line); display: flex; flex-direction: column; box-shadow: 0 3px 0 rgba(42,41,51,.15); }
+.tray .band { color: #fff; font-weight: 700; padding: 6px 6px 5px; font-size: calc(13.5px * var(--fs)); line-height: 1.12; text-align: center; min-height: 40%; display: flex; align-items: center; justify-content: center; letter-spacing: .2px; }
+.tray .count { text-align: center; font-weight: 700; font-size: calc(18px * var(--fs)); padding-top: 4px; }
+.tray .last { text-align: center; color: var(--ink2); font-size: calc(13px * var(--fs)); padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tray.pulse { animation: pulse .5s ease; }
+.tray.extra { border-style: dashed; }
+@keyframes pulse { 40% { transform: scale(1.06); } }
+
+.card {
+  position: absolute; border-radius: 10px; background: var(--card); border: 2px solid var(--line);
+  box-shadow: 0 2px 0 rgba(42,41,51,.18); overflow: hidden;
+  transition: left .24s cubic-bezier(.3,.7,.3,1), top .24s cubic-bezier(.3,.7,.3,1), transform .18s, opacity .25s;
+  display: flex; flex-direction: column; align-items: stretch; cursor: pointer;
+}
+.card .w { font-size: calc(var(--wfs, 19px) * var(--fs)); font-weight: 600; line-height: 1.12; padding: 6px 5px 0; text-align: center; overflow-wrap: normal; hyphens: manual; }
+.card.cat .band { color: #fff; font-weight: 700; font-size: calc(var(--cfs, 15px) * var(--fs)); line-height: 1.12; padding: 6px 5px 6px; text-align: center; }
+.card.cat .n { text-align: center; color: var(--ink2); font-size: calc(13px * var(--fs)); padding-top: 6px; }
+.card.cat .mark { margin: auto auto 8px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; opacity: .5; }
+.card.down { background: var(--back); border-color: #1d2a44; cursor: default; }
+.card.down > * { visibility: hidden; }
+.card.down::after { content: ''; position: absolute; inset: 5px; border-radius: 6px; border: 1.5px solid rgba(255,250,240,.35);
+  background: repeating-linear-gradient(45deg, rgba(255,250,240,.08) 0 3px, transparent 3px 9px); }
+.card.lift { z-index: 500 !important; transition: none; transform: scale(1.04); box-shadow: 0 10px 18px rgba(0,0,0,.25); }
+.card.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.card.flip { animation: flip .3s ease; }
+@keyframes flip { 0% { transform: scaleX(.05); } 100% { transform: scaleX(1); } }
+.card.hint, .tray.hint, .deckbtn.hint { box-shadow: 0 0 0 4px #e8b13a, 0 2px 0 rgba(42,41,51,.18); }
+.card.gone { opacity: 0; transform: scale(.55); }
+.deckbtn { position: absolute; border-radius: 10px; border: 2px solid #1d2a44; background: var(--back); cursor: pointer; color: #fff; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-weight: 700; font-size: 15px; }
+.deckbtn::after { content: ''; position: absolute; inset: 5px; border-radius: 6px; border: 1.5px solid rgba(255,250,240,.35); background: repeating-linear-gradient(45deg, rgba(255,250,240,.08) 0 3px, transparent 3px 9px); pointer-events: none; }
+.deckbtn.empty { background: transparent; border: 2px dashed rgba(42,41,51,.4); color: var(--ink2); align-items: center; padding: 0; font-size: 30px; }
+.deckbtn.empty::after { display: none; }
+.deckbtn.none { display: none; }
+.tool { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); cursor: pointer; font-size: calc(14px * var(--fs)); font-weight: 700; }
+.tool svg { width: 26px; height: 26px; stroke: var(--ink); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tool:disabled { opacity: .35; }
+.tool .ad { position: absolute; top: -8px; right: -8px; background: #e8b13a; border: 2px solid var(--line); border-radius: 8px; font-size: 10px; padding: 1px 4px; }
+.stamp { position: absolute; z-index: 800; pointer-events: none; width: 92px; height: 92px; border-radius: 50%; border: 4px solid; display: flex; align-items: center; justify-content: center; text-align: center;
+  font-family: var(--display); font-weight: 800; font-size: 13px; line-height: 1.05; padding: 10px; transform: rotate(-14deg) scale(2.2); opacity: 0; animation: stamp .9s ease forwards; background: rgba(255,250,240,.85); }
+@keyframes stamp { 25% { transform: rotate(-14deg) scale(1); opacity: 1; } 75% { transform: rotate(-14deg) scale(1); opacity: 1; } 100% { transform: rotate(-14deg) scale(.9); opacity: 0; } }
+
+.coach { position: absolute; left: 12px; right: 12px; z-index: 600; background: var(--ink); color: var(--card); border-radius: 12px; padding: 12px 14px; font-size: calc(17px * var(--fs)); line-height: 1.3; box-shadow: 0 6px 16px rgba(0,0,0,.25); pointer-events: none; transition: opacity .2s; }
+.coach[hidden] { display: none; }
+
+/* ---------- sheets ---------- */
+.sheet-bg { position: fixed; inset: 0; background: rgba(35,34,43,.45); z-index: 900; display: none; align-items: flex-end; justify-content: center; }
+.sheet-bg.show { display: flex; }
+.sheet { width: 100%; max-width: 520px; background: var(--paper); border-radius: 20px 20px 0 0; padding: 20px 20px calc(24px + var(--safe-bot)); border-top: 2px solid var(--line); text-align: center; max-height: 92vh; overflow-y: auto; }
+.sheet h3 { font-family: var(--display); font-size: calc(26px * var(--fs)); margin: 4px 0 8px; }
+.sheet p { font-size: calc(17px * var(--fs)); color: var(--ink2); margin: 0 0 16px; line-height: 1.35; }
+.row { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px; border-bottom: 1px solid rgba(42,41,51,.15); font-size: calc(18px * var(--fs)); text-align: left; gap: 12px; }
+.row:last-of-type { border-bottom: 0; }
+.switch { width: 58px; height: 34px; border-radius: 17px; border: 2px solid var(--line); background: var(--paper2); position: relative; cursor: pointer; flex: none; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--line); transition: left .15s; }
+.switch.on { background: #4f6d3a; }
+.switch.on::after { left: 27px; background: #fff; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; margin-top: 14px; font-size: 15px; }
+.links a { color: var(--ink2); }
+
+/* win postcard */
+.postcard { background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 10px; position: relative; margin: 4px auto 14px; max-width: 420px; box-shadow: 0 6px 0 rgba(42,41,51,.12); transform: rotate(-1.2deg); }
+.postcard svg { width: 100%; display: block; aspect-ratio: 3 / 2; }
+.postcard .cap { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 4px 0; font-size: calc(15px * var(--fs)); color: var(--ink2); }
+.postcard .cap b { font-family: var(--display); color: var(--ink); font-size: calc(19px * var(--fs)); }
+.learned { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 16px; }
+.learned span { border: 2px solid; border-radius: 999px; padding: 3px 10px; font-size: calc(14px * var(--fs)); font-weight: 700; }
+.toast { position: fixed; left: 50%; top: calc(64px + var(--safe-top)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; z-index: 1000; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; }
+.piece { opacity: 0; }
+.piece.on { opacity: 1; }
+.piece.new { animation: draw 1.4s ease forwards; }
+@keyframes draw { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<!-- ============ title ============ -->
+<section class="screen" id="title">
+  <h1 class="wordmark">Kindred<span>.</span></h1>
+  <div class="tagline">Sort the words that belong together</div>
+  <div class="fan" id="fan"></div>
+  <div class="stack">
+    <button class="btn" id="playBtn">Play</button>
+    <div class="sub" id="playSub"></div>
+    <button class="btn ghost small" id="tripsBtn">Trips &amp; postcards</button>
+  </div>
+  <button class="icon" id="titleSettings" style="position:absolute; top:calc(10px + var(--safe-top)); right:12px" aria-label="Settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg>
+  </button>
+</section>
+
+<!-- ============ trips ============ -->
+<section class="screen" id="trips">
+  <div class="topbar">
+    <button class="icon" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2>Trips</h2>
+    <span style="width:48px"></span>
+  </div>
+  <div id="tripList"></div>
+</section>
+
+<!-- ============ game ============ -->
+<section class="screen" id="game">
+  <div class="topbar">
+    <button class="icon" id="homeBtn" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="lvTitle"></h2>
+    <button class="icon" id="gameSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></button>
+  </div>
+  <div id="table"></div>
+</section>
+
+<!-- ============ sheets ============ -->
+<div class="sheet-bg" id="winBg"><div class="sheet" id="winSheet">
+  <h3 id="winTitle">Lovely!</h3>
+  <div class="postcard" id="winCard"></div>
+  <div class="learned" id="learned"></div>
+  <div class="stack"><button class="btn" id="nextBtn">Next level</button><button class="btn ghost small" id="winHome">Home</button></div>
+</div></div>
+
+<div class="sheet-bg" id="stuckBg"><div class="sheet">
+  <h3>No moves left</h3>
+  <p id="stuckText">Every pile is blocked. Go back to the last spot this level could still be won from. It's free.</p>
+  <div class="stack">
+    <button class="btn" id="stuckUndo">Go back</button>
+    <button class="btn ghost small" id="stuckTray">Extra tray <span id="stuckTrayAd">(watch an ad)</span></button>
+    <button class="btn ghost small" id="stuckRestart">Start the level again</button>
+  </div>
+</div></div>
+
+<div class="sheet-bg" id="setBg"><div class="sheet">
+  <h3>Settings</h3>
+  <div class="row">Sound <button class="switch" data-set="sound" aria-label="Sound"></button></div>
+  <div class="row">Vibration <button class="switch" data-set="haptics" aria-label="Vibration"></button></div>
+  <div class="row">Extra large words <button class="switch" data-set="xl" aria-label="Extra large words"></button></div>
+  <div class="row" id="noadsRow"><span>Remove Ads<br><small style="color:var(--ink2); font-size:14px">No ads between levels. Hints and extra trays become free.</small></span> <button class="btn small" id="buyNoads">$4.99</button></div>
+  <div class="stack" style="margin-top:14px">
+    <button class="btn ghost small" id="restoreBtn">Restore purchases</button>
+    <button class="btn ghost small" id="adPrivacyBtn" hidden>Ad privacy choices</button>
+    <button class="btn small" id="setClose">Done</button>
+  </div>
+  <div class="links"><a href="#" data-link="privacy">Privacy</a><a href="#" data-link="support">Help &amp; contact</a><span id="ver" style="color:var(--ink2)"></span></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="postcards.js"></script>
+<script src="sound.js"></script>
+<script>
+'use strict';
+const E = window.WordEngine;
+const PACK = window.KINDRED_PACK;
+const $ = (id) => document.getElementById(id);
+const INKS = ['#8c2f39', '#2f4b7c', '#4f6d3a', '#a46b12', '#6a4c7d', '#2f6f6f', '#a14d2a', '#4a4a58'];
+const ADS_FROM_LEVEL = 10; // no forced ads before this level is won
+const AD_EVERY = 3; // at most one between-level ad every 3 wins
+const AD_GAP_MS = 3 * 60 * 1000; // and never two within 3 minutes
+const isDev = () => /[?&]dev\b/.test(location.search);
+
+// ==== save ====================================================================================
+// One JSON blob. In the iOS app the native side injects the last save as window.__KINDRED_SAVE__
+// before the page loads and stores every update; in a browser it lives in localStorage.
+const SAVE_KEY = 'kindred.save.v1';
+const Save = (() => {
+  const fresh = () => ({ v: 1, unlocked: 1, done: {}, sinceAd: 0, lastAd: 0, noads: false, hintsUsed: 0, settings: { sound: true, haptics: true, xl: false }, seen: {} });
+  let data = null;
+  return {
+    get() {
+      if (data) return data;
+      let raw = window.__KINDRED_SAVE__;
+      if (raw == null) { try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { raw = null; } }
+      data = Object.assign(fresh(), raw || {});
+      data.settings = Object.assign(fresh().settings, data.settings || {});
+      data.seen = data.seen || {};
+      return data;
+    },
+    write() {
+      const json = JSON.stringify(this.get());
+      try { localStorage.setItem(SAVE_KEY, json); } catch {}
+      Native.post('save', { json });
+    },
+    // another device's save (iCloud): keep the furthest progress from both
+    merge(raw) {
+      let other; try { other = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return false; }
+      if (!other || typeof other !== 'object') return false;
+      const mine = this.get();
+      const before = JSON.stringify(mine);
+      mine.unlocked = Math.max(mine.unlocked, other.unlocked | 0);
+      for (const k of Object.keys(other.done || {})) mine.done[k] = true;
+      if (JSON.stringify(mine) === before) return false;
+      this.write();
+      return true;
+    },
+  };
+})();
+
+// ==== native bridge (iOS app) =================================================================
+const Native = {
+  has: !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kindred),
+  post(type, payload = {}) { if (this.has) try { window.webkit.messageHandlers.kindred.postMessage({ type, ...payload }); } catch {} },
+  _pending: {}, _id: 0,
+  ask(type, payload) { return new Promise((resolve) => { const id = ++this._id; this._pending[id] = resolve; this.post(type, { id, ...payload }); }); },
+  // resolves { ok } — ok only if the player earned the reward. Outside the app it's simulated.
+  rewarded(placement) {
+    if (!this.has) return new Promise((r) => setTimeout(() => { toast('(test) rewarded ad watched'); r({ ok: true }); }, 400));
+    return this.ask('showRewardedAd', { placement });
+  },
+  interstitial(placement) {
+    if (!this.has) { if (isDev()) toast('(test) interstitial ad'); return Promise.resolve({ ok: true }); }
+    return this.ask('showInterstitial', { placement });
+  },
+};
+window.KindredNative = {
+  adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason }); },
+  pause() { Sound.pause(); },
+  resume() { Sound.resume(); },
+  entitlements(owned) { const sv = Save.get(); const had = sv.noads; sv.noads = owned.includes('noads'); if (had !== sv.noads) { Save.write(); if (Game.level) Game.render(); } syncSettings(); },
+  purchaseResult(product, ok, message) {
+    if (ok && product === 'noads') { Save.get().noads = true; Save.write(); toast('Ads removed. Thank you!'); if (Game.level) Game.render(); }
+    else if (message) toast(message);
+    syncSettings(); track(ok ? 'purchase_done' : 'purchase_failed', { product });
+  },
+  price(product, text) { if (product === 'noads') { window.__KINDRED_PRICE__ = text; syncSettings(); } },
+  privacyOptions(required) { $('adPrivacyBtn').hidden = !required; },
+  cloudSave(raw) { if (Save.merge(raw)) { toast('Synced with your other devices'); if ($('title').classList.contains('show')) renderTitle(); } },
+};
+window.KindredHaptics = (kind) => { if (!Save.get().settings.haptics) return; if (Native.has) Native.post('haptic', { kind }); else if (navigator.vibrate) navigator.vibrate(kind === 'error' ? [20, 40, 20] : 10); };
+const haptic = (k) => window.KindredHaptics(k);
+
+const EVENTS = [];
+function track(name, props = {}) {
+  EVENTS.push({ name, t: Date.now(), ...props }); if (EVENTS.length > 300) EVENTS.shift();
+  Native.post('track', { name, props });
+  if (isDev()) console.log('[track]', name, props);
+}
+
+// ==== helpers ================================================================================
+let toastT = 0;
+function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+const SCREENS = ['title', 'trips', 'game'];
+function show(id) { for (const s of SCREENS) $(s).classList.toggle('show', s === id); }
+function sheet(id, on) { $(id).classList.toggle('show', on); }
+const chapterOf = (n) => PACK.chapters[Math.floor((n - 1) / 10)];
+// Largest font size (before the text-size setting) at which `text` fits `maxW` in at most 2 lines,
+// never breaking inside a word.
+const fitCtx = document.createElement('canvas').getContext('2d');
+let fitLines = 1; // lines used by the last fitFont call
+function fitFont(text, maxW, base, weight = 600) {
+  const fsMul = Save.get().settings.xl ? 1.14 : 1;
+  const words = text.split(' ');
+  for (let px = base; px > 11; px -= 0.5) {
+    fitCtx.font = `${weight} ${px * fsMul}px Literata, Georgia, serif`;
+    if (words.some((w) => fitCtx.measureText(w).width > maxW)) continue;
+    let lines = 1, cur = '';
+    for (const w of words) {
+      const next = cur ? cur + ' ' + w : w;
+      if (fitCtx.measureText(next).width > maxW) { lines++; cur = w; } else cur = next;
+    }
+    // prefer one line unless that would make the text much smaller
+    if (lines === 1 || (lines <= 2 && px <= base)) {
+      if (lines === 2) { const one = fitOne(words.join(' '), maxW, weight, fsMul); if (one >= base * 0.8) { fitLines = 1; return one; } }
+      fitLines = lines; return px;
+    }
+  }
+  fitLines = 2; return 11;
+}
+function fitOne(text, maxW, weight, fsMul) {
+  for (let px = 30; px > 11; px -= 0.5) { fitCtx.font = `${weight} ${px * fsMul}px Literata, Georgia, serif`; if (fitCtx.measureText(text).width <= maxW) return px; }
+  return 11;
+}
+const freeHelp = () => Save.get().noads; // Remove Ads also makes hints and extra trays free
+
+// ==== the game ===============================================================================
+const Game = {
+  level: null, st: null, hist: [], els: new Map(), dims: null, extra: 0, hintEls: [], drag: null, coachStep: 0, busy: false,
+
+  async start(n) {
+    if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]);
+    const lv = PACK.levels[n - 1];
+    if (!lv) return;
+    this.level = lv; this.st = E.initState(lv); this.hist = []; this.extra = 0; this.busy = false;
+    $('table').innerHTML = ''; this.els.clear();
+    const ch = chapterOf(n);
+    $('lvTitle').innerHTML = `${ch.name}<small>Level ${n} · ${lv.cats.length} categories</small>`;
+    show('game');
+    this.layout(); this.render(true); this.coach();
+    track('level_start', { level: n });
+  },
+
+  // ---- layout ----
+  layout() {
+    const T = $('table');
+    const W = T.clientWidth, H = T.clientHeight;
+    const pad = 8, gap = 6, nCol = this.level.cols.length;
+    const cw = Math.min(104, Math.floor((W - 2 * pad - (nCol - 1) * gap) / nCol));
+    const ch = Math.round(cw * 1.28);
+    const x0 = Math.round((W - (nCol * cw + (nCol - 1) * gap)) / 2);
+    const dockH = ch + 8;
+    this.dims = { W, H, pad, gap, cw, ch, x0, trayY: 6, colY: ch + 26, dockY: H - dockH - 8 - parseInt(getComputedStyle(document.body).getPropertyValue('--safe-bot') || 0) };
+    const sb = parseFloat(getComputedStyle($('game')).paddingBottom) || 0;
+    this.dims.dockY = H - ch - 14 - sb;
+  },
+  colX(i) { const d = this.dims; return d.x0 + i * (d.cw + d.gap); },
+  trayRect(i) {
+    const d = this.dims, n = this.st.trays.length, nCol = this.level.cols.length;
+    if (n <= nCol) return { x: this.colX(i), y: d.trayY, w: d.cw, h: d.ch };
+    const w = Math.floor((d.W - 2 * d.x0 - (n - 1) * 6) / n);
+    return { x: d.x0 + i * (w + 6), y: d.trayY, w, h: d.ch };
+  },
+  colOffsets(i) {
+    const d = this.dims, col = this.st.cols[i], down = this.st.down[i];
+    let dn = 16, up = Math.round(40 * (Save.get().settings.xl ? 1.12 : 1));
+    const avail = d.dockY - 10 - d.colY - d.ch;
+    const nTwo = col.slice(down, -1).filter((c) => { const el = this.els.get(c); return el && el.dataset.lines === '2'; }).length;
+    const need = () => Math.max(0, Math.min(down, col.length - 1)) * dn + Math.max(0, col.length - 1 - down) * up + nTwo * Math.round(up * 0.55);
+    if (need() > avail) { const f = avail / need(); dn = Math.max(8, Math.floor(dn * f)); up = Math.max(22, Math.floor(up * f)); }
+    const ys = []; let y = d.colY;
+    const two = Math.round(up * 1.55);
+    for (let k = 0; k < col.length; k++) { ys.push(y); y += k < down ? dn : (this.els.get(col[k]) && this.els.get(col[k]).dataset.lines === '2' ? two : up); }
+    return ys;
+  },
+
+  cardEl(card) {
+    let el = this.els.get(card);
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'card';
+    el.dataset.card = card;
+    const c = E.catOf(card), cat = this.level.cats[c], ink = INKS[c % INKS.length];
+    if (E.isCat(card)) {
+      el.classList.add('cat');
+      const fs = fitFont(cat.name, this.dims.cw - 14, 15.5, 700);
+      el.innerHTML = `<div class="band" style="background:${ink}; --cfs:${fs}px">${cat.name}</div><div class="n">${cat.words.length} words</div><div class="mark" style="color:${ink}"></div>`;
+    } else {
+      const word = cat.words[+card.split('.')[1]];
+      el.innerHTML = `<div class="w" style="--wfs:${fitFont(word, this.dims.cw - 14, 20)}px">${word}</div>`;
+      el.dataset.lines = fitLines;
+    }
+    el.style.width = this.dims.cw + 'px'; el.style.height = this.dims.ch + 'px';
+    el.addEventListener('pointerdown', (e) => this.down(e, card));
+    $('table').appendChild(el);
+    this.els.set(card, el);
+    return el;
+  },
+
+  place(el, x, y, z) { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.zIndex = z; el.style.width = this.dims.cw + 'px'; el.style.height = this.dims.ch + 'px'; },
+
+  render(first) {
+    const T = $('table'), d = this.dims, st = this.st;
+    // static furniture
+    T.querySelectorAll('.slot,.tray,.deckbtn,.tool').forEach((n) => n.remove());
+    st.trays.forEach((t, i) => {
+      const r = this.trayRect(i);
+      const box = document.createElement('div');
+      Object.assign(box.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+      box.dataset.tray = i;
+      if (!t) {
+        box.className = 'slot' + (i >= this.level.trays ? ' extra' : '');
+        box.textContent = this.level.n <= 3 ? 'Category card goes here' : '';
+      } else {
+        const cat = this.level.cats[t.c], ink = INKS[t.c % INKS.length];
+        box.className = 'tray' + (i >= this.level.trays ? ' extra' : '');
+        box.innerHTML = `<div class="band" style="background:${ink}">${cat.name}</div><div class="count">${t.n} / ${cat.words.length}</div><div class="last">${t.last || ''}</div>`;
+      }
+      T.appendChild(box);
+    });
+    st.cols.forEach((col, i) => {
+      if (col.length) return;
+      const s = document.createElement('div');
+      s.className = 'slot col';
+      Object.assign(s.style, { left: this.colX(i) + 'px', top: d.colY + 'px', width: d.cw + 'px', height: d.ch + 'px' });
+      s.textContent = this.level.n <= 4 ? 'Only a category card starts a pile' : '';
+      T.appendChild(s);
+    });
+    // dock: undo, hint | waste, deck
+    const deckX = d.W - d.x0 - d.cw;
+    const deck = document.createElement('div');
+    deck.className = 'deckbtn' + (st.deck.length ? '' : st.waste.length > 1 ? ' empty' : ' none');
+    Object.assign(deck.style, { left: deckX + 'px', top: d.dockY + 'px', width: d.cw + 'px', height: d.ch + 'px' });
+    deck.textContent = st.deck.length ? st.deck.length : '↻';
+    deck.addEventListener('pointerdown', (e) => { e.preventDefault(); this.draw(); });
+    T.appendChild(deck);
+    const tools = [
+      { id: 'undo', label: 'Undo', svg: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>', on: this.hist.length > 0, fn: () => this.undo() },
+      { id: 'hint', label: 'Hint', svg: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>', on: true, fn: () => this.hint(), ad: this.helpCostsAd() },
+    ];
+    const fanLeft = deckX - d.gap - d.cw - 2 * 18;
+    const tw = Math.max(48, Math.min(64, Math.floor((fanLeft - d.x0 - 22) / 2)));
+    tools.forEach((t, k) => {
+      const b = document.createElement('button');
+      b.className = 'tool'; b.disabled = !t.on;
+      Object.assign(b.style, { left: d.x0 + k * (tw + 10) + 'px', top: d.dockY + (d.ch - tw - 14) / 2 + 'px', width: tw + 'px', height: tw + 14 + 'px' });
+      b.innerHTML = `<svg viewBox="0 0 24 24">${t.svg}</svg>${t.label}${t.ad ? '<span class="ad">AD</span>' : ''}`;
+      b.addEventListener('click', t.fn);
+      T.appendChild(b);
+    });
+    // cards
+    const live = new Set();
+    st.cols.forEach((col, i) => {
+      col.forEach((card) => this.cardEl(card));
+      const ys = this.colOffsets(i);
+      col.forEach((card, k) => {
+        const el = this.cardEl(card); live.add(card);
+        const wasDown = el.classList.contains('down');
+        const isDown = k < st.down[i];
+        el.classList.toggle('down', isDown);
+        if (wasDown && !isDown && !first) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
+        this.place(el, this.colX(i), ys[k], 10 + k);
+      });
+    });
+    const wx = deckX - d.gap - d.cw;
+    const shown = st.waste.slice(-3);
+    st.waste.forEach((card) => {
+      const el = this.cardEl(card); live.add(card);
+      el.classList.remove('down');
+      const k = shown.indexOf(card);
+      if (k < 0) { this.place(el, wx - 2 * 18, d.dockY, 1); el.style.visibility = 'hidden'; return; }
+      el.style.visibility = '';
+      this.place(el, wx - (shown.length - 1 - k) * 18, d.dockY, 20 + k);
+    });
+    st.deck.forEach((card) => {
+      const el = this.cardEl(card); live.add(card);
+      el.classList.add('down'); el.style.visibility = 'hidden';
+      this.place(el, deckX, d.dockY, 1);
+    });
+    for (const [card, el] of this.els) {
+      if (live.has(card)) { if (!st.deck.includes(card) && !st.waste.includes(card)) el.style.visibility = ''; continue; }
+      // filed into a tray: fly there and fade
+      if (!el.classList.contains('gone')) {
+        const ti = el.dataset.tray != null ? +el.dataset.tray : 0;
+        const r = this.trayRect(Math.min(ti, st.trays.length - 1));
+        el.style.visibility = '';
+        this.place(el, r.x, r.y, 400); el.classList.add('gone');
+        setTimeout(() => { el.remove(); }, 320);
+      }
+      this.els.delete(card);
+    }
+  },
+
+  helpCostsAd() { return this.level && this.level.n > ADS_FROM_LEVEL && !freeHelp(); },
+
+  // ---- input ----
+  sourceOf(card) {
+    const st = this.st;
+    if (st.waste.length && st.waste[st.waste.length - 1] === card) return 'W';
+    for (let i = 0; i < st.cols.length; i++) {
+      const k = st.cols[i].indexOf(card);
+      if (k < 0) continue;
+      const r = E.runOf(st, i);
+      return r && k >= r.start ? i : null;
+    }
+    return null;
+  },
+  runCards(src) {
+    if (src === 'W') return [this.st.waste[this.st.waste.length - 1]];
+    const r = E.runOf(this.st, src);
+    return this.st.cols[src].slice(r.start);
+  },
+  down(e, card) {
+    if (this.busy) return;
+    e.preventDefault();
+    this.clearHint();
+    const src = this.sourceOf(card);
+    if (src == null) { const el = this.els.get(card); if (!el.classList.contains('down')) this.nope([card]); return; }
+    const cards = this.runCards(src);
+    const els = cards.map((c) => this.els.get(c));
+    const starts = els.map((el) => ({ x: parseFloat(el.style.left), y: parseFloat(el.style.top) }));
+    this.drag = { src, cards, els, starts, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId };
+    const move = (ev) => {
+      if (!this.drag || ev.pointerId !== this.drag.id) return;
+      const dx = ev.clientX - this.drag.x0, dy = ev.clientY - this.drag.y0;
+      if (!this.drag.moved && Math.hypot(dx, dy) < 8) return;
+      this.drag.moved = true;
+      els.forEach((el, k) => { el.classList.add('lift'); el.style.left = starts[k].x + dx + 'px'; el.style.top = starts[k].y + dy + 'px'; el.style.zIndex = 500 + k; });
+    };
+    const up = (ev) => {
+      if (!this.drag || ev.pointerId !== this.drag.id) return;
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      const dr = this.drag; this.drag = null;
+      els.forEach((el) => el.classList.remove('lift'));
+      if (!dr.moved) return this.tap(src);
+      const to = this.dropTarget(ev.clientX, ev.clientY);
+      if (to != null && E.isLegal(this.st, [src, to])) this.move([src, to]);
+      else { this.render(); if (to != null) this.nope(cards); }
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  },
+  dropTarget(cx, cy) {
+    const rect = $('table').getBoundingClientRect(), x = cx - rect.left, y = cy - rect.top, d = this.dims;
+    if (y < d.colY - 8) return 'T';
+    for (let i = 0; i < this.st.cols.length; i++) { const cx0 = this.colX(i); if (x >= cx0 - d.gap / 2 && x <= cx0 + d.cw + d.gap / 2) return i; }
+    return null;
+  },
+  bestMove(src) {
+    const ms = E.legalMoves(this.st).filter((m) => m[0] === src);
+    return ms.find((m) => m[1] === 'T') || ms.find((m) => m[1] !== 'T' && this.st.cols[m[1]].length) || ms.find((m) => m[1] !== 'T') || null;
+  },
+  tap(src) {
+    const m = this.bestMove(src);
+    if (m) this.move(m); else this.nope(this.runCards(src));
+  },
+  nope(cards) {
+    for (const c of cards) { const el = this.els.get(c); if (!el) continue; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    Sound.play('nope'); haptic('error');
+  },
+  draw() {
+    if (this.busy) return;
+    this.clearHint();
+    if (!this.st.deck.length && this.st.waste.length <= 1) return;
+    this.hist.push(this.st);
+    this.st = E.applyMove(this.st, ['draw']);
+    Sound.play('draw'); haptic('select');
+    this.render(); this.after();
+  },
+  move(m) {
+    const info = {};
+    const filedTo = m[1] === 'T';
+    this.hist.push(this.st);
+    const next = E.applyMove(this.st, m, info);
+    if (filedTo) {
+      // remember which tray each card flew into, and show the last word filed
+      const t = info.tray;
+      for (const c of info.cards) { const el = this.els.get(c); if (el) el.dataset.tray = t; }
+      const lastWord = info.cards.filter((c) => !E.isCat(c)).pop();
+      if (next.trays[t] && lastWord) next.trays[t].last = this.level.cats[E.catOf(lastWord)].words[+lastWord.split('.')[1]];
+      else if (next.trays[t] && this.st.trays[t]) next.trays[t].last = this.st.trays[t].last;
+    }
+    this.st = next;
+    if (info.finished >= 0) this.finishCat(info.tray, info.finished);
+    else Sound.play(filedTo ? 'file' : 'place'), haptic(filedTo ? 'file' : 'select');
+    this.render(); this.after();
+  },
+  finishCat(t, c) {
+    const r = this.trayRect(t), ink = INKS[c % INKS.length];
+    const s = document.createElement('div');
+    s.className = 'stamp';
+    s.style.color = ink; s.style.borderColor = ink;
+    s.style.left = r.x + r.w / 2 - 46 + 'px'; s.style.top = r.y + r.h / 2 - 46 + 'px';
+    s.textContent = this.level.cats[c].name;
+    $('table').appendChild(s);
+    setTimeout(() => s.remove(), 1000);
+    Sound.play('stamp'); haptic('complete');
+  },
+  after() {
+    this.coach();
+    if (E.isWon(this.st)) { this.busy = true; setTimeout(() => this.win(), 750); return; }
+    if (!E.hasPlay(this.st)) setTimeout(() => this.stuck(), 450);
+  },
+  undo() {
+    if (!this.hist.length || this.busy) return;
+    this.clearHint();
+    this.st = this.hist.pop();
+    // cards that came back out of a tray need fresh elements
+    Sound.play('undo'); haptic('select');
+    this.render();
+  },
+  restart() { this.start(this.level.n); },
+
+  // ---- help ----
+  async hint() {
+    if (this.busy) return;
+    this.clearHint();
+    if (this.helpCostsAd()) { const r = await Native.rewarded('hint'); if (!r.ok) return toast('No hint this time'); }
+    track('hint', { level: this.level.n });
+    const lvl = { ...this.level, trays: this.st.trays.length };
+    const r = E.solve(lvl, 80000, this.st);
+    if (r.solvable === true && r.path.length) return this.showHint(E.realMoves(this.st, r.path[0])[0]);
+    if (r.solvable === null) { const m = E.solverMoves(this.st)[0]; if (m) return this.showHint(E.realMoves(this.st, m)[0]); }
+    this.rewind(true);
+  },
+  // go back to the most recent position the level can still be won from (free, like undo)
+  rewind(withHint) {
+    const lvl = { ...this.level, trays: this.st.trays.length };
+    for (let k = this.hist.length - 1; k >= 0; k--) {
+      const rr = E.solve(lvl, 30000, this.hist[k]);
+      if (rr.solvable === true) {
+        const back = this.hist.length - k;
+        this.st = this.hist[k]; this.hist.length = k;
+        this.render();
+        toast(`Went back ${back} move${back > 1 ? 's' : ''} to where it can still be won.`);
+        if (withHint && rr.path.length) this.showHint(E.realMoves(this.st, rr.path[0])[0]);
+        track('rewind', { level: this.level.n, back });
+        return;
+      }
+    }
+    this.restart();
+  },
+  showHint(m) {
+    const T = $('table');
+    if (m[0] === 'draw') { const d = T.querySelector('.deckbtn'); if (d) { d.classList.add('hint'); this.hintEls.push(d); } return; }
+    for (const c of this.runCards(m[0])) { const el = this.els.get(c); el.classList.add('hint'); this.hintEls.push(el); }
+    if (m[1] === 'T') {
+      const c = E.catOf(this.runCards(m[0])[0]);
+      let t = this.st.trays.findIndex((x) => x && x.c === c); if (t < 0) t = this.st.trays.findIndex((x) => !x);
+      const box = T.querySelector(`[data-tray="${t}"]`); if (box) { box.classList.add('hint'); this.hintEls.push(box); }
+    } else {
+      const col = this.st.cols[m[1]];
+      if (col.length) { const el = this.els.get(col[col.length - 1]); el.classList.add('hint'); this.hintEls.push(el); }
+    }
+  },
+  clearHint() { for (const el of this.hintEls) el.classList.remove('hint'); this.hintEls = []; },
+  stuck() {
+    if (E.hasPlay(this.st) || E.isWon(this.st)) return;
+    $('stuckTrayAd').textContent = freeHelp() || this.level.n <= ADS_FROM_LEVEL ? '' : '(watch an ad)';
+    // offer an extra tray only if it would actually unblock something
+    const t = E.clone(this.st); t.trays.push(null);
+    $('stuckTray').hidden = this.extra >= 1 || !E.hasPlay(t);
+    sheet('stuckBg', true);
+    track('stuck', { level: this.level.n });
+  },
+  async extraTray() {
+    if (this.helpCostsAd()) { const r = await Native.rewarded('tray'); if (!r.ok) return; }
+    this.extra++;
+    this.st = E.clone(this.st); this.st.trays.push(null);
+    this.hist = this.hist.map((h) => { const c = E.clone(h); c.trays.push(null); return c; });
+    track('extra_tray', { level: this.level.n });
+    this.render(); this.after();
+  },
+
+  // ---- tutorial coach (levels 1-3) ----
+  coach() {
+    const T = $('table');
+    let box = T.querySelector('.coach');
+    const n = this.level.n, st = this.st, sv = Save.get();
+    let text = '';
+    if (n === 1) {
+      const open = st.trays.some(Boolean);
+      if (!open && !st.done) text = 'Tap a <b>category card</b> to open it in a tray.';
+      else if (open && !st.done) text = 'Now tap the words that belong to it. A full tray is finished.';
+      else if (st.done && !E.isWon(st)) text = 'Clear a pile to turn the card underneath. Tap the deck for more cards.';
+    } else if (n === 2 && !sv.seen.stack) {
+      if (this.hist.length < 3) text = 'Words can also wait on a word of the <b>same category</b> in the piles.';
+      else { sv.seen.stack = 1; Save.write(); }
+    } else if (n === 3 && !sv.seen.undo) {
+      if (this.hist.length < 2) text = 'Undo is always free. Stuck? Tap <b>Hint</b>.';
+      else { sv.seen.undo = 1; Save.write(); }
+    }
+    if (!text) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('div'); box.className = 'coach'; T.appendChild(box); }
+    box.innerHTML = text;
+    box.style.top = this.dims.dockY - 78 + 'px';
+    if (n === 1 && !this.hintEls.length) {
+      const lvl = { ...this.level, trays: st.trays.length };
+      const r = E.solve(lvl, 20000, st);
+      if (r.solvable === true && r.path.length) this.showHint(E.realMoves(st, r.path[0])[0]);
+    }
+  },
+
+  // ---- win ----
+  async win() {
+    const n = this.level.n, sv = Save.get();
+    const firstTime = !sv.done[n];
+    sv.done[n] = true; sv.unlocked = Math.max(sv.unlocked, Math.min(PACK.levels.length, n + 1));
+    if (n > ADS_FROM_LEVEL) sv.sinceAd = (sv.sinceAd || 0) + 1;
+    Save.write();
+    track('level_win', { level: n, moves: this.hist.length, extra: this.extra });
+    Sound.play('win'); haptic('win');
+    const ch = chapterOf(n);
+    const idx = (n - 1) % 10;
+    const got = PACK.levels.filter((l) => l.chapter === ch.id && sv.done[l.n]).length;
+    $('winTitle').textContent = ['Lovely!', 'Well sorted!', 'Splendid!', 'Neatly done!', 'Bravo!'][n % 5];
+    $('winCard').innerHTML = Postcards.svg(ch.id, PACK.levels.filter((l) => l.chapter === ch.id).map((l) => !!sv.done[l.n]), firstTime ? idx : -1) +
+      `<div class="cap"><b>${ch.name}</b><span>${got} of 10 stamps</span></div>`;
+    $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
+    $('nextBtn').textContent = n >= PACK.levels.length ? 'Back to trips' : got === 10 && firstTime && idx === 9 ? 'Next trip' : 'Next level';
+    if (n === 6 && !sv.reviewAsked) { sv.reviewAsked = true; Save.write(); Native.post('requestReview'); }
+    sheet('winBg', true);
+  },
+  async next() {
+    sheet('winBg', false);
+    const sv = Save.get(), n = this.level.n;
+    if (n > ADS_FROM_LEVEL && !sv.noads && sv.sinceAd >= AD_EVERY && Date.now() - (sv.lastAd || 0) >= AD_GAP_MS) {
+      const r = await Native.interstitial('between_levels');
+      if (r.ok) { sv.sinceAd = 0; sv.lastAd = Date.now(); Save.write(); }
+    }
+    if (n >= PACK.levels.length) { this.level = null; renderTrips(); show('trips'); return; }
+    this.start(n + 1);
+  },
+};
+
+// ==== title, trips, settings =====================================================================
+function renderTitle() {
+  const sv = Save.get();
+  const n = Math.min(sv.unlocked, PACK.levels.length);
+  const allDone = PACK.levels.every((l) => sv.done[l.n]);
+  $('playSub').textContent = allDone ? 'Every trip finished. More on the way!' : `${chapterOf(n).name} · Level ${n}`;
+  const fan = $('fan');
+  if (!fan.childElementCount) {
+    const words = [['Fruit', 0], ['plum', -1], ['pear', -1], ['fig', -1]];
+    const rot = [-18, -6, 6, 18];
+    words.forEach(([w, cat], k) => {
+      const el = document.createElement('div');
+      el.className = 'card' + (cat === 0 ? ' cat' : '');
+      el.style.transform = `translateX(${rot[k] * 2.2}px) rotate(${rot[k]}deg)`; el.style.transition = 'none'; el.style.cursor = 'default';
+      el.innerHTML = cat === 0 ? `<div class="band" style="background:${INKS[0]}">${w}</div><div class="n">3 words</div>` : `<div class="w">${w}</div>`;
+      fan.appendChild(el);
+    });
+  }
+}
+function renderTrips() {
+  const sv = Save.get(), list = $('tripList');
+  list.innerHTML = '';
+  PACK.chapters.forEach((ch) => {
+    const lv = PACK.levels.filter((l) => l.chapter === ch.id);
+    const open = lv[0].n <= sv.unlocked;
+    const got = lv.filter((l) => sv.done[l.n]).length;
+    const div = document.createElement('div');
+    div.className = 'trip' + (open ? '' : ' locked');
+    div.innerHTML = Postcards.svg(ch.id, lv.map((l) => !!sv.done[l.n]), -1, !open) +
+      `<div class="meta"><b>${ch.name}</b><span>${open ? got + ' / 10' : 'Locked'}</span></div>` +
+      (open ? `<div class="levels">${lv.map((l) => `<button class="lv ${sv.done[l.n] ? 'done' : l.n === sv.unlocked ? 'next' : ''}" data-n="${l.n}" ${l.n > sv.unlocked && !isDev() ? 'disabled' : ''}>${l.n}</button>`).join('')}</div>` : '');
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.lv').forEach((b) => b.addEventListener('click', () => Game.start(+b.dataset.n)));
+}
+function syncSettings() {
+  const sv = Save.get();
+  document.querySelectorAll('[data-set]').forEach((b) => b.classList.toggle('on', !!sv.settings[b.dataset.set]));
+  document.body.classList.toggle('xl', !!sv.settings.xl);
+  $('noadsRow').hidden = sv.noads;
+  $('buyNoads').textContent = window.__KINDRED_PRICE__ || '$4.99';
+  Sound.enabled = sv.settings.sound;
+}
+
+document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => {
+  const sv = Save.get(); sv.settings[b.dataset.set] = !sv.settings[b.dataset.set]; Save.write(); syncSettings();
+  if (b.dataset.set === 'xl' && Game.level) { for (const el of Game.els.values()) el.remove(); Game.els.clear(); Game.layout(); Game.render(true); }
+}));
+$('playBtn').addEventListener('click', () => { Sound.unlock(); const sv = Save.get(); Game.start(Math.min(sv.unlocked, PACK.levels.length)); });
+$('tripsBtn').addEventListener('click', () => { Sound.unlock(); renderTrips(); show('trips'); });
+document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { renderTitle(); show('title'); }));
+$('homeBtn').addEventListener('click', () => { Game.level = null; renderTitle(); show('title'); });
+$('titleSettings').addEventListener('click', () => { syncSettings(); sheet('setBg', true); });
+$('gameSettings').addEventListener('click', () => { syncSettings(); sheet('setBg', true); });
+$('setClose').addEventListener('click', () => sheet('setBg', false));
+$('setBg').addEventListener('click', (e) => { if (e.target === $('setBg')) sheet('setBg', false); });
+$('buyNoads').addEventListener('click', () => { if (Native.has) Native.post('purchase', { product: 'noads' }); else { Save.get().noads = true; Save.write(); syncSettings(); toast('(test) Ads removed'); } track('purchase_start', { product: 'noads' }); });
+$('restoreBtn').addEventListener('click', () => { if (Native.has) Native.post('restore'); else toast('Nothing to restore'); });
+$('adPrivacyBtn').addEventListener('click', () => Native.post('privacyChoices'));
+document.querySelectorAll('[data-link]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  const links = window.__KINDRED_LINKS__ || { privacy: 'https://zzakdim.github.io/kindred/privacy.html', support: 'https://zzakdim.github.io/kindred/support.html' };
+  const url = links[a.dataset.link]; if (!url) return;
+  if (Native.has) Native.post('openURL', { url }); else window.open(url, '_blank');
+}));
+$('nextBtn').addEventListener('click', () => Game.next());
+$('winHome').addEventListener('click', () => { sheet('winBg', false); Game.level = null; renderTitle(); show('title'); });
+$('stuckUndo').addEventListener('click', () => { sheet('stuckBg', false); Game.rewind(); });
+$('stuckTray').addEventListener('click', () => { sheet('stuckBg', false); Game.extraTray(); });
+$('stuckRestart').addEventListener('click', () => { sheet('stuckBg', false); Game.restart(); });
+window.addEventListener('resize', () => { if (Game.level && $('game').classList.contains('show')) { Game.layout(); for (const el of Game.els.values()) { el.style.transition = 'none'; } Game.render(); requestAnimationFrame(() => { for (const el of Game.els.values()) el.style.transition = ''; }); } });
+$('ver').textContent = window.__KINDRED_VERSION__ ? 'v' + window.__KINDRED_VERSION__ : '';
+
+syncSettings();
+renderTitle();
+show('title');
+Native.post('ready');
+track('app_open');
+// test hooks
+window.__kindred = { Game, Save, E, PACK };
+</script>
+</body>
+</html>
