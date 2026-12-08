@@ -465,6 +465,19 @@
   .lvl.counter::after { content: "☕"; position: absolute; top: -6px; right: -4px; font-size: 13px; }
   .lvl.current { background: var(--cta); color: #fff; border-color: transparent; animation: cta 1.6s ease-in-out infinite; }
   .lvl:disabled { opacity: .45; }
+  /* the map is one winding path: rows of 5 run left-right, then right-left, joined by a dotted trail */
+  .lvl-grid.path { gap: 14px 16px; }
+  .lvl-grid.path .lvl::before { content: ""; position: absolute; pointer-events: none; border: 0 dotted color-mix(in srgb, var(--muted) 55%, transparent); }
+  .lvl-grid.path .lvl.done::before { border-color: var(--gold); }
+  .lvl-grid.path .lvl[data-to="r"]::before { left: 100%; top: 50%; width: 16px; border-top-width: 3px; margin-top: -1.5px; }
+  .lvl-grid.path .lvl[data-to="l"]::before { right: 100%; top: 50%; width: 16px; border-top-width: 3px; margin-top: -1.5px; }
+  .lvl-grid.path .lvl[data-to="d"]::before { top: 100%; left: 50%; height: 14px; border-left-width: 3px; margin-left: -1.5px; }
+  .lvl.locked { font-size: 16px; color: var(--muted); }
+  .lvl.locked .lk { font-size: 10px; line-height: 1; opacity: .8; }
+  .lvl:disabled.locked { opacity: .55; }
+  .lvl .new { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); font: 700 9px/1 var(--font-body); letter-spacing: .06em;
+    padding: 3px 6px; border-radius: 999px; background: var(--accent); color: #fff; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .lvl.locked .new { background: color-mix(in srgb, var(--accent) 55%, var(--panel)); }
   .stars-total { font-weight: 700; color: var(--gold); }
 
   /* shop */
@@ -2213,15 +2226,20 @@ function renderLevels() {
   let total = 0, solved = 0;
   { // one continuous path: no sections, just every level in order
     const sec = document.createElement('div'); sec.className = 'world';
-    sec.innerHTML = '<div class="lvl-grid"></div>';
+    sec.innerHTML = '<div class="lvl-grid path"></div>';
     LEVELS.forEach((l, i) => {
       const st = sv.stars[l.id] || 0;
       total += st; if (st) solved++;
       const b = document.createElement('button');
-      b.className = 'lvl' + (l.mode === 'orders' ? ' counter' : '') + (i === open && !st ? ' current' : '');
-      b.disabled = i > open;
+      const locked = i > open, row = Math.floor(i / 5), col = row % 2 ? 4 - (i % 5) : i % 5;
+      b.className = 'lvl' + (l.mode === 'orders' ? ' counter' : '') + (i === open && !st ? ' current' : '') + (locked ? ' locked' : '') + (st ? ' done' : '');
+      b.disabled = locked;
+      b.style.gridRow = row + 1; b.style.gridColumn = col + 1;
+      if (i < LEVELS.length - 1) b.dataset.to = i % 5 === 4 ? 'd' : row % 2 ? 'l' : 'r';
       const mark = !st ? '' : showStats() ? `${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i>` : '✓';
-      b.innerHTML = i > open ? '🔒' : `${l.id}<span class="st">${mark}</span>`;
+      // a level that brings in a new ingredient or tool gets a NEW tag, even while locked, so there's something to look forward to
+      const fresh = l.tutorial && l.tutorial !== 'basics' && !st ? '<span class="new">NEW</span>' : '';
+      b.innerHTML = locked ? `${fresh}${l.id}<span class="lk">🔒</span>` : `${fresh}${l.id}<span class="st">${mark}</span>`;
       b.setAttribute('aria-label', `Level ${l.id} ${l.title}${i > open ? ', locked' : st ? ', solved' : ''}`);
       b.onclick = () => { A.tap(); closeScreens(); load(i); };
       sec.querySelector('.lvl-grid').appendChild(b);
