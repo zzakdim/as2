@@ -1,10 +1,9 @@
 What's new in Pup Blast:
 
-• 3 new pups: Dumpling the Akita, Pretzel and Nacho
-• Daily treats: a 7-day reward calendar with a free dig on day 7
-• Fresh looks for many of your favorite pups
-• Gentler early levels, with friendlier pieces when you're stuck
-• Each new board feature now starts with a quick how-to
-• A big celebration when you earn 3 stars
-• Richer vibration: feel pieces snap into place and lines break
-• Smoother animations and lots of small fixes
+• Pup power boost! 13 pups got stronger powers so every pup is worth bringing along
+• Dumpling, Clover, Ziggy and Domino now clear 2 lines at once
+• Sprout clears 15 blocks, and Cocoa's zigzag is double wide
+• Waffles and Pretzel turn your pieces to fit, and shrink any that still can't
+• Pickles, Nacho and Bean clear more blocks
+• Disco clears an extra row, and Duchess swaps stuck pieces after an undo
+• Small fixes and polish

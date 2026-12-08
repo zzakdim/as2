@@ -52,7 +52,7 @@ test('charges grow by one per level and copies needed grow too', () => {
 });
 
 test('area powers clear the expected number of blocks on a full board', () => {
-  const expect = { nibble: 1, swipe: 3, scratch: 4, shakeoff: 4, dig: 9, cannonball: 25, tailwag: 8, pounce: 8, howl: 8, rolypoly: 8, zigzag: 16, zoomies: 15, bassdrop: 16, trim: 28, hopscotch: 32, dropthebeat: 28, spotted: 8, bigbang: 64 };
+  const expect = { nibble: 5, swipe: 4, scratch: 4, shakeoff: 6, dig: 9, cannonball: 25, tailwag: 16, pounce: 16, howl: 16, rolypoly: 16, zigzag: 28, zoomies: 22, bassdrop: 16, trim: 28, hopscotch: 32, dropthebeat: 28, spotted: 15, bigbang: 64 };
   for (const [id, n] of Object.entries(expect)) {
     const g = fullGame(1);
     const res = Powers.use(id, g, 3, 3);
@@ -170,5 +170,30 @@ test('roll over mirrors the pieces, and paw swipe stays on the board at the edge
   assert.deepStrictEqual(g.tray[0].cells.map(([r, c]) => [r, g.tray[0].w - 1 - c]).map(String).sort().join('|'), before);
   const h = fullGame(6);
   const res = Powers.use('swipe', h, 2, 7);
-  assert.deepStrictEqual(res.cleared.map((x) => (typeof x === 'number' ? x : x.i)).sort((a, b) => a - b), [21, 22, 23]);
+  assert.deepStrictEqual(res.cleared.map((x) => (typeof x === 'number' ? x : x.i)).sort((a, b) => a - b), [20, 21, 22, 23]);
+});
+
+test('balance pass: spin and roll over shrink pieces that fit no way, tail wag pairs the last row', () => {
+  const g = fullGame(3);
+  g.board.fill(1); g.board[0] = 0; g.board[1] = 0; // room for a 2-long piece only
+  g.tray = [Core.makePiece(g, Core.SHAPE_BY_ID.i5h), null, Core.makePiece(g, Core.SHAPE_BY_ID.o3)];
+  assert.ok(Powers.canUse('spin', g) && Powers.mayUnstick('spin', g));
+  Powers.use('spin', g);
+  assert.ok(g.tray[0].cells.length === 2 && g.tray[2].cells.length === 2 && g.tray[1] === null);
+  g.tray = [Core.makePiece(g, Core.SHAPE_BY_ID.o3), null, null];
+  Powers.use('rollover', g);
+  assert.strictEqual(g.tray[0].cells.length, 1);
+  const h = fullGame(4);
+  const res = Powers.use('tailwag', h, 7, 0);
+  assert.deepStrictEqual([...new Set(res.cleared.map((x) => Math.floor((typeof x === 'number' ? x : x.i) / 8)))].sort(), [6, 7]);
+});
+
+test('balance pass: do-over swaps pieces that still have no spot after the undo', () => {
+  const g = Core.createGame(5);
+  g.board.fill(1); g.board[0] = 0; g.board[1] = 0; g.board[2] = 0;
+  g.tray = [Core.makePiece(g, Core.SHAPE_BY_ID.dot), Core.makePiece(g, Core.SHAPE_BY_ID.o3), null];
+  assert.ok(Core.placePiece(g, 0, 0, 0).ok);
+  Powers.use('doover', g);
+  assert.ok(g.tray.every((p) => !p || Core.fitsAnywhere(g.board, p)));
+  assert.strictEqual(g.tray[0].shapeId, 'dot');
 });

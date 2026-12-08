@@ -1,10 +1,9 @@
 Yang baru di Pup Blast:
 
-• 3 anjing baru: Dumpling si Akita, Pretzel, dan Nacho
-• Camilan harian: kalender 7 hari dengan galian gratis di hari ke-7
-• Tampilan baru untuk banyak anjing favoritmu
-• Level awal lebih santai, dengan potongan yang lebih membantu saat kamu buntu
-• Setiap mekanik papan baru diawali panduan singkat
-• Perayaan meriah saat kamu dapat 3 bintang
-• Getaran lebih seru: rasakan potongan masuk dan baris pecah
-• Animasi lebih mulus dan banyak perbaikan kecil
+• Kekuatan naik! 13 anak anjing punya kekuatan lebih hebat, jadi semuanya layak dibawa
+• Dumpling, Clover, Ziggy, dan Domino kini menghapus 2 baris sekaligus
+• Sprout menghapus 15 balok, dan zigzag Cocoa dua kali lebih lebar
+• Waffles dan Pretzel memutar kepinganmu agar muat, yang tidak muat diperkecil
+• Pickles, Nacho, dan Bean menghapus lebih banyak balok
+• Disco menghapus satu baris lagi, dan Duchess mengganti kepingan yang macet setelah batal
+• Perbaikan kecil

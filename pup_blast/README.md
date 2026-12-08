@@ -37,30 +37,32 @@ Targeted powers work in two taps: the first shows which blocks will clear, and t
 | Pudding | Beagle | Common | **Scratch**: clear a 2×2 patch you tap |
 | Noodle | Dachshund | Common | **Stick!**: swap your worst piece for a 4-long stick |
 | Peanut | Pug | Common | **Nap Time**: swap in three small pieces |
-| Waffles | Black Labrador | Common | **Spin**: rotate all your pieces a quarter turn |
-| Pickles | Chihuahua | Common | **Nibble**: clear one block you tap |
+| Waffles | Black Labrador | Common | **Spin**: turn your pieces to fit, shrinking any that can't |
+| Pickles | Chihuahua | Common | **Nibble**: clear a block you tap and the 4 around it |
 | Toffee | Pomeranian | Common | **Pampered**: turn your pieces into single blocks |
-| Bean | French Bulldog | Common | **Shake Off**: clear 4 random blocks |
+| Bean | French Bulldog | Common | **Shake Off**: clear 6 random blocks |
 | Muffin | Golden Retriever | Common | **Treat Toss**: hide 4 bone treats in your blocks |
-| Pretzel | Jack Russell | Common | **Roll Over**: flip your pieces left to right |
-| Nacho | German Shepherd | Common | **Paw Swipe**: clear 3 blocks in a row you tap |
-| Sprout | Dalmatian | Rare | **Spotted**: clear 8 random blocks |
-| Clover | Husky | Rare | **Howl**: clear the fullest row |
+| Pretzel | Jack Russell | Common | **Roll Over**: flip your pieces; any that still can't fit become 1 block |
+| Nacho | German Shepherd | Common | **Paw Swipe**: clear 4 blocks in a row you tap |
+| Sprout | Dalmatian | Rare | **Spotted**: clear 15 random blocks |
+| Clover | Husky | Rare | **Howl**: clear the 2 fullest rows |
 | Marshmallow | Samoyed | Rare | **Dig**: clear a 3×3 patch you tap |
-| Domino | Border Collie | Rare | **Pounce**: clear a column you tap |
-| Cocoa | Poodle | Rare | **Zigzag**: clear both diagonals |
-| Ziggy | Bernese | Rare | **Tail Wag**: clear a row you tap |
+| Domino | Border Collie | Rare | **Pounce**: clear 2 columns where you tap |
+| Cocoa | Poodle | Rare | **Zigzag**: clear both diagonals, double wide |
+| Ziggy | Bernese | Rare | **Tail Wag**: clear 2 rows where you tap |
 | Scoop | Shih Tzu | Rare | **Sniff Out**: tap a block to clear every block of its color |
-| Dumpling | Akita | Rare | **Roly-Poly**: clear the fullest column |
-| Disco | Pug | Epic | **Zoomies**: clear the fullest row and column |
+| Dumpling | Akita | Rare | **Roly-Poly**: clear the 2 fullest columns |
+| Disco | Pug | Epic | **Zoomies**: clear the 2 fullest rows and the fullest column |
 | Captain Bark | Corgi | Epic | **Cannonball**: clear a 5×5 area you tap |
-| Duchess | Pomeranian | Epic | **Do-Over**: undo your last move |
+| Duchess | Pomeranian | Epic | **Do-Over**: undo your last move; pieces that can't fit get swapped |
 | Merlin | Shiba Inu | Epic | **Crystal Ball**: get three pieces that each complete a line |
 | DJ Woofles | Husky | Epic | **Drop the Beat**: clear the two fullest rows and columns |
 | Sunny | Golden Retriever | Legendary | **Guardian** (automatic): saves your run when you get stuck |
 | Cosmo | Samoyed (indigo, halo) | Legendary | **Big Bang**: clear the entire board |
 
-**Power tiers.** Each power has a tier, and a test enforces that it matches the pup's rarity. Tier 1 (common) covers piece tools and tiny clears of 1 to 4 blocks. Tier 2 (rare) clears one line or area of about 8 to 9 blocks. Tier 3 (epic) is big or clever: 15 to 25 blocks, undo, or made-to-fit pieces. Tier 4 (legendary) changes the game.
+**Power tiers.** Each power has a tier, and a test enforces that it matches the pup's rarity. Tier 1 (common) covers piece tools and small clears of 4 to 6 blocks. Tier 2 (rare) clears about 9 to 16 blocks: two lines, an area or a color. Tier 3 (epic) is big or clever: 22 to 28 blocks, undo, or made-to-fit pieces. Tier 4 (legendary) changes the game.
+
+**Balance.** `node tools/powersim.mjs` plays the same 300 Endless games once per power (the bot uses the power whenever it's stuck) and prints how many extra moves each power is worth. After the December 2026 pass every rare lands at +82 to +97 moves and the epics at +96 to +112 (Do-Over scores lower only because the bot repeats the move it undid). Re-run it after changing a power.
 
 **Reserved for future pups (DLC, events).** These are built and tested but not on anyone yet: Avalanche (gravity, then clear lines, which is very strong), Herd (push left, then clear lines), Hopscotch (checkerboard, 32 blocks), Trim (outer edge, 28) and Bass Drop (the middle 4×4, 16; retired from DJ Woofles because Cannonball beat it outright).
 
