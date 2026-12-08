@@ -10,3 +10,13 @@ magic_boba/fastlane/README.md
 magic_boba/fastlane/screenshots/
 magic_boba/ios/output/
 magic_boba/node_modules/
+# Kindred: XcodeGen output, App Store Connect API key (never commit it) and build output
+kindred/ios/Kindred.xcodeproj/
+kindred/ios/Kindred/Info.plist
+kindred/fastlane/asc_api_key.json
+kindred/fastlane/*.p8
+kindred/fastlane/report.xml
+kindred/fastlane/README.md
+kindred/fastlane/screenshots/
+kindred/ios/output/
+kindred/node_modules/

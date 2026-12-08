@@ -1,0 +1,53 @@
+{
+  "_comment": "Every Kindred release setting in one place. `npm run apply` (also run by `npm run ship`) writes these into ios/project.yml, the StoreKit test file, the store text and the privacy/support pages. Values marked TODO must be replaced before the first ship; the ship stops while any are left.",
+  "appName": "Kindred",
+  "bundleId": "com.bonepile.kindred",
+  "ascAppId": "TODO: App Store Connect app ID (numbers, from the app page URL)",
+  "teamId": "35NS844KDQ",
+  "xcodeproj": "ios/Kindred.xcodeproj",
+  "projectYml": "ios/project.yml",
+  "scheme": "Kindred",
+  "outputName": "Kindred",
+  "minBuildNumber": 1,
+  "links": {
+    "privacy": "https://zzakdim.github.io/kindred/privacy.html",
+    "support": "https://zzakdim.github.io/kindred/support.html",
+    "marketing": "https://zzakdim.github.io/kindred/",
+    "supportEmail": "pupblastsupport@gmail.com"
+  },
+  "copyright": "2026 Eric F Wu",
+  "ship": {
+    "test": "node proto/engine.test.js",
+    "prepare": []
+  },
+  "ios": {
+    "iphoneOnly": true,
+    "ads": {
+      "enabled": true,
+      "admobAppId": "TODO: AdMob app ID for Kindred (ca-app-pub-...~...)",
+      "rewardedAdUnitId": "TODO: rewarded ad unit (ca-app-pub-.../...)",
+      "skadnetworkFile": "ios/skadnetwork-ids.txt",
+      "interstitialAdUnitId": "TODO: interstitial ad unit (ca-app-pub-.../...)"
+    }
+  },
+  "iaps": {
+    "reviewNote": "Remove Ads (non-consumable) turns off the interstitial ad that can play between levels (only after level 10, at most every 3 levels and never twice within 3 minutes). It also makes hints and extra trays free; without it, those offer an optional rewarded ad. The offer is in Settings > Remove Ads; Restore purchases is in Settings.",
+    "screenshot": "store/iap/remove-ads.png",
+    "products": [
+      {
+        "key": "noads",
+        "id": "com.bonepile.kindred.noads",
+        "ref": "Remove Ads",
+        "type": "NON_CONSUMABLE",
+        "price": "4.99",
+        "familySharable": true,
+        "names": {
+          "en-US": [
+            "Remove Ads",
+            "No ads between levels, free hints"
+          ]
+        }
+      }
+    ]
+  }
+}

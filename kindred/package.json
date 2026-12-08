@@ -1,0 +1,17 @@
+{
+  "name": "kindred",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kindred: word-category card solitaire. Web game in proto/, native iOS shell in ios/ (XcodeGen).",
+  "scripts": {
+    "test": "node proto/engine.test.js",
+    "apply": "node scripts/ship/apply-config.mjs",
+    "check": "node scripts/ship/apply-config.mjs --check",
+    "key": "node scripts/ship/asc-key.mjs",
+    "iaps": "node scripts/ship/make-iaps.mjs",
+    "bump": "node scripts/ship/bump-version.mjs",
+    "ship": "bash scripts/ship/ship.sh",
+    "screenshots": "fastlane screenshots",
+    "xcode": "node scripts/ship/apply-config.mjs; python3 ios/build_web.py && cd ios && xcodegen generate && open Kindred.xcodeproj"
+  }
+}
