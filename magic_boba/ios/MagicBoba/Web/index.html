@@ -349,7 +349,12 @@
   .overlay.show .card { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
   @keyframes pop { from { transform: scale(.5) translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
   .card h2 { margin: 0 0 8px; font: 700 26px var(--font-display); }
-  .stars[hidden] { display: none; }
+  .stars[hidden], .win-guest[hidden], #winText:empty { display: none; }
+  /* without stars, the regular who tips is the star of the win card */
+  .win-guest { font-size: 64px; line-height: 1; margin: 2px 0 6px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3));
+    animation: guestHop .6s .25s cubic-bezier(.3,1.7,.5,1) both, guestBob 2.4s 1s ease-in-out infinite; }
+  @keyframes guestHop { from { transform: translateY(24px) scale(.4); opacity: 0; } }
+  @keyframes guestBob { 50% { transform: translateY(-5px) rotate(-3deg); } }
   .stars { display: flex; justify-content: center; gap: 10px; font-size: 40px; height: 54px; align-items: center; }
   .stars span { color: color-mix(in srgb, var(--text) 15%, transparent); display: inline-block; transform: scale(.8); }
   .stars span.on { color: var(--gold); text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 70%, transparent); animation: starPop .5s cubic-bezier(.3,1.9,.5,1) both; }
@@ -677,7 +682,7 @@
     .legend { padding-bottom: 2px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .logo-cup > .slot, .signboard, .guest-peek, .steam i, .counter-items span, .dnew, .tile .badge, .window-rain, .lvl.current, .layer.F, .cup::before, .cust, .progress i::after, #winNext, #vial.nudge, .fz i, .layer.surface::before, .face i, .cup.done { animation: none; }
+    .logo-cup > .slot, .signboard, .guest-peek, .steam i, .counter-items span, .dnew, .tile .badge, .window-rain, .lvl.current, .win-guest, .layer.F, .cup::before, .cust, .progress i::after, #winNext, #vial.nudge, .fz i, .layer.surface::before, .face i, .cup.done { animation: none; }
   }
 </style>
 </head>
@@ -709,6 +714,7 @@
 <div class="overlay" id="win"><div class="card">
   <h2 id="winTitle">Served!</h2>
   <div class="stars" id="stars"><span>★</span><span>★</span><span>★</span></div>
+  <div class="win-guest" id="winGuest" aria-hidden="true" hidden></div>
   <div id="winText" class="tip"></div>
   <div class="drec" id="dailyRec" hidden></div>
   <div class="earn">🪙 +<span id="earnN">0</span></div>
@@ -3019,6 +3025,8 @@ async function celebrate() {
 
   $('winTitle').textContent = daily ? (clean ? ['Brewed! ☕', 'Great brew! 🥈', 'Perfect brew! 🥇'][medalOf(moves, opt) - 1] : 'Brewed! ☕') : showStats() ? ['Served!', 'Delicious!', 'Perfect brew!'][stars - 1] : 'Solved!';
   $('stars').hidden = !showStats();
+  const guest = $('winGuest'); guest.hidden = showStats() || daily;
+  if (!guest.hidden) { guest.textContent = golden ? '✨' : tipper.emoji; guest.style.animation = 'none'; void guest.offsetWidth; guest.style.animation = ''; }
   $('winText').textContent = showStats()
     ? `Solved in ${moves} moves` + (bestMoves && bestMoves < moves ? ` · best ${bestMoves}` : bestMoves && moves < bestMoves ? ' · new best!' : '') + (vialsUsed ? ` · ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '')
     : (vialsUsed ? `With ${vialsUsed} bonus vial${vialsUsed > 1 ? 's' : ''}` : '');
