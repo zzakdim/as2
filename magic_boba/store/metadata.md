@@ -10,7 +10,7 @@ Copy-paste into App Store Connect. Character limits are Apple's.
 | **Secondary category** | Games › Casual | |
 | **Keywords** | water,sort,color,liquid,potion,boba,bubble,tea,puzzle,cozy,cute,relaxing,brain,pour,drink,cafe | 94 / 100 |
 | **Price** | Free (one in-app purchase) | |
-| **In-app purchase** | Vial Pass: non-consumable, suggested tier $2.99 | |
+| **In-app purchase** | Remove Ads: non-consumable, $4.99 (no interstitials; vials still cost a rewarded ad) | |
 | **Support URL** | (host `site/support.html`) | |
 | **Privacy policy URL** | (host `site/privacy.html`) | |
 | **Copyright** | 2026 [Your name] | |
@@ -49,8 +49,9 @@ Magic Boba is a native iOS puzzle game. Its gameplay engine is bundled in the ap
 is downloaded. Native features: haptics (Taptic Engine), Game Center achievements and leaderboards, iCloud key-value save sync, game controller support, StoreKit 2
 in-app purchase with Restore Purchases (Settings), and the ambient audio session.
 - No login required.
-- The Vial Pass (non-consumable) removes the ad from bonus vials. Rewarded ads are optional: they only play if the
-  player taps the vial button.
+- An interstitial ad plays every 3 levels, after the win screen. Rewarded ads are optional: they only play if the
+  player taps the vial button, for a bonus vial.
+- Remove Ads (non-consumable, $4.99) turns off the interstitials; bonus vials still use the rewarded ad.
 - Developer tools are disabled in Release builds.
 
 ## App Privacy ("nutrition label")

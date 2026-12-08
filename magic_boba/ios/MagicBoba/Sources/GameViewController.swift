@@ -11,6 +11,7 @@ import StoreKit
 /// | `save`           | `json`                  | stores the save locally and in iCloud          |
 /// | `track`          | `name`, `props`         | forwards an analytics event (`Analytics`)      |
 /// | `showRewardedAd` | `id`, `placement`       | shows a rewarded ad, replies `adResult`        |
+/// | `showInterstitial` | `id`, `placement`     | shows an interstitial, replies `adResult` when closed |
 /// | `requestReview`  | —                       | asks iOS to show the App Store rating prompt   |
 /// | `ready`          | —                       | replies with purchases, prices, privacy options, iCloud save |
 /// | `purchase`       | `product`               | StoreKit 2 purchase (`Store`)                  |
@@ -103,7 +104,7 @@ final class GameViewController: UIViewController {
         store.start()
         // Consent first (EEA), then the ads SDK; ads are never requested before consent is settled.
         Consent.gather(from: self) { [weak self] canRequestAds in
-            if canRequestAds { Ads.shared.start() }
+            if canRequestAds { Ads.shared.start(); Ads.interstitial.start() }
             self?.callGame("window.BobaNative && BobaNative.privacyOptions && BobaNative.privacyOptions(\(Consent.privacyOptionsRequired))")
         }
     }
@@ -141,6 +142,11 @@ final class GameViewController: UIViewController {
             let id = (body["id"] as? NSNumber)?.intValue ?? 0
             Ads.shared.showRewarded(from: self) { [weak self] outcome in
                 self?.callGame("window.BobaNative.adResult(\(id), \(outcome == .earned), '\(outcome.rawValue)')")
+            }
+        case "showInterstitial":
+            let id = (body["id"] as? NSNumber)?.intValue ?? 0
+            Ads.interstitial.showInterstitial(from: self) { [weak self] in
+                self?.callGame("window.BobaNative.adResult(\(id), true, 'closed')")
             }
         case "requestReview":
             if let scene = view.window?.windowScene { AppStore.requestReview(in: scene) }

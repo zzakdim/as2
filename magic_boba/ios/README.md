@@ -13,7 +13,7 @@ only a native app can do:
 | Rewarded ads | `Sources/Ads.swift` | Bonus-vial ads. Simulated by default; AdMob once you add the package |
 | Analytics | `Sources/Analytics.swift` | Receives every game event; logs to Xcode's console until you plug in an SDK |
 | Ratings | `GameViewController.swift` | App Store review prompt after the 6th win with 3 stars (once per install) |
-| Purchases | `Sources/Store.swift` | StoreKit 2 Vial Pass (non-consumable), Restore purchases, refunds honoured |
+| Purchases | `Sources/Store.swift` | StoreKit 2 Remove Ads (non-consumable), Restore purchases, refunds honoured |
 | Game Center | `Sources/GameCenter.swift` | Quiet sign-in, levels-solved, endless-best and daily-moves leaderboards, 9 achievements, dashboard from Settings |
 | Ad consent | `Sources/Consent.swift` | Google UMP (EEA/UK) before any ad request; privacy-options entry point |
 | Privacy manifest | `Support/PrivacyInfo.xcprivacy` | Declares UserDefaults (CA92.1), no tracking |
@@ -59,12 +59,12 @@ Put every ID and link in `../ship.config.json` and run `npm run apply` (from `ma
 | What | Where | Value in this project |
 |---|---|---|
 | Bundle ID, team | `project.yml` / Xcode ▸ Signing | `com.example.magicboba` (change it) |
-| In-app purchase | App Store Connect ▸ In-App Purchases ▸ **Non-Consumable** | `BobaVialPassProductID` in `project.yml` (also update `MagicBoba.storekit`) |
+| In-app purchase | App Store Connect ▸ In-App Purchases ▸ **Non-Consumable** | `BobaNoAdsProductID` in `project.yml` (also update `MagicBoba.storekit`) |
 | Game Center | App Store Connect ▸ Game Center | Leaderboards `boba.levels_solved` and `boba.endless_best` (classic, high score, integer), and `boba.daily_moves` (**recurring**: every 1 day starting 00:00 UTC, **low score first**, integer); achievements `boba.first_win`, `boba.level_40`, `boba.level_80`, `boba.level_120`, `boba.level_160`, `boba.perfect_10`, `boba.regular`, `boba.golden_tip`, `boba.all_stars` |
 | Privacy/support pages | Host `magic_boba/site/` (e.g. GitHub Pages) | `BobaPrivacyURL`, `BobaSupportURL` in `project.yml` |
 
 **Testing purchases without App Store Connect:** the Run scheme uses `MagicBoba/Support/MagicBoba.storekit`, so the
-Vial Pass can be bought (and refunded, via Debug ▸ StoreKit ▸ Manage Transactions) in the simulator straight away.
+Remove Ads can be bought (and refunded, via Debug ▸ StoreKit ▸ Manage Transactions) in the simulator straight away.
 
 **Build types:** Debug builds keep developer mode (Settings) and the Safari inspector. Release/Archive builds inject
 `__BOBA_BUILD__ = 'release'`, which disables and hides developer mode.
@@ -126,6 +126,6 @@ See `../PLAYTEST.md` for what to watch during the first play tests.
 - [ ] Real bundle ID, team, and AdMob IDs (replace the test IDs)
 - [ ] Privacy policy URL, and an App Privacy questionnaire that matches your ad and analytics SDKs
 - [ ] Screenshots: 6.9" iPhone and 13" iPad
-- [ ] Create the Vial Pass in App Store Connect (product ID in `Sources/Store.swift`)
+- [ ] Create Remove Ads in App Store Connect (product ID in `Sources/Store.swift`)
 - [ ] Test iCloud sync between two devices, and a controller on iPhone and iPad
 - [ ] Test on a real device: haptics, the silent switch, backgrounding mid-pour, low-power mode

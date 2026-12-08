@@ -1,8 +1,8 @@
 import StoreKit
 
-/// In-app purchase with StoreKit 2: one non-consumable, the **Vial Pass** (bonus vials without ads).
+/// In-app purchase with StoreKit 2: one non-consumable, **Remove Ads** (no interstitials; bonus vials still use rewarded ads).
 ///
-/// - Product id comes from Info.plist `BobaVialPassProductID` (create it in App Store Connect ▸
+/// - Product id comes from Info.plist `BobaNoAdsProductID` (create it in App Store Connect ▸
 ///   In-App Purchases as Non-Consumable). Test locally with `MagicBoba.storekit` (Scheme ▸ Run ▸
 ///   Options ▸ StoreKit Configuration).
 /// - Entitlements are re-checked from Apple on every launch, so the pass can't be lost by
@@ -12,9 +12,9 @@ import StoreKit
 final class Store {
     static let shared = Store()
 
-    /// Game-side name ("vialpass") ↔ App Store product id.
+    /// Game-side name ("noads") ↔ App Store product id.
     let productIDs: [String: String] = [
-        "vialpass": (Bundle.main.object(forInfoDictionaryKey: "BobaVialPassProductID") as? String) ?? "com.example.magicboba.vialpass",
+        "noads": (Bundle.main.object(forInfoDictionaryKey: "BobaNoAdsProductID") as? String) ?? "com.example.magicboba.noads",
     ]
     private var products: [String: Product] = [:]
     private var updates: Task<Void, Never>?

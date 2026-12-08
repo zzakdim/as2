@@ -697,7 +697,7 @@
   <div class="toggle"><span>Music</span><button class="switch" id="musBtn" role="switch" aria-label="Music"></button></div>
   <div class="toggle"><span>Haptics</span><button class="switch" id="hapBtn" role="switch" aria-label="Haptics"></button></div>
   <div class="toggle"><span>Show moves &amp; stars<br><small class="fine" style="margin:0">Move counts, your best and star ratings</small></span><button class="switch" id="statsBtn" role="switch" aria-label="Show moves and stars"></button></div>
-  <div class="toggle native-only" id="passRow"><span>Vial Pass<br><small class="fine" style="margin:0" id="passInfo">Bonus vials without ads, forever</small></span><button class="btn cta" id="passBtn" style="padding:6px 12px;font-size:14px">Buy</button></div>
+  <div class="toggle native-only" id="passRow"><span>Remove Ads<br><small class="fine" style="margin:0" id="passInfo">No more ads between levels, forever</small></span><button class="btn cta" id="passBtn" style="padding:6px 12px;font-size:14px">Buy</button></div>
   <div class="toggle"><span>Colour symbols<br><small class="fine" style="margin:0">A shape on every flavour, for colour-blind play</small></span><button class="switch" id="symBtn" role="switch" aria-label="Colour symbols"></button></div>
   <div class="toggle" id="devRow"><span>Developer mode<br><small class="fine" style="margin:0">Unlock all levels, hints, level stats</small></span><button class="switch" id="devBtn" role="switch" aria-label="Developer mode"></button></div>
   <div class="actions"><button class="native-only" id="gcBtn">🏆 Game Center</button><button class="native-only" id="restoreBtn">Restore purchases</button><button class="native-only" id="adPrivacyBtn" hidden>Ad privacy choices</button></div>
@@ -1136,8 +1136,8 @@ function render(anim = {}) {
   $('undo').disabled = !history.length;
   const sizes = vialSizes();
   $('vial').disabled = vialsUsed >= sizes.length;
-  $('vial').textContent = vialsUsed < sizes.length ? `${Save.get().pass ? '✨' : '📺'} +${sizes[vialsUsed]}-layer vial` : 'No vials left';
-  $('vial').setAttribute('aria-label', vialsUsed < sizes.length ? `${Save.get().pass ? 'Add' : 'Watch an ad for'} a bonus vial that holds ${sizes[vialsUsed]}` : 'No bonus vials left');
+  $('vial').textContent = vialsUsed < sizes.length ? `${isDev() ? '✨' : '📺'} +${sizes[vialsUsed]}-layer vial` : 'No vials left';
+  $('vial').setAttribute('aria-label', vialsUsed < sizes.length ? `${isDev() ? 'Add' : 'Watch an ad for'} a bonus vial that holds ${sizes[vialsUsed]}` : 'No bonus vials left');
   // gently suggest the vial when the player has no useful moves left
   const stuck = !Boba.isWon(state) && !Boba.legalMoves(state).length;
   $('vial').classList.toggle('nudge', stuck && vialsUsed < sizes.length);
@@ -1570,7 +1570,7 @@ function endlessOver() {
   $('overText').textContent = `You served ${endless.served} drink${endless.served === 1 ? '' : 's'}.`;
   $('overBest').textContent = endless.served >= sv.endless.best && endless.served ? '🏆 New best!' : `Best: ${sv.endless.best}`;
   $('overRescue').hidden = !canRescue;
-  $('overRescue').textContent = `${sv.pass || isDev() ? '✨' : '📺'} Keep going with a +${vialSizes()[vialsUsed] || 2} vial`;
+  $('overRescue').textContent = `${isDev() ? '✨' : '📺'} Keep going with a +${vialSizes()[vialsUsed] || 2} vial`;
   $('over').classList.add('show');
   if (!canRescue) { track('endless_over', { served: endless.served }); reportGameCenter(); }
 }
@@ -1628,6 +1628,7 @@ async function celebrate() {
     sv.wins++; if (idx + 1 < LEVELS.length) sv.current = idx + 1;
     Save.write();
   }
+  sv.sinceAd = Math.min(sv.sinceAd + 1, INTERSTITIAL_EVERY); Save.write();
   track('level_win', { id: level.id, moves, stars, vials: vialsUsed, secs: Math.round((Date.now() - levelStart) / 1000) });
   hideCoach();
   const golden = Math.random() < 0.15;
@@ -1722,21 +1723,31 @@ $('undo').onclick = () => {
 };
 $('restart').onclick = () => { if (busy) return; A.undo(); load(idx); };
 $('nextBtn').onclick = () => { A.tap(); load(idx < 0 ? Math.min(Save.get().current, unlockedUpTo()) : (idx + 1) % LEVELS.length); };
-$('winNext').onclick = () => {
-  A.tap();
+// Interstitial ad every INTERSTITIAL_EVERY wins, shown as the player leaves the win card (never
+// mid-level). Remove Ads owners never see one; the browser build has no ads.
+const INTERSTITIAL_EVERY = 3;
+function afterInterstitial(then) {
+  const sv = Save.get();
+  if (!Native.has || sv.pass || isDev() || sv.sinceAd < INTERSTITIAL_EVERY) return then();
+  sv.sinceAd = 0; Save.write();
+  busy = true; A.pause(); track('interstitial', { id: level && level.id });
+  Native.showInterstitial('between_levels').then(() => { busy = false; A.resume(); then(); });
+}
+$('winNext').onclick = () => { A.tap(); afterInterstitial(winNext); };
+function winNext() {
   if (idx === DAILY) { $('win').classList.remove('show'); screenStack = []; load(Math.min(Save.get().current, unlockedUpTo())); return showScreen('titleScreen'); }
   if (idx < 0) { $('win').classList.remove('show'); screenStack = ['titleScreen']; return showScreen('levelsScreen'); } // experiment: back to the map
   if (idx + 1 < LEVELS.length) return load(idx + 1);
   $('win').classList.remove('show'); showScreen('titleScreen');
   toast('You served every customer! New levels are brewing ☕', 3500);
-};
+}
 // Going to the map from the win card first moves the board on to the next level, so backing out
 // of the map never lands on a finished board with nothing to do.
-$('winLevels').onclick = () => {
-  A.tap();
+$('winLevels').onclick = () => { A.tap(); afterInterstitial(winLevels); };
+function winLevels() {
   if (idx >= 0) load(Math.min(idx + 1, LEVELS.length - 1)); else if (idx === DAILY) load(Math.min(Save.get().current, unlockedUpTo())); else $('win').classList.remove('show');
   screenStack = ['titleScreen']; showScreen('levelsScreen');
-};
+}
 $('restart').addEventListener('click', () => track('level_restart', { id: level.id, moves }));
 
 // Rewarded-ad flow (simulated). The vial is added to every undo step too, so Undo never takes it back.
@@ -1761,7 +1772,7 @@ $('vial').onclick = () => {
   A.tap();
   track('vial_offer', { id: level.id, size: vialSizes()[vialsUsed] });
   hideCoach();
-  if (isDev() || Save.get().pass) return grantVial(); // Vial Pass owners skip the ad
+  if (isDev()) return grantVial(); // bonus vials always cost a rewarded ad (Remove Ads only covers interstitials)
   if (Native.has) {
     busy = true; A.pause();
     Native.showRewardedAd('bonus_vial').then(({ ok, reason }) => {
@@ -1800,7 +1811,7 @@ const SAVE_KEY = 'boba.save.v1';
 const Save = (() => {
   const fresh = () => ({ v: 1, coins: 0, current: 0, stars: {}, skin: 'twilight', straw: 'classic',
     owned: { skins: ['twilight'], straws: ['classic'], decor: [] }, placed: [], settings: { haptics: true, symbols: false, stats: false }, tutorials: {}, wins: 0, best: {},
-    reviewAsked: false, pass: false, stats: { served: 0, golden: 0 }, regulars: {}, daily: {}, dailyBest: {}, dailyRank: {}, notesSeen: {}, endless: { best: 0, runs: 0 } });
+    reviewAsked: false, pass: false, sinceAd: 0, stats: { served: 0, golden: 0 }, regulars: {}, daily: {}, dailyBest: {}, dailyRank: {}, notesSeen: {}, endless: { best: 0, runs: 0 } });
   // Accept whatever is stored, but only keep fields of the right shape: a damaged or hand-edited
   // save can never crash the game, and good fields survive a bad one.
   const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
@@ -1831,7 +1842,7 @@ const Save = (() => {
     if (isObj(raw.stats)) { d.stats.served = nat(raw.stats.served); d.stats.golden = nat(raw.stats.golden); }
     if (isObj(raw.best)) for (const [k, v] of Object.entries(raw.best)) if (LEVELS.some((l) => l.id === k) && nat(v) > 0) d.best[k] = nat(v);
     if (isObj(raw.endless)) { d.endless.best = nat(raw.endless.best); d.endless.runs = nat(raw.endless.runs); }
-    d.reviewAsked = !!raw.reviewAsked; d.pass = !!raw.pass;
+    d.reviewAsked = !!raw.reviewAsked; d.pass = !!raw.pass; d.sinceAd = Math.min(nat(raw.sinceAd), INTERSTITIAL_EVERY);
     return d;
   }
   let data = fresh();
@@ -1872,6 +1883,7 @@ const Save = (() => {
       m.stats.served = Math.max(m.stats.served, rest.stats.served); m.stats.golden = Math.max(m.stats.golden, rest.stats.golden);
       m.endless = { best: Math.max(mine.endless.best, other.endless.best), runs: Math.max(mine.endless.runs, other.endless.runs) };
       m.reviewAsked = mine.reviewAsked || other.reviewAsked;
+      m.sinceAd = mine.sinceAd;
       m.pass = mine.pass; // purchases come from StoreKit on each device, never from a synced save
       m.settings = mine.settings;
       if (JSON.stringify(m) === JSON.stringify(mine)) return false;
@@ -1890,22 +1902,25 @@ const Native = {
   showRewardedAd(placement) {
     return new Promise((resolve) => { const id = ++this._id; this._pending[id] = resolve; this.post('showRewardedAd', { id, placement }); });
   },
+  // Interstitial (between levels): resolves once it is closed, or at once if none was ready.
+  showInterstitial(placement) {
+    return new Promise((resolve) => { const id = ++this._id; this._pending[id] = resolve; this.post('showInterstitial', { id, placement }); });
+  },
 };
 // Called by the iOS app.
 window.BobaNative = {
   adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason: reason || (granted ? 'earned' : 'closed') }); },
-  adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason: reason || (granted ? 'earned' : 'closed') }); },
   pause() { A.pause(); },
   // Purchases (StoreKit 2). `owned` lists product ids the player owns; the app sends it on every launch.
-  entitlements(owned) { const sv = Save.get(); const had = sv.pass; sv.pass = owned.includes('vialpass'); if (had !== sv.pass) { Save.write(); if (level) render(); } syncSwitches(); },
+  entitlements(owned) { const sv = Save.get(); const had = sv.pass; sv.pass = owned.includes('noads'); if (had !== sv.pass) { Save.write(); if (level) render(); } syncSwitches(); },
   purchaseResult(product, ok, message) {
-    if (ok && product === 'vialpass') { Save.get().pass = true; Save.write(); A.vial(); toast('Vial Pass unlocked! Bonus vials are now ad-free ✨'); if (level) render(); }
+    if (ok && product === 'noads') { Save.get().pass = true; Save.write(); A.vial(); toast('Ads removed! Thanks for supporting the café ✨'); }
     else if (message) toast(message);
     syncSwitches(); track(ok ? 'purchase_done' : 'purchase_failed', { product });
   },
   // Google consent: EEA players must be able to revisit their ad choices.
   privacyOptions(required) { $('adPrivacyBtn').hidden = !required; },
-  price(product, text) { if (product === 'vialpass') { window.__BOBA_PASS_PRICE__ = text; syncSwitches(); } },
+  price(product, text) { if (product === 'noads') { window.__BOBA_PASS_PRICE__ = text; syncSwitches(); } },
   resume() { A.resume(); },
   // The save another device wrote to iCloud (sent at launch and whenever it changes).
   cloudSave(raw) {
@@ -2327,7 +2342,7 @@ $('symBtn').onclick = () => {
   const st = Save.get().settings; st.symbols = !st.symbols; Save.write(); syncSwitches(); A.tap();
   if (level) render(); track('symbols', { on: st.symbols });
 };
-$('passBtn').onclick = () => { A.tap(); Native.post('purchase', { product: 'vialpass' }); track('purchase_start', { product: 'vialpass' }); };
+$('passBtn').onclick = () => { A.tap(); Native.post('purchase', { product: 'noads' }); track('purchase_start', { product: 'noads' }); };
 $('restoreBtn').onclick = () => { A.tap(); Native.post('restore'); toast('Restoring purchases…'); };
 $('adPrivacyBtn').onclick = () => { A.tap(); Native.post('privacyChoices'); };
 $('gcBtn').onclick = () => { A.tap(); Native.post('showGameCenter'); };
