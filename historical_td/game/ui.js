@@ -95,6 +95,7 @@ function unlockedLevel(i) { return i === 0 || (save.stars[LEVELS[i - 1].id] || 0
 function starPath(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
 function showMap() {
   show('s-map'); mode = 'menu';
+  if (save.pendingChest > 0 && $('m-result').hidden) setTimeout(openPendingChest, 300);
   $('m-stars').textContent = totalStars() + '/' + LEVELS.length * 3;
   const o = [];
   o.push('<defs><filter id="rough"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter></defs>');
@@ -415,6 +416,7 @@ function endBattle(kind) {
     const draws = []; let newBand = null;
     if (first && FIRST_CLEAR[L.id] && !save.unlocked.includes(FIRST_CLEAR[L.id])) { newBand = grant(FIRST_CLEAR[L.id]); }
     const nDraws = first ? 3 : st === 3 && prev < 3 ? 3 : 2;
+    save.pendingChest = (save.pendingChest || 0) + nDraws; // kept until opened, even if the app closes
     persist();
     const chest = `<svg class="chest" viewBox="0 0 110 90" role="button" aria-label="Open the war chest"><ellipse cx="55" cy="84" rx="44" ry="5" fill="#000" opacity=".2"/><path d="M10 40 h90 v40 h-90z" fill="#8b5a2b" stroke="#2b1b14" stroke-width="4"/><path d="M10 40 q45 -42 90 0z" fill="#a66a33" stroke="#2b1b14" stroke-width="4"/><path d="M10 52 h90 M10 70 h90" stroke="#e6b845" stroke-width="5"/><rect x="46" y="44" width="18" height="20" rx="3" fill="#f2c84b" stroke="#2b1b14" stroke-width="3"/></svg>`;
     $('r-reward').innerHTML = (newBand ? `<div class="draw new">${drawCard(newBand)}</div>` : '') + `<div>${chest}<div class="small">Tap the war chest</div></div>`;
@@ -422,7 +424,7 @@ function endBattle(kind) {
     btns.innerHTML = '';
     const open = () => {
       S.play('chest'); haptic('success');
-      const res = rollDraws(nDraws); persist(); track('chest', {draws: res.map(r => r.k).join(',')});
+      const res = rollDraws(save.pendingChest || nDraws); save.pendingChest = 0; persist(); track('chest', {draws: res.map(r => r.k).join(',')});
       ch.parentElement.outerHTML = res.map((r, i) => `<div class="draw${r.isNew ? ' new' : ''}" style="animation-delay:${i * 0.25}s">${drawCard(r)}</div>`).join('');
       btns.innerHTML = `<button id="r-again">Replay</button><button class="big" id="r-next">${levelIdx + 1 < LEVELS.length ? 'Next level' : 'Map'}</button>`;
       $('r-again').onclick = () => { modal('m-result', false); startBattle(levelIdx); };
@@ -441,6 +443,20 @@ function endBattle(kind) {
     $('r-map').onclick = () => { modal('m-result', false); battle = null; showMap(); };
     track('level_lose', {level: L.id, wave: battle.wave});
   }
+  modal('m-result', true);
+}
+function openPendingChest() {
+  if (!(save.pendingChest > 0)) return;
+  $('r-title').textContent = 'Unopened war chest'; $('r-sub').textContent = 'From your last victory.'; $('r-stars').innerHTML = '';
+  $('r-reward').innerHTML = `<svg class="chest" viewBox="0 0 110 90" role="button" aria-label="Open the war chest"><ellipse cx="55" cy="84" rx="44" ry="5" fill="#000" opacity=".2"/><path d="M10 40 h90 v40 h-90z" fill="#8b5a2b" stroke="#2b1b14" stroke-width="4"/><path d="M10 40 q45 -42 90 0z" fill="#a66a33" stroke="#2b1b14" stroke-width="4"/><path d="M10 52 h90 M10 70 h90" stroke="#e6b845" stroke-width="5"/><rect x="46" y="44" width="18" height="20" rx="3" fill="#f2c84b" stroke="#2b1b14" stroke-width="3"/></svg>`;
+  $('r-btns').innerHTML = '';
+  $('r-reward').querySelector('.chest').addEventListener('click', () => {
+    S.play('chest'); haptic('success');
+    const res = rollDraws(save.pendingChest); save.pendingChest = 0; persist();
+    $('r-reward').innerHTML = res.map((r, i) => `<div class="draw${r.isNew ? ' new' : ''}" style="animation-delay:${i * 0.25}s">${drawCard(r)}</div>`).join('');
+    $('r-btns').innerHTML = '<button class="big" id="r-ok">Nice</button>';
+    $('r-ok').onclick = () => { modal('m-result', false); showMap(); };
+  });
   modal('m-result', true);
 }
 function drawCard(r) {

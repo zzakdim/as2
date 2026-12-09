@@ -1,0 +1,68 @@
+# XcodeGen spec. Generate the Xcode project with:  xcodegen generate   (see README.md)
+name: Muster
+options:
+  bundleIdPrefix: com.bonepile
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+targets:
+  Muster:
+    type: application
+    platform: iOS
+    sources:
+      - path: Muster/Sources
+      - path: Muster/Assets.xcassets
+      - path: Muster/Web          # folder reference: copied as Web/ into the app bundle
+        type: folder
+        buildPhase: resources
+      - path: Muster/Support/PrivacyInfo.xcprivacy   # Apple privacy manifest
+        buildPhase: resources
+    entitlements:
+      path: Muster/Support/Muster.entitlements    # iCloud key-value save sync
+      properties:
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+    info:
+      path: Muster/Info.plist
+      properties:
+        CFBundleDisplayName: Muster
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.strategy-games
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bonepile.muster
+        TARGETED_DEVICE_FAMILY: "1"   # iPhone only for now
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: "35NS844KDQ"
+    dependencies:
+      - sdk: StoreKit.framework
+    preBuildScripts:
+      - name: Bundle web game
+        script: |
+          if command -v python3 >/dev/null; then python3 "${SRCROOT}/build_web.py"; fi
+        basedOnDependencyAnalysis: false
+schemes:
+  Muster:
+    build:
+      targets:
+        Muster: all
+    run:
+      config: Debug
+    archive:
+      config: Release
