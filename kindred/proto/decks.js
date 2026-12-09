@@ -32,7 +32,7 @@
       name: "Grandma's Kitchen",
       cats: [
         { id: 'herbs', name: 'Herbs', words: ['basil', 'parsley', 'thyme', 'rosemary', 'sage', 'dill', 'oregano', 'chives', 'tarragon', 'coriander'] },
-        { id: 'baking', name: 'Baking', words: ['flour', 'sugar', 'butter', 'eggs', 'yeast', 'baking soda', 'vanilla', 'cocoa', 'milk', 'icing'] },
+        { id: 'baking', name: 'Baking Cupboard', words: ['flour', 'sugar', 'butter', 'eggs', 'yeast', 'baking soda', 'vanilla', 'cocoa', 'milk', 'icing'] },
         { id: 'utensils', name: 'Utensils', words: ['whisk', 'ladle', 'spatula', 'tongs', 'peeler', 'grater', 'sieve', 'rolling pin', 'colander', 'masher'] },
         { id: 'pans', name: 'Pots & Pans', words: ['skillet', 'wok', 'saucepan', 'stockpot', 'casserole', 'roasting pan', 'frying pan', 'griddle', 'dutch oven', 'steamer'] },
         { id: 'veg', name: 'Vegetables', words: ['carrot', 'potato', 'onion', 'leek', 'cabbage', 'pea', 'turnip', 'parsnip', 'broccoli', 'celery'] },
@@ -41,7 +41,7 @@
         { id: 'pasta', name: 'Pasta Shapes', words: ['penne', 'fusilli', 'spaghetti', 'macaroni', 'farfalle', 'lasagna', 'ravioli', 'linguine', 'rigatoni', 'orzo'] },
         { id: 'spices', name: 'Spices', words: ['cinnamon', 'nutmeg', 'paprika', 'cumin', 'ginger', 'clove', 'turmeric', 'pepper', 'saffron', 'cardamom'], clash: ['herbs'] },
         { id: 'cheese', name: 'Cheeses', words: ['cheddar', 'brie', 'feta', 'gouda', 'stilton', 'mozzarella', 'parmesan', 'ricotta', 'camembert', 'edam'] },
-        { id: 'soups', name: 'Soups', words: ['tomato', 'minestrone', 'chowder', 'gazpacho', 'broth', 'bisque', 'borscht', 'miso', 'goulash', 'consomme'] },
+        { id: 'soups', name: 'Soups', words: ['ramen', 'minestrone', 'chowder', 'gazpacho', 'broth', 'bisque', 'borscht', 'miso', 'goulash', 'consomme'] },
         { id: 'bread', name: 'Breads', words: ['bagel', 'baguette', 'brioche', 'ciabatta', 'focaccia', 'pita', 'rye', 'sourdough', 'naan', 'bun'], clash: ['breakfast'] },
         { id: 'desserts', name: 'Desserts', words: ['trifle', 'pudding', 'pie', 'tart', 'crumble', 'custard', 'mousse', 'sundae', 'jelly', 'cobbler'] },
         { id: 'teas', name: 'In the Teapot', words: ['earl grey', 'green', 'chamomile', 'jasmine', 'oolong', 'darjeeling', 'rooibos', 'peppermint', 'assam', 'chai'] },
@@ -54,8 +54,8 @@
         { id: 'genres', name: 'Book Genres', words: ['mystery', 'romance', 'thriller', 'poetry', 'fantasy', 'horror', 'western', 'biography', 'memoir', 'sci-fi'] },
         { id: 'punct', name: 'Punctuation', words: ['comma', 'period', 'colon', 'semicolon', 'hyphen', 'dash', 'apostrophe', 'ellipsis', 'bracket', 'question mark'] },
         { id: 'shakespeare', name: 'Shakespeare Plays', words: ['Hamlet', 'Macbeth', 'Othello', 'King Lear', 'The Tempest', 'Twelfth Night', 'Coriolanus', 'Cymbeline', 'Pericles', 'Henry V'] },
-        { id: 'greekgods', name: 'Greek Gods', words: ['Zeus', 'Hera', 'Athena', 'Apollo', 'Ares', 'Hermes', 'Poseidon', 'Hades', 'Artemis', 'Demeter'], clash: ['planets'] },
-        { id: 'planets', name: 'Planets', words: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'], clash: ['greekgods'] },
+        { id: 'greekgods', name: 'Greek Gods', words: ['Zeus', 'Hera', 'Athena', 'Apollo', 'Ares', 'Hermes', 'Poseidon', 'Hades', 'Artemis', 'Demeter'] },
+        { id: 'planets', name: 'Planets', words: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'] },
         { id: 'myth', name: 'Mythical Beasts', words: ['dragon', 'unicorn', 'griffin', 'phoenix', 'mermaid', 'centaur', 'troll', 'goblin', 'ogre', 'kraken'] },
         { id: 'writing', name: 'Writing Tools', words: ['pen', 'pencil', 'quill', 'ink', 'crayon', 'chalk', 'marker', 'typewriter', 'eraser', 'notebook'] },
         { id: 'chess', name: 'Chess', words: ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn', 'checkmate', 'castling'] },
@@ -93,3 +93,65 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.WordDecks = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---- fairness and decoys -----------------------------------------------------------------------
+// FAIR[catId] = {
+//   avoid: { otherCatId: [words] }  words of catId that could honestly belong to otherCat: dropped when
+//                                   otherCat is in the same level (a slip there would feel unfair)
+//   lures: { otherCatId: [[word, why]] }  decoys: words of catId that LOOK like otherCat but clearly
+//                                   aren't once you think. From DECOYS_FROM, a level that has both
+//                                   categories includes them. `why` is shown on the win screen.
+//   hard: true                      a knowledge-heavy topic: at most one per level, only from HARD_FROM
+// }
+(function (root) {
+  const FAIR = {
+    // seaside
+    seacreatures: { lures: { postcard: [['seal', 'a seal is an animal here, not a wax seal']] } },
+    icecream: { avoid: { snacks: ['chocolate', 'caramel'] } },
+    boats: { clash: ['harbor'], lures: { fair: [['gondola', 'a Venice boat, not a ride car']] } },
+    blues: { avoid: { seabirds: ['teal'] }, lures: { boats: [['navy', 'a shade of blue, not a ship'], ['sapphire', 'a blue, not a yacht name']], weather: [['sky', 'sky blue, not the weather']] } },
+    snacks: { clash: ['fair'] },
+    shells: { hard: true, lures: { fish: [['clam', 'a shell, not a fish'], ['oyster', 'a shell, not a fish']] } },
+    harbor: { avoid: { seabirds: ['crane'] }, clash: ['boats'] },
+    fair: { lures: { seabirds: [['hook a duck', 'a fairground game, not a bird']] } },
+    // kitchen
+    baking: { avoid: { breakfast: ['eggs', 'milk', 'butter'], spices: ['vanilla'] }, lures: { desserts: [['icing', 'an ingredient, not a dessert']] } },
+    breakfast: { lures: { baking: [['muffin', 'a breakfast, not a cupboard ingredient']] } },
+    pans: { lures: { utensils: [['steamer', 'a pan, not a hand tool']] } },
+    spices: { avoid: { teas: ['ginger'], veg: ['pepper'] } },
+    teas: { avoid: { herbs: ['peppermint', 'chamomile'] }, lures: { veg: [['green', 'green tea, not a vegetable']] } },
+    // library
+    genres: { lures: { languages: [['romance', 'a book genre here, not a language family']] } },
+    shakespeare: { hard: true, lures: { chess: [['King Lear', 'a play, not a chess piece']], greekgods: [['Pericles', 'a play (and a statesman), not a god']] } },
+    planets: { avoid: { greekgods: ['Uranus'] }, lures: { greekgods: [['Jupiter', 'Roman, not Greek: a planet'], ['Mars', 'Roman, not Greek: a planet'], ['Neptune', 'Roman, not Greek: a planet'], ['Venus', 'Roman, not Greek: a planet'], ['Mercury', 'Roman, not Greek: a planet'], ['Saturn', 'Roman, not Greek: a planet']] } },
+    greekgods: { hard: true, lures: { planets: [['Apollo', 'a god (and a moon mission), not a planet']] } },
+    library: { avoid: { greekgods: ['atlas'] } },
+    languages: { lures: { greekgods: [['Greek', 'a language, not a god']] } },
+    painters: { hard: true },
+    composers: { hard: true },
+    // garden
+    greens: { avoid: { trees: ['olive'], veggarden: ['pea'] }, lures: { trees: [['forest', 'forest green, not a tree']], berries: [['lime', 'a green, not a berry']] } },
+    pond: { avoid: { farm: ['duck'] } },
+    farm: { avoid: { pond: ['goose'] } },
+    seasons: { lures: { pond: [['spring', 'a season here, not a water spring']] } },
+    shed: { lures: { bugs: [['cobweb', 'found in the shed, not a creature']] } },
+  };
+  const DECOYS_FROM = 15;
+  const HARD_FROM = 15;
+  const decks = root.WordDecks || (typeof module !== 'undefined' && module.exports);
+  for (const ch of decks.CHAPTERS) for (const c of ch.cats) {
+    const f = FAIR[c.id];
+    if (!f) continue;
+    if (f.clash) c.clash = [...new Set([...(c.clash || []), ...f.clash])];
+    if (f.avoid) c.avoid = f.avoid;
+    if (f.lures) c.lures = f.lures;
+    if (f.hard) c.hard = true;
+    for (const [other, list] of Object.entries(f.lures || {})) for (const [w] of list) if (!c.words.includes(w)) c.words.push(w);
+  }
+  // clashes go both ways
+  for (const ch of decks.CHAPTERS) for (const c of ch.cats) for (const o of c.clash || []) {
+    const other = ch.cats.find((x) => x.id === o);
+    if (other && !(other.clash || []).includes(c.id)) other.clash = [...(other.clash || []), c.id];
+  }
+  Object.assign(decks, { FAIR, DECOYS_FROM, HARD_FROM });
+})(typeof window !== 'undefined' ? window : module.exports);

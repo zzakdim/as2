@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const E = require('./engine');
-const { CHAPTERS } = require('./decks');
+const { CHAPTERS, DECOYS_FROM, HARD_FROM } = require('./decks');
 
 const LEVELS_PER_CHAPTER = 10;
 const SEEDS_PER_LEVEL = 40;
@@ -41,28 +41,60 @@ function shuffle(a, rng) {
 
 const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
 
-// choose categories for one level: least used first, no clashes, no shared words
-function pickCats(chapter, k, used, rng) {
+// choose categories for one level: least used first, no clashes, at most one hard topic (none
+// before HARD_FROM). From DECOYS_FROM, start from a pair that has decoys, so the level has some.
+const compatible = (a, b) => !(a.clash || []).includes(b.id) && !(b.clash || []).includes(a.id);
+function pickCats(chapter, k, used, rng, n) {
   const order = shuffle(chapter.cats.slice(), rng).sort((a, b) => (used[a.id] || 0) - (used[b.id] || 0));
   const chosen = [];
+  const ok = (c) => !chosen.includes(c) && chosen.every((o) => compatible(o, c)) && !(c.hard && (n < HARD_FROM || chosen.some((o) => o.hard)));
+  if (n >= DECOYS_FROM && k >= 2) {
+    const pairs = [];
+    for (const a of chapter.cats) for (const other of Object.keys(a.lures || {})) {
+      const b = chapter.cats.find((x) => x.id === other);
+      if (b && compatible(a, b) && !(a.hard && b.hard)) pairs.push([a, b, (used[a.id] || 0) + (used[b.id] || 0)]);
+    }
+    if (pairs.length) {
+      shuffle(pairs, rng).sort((x, y) => x[2] - y[2]);
+      for (const c of pairs[0].slice(0, 2)) if (ok(c)) chosen.push(c);
+    }
+  }
   for (const c of order) {
     if (chosen.length === k) break;
-    if (chosen.some((o) => (o.clash || []).includes(c.id) || (c.clash || []).includes(o.id))) continue;
-    chosen.push(c);
+    if (ok(c)) chosen.push(c);
   }
   if (chosen.length < k) throw new Error(`${chapter.id}: cannot pick ${k} compatible categories`);
   for (const c of chosen) used[c.id] = (used[c.id] || 0) + 1;
   return chosen;
 }
 
-function pickWords(chosen, sizes, rng) {
-  // a word that appears (normalized) in two chosen categories is dropped from both
+// words for each chosen category. Dropped: a word shared by two chosen categories, a word the other
+// category could honestly claim (`avoid`), and decoys before DECOYS_FROM. Decoys aimed at a chosen
+// category go in first (at most 2 per category).
+function pickWords(chosen, sizes, rng, n) {
   const count = {};
   for (const c of chosen) for (const w of new Set(c.words.map(norm))) count[w] = (count[w] || 0) + 1;
+  const ids = new Set(chosen.map((c) => c.id));
   return chosen.map((c) => {
-    const pool = shuffle(c.words.filter((w) => count[norm(w)] === 1), rng);
-    const n = Math.min(pool.length, sizes[0] + Math.floor(rng() * (sizes[1] - sizes[0] + 1)));
-    return { id: c.id, name: c.name, words: pool.slice(0, n) };
+    const drop = new Set();
+    const decoys = [];
+    for (const [other, words] of Object.entries(c.avoid || {})) if (ids.has(other)) words.forEach((w) => drop.add(w));
+    for (const [other, list] of Object.entries(c.lures || {})) {
+      if (!ids.has(other)) continue;
+      for (const [w, why] of list) { if (n < DECOYS_FROM) drop.add(w); else decoys.push({ w, why, looks: other }); }
+    }
+    const pool = shuffle(c.words.filter((w) => count[norm(w)] === 1 && !drop.has(w)), rng);
+    const want = Math.min(pool.length, sizes[0] + Math.floor(rng() * (sizes[1] - sizes[0] + 1)));
+    const lure = shuffle(decoys.filter((d) => pool.includes(d.w)), rng).slice(0, 2);
+    const words = lure.map((d) => d.w);
+    for (const w of pool) { if (words.length >= want) break; if (!words.includes(w) && !decoys.some((d) => d.w === w)) words.push(w); }
+    shuffle(words, rng);
+    const out = { id: c.id, name: c.name, words };
+    if (lure.length) out.tricky = lure.map((d) => ({ w: d.w, why: d.why }));
+    // ordinary words of this category that are also decoys for a chosen category
+    const extra = decoys.filter((d) => words.includes(d.w) && !lure.includes(d));
+    if (extra.length) out.tricky = (out.tricky || []).concat(extra.map((d) => ({ w: d.w, why: d.why })));
+    return out;
   });
 }
 
@@ -92,7 +124,7 @@ function build({ plan = false } = {}) {
       const sp = spec(i, n);
       if (plan) { console.log(i + 1, ch.id, JSON.stringify(sp)); continue; }
       const rng = E.rngFrom(1000 + i * 7919);
-      const chosen = pickWords(pickCats(ch, sp.cats, used, rng), sp.sizes, rng);
+      const chosen = pickWords(pickCats(ch, sp.cats, used, rng, i + 1), sp.sizes, rng, i + 1);
       let best = null;
       for (let s = 0; s < SEEDS_PER_LEVEL; s++) {
         const lvl = deal(chosen, sp, E.rngFrom(i * 1000 + s + 1));

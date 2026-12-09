@@ -162,6 +162,8 @@ button { font-family: inherit; color: inherit; }
 .tier.t2, .lv.g2 { background: #e2b33c; }
 .tier.t1, .lv.g1 { background: #c9ccd3; }
 .tier.t0 { background: var(--card); }
+.tricky { margin: -6px 0 16px; font-size: calc(16px * var(--fs)); color: var(--ink2); line-height: 1.4; }
+.tricky b { color: var(--ink); }
 .learned { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 16px; }
 .learned span { border: 2px solid; border-radius: 999px; padding: 3px 10px; font-size: calc(14px * var(--fs)); font-weight: 700; }
 .toast { position: fixed; left: 50%; top: calc(64px + var(--safe-top)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; z-index: 1000; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center; }
@@ -215,6 +217,7 @@ button { font-family: inherit; color: inherit; }
   <div class="postcard" id="winCard"></div>
   <div class="stampline" id="stampLine"></div>
   <div class="learned" id="learned"></div>
+  <div class="tricky" id="tricky"></div>
   <div class="stack"><button class="btn" id="nextBtn">Next level</button><button class="btn ghost small" id="winHome">Home</button></div>
 </div></div>
 
@@ -832,6 +835,8 @@ const Game = {
     $('winCard').innerHTML = Postcards.svg(ch.id, PACK.levels.filter((l) => l.chapter === ch.id).map((l) => !!sv.done[l.n]), firstTime ? got - 1 : -1) +
       `<div class="cap"><b>${ch.name}</b><span>${got} of 10 stamps</span></div>`;
     $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips. Fewer than 3 earns silver.`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}. No slips earns gold.`, 'Gold stamp · no slips!'][tier];
+    const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
+    $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
     $('nextBtn').textContent = n >= PACK.levels.length ? 'Back to trips' : got === 10 && firstTime && idx === 9 ? 'Next trip' : 'Next level';
     if (n === 6 && !sv.reviewAsked) { sv.reviewAsked = true; Save.write(); Native.post('requestReview'); }
