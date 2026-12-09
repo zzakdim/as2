@@ -1,0 +1,339 @@
+// Canvas drawing: sprite rasterising, level backgrounds, units, effects.
+(function (root) {
+'use strict';
+const {ATK, UNITS, ENEMIES, WARBANDS, THEMES} = root.DATA;
+const {track} = root.ENGINE;
+const TAU = Math.PI * 2, W = 1280, H = 600;
+const VB = {x: -80, y: -165, w: 160, h: 180};
+/* global ART, SPR */
+const ARTS = typeof ART !== 'undefined' ? ART : root.ART, SPRS = typeof SPR !== 'undefined' ? SPR : root.SPR;
+const OUTC = '#2b1b14', SLW = 4.2;
+
+// ------------------------------------------------------------ rasterising
+function svgImage(svg, w, h) {
+  const im = new Image();
+  im.decoding = 'async';
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  return im;
+}
+const pending = [];
+function track_(im) { pending.push(new Promise(res => { if (im.complete && im.naturalWidth) res(); else { im.onload = res; im.onerror = res; } })); return im; }
+function tintSvg(s, tint) { if (!tint) return s; for (const k in tint) s = s.split(k).join(tint[k]); return s; }
+
+const unitCache = {};
+// Layers for a sprite key ('huscarl', or an enemy type, which may tint its base sprite), at raster scale rs.
+function unitLayers(key, rs) {
+  const ck = key + '@' + rs; if (unitCache[ck]) return unitCache[ck];
+  const E = ENEMIES[key]; const base = E ? E.spr : key; const tint = E && E.tint;
+  const spr = SPRS[base];
+  const layers = spr.layers.map(([part, inner]) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(VB.w * rs)}" height="${Math.ceil(VB.h * rs)}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}"><g stroke="${OUTC}" stroke-width="${SLW}" stroke-linejoin="round" stroke-linecap="round">${tintSvg(inner, tint)}</g></svg>`;
+    return {part, im: track_(svgImage(svg))};
+  });
+  return (unitCache[ck] = {layers, pivot: spr.pivot});
+}
+// Buildings and scenery from art.js. Bounding boxes are measured once with a hidden SVG.
+const artBox = {};
+function measureArt() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', '10'); svg.setAttribute('height', '10');
+  svg.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
+  document.body.appendChild(svg);
+  for (const k in ARTS) {
+    const g = document.createElementNS(ns, 'g'); g.innerHTML = ARTS[k].svg; svg.appendChild(g);
+    const b = g.getBBox(); const pad = ARTS[k].lw + 2;
+    artBox[k] = {x: Math.floor(b.x - pad), y: Math.floor(b.y - pad), w: Math.ceil(b.width + pad * 2), h: Math.ceil(b.height + pad * 2)};
+  }
+  svg.remove();
+}
+const artCache = {};
+function artImage(key, rs) {
+  const ck = key + '@' + rs; if (artCache[ck]) return artCache[ck];
+  const A = ARTS[key], b = artBox[key];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(b.w * rs)}" height="${Math.ceil(b.h * rs)}" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"><g stroke="${OUTC}" stroke-width="${A.lw}" stroke-linejoin="round" stroke-linecap="round">${A.svg}</g></svg>`;
+  return (artCache[ck] = {im: track_(svgImage(svg)), b});
+}
+function drawArt(ctx, key, x, y, s, rs, flip) {
+  const a = artImage(key, rs); if (!a.im.naturalWidth) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); ctx.drawImage(a.im, a.b.x, a.b.y, a.b.w, a.b.h); ctx.restore();
+}
+function ready() { return Promise.all(pending.splice(0)); }
+
+// ------------------------------------------------------------ background
+function rngFrom(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function levelBackgroundSVG(L, paths) {
+  const T = THEMES[L.theme] || THEMES.grass; const rnd = rngFrom(L.id * 977 + 13);
+  const o = [`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`];
+  o.push(`<rect width="${W}" height="${H}" fill="${T.ground}"/>`);
+  for (let i = 0; i < 40; i++) o.push(`<ellipse cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" rx="${(40 + rnd() * 80) | 0}" ry="${(20 + rnd() * 30) | 0}" fill="${T.blobs[i % T.blobs.length]}" opacity="0.8"/>`);
+  for (let i = 0; i < 120; i++) { const x = (rnd() * W) | 0, y = (rnd() * H) | 0; o.push(`<path d="M${x},${y} l-3,-7 M${x},${y} l0,-9 M${x},${y} l3,-7" stroke="${T.tuft}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`); }
+  for (let i = 0; i < 50; i++) o.push(`<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" r="2.4" fill="${T.flowers[i % T.flowers.length]}"/>`);
+  if (L.river) {
+    const R = L.river;
+    o.push(`<path d="${R}" fill="none" stroke="${OUTC}" stroke-width="64" stroke-linecap="round"/>`,
+      `<path d="${R}" fill="none" stroke="#c9b07c" stroke-width="58" stroke-linecap="round"/>`,
+      `<path d="${R}" fill="none" stroke="#3f8fc2" stroke-width="46" stroke-linecap="round"/>`,
+      `<path d="${R}" fill="none" stroke="#5aaad6" stroke-width="28" stroke-linecap="round"/>`,
+      `<path d="${R}" fill="none" stroke="#bfe3f2" stroke-width="3" stroke-dasharray="14 40" stroke-linecap="round" transform="translate(-6,0)"/>`);
+  }
+  const roads = L.paths;
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="${OUTC}" stroke-width="80" stroke-linecap="round"/>`);
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#b8894f" stroke-width="74" stroke-linecap="round"/>`);
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#ddb77c" stroke-width="60" stroke-linecap="round"/>`);
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#c99f63" stroke-width="2.4" stroke-dasharray="22 16" transform="translate(0,-12)" opacity="0.7"/><path d="${d}" fill="none" stroke="#c99f63" stroke-width="2.4" stroke-dasharray="18 22" transform="translate(0,12)" opacity="0.7"/>`);
+  // bridges where a road crosses the river
+  let riverPts = null;
+  if (L.river) {
+    riverPts = root.PATH.makePath(L.river).pts;
+    for (const p of paths) {
+      const over = p.pts.map((q, i) => [i, Math.min(...riverPts.filter((r, j) => j % 3 === 0).map(r => Math.hypot(r[0] - q[0], r[1] - q[1])))]).filter(([, d]) => d < 40).map(([i]) => i);
+      if (!over.length) continue;
+      const i0 = Math.max(0, over[0] - 6), i1 = Math.min(p.pts.length - 1, over[over.length - 1] + 6);
+      for (const side of [-1, 1]) {
+        let dd = ''; for (let i = i0; i <= i1; i += 2) { const q = p.pts[i], t = p.tan(i * 2); dd += (i === i0 ? 'M' : 'L') + (q[0] - t[1] * 33 * side).toFixed(1) + ',' + (q[1] + t[0] * 33 * side).toFixed(1); }
+        o.push(`<path d="${dd}" fill="none" stroke="${OUTC}" stroke-width="10" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="#d8cbb0" stroke-width="6" stroke-linecap="round"/>`);
+      }
+    }
+  }
+  // pebbles and road-edge grass
+  const all = paths.flatMap(p => p.pts);
+  for (let i = 0; i < 160; i++) { const q = all[(rnd() * all.length) | 0]; const x = q[0] + (rnd() - 0.5) * 48, y = q[1] + (rnd() - 0.5) * 40; const r = 1.6 + rnd() * 1.8; if (riverPts && riverPts.some(z => Math.hypot(z[0] - x, z[1] - y) < 34)) continue; o.push(`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r.toFixed(1)}" ry="${(r * 0.7).toFixed(1)}" fill="${['#c4a06a', '#b48e58', '#e8cc98'][i % 3]}"/>`); }
+  for (let i = 0; i < 90; i++) { const q = all[(rnd() * all.length) | 0]; const a = rnd() * TAU; const x = (q[0] + Math.cos(a) * (47 + rnd() * 9)) | 0, y = (q[1] + Math.sin(a) * (45 + rnd() * 9)) | 0; if (all.some(z => Math.hypot(z[0] - x, z[1] - y) < 44)) continue; o.push(`<path d="M${x},${y} l-3,-8 M${x},${y} l0,-10 M${x},${y} l3,-8" stroke="${T.edge}" stroke-width="2" stroke-linecap="round" fill="none"/>`); }
+  o.push('</svg>');
+  return o.join('');
+}
+// Scenery positions: scattered away from roads, river, plots and the HUD corners.
+function scatterDecor(L, paths) {
+  const T = THEMES[L.theme] || THEMES.grass; const rnd = rngFrom(L.id * 31 + 5);
+  const all = paths.flatMap(p => p.pts.filter((_, i) => i % 3 === 0));
+  const riverPts = L.river ? root.PATH.makePath(L.river).pts.filter((_, i) => i % 3 === 0) : [];
+  const out = [];
+  for (let tries = 0; tries < 900 && out.length < 34; tries++) {
+    const x = 20 + rnd() * (W - 40), y = 40 + rnd() * (H - 50);
+    if (all.some(q => Math.hypot(q[0] - x, q[1] - y) < 58)) continue;
+    if (riverPts.some(q => Math.hypot(q[0] - x, q[1] - y) < 44)) continue;
+    if (L.plots.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.3) < 78)) continue;
+    if (out.some(o => Math.hypot(o.x - x, o.y - y) < 46)) continue;
+    if (x < 300 && y < 90) continue;
+    out.push({x, y, k: T.decor[(rnd() * T.decor.length) | 0], s: 0.55 + rnd() * 0.25, flip: rnd() < 0.5});
+  }
+  // the city gate where the road leaves
+  const exit = paths[0].pts.find(q => q[0] < 70 && q[0] > 0) || paths[0].pts[paths[0].pts.length - 1];
+  out.push({x: 46, y: exit[1] - 52, k: 'gate', s: 0.62});
+  return out;
+}
+
+// ------------------------------------------------------------ drawing units
+function pose(u, t) {
+  const P = {legL: [0, 0], legR: [0, 0], bob: 0, lean: 0, wa: 0, wx: 0, bx: 0, sx: 1, sy: 1, sh: 0, spin: 0, th: 0, tw: 1, pull: 0};
+  if (u.state === 'walk' || u.state === 'move') { const s = Math.sin(u.ph); P.legL = [s * 5, -Math.max(0, s) * 5]; P.legR = [-s * 5, -Math.max(0, -s) * 5]; P.bob = -Math.abs(Math.cos(u.ph)) * 4; P.wa = s * 0.08; }
+  else { P.bob = Math.sin(t * 3 + u.ph) * 1.2; if (u.state === 'fight') { P.legL = [-3, 0]; P.legR = [4, 0]; } }
+  if (u.atk) {
+    const A = ATK[u.atk.kind], k = Math.min(1, u.atk.t);
+    for (const key of ['wa', 'wx', 'lean', 'bx', 'sy', 'sh', 'spin', 'th', 'tw', 'pull']) { const v = track(A[key], k); if (v !== null) P[key] = v; }
+    P.sx = (1 + (1 - P.sy) * 0.7) * P.tw; const lunge = P.bx; P.legL = [lunge * 0.4 - 3, 0]; P.legR = [4, 0];
+  }
+  if (u.hurt > 0) { const h = u.hurt / 0.28; P.lean += 0.22 * h; P.sy *= 1 - 0.12 * h; P.sx *= 1 + 0.1 * h; P.bx += 6 * h; }
+  return P;
+}
+const WBASE = -Math.PI / 2;
+function smear(ctx, u, P, A, pivot) {
+  if (!A.smear) return; const k = u.atk.t; const [px, py] = pivot;
+  for (const S of A.smear) {
+    if (k < S.t0 || k > S.t1 + 0.12) continue;
+    const fade = k > S.t1 ? 1 - (k - S.t1) / 0.12 : 1;
+    ctx.save(); ctx.globalAlpha = 0.82 * fade; ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = 'rgba(43,27,20,0.35)'; ctx.lineWidth = 2;
+    if (S.k === 'h') {
+      const a0 = track(A.th, S.t0), a1 = track(A.th, Math.min(k, S.t1)); const R = A.len, N = 22, cx = px * 0.35, cy = py - 6;
+      const pt = (a, r) => [cx - Math.cos(a) * r, cy + Math.sin(a) * r * 0.32];
+      ctx.beginPath(); for (let i = 0; i <= N; i++) { const [x, y] = pt(a0 + (a1 - a0) * i / N, R); ctx.lineTo(x, y); }
+      for (let i = N; i >= 0; i--) { const f = i / N; const [x, y] = pt(a0 + (a1 - a0) * f, R * (S.wide ? 0.45 : 0.6) + R * (S.wide ? 0.5 : 0.35) * (1 - f)); ctx.lineTo(x, y); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (S.k === 'thrust') {
+      ctx.translate(px + P.wx, py); ctx.rotate(WBASE + P.wa); ctx.lineCap = 'round';
+      for (const [o, w] of [[-7, 3], [0, 5], [7, 3]]) { ctx.lineWidth = w; ctx.strokeStyle = '#fffbe8'; ctx.beginPath(); ctx.moveTo(A.len * 0.25, o); ctx.lineTo(A.len * 0.25 + 40, o); ctx.stroke(); }
+    } else if (S.k === 'ring') {
+      const a = P.spin * TAU; ctx.translate(0, -44); ctx.scale(1, 0.45); ctx.beginPath(); ctx.arc(0, 0, 86, a - 2.2, a, false); ctx.arc(0, 0, 56, a, a - 2.2, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+// Draws a unit at (u.x,u.y). sprKey: unit type, or enemy type (for tinted foes).
+function drawUnit(ctx, u, t, rs, opt = {}) {
+  const isFoe = u.side === 1; const key = u.type;
+  const sc = isFoe ? ENEMIES[key].sc : UNITS[key].sc;
+  const L = unitLayers(key, rs); const pivot = L.pivot;
+  let alpha = 1, fall = 0, fx = 0, fy = 0;
+  if (u.state === 'dying') {
+    const d = u.die, k = Math.min(1, d / 0.38); fall = 1 - (1 - k) ** 2; fx = (u.dd || 1) * 18 * fall; fy = -14 * Math.sin(Math.PI * k);
+    if (d > 0.38 && d < 0.6) fy = -3 * Math.sin(Math.PI * (d - 0.38) / 0.22); if (d > 1.5) alpha = Math.max(0, 1 - (d - 1.5) / 0.7);
+  }
+  if (u.temp !== undefined && u.temp < 1.5) alpha *= Math.max(0, u.temp / 1.5);
+  const P = pose(u, t); const flip = u.face > 0 ? -1 : 1; const spinS = P.spin ? Math.cos(P.spin * TAU) : 1;
+  const dl = im => ctx.drawImage(im, VB.x, VB.y, VB.w, VB.h);
+  ctx.save(); ctx.translate(u.x + fx, u.y); ctx.globalAlpha = alpha;
+  ctx.save(); ctx.scale(sc, sc); for (const {part, im} of L.layers) if (part === 'shadow' && im.naturalWidth) dl(im); ctx.restore();
+  ctx.translate(0, fy); ctx.rotate(u.state === 'dying' ? (u.dd || 1) * fall * 1.5 : 0);
+  ctx.scale(flip * sc * spinS, sc); ctx.scale(P.sx, P.sy);
+  const A = u.atk ? ATK[u.atk.kind] : null;
+  const behind = Math.cos(P.th) < -0.05; const order = behind ? [...L.layers.filter(l => l.part === 'weapon'), ...L.layers.filter(l => l.part !== 'weapon')] : L.layers;
+  for (const {part, im} of order) {
+    if (!im.naturalWidth || part === 'shadow') continue; ctx.save();
+    if (part === 'legL' || part === 'legR') { const o = P[part]; ctx.translate(o[0], o[1]); }
+    else {
+      ctx.translate(P.bx, P.bob); ctx.rotate(P.lean);
+      if (part === 'weapon') { const [px, py] = pivot; ctx.translate(P.wx, 0); ctx.translate(px, py + Math.sin(P.th) * 5); ctx.scale(Math.cos(P.th), 1); ctx.rotate(P.wa); ctx.translate(-px, -py); }
+      if (part === 'shield') ctx.translate(P.sh, 0);
+    }
+    dl(im);
+    if (part === 'weapon' && key === 'longbow') {
+      const px = -24 + 30 * P.pull; ctx.lineWidth = 1.8; ctx.strokeStyle = '#efe6d2'; ctx.beginPath(); ctx.moveTo(-24, -118); ctx.lineTo(px, -62); ctx.lineTo(-24, -6); ctx.stroke();
+      if (u.atk && u.atk.t < 0.62 && u.atk.t > 0.12) { ctx.strokeStyle = OUTC; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(px, -62); ctx.lineTo(px - 58, -62); ctx.stroke(); ctx.strokeStyle = '#c9a46a'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.fillStyle = '#dfe5ea'; ctx.beginPath(); ctx.moveTo(px - 58, -67); ctx.lineTo(px - 70, -62); ctx.lineTo(px - 58, -57); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  if (A) { ctx.save(); ctx.translate(P.bx, P.bob); ctx.rotate(P.lean); smear(ctx, u, P, A, pivot); ctx.restore(); }
+  if (u.flash > 0) {
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85 * alpha;
+    for (const {part, im} of L.layers) if (part !== 'shadow' && im.naturalWidth) { ctx.save(); if (part === 'legL' || part === 'legR') { const o = P[part]; ctx.translate(o[0], o[1]); } else { ctx.translate(P.bx, P.bob); ctx.rotate(P.lean); } dl(im); ctx.restore(); }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.restore();
+  if (!opt.noBar && u.state !== 'dying' && u.state !== 'dead' && u.hp < u.max) {
+    const big = isFoe && ENEMIES[key].big; const bw = big === 2 ? 46 : big ? 30 : 16; const by = u.y - 130 * sc - 4;
+    ctx.fillStyle = OUTC; ctx.fillRect(u.x - bw / 2 - 1, by - 1, bw + 2, 5); ctx.fillStyle = '#5a1f17'; ctx.fillRect(u.x - bw / 2, by, bw, 3);
+    ctx.fillStyle = isFoe ? '#e0533a' : key === 'jarl' ? '#f2c84b' : '#7cc243'; ctx.fillRect(u.x - bw / 2, by, bw * Math.max(0, u.hp / u.max), 3);
+  }
+}
+
+// ------------------------------------------------------------ battle renderer
+class BattleView {
+  constructor(canvas) { this.cv = canvas; this.ctx = canvas.getContext('2d'); this.K = 1; this.ox = 0; this.oy = 0; this.dpr = 1; this.rs = 1; this.bg = null; this.sel = null; this.shake = 0; }
+  resize(w, h, dpr) {
+    this.dpr = dpr; this.cw = w; this.ch = h;
+    this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr); this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
+    this.K = Math.min(w / W, h / H); this.ox = (w - W * this.K) / 2; this.oy = (h - H * this.K) / 2;
+    this.rs = Math.max(0.5, Math.min(2.2, Math.round(this.K * dpr * 0.42 * 1.25 * 4) / 4));
+    this.brs = Math.max(0.5, Math.min(2.5, Math.round(this.K * dpr * 0.8 * 4) / 4));
+    if (this.battle) this.makeBg();
+  }
+  toWorld(px, py) { return [(px - this.ox) / this.K, (py - this.oy) / this.K]; }
+  toScreen(x, y) { return [x * this.K + this.ox, y * this.K + this.oy]; }
+  setBattle(b) { this.battle = b; this.decor = scatterDecor(b.L, b.paths); this.makeBg(); }
+  makeBg() {
+    const b = this.battle; const svg = levelBackgroundSVG(b.L, b.paths);
+    const pw = Math.round(W * this.K * this.dpr), ph = Math.round(H * this.K * this.dpr);
+    const c = document.createElement('canvas'); c.width = pw; c.height = ph; const x = c.getContext('2d');
+    const T = THEMES[b.L.theme] || THEMES.grass; x.fillStyle = T.ground; x.fillRect(0, 0, pw, ph);
+    this.bg = c; this.bgReady = false;
+    const im = new Image();
+    im.onload = () => {
+      x.drawImage(im, 0, 0, pw, ph);
+      x.setTransform(pw / W, 0, 0, ph / H, 0, 0);
+      const ds = [...this.decor].sort((a, c2) => a.y - c2.y);
+      const draw = () => { for (const d of ds) drawArt(x, d.k, d.x, d.y, d.s, this.brs * d.s, d.flip); this.bgReady = true; };
+      for (const d of ds) artImage(d.k, this.brs * d.s);
+      ready().then(draw);
+    };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(`width="${W}" height="${H}"`, `width="${pw}" height="${ph}"`));
+  }
+  draw(ui) {
+    const b = this.battle, ctx = this.ctx, K = this.K, dpr = this.dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const T = THEMES[b.L.theme] || THEMES.grass;
+    ctx.fillStyle = T.ground; ctx.fillRect(0, 0, this.cw, this.ch);
+    let sx = 0, sy = 0; if (this.shake > 0) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; }
+    ctx.translate(this.ox + sx * K, this.oy + sy * K);
+    ctx.drawImage(this.bg, 0, 0, W * K, H * K);
+    ctx.scale(K, K);
+    const t = b.t, brs = this.brs;
+    // selection range
+    if (ui.sel && ui.sel.tower) {
+      const tw = ui.sel.tower; const r = tw.kind === 'ranged' ? UNITS.longbow.ranged : root.ENGINE.RALLY_RANGE;
+      ctx.save(); ctx.fillStyle = 'rgba(255,248,220,0.16)'; ctx.strokeStyle = 'rgba(255,248,220,0.75)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); if (tw.kind === 'ranged') ctx.ellipse(tw.x, tw.y, r, r / 1.25, 0, 0, TAU); else ctx.arc(tw.x, tw.y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    if (ui.powerAim) { const r = ui.powerAim === 'volley' ? 62 : 30; if (ui.aimAt) { ctx.save(); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(ui.aimAt[0], ui.aimAt[1], r, r * 0.6, 0, 0, TAU); ctx.stroke(); ctx.restore(); } }
+    // empty plots
+    for (const p of b.plots) if (!p.tower) {
+      const hot = ui.sel && ui.sel.plot === p.i;
+      drawArt(ctx, 'plot', p.x, p.y, hot ? 0.82 : 0.75, brs * 0.8);
+      if (hot) { ctx.save(); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.y, 36, 14, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
+    }
+    // rings under slams
+    for (const p of b.parts) if (p.k === 'ring') { const k = p.t / p.life, r = p.r || 1; ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, (8 + k * 34) * r, (3 + k * 12) * r, 0, 0, TAU); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    // y-sorted: buildings and units
+    const items = [];
+    for (const tw of b.towers) items.push({y: tw.y, tw});
+    for (const e of b.enemies) if (!e.gone && e.x > -60) items.push({y: e.y, u: e});
+    for (const s of b.soldiers) if (s.state !== 'dead') items.push({y: s.y + (s.archer ? 0.5 : 0), u: s});
+    items.sort((a, c) => a.y - c.y);
+    for (const it of items) {
+      if (it.tw) this.drawTower(ctx, it.tw, t, ui);
+      else drawUnit(ctx, it.u, t, this.rs);
+    }
+    // rally flag for the selected barracks
+    if (ui.sel && ui.sel.tower && ui.sel.tower.kind === 'melee') drawArt(ctx, 'flag', ui.sel.tower.rally[0], ui.sel.tower.rally[1], 1, brs);
+    if (ui.rallyFlash && ui.rallyFlash.t > 0) { drawArt(ctx, 'flag', ui.rallyFlash.x, ui.rallyFlash.y, 1, brs); }
+    // arrows
+    for (const a of b.arrows) {
+      const k = Math.min(1, a.t / a.fl); const pt = k2 => [a.sx + (a.tx - a.sx) * k2, a.sy + (a.ty - a.sy) * k2 - Math.sin(k2 * Math.PI) * 45]; const [x, y] = pt(k), [x2, y2] = pt(Math.min(1, k + 0.02));
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a.done ? (a.tx > a.sx ? 0.9 : Math.PI - 0.9) : Math.atan2(y2 - y, x2 - x)); this.arrowShape(ctx); ctx.restore();
+    }
+    for (const r of b.rains) for (const a of r.arrows) {
+      const k = Math.max(0, Math.min(1, (r.t - a.delay) / 0.45)); if (r.t < a.delay) continue;
+      const y = a.y - (1 - k) * 260, x = a.x + (1 - k) * 60;
+      ctx.save(); ctx.globalAlpha = r.t > 1.6 ? Math.max(0, 1 - (r.t - 1.6) / 0.6) : 1; ctx.translate(x, y); ctx.rotate(k < 1 ? Math.atan2(260, -60) : 1.9); this.arrowShape(ctx); ctx.restore();
+    }
+    // particles
+    for (const p of b.parts) {
+      const k = p.t / p.life;
+      if (p.k === 'spark') { ctx.globalAlpha = 1 - k; ctx.fillStyle = '#fff3b0'; ctx.fillRect(p.x - 1, p.y - 1, 2.2, 2.2); }
+      else if (p.k === 'dust') { ctx.globalAlpha = (1 - k) * 0.7; ctx.fillStyle = '#e8d6ae'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + k), 0, TAU); ctx.fill(); }
+      else if (p.k === 'star') { ctx.globalAlpha = 1 - k * k; const r = p.r * (0.6 + k * 0.8); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, rr = i % 2 ? r * 0.38 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.4; ctx.fill(); ctx.stroke(); ctx.restore(); }
+    }
+    ctx.globalAlpha = 1; ctx.font = "15px 'Lilita One', sans-serif"; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = OUTC; ctx.lineJoin = 'round';
+    for (const tx of b.texts) { ctx.globalAlpha = 1 - tx.t; ctx.strokeText(tx.s, tx.x, tx.y - tx.t * 18); ctx.fillStyle = '#f2c84b'; ctx.fillText(tx.s, tx.x, tx.y - tx.t * 18); }
+    ctx.globalAlpha = 1;
+  }
+  arrowShape(ctx) { ctx.lineCap = 'round'; ctx.strokeStyle = OUTC; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(4, 0); ctx.stroke(); ctx.fillStyle = '#dfe5ea'; ctx.beginPath(); ctx.moveTo(4, -2.2); ctx.lineTo(8, 0); ctx.lineTo(4, 2.2); ctx.fill(); }
+  drawTower(ctx, tw, t, ui) {
+    const W2 = WARBANDS[tw.wb]; const age = t - tw.built; const pop = age < 0.35 ? 0.75 + 0.25 * Math.sin(age / 0.35 * Math.PI / 2) + 0.08 * Math.sin(age / 0.35 * Math.PI) : 1;
+    const s = 0.66 * pop;
+    drawArt(ctx, W2.bld, tw.x, tw.y + 8, s, this.brs * 0.7);
+    // rank pips
+    for (let i = 0; i < tw.rank; i++) {
+      const x = tw.x - (tw.rank - 1) * 7 + i * 14, y = tw.y + 20;
+      ctx.save(); ctx.translate(x, y); ctx.beginPath(); for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + j / 10 * TAU, r = j % 2 ? 2.6 : 6; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath();
+      ctx.fillStyle = '#f2c84b'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.8; ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+  }
+}
+
+// Draws one unit on its own small canvas (collection cards, menus). Returns a stepper.
+function portrait(canvas, type, opt = {}) {
+  const ctx = canvas.getContext('2d'); const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const isFoe = !!ENEMIES[type]; const def = isFoe ? ENEMIES[type] : UNITS[type];
+  const cw = canvas.clientWidth || canvas.width, ch = canvas.clientHeight || canvas.height;
+  canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+  const z = (opt.zoom || 1) * ch * 0.72 / (135 * def.sc);
+  const rs = Math.max(0.75, Math.min(3, Math.round(def.sc * z * dpr * 1.3 * 4) / 4));
+  const u = {type, side: isFoe ? 1 : 0, x: 0, y: 0, state: 'idle', hp: 1, max: 1, ph: 0, atk: null, hurt: 0, flash: 0, kb: 0, die: 0, n: 0, face: isFoe ? -1 : (opt.face || 1), cyc: opt.delay || 0};
+  const atkKind = def.atk;
+  return function step(dt, time) {
+    const A = ATK[atkKind]; u.cyc += dt; const per = A.dur + 1.5;
+    if (u.cyc > 0) {
+      const c = u.cyc % per;
+      if (u.atk) { u.atk.t += dt / A.dur; if (u.atk.t >= 1) u.atk = null; u.state = 'fight'; }
+      else if (c < 0.9) { u.state = 'move'; u.ph += dt * 15; }
+      else { u.state = 'idle'; if (c > 1.3 && c < 1.3 + dt * 1.5) { u.state = 'fight'; u.atk = {kind: atkKind, t: 0, done: []}; } }
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
+    ctx.translate(cw / 2, ch * 0.9); ctx.scale(z, z);
+    drawUnit(ctx, u, time, rs, {noBar: true});
+  };
+}
+
+root.RENDER = {BattleView, drawUnit, drawArt, artImage, unitLayers, measureArt, ready, portrait, W, H};
+})(this);

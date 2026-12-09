@@ -1,0 +1,140 @@
+import UIKit
+import WebKit
+import StoreKit
+
+/// Hosts the game (bundled HTML/JS in `Web/`) in a full-screen WKWebView and answers the
+/// messages the game posts to `window.webkit.messageHandlers.muster`:
+///
+/// | type            | payload        | what happens                                        |
+/// |-----------------|----------------|-----------------------------------------------------|
+/// | `haptic`        | `kind`         | plays a Taptic Engine pattern (`Haptics`)           |
+/// | `save`          | `json`         | stores the save locally and in iCloud               |
+/// | `track`         | `name`,`props` | forwards an analytics event (`Analytics`)           |
+/// | `requestReview` | —              | asks iOS to show the App Store rating prompt        |
+/// | `ready`         | —              | replies with another device's iCloud save, if any   |
+/// | `openURL`       | `url`          | opens privacy/support pages in Safari               |
+///
+/// Native → game calls go through `window.MusterNative` (`pause`, `resume`, `cloudSave`).
+final class GameViewController: UIViewController {
+    private var webView: WKWebView!
+    private let saves = SaveStore()
+    private let haptics = Haptics()
+
+    override func loadView() {
+        let content = WKUserContentController()
+        content.add(WeakScriptHandler(self), name: "muster")
+
+        // Hand the game its last save before any of its scripts run.
+        #if DEBUG
+        let build = "debug"
+        #else
+        let build = "release"
+        #endif
+        let boot = "window.__MUSTER_SAVE__ = \(saves.loadJSON() ?? "null"); window.__MUSTER_VERSION__ = '\(Bundle.main.appVersion)'; "
+            + "window.__MUSTER_BUILD__ = '\(build)';"
+        content.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+
+        let config = WKWebViewConfiguration()
+        config.userContentController = content
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []   // Web Audio may start on the first tap
+        config.suppressesIncrementalRendering = true
+
+        let web = WKWebView(frame: .zero, configuration: config)
+        web.isOpaque = false
+        web.backgroundColor = UIColor(named: "LaunchBackground")
+        web.scrollView.backgroundColor = UIColor(named: "LaunchBackground")
+        web.scrollView.contentInsetAdjustmentBehavior = .never  // the page handles safe areas (env(safe-area-inset-*))
+        web.scrollView.isScrollEnabled = false
+        web.scrollView.bounces = false
+        web.scrollView.pinchGestureRecognizer?.isEnabled = false
+        web.allowsLinkPreview = false
+        web.allowsBackForwardNavigationGestures = false
+        web.navigationDelegate = self
+        #if DEBUG
+        if #available(iOS 16.4, *) { web.isInspectable = true }  // Safari ▸ Develop can inspect the game
+        #endif
+        webView = web
+        view = web
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        guard let index = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") else {
+            assertionFailure("Web/index.html missing from the bundle: run `python3 historical_td/ios/build_web.py`")
+            return
+        }
+        webView.loadFileURL(index, allowingReadAccessTo: index.deletingLastPathComponent())
+        saves.onCloudChange = { [weak self] json in self?.callGame("window.MusterNative && MusterNative.cloudSave(\(json))") }
+
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(appPaused), name: UIApplication.willResignActiveNotification, object: nil)
+        nc.addObserver(self, selector: #selector(appResumed), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }   // swipes near the edges go to the game first
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
+
+    @objc private func appPaused() { callGame("window.MusterNative && MusterNative.pause()") }
+    @objc private func appResumed() { callGame("window.MusterNative && MusterNative.resume()") }
+
+    private func callGame(_ js: String) {
+        webView?.evaluateJavaScript(js, completionHandler: nil)
+    }
+
+    static func jsonString(_ value: Any) -> String {
+        guard JSONSerialization.isValidJSONObject([value]),
+              let data = try? JSONSerialization.data(withJSONObject: [value]),
+              let text = String(data: data, encoding: .utf8) else { return "null" }
+        return String(text.dropFirst().dropLast())   // strip the wrapping array
+    }
+
+    fileprivate func handle(_ body: [String: Any]) {
+        guard let type = body["type"] as? String else { return }
+        switch type {
+        case "haptic":
+            haptics.play(body["kind"] as? String ?? "")
+        case "save":
+            if let json = body["json"] as? String { saves.store(json: json) }
+        case "track":
+            Analytics.shared.log(body["name"] as? String ?? "unknown", body["props"] as? [String: Any] ?? [:])
+        case "requestReview":
+            if let scene = view.window?.windowScene { AppStore.requestReview(in: scene) }
+        case "ready":
+            // Another device may have saved since this one last ran: let the game merge it in.
+            if let json = saves.cloudJSON() { callGame("window.MusterNative && MusterNative.cloudSave(\(json))") }
+        case "openURL":
+            if let text = body["url"] as? String, let url = URL(string: text), url.scheme == "https" { UIApplication.shared.open(url) }
+        default:
+            break
+        }
+    }
+}
+
+extension GameViewController: WKNavigationDelegate {
+    // Keep the game inside the app: local files load here, web links open in Safari.
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = action.request.url else { return decisionHandler(.cancel) }
+        if url.isFileURL || url.scheme == "about" || url.scheme == "data" || url.scheme == "blob" { return decisionHandler(.allow) }
+        if url.scheme == "https" || url.scheme == "http" { UIApplication.shared.open(url) }
+        decisionHandler(.cancel)
+    }
+
+    // If iOS kills the web content process (memory pressure), reload: the save is in UserDefaults.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
+    }
+}
+
+/// Avoids the retain cycle WKUserContentController would otherwise create with the controller.
+private final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
+    weak var target: GameViewController?
+    init(_ target: GameViewController) { self.target = target }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any] else { return }
+        target?.handle(body)
+    }
+}

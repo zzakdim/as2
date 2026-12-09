@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3a2518">
+<title>Muster</title>
+<style>
+/* Bundled copies of Google Fonts (SIL Open Font License), so the app works offline. */
+@font-face{font-family:'Lilita One';font-style:normal;font-weight:400;font-display:block;src:url(fonts/LilitaOne.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:700 900;font-display:block;src:url(fonts/Nunito.woff2) format('woff2')}
+
+/* Muster: walnut housing, parchment chips, ink outlines. Lilita One + Nunito. */
+:root{--ink:#2b1b14;--chip:#f6e7c4;--chip2:#ead6a8;--wood:#4a3122;--wood2:#3a2518;--gold:#f2c84b;--red:#b8342c;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--wood2);overflow:hidden;overscroll-behavior:none}
+body{font:16px/1.35 Nunito,system-ui,sans-serif;font-weight:800;color:var(--ink)}
+#app{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#5c7a34;touch-action:none}
+#app.rot{transform-origin:0 0;transform:rotate(90deg)}
+[hidden]{display:none!important}
+#cv{position:absolute;left:0;top:0;display:block}
+button{font:18px 'Lilita One',sans-serif;color:var(--ink);background:var(--chip);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.5}
+button:focus-visible{outline:3px solid #fff3b0;outline-offset:2px}
+button.big{font-size:26px;min-height:58px;padding:0 34px;background:var(--gold);border-radius:18px;box-shadow:0 6px 0 var(--ink)}
+button.round{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}
+button.round svg{width:24px;height:24px}
+button.danger{background:#e9b3a6}
+.chip{display:flex;align-items:center;gap:6px;background:var(--chip);border:3px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:2px 12px 2px 6px;font:20px 'Lilita One',sans-serif;line-height:1.2}
+.chip svg{width:24px;height:24px;flex:none}
+.small{font-size:13px;font-weight:700;opacity:.8}
+
+/* battle hud */
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud .chips{position:absolute;left:calc(10px + var(--sal));top:calc(8px + var(--sat));display:flex;gap:8px}
+#hud .tr{position:absolute;right:calc(10px + var(--sar));top:calc(8px + var(--sat));display:flex;gap:8px;pointer-events:auto}
+#b-speed{font-size:17px}
+#b-speed.on{background:var(--gold)}
+#powers{position:absolute;left:calc(10px + var(--sal));bottom:calc(10px + var(--sab));display:flex;gap:10px;pointer-events:auto}
+.power{position:relative;width:60px;height:60px;min-height:0;padding:0;border-radius:50%;background:#e8d3a3;overflow:hidden}
+.power svg{width:42px;height:42px;position:relative;z-index:1}
+.power .cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(43,27,20,.6) var(--p,0%),transparent 0);z-index:2;pointer-events:none}
+.power.aim{background:var(--gold);box-shadow:0 0 0 4px #fff3b0,0 4px 0 var(--ink)}
+.power.ready{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(255,243,176,.8),0 4px 0 var(--ink)}}
+
+#wavebtns{position:absolute;inset:0;pointer-events:none}
+.wavebtn{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;box-shadow:none;padding:0;min-height:0}
+.wavebtn .disc{width:54px;height:54px;border-radius:50%;background:#b8342c;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;animation:pulse 1.2s ease-in-out infinite}
+.wavebtn .disc svg{width:32px;height:32px}
+.wavebtn .lab{font:14px 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;white-space:nowrap}
+.wavebtn:active{transform:translate(-50%,-50%) scale(.94)}
+@keyframes pulse{50%{transform:scale(1.1)}}
+
+/* build ring */
+#ring{position:absolute;width:0;height:0;z-index:5}
+#ring .opt{position:absolute;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:var(--chip);overflow:visible}
+#ring .opt img{width:46px;height:46px;object-fit:contain;pointer-events:none}
+#ring .opt svg{width:30px;height:30px}
+#ring .opt .price{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--gold);font:13px 'Lilita One',sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap}
+#ring .opt.poor{filter:grayscale(.9);opacity:.75}
+#ring .opt.poor .price{color:#e88}
+#ring .opt.pick{background:var(--gold);box-shadow:0 0 0 4px #fff3b0,0 4px 0 var(--ink)}
+#ring .opt.pick::after{content:'✓';position:absolute;right:-6px;top:-8px;width:24px;height:24px;border-radius:50%;background:#5fa83a;border:2.5px solid var(--ink);color:#fff;font:16px/19px 'Lilita One';text-align:center}
+#ring .halo{position:absolute;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed rgba(255,248,220,.6);pointer-events:none}
+#tip{position:absolute;z-index:6;max-width:270px;background:var(--chip);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:6px 10px;font-size:13px;font-weight:800;pointer-events:none}
+#tip b{font:16px 'Lilita One',sans-serif;font-weight:400;display:block}
+#tip .tier{display:inline-block;color:#fff;border-radius:7px;padding:0 6px;font:11px 'Lilita One';margin-left:4px;vertical-align:2px}
+#hint{position:absolute;z-index:7;background:#fff8e0;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:6px 12px;font-size:15px;pointer-events:none;animation:bob 1.2s ease-in-out infinite;max-width:300px}
+@keyframes bob{50%{translate:0 -5px}}
+
+/* screens */
+.screen{position:absolute;inset:0;background:var(--wood);display:flex;flex-direction:column;z-index:10}
+#s-title{background:rgba(30,18,10,.25);align-items:center;justify-content:center}
+.title-art{position:absolute;inset:0}
+.title-art canvas{width:100%;height:100%;display:block}
+.title-box{position:relative;text-align:center;background:rgba(246,231,196,.93);border:4px solid var(--ink);border-radius:26px;box-shadow:0 7px 0 var(--ink);padding:14px 40px 22px}
+.title-box h1{font:64px/1 'Lilita One',sans-serif;margin:0;color:var(--red);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;letter-spacing:1px}
+.title-box .sub{margin:2px 0 14px;font:20px 'Lilita One',sans-serif;color:var(--ink)}
+.ver{position:absolute;right:calc(12px + var(--sar));bottom:calc(6px + var(--sab));margin:0;color:#e8d6ae;font-size:12px;opacity:.7}
+.topbar{display:flex;align-items:center;gap:12px;padding:calc(8px + var(--sat)) calc(12px + var(--sar)) 8px calc(12px + var(--sal));z-index:2}
+.topbar h2{font:28px 'Lilita One',sans-serif;color:var(--chip);margin:0;font-weight:400}
+.topbar .tab{margin-left:auto}
+.bands-note{margin:0 0 0 8px;color:#e8d6ae;font-size:13px;font-weight:700}
+#mapwrap{flex:1;min-height:0;display:flex;padding:0 calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal))}
+#mapsvg{width:100%;height:100%}
+#mapsvg .node{cursor:pointer}
+#mapsvg .node.locked{cursor:default}
+
+#cards{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:4px calc(14px + var(--sar)) calc(16px + var(--sab)) calc(14px + var(--sal))}
+.card{position:relative;background:var(--chip);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:6px 8px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:230px}
+.card .por{width:100%;height:118px;border-radius:10px;background:linear-gradient(#a9c46a,#8aa64c);border:2px solid var(--ink);position:relative;overflow:hidden}
+.card .por canvas{position:absolute;inset:0;width:100%;height:100%}
+.card .por .bld{position:absolute;left:4px;bottom:2px;width:48px;opacity:.95}
+.card .name{font:17px/1.1 'Lilita One',sans-serif;margin-top:6px}
+.card .tier{display:inline-block;color:#fff;border-radius:8px;padding:1px 8px;font:12px 'Lilita One';margin-top:3px}
+.card .lv{font-size:13px;margin-top:4px;display:flex;align-items:center;gap:6px;width:100%}
+.card .bar{flex:1;height:9px;border-radius:5px;background:#d7c39a;border:2px solid var(--ink);overflow:hidden}
+.card .bar i{display:block;height:100%;background:#5fa83a}
+.card .bl{font-size:12px;font-weight:700;margin-top:5px;line-height:1.25;opacity:.9}
+.card.locked .por{filter:brightness(.25) saturate(0)}
+.card.locked .name,.card.locked .bl{opacity:.6}
+.card .lockmsg{font-size:12px;font-weight:800;margin-top:5px;color:#7a3a20}
+
+/* modals */
+.modal{position:absolute;inset:0;background:rgba(30,18,10,.6);display:grid;place-items:center;z-index:20;padding:calc(6px + var(--sat)) calc(10px + var(--sar)) calc(6px + var(--sab)) calc(10px + var(--sal))}
+.panel{position:relative;background:var(--chip);border:4px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);padding:12px 22px 18px;text-align:center;min-width:280px;max-width:min(92vw,640px);max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.panel.wide{max-width:min(96vw,760px);width:100%}
+#app.rot .panel{max-width:min(92vh,640px)}
+#app.rot .panel.wide{max-width:min(96vh,760px)}
+.panel h2{font:30px/1.05 'Lilita One',sans-serif;font-weight:400;margin:2px 0 0}
+.panel h3{font:17px 'Lilita One',sans-serif;font-weight:400;margin:0 0 6px;text-align:left}
+.panel .blurb{margin:0;font-size:15px;max-width:52ch}
+.panel .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.panel .x{position:absolute;right:8px;top:8px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;font-size:24px;line-height:1}
+.toggle{display:flex;align-items:center;gap:8px;font-size:17px}
+.toggle input{width:22px;height:22px;accent-color:#b8342c}
+.mu-row{display:flex;gap:14px;width:100%;align-items:flex-start}
+.mu-col{flex:1}
+.mu-col.foes{flex:0 0 190px}
+#mu-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pk{position:relative;border:3px solid var(--ink);border-radius:12px;background:#efe0bb;padding:2px 2px 4px;min-height:0;font:11px/1.1 'Lilita One',sans-serif;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 0 var(--ink)}
+.pk img{width:52px;height:44px;object-fit:contain}
+.pk.on{background:var(--gold)}
+.pk.on::after{content:'✓';position:absolute;right:-6px;top:-8px;width:22px;height:22px;border-radius:50%;background:#5fa83a;border:2.5px solid var(--ink);color:#fff;font:15px/17px 'Lilita One';text-align:center}
+.pk.lock{opacity:.45}
+.pk .t{display:block;height:4px;width:70%;border-radius:2px;margin-top:2px}
+#mu-foes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.foe{background:#e3cfa3;border:2px solid var(--ink);border-radius:10px;height:74px;position:relative}
+.foe canvas{width:100%;height:56px;display:block}
+.foe span{position:absolute;left:0;right:0;bottom:1px;font:10px 'Lilita One';text-align:center}
+#r-stars{display:flex;gap:6px;min-height:46px}
+#r-stars svg{width:46px;height:46px;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#r-stars svg.in{transform:scale(1)}
+#r-reward{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+#m-result .panel{gap:5px;padding:8px 18px 12px}
+#m-result h2{font-size:26px}
+.chest{width:96px;height:78px;cursor:pointer;animation:shake 1.4s ease-in-out infinite}
+@keyframes shake{0%,70%,100%{rotate:0deg}75%{rotate:-6deg}80%{rotate:6deg}85%{rotate:-4deg}90%{rotate:3deg}}
+.draws{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.draw{width:96px;border:3px solid var(--ink);border-radius:12px;background:#efe0bb;padding:4px;display:flex;flex-direction:column;align-items:center;font:13px/1.1 'Lilita One';animation:flip .45s ease-out both}
+.draw img{width:52px;height:38px;object-fit:contain}
+.draw .tag{color:#fff;border-radius:6px;padding:0 5px;font-size:11px;margin-top:3px}
+.draw .what{font:11px Nunito;font-weight:900;margin-top:2px}
+.draw.new{box-shadow:0 0 0 4px var(--gold)}
+@keyframes flip{from{transform:rotateY(90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+#toast{position:absolute;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);background:var(--ink);color:var(--chip);border-radius:12px;padding:6px 14px;z-index:30;font-size:15px}
+#rotate{position:fixed;inset:0;background:var(--wood2);color:var(--chip);display:grid;place-items:center;font:26px 'Lilita One',sans-serif;z-index:99}
+@media (prefers-reduced-motion:reduce){.wavebtn .disc,.power.ready,.chest,#hint{animation:none}}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-label="Battlefield"></canvas>
+
+  <div id="hud" hidden>
+    <div class="chips">
+      <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#d9483b" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/></svg><span id="h-lives">20</span></div>
+      <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f2c84b" stroke="#2b1b14" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#b58a1c" stroke-width="2"/></svg><span id="h-gold">0</span></div>
+      <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-3 4 3 4H6" fill="#b8342c" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="h-wave">Wave 0/6</span></div>
+    </div>
+    <div class="tr">
+      <button class="round" id="b-speed" aria-label="Game speed">1×</button>
+      <button class="round" id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#2b1b14" stroke-width="4" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="powers">
+      <button class="power" data-power="volley" aria-label="Arrow volley"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round"><path d="M10 6 L18 26 M18 4 L26 24 M26 6 L32 20" /><path d="M16 22 l2 6 l3 -5 M24 20 l2 6 l3 -5 M30 16 l2 6 l3 -5" fill="#dfe5ea" stroke-linejoin="round"/></g><ellipse cx="22" cy="33" rx="13" ry="3.5" fill="#000" opacity=".2"/></svg><span class="cd"></span></button>
+      <button class="power" data-power="levy" aria-label="Call the levy"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#2b1b14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 36 L26 6" stroke="#6e4527" stroke-width="5"/><path d="M14 36 L26 6"/><path d="M20 8 L26 6 L28 12 M23 2 L26 6 M29 4 L26 6" fill="none" stroke="#7f8a94" stroke-width="3"/></g></svg><span class="cd"></span></button>
+    </div>
+  </div>
+  <div id="wavebtns"></div>
+  <div id="ring" hidden></div>
+  <div id="tip" hidden></div>
+  <div id="hint" hidden></div>
+
+  <!-- screens -->
+  <section class="screen" id="s-title" hidden>
+    <div class="title-art"><canvas id="title-cv"></canvas></div>
+    <div class="title-box">
+      <h1>Muster</h1>
+      <p class="sub">Warbands of History</p>
+      <button class="big" id="b-play">Play</button>
+    </div>
+    <p class="ver" id="ver"></p>
+  </section>
+
+  <section class="screen" id="s-map" hidden>
+    <div class="topbar">
+      <div class="chip star-chip"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/></svg><span id="m-stars">0/18</span></div>
+      <button class="tab" id="b-bands">Warbands</button>
+      <button class="round" id="b-settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="#2b1b14" stroke-width="2.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="mapwrap"><svg id="mapsvg" viewBox="0 0 1280 600" preserveAspectRatio="xMidYMid meet"></svg></div>
+  </section>
+
+  <section class="screen" id="s-bands" hidden>
+    <div class="topbar">
+      <button class="round" id="b-bands-back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#2b1b14" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2>Warbands</h2>
+      <p class="bands-note">Clear levels and open war chests to recruit more. Copies raise a warband's level.</p>
+    </div>
+    <div id="cards"></div>
+  </section>
+
+  <div class="modal" id="m-muster" hidden>
+    <div class="panel wide">
+      <button class="x" data-close aria-label="Close">×</button>
+      <h2 id="mu-name"></h2>
+      <p id="mu-blurb" class="blurb"></p>
+      <div class="mu-row">
+        <div class="mu-col">
+          <h3>Your warbands <span class="small">(pick 4)</span></h3>
+          <div id="mu-pick"></div>
+        </div>
+        <div class="mu-col foes">
+          <h3>Foes</h3>
+          <div id="mu-foes"></div>
+        </div>
+      </div>
+      <button class="big" id="b-go">To battle!</button>
+    </div>
+  </div>
+
+  <div class="modal" id="m-pause" hidden>
+    <div class="panel">
+      <h2>Paused</h2>
+      <button class="big" id="b-resume">Resume</button>
+      <div class="row"><button id="b-restart">Restart</button><button id="b-quit">Map</button></div>
+      <label class="toggle"><input type="checkbox" id="t-sound" checked> Sound</label>
+    </div>
+  </div>
+
+  <div class="modal" id="m-settings" hidden>
+    <div class="panel">
+      <button class="x" data-close aria-label="Close">×</button>
+      <h2>Settings</h2>
+      <label class="toggle"><input type="checkbox" id="t-sound2" checked> Sound</label>
+      <label class="toggle"><input type="checkbox" id="t-haptics" checked> Vibration</label>
+      <button id="b-reset" class="danger">Reset progress</button>
+      <p class="small" id="set-ver"></p>
+    </div>
+  </div>
+
+  <div class="modal" id="m-result" hidden>
+    <div class="panel">
+      <h2 id="r-title">Victory!</h2>
+      <div id="r-stars"></div>
+      <p id="r-sub" class="blurb"></p>
+      <div id="r-reward"></div>
+      <div class="row" id="r-btns"></div>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+</div>
+<div id="rotate" hidden><div>Turn your phone sideways</div></div>
+
+<script>
+const SPR={"huscarl": {"pivot": [26, -40], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["body", "<path d=\"M-26,-52 Q-36,-26 -30,-6 L30,-6 Q36,-26 26,-52 Z\" fill=\"#7a5536\" />"], ["legL", "<path d=\"M-12,-12 L-12,-3 L-3,-3 L-3,-12 Z\" fill=\"#5b4a3a\" /><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#3a2a1e\" />"], ["legR", "<path d=\"M3,-12 L3,-3 L12,-3 L12,-12 Z\" fill=\"#5b4a3a\" /><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#3a2a1e\" />"], ["body", "<path d=\"M-12,-10 L-3,-7 M-12,-6 L-3,-3 M3,-10 L12,-7 M3,-6 L12,-3\" fill=\"none\" stroke-width=\"1.5\"/><path d=\"M-20,-50 L-23,-10 L23,-10 L20,-50 Z\" fill=\"#2f5d7a\" /><path d=\"M6,-50 L20,-50 L23,-10 L9,-10 Z\" fill=\"#000\" stroke=\"none\" opacity=\"0.2\"/><path d=\"M-23,-16 L23,-16 L23,-10 L-23,-10 Z\" fill=\"#c9a46a\" stroke-width=\"1.6\"/><path d=\"M-22,-32 L22,-32 L22,-26 L-22,-26 Z\" fill=\"#6b3e22\" stroke-width=\"2\"/><path d=\"M-4,-33 L4,-33 L4,-25 L-4,-25 Z\" fill=\"#b9c3cb\" stroke-width=\"1.5\"/><path d=\"M-24,-52 Q-20,-60 -8,-56 Q0,-62 8,-56 Q20,-60 24,-52 Q26,-44 16,-46 Q8,-42 0,-46 Q-8,-42 -16,-46 Q-26,-44 -24,-52 Z\" fill=\"#c7a77a\" /><circle cx=\"0\" cy=\"-72\" r=\"23\" fill=\"#e8b88e\" /><path d=\"M8,-93 A23,23 0 0 1 22,-62 Q14,-74 8,-93 Z\" fill=\"#c9946a\" stroke=\"none\" opacity=\"0.8\"/><path d=\"M-19,-70 Q-24,-46 -10,-38 L-7,-26 L-1,-34 L1,-34 L7,-26 L10,-38 Q24,-46 19,-70 Q10,-60 0,-61 Q-10,-60 -19,-70 Z\" fill=\"#e0a03a\" /><path d=\"M4,-60 Q16,-62 18,-66 Q20,-48 10,-40 Z\" fill=\"#000\" stroke=\"none\" opacity=\"0.15\"/><path d=\"M-8,-44 L-7,-34 M8,-44 L7,-34\" fill=\"none\" stroke-width=\"1.6\"/><path d=\"M-11,-62 Q-4,-58 0,-63 Q4,-58 11,-62 Q6,-67 0,-65 Q-6,-67 -11,-62 Z\" fill=\"#e0a03a\" stroke-width=\"2\"/><ellipse cx=\"-8\" cy=\"-75\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-7\" cy=\"-76.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-3,-84 L-13,-81\" fill=\"none\" stroke-width=\"2.6\"/><ellipse cx=\"8\" cy=\"-75\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"9\" cy=\"-76.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M3,-84 L13,-81\" fill=\"none\" stroke-width=\"2.6\"/><path d=\"M-24,-76 Q-24,-106 0,-106 Q24,-106 24,-76 Z\" fill=\"#a9b3bb\" /><path d=\"M6,-105 Q24,-102 24,-76 L10,-76 Q12,-96 6,-105 Z\" fill=\"#7f8a94\" stroke=\"none\" opacity=\"0.85\"/><path d=\"M-8,-100 Q-18,-94 -19,-82 L-15,-82 Q-14,-94 -8,-100 Z\" fill=\"#fff\" stroke=\"none\" opacity=\"0.5\"/><path d=\"M-25,-80 L25,-80 L25,-74 L-25,-74 Z\" fill=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M-3,-106 L3,-106 L3,-80 L-3,-80 Z\" fill=\"#7f8a94\" stroke-width=\"1.6\"/><path d=\"M-3.5,-76 L3.5,-76 L3,-63 L-3,-63 Z\" fill=\"#a9b3bb\" stroke-width=\"2\"/>"], ["weapon", "<g transform=\"translate(26,-42) scale(1.0) translate(-26,42)\"><path d=\"M23.5,-34 L28.5,-34 L28.5,-90 L23.5,-90 Z\" fill=\"#6e4527\" stroke-width=\"2.2\"/><path d=\"M29,-90 Q44,-93 48,-80 Q44,-73 40,-71 Q38,-79 29,-77 Z\" fill=\"#d7dee4\" stroke-width=\"2.2\"/><path d=\"M31,-88 Q42,-89 45,-81 Q42,-78 40,-77 Q38,-83 31,-82 Z\" fill=\"#fff\" stroke=\"none\" opacity=\"0.5\"/></g><circle cx=\"26\" cy=\"-40\" r=\"6\" fill=\"#e8b88e\" />"], ["shield", "<circle cx=\"-27\" cy=\"-32\" r=\"20\" fill=\"#e6b845\" /><path d=\"M-27,-32 L-7.0,-32.0 A20,20 0 0 1 -12.9,-17.9 Z\" fill=\"#2f5d7a\" stroke=\"none\"/><path d=\"M-27,-32 L-27.0,-12.0 A20,20 0 0 1 -41.1,-17.9 Z\" fill=\"#2f5d7a\" stroke=\"none\"/><path d=\"M-27,-32 L-47.0,-32.0 A20,20 0 0 1 -41.1,-46.1 Z\" fill=\"#2f5d7a\" stroke=\"none\"/><path d=\"M-27,-32 L-27.0,-52.0 A20,20 0 0 1 -12.9,-46.1 Z\" fill=\"#2f5d7a\" stroke=\"none\"/><circle cx=\"-27\" cy=\"-32\" r=\"20\" fill=\"none\" /><circle cx=\"-27\" cy=\"-32\" r=\"6\" fill=\"#b9c3cb\" /><circle cx=\"-28.5\" cy=\"-33.5\" r=\"2\" fill=\"#fff\" stroke=\"none\" opacity=\"0.7\"/>"]]}, "jarl": {"pivot": [26, -40], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["body", "<path d=\"M-26,-52 Q-36,-26 -30,-6 L30,-6 Q36,-26 26,-52 Z\" fill=\"#7a5536\" />"], ["legL", "<path d=\"M-12,-12 L-12,-3 L-3,-3 L-3,-12 Z\" fill=\"#5b4a3a\" /><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#3a2a1e\" />"], ["legR", "<path d=\"M3,-12 L3,-3 L12,-3 L12,-12 Z\" fill=\"#5b4a3a\" /><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#3a2a1e\" />"], ["body", "<path d=\"M-12,-10 L-3,-7 M-12,-6 L-3,-3 M3,-10 L12,-7 M3,-6 L12,-3\" fill=\"none\" stroke-width=\"1.5\"/><path d=\"M-20,-50 L-23,-10 L23,-10 L20,-50 Z\" fill=\"#8d2f26\" /><path d=\"M6,-50 L20,-50 L23,-10 L9,-10 Z\" fill=\"#000\" stroke=\"none\" opacity=\"0.2\"/><path d=\"M-23,-16 L23,-16 L23,-10 L-23,-10 Z\" fill=\"#e6b845\" stroke-width=\"1.6\"/><path d=\"M-22,-32 L22,-32 L22,-26 L-22,-26 Z\" fill=\"#6b3e22\" stroke-width=\"2\"/><path d=\"M-4,-33 L4,-33 L4,-25 L-4,-25 Z\" fill=\"#b9c3cb\" stroke-width=\"1.5\"/><path d=\"M-24,-52 Q-20,-60 -8,-56 Q0,-62 8,-56 Q20,-60 24,-52 Q26,-44 16,-46 Q8,-42 0,-46 Q-8,-42 -16,-46 Q-26,-44 -24,-52 Z\" fill=\"#c7a77a\" /><circle cx=\"0\" cy=\"-72\" r=\"23\" fill=\"#e8b88e\" /><path d=\"M8,-93 A23,23 0 0 1 22,-62 Q14,-74 8,-93 Z\" fill=\"#c9946a\" stroke=\"none\" opacity=\"0.8\"/><path d=\"M-19,-70 Q-24,-46 -10,-38 L-7,-26 L-1,-34 L1,-34 L7,-26 L10,-38 Q24,-46 19,-70 Q10,-60 0,-61 Q-10,-60 -19,-70 Z\" fill=\"#d9d2c4\" /><path d=\"M4,-60 Q16,-62 18,-66 Q20,-48 10,-40 Z\" fill=\"#000\" stroke=\"none\" opacity=\"0.15\"/><path d=\"M-8,-44 L-7,-34 M8,-44 L7,-34\" fill=\"none\" stroke-width=\"1.6\"/><path d=\"M-11,-62 Q-4,-58 0,-63 Q4,-58 11,-62 Q6,-67 0,-65 Q-6,-67 -11,-62 Z\" fill=\"#d9d2c4\" stroke-width=\"2\"/><ellipse cx=\"-8\" cy=\"-75\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-7\" cy=\"-76.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-3,-84 L-13,-81\" fill=\"none\" stroke-width=\"2.6\"/><ellipse cx=\"8\" cy=\"-75\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"9\" cy=\"-76.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M3,-84 L13,-81\" fill=\"none\" stroke-width=\"2.6\"/><path d=\"M-24,-76 Q-24,-106 0,-106 Q24,-106 24,-76 Z\" fill=\"#e0b84a\" /><path d=\"M6,-105 Q24,-102 24,-76 L10,-76 Q12,-96 6,-105 Z\" fill=\"#b8902a\" stroke=\"none\" opacity=\"0.85\"/><path d=\"M-8,-100 Q-18,-94 -19,-82 L-15,-82 Q-14,-94 -8,-100 Z\" fill=\"#fff\" stroke=\"none\" opacity=\"0.5\"/><path d=\"M-25,-80 L25,-80 L25,-74 L-25,-74 Z\" fill=\"#b8902a\" stroke-width=\"2\"/><path d=\"M-3,-106 L3,-106 L3,-80 L-3,-80 Z\" fill=\"#b8902a\" stroke-width=\"1.6\"/><path d=\"M-3.5,-76 L3.5,-76 L3,-63 L-3,-63 Z\" fill=\"#e0b84a\" stroke-width=\"2\"/>"], ["weapon", "<g transform=\"translate(26,-42) scale(1.25) translate(-26,42)\"><path d=\"M23.5,-34 L28.5,-34 L28.5,-90 L23.5,-90 Z\" fill=\"#6e4527\" stroke-width=\"2.2\"/><path d=\"M29,-90 Q44,-93 48,-80 Q44,-73 40,-71 Q38,-79 29,-77 Z\" fill=\"#d7dee4\" stroke-width=\"2.2\"/><path d=\"M31,-88 Q42,-89 45,-81 Q42,-78 40,-77 Q38,-83 31,-82 Z\" fill=\"#fff\" stroke=\"none\" opacity=\"0.5\"/></g><circle cx=\"26\" cy=\"-40\" r=\"6\" fill=\"#e8b88e\" />"], ["shield", "<circle cx=\"-27\" cy=\"-32\" r=\"20\" fill=\"#8d2f26\" /><path d=\"M-27,-32 L-7.0,-32.0 A20,20 0 0 1 -12.9,-17.9 Z\" fill=\"#e6b845\" stroke=\"none\"/><path d=\"M-27,-32 L-27.0,-12.0 A20,20 0 0 1 -41.1,-17.9 Z\" fill=\"#e6b845\" stroke=\"none\"/><path d=\"M-27,-32 L-47.0,-32.0 A20,20 0 0 1 -41.1,-46.1 Z\" fill=\"#e6b845\" stroke=\"none\"/><path d=\"M-27,-32 L-27.0,-52.0 A20,20 0 0 1 -12.9,-46.1 Z\" fill=\"#e6b845\" stroke=\"none\"/><circle cx=\"-27\" cy=\"-32\" r=\"20\" fill=\"none\" /><circle cx=\"-27\" cy=\"-32\" r=\"6\" fill=\"#b9c3cb\" /><circle cx=\"-28.5\" cy=\"-33.5\" r=\"2\" fill=\"#fff\" stroke=\"none\" opacity=\"0.7\"/>"]]}, "privateer": {"pivot": [25, -38], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-12,-14 L-12,-6 L-3,-6 L-3,-14 Z\" fill=\"#2c3e66\" /><path d=\"M-14,-8 L-2,-8 L-2,0 Q-8,2 -16,0 Z\" fill=\"#5b3a26\" />"], ["legR", "<path d=\"M3,-14 L3,-6 L12,-6 L12,-14 Z\" fill=\"#2c3e66\" /><path d=\"M2,-8 L14,-8 L16,0 Q8,2 2,0 Z\" fill=\"#5b3a26\" />"], ["body", "<path d=\"M-19,-50 L-21,-12 L21,-12 L19,-50 Z\" fill=\"#f3ead2\" /><path d=\"M-20,-44 L20,-44 L20,-40 L-20,-40 Z\" fill=\"#c0392b\" stroke=\"none\"/><path d=\"M-20,-36 L20,-36 L20,-32 L-20,-32 Z\" fill=\"#c0392b\" stroke=\"none\"/><path d=\"M-20,-28 L20,-28 L20,-24 L-20,-24 Z\" fill=\"#c0392b\" stroke=\"none\"/><path d=\"M-20,-20 L20,-20 L20,-16 L-20,-16 Z\" fill=\"#c0392b\" stroke=\"none\"/><path d=\"M-19,-50 L-21,-12 L21,-12 L19,-50 Z\" fill=\"none\" /><path d=\"M-20,-50 L-21,-14 L-9,-14 L-6,-50 Z\" fill=\"#24345c\" /><path d=\"M20,-50 L21,-14 L9,-14 L6,-50 Z\" fill=\"#1b2847\" /><path d=\"M-22,-22 L22,-22 L23,-15 L-23,-15 Z\" fill=\"#b8342c\" stroke-width=\"2\"/><path d=\"M-20,-18 L-28,-6 L-22,-6 L-16,-16 Z\" fill=\"#b8342c\" stroke-width=\"1.8\"/><path d=\"M-26,-36 L-42,-38 L-42,-33 L-28,-31 Z\" fill=\"#5b3a26\" stroke-width=\"1.8\"/><path d=\"M-42,-38 L-48,-37 L-48,-34 L-42,-33 Z\" fill=\"#7f8a94\" stroke-width=\"1.4\"/><circle cx=\"-26\" cy=\"-33\" r=\"5.5\" fill=\"#d6a06c\" /><circle cx=\"0\" cy=\"-72\" r=\"23\" fill=\"#d6a06c\" /><path d=\"M8,-93 A23,23 0 0 1 22,-62 Q14,-74 8,-93 Z\" fill=\"#b57f50\" stroke=\"none\" opacity=\"0.8\"/><path d=\"M-15,-62 Q-16,-48 0,-46 Q16,-48 15,-62 Q8,-56 0,-57 Q-8,-56 -15,-62 Z\" fill=\"#2a1a14\" /><path d=\"M-9,-60 Q0,-64 9,-60\" fill=\"none\" stroke-width=\"3\"/><ellipse cx=\"8\" cy=\"-73\" rx=\"3.4\" ry=\"4\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"9\" cy=\"-74.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M3,-82 L13,-79\" fill=\"none\" stroke-width=\"2.4\"/><ellipse cx=\"-8\" cy=\"-73\" rx=\"3.4\" ry=\"4\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-7\" cy=\"-74.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-13,-79 L-3,-82\" fill=\"none\" stroke-width=\"2.4\"/><path d=\"M-22,-78 Q0,-88 22,-78 L20,-72 Q0,-80 -20,-72 Z\" fill=\"#c0392b\" stroke-width=\"2\"/><path d=\"M20,-76 L30,-70 L26,-64 Z\" fill=\"#c0392b\" stroke-width=\"1.8\"/><path d=\"M-34,-84 Q-20,-80 0,-82 Q20,-80 34,-84 Q30,-96 18,-98 Q8,-112 0,-112 Q-8,-112 -18,-98 Q-30,-96 -34,-84 Z\" fill=\"#24201e\" /><path d=\"M-34,-84 Q-20,-80 0,-82 Q20,-80 34,-84\" fill=\"none\" stroke=\"#e6b845\" stroke-width=\"2.4\"/>"], ["weapon", "<path d=\"M22,-44 Q16,-70 26,-94 Q30,-92 30,-88 Q24,-70 28,-44 Z\" fill=\"#e6ebef\" stroke-width=\"2.2\"/><path d=\"M18,-46 Q25,-38 32,-46 L30,-42 Q25,-34 20,-42 Z\" fill=\"#e6b845\" stroke-width=\"2\"/><circle cx=\"25\" cy=\"-38\" r=\"6\" fill=\"#d6a06c\" />"]]}, "norman": {"pivot": [26, -36], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-12,-12 L-12,-3 L-3,-3 L-3,-12 Z\" fill=\"#9aa3ab\" /><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#4a3020\" />"], ["legR", "<path d=\"M3,-12 L3,-3 L12,-3 L12,-12 Z\" fill=\"#9aa3ab\" /><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#4a3020\" />"], ["body", "<path d=\"M-20,-52 L-25,-8 L-2,-8 L0,-16 L2,-8 L25,-8 L20,-52 Z\" fill=\"#a4adb5\" /><path d=\"M6,-52 L20,-52 L25,-8 L9,-8 Z\" fill=\"#7f8a94\" stroke=\"none\" opacity=\"0.85\"/><path d=\"M-22.5,-48 Q-20,-45 -17.5,-48\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-16.5,-48 Q-14,-45 -11.5,-48\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-10.5,-48 Q-8,-45 -5.5,-48\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-4.5,-48 Q-2,-45 0.5,-48\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M1.5,-48 Q4,-45 6.5,-48\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M7.5,-48 Q10,-45 12.5,-48\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M13.5,-48 Q16,-45 18.5,-48\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-22.5,-42 Q-20,-39 -17.5,-42\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-16.5,-42 Q-14,-39 -11.5,-42\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-10.5,-42 Q-8,-39 -5.5,-42\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-4.5,-42 Q-2,-39 0.5,-42\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M1.5,-42 Q4,-39 6.5,-42\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M7.5,-42 Q10,-39 12.5,-42\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M13.5,-42 Q16,-39 18.5,-42\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-22.5,-36 Q-20,-33 -17.5,-36\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-16.5,-36 Q-14,-33 -11.5,-36\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-10.5,-36 Q-8,-33 -5.5,-36\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-4.5,-36 Q-2,-33 0.5,-36\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M1.5,-36 Q4,-33 6.5,-36\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M7.5,-36 Q10,-33 12.5,-36\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M13.5,-36 Q16,-33 18.5,-36\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-22.5,-30 Q-20,-27 -17.5,-30\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-16.5,-30 Q-14,-27 -11.5,-30\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-10.5,-30 Q-8,-27 -5.5,-30\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-4.5,-30 Q-2,-27 0.5,-30\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M1.5,-30 Q4,-27 6.5,-30\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M7.5,-30 Q10,-27 12.5,-30\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M13.5,-30 Q16,-27 18.5,-30\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-22.5,-24 Q-20,-21 -17.5,-24\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-16.5,-24 Q-14,-21 -11.5,-24\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-10.5,-24 Q-8,-21 -5.5,-24\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-4.5,-24 Q-2,-21 0.5,-24\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M1.5,-24 Q4,-21 6.5,-24\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M7.5,-24 Q10,-21 12.5,-24\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M13.5,-24 Q16,-21 18.5,-24\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-22.5,-18 Q-20,-15 -17.5,-18\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-16.5,-18 Q-14,-15 -11.5,-18\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-10.5,-18 Q-8,-15 -5.5,-18\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-4.5,-18 Q-2,-15 0.5,-18\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M1.5,-18 Q4,-15 6.5,-18\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M7.5,-18 Q10,-15 12.5,-18\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M13.5,-18 Q16,-15 18.5,-18\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-22.5,-12 Q-20,-9 -17.5,-12\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-16.5,-12 Q-14,-9 -11.5,-12\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-10.5,-12 Q-8,-9 -5.5,-12\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-4.5,-12 Q-2,-9 0.5,-12\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M1.5,-12 Q4,-9 6.5,-12\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M7.5,-12 Q10,-9 12.5,-12\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M13.5,-12 Q16,-9 18.5,-12\" fill=\"none\" stroke=\"#5e6870\" stroke-width=\"1.1\"/><path d=\"M-21,-30 L21,-30 L21,-25 L-21,-25 Z\" fill=\"#6b3e22\" stroke-width=\"1.8\"/><path d=\"M-3,-31 L3,-31 L3,-24 L-3,-24 Z\" fill=\"#c9a46a\" stroke-width=\"1.4\"/><circle cx=\"0\" cy=\"-72\" r=\"24\" fill=\"#a4adb5\" /><circle cx=\"0\" cy=\"-70\" r=\"17\" fill=\"#d6a06c\" stroke-width=\"2\"/><path d=\"M6,-84 A17,17 0 0 1 16,-62 Q12,-72 6,-84 Z\" fill=\"#b57f50\" stroke=\"none\" opacity=\"0.8\"/><ellipse cx=\"-7\" cy=\"-71\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-6\" cy=\"-72.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-2,-80 L-12,-77\" fill=\"none\" stroke-width=\"2.6\"/><ellipse cx=\"7\" cy=\"-71\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"8\" cy=\"-72.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M2,-80 L12,-77\" fill=\"none\" stroke-width=\"2.6\"/><path d=\"M-5,-58 Q0,-56 5,-58\" fill=\"none\" stroke-width=\"2.2\"/><path d=\"M-22,-80 Q-18,-100 0,-114 Q18,-100 22,-80 Z\" fill=\"#b9c3cb\" /><path d=\"M0,-114 Q18,-100 22,-80 L8,-80 Q8,-100 0,-114 Z\" fill=\"#8d99a3\" stroke=\"none\" opacity=\"0.85\"/><path d=\"M-5,-106 Q-13,-96 -15,-84 L-11,-84 Q-10,-96 -5,-106 Z\" fill=\"#fff\" stroke=\"none\" opacity=\"0.5\"/><path d=\"M-23,-83 L23,-83 L23,-77 L-23,-77 Z\" fill=\"#8d99a3\" stroke-width=\"2\"/><path d=\"M-3,-79 L3,-79 L2.5,-62 L-2.5,-62 Z\" fill=\"#b9c3cb\" stroke-width=\"1.8\"/>"], ["weapon", "<path d=\"M23,-46 L29,-46 L29,-94 L26,-100 L23,-94 Z\" fill=\"#e6ebef\" stroke-width=\"2.2\"/><path d=\"M17,-46 L35,-46 L35,-42 L17,-42 Z\" fill=\"#6b4a2c\" stroke-width=\"2\"/><circle cx=\"26\" cy=\"-36\" r=\"6\" fill=\"#9aa3ab\" />"], ["shield", "<path d=\"M-44,-70 Q-30,-76 -16,-70 L-16,-46 Q-18,-18 -30,0 Q-42,-18 -44,-46 Z\" fill=\"#2f5d7a\" /><path d=\"M-30,-74 Q-22,-74 -16,-70 L-16,-46 Q-18,-18 -30,0 Z\" fill=\"#1f4058\" stroke=\"none\" opacity=\"0.8\"/><path d=\"M-43,-50 Q-30,-40 -17,-50 L-17,-42 Q-30,-32 -42,-42 Z\" fill=\"#e6b845\" stroke-width=\"1.4\"/><path d=\"M-43,-30 Q-30,-20 -19,-30 L-21,-23 Q-30,-14 -40,-23 Z\" fill=\"#e6b845\" stroke-width=\"1.4\"/><circle cx=\"-30\" cy=\"-58\" r=\"4\" fill=\"#b9c3cb\" stroke-width=\"1.6\"/><path d=\"M-44,-70 Q-30,-76 -16,-70 L-16,-46 Q-18,-18 -30,0 Q-42,-18 -44,-46 Z\" fill=\"none\" />"]]}, "manatarms": {"pivot": [24.5, -38], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-12,-12 L-12,-3 L-3,-3 L-3,-12 Z\" fill=\"#d3dae0\" /><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#9aa6b0\" />"], ["legR", "<path d=\"M3,-12 L3,-3 L12,-3 L12,-12 Z\" fill=\"#d3dae0\" /><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#9aa6b0\" />"], ["body", "<path d=\"M-12,-9 L-3,-9 M3,-9 L12,-9\" fill=\"none\" stroke-width=\"1.6\"/><path d=\"M-20,-26 L-23,-12 L23,-12 L20,-26 Z\" fill=\"#d3dae0\" /><path d=\"M-22,-19 L22,-19\" fill=\"none\" stroke-width=\"1.4\"/><path d=\"M-21,-56 L-22,-26 L22,-26 L21,-56 Z\" fill=\"#d3dae0\" /><path d=\"M6,-56 L21,-56 L22,-26 L9,-26 Z\" fill=\"#9aa6b0\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-14,-52 L-9,-52 L-11,-30 L-16,-30 Z\" fill=\"#fff\" stroke=\"none\" opacity=\"0.6\"/><path d=\"M-6,-52 L-3.6,-30\" fill=\"none\" stroke=\"#9aa6b0\" stroke-width=\"1.4\"/><path d=\"M0,-52 L0.0,-30\" fill=\"none\" stroke=\"#9aa6b0\" stroke-width=\"1.4\"/><path d=\"M6,-52 L3.6,-30\" fill=\"none\" stroke=\"#9aa6b0\" stroke-width=\"1.4\"/><path d=\"M-22,-28 L22,-28 L22,-24 L-22,-24 Z\" fill=\"#5b3a26\" stroke-width=\"1.6\"/><path d=\"M-31,-46 Q-33,-58 -18,-60 L-14,-46 Q-22,-42 -31,-46 Z\" fill=\"#d3dae0\" /><path d=\"M31,-46 Q33,-58 18,-60 L14,-46 Q22,-42 31,-46 Z\" fill=\"#9aa6b0\" /><path d=\"M-20,-64 Q-6,-56 20,-62 L22,-54 Q0,-48 -20,-56 Z\" fill=\"#9aa6b0\" stroke-width=\"2\"/><path d=\"M-22,-72 Q-24,-102 2,-102 Q24,-100 26,-76 Q34,-70 36,-64 Q20,-70 -22,-68 Z\" fill=\"#d3dae0\" /><path d=\"M8,-101 Q24,-98 26,-76 Q34,-70 36,-64 Q28,-68 14,-69 Q18,-84 8,-101 Z\" fill=\"#9aa6b0\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-20,-80 Q0,-86 22,-80\" fill=\"none\" stroke-width=\"3.4\"/><path d=\"M-2,-102 Q-6,-112 -14,-116 Q-8,-108 -8,-100 Z\" fill=\"#c0392b\" stroke-width=\"1.8\"/>"], ["weapon", "<path d=\"M21.5,-46 L27.5,-46 L27.5,-112 L24.5,-118 L21.5,-112 Z\" fill=\"#e6ebef\" stroke-width=\"2.2\"/><path d=\"M13,-48 L36,-48 L36,-43 L13,-43 Z\" fill=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M22,-43 L27,-43 L27,-30 L22,-30 Z\" fill=\"#5b3a26\" stroke-width=\"1.8\"/><circle cx=\"24.5\" cy=\"-27\" r=\"3.4\" fill=\"#7f8a94\" stroke-width=\"1.4\"/><circle cx=\"24.5\" cy=\"-38\" r=\"6\" fill=\"#d3dae0\" />"]]}, "landsknecht": {"pivot": [24.5, -40], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-14,-16 Q-18,-8 -12,-4 L-3,-4 Q0,-10 -3,-16 Z\" fill=\"#c0392b\" /><path d=\"M-10,-14 L-9,-6\" fill=\"none\" stroke=\"#e6b845\" stroke-width=\"2\"/><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#3a2418\" />"], ["legR", "<path d=\"M3,-16 Q0,-10 3,-4 L12,-4 Q18,-8 14,-16 Z\" fill=\"#e6b845\" /><path d=\"M9,-14 L8,-6\" fill=\"none\" stroke=\"#c0392b\" stroke-width=\"2\"/><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#3a2418\" />"], ["body", "<path d=\"M-18,-50 L-20,-16 L20,-16 L18,-50 Z\" fill=\"#24345c\" /><path d=\"M-12,-46 L-12,-22\" fill=\"none\" stroke=\"#e6b845\" stroke-width=\"2\"/><path d=\"M-4,-46 L-4,-22\" fill=\"none\" stroke=\"#e6b845\" stroke-width=\"2\"/><path d=\"M4,-46 L4,-22\" fill=\"none\" stroke=\"#e6b845\" stroke-width=\"2\"/><path d=\"M12,-46 L12,-22\" fill=\"none\" stroke=\"#e6b845\" stroke-width=\"2\"/><path d=\"M-20,-22 L20,-22 L20,-16 L-20,-16 Z\" fill=\"#6b3e22\" stroke-width=\"1.8\"/><path d=\"M-30,-50 Q-36,-40 -28,-28 Q-20,-30 -18,-42 Q-20,-52 -30,-50 Z\" fill=\"#c0392b\" /><path d=\"M-30,-46 L-24,-34 M-26,-48 L-21,-38\" fill=\"none\" stroke=\"#e6b845\" stroke-width=\"2\"/><path d=\"M30,-50 Q36,-40 28,-28 Q20,-30 18,-42 Q20,-52 30,-50 Z\" fill=\"#e6b845\" /><path d=\"M30,-46 L24,-34 M26,-48 L21,-38\" fill=\"none\" stroke=\"#c0392b\" stroke-width=\"2\"/><circle cx=\"0\" cy=\"-70\" r=\"22\" fill=\"#d6a06c\" /><path d=\"M8,-90 A22,22 0 0 1 21,-60 Q14,-72 8,-90 Z\" fill=\"#b57f50\" stroke=\"none\" opacity=\"0.8\"/><path d=\"M-17,-66 Q-20,-46 0,-42 Q20,-46 17,-66 Q9,-58 0,-59 Q-9,-58 -17,-66 Z\" fill=\"#8a4b2c\" /><path d=\"M-10,-60 Q-3,-56 0,-61 Q3,-56 10,-60\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"3\"/><ellipse cx=\"-8\" cy=\"-71\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-7\" cy=\"-72.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-3,-80 L-13,-77\" fill=\"none\" stroke-width=\"2.6\"/><ellipse cx=\"8\" cy=\"-71\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"9\" cy=\"-72.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M3,-80 L13,-77\" fill=\"none\" stroke-width=\"2.6\"/><path d=\"M-10,-96 Q-22,-122 -40,-118 Q-26,-112 -22,-100 Z\" fill=\"#f3ead2\" stroke-width=\"2\"/><path d=\"M-4,-96 Q-4,-126 -20,-132 Q-12,-118 -14,-98 Z\" fill=\"#c0392b\" stroke-width=\"2\"/><path d=\"M-32,-82 Q-34,-100 -10,-100 Q16,-104 32,-90 Q36,-80 26,-80 Q0,-90 -24,-78 Q-34,-76 -32,-82 Z\" fill=\"#2b2a2e\" /><path d=\"M8,-100 Q24,-98 32,-90 Q34,-84 28,-83 Q20,-92 8,-100 Z\" fill=\"#4a4950\" stroke=\"none\" opacity=\"1.0\"/>"], ["weapon", "<path d=\"M22,-22 L27,-22 L27,-146 L22,-146 Z\" fill=\"#8b5a2b\" stroke-width=\"2\"/><path d=\"M24.5,-162 L29,-146 L20,-146 Z\" fill=\"#e6ebef\" stroke-width=\"2\"/><path d=\"M21,-146 L28,-146 L28,-140 L21,-140 Z\" fill=\"#7f8a94\" stroke-width=\"1.6\"/><circle cx=\"24.5\" cy=\"-40\" r=\"6\" fill=\"#d6a06c\" />"]]}, "longbow": {"pivot": [-34, -60], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-12,-12 L-12,-3 L-3,-3 L-3,-12 Z\" fill=\"#6b4a2c\" /><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#3a2418\" />"], ["legR", "<path d=\"M3,-12 L3,-3 L12,-3 L12,-12 Z\" fill=\"#6b4a2c\" /><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#3a2418\" />"], ["body", "<path d=\"M14,-40 L24,-42 L28,-14 L18,-12 Z\" fill=\"#8a4b2c\" /><path d=\"M18,-42 L14,-54 M21,-43 L20,-56 M24,-43 L26,-55\" fill=\"none\" stroke-width=\"2\"/><path d=\"M12,-56 L16,-52 L18,-58 Z M18,-58 L22,-54 L24,-60 Z\" fill=\"#f3ead2\" stroke-width=\"1\"/><path d=\"M-19,-50 L-22,-10 L22,-10 L19,-50 Z\" fill=\"#5b7a3a\" /><path d=\"M6,-50 L19,-50 L22,-10 L9,-10 Z\" fill=\"#435c2a\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-12,-48 L-13,-12\" fill=\"none\" stroke=\"#3d5426\" stroke-width=\"1.3\"/><path d=\"M-4,-48 L-4,-12\" fill=\"none\" stroke=\"#3d5426\" stroke-width=\"1.3\"/><path d=\"M4,-48 L4,-12\" fill=\"none\" stroke=\"#3d5426\" stroke-width=\"1.3\"/><path d=\"M12,-48 L13,-12\" fill=\"none\" stroke=\"#3d5426\" stroke-width=\"1.3\"/><path d=\"M-21,-28 L21,-28 L21,-23 L-21,-23 Z\" fill=\"#6b3e22\" stroke-width=\"1.8\"/><circle cx=\"0\" cy=\"-72\" r=\"23\" fill=\"#d6a06c\" /><path d=\"M8,-93 A23,23 0 0 1 22,-62 Q14,-74 8,-93 Z\" fill=\"#b57f50\" stroke=\"none\" opacity=\"0.8\"/><ellipse cx=\"-8\" cy=\"-72\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-7\" cy=\"-73.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-13,-80 Q-8,-82 -3,-80\" fill=\"none\" stroke-width=\"2.4\"/><ellipse cx=\"8\" cy=\"-72\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"9\" cy=\"-73.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M3,-80 Q8,-82 13,-80\" fill=\"none\" stroke-width=\"2.4\"/><path d=\"M-6,-58 Q0,-55 6,-58\" fill=\"none\" stroke-width=\"2.2\"/><path d=\"M-12,-60 Q-8,-56 -6,-60 M12,-60 Q8,-56 6,-60\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"2\"/><path d=\"M-26,-66 Q-30,-104 0,-104 Q28,-104 26,-68 Q22,-86 0,-88 Q-22,-86 -26,-66 Z\" fill=\"#4f6b32\" /><path d=\"M20,-98 Q34,-100 40,-86 Q42,-78 36,-74 Q36,-86 24,-90 Z\" fill=\"#4f6b32\" stroke-width=\"2\"/><path d=\"M-28,-58 Q-26,-46 -14,-48 L14,-48 Q26,-46 28,-58 Q22,-52 12,-54 L-12,-54 Q-22,-52 -28,-58 Z\" fill=\"#4f6b32\" stroke-width=\"2\"/>"], ["weapon", "<path d=\"M-24,-118 Q-46,-62 -24,-6\" fill=\"none\" stroke=\"#2b1b14\" stroke-width=\"7\"/><path d=\"M-24,-118 Q-46,-62 -24,-6\" fill=\"none\" stroke=\"#a8743a\" stroke-width=\"3.6\"/><circle cx=\"-34\" cy=\"-60\" r=\"6\" fill=\"#d6a06c\" />"]]}, "peasant": {"pivot": [25, -40], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-12,-12 L-12,-3 L-3,-3 L-3,-12 Z\" fill=\"#8a7a5a\" /><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#4a3020\" />"], ["legR", "<path d=\"M3,-12 L3,-3 L12,-3 L12,-12 Z\" fill=\"#8a7a5a\" /><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#4a3020\" />"], ["body", "<path d=\"M-18,-48 L-22,-10 L22,-10 L18,-48 Z\" fill=\"#a88d5c\" /><path d=\"M6,-48 L18,-48 L22,-10 L9,-10 Z\" fill=\"#8a7048\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-14,-30 L-8,-30 L-8,-24 L-14,-24 Z\" fill=\"#7a6040\" stroke-width=\"1.2\"/><path d=\"M-21,-26 Q0,-22 21,-26 L21,-21 Q0,-17 -21,-21 Z\" fill=\"#6b4a2c\" stroke-width=\"1.6\"/><circle cx=\"0\" cy=\"-70\" r=\"22\" fill=\"#d6a06c\" /><path d=\"M8,-90 A22,22 0 0 1 21,-60 Q14,-72 8,-90 Z\" fill=\"#b57f50\" stroke=\"none\" opacity=\"0.8\"/><ellipse cx=\"-8\" cy=\"-70\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-7\" cy=\"-71.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-13,-78 Q-8,-80 -3,-78\" fill=\"none\" stroke-width=\"2.4\"/><ellipse cx=\"8\" cy=\"-70\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"9\" cy=\"-71.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M3,-78 Q8,-80 13,-78\" fill=\"none\" stroke-width=\"2.4\"/><path d=\"M-5,-57 Q0,-54 5,-57\" fill=\"none\" stroke-width=\"2\"/><path d=\"M-10,-58 L-8,-56 M10,-58 L8,-56 M-3,-52 L-1,-50 M3,-52 L1,-50\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.6\"/><path d=\"M-36,-82 Q0,-90 36,-82 Q30,-76 0,-80 Q-30,-76 -36,-82 Z\" fill=\"#e0c070\" /><path d=\"M-18,-84 Q-18,-104 0,-104 Q18,-104 18,-84 Z\" fill=\"#e0c070\" /><path d=\"M-18,-88 Q0,-92 18,-88\" fill=\"none\" stroke=\"#a8743a\" stroke-width=\"2.4\"/>"], ["weapon", "<path d=\"M23,-24 L27,-24 L27,-108 L23,-108 Z\" fill=\"#a8743a\" stroke-width=\"2\"/><path d=\"M17,-108 L33,-108 M17,-108 L17,-124 M25,-108 L25,-126 M33,-108 L33,-124\" fill=\"none\" stroke-width=\"4\"/><path d=\"M17,-108 L33,-108 M17,-108 L17,-124 M25,-108 L25,-126 M33,-108 L33,-124\" fill=\"none\" stroke=\"#9aa3ab\" stroke-width=\"2\"/><circle cx=\"25\" cy=\"-40\" r=\"5.5\" fill=\"#d6a06c\" />"]]}, "militia": {"pivot": [25, -38], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-12,-12 L-12,-3 L-3,-3 L-3,-12 Z\" fill=\"#5b4a3a\" /><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#3a2a1e\" />"], ["legR", "<path d=\"M3,-12 L3,-3 L12,-3 L12,-12 Z\" fill=\"#5b4a3a\" /><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#3a2a1e\" />"], ["body", "<path d=\"M-20,-50 L-23,-10 L23,-10 L20,-50 Z\" fill=\"#c9b48a\" /><path d=\"M6,-50 L20,-50 L23,-10 L9,-10 Z\" fill=\"#a8936a\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-21,-42 L21,-42\" fill=\"none\" stroke=\"#8f7a52\" stroke-width=\"1.3\"/><path d=\"M-21,-34 L21,-34\" fill=\"none\" stroke=\"#8f7a52\" stroke-width=\"1.3\"/><path d=\"M-21,-26 L21,-26\" fill=\"none\" stroke=\"#8f7a52\" stroke-width=\"1.3\"/><path d=\"M-21,-18 L21,-18\" fill=\"none\" stroke=\"#8f7a52\" stroke-width=\"1.3\"/><path d=\"M-6,-50 L6,-50 L6,-10 L-6,-10 Z\" fill=\"#b8342c\" stroke-width=\"1.6\"/><path d=\"M-22,-28 L22,-28 L22,-23 L-22,-23 Z\" fill=\"#5b3a26\" stroke-width=\"1.6\"/><circle cx=\"0\" cy=\"-70\" r=\"22\" fill=\"#d6a06c\" /><path d=\"M8,-90 A22,22 0 0 1 21,-60 Q14,-72 8,-90 Z\" fill=\"#b57f50\" stroke=\"none\" opacity=\"0.8\"/><ellipse cx=\"-8\" cy=\"-70\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-7\" cy=\"-71.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-3,-79 L-13,-76\" fill=\"none\" stroke-width=\"2.6\"/><ellipse cx=\"8\" cy=\"-70\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"9\" cy=\"-71.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M3,-79 L13,-76\" fill=\"none\" stroke-width=\"2.6\"/><path d=\"M-6,-56 L6,-56\" fill=\"none\" stroke-width=\"2.2\"/><path d=\"M-34,-78 Q0,-88 34,-78 Q30,-72 0,-76 Q-30,-72 -34,-78 Z\" fill=\"#9aa3ab\" /><path d=\"M-18,-80 Q-18,-104 0,-104 Q18,-104 18,-80 Z\" fill=\"#b9c3cb\" /><path d=\"M4,-103 Q18,-100 18,-80 L8,-80 Z\" fill=\"#8d99a3\" stroke=\"none\" opacity=\"0.85\"/>"], ["weapon", "<path d=\"M22,-44 L28,-44 L31,-86 Q26,-94 21,-90 Z\" fill=\"#e6ebef\" stroke-width=\"2.2\"/><path d=\"M16,-46 L34,-46 L34,-42 L16,-42 Z\" fill=\"#6b4a2c\" stroke-width=\"2\"/><circle cx=\"25\" cy=\"-38\" r=\"5.5\" fill=\"#d6a06c\" />"]]}, "jaguar": {"pivot": [25, -38], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-12,-12 L-12,-3 L-3,-3 L-3,-12 Z\" fill=\"#e8b440\" /><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#7a4a2a\" />"], ["legR", "<path d=\"M3,-12 L3,-3 L12,-3 L12,-12 Z\" fill=\"#e8b440\" /><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#7a4a2a\" />"], ["body", "<circle cx=\"-8\" cy=\"-8\" r=\"1.6\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"8\" cy=\"-9\" r=\"1.6\" fill=\"#2b1b14\" stroke=\"none\"/><path d=\"M-20,-50 L-22,-10 L22,-10 L20,-50 Z\" fill=\"#e8b440\" /><path d=\"M6,-50 L20,-50 L22,-10 L9,-10 Z\" fill=\"#c48a26\" stroke=\"none\" opacity=\"0.9\"/><circle cx=\"-12\" cy=\"-42\" r=\"2.6\" fill=\"none\" stroke=\"#2b1b14\" stroke-width=\"1.6\"/><circle cx=\"-12\" cy=\"-42\" r=\"0.9\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-2\" cy=\"-36\" r=\"2.6\" fill=\"none\" stroke=\"#2b1b14\" stroke-width=\"1.6\"/><circle cx=\"-2\" cy=\"-36\" r=\"0.9\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"10\" cy=\"-44\" r=\"2.6\" fill=\"none\" stroke=\"#2b1b14\" stroke-width=\"1.6\"/><circle cx=\"10\" cy=\"-44\" r=\"0.9\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-14\" cy=\"-24\" r=\"2.6\" fill=\"none\" stroke=\"#2b1b14\" stroke-width=\"1.6\"/><circle cx=\"-14\" cy=\"-24\" r=\"0.9\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"4\" cy=\"-22\" r=\"2.6\" fill=\"none\" stroke=\"#2b1b14\" stroke-width=\"1.6\"/><circle cx=\"4\" cy=\"-22\" r=\"0.9\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"14\" cy=\"-30\" r=\"2.6\" fill=\"none\" stroke=\"#2b1b14\" stroke-width=\"1.6\"/><circle cx=\"14\" cy=\"-30\" r=\"0.9\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-6\" cy=\"-16\" r=\"2.6\" fill=\"none\" stroke=\"#2b1b14\" stroke-width=\"1.6\"/><circle cx=\"-6\" cy=\"-16\" r=\"0.9\" fill=\"#2b1b14\" stroke=\"none\"/><path d=\"M-22,-14 L22,-14 L22,-8 L-22,-8 Z\" fill=\"#f3ead2\" stroke-width=\"1.6\"/><path d=\"M-10,-14 L-6,-4 L-2,-14 M2,-14 L6,-4 L10,-14\" fill=\"#f3ead2\" stroke-width=\"1.4\"/><path d=\"M-28,-68 Q-30,-104 0,-106 Q30,-104 28,-68 Q24,-50 0,-48 Q-24,-50 -28,-68 Z\" fill=\"#e8b440\" /><circle cx=\"0\" cy=\"-68\" r=\"16\" fill=\"#b97a4e\" stroke-width=\"2\"/><ellipse cx=\"-6\" cy=\"-69\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-5\" cy=\"-70.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-1,-78 L-11,-75\" fill=\"none\" stroke-width=\"2.6\"/><ellipse cx=\"6\" cy=\"-69\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"7\" cy=\"-70.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M1,-78 L11,-75\" fill=\"none\" stroke-width=\"2.6\"/><path d=\"M-4,-58 L4,-58\" fill=\"none\" stroke-width=\"2\"/><path d=\"M-6,-63 L-2,-62 M6,-63 L2,-62\" fill=\"none\" stroke=\"#2f63ad\" stroke-width=\"1.6\"/><path d=\"M-26,-82 Q0,-96 26,-82 Q24,-94 14,-100 Q0,-104 -14,-100 Q-24,-94 -26,-82 Z\" fill=\"#e8b440\" /><path d=\"M-16,-84 L-13,-78 L-10,-84 M10,-84 L13,-78 L16,-84\" fill=\"#f3ead2\" stroke-width=\"1.4\"/><path d=\"M-20,-100 L-24,-112 L-12,-104 Z M20,-100 L24,-112 L12,-104 Z\" fill=\"#e8b440\" stroke-width=\"2\"/><circle cx=\"-9\" cy=\"-94\" r=\"2.6\" fill=\"#f6c431\" stroke-width=\"1.2\"/><circle cx=\"9\" cy=\"-94\" r=\"2.6\" fill=\"#f6c431\" stroke-width=\"1.2\"/><circle cx=\"-18\" cy=\"-92\" r=\"1.8\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"18\" cy=\"-92\" r=\"1.8\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"0\" cy=\"-100\" r=\"1.8\" fill=\"#2b1b14\" stroke=\"none\"/>"], ["weapon", "<path d=\"M21,-40 L29,-40 L30,-100 Q25,-106 20,-100 Z\" fill=\"#8b5a2b\" stroke-width=\"2.2\"/><path d=\"M20,-96 L15,-93 L20,-90 Z M30,-96 L35,-93 L30,-90 Z\" fill=\"#2d3240\" stroke-width=\"1.2\"/><path d=\"M20,-87 L15,-84 L20,-81 Z M30,-87 L35,-84 L30,-81 Z\" fill=\"#2d3240\" stroke-width=\"1.2\"/><path d=\"M20,-78 L15,-75 L20,-72 Z M30,-78 L35,-75 L30,-72 Z\" fill=\"#2d3240\" stroke-width=\"1.2\"/><path d=\"M20,-69 L15,-66 L20,-63 Z M30,-69 L35,-66 L30,-63 Z\" fill=\"#2d3240\" stroke-width=\"1.2\"/><path d=\"M20,-60 L15,-57 L20,-54 Z M30,-60 L35,-57 L30,-54 Z\" fill=\"#2d3240\" stroke-width=\"1.2\"/><path d=\"M20,-51 L15,-48 L20,-45 Z M30,-51 L35,-48 L30,-45 Z\" fill=\"#2d3240\" stroke-width=\"1.2\"/><circle cx=\"25\" cy=\"-38\" r=\"5.5\" fill=\"#b97a4e\" />"], ["shield", "<ellipse cx=\"-5.0\" cy=\"-32.0\" rx=\"4\" ry=\"6\" transform=\"rotate(90 -5.0 -32.0)\" fill=\"#e0533a\" stroke-width=\"1.2\"/><ellipse cx=\"-7.9\" cy=\"-21.0\" rx=\"4\" ry=\"6\" transform=\"rotate(120 -7.9 -21.0)\" fill=\"#2e8b6a\" stroke-width=\"1.2\"/><ellipse cx=\"-16.0\" cy=\"-12.9\" rx=\"4\" ry=\"6\" transform=\"rotate(150 -16.0 -12.9)\" fill=\"#e0533a\" stroke-width=\"1.2\"/><ellipse cx=\"-27.0\" cy=\"-10.0\" rx=\"4\" ry=\"6\" transform=\"rotate(180 -27.0 -10.0)\" fill=\"#2e8b6a\" stroke-width=\"1.2\"/><ellipse cx=\"-38.0\" cy=\"-12.9\" rx=\"4\" ry=\"6\" transform=\"rotate(210 -38.0 -12.9)\" fill=\"#e0533a\" stroke-width=\"1.2\"/><ellipse cx=\"-46.1\" cy=\"-21.0\" rx=\"4\" ry=\"6\" transform=\"rotate(240 -46.1 -21.0)\" fill=\"#2e8b6a\" stroke-width=\"1.2\"/><ellipse cx=\"-49.0\" cy=\"-32.0\" rx=\"4\" ry=\"6\" transform=\"rotate(270 -49.0 -32.0)\" fill=\"#e0533a\" stroke-width=\"1.2\"/><ellipse cx=\"-46.1\" cy=\"-43.0\" rx=\"4\" ry=\"6\" transform=\"rotate(300 -46.1 -43.0)\" fill=\"#2e8b6a\" stroke-width=\"1.2\"/><ellipse cx=\"-38.0\" cy=\"-51.1\" rx=\"4\" ry=\"6\" transform=\"rotate(330 -38.0 -51.1)\" fill=\"#e0533a\" stroke-width=\"1.2\"/><ellipse cx=\"-27.0\" cy=\"-54.0\" rx=\"4\" ry=\"6\" transform=\"rotate(360 -27.0 -54.0)\" fill=\"#2e8b6a\" stroke-width=\"1.2\"/><ellipse cx=\"-16.0\" cy=\"-51.1\" rx=\"4\" ry=\"6\" transform=\"rotate(390 -16.0 -51.1)\" fill=\"#e0533a\" stroke-width=\"1.2\"/><ellipse cx=\"-7.9\" cy=\"-43.0\" rx=\"4\" ry=\"6\" transform=\"rotate(420 -7.9 -43.0)\" fill=\"#2e8b6a\" stroke-width=\"1.2\"/><circle cx=\"-27\" cy=\"-32\" r=\"18\" fill=\"#f3ead2\" /><path d=\"M-27,-50 A18,18 0 0 1 -27,-14 Z\" fill=\"#2f63ad\" stroke=\"none\"/><circle cx=\"-27\" cy=\"-32\" r=\"18\" fill=\"none\" /><circle cx=\"-27\" cy=\"-32\" r=\"6\" fill=\"#e6b845\" stroke-width=\"1.6\"/>"]]}, "eagle": {"pivot": [25, -40], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-12,-12 L-12,-3 L-3,-3 L-3,-12 Z\" fill=\"#f3ead2\" /><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#7a4a2a\" />"], ["legR", "<path d=\"M3,-12 L3,-3 L12,-3 L12,-12 Z\" fill=\"#f3ead2\" /><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#7a4a2a\" />"], ["body", "<path d=\"M-20,-50 L-22,-10 L22,-10 L20,-50 Z\" fill=\"#f3ead2\" /><path d=\"M6,-50 L20,-50 L22,-10 L9,-10 Z\" fill=\"#d6cbb2\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-19,-44 Q-16,-39 -13,-44\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-11,-44 Q-8,-39 -5,-44\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-3,-44 Q0,-39 3,-44\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M5,-44 Q8,-39 11,-44\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M13,-44 Q16,-39 19,-44\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-19,-36 Q-16,-31 -13,-36\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-11,-36 Q-8,-31 -5,-36\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-3,-36 Q0,-31 3,-36\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M5,-36 Q8,-31 11,-36\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M13,-36 Q16,-31 19,-36\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-19,-28 Q-16,-23 -13,-28\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-11,-28 Q-8,-23 -5,-28\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-3,-28 Q0,-23 3,-28\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M5,-28 Q8,-23 11,-28\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M13,-28 Q16,-23 19,-28\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-19,-20 Q-16,-15 -13,-20\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-11,-20 Q-8,-15 -5,-20\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-3,-20 Q0,-15 3,-20\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M5,-20 Q8,-15 11,-20\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M13,-20 Q16,-15 19,-20\" fill=\"none\" stroke=\"#b9a98a\" stroke-width=\"1.2\"/><path d=\"M-22,-14 L22,-14 L22,-8 L-22,-8 Z\" fill=\"#b8342c\" stroke-width=\"1.6\"/><path d=\"M-20,-52 Q-36,-56 -40,-36 Q-32,-42 -26,-40 Q-30,-32 -28,-26 Q-22,-34 -20,-40 Z\" fill=\"#7a5536\" /><path d=\"M20,-52 Q36,-56 40,-36 Q32,-42 26,-40 Q30,-32 28,-26 Q22,-34 20,-40 Z\" fill=\"#7a5536\" /><circle cx=\"0\" cy=\"-68\" r=\"18\" fill=\"#b97a4e\" /><ellipse cx=\"-6\" cy=\"-68\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-5\" cy=\"-69.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-1,-77 L-11,-74\" fill=\"none\" stroke-width=\"2.6\"/><ellipse cx=\"6\" cy=\"-68\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"7\" cy=\"-69.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M1,-77 L11,-74\" fill=\"none\" stroke-width=\"2.6\"/><path d=\"M-4,-57 L4,-57\" fill=\"none\" stroke-width=\"2\"/><path d=\"M-24,-70 Q-26,-102 0,-104 Q26,-102 24,-70 Q20,-82 0,-84 Q-20,-82 -24,-70 Z\" fill=\"#7a5536\" /><path d=\"M-16,-88 Q0,-96 16,-88 Q10,-104 0,-104 Q-10,-104 -16,-88 Z\" fill=\"#f3ead2\" stroke-width=\"2\"/><path d=\"M-10,-86 Q0,-90 10,-86 Q6,-74 0,-70 Q-4,-76 -10,-86 Z\" fill=\"#e6b845\" stroke-width=\"2\"/><circle cx=\"-9\" cy=\"-94\" r=\"2.4\" fill=\"#f6c431\" stroke-width=\"1.2\"/><circle cx=\"9\" cy=\"-94\" r=\"2.4\" fill=\"#f6c431\" stroke-width=\"1.2\"/><path d=\"M-4,-104 Q-8,-120 -2,-126 Q2,-116 4,-104 Z\" fill=\"#2e8b6a\" stroke-width=\"1.6\"/>"], ["weapon", "<path d=\"M23,-24 L27,-24 L27,-112 L23,-112 Z\" fill=\"#8b5a2b\" stroke-width=\"2\"/><path d=\"M25,-136 L31,-112 L19,-112 Z\" fill=\"#8b5a2b\" stroke-width=\"2\"/><path d=\"M21,-128 L17,-126 L21,-124 Z M29,-128 L33,-126 L29,-124 Z\" fill=\"#2d3240\" stroke-width=\"1\"/><path d=\"M21,-122 L17,-120 L21,-118 Z M29,-122 L33,-120 L29,-118 Z\" fill=\"#2d3240\" stroke-width=\"1\"/><path d=\"M21,-116 L17,-114 L21,-112 Z M29,-116 L33,-114 L29,-112 Z\" fill=\"#2d3240\" stroke-width=\"1\"/><circle cx=\"25\" cy=\"-40\" r=\"5.5\" fill=\"#b97a4e\" />"]]}, "comanche": {"pivot": [25, -40], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"28\" ry=\"8\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-12,-12 L-12,-3 L-3,-3 L-3,-12 Z\" fill=\"#a8834e\" /><ellipse cx=\"-8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#8a5a36\" />"], ["legR", "<path d=\"M3,-12 L3,-3 L12,-3 L12,-12 Z\" fill=\"#a8834e\" /><ellipse cx=\"8\" cy=\"-1\" rx=\"7\" ry=\"4\" fill=\"#8a5a36\" />"], ["body", "<path d=\"M-12,-12 L-14,-6 M12,-12 L14,-6\" fill=\"none\" stroke-width=\"1.6\"/><path d=\"M-19,-50 L-22,-10 L22,-10 L19,-50 Z\" fill=\"#c9a46a\" /><path d=\"M6,-50 L19,-50 L22,-10 L9,-10 Z\" fill=\"#a8834e\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-20,-10 L-20,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M-16,-10 L-16,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M-12,-10 L-12,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M-8,-10 L-8,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M-4,-10 L-4,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M0,-10 L0,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M4,-10 L4,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M8,-10 L8,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M12,-10 L12,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M16,-10 L16,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M20,-10 L20,-5\" fill=\"none\" stroke=\"#8a5a36\" stroke-width=\"1.4\"/><path d=\"M-16,-44 Q0,-38 16,-44\" fill=\"none\" stroke=\"#2f63ad\" stroke-width=\"3\"/><path d=\"M-16,-44 Q0,-38 16,-44\" fill=\"none\" stroke=\"#f3ead2\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/><path d=\"M-22,-26 L22,-26 L22,-21 L-22,-21 Z\" fill=\"#6b3e22\" stroke-width=\"1.6\"/><path d=\"M-20,-66 Q-24,-40 -18,-26 L-14,-26 Q-18,-44 -14,-64 Z\" fill=\"#2a1a14\" stroke-width=\"2\"/><path d=\"M20,-66 Q24,-40 18,-26 L14,-26 Q18,-44 14,-64 Z\" fill=\"#2a1a14\" stroke-width=\"2\"/><path d=\"M-18,-36 L-14,-36 M18,-36 L14,-36\" fill=\"none\" stroke=\"#b8342c\" stroke-width=\"3\"/><circle cx=\"0\" cy=\"-70\" r=\"22\" fill=\"#b97a4e\" /><path d=\"M8,-90 A22,22 0 0 1 21,-60 Q14,-72 8,-90 Z\" fill=\"#96603a\" stroke=\"none\" opacity=\"0.8\"/><path d=\"M-22,-70 Q-24,-96 0,-96 Q24,-96 22,-70 Q18,-84 2,-86 L0,-80 L-2,-86 Q-18,-84 -22,-70 Z\" fill=\"#2a1a14\" /><ellipse cx=\"-8\" cy=\"-70\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"-7\" cy=\"-71.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M-3,-79 L-13,-76\" fill=\"none\" stroke-width=\"2.6\"/><ellipse cx=\"8\" cy=\"-70\" rx=\"3.4\" ry=\"4.1\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"9\" cy=\"-71.4\" r=\"1.3\" fill=\"#fff\" stroke=\"none\"/><path d=\"M3,-79 L13,-76\" fill=\"none\" stroke-width=\"2.6\"/><path d=\"M-5,-57 L5,-57\" fill=\"none\" stroke-width=\"2\"/><path d=\"M12,-92 Q20,-112 26,-118 Q24,-104 16,-90 Z\" fill=\"#f3ead2\" stroke-width=\"1.6\"/><path d=\"M23,-112 L26,-118 L24,-110 Z\" fill=\"#2a1a14\" stroke=\"none\"/>"], ["weapon", "<path d=\"M23,-22 L27,-22 L27,-138 L23,-138 Z\" fill=\"#a8743a\" stroke-width=\"2\"/><path d=\"M25,-156 L29,-138 L21,-138 Z\" fill=\"#b9c3cb\" stroke-width=\"1.8\"/><path d=\"M27,-130 Q34,-126 33,-118 M27,-120 Q33,-116 32,-108\" fill=\"none\" stroke=\"#f3ead2\" stroke-width=\"3\"/><circle cx=\"25\" cy=\"-40\" r=\"5.5\" fill=\"#b97a4e\" />"], ["shield", "<circle cx=\"-27\" cy=\"-32\" r=\"19\" fill=\"#e8d6ae\" /><path d=\"M-27,-51 A19,19 0 0 0 -46,-32 L-27,-32 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M-38,-28 L-27,-40 L-16,-28\" fill=\"none\" stroke=\"#b8342c\" stroke-width=\"3\"/><circle cx=\"-27\" cy=\"-32\" r=\"19\" fill=\"none\" /><path d=\"M-40,-14 L-41,-4 L-38,-4 Z\" fill=\"#f3ead2\" stroke-width=\"1.2\"/><path d=\"M-27,-11 L-28,-1 L-25,-1 Z\" fill=\"#f3ead2\" stroke-width=\"1.2\"/><path d=\"M-14,-14 L-15,-4 L-12,-4 Z\" fill=\"#f3ead2\" stroke-width=\"1.2\"/>"]]}, "jackal": {"pivot": [-30, -40], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"24\" ry=\"7\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["weapon", "<path d=\"M-34,-100 L-30,-100 L-26,2 L-30,2 Z\" fill=\"#6b4a2c\" stroke-width=\"2\"/><path d=\"M-32,-116 L-25,-98 L-37,-98 Z\" fill=\"#7f8a8f\" stroke-width=\"2\"/><path d=\"M-35,-98 L-26,-96\" fill=\"none\" stroke=\"#c9b48a\" stroke-width=\"3\"/>"], ["legL", "<path d=\"M-12,-14 L-12,-3 L-4,-3 L-4,-14 Z\" fill=\"#6a553d\" /><ellipse cx=\"-8\" cy=\"-2\" rx=\"6\" ry=\"3.5\" fill=\"#3b2c20\" />"], ["legR", "<path d=\"M4,-14 L4,-3 L12,-3 L12,-14 Z\" fill=\"#6a553d\" /><ellipse cx=\"8\" cy=\"-2\" rx=\"6\" ry=\"3.5\" fill=\"#3b2c20\" />"], ["body", "<path d=\"M-18,-50 Q-26,-30 -20,-12 L20,-12 Q26,-30 18,-50 Z\" fill=\"#8d7558\" /><path d=\"M6,-50 L18,-50 Q26,-30 20,-12 L10,-12 Z\" fill=\"#6a553d\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-16,-46 L16,-46 L19,-22 L-19,-22 Z\" fill=\"#7b3f26\" stroke-width=\"2\"/><path d=\"M-20,-22 L20,-22 L16,-8 L-16,-8 Z\" fill=\"#5d3a22\" stroke-width=\"2\"/><path d=\"M-9,-47 L-9,-41\" fill=\"none\" stroke=\"#efe6d2\" stroke-width=\"3\"/><path d=\"M-3,-47 L-3,-41\" fill=\"none\" stroke=\"#efe6d2\" stroke-width=\"3\"/><path d=\"M3,-47 L3,-41\" fill=\"none\" stroke=\"#efe6d2\" stroke-width=\"3\"/><path d=\"M9,-47 L9,-41\" fill=\"none\" stroke=\"#efe6d2\" stroke-width=\"3\"/>"], ["weapon", "<circle cx=\"-30\" cy=\"-40\" r=\"5.5\" fill=\"#8d7558\" />"], ["body", "<path d=\"M-12,-86 L-22,-114 L-2,-90 Z\" fill=\"#8d7558\" /><path d=\"M8,-90 L16,-116 L20,-84 Z\" fill=\"#8d7558\" /><path d=\"M-12,-90 L-19,-108 L-6,-92 Z\" fill=\"#c48a7a\" stroke=\"none\" opacity=\"1.0\"/><path d=\"M10,-92 L15,-110 L17,-88 Z\" fill=\"#c48a7a\" stroke=\"none\" opacity=\"1.0\"/><circle cx=\"2\" cy=\"-70\" r=\"20\" fill=\"#8d7558\" /><path d=\"M10,-88 A20,20 0 0 1 22,-62 Q14,-72 10,-88 Z\" fill=\"#6a553d\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-6,-72 Q-30,-74 -36,-64 Q-34,-56 -20,-56 Q-8,-56 -4,-60 Z\" fill=\"#a88d6c\" /><ellipse cx=\"-35\" cy=\"-66\" rx=\"4\" ry=\"3.2\" fill=\"#2b1b14\" stroke=\"none\"/><path d=\"M-30,-58 L-28,-54 L-25,-58 L-22,-54 L-19,-58\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M-2,-80 L14,-84\" fill=\"none\" stroke=\"#b8342c\" stroke-width=\"3\"/><ellipse cx=\"-2\" cy=\"-74\" rx=\"4\" ry=\"3\" fill=\"#f6c431\" stroke-width=\"1.6\"/><ellipse cx=\"11\" cy=\"-75\" rx=\"4\" ry=\"3\" fill=\"#f6c431\" stroke-width=\"1.6\"/><circle cx=\"-3\" cy=\"-74\" r=\"1.4\" fill=\"#2b1b14\" stroke=\"none\"/><circle cx=\"10\" cy=\"-75\" r=\"1.4\" fill=\"#2b1b14\" stroke=\"none\"/><path d=\"M-8,-81 L3,-78 M16,-80 L7,-78\" fill=\"none\" stroke-width=\"2.4\"/><ellipse cx=\"16\" cy=\"-32\" rx=\"12\" ry=\"15\" fill=\"#b79466\" /><ellipse cx=\"16\" cy=\"-32\" rx=\"8\" ry=\"11\" fill=\"none\" stroke=\"#7b5a34\" stroke-width=\"1.6\" stroke-dasharray=\"3 3\"/>"]]}, "golem": {"pivot": [0, -40], "layers": [["shadow", "<ellipse cx=\"0\" cy=\"1\" rx=\"46\" ry=\"12\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/>"], ["legL", "<path d=\"M-30,-40 L-30,-4 L-8,-4 L-8,-40 Z\" fill=\"#c56d3e\" />"], ["legR", "<path d=\"M8,-40 L8,-4 L30,-4 L30,-40 Z\" fill=\"#93492a\" />"], ["body", "<path d=\"M-60,-112 Q-70,-80 -64,-48 L-46,-46 Q-44,-80 -40,-106 Z\" fill=\"#c56d3e\" /><circle cx=\"-56\" cy=\"-42\" r=\"13\" fill=\"#c56d3e\" /><path d=\"M60,-112 Q70,-80 64,-48 L46,-46 Q44,-80 40,-106 Z\" fill=\"#93492a\" /><circle cx=\"56\" cy=\"-42\" r=\"13\" fill=\"#93492a\" /><path d=\"M-46,-118 Q-50,-60 -34,-36 L34,-36 Q50,-60 46,-118 Q0,-128 -46,-118 Z\" fill=\"#c56d3e\" /><path d=\"M14,-124 Q34,-122 46,-118 Q50,-60 34,-36 L18,-36 Q28,-80 14,-124 Z\" fill=\"#93492a\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-44,-96 L44,-96 L44,-84 L-44,-84 Z\" fill=\"#2b1b14\" stroke-width=\"1\"/><path d=\"M-42,-87 L-40,-87 L-40,-93 L-35,-93 L-35,-90 L-37.5,-90 L-37.5,-87 L-32,-87 L-32,-93 L-27,-93 L-27,-90 L-29.5,-90 L-29.5,-87 L-24,-87 L-24,-93 L-19,-93 L-19,-90 L-21.5,-90 L-21.5,-87 L-16,-87 L-16,-93 L-11,-93 L-11,-90 L-13.5,-90 L-13.5,-87 L-8,-87 L-8,-93 L-3,-93 L-3,-90 L-5.5,-90 L-5.5,-87 L0,-87 L0,-93 L5,-93 L5,-90 L2.5,-90 L2.5,-87 L8,-87 L8,-93 L13,-93 L13,-90 L10.5,-90 L10.5,-87 L16,-87 L16,-93 L21,-93 L21,-90 L18.5,-90 L18.5,-87 L24,-87 L24,-93 L29,-93 L29,-90 L26.5,-90 L26.5,-87 L32,-87 L32,-93 L37,-93 L37,-90 L34.5,-90 L34.5,-87\" fill=\"none\" stroke=\"#e7a56b\" stroke-width=\"1.6\"/><path d=\"M-20,-78 L-12,-66 L-18,-56 L-8,-46\" fill=\"none\" stroke=\"#ffc24a\" stroke-width=\"3\"/><path d=\"M22,-110 L16,-100 L24,-92\" fill=\"none\" stroke=\"#ffc24a\" stroke-width=\"3\"/><path d=\"M-56,-90 L-50,-78 L-56,-70\" fill=\"none\" stroke=\"#ffc24a\" stroke-width=\"2.6\"/><path d=\"M-20,-150 Q-22,-118 -16,-114 L16,-114 Q22,-118 20,-150 Q0,-156 -20,-150 Z\" fill=\"#c56d3e\" /><path d=\"M6,-153 Q20,-150 20,-150 Q22,-118 16,-114 L10,-114 Q14,-134 6,-153 Z\" fill=\"#93492a\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-13,-136 L-3,-132 L-3,-128 L-13,-130 Z\" fill=\"#ffc24a\" stroke-width=\"2\"/><path d=\"M13,-136 L3,-132 L3,-128 L13,-130 Z\" fill=\"#ffc24a\" stroke-width=\"2\"/><path d=\"M-8,-121 L8,-121\" fill=\"none\" stroke-width=\"2.4\"/>"]]}};
+const OUTC="#2b1b14";
+const SLW=4.2;
+
+</script>
+<script>
+// Generated by art/export_art.py from art/art.py. Do not edit by hand.
+const ART={"b_levy":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"56\" ry=\"13\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-44,0 L-44,-38 L40,-38 L40,0 Z\" fill=\"#e7d7b0\" /><path d=\"M14,-38 L40,-38 L40,0 L14,0 Z\" fill=\"#c9b48a\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-44,0 L-44,-38\" fill=\"none\" stroke=\"#6b4a2c\" stroke-width=\"3\"/><path d=\"M-16,0 L-16,-38\" fill=\"none\" stroke=\"#6b4a2c\" stroke-width=\"3\"/><path d=\"M14,0 L14,-38\" fill=\"none\" stroke=\"#6b4a2c\" stroke-width=\"3\"/><path d=\"M40,0 L40,-38\" fill=\"none\" stroke=\"#6b4a2c\" stroke-width=\"3\"/><path d=\"M-44,-20 L40,-20\" fill=\"none\" stroke=\"#6b4a2c\" stroke-width=\"2.4\"/><path d=\"M-8,0 L-8,-26 L8,-26 L8,0 Z\" fill=\"#3a2418\" /><path d=\"M-30,-30 L-20,-30 L-20,-22 L-30,-22 Z\" fill=\"#3a2418\" stroke-width=\"1.6\"/><path d=\"M-56,-32 Q-30,-84 -2,-86 Q26,-84 52,-32 Q0,-42 -56,-32 Z\" fill=\"#d9a84a\" /><path d=\"M-2,-86 Q26,-84 52,-32 Q30,-36 14,-37 Q14,-64 -2,-86 Z\" fill=\"#b8862e\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-46,-36 L-41,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-37,-36 L-32,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-28,-36 L-23,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-19,-36 L-14,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-10,-36 L-5,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-1,-36 L4,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M8,-36 L13,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M17,-36 L22,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M26,-36 L31,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M35,-36 L40,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M44,-36 L49,-48\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M52,4 Q62,-14 74,4 Z\" fill=\"#e6c35c\" /><path d=\"M58,-26 L66,4\" fill=\"none\" stroke=\"#6e4527\" stroke-width=\"2.6\"/><path d=\"M52,-34 L56,-24 M57,-36 L59,-25 M62,-35 L62,-26\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/>","lw":3.0},"b_archery":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"64\" ry=\"14\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-50,0 L-50,-36 L10,-36 L10,0 Z\" fill=\"#d9c49a\" /><path d=\"M-14,-36 L10,-36 L10,0 L-14,0 Z\" fill=\"#bfa87a\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-50,0 L-50,-36\" fill=\"none\" stroke=\"#6b4a2c\" stroke-width=\"3\"/><path d=\"M-24,0 L-24,-36\" fill=\"none\" stroke=\"#6b4a2c\" stroke-width=\"3\"/><path d=\"M10,0 L10,-36\" fill=\"none\" stroke=\"#6b4a2c\" stroke-width=\"3\"/><path d=\"M-50,-20 L10,-20 M-50,-36 L-24,-20 M-24,-36 L10,-20\" fill=\"none\" stroke=\"#6b4a2c\" stroke-width=\"2.4\"/><path d=\"M-34,0 L-34,-18 L-24,-18 L-24,0 Z\" fill=\"#3a2418\" /><path d=\"M-60,-32 Q-40,-70 -20,-72 Q0,-70 20,-32 Q-20,-40 -60,-32 Z\" fill=\"#d9a84a\" /><path d=\"M-20,-72 Q0,-70 20,-32 Q4,-34 -6,-35 Q-6,-56 -20,-72 Z\" fill=\"#b8862e\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-50,-34 L-44,-44\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-42,-34 L-36,-44\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-34,-34 L-28,-44\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-26,-34 L-20,-44\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-18,-34 L-12,-44\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-10,-34 L-4,-44\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M-2,-34 L4,-44\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M6,-34 L12,-44\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M14,-34 L20,-44\" fill=\"none\" stroke=\"#a6782a\" stroke-width=\"1.4\"/><path d=\"M40,4 L46,-20 M58,4 L50,-20\" fill=\"none\" stroke=\"#6b4a2c\" stroke-width=\"3\"/><ellipse cx=\"48\" cy=\"-30\" rx=\"14\" ry=\"14\" fill=\"#f3ead2\" /><ellipse cx=\"48\" cy=\"-30\" rx=\"9.5\" ry=\"9.5\" fill=\"#c0392b\" stroke-width=\"1.6\"/><ellipse cx=\"48\" cy=\"-30\" rx=\"4.5\" ry=\"4.5\" fill=\"#f3ead2\" stroke-width=\"1.4\"/><path d=\"M46,-31 L62,-40\" fill=\"none\" stroke-width=\"2\"/>","lw":3.0},"b_privateer":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"60\" ry=\"14\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-50,0 L-50,-44 L46,-44 L46,0 Z\" fill=\"#9a6334\" /><path d=\"M18,-44 L46,-44 L46,0 L18,0 Z\" fill=\"#764a24\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-48,-38 L44,-38\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M-48,-30 L44,-30\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M-48,-22 L44,-22\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M-48,-14 L44,-14\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M-48,-6 L44,-6\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M-10,0 L-10,-30 L10,-30 L10,0 Z\" fill=\"#3a2418\" /><circle cx=\"-30\" cy=\"-26\" r=\"7\" fill=\"#f2c84b\" stroke-width=\"2\"/><path d=\"M-30,-33 L-30,-19 M-37,-26 L-23,-26\" fill=\"none\" stroke-width=\"1.6\"/><path d=\"M-60,-40 L-40,-74 L50,-78 L58,-42 Z\" fill=\"#6b4a2c\" /><path d=\"M20,-77 L50,-78 L58,-42 L30,-41 Z\" fill=\"#4f3520\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-40,-76 L-34,-41\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"1.2\"/><path d=\"M-28,-76 L-22,-41\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"1.2\"/><path d=\"M-16,-76 L-10,-41\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"1.2\"/><path d=\"M-4,-76 L2,-41\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"1.2\"/><path d=\"M8,-76 L14,-41\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"1.2\"/><path d=\"M20,-76 L26,-41\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"1.2\"/><path d=\"M32,-76 L38,-41\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"1.2\"/><path d=\"M44,-76 L50,-41\" fill=\"none\" stroke=\"#3a2418\" stroke-width=\"1.2\"/><g transform=\"translate(56,2)\"><path d=\"M-8,0 L-9,-18 L9,-18 L8,0 Z\" fill=\"#8b5a2b\"/><path d=\"M-9,-13 L9,-13 M-8,-5 L8,-5\" fill=\"none\" stroke-width=\"1.6\"/></g><g transform=\"translate(68,4)\"><path d=\"M-8,0 L-9,-18 L9,-18 L8,0 Z\" fill=\"#8b5a2b\"/><path d=\"M-9,-13 L9,-13 M-8,-5 L8,-5\" fill=\"none\" stroke-width=\"1.6\"/></g><path d=\"M-56,-120 L-52,-120 L-52,0 L-56,0 Z\" fill=\"#4a3020\" stroke-width=\"2\"/><path d=\"M-52,-118 L-22,-114 L-30,-103 L-22,-90 L-52,-92 Z\" fill=\"#b8342c\" /><circle cx=\"-42\" cy=\"-104\" r=\"4.5\" fill=\"#f3ead2\" stroke-width=\"1.4\"/>","lw":3.2},"b_viking":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"64\" ry=\"15\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-54,0 L-54,-44 L54,-44 L54,0 Z\" fill=\"#9a6334\" /><path d=\"M24,-44 L54,-44 L54,0 L24,0 Z\" fill=\"#764a24\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-46,-42 L-46,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M-37,-42 L-37,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M-28,-42 L-28,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M-19,-42 L-19,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M-10,-42 L-10,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M-1,-42 L-1,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M8,-42 L8,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M17,-42 L17,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M26,-42 L26,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M35,-42 L35,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M44,-42 L44,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><path d=\"M53,-42 L53,-2\" fill=\"none\" stroke=\"#5e3a1c\" stroke-width=\"1.4\"/><circle cx=\"-38\" cy=\"-26\" r=\"7.5\" fill=\"#b23a2f\" stroke-width=\"2\"/><circle cx=\"-38\" cy=\"-26\" r=\"2.4\" fill=\"#b9c3cb\" stroke-width=\"1.4\"/><circle cx=\"-20\" cy=\"-26\" r=\"7.5\" fill=\"#e6b845\" stroke-width=\"2\"/><circle cx=\"-20\" cy=\"-26\" r=\"2.4\" fill=\"#b9c3cb\" stroke-width=\"1.4\"/><circle cx=\"20\" cy=\"-26\" r=\"7.5\" fill=\"#2f63ad\" stroke-width=\"2\"/><circle cx=\"20\" cy=\"-26\" r=\"2.4\" fill=\"#b9c3cb\" stroke-width=\"1.4\"/><circle cx=\"38\" cy=\"-26\" r=\"7.5\" fill=\"#b23a2f\" stroke-width=\"2\"/><circle cx=\"38\" cy=\"-26\" r=\"2.4\" fill=\"#b9c3cb\" stroke-width=\"1.4\"/><path d=\"M-10,0 L-10,-30 L10,-30 L10,0 Z\" fill=\"#3a2418\" /><path d=\"M-66,-40 L-38,-96 L38,-96 L66,-40 Z\" fill=\"#5b3a26\" /><path d=\"M12,-96 L38,-96 L66,-40 L30,-40 Z\" fill=\"#43291a\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-44,-88 L44,-88\" fill=\"none\" stroke=\"#2f1d12\" stroke-width=\"1.3\"/><path d=\"M-48,-79 L48,-79\" fill=\"none\" stroke=\"#2f1d12\" stroke-width=\"1.3\"/><path d=\"M-53,-70 L53,-70\" fill=\"none\" stroke=\"#2f1d12\" stroke-width=\"1.3\"/><path d=\"M-58,-61 L58,-61\" fill=\"none\" stroke=\"#2f1d12\" stroke-width=\"1.3\"/><path d=\"M-62,-52 L62,-52\" fill=\"none\" stroke=\"#2f1d12\" stroke-width=\"1.3\"/><path d=\"M-66,-43 L66,-43\" fill=\"none\" stroke=\"#2f1d12\" stroke-width=\"1.3\"/><path d=\"M-38,-96 Q-46,-112 -36,-120 Q-28,-122 -26,-114 Q-32,-112 -30,-106 Z\" fill=\"#c0752a\" stroke-width=\"2\"/><path d=\"M38,-96 Q46,-112 36,-120 Q28,-122 26,-114 Q32,-112 30,-106 Z\" fill=\"#c0752a\" stroke-width=\"2\"/>","lw":3.2},"b_norman":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"66\" ry=\"16\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-48,0 L-48,-66 L48,-66 L48,0 Z\" fill=\"#d8cbb0\" /><path d=\"M18,-66 L48,-66 L48,0 L18,0 Z\" fill=\"#b3a487\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-46,-56 L46,-56\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.4\"/><path d=\"M-46,-44 L46,-44\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.4\"/><path d=\"M-46,-32 L46,-32\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.4\"/><path d=\"M-46,-20 L46,-20\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.4\"/><path d=\"M-46,-8 L46,-8\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.4\"/><path d=\"M-52,-66 L-52,-78 L-44,-78 L-44,-66 L-37,-66 L-37,-78 L-29,-78 L-29,-66 L-22,-66 L-22,-78 L-14,-78 L-14,-66 L-7,-66 L-7,-78 L1,-78 L1,-66 L8,-66 L8,-78 L16,-78 L16,-66 L23,-66 L23,-78 L31,-78 L31,-66 L38,-66 L38,-78 L46,-78 L46,-66 L53,-66 L52,-66 L52,-62 L-52,-62 Z\" fill=\"#e7dcc4\" /><path d=\"M-16,0 L-16,-30 Q0,-48 16,-30 L16,0 Z\" fill=\"#3a2418\" /><path d=\"M-10,0 L-10,-36\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M-3,0 L-3,-36\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M4,0 L4,-36\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M11,0 L11,-36\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M-15,-8 L15,-8\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M-15,-18 L15,-18\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M-15,-28 L15,-28\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M30,-66 L30,-100 L54,-100 L54,-66 Z\" fill=\"#d8cbb0\" /><path d=\"M26,-98 L42,-130 L58,-98 Z\" fill=\"#2f5d7a\" /><path d=\"M42,-130 L58,-98 L46,-98 Z\" fill=\"#1f4058\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-34,-60 L-18,-60 L-18,-32 L-26,-38 L-34,-32 Z\" fill=\"#2f5d7a\" /><path d=\"M-34,-52 Q-26,-46 -18,-52 L-18,-47 Q-26,-41 -34,-47 Z\" fill=\"#e6b845\" stroke-width=\"1.2\"/><path d=\"M4,-60 L20,-60 L20,-32 L12,-38 L4,-32 Z\" fill=\"#2f5d7a\" /><path d=\"M4,-52 Q12,-46 20,-52 L20,-47 Q12,-41 4,-47 Z\" fill=\"#e6b845\" stroke-width=\"1.2\"/>","lw":3.2},"b_comanche":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"40\" ry=\"11\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-34,0 L-4,-74 L4,-74 L34,0 Z\" fill=\"#e8d6ae\" /><path d=\"M2,-74 L34,0 L12,0 Z\" fill=\"#c9b48a\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-28,-14 L28,-14 L26,-20 L-26,-20 Z\" fill=\"#b8342c\" stroke=\"none\"/><path d=\"M-20,-34 L20,-34 L18,-38 L-18,-38 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M-34,0 L-4,-74 L4,-74 L34,0 Z\" fill=\"none\" /><path d=\"M-8,0 L0,-26 L8,0 Z\" fill=\"#6b4a2c\" /><path d=\"M-4,-74 L-12,-92 M4,-74 L12,-92 M0,-74 L0,-94\" fill=\"none\" stroke=\"#6b4320\" stroke-width=\"2.4\"/>","lw":3.0},"b_aztec":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"64\" ry=\"15\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-60,0 L-54,-16 L54,-16 L60,0 Z\" fill=\"#d8cbb0\" /><path d=\"M20,0 L20,-16 L54,-16 L60,0 Z\" fill=\"#b3a487\" stroke=\"none\" opacity=\"0.8\"/><path d=\"M-48,-16 L-42,-32 L42,-32 L48,-16 Z\" fill=\"#cbbd9e\" /><path d=\"M16,-16 L16,-32 L42,-32 L48,-16 Z\" fill=\"#b3a487\" stroke=\"none\" opacity=\"0.8\"/><path d=\"M-36,-32 L-30,-48 L30,-48 L36,-32 Z\" fill=\"#d8cbb0\" /><path d=\"M12,-32 L12,-48 L30,-48 L36,-32 Z\" fill=\"#b3a487\" stroke=\"none\" opacity=\"0.8\"/><path d=\"M-8,0 L-8,-48 L8,-48 L8,0 Z\" fill=\"#c4553a\" /><path d=\"M-8,-44 L8,-44\" fill=\"none\" stroke=\"#963b27\" stroke-width=\"1.4\"/><path d=\"M-8,-38 L8,-38\" fill=\"none\" stroke=\"#963b27\" stroke-width=\"1.4\"/><path d=\"M-8,-32 L8,-32\" fill=\"none\" stroke=\"#963b27\" stroke-width=\"1.4\"/><path d=\"M-8,-26 L8,-26\" fill=\"none\" stroke=\"#963b27\" stroke-width=\"1.4\"/><path d=\"M-8,-20 L8,-20\" fill=\"none\" stroke=\"#963b27\" stroke-width=\"1.4\"/><path d=\"M-8,-14 L8,-14\" fill=\"none\" stroke=\"#963b27\" stroke-width=\"1.4\"/><path d=\"M-8,-8 L8,-8\" fill=\"none\" stroke=\"#963b27\" stroke-width=\"1.4\"/><path d=\"M-8,-2 L8,-2\" fill=\"none\" stroke=\"#963b27\" stroke-width=\"1.4\"/><path d=\"M-20,-48 L-20,-72 L20,-72 L20,-48 Z\" fill=\"#efe6d2\" /><path d=\"M-6,-48 L-6,-62 L6,-62 L6,-48 Z\" fill=\"#3a2418\" /><path d=\"M-24,-72 L24,-72 L18,-86 L-18,-86 Z\" fill=\"#2f63ad\" /><path d=\"M-14,-84 L-10,-84 L-10,-90 L-14,-90 Z\" fill=\"#efe6d2\" stroke-width=\"1.4\"/><path d=\"M-6,-84 L-2,-84 L-2,-90 L-6,-90 Z\" fill=\"#efe6d2\" stroke-width=\"1.4\"/><path d=\"M2,-84 L6,-84 L6,-90 L2,-90 Z\" fill=\"#efe6d2\" stroke-width=\"1.4\"/><path d=\"M10,-84 L14,-84 L14,-90 L10,-90 Z\" fill=\"#efe6d2\" stroke-width=\"1.4\"/><path d=\"M-20,-66 L20,-66\" fill=\"none\" stroke=\"#e0533a\" stroke-width=\"2.4\"/>","lw":3.0},"b_landsknecht":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"56\" ry=\"14\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-40,0 L-40,-34 L40,-34 L40,0 Z\" fill=\"#f3ead2\" /><path d=\"M-34,-34 L-34,0 L-27,0 L-27,-34 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M-20,-34 L-20,0 L-13,0 L-13,-34 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M-6,-34 L-6,0 L1,0 L1,-34 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M8,-34 L8,0 L15,0 L15,-34 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M22,-34 L22,0 L29,0 L29,-34 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M36,-34 L36,0 L43,0 L43,-34 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M-40,0 L-40,-34 L40,-34 L40,0 Z\" fill=\"none\" /><path d=\"M-8,0 L0,-26 L8,0 Z\" fill=\"#24345c\" /><path d=\"M-46,-32 L0,-78 L46,-32 Q0,-24 -46,-32 Z\" fill=\"#f3ead2\" /><path d=\"M0,-78 L-46,-32 L-30,-26 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M0,-78 L-14,-26 L2,-26 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M0,-78 L18,-26 L34,-26 Z\" fill=\"#2f63ad\" stroke=\"none\"/><path d=\"M-46,-32 L0,-78 L46,-32 Q0,-24 -46,-32 Z\" fill=\"none\" /><path d=\"M-46,-32 Q-38,-26 -30,-30 Q-22,-24 -14,-28 Q-6,-22 2,-27 Q10,-22 18,-27 Q26,-22 34,-28 Q40,-24 46,-32\" fill=\"none\" stroke=\"#e6b845\" stroke-width=\"2.4\"/><path d=\"M-1.5,-78 L1.5,-78 L1.5,-100 L-1.5,-100 Z\" fill=\"#6e4527\" stroke-width=\"1.6\"/><path d=\"M1.5,-100 L22,-95 L1.5,-90 Z\" fill=\"#e6b845\" stroke-width=\"1.8\"/>","lw":3.0},"plot":{"svg":"<ellipse cx=\"0\" cy=\"0\" rx=\"40\" ry=\"15\" fill=\"#bfae8c\" /><ellipse cx=\"0\" cy=\"-2\" rx=\"33\" ry=\"11\" fill=\"#d8c8a4\" stroke=\"none\"/><path d=\"M-23,-2 L-13,-2\" fill=\"none\" stroke=\"#a99673\" stroke-width=\"1.4\"/><path d=\"M-9,-5 L1,-5\" fill=\"none\" stroke=\"#a99673\" stroke-width=\"1.4\"/><path d=\"M7,-3 L17,-3\" fill=\"none\" stroke=\"#a99673\" stroke-width=\"1.4\"/><path d=\"M-15,4 L-5,4\" fill=\"none\" stroke=\"#a99673\" stroke-width=\"1.4\"/><path d=\"M3,4 L13,4\" fill=\"none\" stroke=\"#a99673\" stroke-width=\"1.4\"/><path d=\"M17,1 L27,1\" fill=\"none\" stroke=\"#a99673\" stroke-width=\"1.4\"/><path d=\"M-2,-6 L2,-6 L2,-34 L-2,-34 Z\" fill=\"#6e4527\" stroke-width=\"2\"/><path d=\"M-14,-44 L14,-44 L14,-30 L-14,-30 Z\" fill=\"#c9975a\" stroke-width=\"2\"/><path d=\"M-7,-33 L3,-41 M1,-43 L6,-38 L8,-40 L3,-45 Z\" fill=\"#f3ead2\" stroke-width=\"1.8\"/>","lw":2.6},"flag":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"8\" ry=\"3\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-1.5,0 L1.5,0 L1.5,-34 L-1.5,-34 Z\" fill=\"#6e4527\" stroke-width=\"1.6\"/><path d=\"M1.5,-34 L18,-29 L1.5,-22 Z\" fill=\"#e6b845\" stroke-width=\"1.8\"/>","lw":1.8},"gate":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"70\" ry=\"14\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-60,0 L-60,-100 L60,-100 L60,0 Z\" fill=\"#d8cbb0\" /><path d=\"M24,-100 L60,-100 L60,0 L24,0 Z\" fill=\"#b3a487\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-20,0 L-20,-44 Q0,-70 20,-44 L20,0 Z\" fill=\"#3a2418\" /><path d=\"M-13,0 L-13,-50\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M-5,0 L-5,-50\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M3,0 L3,-50\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M11,0 L11,-50\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M-19,-10 L19,-10\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M-19,-22 L19,-22\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M-19,-34 L19,-34\" fill=\"none\" stroke=\"#7f8a94\" stroke-width=\"2\"/><path d=\"M-66,-100 L-66,-114 L-57,-114 L-57,-100 L-49,-100 L-49,-114 L-40,-114 L-40,-100 L-32,-100 L-32,-114 L-23,-114 L-23,-100 L-15,-100 L-15,-114 L-6,-114 L-6,-100 L2,-100 L2,-114 L11,-114 L11,-100 L19,-100 L19,-114 L28,-114 L28,-100 L36,-100 L36,-114 L45,-114 L45,-100 L53,-100 L53,-114 L62,-114 L62,-100 L70,-100 L70,-100 L70,-94 L-66,-94 Z\" fill=\"#e7dcc4\" /><path d=\"M-58,-88 L58,-88\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.3\"/><path d=\"M-58,-74 L58,-74\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.3\"/><path d=\"M-58,-60 L58,-60\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.3\"/><path d=\"M-58,-46 L58,-46\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.3\"/><path d=\"M-58,-32 L58,-32\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.3\"/><path d=\"M-58,-18 L58,-18\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.3\"/><path d=\"M-58,-4 L58,-4\" fill=\"none\" stroke=\"#8f8068\" stroke-width=\"1.3\"/><path d=\"M-48,-80 L-32,-80 L-32,-50 L-40,-56 L-48,-50 Z\" fill=\"#7a2bb0\" /><path d=\"M32,-80 L48,-80 L48,-50 L40,-56 L32,-50 Z\" fill=\"#7a2bb0\" />","lw":3.0},"cave":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"60\" ry=\"12\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-64,0 Q-60,-70 0,-78 Q60,-70 64,0 Z\" fill=\"#9b8f80\" /><path d=\"M10,-77 Q60,-70 64,0 L28,0 Q34,-50 10,-77 Z\" fill=\"#7a7064\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-30,0 Q-28,-44 0,-48 Q28,-44 30,0 Z\" fill=\"#2b1b14\" /><path d=\"M-20,-40 L-14,-28 L-8,-40 M8,-40 L14,-28 L20,-40\" fill=\"none\" stroke=\"#e8d6ae\" stroke-width=\"2\"/>","lw":3.0},"cypress":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"12\" ry=\"5\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M0,-96.0 Q16,-60.0 12,-14.0 Q0,-4.0 -12,-14.0 Q-16,-60.0 0,-96.0 Z\" fill=\"#3f6b35\" /><path d=\"M0,-96.0 Q16,-60.0 12,-14.0 Q6,-10.0 2,-10.0 Q8,-50.0 0,-96.0 Z\" fill=\"#2c4f27\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-3,-80.0 Q-9,-56.0 -7,-30.0 L-4,-32.0 Q-6,-56.0 -3,-80.0 Z\" fill=\"#6b9a52\" stroke=\"none\" opacity=\"0.8\"/>","lw":3.4},"cypress_s":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"12\" ry=\"5\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M0,-76.80000000000001 Q16,-48.0 12,-11.200000000000001 Q0,-3.2 -12,-11.200000000000001 Q-16,-48.0 0,-76.80000000000001 Z\" fill=\"#3f6b35\" /><path d=\"M0,-76.80000000000001 Q16,-48.0 12,-11.200000000000001 Q6,-8.0 2,-8.0 Q8,-40.0 0,-76.80000000000001 Z\" fill=\"#2c4f27\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-3,-64.0 Q-9,-44.800000000000004 -7,-24.0 L-4,-25.6 Q-6,-44.800000000000004 -3,-64.0 Z\" fill=\"#6b9a52\" stroke=\"none\" opacity=\"0.8\"/>","lw":3.4},"olive":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"26.0\" ry=\"8.0\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-3,0 L-2,-24.0 L2,-24.0 L4,0 Z\" fill=\"#6b4a2c\" stroke-width=\"2\"/><circle cx=\"-14.0\" cy=\"-34.0\" r=\"15.0\" fill=\"#8ea267\" /><circle cx=\"12.0\" cy=\"-36.0\" r=\"16.0\" fill=\"#8ea267\" /><circle cx=\"0.0\" cy=\"-48.0\" r=\"17.0\" fill=\"#8ea267\" /><circle cx=\"-4.0\" cy=\"-30.0\" r=\"14.0\" fill=\"#8ea267\" /><circle cx=\"-14.0\" cy=\"-34.0\" r=\"15.0\" fill=\"#8ea267\" stroke=\"none\"/><circle cx=\"12.0\" cy=\"-36.0\" r=\"16.0\" fill=\"#8ea267\" stroke=\"none\"/><circle cx=\"0.0\" cy=\"-48.0\" r=\"17.0\" fill=\"#8ea267\" stroke=\"none\"/><circle cx=\"-4.0\" cy=\"-30.0\" r=\"14.0\" fill=\"#8ea267\" stroke=\"none\"/><path d=\"M-8.0,-56.0 Q4.0,-64.0 12.0,-52.0 Q2.0,-56.0 -8.0,-56.0 Z\" fill=\"#b7c98e\" stroke=\"none\" opacity=\"0.9\"/><circle cx=\"16.0\" cy=\"-30.0\" r=\"9.0\" fill=\"#6f8550\" stroke=\"none\" opacity=\"0.8\"/>","lw":3.0},"rock":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"16.0\" ry=\"5.0\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-16.0,0 L-12.0,-12.0 L-2.0,-17.0 L12.0,-12.0 L16.0,0 Z\" fill=\"#a89f91\" /><path d=\"M2.0,-15.0 L12.0,-12.0 L16.0,0 L4.0,0 Z\" fill=\"#7f776b\" stroke=\"none\" opacity=\"0.9\"/>","lw":2.6},"column":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"14\" ry=\"5\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-8,0 L-8,-60 L8,-60 L8,0 Z\" fill=\"#efe6d2\" /><path d=\"M-4,-4 L-4,-56\" fill=\"none\" stroke=\"#c9bea6\" stroke-width=\"1.4\"/><path d=\"M0,-4 L0,-56\" fill=\"none\" stroke=\"#c9bea6\" stroke-width=\"1.4\"/><path d=\"M4,-4 L4,-56\" fill=\"none\" stroke=\"#c9bea6\" stroke-width=\"1.4\"/><path d=\"M-12,0 L-12,-6 L12,-6 L12,0 Z\" fill=\"#ddd2bb\" stroke-width=\"2\"/><path d=\"M-13,-60 L13,-60 L11,-67 L-11,-67 Z\" fill=\"#ddd2bb\" stroke-width=\"2\"/>","lw":3.4},"column_b":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"14\" ry=\"5\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-8,0 L-8,-38 L8,-32 L8,0 Z\" fill=\"#efe6d2\" /><path d=\"M-4,-4 L-4,-34\" fill=\"none\" stroke=\"#c9bea6\" stroke-width=\"1.4\"/><path d=\"M0,-4 L0,-34\" fill=\"none\" stroke=\"#c9bea6\" stroke-width=\"1.4\"/><path d=\"M4,-4 L4,-34\" fill=\"none\" stroke=\"#c9bea6\" stroke-width=\"1.4\"/><path d=\"M-12,0 L-12,-6 L12,-6 L12,0 Z\" fill=\"#ddd2bb\" stroke-width=\"2\"/>","lw":3.4},"bush":{"svg":"<path d=\"M-16,0 Q-22,-12 -10,-16 Q-6,-26 6,-20 Q18,-22 18,-8 Q22,0 14,2 Z\" fill=\"#6f9340\"/><path d=\"M-8,-14 Q0,-20 8,-14\" fill=\"none\" stroke=\"#a3c063\" stroke-width=\"2\" />","lw":2.2},"pine":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"16\" ry=\"5\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-2,0 L-2,-12.0 L2,-12.0 L2,0 Z\" fill=\"#6b4a2c\" stroke-width=\"2\"/><path d=\"M-22,-12.0 L0,-44.0 L22,-12.0 Z\" fill=\"#4f7a3a\" /><path d=\"M0,-44.0 L22,-12.0 L6.6,-12.0 Z\" fill=\"#3a5e2b\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-18,-32.0 L0,-64.0 L18,-32.0 Z\" fill=\"#4f7a3a\" /><path d=\"M0,-64.0 L18,-32.0 L5.4,-32.0 Z\" fill=\"#3a5e2b\" stroke=\"none\" opacity=\"0.9\"/><path d=\"M-13,-52.0 L0,-84.0 L13,-52.0 Z\" fill=\"#4f7a3a\" /><path d=\"M0,-84.0 L13,-52.0 L3.9,-52.0 Z\" fill=\"#3a5e2b\" stroke=\"none\" opacity=\"0.9\"/>","lw":3.0},"cactus":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"12\" ry=\"4\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-5,0 L-5,-40 Q0,-46 5,-40 L5,0 Z\" fill=\"#6f9a4a\" /><path d=\"M-5,-20 L-14,-20 L-14,-32 Q-10,-36 -8,-32 L-8,-26 L-5,-26\" fill=\"#6f9a4a\" stroke-width=\"2.4\"/><path d=\"M5,-14 L13,-14 L13,-28 Q9,-32 7,-28 L7,-20 L5,-20\" fill=\"#6f9a4a\" stroke-width=\"2.4\"/>","lw":2.6},"redrock":{"svg":"<ellipse cx=\"0\" cy=\"1\" rx=\"18\" ry=\"5\" fill=\"#000\" opacity=\"0.22\" stroke=\"none\"/><path d=\"M-18,0 L-14,-14 L-2,-20 L14,-15 L18,0 Z\" fill=\"#c7a27a\" /><path d=\"M2,-18 L14,-15 L18,0 L6,0 Z\" fill=\"#a5825c\" stroke=\"none\" opacity=\"0.9\"/>","lw":2.6}};
+
+</script>
+<script>
+// Game data: units, warbands (barracks), enemies, powers and the campaign.
+// Pure data. Balance numbers live here.
+(function (root) {
+'use strict';
+
+// Attack library (from the battle test). Local sprite units; forward is -x; positive weapon angle = pulled back.
+// Each track is [time 0..1, value] keys; hits are the frames that deal damage.
+const ATK = {
+ thrust:{dur:0.8,hits:[0.45],len:100,smear:[{k:'thrust',t0:0.4,t1:0.58}],
+  wa:[[0,0],[0.2,-1.3],[0.8,-1.3],[1,0]],wx:[[0,0],[0.2,4],[0.36,12],[0.45,-22],[0.6,-17],[0.85,0]],
+  lean:[[0,0],[0.36,0.1],[0.45,-0.14],[0.7,-0.05],[1,0]],bx:[[0,0],[0.36,3],[0.45,-8],[0.8,0]],sy:[[0,1],[0.36,1.05],[0.45,0.92],[0.6,1]]},
+ jab:{dur:0.6,hits:[0.42],len:76,smear:[{k:'thrust',t0:0.36,t1:0.55}],
+  wa:[[0,0],[0.2,-1.2],[0.8,-1.2],[1,0]],wx:[[0,0],[0.32,8],[0.42,-16],[0.6,-10],[0.9,0]],
+  lean:[[0,0],[0.32,0.08],[0.42,-0.12],[1,0]],bx:[[0,0],[0.32,2],[0.42,-6],[0.9,0]],sy:[[0,1],[0.42,0.94],[0.6,1]]},
+ spin:{dur:1.15,hits:[0.38,0.62,0.86],len:78,aoe:1,smear:[{k:'ring',t0:0.25,t1:0.95}],
+  wa:[[0,0],[0.18,-1.4],[0.9,-1.4],[1,0]],th:[[0,0],[0.25,3],[0.95,3+4*Math.PI],[1,4*Math.PI]],spin:[[0,0],[0.25,0],[0.95,2],[1,2]],
+  lean:[[0,0],[0.18,0.12],[0.28,-0.1],[0.95,-0.1],[1,0]],sy:[[0,1],[0.18,0.9],[0.3,1.05],[0.95,1],[1,1]]},
+ sweep:{dur:0.85,hits:[0.5],len:62,smear:[{k:'h',t0:0.42,t1:0.6}],
+  wa:[[0,0],[0.22,-1.4],[0.85,-1.4],[1,0]],th:[[0,0],[0.25,3.0],[0.4,3.1],[0.5,0],[0.62,-0.9],[0.8,-0.9],[1,0]],
+  lean:[[0,0],[0.4,0.12],[0.5,-0.16],[0.7,-0.1],[1,0]],bx:[[0,0],[0.4,3],[0.5,-8],[0.8,-4],[1,0]],sy:[[0,1],[0.4,1.04],[0.5,0.93],[0.65,1]],tw:[[0,1],[0.4,0.88],[0.5,1.1],[0.7,1]]},
+ bigsweep:{dur:1.0,hits:[0.55],len:80,heavy:1,smear:[{k:'h',t0:0.46,t1:0.66}],
+  wa:[[0,0],[0.25,-1.4],[0.9,-1.4],[1,0]],th:[[0,0],[0.3,3.1],[0.46,3.3],[0.55,0],[0.7,-1.1],[0.88,-1.1],[1,0]],
+  lean:[[0,0],[0.46,0.16],[0.55,-0.2],[0.75,-0.12],[1,0]],bx:[[0,0],[0.46,4],[0.55,-9],[0.8,-5],[1,0]],sy:[[0,1],[0.46,1.06],[0.55,0.9],[0.7,1]],tw:[[0,1],[0.46,0.85],[0.55,1.12],[0.75,1]]},
+ slash2:{dur:0.9,hits:[0.32,0.7],len:60,smear:[{k:'h',t0:0.24,t1:0.38},{k:'h',t0:0.6,t1:0.74}],
+  wa:[[0,0],[0.14,-1.4],[0.88,-1.4],[1,0]],th:[[0,0],[0.18,2.8],[0.32,-0.4],[0.45,-0.5],[0.56,-0.5],[0.7,2.7],[0.84,2.7],[1,0]],
+  lean:[[0,0],[0.18,0.08],[0.32,-0.12],[0.56,-0.05],[0.7,0.06],[1,0]],bx:[[0,0],[0.18,2],[0.32,-6],[0.56,-4],[0.7,-2],[1,0]],tw:[[0,1],[0.18,0.9],[0.32,1.08],[0.56,1],[0.7,0.92],[1,1]]},
+ bashsweep:{dur:1.1,hits:[0.28,0.66],len:66,bash:0.28,smear:[{k:'h',t0:0.58,t1:0.76}],
+  sh:[[0,0],[0.18,5],[0.28,-14],[0.42,-4],[1,0]],wa:[[0,0],[0.4,-1.4],[0.9,-1.4],[1,0]],
+  th:[[0,0],[0.45,2.9],[0.56,3.0],[0.66,0],[0.78,-0.8],[0.9,-0.8],[1,0]],
+  bx:[[0,0],[0.18,3],[0.28,-9],[0.42,-4],[0.56,2],[0.66,-8],[0.85,0]],lean:[[0,0],[0.28,-0.14],[0.42,0],[0.56,0.1],[0.66,-0.15],[1,0]],
+  sy:[[0,1],[0.28,0.92],[0.4,1],[0.66,0.93],[0.8,1]],tw:[[0,1],[0.56,0.88],[0.66,1.1],[0.8,1]]},
+ pike:{dur:0.95,hits:[0.5],len:150,smear:[{k:'thrust',t0:0.44,t1:0.64}],
+  wa:[[0,0],[0.25,-1.5],[0.85,-1.5],[1,0]],wx:[[0,0],[0.25,6],[0.4,16],[0.5,-26],[0.66,-20],[0.9,0]],
+  lean:[[0,0],[0.4,0.1],[0.5,-0.16],[0.75,-0.06],[1,0]],bx:[[0,0],[0.4,4],[0.5,-9],[0.85,0]],sy:[[0,1],[0.4,1.05],[0.5,0.9],[0.65,1]]},
+ shoot:{dur:1.05,hits:[0.62],len:0,shot:1,
+  pull:[[0,0],[0.15,0],[0.55,1],[0.6,1],[0.63,0],[1,0]],wa:[[0,0],[0.15,-0.28],[0.85,-0.28],[1,0]],
+  lean:[[0,0],[0.55,0.07],[0.63,-0.05],[0.8,0],[1,0]],sy:[[0,1],[0.55,1.03],[0.63,0.97],[0.8,1]]},
+ slam:{dur:1.4,hits:[0.62],len:0,heavy:2,aoe:1,aoeR:30,
+  lean:[[0,0],[0.5,0.28],[0.62,-0.34],[0.85,-0.25],[1,0]],sy:[[0,1],[0.5,1.1],[0.62,0.8],[0.75,0.96],[0.9,1]],bx:[[0,0],[0.5,6],[0.62,-8],[1,0]]}
+};
+
+// Soldiers. sc = draw scale. resp = respawn seconds.
+const UNITS = {
+ peasant:{name:'Peasant',hp:55,dmg:6,cd:1.0,sc:0.29,resp:8,atk:'thrust'},
+ militia:{name:'Man-at-arms',hp:120,dmg:12,cd:1.0,sc:0.31,resp:8,atk:'sweep'},
+ longbow:{name:'Longbowman',hp:60,dmg:11,cd:1.1,sc:0.29,resp:8,atk:'shoot',ranged:190},
+ privateer:{name:'Privateer',hp:80,dmg:8,cd:1.0,sc:0.30,resp:8,atk:'slash2'},
+ comanche:{name:'Comanche lancer',hp:95,dmg:14,cd:1.0,sc:0.30,resp:6,atk:'pike',reach:8,spd:80},
+ norman:{name:'Norman knight',hp:150,dmg:12,cd:1.15,sc:0.30,resp:10,atk:'bashsweep',armor:0.2},
+ manatarms:{name:'Plate man-at-arms',hp:280,dmg:20,cd:1.2,sc:0.33,resp:10,atk:'bigsweep',armor:0.35},
+ eagle:{name:'Eagle warrior',hp:110,dmg:15,cd:0.95,sc:0.30,resp:9,atk:'thrust'},
+ jaguar:{name:'Jaguar warrior',hp:200,dmg:24,cd:1.1,sc:0.32,resp:9,atk:'bigsweep'},
+ landsknecht:{name:'Landsknecht',hp:140,dmg:20,cd:1.2,sc:0.31,resp:10,atk:'pike',reach:14,cleave:2},
+ huscarl:{name:'Huscarl',hp:130,dmg:17,cd:1.05,sc:0.30,resp:10,atk:'sweep'},
+ jarl:{name:'Jarl',hp:360,dmg:28,cd:1.1,sc:0.36,resp:12,atk:'bigsweep',spin:1}
+};
+
+// Warbands: the barracks the player builds. Tier drives the collection colours and chest odds.
+const TIERS = {
+ Common:{col:'#8f8a80',w:50},Uncommon:{col:'#4f8a3a',w:28},Rare:{col:'#2f63ad',w:14},Epic:{col:'#7a3fb0',w:6},Legendary:{col:'#c98a12',w:2}
+};
+const WARBANDS = {
+ levy:{name:'Peasant Levy',tier:'Common',bld:'b_levy',unit:'peasant',elite:'militia',cost:60,kind:'melee',
+  blurb:'Cheap and plentiful. At rank 3 a man-at-arms leads them.'},
+ archery:{name:'Longbowmen',tier:'Common',bld:'b_archery',unit:'longbow',cost:70,kind:'ranged',
+  blurb:'Arrows over the road. The only way to thin a crowd early.'},
+ privateer:{name:'Privateers',tier:'Uncommon',bld:'b_privateer',unit:'privateer',cost:75,kind:'melee',perk:'plunder',
+  blurb:'Quick double cuts. Every kill they land pays +2 gold.'},
+ comanche:{name:'Comanche Lancers',tier:'Rare',bld:'b_comanche',unit:'comanche',cost:85,kind:'melee',
+  blurb:'Fast riders with long lances. They reach the fight first and return quickly.'},
+ norman:{name:'Norman Knights',tier:'Rare',bld:'b_norman',unit:'norman',elite:'manatarms',cost:105,kind:'melee',
+  blurb:'Shield bash, then the sword. Armored. At rank 3 a plate man-at-arms joins.'},
+ landsknecht:{name:'Landsknechts',tier:'Epic',bld:'b_landsknecht',unit:'landsknecht',cost:115,kind:'melee',
+  blurb:'Pikes strike from behind the line and pierce two foes at once.'},
+ aztec:{name:'Aztec Warriors',tier:'Epic',bld:'b_aztec',unit:'eagle',elite:'jaguar',cost:110,kind:'melee',
+  blurb:'Eagle warriors strike fast. At rank 3 a jaguar warrior takes the lead.'},
+ viking:{name:'Viking Huscarls',tier:'Legendary',bld:'b_viking',unit:'huscarl',elite:'jarl',cost:120,kind:'melee',
+  blurb:'Axe sweeps that hit hard. At rank 3 the gold-helm jarl joins and spins into crowds.'}
+};
+const WARBAND_ORDER = ['levy','archery','privateer','comanche','norman','landsknecht','aztec','viking'];
+const STARTER = ['levy','archery','privateer'];
+
+// Building ranks (1..3): stat multipliers and upgrade cost as a share of the base cost.
+const RANKS = {hp:[1,1.4,1.85],dmg:[1,1.35,1.75],upCost:[0,0.85,1.25],archers:[2,2,3],sell:0.6};
+// Card level from duplicates: copies needed to reach level n+1, and the bonus per level.
+const CARD = {need:[0,2,4,8,16],bonus:0.08,max:5};
+
+// Enemies. tint = colour swaps on the base sprite.
+const ENEMIES = {
+ jackal:{name:'Jackal raider',spr:'jackal',hp:60,spd:32,dmg:6,cd:1.1,sc:0.30,gold:5,lives:1,atk:'jab'},
+ runner:{name:'Jackal runner',spr:'jackal',hp:38,spd:56,dmg:4,cd:1.0,sc:0.27,gold:4,lives:1,atk:'jab',
+  tint:{'#8d7558':'#c9a873','#6a553d':'#a3814f','#b79466':'#e6c793','#a88d6c':'#d6b585','#b8342c':'#2f63ad'}},
+ brute:{name:'Jackal brute',spr:'jackal',hp:240,spd:24,dmg:15,cd:1.3,sc:0.36,gold:14,lives:2,atk:'jab',armor:0.3,
+  tint:{'#8d7558':'#4f453c','#6a553d':'#362e28','#b79466':'#6d6052','#a88d6c':'#5e5246','#7f8a8f':'#c0c8cc','#b8342c':'#6b1f1a'}},
+ imp:{name:'Clay imp',spr:'golem',hp:90,spd:30,dmg:8,cd:1.2,sc:0.21,gold:6,lives:1,atk:'slam',
+  tint:{'#c56d3e':'#d98a52','#93492a':'#a85a32'}},
+ colossus:{name:'Clay colossus',spr:'golem',hp:950,spd:14,dmg:30,cd:1.9,sc:0.37,gold:45,lives:3,atk:'slam',big:1},
+ titan:{name:'Basalt titan',spr:'golem',hp:5500,spd:10,dmg:70,cd:2.1,sc:0.56,gold:300,lives:20,atk:'slam',big:2,armor:0.2,
+  tint:{'#c56d3e':'#6e6a7a','#93492a':'#4a4656','#e7a56b':'#9a96a8','#ffc24a':'#ff6a3a'}}
+};
+
+const POWERS = {
+ volley:{name:'Arrow Volley',cd:32,first:6,r:62,dmg:55},
+ levy:{name:'Call the Levy',cd:24,first:3,n:3,life:16}
+};
+
+// ---------------------------------------------------------------- campaign
+// Waves: each group is [type, count, gap seconds, start offset seconds, path index].
+function G(type, n, gap, at, path) { return [type, n, gap, at || 0, path || 0]; }
+
+const LEVELS = [
+ {id:1,name:'The Old Road',blurb:'Jackal raiders are coming down the old road. Hold it.',theme:'grass',gold:240,
+  paths:['M1320,160 C1160,140 1040,130 990,200 C940,280 905,352 780,370 C660,388 560,362 470,300 C385,242 300,232 240,300 C190,360 140,425 -30,432'],
+  plots:[[1010,300],[1105,215],[860,265],[640,300],[560,445],[375,350],[330,170],[250,425]],
+  waves:[
+   [G('jackal',6,1.6)],
+   [G('jackal',9,1.2)],
+   [G('jackal',8,1.0),G('runner',4,0.8,9)],
+   [G('jackal',12,0.9),G('brute',1,0,8)],
+   [G('runner',8,0.6),G('jackal',10,0.9,4),G('brute',2,3,10)],
+   [G('jackal',14,0.7),G('brute',3,2.5,6),G('colossus',1,0,16)]
+  ]},
+ {id:2,name:'River Crossing',blurb:'The raiders want the bridge. Clay things walk with them now.',theme:'grass',river:'M700,-20 C680,120 600,200 620,300 C640,400 700,480 660,620',gold:260,
+  paths:['M1320,470 C1120,470 1060,380 960,300 C860,220 760,150 640,170 C520,190 480,330 380,380 C280,430 200,330 -30,300'],
+  plots:[[336,314],[674,245],[1173,365],[785,273],[567,308],[883,339],[114,413],[1083,303]],
+  waves:[
+   [G('jackal',8,1.2)],
+   [G('jackal',8,1.0),G('imp',3,1.5,6)],
+   [G('runner',10,0.6),G('jackal',6,1.0,5)],
+   [G('imp',8,1.0),G('brute',2,3,5)],
+   [G('jackal',14,0.7),G('runner',6,0.5,10)],
+   [G('brute',4,2.2),G('imp',8,0.8,3)],
+   [G('jackal',16,0.6),G('colossus',1,0,10)],
+   [G('runner',12,0.5),G('brute',4,2,6),G('colossus',2,8,14)]
+  ]},
+ {id:3,name:'Twin Fords',blurb:'Two roads, one gate. Watch both fords.',theme:'grass',gold:300,
+  paths:['M1320,120 C1150,110 1000,160 900,250 C820,320 760,300 640,300 C520,300 420,220 300,240 C190,258 150,360 -30,380',
+         'M1320,520 C1150,530 1000,470 900,380 C840,326 760,300 640,300 C520,300 420,220 300,240 C190,258 150,360 -30,380'],
+  plots:[[313,317],[593,217],[1000,330],[418,328],[748,381],[758,231],[215,367],[489,187],[640,378]],
+  waves:[
+   [G('jackal',6,1.4,0,0),G('jackal',6,1.4,3,1)],
+   [G('runner',8,0.7,0,1),G('jackal',8,1.0,2,0)],
+   [G('imp',6,1.0,0,0),G('brute',2,3,4,1)],
+   [G('jackal',12,0.7,0,0),G('runner',10,0.5,6,1)],
+   [G('brute',3,2.5,0,0),G('brute',3,2.5,1,1),G('imp',8,0.8,6,0)],
+   [G('colossus',1,0,0,1),G('jackal',14,0.6,2,0)],
+   [G('runner',14,0.4,0,0),G('runner',14,0.4,0,1),G('brute',4,2,8,0)],
+   [G('jackal',16,0.6,0,0),G('imp',10,0.8,0,1),G('brute',3,3,10,1)],
+   [G('colossus',2,10,0,0),G('colossus',1,0,6,1),G('jackal',18,0.6,2,1),G('brute',4,2,12,0)]
+  ]},
+ {id:4,name:'Dry Hills',blurb:'A long dusty switchback. Make every bend count.',theme:'dry',gold:320,
+  paths:['M1320,95 C1050,80 760,60 640,130 C520,200 700,250 900,280 C1080,310 1150,420 1000,480 C850,540 620,500 520,430 C420,360 300,330 200,400 C130,450 100,520 -30,530'],
+  plots:[[954,389],[740,169],[853,179],[968,172],[293,442],[409,457],[616,393],[854,431],[748,426],[92,390]],
+  waves:[
+   [G('jackal',10,1.0)],
+   [G('runner',12,0.6),G('jackal',6,1,4)],
+   [G('brute',4,2.0),G('jackal',10,0.8,3)],
+   [G('imp',12,0.8),G('runner',8,0.5,5)],
+   [G('jackal',20,0.5),G('brute',3,2,8)],
+   [G('colossus',1,0),G('brute',4,2,4),G('runner',10,0.5,10)],
+   [G('imp',16,0.6),G('jackal',14,0.6,6)],
+   [G('brute',8,1.5),G('runner',16,0.4,6)],
+   [G('colossus',2,6),G('jackal',20,0.5,3)],
+   [G('brute',8,1.2),G('colossus',2,8,6),G('runner',20,0.35,12)]
+  ]},
+ {id:5,name:'The Clay Pits',blurb:'The colossi are dug from these pits. They come from the north and the east.',theme:'clay',gold:360,
+  paths:['M760,-30 C760,100 640,160 560,220 C480,280 380,260 300,300 C200,350 150,420 -30,440',
+         'M1320,380 C1150,380 1060,460 940,440 C820,420 640,300 560,220 C480,280 380,260 300,300 C200,350 150,420 -30,440'],
+  plots:[[544,311],[352,363],[460,182],[900,330],[680,230],[190,274],[254,418],[350,202],[160,471]],
+  waves:[
+   [G('imp',8,1.0,0,0),G('jackal',6,1.2,2,1)],
+   [G('imp',10,0.8,0,1),G('runner',8,0.6,4,0)],
+   [G('colossus',1,0,0,0),G('jackal',10,0.8,4,1)],
+   [G('brute',4,2,0,1),G('imp',12,0.7,2,0)],
+   [G('runner',16,0.4,0,0),G('runner',16,0.4,2,1)],
+   [G('colossus',2,8,0,1),G('imp',14,0.6,3,0)],
+   [G('brute',6,1.5,0,0),G('brute',6,1.5,0,1),G('jackal',16,0.5,6,0)],
+   [G('colossus',2,6,0,0),G('colossus',2,6,3,1),G('runner',18,0.4,8,1)],
+   [G('imp',24,0.4,0,0),G('brute',6,1.5,4,1),G('jackal',16,0.5,8,1)],
+   [G('colossus',3,5,0,0),G('colossus',3,5,2,1),G('brute',8,1.2,6,0),G('runner',20,0.35,10,1)]
+  ]},
+ {id:6,name:'Gate of Kings',blurb:'The basalt titan leads the last march on the city. Everything you have.',theme:'ruins',gold:480,
+  paths:['M1320,140 C1100,130 1000,60 860,120 C720,180 820,300 700,330 C580,360 500,260 380,280 C260,300 220,380 -30,390',
+         'M1320,500 C1120,520 1000,440 900,430 C800,420 780,350 700,330 C580,360 500,260 380,280 C260,300 220,380 -30,390'],
+  plots:[[654,258],[403,356],[1000,300],[689,408],[297,391],[510,381],[228,251],[544,227],[117,452],[834,317]],
+  waves:[
+   [G('jackal',10,0.9,0,0),G('jackal',10,0.9,2,1)],
+   [G('runner',14,0.5,0,1),G('imp',10,0.8,3,0)],
+   [G('brute',5,1.8,0,0),G('brute',5,1.8,2,1)],
+   [G('colossus',1,0,0,0),G('colossus',1,0,6,1),G('jackal',16,0.5,2,0)],
+   [G('imp',20,0.5,0,1),G('runner',16,0.4,4,0)],
+   [G('brute',8,1.3,0,0),G('colossus',2,8,4,1)],
+   [G('jackal',24,0.4,0,0),G('runner',20,0.35,4,1),G('brute',4,2,10,0)],
+   [G('colossus',3,6,0,0),G('colossus',2,8,4,1),G('imp',20,0.5,2,1)],
+   [G('brute',10,1.0,0,0),G('brute',10,1.0,0,1),G('runner',20,0.35,8,0)],
+   [G('colossus',3,5,0,1),G('jackal',24,0.4,0,0),G('brute',6,1.5,10,0)],
+   [G('imp',24,0.4,0,0),G('runner',20,0.4,4,1),G('colossus',2,7,8,0)],
+   [G('titan',1,0,0,0),G('brute',8,1.5,6,1),G('colossus',2,10,12,1),G('jackal',20,0.6,20,0)]
+  ]}
+];
+// Warband guaranteed for clearing each level the first time.
+const FIRST_CLEAR = {1:'comanche',2:'norman',3:'landsknecht',4:'aztec',5:'viking'};
+
+const THEMES = {
+ grass:{ground:'#97b356',blobs:['#a6c163','#8aa64c','#a3bd5e'],tuft:'#6f8c3a',flowers:['#f3ead2','#f2c84b','#e0736b'],decor:['cypress','cypress_s','olive','bush','bush','rock'],edge:'#5f7d30'},
+ dry:{ground:'#cdb57a',blobs:['#d8c28a','#bfa66a','#d2bb80'],tuft:'#9a8a4a',flowers:['#f3ead2','#e0736b'],decor:['olive','olive','rock','rock','cactus','bush'],edge:'#8f7d3e'},
+ clay:{ground:'#c79a6a',blobs:['#d2a878','#b88758','#cf9f6e'],tuft:'#8f6a3a',flowers:['#f3ead2'],decor:['redrock','redrock','rock','cactus','olive'],edge:'#8a5e34'},
+ ruins:{ground:'#9fb35e',blobs:['#adc06c','#8fa452','#a7ba66'],tuft:'#6f8c3a',flowers:['#f3ead2','#f2c84b'],decor:['column','column_b','cypress','olive','rock','bush'],edge:'#5f7d30'}
+};
+
+const DATA = {ATK,UNITS,TIERS,WARBANDS,WARBAND_ORDER,STARTER,RANKS,CARD,ENEMIES,POWERS,LEVELS,FIRST_CLEAR,THEMES};
+if (typeof module !== 'undefined') module.exports = DATA; else root.DATA = DATA;
+})(this);
+
+</script>
+<script>
+// Road paths: parse "M x,y C ..." strings and sample them evenly by arc length.
+(function (root) {
+'use strict';
+const STEP = 2;
+function parse(d) {
+  const nums = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  const segs = [];
+  let p = [nums[0], nums[1]];
+  for (let i = 2; i + 5 < nums.length; i += 6) {
+    const s = [p, [nums[i], nums[i + 1]], [nums[i + 2], nums[i + 3]], [nums[i + 4], nums[i + 5]]];
+    segs.push(s); p = s[3];
+  }
+  return segs;
+}
+function cubic(s, t) {
+  const u = 1 - t;
+  return [u*u*u*s[0][0] + 3*u*u*t*s[1][0] + 3*u*t*t*s[2][0] + t*t*t*s[3][0],
+          u*u*u*s[0][1] + 3*u*u*t*s[1][1] + 3*u*t*t*s[2][1] + t*t*t*s[3][1]];
+}
+// Returns {pts, len, at(d), tan(d), nearest(x,y)}; pts are every STEP px of road.
+function makePath(d) {
+  const dense = [];
+  for (const s of parse(d)) for (let i = 0; i < 400; i++) dense.push(cubic(s, i / 400));
+  const segs = parse(d); dense.push(segs[segs.length - 1][3]);
+  const pts = [dense[0]]; let travelled = 0, next = STEP;
+  for (let i = 1; i < dense.length; i++) {
+    const a = dense[i - 1], b = dense[i]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    while (l > 0 && travelled + l >= next) {
+      const f = (next - travelled) / l;
+      pts.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+      next += STEP;
+    }
+    travelled += l;
+  }
+  const len = (pts.length - 1) * STEP;
+  const at = dd => pts[Math.max(0, Math.min(pts.length - 1, Math.round(dd / STEP)))];
+  const tan = dd => { const a = at(dd - 6), b = at(dd + 6); const l = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1; return [(b[0]-a[0])/l, (b[1]-a[1])/l]; };
+  const nearest = (x, y) => { let bd = 0, bv = 1e18; for (let i = 0; i < pts.length; i++) { const v = (pts[i][0]-x)**2 + (pts[i][1]-y)**2; if (v < bv) { bv = v; bd = i * STEP; } } return {d: bd, dist: Math.sqrt(bv)}; };
+  return {d, pts, len, at, tan, nearest};
+}
+const PATH = {makePath, STEP};
+if (typeof module !== 'undefined') module.exports = PATH; else root.PATH = PATH;
+})(this);
+
+</script>
+<script>
+// Battle simulation. No DOM: the renderer reads the state, the UI calls the methods.
+// Deterministic for a given seed and the same calls at the same ticks.
+(function (root) {
+'use strict';
+const D = typeof module !== 'undefined' ? require('./data.js') : root.DATA;
+const PATH = typeof module !== 'undefined' ? require('./path.js') : root.PATH;
+const {ATK, UNITS, WARBANDS, RANKS, CARD, ENEMIES, POWERS, LEVELS} = D;
+const TAU = Math.PI * 2;
+const TICK = 1 / 60;
+const WAVE_GAP = 18;      // seconds between the end of one wave's spawning and the next wave
+const RALLY_RANGE = 135;  // how far from its barracks a rally point may be
+const FORM = [[0, -11], [-12, 9], [12, 9], [-24, -4]];
+
+function makeRng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const ease = t => t * t * (3 - 2 * t);
+function track(tr, t) {
+  if (!tr) return null; if (t <= tr[0][0]) return tr[0][1];
+  for (let i = 1; i < tr.length; i++) { const [t1, v1] = tr[i], [t0, v0] = tr[i - 1]; if (t <= t1) return v0 + (v1 - v0) * ease((t - t0) / (t1 - t0 || 1)); }
+  return tr[tr.length - 1][1];
+}
+
+class Battle {
+  constructor(levelIndex, opts = {}) {
+    const L = LEVELS[levelIndex];
+    this.L = L; this.levelIndex = levelIndex;
+    this.rnd = makeRng(opts.seed || 1234 + levelIndex * 77);
+    this.loadout = opts.loadout || ['levy', 'archery', 'privateer'];
+    this.cardLv = opts.cardLv || {};
+    this.paths = L.paths.map(PATH.makePath);
+    this.plots = L.plots.map(([x, y], i) => ({i, x, y, tower: null}));
+    this.t = 0; this.gold = L.gold; this.lives = 20; this.maxLives = 20;
+    this.wave = 0; this.waves = L.waves.length;     // wave = number of waves started
+    this.nextWaveAt = null;                          // null: waiting for the player to start
+    this.queue = []; this.spawnEndAt = 0;
+    this.enemies = []; this.soldiers = []; this.towers = []; this.arrows = []; this.parts = []; this.texts = []; this.rains = [];
+    this.events = []; this.result = null; this.nextId = 1; this.kills = 0; this.leaked = 0;
+    this.powers = {};
+    for (const k in POWERS) this.powers[k] = {cd: POWERS[k].first, max: POWERS[k].cd};
+  }
+
+  // ------------------------------------------------------------ queries
+  nearestRoad(x, y) { let best = null; this.paths.forEach((p, pi) => { const n = p.nearest(x, y); if (!best || n.dist < best.dist) best = {pi, d: n.d, dist: n.dist}; }); return best; }
+  cardMul(wb) { const lv = (this.cardLv[wb] || 1); return 1 + (lv - 1) * CARD.bonus; }
+  buildCost(wb) { return WARBANDS[wb].cost; }
+  upgradeCost(tw) { return tw.rank >= 3 ? null : Math.round(WARBANDS[tw.wb].cost * RANKS.upCost[tw.rank] / 5) * 5; }
+  sellValue(tw) { return Math.round(tw.spent * RANKS.sell); }
+  canCallWave() { return !this.result && this.wave < this.waves && (this.wave === 0 || this.t >= this.spawnEndAt); }
+  waveBonus() { return this.wave === 0 || this.nextWaveAt === null ? 0 : Math.max(0, Math.round(this.nextWaveAt - this.t)); }
+  unitStats(type, wb, rank) {
+    const U = UNITS[type], m = wb ? this.cardMul(wb) : 1;
+    return {hp: Math.round(U.hp * RANKS.hp[rank - 1] * m), dmg: U.dmg * RANKS.dmg[rank - 1] * m};
+  }
+
+  // ------------------------------------------------------------ player actions
+  build(plotIndex, wb) {
+    const plot = this.plots[plotIndex]; const W = WARBANDS[wb];
+    if (!plot || plot.tower || !W || this.result || this.gold < W.cost) return false;
+    this.gold -= W.cost;
+    const r = this.nearestRoad(plot.x, plot.y);
+    const rp = this.paths[r.pi].at(r.d);
+    const tw = {id: this.nextId++, plot: plotIndex, wb, rank: 1, x: plot.x, y: plot.y, spent: W.cost, units: [], kind: W.kind,
+      rally: [rp[0], rp[1]], rallyD: r.d, rallyP: r.pi, built: this.t, cd: 0};
+    plot.tower = tw; this.towers.push(tw);
+    this.spawnUnits(tw);
+    this.events.push({k: 'build', x: tw.x, y: tw.y});
+    return true;
+  }
+  upgrade(towerId) {
+    const tw = this.towers.find(t => t.id === towerId); if (!tw || this.result) return false;
+    const c = this.upgradeCost(tw); if (c === null || this.gold < c) return false;
+    this.gold -= c; tw.spent += c; tw.rank++;
+    for (const s of tw.units) s.gone = true;
+    this.soldiers = this.soldiers.filter(s => !s.gone);
+    for (const e of this.enemies) e.blockers = e.blockers.filter(s => !s.gone);
+    tw.units = []; this.spawnUnits(tw, true);
+    this.events.push({k: 'upgrade', x: tw.x, y: tw.y});
+    return true;
+  }
+  sell(towerId) {
+    const tw = this.towers.find(t => t.id === towerId); if (!tw || this.result) return false;
+    this.gold += this.sellValue(tw);
+    for (const s of tw.units) s.gone = true;
+    this.soldiers = this.soldiers.filter(s => !s.gone);
+    for (const e of this.enemies) e.blockers = e.blockers.filter(s => !s.gone);
+    this.towers = this.towers.filter(t => t !== tw); this.plots[tw.plot].tower = null;
+    this.events.push({k: 'sell', x: tw.x, y: tw.y});
+    return true;
+  }
+  canRally(tw, x, y) {
+    if (!tw || tw.kind !== 'melee') return null;
+    if (Math.hypot(x - tw.x, y - tw.y) > RALLY_RANGE) return null;
+    const r = this.nearestRoad(x, y); if (r.dist > 34) return null;
+    return r;
+  }
+  setRally(towerId, x, y) {
+    const tw = this.towers.find(t => t.id === towerId); const r = this.canRally(tw, x, y); if (!r) return false;
+    const p = this.paths[r.pi].at(r.d); tw.rally = [p[0], p[1]]; tw.rallyD = r.d; tw.rallyP = r.pi;
+    tw.units.forEach((s, i) => { s.home = this.formation(tw, i); if (s.target) this.release(s); });
+    this.events.push({k: 'rally', x: p[0], y: p[1]});
+    return true;
+  }
+  callWave() {
+    if (!this.canCallWave()) return false;
+    const bonus = this.waveBonus();
+    if (bonus > 0) { this.gold += bonus; this.texts.push({x: 1200, y: 80, s: '+' + bonus, t: 0}); }
+    this.startWave();
+    return true;
+  }
+  usePower(kind, x, y) {
+    const P = this.powers[kind]; if (!P || P.cd > 0 || this.result) return false;
+    if (kind === 'volley') {
+      const arrows = []; for (let i = 0; i < 16; i++) { const a = this.rnd() * TAU, r = Math.sqrt(this.rnd()) * POWERS.volley.r; arrows.push({x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.6, delay: this.rnd() * 0.35}); }
+      this.rains.push({x, y, t: 0, arrows, done: false});
+    } else if (kind === 'levy') {
+      const r = this.nearestRoad(x, y); if (r.dist > 40) return false;
+      const p = this.paths[r.pi].at(r.d), tg = this.paths[r.pi].tan(r.d);
+      for (let i = 0; i < POWERS.levy.n; i++) {
+        const [a, b] = FORM[i]; const home = [p[0] + tg[0] * a - tg[1] * b, p[1] + tg[1] * a + tg[0] * b];
+        const s = this.mkSoldier('peasant', null, home, 2); s.x = home[0] + (this.rnd() - 0.5) * 6; s.y = home[1] - 30; s.temp = POWERS.levy.life; s.drop = 0.35;
+        this.soldiers.push(s);
+      }
+    } else return false;
+    P.cd = P.max; this.events.push({k: 'power', p: kind, x, y});
+    return true;
+  }
+
+  // ------------------------------------------------------------ setup helpers
+  formation(tw, i) {
+    const p = this.paths[tw.rallyP]; const c = tw.rally, t = p.tan(tw.rallyD);
+    const [a, b] = FORM[i % FORM.length]; return [c[0] + t[0] * a - t[1] * b, c[1] + t[1] * a + t[0] * b];
+  }
+  spawnUnits(tw, upgraded) {
+    const W = WARBANDS[tw.wb];
+    if (W.kind === 'ranged') {
+      const n = RANKS.archers[tw.rank - 1];
+      for (let i = 0; i < n; i++) {
+        const s = this.mkSoldier(W.unit, tw.wb, [tw.x - 22 + i * 22 - (n === 3 ? 0 : -11), tw.y + 10 - (i % 2) * 6], tw.rank);
+        s.archer = true; s.tower = tw; s.x = s.home[0]; s.y = s.home[1];
+        tw.units.push(s); this.soldiers.push(s);
+      }
+      return;
+    }
+    for (let i = 0; i < 3; i++) {
+      const type = (tw.rank >= 3 && W.elite && i === 0) ? W.elite : W.unit;
+      const s = this.mkSoldier(type, tw.wb, this.formation(tw, i), tw.rank);
+      s.tower = tw; s.x = tw.x + (i - 1) * 8; s.y = tw.y + 6;
+      if (upgraded) { s.x = s.home[0]; s.y = s.home[1]; s.flash = 0.2; }
+      tw.units.push(s); this.soldiers.push(s);
+    }
+  }
+  mkSoldier(type, wb, home, rank) {
+    const st = this.unitStats(type, wb, rank || 1);
+    return {id: this.nextId++, type, wb, side: 0, home, x: home[0], y: home[1], hp: st.hp, max: st.hp, dmg: st.dmg, state: 'idle', target: null,
+      face: 1, ph: this.rnd() * TAU, atk: null, cd: this.rnd() * 0.5, hurt: 0, flash: 0, kb: 0, die: 0, resp: 0, n: 0, slot: 0};
+  }
+  mkEnemy(type, pi) {
+    const E = ENEMIES[type]; const hpMul = 1 + 0.0 * this.wave;
+    return {id: this.nextId++, type, spr: E.spr, side: 1, pi, d: 0, x: -99, y: -99, hp: E.hp * hpMul, max: E.hp * hpMul, state: 'walk', blockers: [],
+      ph: this.rnd() * TAU, atk: null, cd: 0.5, hurt: 0, flash: 0, kb: 0, die: 0, face: -1, lane: (this.rnd() - 0.5) * (E.big ? 6 : 18), slow: 0};
+  }
+  startWave() {
+    const groups = this.L.waves[this.wave]; this.wave++;
+    let end = this.t;
+    for (const [type, n, gap, at, pi] of groups) for (let i = 0; i < n; i++) {
+      const t = this.t + at + i * gap; this.queue.push({t, type, pi: Math.min(pi, this.paths.length - 1)}); end = Math.max(end, t);
+    }
+    this.queue.sort((a, b) => a.t - b.t);
+    this.spawnEndAt = end;
+    this.nextWaveAt = this.wave < this.waves ? end + WAVE_GAP : null;
+    this.events.push({k: 'wave', n: this.wave});
+  }
+
+  // ------------------------------------------------------------ combat
+  release(s) { if (s.target) { s.target.blockers = s.target.blockers.filter(b => b !== s); s.target = null; } }
+  star(x, y, big) {
+    this.parts.push({k: 'star', x, y, life: big ? 0.22 : 0.16, t: 0, r: big ? 11 : 7, rot: this.rnd() * TAU});
+    for (let i = 0; i < (big ? 7 : 4); i++) this.parts.push({k: 'spark', x, y, vx: (this.rnd() - 0.5) * (big ? 160 : 100), vy: -this.rnd() * (big ? 110 : 70), life: 0.3, t: 0});
+  }
+  hit(u, dmg, src, heavy, pierce) {
+    if (u.state === 'dying' || u.state === 'dead') return;
+    const armor = u.side === 1 ? (ENEMIES[u.type].armor || 0) : (UNITS[u.type].armor || 0);
+    if (!pierce) dmg *= 1 - armor;
+    u.hp -= dmg; u.hurt = 0.28; u.flash = 0.08;
+    const dir = Math.sign(u.x - src.x) || 1; u.kb += dir * (heavy ? 9 : 5) * (u.side === 1 && ENEMIES[u.type].big ? 0.3 : 1);
+    const sc = u.side === 1 ? ENEMIES[u.type].sc : UNITS[u.type].sc;
+    this.star((u.x + src.x) / 2, u.y - 12 * sc / 0.3, heavy);
+    if (heavy) this.events.push({k: 'heavy'}); else this.events.push({k: 'hit'});
+    if (u.hp <= 0) { u.killer = src; this.kill(u); }
+  }
+  kill(u) {
+    u.state = 'dying'; u.die = 0; u.atk = null; u.dd = Math.sign(u.x - (u.killer ? u.killer.x : u.x - 1)) || 1;
+    for (let i = 0; i < 6; i++) this.parts.push({k: 'dust', x: u.x + (this.rnd() - 0.5) * 10, y: u.y - 2, vx: (this.rnd() - 0.5) * 30, vy: -this.rnd() * 14, life: 0.7, t: 0, r: 3 + this.rnd() * 3});
+    if (u.side === 1) {
+      let g = ENEMIES[u.type].gold;
+      if (u.killer && u.killer.wb && WARBANDS[u.killer.wb] && WARBANDS[u.killer.wb].perk === 'plunder') g += 2;
+      this.gold += g; this.kills++;
+      this.texts.push({x: u.x, y: u.y - 34 * ENEMIES[u.type].sc / 0.3, s: '+' + g, t: 0});
+      this.events.push({k: 'kill', big: ENEMIES[u.type].big || 0});
+      for (const b of u.blockers) if (b.target === u) b.target = null;
+      u.blockers = [];
+    } else {
+      this.release(u);
+      this.events.push({k: 'fall'});
+    }
+  }
+  startAtk(u, kind) { u.atk = {kind, t: 0, done: []}; u.n++; }
+  runAtk(u, dt) {
+    const A = ATK[u.atk.kind]; u.atk.t += dt / A.dur; const k = u.atk.t;
+    A.hits.forEach((h, i) => {
+      if (k < h || u.atk.done[i]) return; u.atk.done[i] = 1;
+      const dmg = u.side === 1 ? ENEMIES[u.type].dmg : u.dmg;
+      if (A.shot) {
+        const tg = u.shot;
+        if (tg && tg.state !== 'dying') {
+          const fl = 0.55, E = ENEMIES[tg.type]; const ad = tg.state === 'walk' ? E.spd * fl : 0;
+          const p = this.paths[tg.pi].at(tg.d + ad);
+          this.arrows.push({sx: u.x + (u.face > 0 ? 8 : -8), sy: u.y - 18, tx: p[0] - this.paths[tg.pi].tan(tg.d + ad)[1] * tg.lane, ty: p[1] - 8, t: 0, fl, tg, dmg, from: u});
+          this.events.push({k: 'arrow'});
+        }
+        return;
+      }
+      if (A.aoe) {
+        const R = A.aoeR || 26; const foes = u.side === 1 ? this.soldiers : this.enemies;
+        const cx = u.x + (u.side === 1 ? u.face * 10 * ENEMIES[u.type].sc / 0.37 : 0);
+        for (const e of foes) if (e.state !== 'dying' && e.state !== 'dead' && !e.archer && Math.hypot(e.x - cx, e.y - u.y) < R * (u.side === 1 ? ENEMIES[u.type].sc / 0.37 : 1)) this.hit(e, dmg * (u.side === 1 ? 1 : 0.6), u, 1);
+      } else if (u.target) {
+        const bash = A.bash === h;
+        const tgt = u.target;
+        this.hit(tgt, bash ? dmg * 0.4 : dmg, u, bash ? 1 : A.heavy || 0);
+        if (bash) tgt.cd += 0.5;
+        const cleave = u.side === 0 && UNITS[u.type].cleave;
+        if (cleave) { // pike runs through to the enemy behind
+          const other = this.enemies.find(e => e !== tgt && e.state !== 'dying' && Math.hypot(e.x - tgt.x, e.y - tgt.y) < 22);
+          if (other) this.hit(other, dmg * 0.7, u, 0);
+        }
+      }
+      if (A.heavy === 2) {
+        this.parts.push({k: 'ring', x: u.x + (u.face > 0 ? 10 : -10), y: u.y, life: 0.45, t: 0, r: ENEMIES[u.type] ? ENEMIES[u.type].sc / 0.37 : 1});
+        for (let j = 0; j < 8; j++) this.parts.push({k: 'dust', x: u.x + (u.face > 0 ? 12 : -12) + (this.rnd() - 0.5) * 20, y: u.y, vx: (this.rnd() - 0.5) * 60, vy: -this.rnd() * 20, life: 0.6, t: 0, r: 3 + this.rnd() * 3});
+        if (u.side === 1 && ENEMIES[u.type].big) this.events.push({k: 'slam', big: ENEMIES[u.type].big});
+      }
+    });
+    if (k >= 1) u.atk = null;
+  }
+
+  // ------------------------------------------------------------ main loop
+  step(dt) {
+    let left = dt;
+    while (left > 1e-9) { const s = Math.min(left, TICK); this.tick(s); left -= s; }
+  }
+  tick(dt) {
+    if (this.result) { this.t += dt; this.fx(dt); return; }
+    this.t += dt;
+    for (const k in this.powers) this.powers[k].cd = Math.max(0, this.powers[k].cd - dt);
+    if (this.nextWaveAt !== null && this.wave > 0 && this.t >= this.nextWaveAt && this.wave < this.waves) this.startWave();
+    while (this.queue.length && this.queue[0].t <= this.t) { const q = this.queue.shift(); this.enemies.push(this.mkEnemy(q.type, q.pi)); }
+    for (const u of this.enemies) { u.hurt = Math.max(0, u.hurt - dt); u.flash = Math.max(0, u.flash - dt); u.kb *= Math.exp(-dt * 9); }
+    for (const u of this.soldiers) { u.hurt = Math.max(0, u.hurt - dt); u.flash = Math.max(0, u.flash - dt); u.kb *= Math.exp(-dt * 9); }
+    this.tickEnemies(dt);
+    this.tickSoldiers(dt);
+    this.tickShots(dt);
+    this.fx(dt);
+    // clean up
+    this.enemies = this.enemies.filter(e => !(e.gone || (e.state === 'dying' && e.die > 2.2)));
+    this.soldiers = this.soldiers.filter(s => !(s.gone));
+    // end of battle
+    if (this.lives <= 0) { this.lives = 0; this.result = 'lose'; this.events.push({k: 'lose'}); }
+    else if (this.wave >= this.waves && !this.queue.length && !this.enemies.some(e => e.state !== 'dying')) {
+      this.result = 'win'; this.stars = this.lives >= 18 ? 3 : this.lives >= 10 ? 2 : 1; this.events.push({k: 'win'});
+    }
+  }
+  tickEnemies(dt) {
+    for (const e of this.enemies) {
+      if (e.state === 'dying') { e.die += dt; continue; }
+      const E = ENEMIES[e.type]; const P = this.paths[e.pi];
+      e.blockers = e.blockers.filter(s => s.state !== 'dying' && s.state !== 'dead' && !s.gone && s.target === e);
+      const engaged = e.blockers.filter(s => s.state === 'fight');
+      if (engaged.length) {
+        e.state = 'fight'; const s = engaged[0]; e.target = s; e.face = s.x > e.x ? 1 : -1;
+        if (e.atk) this.runAtk(e, dt);
+        else { e.cd -= dt; if (e.cd <= 0 && e.hurt < 0.12) { this.startAtk(e, E.atk); e.cd = E.cd * (0.85 + this.rnd() * 0.3); } }
+      } else {
+        e.atk = null; e.state = 'walk'; e.target = null;
+        e.d += E.spd * dt; e.ph += dt * E.spd * 0.32;
+        if (e.d >= P.len - 4) { e.gone = true; this.lives -= E.lives; this.leaked += E.lives; this.events.push({k: 'leak', n: E.lives}); for (const b of e.blockers) b.target = null; continue; }
+      }
+      const p = P.at(e.d), t = P.tan(e.d);
+      e.x = p[0] - t[1] * e.lane + e.kb; e.y = p[1] + t[0] * e.lane;
+      if (e.state === 'walk') e.face = t[0] > 0 ? 1 : -1;
+    }
+  }
+  tickSoldiers(dt) {
+    for (const s of this.soldiers) {
+      const U = UNITS[s.type];
+      if (s.state === 'dying') {
+        s.die += dt;
+        if (s.die > 2.2) {
+          if (s.temp !== undefined || !s.tower) s.gone = true; else { s.state = 'dead'; s.resp = U.resp; }
+        }
+        continue;
+      }
+      if (s.state === 'dead') {
+        s.resp -= dt;
+        if (s.resp <= 0) Object.assign(s, {state: 'move', hp: s.max, x: s.tower.x, y: s.tower.y + 6, target: null, atk: null, kb: 0, die: 0, dd: 0});
+        continue;
+      }
+      if (s.temp !== undefined) {
+        s.temp -= dt;
+        if (s.drop > 0) { s.drop -= dt; s.y += (s.home[1] - s.y) * Math.min(1, dt * 12); continue; }
+        if (s.temp <= 0) { this.release(s); s.gone = true; this.parts.push({k: 'dust', x: s.x, y: s.y - 4, vx: 0, vy: -10, life: 0.6, t: 0, r: 6}); continue; }
+      }
+      s.x += s.kb * dt * 6;
+      if (s.archer) { this.tickArcher(s, dt); continue; }
+      if (s.target && (s.target.state === 'dying' || s.target.gone || Math.hypot(s.target.x - s.home[0], s.target.y - s.home[1]) > 120)) this.release(s);
+      const reachR = U.reach ? 95 : 80;
+      if (!s.target) {
+        let best = null, bv = 1e9;
+        for (const e of this.enemies) {
+          if (e.state === 'dying' || e.gone) continue;
+          const dh = Math.hypot(e.x - s.home[0], e.y - s.home[1]); if (dh > reachR) continue;
+          const load = e.blockers.length, cap = ENEMIES[e.type].big ? 3 : 2; const v = dh + load * 160;
+          if (load < cap && v < bv) { bv = v; best = e; }
+        }
+        if (best) { s.target = best; best.blockers.push(s); s.slot = best.blockers.length - 1; }
+      }
+      let gx = s.home[0], gy = s.home[1];
+      if (s.target) {
+        const e = s.target, P = this.paths[e.pi], t = P.tan(e.d);
+        const sz = (ENEMIES[e.type].big === 2 ? 34 : ENEMIES[e.type].big ? 21 : 14) + (U.reach || 0);
+        const side = [0, 1, -1][s.slot % 3];
+        gx = e.x - t[0] * sz * (s.slot === 1 ? -1 : 1) - t[1] * side * 9; gy = e.y - t[1] * sz * (s.slot === 1 ? -1 : 1) + t[0] * side * 9;
+      }
+      const dx = gx - s.x, dy = gy - s.y, dist = Math.hypot(dx, dy);
+      if (s.atk) { this.runAtk(s, dt); continue; }
+      if (dist > 2.5) {
+        const sp = (U.spd || 50) * dt; s.x += dx / dist * Math.min(sp, dist); s.y += dy / dist * Math.min(sp, dist);
+        s.ph += dt * 15; s.face = dx > 0 ? 1 : -1; s.state = 'move';
+      } else if (s.target) {
+        s.state = 'fight'; s.face = s.target.x > s.x ? 1 : -1; s.cd -= dt;
+        if (s.cd <= 0 && s.hurt < 0.12) {
+          const near = this.enemies.filter(e => e.state !== 'dying' && Math.hypot(e.x - s.x, e.y - s.y) < 26).length;
+          this.startAtk(s, U.spin && s.n % 3 === 2 && near >= 2 ? 'spin' : U.atk); s.cd = U.cd * (0.85 + this.rnd() * 0.3);
+        }
+      } else { s.state = 'idle'; s.face = s.home[0] < (s.tower ? s.tower.x : s.home[0]) ? -1 : 1; s.hp = Math.min(s.max, s.hp + dt * 6); }
+    }
+  }
+  tickArcher(s, dt) {
+    const U = UNITS[s.type];
+    if (s.atk) { this.runAtk(s, dt); return; }
+    s.state = 'idle'; s.cd -= dt;
+    let tg = null, bd = -1;
+    for (const e of this.enemies) {
+      if (e.state === 'dying' || e.gone) continue;
+      if (Math.hypot(e.x - s.tower.x, (e.y - s.tower.y) * 1.25) < U.ranged && e.d > bd) { bd = e.d + (this.paths[e.pi].len - e.d < 0 ? 0 : 0); tg = e; }
+    }
+    if (tg) { s.face = tg.x > s.x ? 1 : -1; if (s.cd <= 0) { s.shot = tg; this.startAtk(s, 'shoot'); s.cd = U.cd * (0.85 + this.rnd() * 0.3); } }
+  }
+  tickShots(dt) {
+    for (const a of this.arrows) {
+      a.t += dt;
+      if (a.t >= a.fl && !a.done) {
+        a.done = 1; const e = a.tg;
+        if (e.state !== 'dying' && !e.gone && Math.hypot(e.x - a.tx, e.y - 8 - a.ty) < 22) { this.hit(e, a.dmg, {x: a.sx, wb: 'archery'}, 0); if (e.state === 'dying') e.killer = a.from; }
+        else a.stuck = 1.2;
+      }
+    }
+    for (let i = this.arrows.length - 1; i >= 0; i--) { const a = this.arrows[i]; if (a.stuck > 0) a.stuck -= dt; else if (a.done) this.arrows.splice(i, 1); }
+    for (const r of this.rains) {
+      r.t += dt;
+      if (!r.done && r.t >= 0.75) {
+        r.done = true; this.events.push({k: 'volley'});
+        for (const e of this.enemies) if (e.state !== 'dying' && !e.gone && Math.hypot(e.x - r.x, (e.y - r.y) / 0.6) < POWERS.volley.r + 6) this.hit(e, POWERS.volley.dmg, {x: r.x}, 0, true);
+      }
+    }
+    this.rains = this.rains.filter(r => r.t < 2.2);
+  }
+  fx(dt) {
+    for (const p of this.parts) { p.t += dt; if (p.vx !== undefined) { p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'spark') p.vy += 260 * dt; } }
+    for (const t of this.texts) t.t += dt;
+    this.parts = this.parts.filter(p => p.t <= p.life);
+    this.texts = this.texts.filter(t => t.t <= 1);
+    for (const e of this.enemies) if (e.state === 'dying') e.die += 0; // dying timers advance in tickEnemies
+  }
+  drainEvents() { const ev = this.events; this.events = []; return ev; }
+}
+
+const ENGINE = {Battle, track, ease, TICK, RALLY_RANGE, makeRng};
+if (typeof module !== 'undefined') module.exports = ENGINE; else root.ENGINE = ENGINE;
+})(this);
+
+</script>
+<script>
+// Canvas drawing: sprite rasterising, level backgrounds, units, effects.
+(function (root) {
+'use strict';
+const {ATK, UNITS, ENEMIES, WARBANDS, THEMES} = root.DATA;
+const {track} = root.ENGINE;
+const TAU = Math.PI * 2, W = 1280, H = 600;
+const VB = {x: -80, y: -165, w: 160, h: 180};
+/* global ART, SPR */
+const ARTS = typeof ART !== 'undefined' ? ART : root.ART, SPRS = typeof SPR !== 'undefined' ? SPR : root.SPR;
+const OUTC = '#2b1b14', SLW = 4.2;
+
+// ------------------------------------------------------------ rasterising
+function svgImage(svg, w, h) {
+  const im = new Image();
+  im.decoding = 'async';
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  return im;
+}
+const pending = [];
+function track_(im) { pending.push(new Promise(res => { if (im.complete && im.naturalWidth) res(); else { im.onload = res; im.onerror = res; } })); return im; }
+function tintSvg(s, tint) { if (!tint) return s; for (const k in tint) s = s.split(k).join(tint[k]); return s; }
+
+const unitCache = {};
+// Layers for a sprite key ('huscarl', or an enemy type, which may tint its base sprite), at raster scale rs.
+function unitLayers(key, rs) {
+  const ck = key + '@' + rs; if (unitCache[ck]) return unitCache[ck];
+  const E = ENEMIES[key]; const base = E ? E.spr : key; const tint = E && E.tint;
+  const spr = SPRS[base];
+  const layers = spr.layers.map(([part, inner]) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(VB.w * rs)}" height="${Math.ceil(VB.h * rs)}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}"><g stroke="${OUTC}" stroke-width="${SLW}" stroke-linejoin="round" stroke-linecap="round">${tintSvg(inner, tint)}</g></svg>`;
+    return {part, im: track_(svgImage(svg))};
+  });
+  return (unitCache[ck] = {layers, pivot: spr.pivot});
+}
+// Buildings and scenery from art.js. Bounding boxes are measured once with a hidden SVG.
+const artBox = {};
+function measureArt() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', '10'); svg.setAttribute('height', '10');
+  svg.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
+  document.body.appendChild(svg);
+  for (const k in ARTS) {
+    const g = document.createElementNS(ns, 'g'); g.innerHTML = ARTS[k].svg; svg.appendChild(g);
+    const b = g.getBBox(); const pad = ARTS[k].lw + 2;
+    artBox[k] = {x: Math.floor(b.x - pad), y: Math.floor(b.y - pad), w: Math.ceil(b.width + pad * 2), h: Math.ceil(b.height + pad * 2)};
+  }
+  svg.remove();
+}
+const artCache = {};
+function artImage(key, rs) {
+  const ck = key + '@' + rs; if (artCache[ck]) return artCache[ck];
+  const A = ARTS[key], b = artBox[key];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(b.w * rs)}" height="${Math.ceil(b.h * rs)}" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"><g stroke="${OUTC}" stroke-width="${A.lw}" stroke-linejoin="round" stroke-linecap="round">${A.svg}</g></svg>`;
+  return (artCache[ck] = {im: track_(svgImage(svg)), b});
+}
+function drawArt(ctx, key, x, y, s, rs, flip) {
+  const a = artImage(key, rs); if (!a.im.naturalWidth) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); ctx.drawImage(a.im, a.b.x, a.b.y, a.b.w, a.b.h); ctx.restore();
+}
+function ready() { return Promise.all(pending.splice(0)); }
+
+// ------------------------------------------------------------ background
+function rngFrom(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function levelBackgroundSVG(L, paths) {
+  const T = THEMES[L.theme] || THEMES.grass; const rnd = rngFrom(L.id * 977 + 13);
+  const o = [`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`];
+  o.push(`<rect width="${W}" height="${H}" fill="${T.ground}"/>`);
+  for (let i = 0; i < 40; i++) o.push(`<ellipse cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" rx="${(40 + rnd() * 80) | 0}" ry="${(20 + rnd() * 30) | 0}" fill="${T.blobs[i % T.blobs.length]}" opacity="0.8"/>`);
+  for (let i = 0; i < 120; i++) { const x = (rnd() * W) | 0, y = (rnd() * H) | 0; o.push(`<path d="M${x},${y} l-3,-7 M${x},${y} l0,-9 M${x},${y} l3,-7" stroke="${T.tuft}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`); }
+  for (let i = 0; i < 50; i++) o.push(`<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" r="2.4" fill="${T.flowers[i % T.flowers.length]}"/>`);
+  if (L.river) {
+    const R = L.river;
+    o.push(`<path d="${R}" fill="none" stroke="${OUTC}" stroke-width="64" stroke-linecap="round"/>`,
+      `<path d="${R}" fill="none" stroke="#c9b07c" stroke-width="58" stroke-linecap="round"/>`,
+      `<path d="${R}" fill="none" stroke="#3f8fc2" stroke-width="46" stroke-linecap="round"/>`,
+      `<path d="${R}" fill="none" stroke="#5aaad6" stroke-width="28" stroke-linecap="round"/>`,
+      `<path d="${R}" fill="none" stroke="#bfe3f2" stroke-width="3" stroke-dasharray="14 40" stroke-linecap="round" transform="translate(-6,0)"/>`);
+  }
+  const roads = L.paths;
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="${OUTC}" stroke-width="80" stroke-linecap="round"/>`);
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#b8894f" stroke-width="74" stroke-linecap="round"/>`);
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#ddb77c" stroke-width="60" stroke-linecap="round"/>`);
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#c99f63" stroke-width="2.4" stroke-dasharray="22 16" transform="translate(0,-12)" opacity="0.7"/><path d="${d}" fill="none" stroke="#c99f63" stroke-width="2.4" stroke-dasharray="18 22" transform="translate(0,12)" opacity="0.7"/>`);
+  // bridges where a road crosses the river
+  let riverPts = null;
+  if (L.river) {
+    riverPts = root.PATH.makePath(L.river).pts;
+    for (const p of paths) {
+      const over = p.pts.map((q, i) => [i, Math.min(...riverPts.filter((r, j) => j % 3 === 0).map(r => Math.hypot(r[0] - q[0], r[1] - q[1])))]).filter(([, d]) => d < 40).map(([i]) => i);
+      if (!over.length) continue;
+      const i0 = Math.max(0, over[0] - 6), i1 = Math.min(p.pts.length - 1, over[over.length - 1] + 6);
+      for (const side of [-1, 1]) {
+        let dd = ''; for (let i = i0; i <= i1; i += 2) { const q = p.pts[i], t = p.tan(i * 2); dd += (i === i0 ? 'M' : 'L') + (q[0] - t[1] * 33 * side).toFixed(1) + ',' + (q[1] + t[0] * 33 * side).toFixed(1); }
+        o.push(`<path d="${dd}" fill="none" stroke="${OUTC}" stroke-width="10" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="#d8cbb0" stroke-width="6" stroke-linecap="round"/>`);
+      }
+    }
+  }
+  // pebbles and road-edge grass
+  const all = paths.flatMap(p => p.pts);
+  for (let i = 0; i < 160; i++) { const q = all[(rnd() * all.length) | 0]; const x = q[0] + (rnd() - 0.5) * 48, y = q[1] + (rnd() - 0.5) * 40; const r = 1.6 + rnd() * 1.8; if (riverPts && riverPts.some(z => Math.hypot(z[0] - x, z[1] - y) < 34)) continue; o.push(`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r.toFixed(1)}" ry="${(r * 0.7).toFixed(1)}" fill="${['#c4a06a', '#b48e58', '#e8cc98'][i % 3]}"/>`); }
+  for (let i = 0; i < 90; i++) { const q = all[(rnd() * all.length) | 0]; const a = rnd() * TAU; const x = (q[0] + Math.cos(a) * (47 + rnd() * 9)) | 0, y = (q[1] + Math.sin(a) * (45 + rnd() * 9)) | 0; if (all.some(z => Math.hypot(z[0] - x, z[1] - y) < 44)) continue; o.push(`<path d="M${x},${y} l-3,-8 M${x},${y} l0,-10 M${x},${y} l3,-8" stroke="${T.edge}" stroke-width="2" stroke-linecap="round" fill="none"/>`); }
+  o.push('</svg>');
+  return o.join('');
+}
+// Scenery positions: scattered away from roads, river, plots and the HUD corners.
+function scatterDecor(L, paths) {
+  const T = THEMES[L.theme] || THEMES.grass; const rnd = rngFrom(L.id * 31 + 5);
+  const all = paths.flatMap(p => p.pts.filter((_, i) => i % 3 === 0));
+  const riverPts = L.river ? root.PATH.makePath(L.river).pts.filter((_, i) => i % 3 === 0) : [];
+  const out = [];
+  for (let tries = 0; tries < 900 && out.length < 34; tries++) {
+    const x = 20 + rnd() * (W - 40), y = 40 + rnd() * (H - 50);
+    if (all.some(q => Math.hypot(q[0] - x, q[1] - y) < 58)) continue;
+    if (riverPts.some(q => Math.hypot(q[0] - x, q[1] - y) < 44)) continue;
+    if (L.plots.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.3) < 78)) continue;
+    if (out.some(o => Math.hypot(o.x - x, o.y - y) < 46)) continue;
+    if (x < 300 && y < 90) continue;
+    out.push({x, y, k: T.decor[(rnd() * T.decor.length) | 0], s: 0.55 + rnd() * 0.25, flip: rnd() < 0.5});
+  }
+  // the city gate where the road leaves
+  const exit = paths[0].pts.find(q => q[0] < 70 && q[0] > 0) || paths[0].pts[paths[0].pts.length - 1];
+  out.push({x: 46, y: exit[1] - 52, k: 'gate', s: 0.62});
+  return out;
+}
+
+// ------------------------------------------------------------ drawing units
+function pose(u, t) {
+  const P = {legL: [0, 0], legR: [0, 0], bob: 0, lean: 0, wa: 0, wx: 0, bx: 0, sx: 1, sy: 1, sh: 0, spin: 0, th: 0, tw: 1, pull: 0};
+  if (u.state === 'walk' || u.state === 'move') { const s = Math.sin(u.ph); P.legL = [s * 5, -Math.max(0, s) * 5]; P.legR = [-s * 5, -Math.max(0, -s) * 5]; P.bob = -Math.abs(Math.cos(u.ph)) * 4; P.wa = s * 0.08; }
+  else { P.bob = Math.sin(t * 3 + u.ph) * 1.2; if (u.state === 'fight') { P.legL = [-3, 0]; P.legR = [4, 0]; } }
+  if (u.atk) {
+    const A = ATK[u.atk.kind], k = Math.min(1, u.atk.t);
+    for (const key of ['wa', 'wx', 'lean', 'bx', 'sy', 'sh', 'spin', 'th', 'tw', 'pull']) { const v = track(A[key], k); if (v !== null) P[key] = v; }
+    P.sx = (1 + (1 - P.sy) * 0.7) * P.tw; const lunge = P.bx; P.legL = [lunge * 0.4 - 3, 0]; P.legR = [4, 0];
+  }
+  if (u.hurt > 0) { const h = u.hurt / 0.28; P.lean += 0.22 * h; P.sy *= 1 - 0.12 * h; P.sx *= 1 + 0.1 * h; P.bx += 6 * h; }
+  return P;
+}
+const WBASE = -Math.PI / 2;
+function smear(ctx, u, P, A, pivot) {
+  if (!A.smear) return; const k = u.atk.t; const [px, py] = pivot;
+  for (const S of A.smear) {
+    if (k < S.t0 || k > S.t1 + 0.12) continue;
+    const fade = k > S.t1 ? 1 - (k - S.t1) / 0.12 : 1;
+    ctx.save(); ctx.globalAlpha = 0.82 * fade; ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = 'rgba(43,27,20,0.35)'; ctx.lineWidth = 2;
+    if (S.k === 'h') {
+      const a0 = track(A.th, S.t0), a1 = track(A.th, Math.min(k, S.t1)); const R = A.len, N = 22, cx = px * 0.35, cy = py - 6;
+      const pt = (a, r) => [cx - Math.cos(a) * r, cy + Math.sin(a) * r * 0.32];
+      ctx.beginPath(); for (let i = 0; i <= N; i++) { const [x, y] = pt(a0 + (a1 - a0) * i / N, R); ctx.lineTo(x, y); }
+      for (let i = N; i >= 0; i--) { const f = i / N; const [x, y] = pt(a0 + (a1 - a0) * f, R * (S.wide ? 0.45 : 0.6) + R * (S.wide ? 0.5 : 0.35) * (1 - f)); ctx.lineTo(x, y); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (S.k === 'thrust') {
+      ctx.translate(px + P.wx, py); ctx.rotate(WBASE + P.wa); ctx.lineCap = 'round';
+      for (const [o, w] of [[-7, 3], [0, 5], [7, 3]]) { ctx.lineWidth = w; ctx.strokeStyle = '#fffbe8'; ctx.beginPath(); ctx.moveTo(A.len * 0.25, o); ctx.lineTo(A.len * 0.25 + 40, o); ctx.stroke(); }
+    } else if (S.k === 'ring') {
+      const a = P.spin * TAU; ctx.translate(0, -44); ctx.scale(1, 0.45); ctx.beginPath(); ctx.arc(0, 0, 86, a - 2.2, a, false); ctx.arc(0, 0, 56, a, a - 2.2, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+// Draws a unit at (u.x,u.y). sprKey: unit type, or enemy type (for tinted foes).
+function drawUnit(ctx, u, t, rs, opt = {}) {
+  const isFoe = u.side === 1; const key = u.type;
+  const sc = isFoe ? ENEMIES[key].sc : UNITS[key].sc;
+  const L = unitLayers(key, rs); const pivot = L.pivot;
+  let alpha = 1, fall = 0, fx = 0, fy = 0;
+  if (u.state === 'dying') {
+    const d = u.die, k = Math.min(1, d / 0.38); fall = 1 - (1 - k) ** 2; fx = (u.dd || 1) * 18 * fall; fy = -14 * Math.sin(Math.PI * k);
+    if (d > 0.38 && d < 0.6) fy = -3 * Math.sin(Math.PI * (d - 0.38) / 0.22); if (d > 1.5) alpha = Math.max(0, 1 - (d - 1.5) / 0.7);
+  }
+  if (u.temp !== undefined && u.temp < 1.5) alpha *= Math.max(0, u.temp / 1.5);
+  const P = pose(u, t); const flip = u.face > 0 ? -1 : 1; const spinS = P.spin ? Math.cos(P.spin * TAU) : 1;
+  const dl = im => ctx.drawImage(im, VB.x, VB.y, VB.w, VB.h);
+  ctx.save(); ctx.translate(u.x + fx, u.y); ctx.globalAlpha = alpha;
+  ctx.save(); ctx.scale(sc, sc); for (const {part, im} of L.layers) if (part === 'shadow' && im.naturalWidth) dl(im); ctx.restore();
+  ctx.translate(0, fy); ctx.rotate(u.state === 'dying' ? (u.dd || 1) * fall * 1.5 : 0);
+  ctx.scale(flip * sc * spinS, sc); ctx.scale(P.sx, P.sy);
+  const A = u.atk ? ATK[u.atk.kind] : null;
+  const behind = Math.cos(P.th) < -0.05; const order = behind ? [...L.layers.filter(l => l.part === 'weapon'), ...L.layers.filter(l => l.part !== 'weapon')] : L.layers;
+  for (const {part, im} of order) {
+    if (!im.naturalWidth || part === 'shadow') continue; ctx.save();
+    if (part === 'legL' || part === 'legR') { const o = P[part]; ctx.translate(o[0], o[1]); }
+    else {
+      ctx.translate(P.bx, P.bob); ctx.rotate(P.lean);
+      if (part === 'weapon') { const [px, py] = pivot; ctx.translate(P.wx, 0); ctx.translate(px, py + Math.sin(P.th) * 5); ctx.scale(Math.cos(P.th), 1); ctx.rotate(P.wa); ctx.translate(-px, -py); }
+      if (part === 'shield') ctx.translate(P.sh, 0);
+    }
+    dl(im);
+    if (part === 'weapon' && key === 'longbow') {
+      const px = -24 + 30 * P.pull; ctx.lineWidth = 1.8; ctx.strokeStyle = '#efe6d2'; ctx.beginPath(); ctx.moveTo(-24, -118); ctx.lineTo(px, -62); ctx.lineTo(-24, -6); ctx.stroke();
+      if (u.atk && u.atk.t < 0.62 && u.atk.t > 0.12) { ctx.strokeStyle = OUTC; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(px, -62); ctx.lineTo(px - 58, -62); ctx.stroke(); ctx.strokeStyle = '#c9a46a'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.fillStyle = '#dfe5ea'; ctx.beginPath(); ctx.moveTo(px - 58, -67); ctx.lineTo(px - 70, -62); ctx.lineTo(px - 58, -57); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  if (A) { ctx.save(); ctx.translate(P.bx, P.bob); ctx.rotate(P.lean); smear(ctx, u, P, A, pivot); ctx.restore(); }
+  if (u.flash > 0) {
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85 * alpha;
+    for (const {part, im} of L.layers) if (part !== 'shadow' && im.naturalWidth) { ctx.save(); if (part === 'legL' || part === 'legR') { const o = P[part]; ctx.translate(o[0], o[1]); } else { ctx.translate(P.bx, P.bob); ctx.rotate(P.lean); } dl(im); ctx.restore(); }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.restore();
+  if (!opt.noBar && u.state !== 'dying' && u.state !== 'dead' && u.hp < u.max) {
+    const big = isFoe && ENEMIES[key].big; const bw = big === 2 ? 46 : big ? 30 : 16; const by = u.y - 130 * sc - 4;
+    ctx.fillStyle = OUTC; ctx.fillRect(u.x - bw / 2 - 1, by - 1, bw + 2, 5); ctx.fillStyle = '#5a1f17'; ctx.fillRect(u.x - bw / 2, by, bw, 3);
+    ctx.fillStyle = isFoe ? '#e0533a' : key === 'jarl' ? '#f2c84b' : '#7cc243'; ctx.fillRect(u.x - bw / 2, by, bw * Math.max(0, u.hp / u.max), 3);
+  }
+}
+
+// ------------------------------------------------------------ battle renderer
+class BattleView {
+  constructor(canvas) { this.cv = canvas; this.ctx = canvas.getContext('2d'); this.K = 1; this.ox = 0; this.oy = 0; this.dpr = 1; this.rs = 1; this.bg = null; this.sel = null; this.shake = 0; }
+  resize(w, h, dpr) {
+    this.dpr = dpr; this.cw = w; this.ch = h;
+    this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr); this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
+    this.K = Math.min(w / W, h / H); this.ox = (w - W * this.K) / 2; this.oy = (h - H * this.K) / 2;
+    this.rs = Math.max(0.5, Math.min(2.2, Math.round(this.K * dpr * 0.42 * 1.25 * 4) / 4));
+    this.brs = Math.max(0.5, Math.min(2.5, Math.round(this.K * dpr * 0.8 * 4) / 4));
+    if (this.battle) this.makeBg();
+  }
+  toWorld(px, py) { return [(px - this.ox) / this.K, (py - this.oy) / this.K]; }
+  toScreen(x, y) { return [x * this.K + this.ox, y * this.K + this.oy]; }
+  setBattle(b) { this.battle = b; this.decor = scatterDecor(b.L, b.paths); this.makeBg(); }
+  makeBg() {
+    const b = this.battle; const svg = levelBackgroundSVG(b.L, b.paths);
+    const pw = Math.round(W * this.K * this.dpr), ph = Math.round(H * this.K * this.dpr);
+    const c = document.createElement('canvas'); c.width = pw; c.height = ph; const x = c.getContext('2d');
+    const T = THEMES[b.L.theme] || THEMES.grass; x.fillStyle = T.ground; x.fillRect(0, 0, pw, ph);
+    this.bg = c; this.bgReady = false;
+    const im = new Image();
+    im.onload = () => {
+      x.drawImage(im, 0, 0, pw, ph);
+      x.setTransform(pw / W, 0, 0, ph / H, 0, 0);
+      const ds = [...this.decor].sort((a, c2) => a.y - c2.y);
+      const draw = () => { for (const d of ds) drawArt(x, d.k, d.x, d.y, d.s, this.brs * d.s, d.flip); this.bgReady = true; };
+      for (const d of ds) artImage(d.k, this.brs * d.s);
+      ready().then(draw);
+    };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(`width="${W}" height="${H}"`, `width="${pw}" height="${ph}"`));
+  }
+  draw(ui) {
+    const b = this.battle, ctx = this.ctx, K = this.K, dpr = this.dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const T = THEMES[b.L.theme] || THEMES.grass;
+    ctx.fillStyle = T.ground; ctx.fillRect(0, 0, this.cw, this.ch);
+    let sx = 0, sy = 0; if (this.shake > 0) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; }
+    ctx.translate(this.ox + sx * K, this.oy + sy * K);
+    ctx.drawImage(this.bg, 0, 0, W * K, H * K);
+    ctx.scale(K, K);
+    const t = b.t, brs = this.brs;
+    // selection range
+    if (ui.sel && ui.sel.tower) {
+      const tw = ui.sel.tower; const r = tw.kind === 'ranged' ? UNITS.longbow.ranged : root.ENGINE.RALLY_RANGE;
+      ctx.save(); ctx.fillStyle = 'rgba(255,248,220,0.16)'; ctx.strokeStyle = 'rgba(255,248,220,0.75)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); if (tw.kind === 'ranged') ctx.ellipse(tw.x, tw.y, r, r / 1.25, 0, 0, TAU); else ctx.arc(tw.x, tw.y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    if (ui.powerAim) { const r = ui.powerAim === 'volley' ? 62 : 30; if (ui.aimAt) { ctx.save(); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(ui.aimAt[0], ui.aimAt[1], r, r * 0.6, 0, 0, TAU); ctx.stroke(); ctx.restore(); } }
+    // empty plots
+    for (const p of b.plots) if (!p.tower) {
+      const hot = ui.sel && ui.sel.plot === p.i;
+      drawArt(ctx, 'plot', p.x, p.y, hot ? 0.82 : 0.75, brs * 0.8);
+      if (hot) { ctx.save(); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.y, 36, 14, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
+    }
+    // rings under slams
+    for (const p of b.parts) if (p.k === 'ring') { const k = p.t / p.life, r = p.r || 1; ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, (8 + k * 34) * r, (3 + k * 12) * r, 0, 0, TAU); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    // y-sorted: buildings and units
+    const items = [];
+    for (const tw of b.towers) items.push({y: tw.y, tw});
+    for (const e of b.enemies) if (!e.gone && e.x > -60) items.push({y: e.y, u: e});
+    for (const s of b.soldiers) if (s.state !== 'dead') items.push({y: s.y + (s.archer ? 0.5 : 0), u: s});
+    items.sort((a, c) => a.y - c.y);
+    for (const it of items) {
+      if (it.tw) this.drawTower(ctx, it.tw, t, ui);
+      else drawUnit(ctx, it.u, t, this.rs);
+    }
+    // rally flag for the selected barracks
+    if (ui.sel && ui.sel.tower && ui.sel.tower.kind === 'melee') drawArt(ctx, 'flag', ui.sel.tower.rally[0], ui.sel.tower.rally[1], 1, brs);
+    if (ui.rallyFlash && ui.rallyFlash.t > 0) { drawArt(ctx, 'flag', ui.rallyFlash.x, ui.rallyFlash.y, 1, brs); }
+    // arrows
+    for (const a of b.arrows) {
+      const k = Math.min(1, a.t / a.fl); const pt = k2 => [a.sx + (a.tx - a.sx) * k2, a.sy + (a.ty - a.sy) * k2 - Math.sin(k2 * Math.PI) * 45]; const [x, y] = pt(k), [x2, y2] = pt(Math.min(1, k + 0.02));
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a.done ? (a.tx > a.sx ? 0.9 : Math.PI - 0.9) : Math.atan2(y2 - y, x2 - x)); this.arrowShape(ctx); ctx.restore();
+    }
+    for (const r of b.rains) for (const a of r.arrows) {
+      const k = Math.max(0, Math.min(1, (r.t - a.delay) / 0.45)); if (r.t < a.delay) continue;
+      const y = a.y - (1 - k) * 260, x = a.x + (1 - k) * 60;
+      ctx.save(); ctx.globalAlpha = r.t > 1.6 ? Math.max(0, 1 - (r.t - 1.6) / 0.6) : 1; ctx.translate(x, y); ctx.rotate(k < 1 ? Math.atan2(260, -60) : 1.9); this.arrowShape(ctx); ctx.restore();
+    }
+    // particles
+    for (const p of b.parts) {
+      const k = p.t / p.life;
+      if (p.k === 'spark') { ctx.globalAlpha = 1 - k; ctx.fillStyle = '#fff3b0'; ctx.fillRect(p.x - 1, p.y - 1, 2.2, 2.2); }
+      else if (p.k === 'dust') { ctx.globalAlpha = (1 - k) * 0.7; ctx.fillStyle = '#e8d6ae'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + k), 0, TAU); ctx.fill(); }
+      else if (p.k === 'star') { ctx.globalAlpha = 1 - k * k; const r = p.r * (0.6 + k * 0.8); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, rr = i % 2 ? r * 0.38 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.4; ctx.fill(); ctx.stroke(); ctx.restore(); }
+    }
+    ctx.globalAlpha = 1; ctx.font = "15px 'Lilita One', sans-serif"; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = OUTC; ctx.lineJoin = 'round';
+    for (const tx of b.texts) { ctx.globalAlpha = 1 - tx.t; ctx.strokeText(tx.s, tx.x, tx.y - tx.t * 18); ctx.fillStyle = '#f2c84b'; ctx.fillText(tx.s, tx.x, tx.y - tx.t * 18); }
+    ctx.globalAlpha = 1;
+  }
+  arrowShape(ctx) { ctx.lineCap = 'round'; ctx.strokeStyle = OUTC; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(4, 0); ctx.stroke(); ctx.fillStyle = '#dfe5ea'; ctx.beginPath(); ctx.moveTo(4, -2.2); ctx.lineTo(8, 0); ctx.lineTo(4, 2.2); ctx.fill(); }
+  drawTower(ctx, tw, t, ui) {
+    const W2 = WARBANDS[tw.wb]; const age = t - tw.built; const pop = age < 0.35 ? 0.75 + 0.25 * Math.sin(age / 0.35 * Math.PI / 2) + 0.08 * Math.sin(age / 0.35 * Math.PI) : 1;
+    const s = 0.66 * pop;
+    drawArt(ctx, W2.bld, tw.x, tw.y + 8, s, this.brs * 0.7);
+    // rank pips
+    for (let i = 0; i < tw.rank; i++) {
+      const x = tw.x - (tw.rank - 1) * 7 + i * 14, y = tw.y + 20;
+      ctx.save(); ctx.translate(x, y); ctx.beginPath(); for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + j / 10 * TAU, r = j % 2 ? 2.6 : 6; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath();
+      ctx.fillStyle = '#f2c84b'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.8; ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+  }
+}
+
+// Draws one unit on its own small canvas (collection cards, menus). Returns a stepper.
+function portrait(canvas, type, opt = {}) {
+  const ctx = canvas.getContext('2d'); const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const isFoe = !!ENEMIES[type]; const def = isFoe ? ENEMIES[type] : UNITS[type];
+  const cw = canvas.clientWidth || canvas.width, ch = canvas.clientHeight || canvas.height;
+  canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+  const z = (opt.zoom || 1) * ch * 0.72 / (135 * def.sc);
+  const rs = Math.max(0.75, Math.min(3, Math.round(def.sc * z * dpr * 1.3 * 4) / 4));
+  const u = {type, side: isFoe ? 1 : 0, x: 0, y: 0, state: 'idle', hp: 1, max: 1, ph: 0, atk: null, hurt: 0, flash: 0, kb: 0, die: 0, n: 0, face: isFoe ? -1 : (opt.face || 1), cyc: opt.delay || 0};
+  const atkKind = def.atk;
+  return function step(dt, time) {
+    const A = ATK[atkKind]; u.cyc += dt; const per = A.dur + 1.5;
+    if (u.cyc > 0) {
+      const c = u.cyc % per;
+      if (u.atk) { u.atk.t += dt / A.dur; if (u.atk.t >= 1) u.atk = null; u.state = 'fight'; }
+      else if (c < 0.9) { u.state = 'move'; u.ph += dt * 15; }
+      else { u.state = 'idle'; if (c > 1.3 && c < 1.3 + dt * 1.5) { u.state = 'fight'; u.atk = {kind: atkKind, t: 0, done: []}; } }
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
+    ctx.translate(cw / 2, ch * 0.9); ctx.scale(z, z);
+    drawUnit(ctx, u, time, rs, {noBar: true});
+  };
+}
+
+root.RENDER = {BattleView, drawUnit, drawArt, artImage, unitLayers, measureArt, ready, portrait, W, H};
+})(this);
+
+</script>
+<script>
+// Tiny synthesised sound effects (no audio files). Unlocks on the first tap.
+(function (root) {
+'use strict';
+let ac = null, master = null, on = true, noiseBuf = null;
+const last = {};
+function ctx() {
+  if (!ac) {
+    const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null;
+    ac = new AC(); master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function tone(f, dur, type, vol, at, slide) {
+  const a = ac, t = a.currentTime + (at || 0); const o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur, freq, q, vol, at) {
+  const a = ac, t = a.currentTime + (at || 0); const s = a.createBufferSource(); s.buffer = noiseBuf;
+  const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.02);
+}
+const FX = {
+  tap: () => tone(660, 0.06, 'triangle', 0.15),
+  hit: () => { noise(0.07, 1800 + Math.random() * 900, 2, 0.18); },
+  heavy: () => { noise(0.14, 700, 1.5, 0.3); tone(120, 0.12, 'sine', 0.2, 0, 60); },
+  arrow: () => noise(0.09, 3200, 6, 0.08),
+  kill: () => tone(880 + Math.random() * 120, 0.08, 'triangle', 0.08),
+  coin: () => { tone(1320, 0.06, 'square', 0.05); tone(1760, 0.08, 'square', 0.05, 0.05); },
+  build: () => { noise(0.16, 400, 1, 0.35); tone(220, 0.1, 'triangle', 0.18, 0.02); tone(330, 0.12, 'triangle', 0.16, 0.1); },
+  upgrade: () => { [440, 554, 660, 880].forEach((f, i) => tone(f, 0.12, 'triangle', 0.14, i * 0.06)); },
+  sell: () => { tone(880, 0.08, 'square', 0.06); tone(660, 0.1, 'square', 0.06, 0.07); },
+  wave: () => { tone(146, 0.5, 'sawtooth', 0.12, 0, 150); tone(196, 0.6, 'sawtooth', 0.12, 0.35, 200); },
+  leak: () => tone(300, 0.25, 'square', 0.1, 0, 120),
+  slam: () => { noise(0.35, 220, 0.8, 0.5); tone(70, 0.3, 'sine', 0.35, 0, 40); },
+  volley: () => { for (let i = 0; i < 5; i++) noise(0.08, 2600, 5, 0.12, i * 0.05); },
+  power: () => tone(520, 0.15, 'triangle', 0.15, 0, 780),
+  fall: () => tone(240, 0.12, 'triangle', 0.08, 0, 160),
+  win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', 0.18, i * 0.13)); },
+  lose: () => { [392, 330, 262].forEach((f, i) => tone(f, 0.35, 'sawtooth', 0.1, i * 0.2)); },
+  chest: () => { noise(0.2, 900, 1, 0.25); [660, 880, 1100, 1320].forEach((f, i) => tone(f, 0.15, 'triangle', 0.14, 0.1 + i * 0.07)); },
+  rally: () => tone(500, 0.08, 'triangle', 0.12, 0, 700)
+};
+const GAP = {hit: 0.05, arrow: 0.06, kill: 0.05, heavy: 0.08, fall: 0.1, coin: 0.08};
+function play(name) {
+  if (!on || !FX[name]) return; if (!ctx()) return;
+  const now = ac.currentTime; if (GAP[name] && last[name] && now - last[name] < GAP[name]) return; last[name] = now;
+  try { FX[name](); } catch (e) { /* audio is optional */ }
+}
+root.SOUND = {play, unlock: () => { if (on) ctx(); }, set on(v) { on = v; }, get on() { return on; }};
+})(this);
+
+</script>
+<script>
+// Screens, input, save and the main loop.
+(function (root) {
+'use strict';
+const {WARBANDS, WARBAND_ORDER, STARTER, TIERS, LEVELS, FIRST_CLEAR, ENEMIES, UNITS, POWERS, CARD} = root.DATA;
+const {Battle} = root.ENGINE;
+const R = root.RENDER, S = root.SOUND;
+const $ = id => document.getElementById(id);
+const app = $('app');
+const VERSION = '0.1.0';
+
+// ------------------------------------------------------------ native bridge + save
+const bridge = root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.muster;
+function native(msg) { try { if (bridge) bridge.postMessage(msg); } catch (e) { /* browser */ } }
+const SAVE_KEY = 'muster_save_v1';
+function freshSave() {
+  const cards = {}; for (const k of WARBAND_ORDER) cards[k] = {lv: 1, c: 0};
+  return {v: 1, stars: {}, unlocked: [...STARTER], cards, loadout: ['levy', 'archery', 'privateer'], sound: true, haptics: true, hints: {}, chests: 0};
+}
+function loadSave() {
+  let s = null;
+  try { s = root.__MUSTER_SAVE__ || JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { s = null; }
+  const f = freshSave(); if (!s || s.v !== 1) return f;
+  return Object.assign(f, s, {cards: Object.assign(f.cards, s.cards || {})});
+}
+let save = loadSave();
+function persist() {
+  const json = JSON.stringify(save);
+  try { localStorage.setItem(SAVE_KEY, json); } catch (e) { /* private mode */ }
+  native({type: 'save', json});
+}
+function haptic(kind) { if (save.haptics) native({type: 'haptic', kind}); }
+function track(name, props) { native({type: 'track', name, props: props || {}}); }
+S.on = save.sound;
+const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
+
+// ------------------------------------------------------------ layout (landscape, rotating the app in portrait)
+const cv = $('cv');
+const view = new R.BattleView(cv);
+let rot = false, AW = 0, AH = 0;
+function layout() {
+  const w = root.innerWidth, h = root.innerHeight;
+  rot = h > w * 1.05;
+  AW = rot ? h : w; AH = rot ? w : h;
+  app.classList.toggle('rot', rot);
+  app.style.width = AW + 'px'; app.style.height = AH + 'px';
+  app.style.left = rot ? w + 'px' : '0px';
+  view.resize(AW, AH, Math.min(root.devicePixelRatio || 1, 2.5));
+  placeRing();
+}
+// client (screen) point -> app-local point
+function local(e) { const r = rot; return r ? [e.clientY, root.innerWidth - e.clientX] : [e.clientX, e.clientY]; }
+
+// ------------------------------------------------------------ art helpers
+const artUrlCache = {};
+function artURL(key) {
+  if (artUrlCache[key]) return artUrlCache[key];
+  const a = R.artImage(key, 1); return (artUrlCache[key] = a.im.src);
+}
+const tierCol = t => TIERS[t].col;
+
+// ------------------------------------------------------------ screen management
+let screen = null;
+function show(id) {
+  for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
+  screen = id; anims.length = 0;
+  $('hud').hidden = id !== null; if (id) $('hud').hidden = true;
+}
+function modal(id, on) { $(id).hidden = !on; }
+for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => { S.play('tap'); b.closest('.modal').hidden = true; });
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 1800); }
+
+// portraits animated on menus
+const anims = [];
+function addPortrait(canvas, type, opt) { requestAnimationFrame(() => { anims.push(R.portrait(canvas, type, opt)); }); }
+
+// ------------------------------------------------------------ title (a demo battle plays behind)
+let demo = null;
+function startDemo() {
+  demo = new Battle(0, {loadout: ['levy', 'archery', 'privateer'], seed: 99});
+  demo.gold = 9999;
+  [[2, 'archery'], [3, 'privateer'], [1, 'levy'], [5, 'archery'], [4, 'levy'], [0, 'archery']].forEach(([p, w]) => demo.build(p, w));
+  demo.towers.forEach(t => { demo.upgrade(t.id); });
+  demo.callWave();
+  view.setBattle(demo);
+}
+function showTitle() {
+  show('s-title'); $('ver').textContent = 'v' + VERSION + ' test build';
+  startDemo(); mode = 'demo';
+}
+$('b-play').addEventListener('click', () => { S.unlock(); S.play('tap'); showMap(); });
+
+// ------------------------------------------------------------ campaign map
+const NODES = [[180, 440], [360, 318], [560, 420], [760, 292], [950, 400], [1110, 230]];
+function unlockedLevel(i) { return i === 0 || (save.stars[LEVELS[i - 1].id] || 0) > 0; }
+function starPath(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
+function showMap() {
+  show('s-map'); mode = 'menu';
+  if (save.pendingChest > 0 && $('m-result').hidden) setTimeout(openPendingChest, 300);
+  $('m-stars').textContent = totalStars() + '/' + LEVELS.length * 3;
+  const o = [];
+  o.push('<defs><filter id="rough"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter></defs>');
+  o.push('<rect x="14" y="10" width="1252" height="580" rx="26" fill="#ead6a8" stroke="#2b1b14" stroke-width="5" filter="url(#rough)"/>');
+  // land masses
+  o.push('<path d="M60,90 C200,40 380,70 520,60 C700,50 860,40 1040,70 C1180,90 1230,160 1220,260 C1210,380 1240,480 1160,540 C980,580 760,560 560,560 C360,560 160,570 80,520 C30,440 40,300 50,200 Z" fill="#cfdc9a" stroke="#6f8c3a" stroke-width="3" opacity="0.9"/>');
+  o.push('<path d="M820,330 C900,300 1040,320 1100,360 C1160,420 1120,500 1020,520 C920,530 840,480 820,420 Z" fill="#e2c98c" opacity="0.9"/>');
+  o.push('<path d="M980,120 C1060,100 1180,140 1190,220 C1180,280 1100,300 1030,280 C960,250 940,160 980,120 Z" fill="#d9a87a" opacity="0.85"/>');
+  o.push('<path d="M470,40 C460,140 400,200 420,280 C440,360 520,400 480,560" fill="none" stroke="#5aaad6" stroke-width="16" stroke-linecap="round"/><path d="M470,40 C460,140 400,200 420,280 C440,360 520,400 480,560" fill="none" stroke="#bfe3f2" stroke-width="3" stroke-dasharray="10 26"/>');
+  // trees
+  for (const [x, y] of [[120, 300], [150, 250], [250, 200], [300, 150], [620, 150], [680, 110], [740, 170], [270, 520], [650, 520], [860, 200]]) o.push(`<path d="M${x},${y} l-12,22 h24 Z M${x},${y - 12} l-10,20 h20 Z" fill="#5f8a3e" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/>`);
+  // trail
+  let d = 'M' + NODES[0].join(',');
+  for (let i = 1; i < NODES.length; i++) { const [a, b] = NODES[i - 1], [c, e] = NODES[i]; d += ` C${a + 90},${b} ${c - 90},${e} ${c},${e}`; }
+  o.push(`<path d="${d}" fill="none" stroke="#7a5536" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/>`);
+  // the city
+  o.push('<g transform="translate(70,470)"><path d="M-30,20 L-30,-30 L30,-30 L30,20 Z" fill="#d8cbb0" stroke="#2b1b14" stroke-width="3"/><path d="M-8,20 L-8,0 Q0,-10 8,0 L8,20 Z" fill="#3a2418"/><path d="M-36,-30 L36,-30 L36,-38 L-36,-38 Z" fill="#e7dcc4" stroke="#2b1b14" stroke-width="3"/><text x="0" y="46" text-anchor="middle" font-family="Lilita One" font-size="18" fill="#2b1b14">The City</text></g>');
+  LEVELS.forEach((L, i) => {
+    const [x, y] = NODES[i]; const open = unlockedLevel(i); const st = save.stars[L.id] || 0;
+    const next = open && !st;
+    o.push(`<g class="node${open ? '' : ' locked'}" data-level="${i}" transform="translate(${x},${y})">`);
+    o.push('<circle r="56" fill="transparent"/>');
+    if (next) o.push('<circle r="40" fill="none" stroke="#fff3b0" stroke-width="5"><animate attributeName="r" values="34;44;34" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0.2;1" dur="1.4s" repeatCount="indefinite"/></circle>');
+    o.push(`<path d="M-2,22 L-2,-46" stroke="#2b1b14" stroke-width="5" stroke-linecap="round"/><path d="M0,-46 L34,-38 L22,-28 L34,-18 L0,-18 Z" fill="${open ? '#b8342c' : '#8f8a80'}" stroke="#2b1b14" stroke-width="3" stroke-linejoin="round"/>`);
+    o.push(`<circle r="22" fill="${open ? '#f6e7c4' : '#cdbfa0'}" stroke="#2b1b14" stroke-width="4"/>${open ? `<text y="9" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#2b1b14">${L.id}</text>` : '<path d="M-7,-2 v-5 a7,7 0 0 1 14,0 v5" fill="none" stroke="#2b1b14" stroke-width="3.4"/><rect x="-10" y="-2" width="20" height="14" rx="3" fill="#7a6a55" stroke="#2b1b14" stroke-width="3"/>'}`);
+    for (let k = 0; k < 3; k++) o.push(`<path d="${starPath(-30 + k * 30, 42, 14)}" fill="${k < st ? '#f2c84b' : '#d9c7a3'}" stroke="#2b1b14" stroke-width="2.4" stroke-linejoin="round"/>`);
+    o.push(`<text y="${-58}" x="12" text-anchor="middle" font-family="Lilita One" font-size="27" fill="#2b1b14" stroke="#ead6a8" stroke-width="6" paint-order="stroke">${L.name}</text>`);
+    o.push('</g>');
+  });
+  const svg = $('mapsvg'); svg.innerHTML = o.join('');
+  for (const n of svg.querySelectorAll('.node')) n.addEventListener('click', () => { const i = +n.dataset.level; if (!unlockedLevel(i)) { S.play('leak'); toast('Clear level ' + i + ' first'); return; } S.play('tap'); openMuster(i); });
+}
+$('b-bands').addEventListener('click', () => { S.play('tap'); showBands(); });
+$('b-settings').addEventListener('click', () => { S.play('tap'); $('t-sound2').checked = save.sound; $('t-haptics').checked = save.haptics; $('set-ver').textContent = 'Muster v' + VERSION; modal('m-settings', true); });
+$('t-sound2').addEventListener('change', e => { save.sound = S.on = e.target.checked; persist(); });
+$('t-sound').addEventListener('change', e => { save.sound = S.on = e.target.checked; persist(); });
+$('t-haptics').addEventListener('change', e => { save.haptics = e.target.checked; persist(); });
+$('b-reset').addEventListener('click', () => {
+  if ($('b-reset').dataset.sure) { save = freshSave(); persist(); modal('m-settings', false); $('b-reset').textContent = 'Reset progress'; delete $('b-reset').dataset.sure; showMap(); toast('Progress reset'); }
+  else { $('b-reset').dataset.sure = 1; $('b-reset').textContent = 'Tap again to erase everything'; }
+});
+
+// ------------------------------------------------------------ muster (loadout before a level)
+let musterLevel = 0;
+function openMuster(i) {
+  musterLevel = i; const L = LEVELS[i];
+  $('mu-name').textContent = L.id + '. ' + L.name;
+  $('mu-blurb').textContent = L.blurb;
+  save.loadout = save.loadout.filter(k => save.unlocked.includes(k));
+  renderPick();
+  const foes = []; for (const w of L.waves) for (const g of w) if (!foes.includes(g[0])) foes.push(g[0]);
+  $('mu-foes').innerHTML = foes.map(f => `<div class="foe"><canvas data-foe="${f}"></canvas><span>${ENEMIES[f].name}</span></div>`).join('');
+  modal('m-muster', true);
+  anims.length = 0;
+  $('mu-foes').querySelectorAll('canvas').forEach((c, k) => addPortrait(c, c.dataset.foe, {zoom: ENEMIES[c.dataset.foe].big ? 0.55 : 0.9, delay: -k * 0.4}));
+}
+function renderPick() {
+  $('mu-pick').innerHTML = WARBAND_ORDER.map(k => {
+    const W = WARBANDS[k], own = save.unlocked.includes(k), on = save.loadout.includes(k);
+    return `<button class="pk${on ? ' on' : ''}${own ? '' : ' lock'}" data-wb="${k}"><img alt="" src="${artURL(W.bld)}">${own ? W.name : '???'}<i class="t" style="background:${tierCol(W.tier)}"></i></button>`;
+  }).join('');
+  for (const b of $('mu-pick').querySelectorAll('.pk')) b.addEventListener('click', () => {
+    const k = b.dataset.wb; if (!save.unlocked.includes(k)) { toast('Not recruited yet'); return; }
+    S.play('tap');
+    if (save.loadout.includes(k)) { if (save.loadout.length > 1) save.loadout = save.loadout.filter(x => x !== k); }
+    else { if (save.loadout.length >= 4) save.loadout.shift(); save.loadout.push(k); }
+    persist(); renderPick();
+  });
+}
+$('b-go').addEventListener('click', () => { S.play('tap'); modal('m-muster', false); startBattle(musterLevel); });
+
+// ------------------------------------------------------------ warbands collection
+function showBands() {
+  show('s-bands'); mode = 'menu';
+  $('cards').innerHTML = WARBAND_ORDER.map((k, i) => {
+    const W = WARBANDS[k], own = save.unlocked.includes(k), c = save.cards[k];
+    const need = CARD.need[c.lv] || 0; const lvl = c.lv >= CARD.max ? '<span>Max level</span>' : `<span>Lv ${c.lv}</span><span class="bar"><i style="width:${Math.min(100, c.c / need * 100)}%"></i></span><span>${c.c}/${need}</span>`;
+    const first = Object.keys(FIRST_CLEAR).find(l => FIRST_CLEAR[l] === k);
+    return `<div class="card${own ? '' : ' locked'}"><div class="por"><img class="bld" alt="" src="${artURL(W.bld)}"><canvas data-unit="${W.elite && own && c.lv >= 1 ? W.unit : W.unit}"></canvas></div>
+      <div class="name">${own ? W.name : W.name}</div><span class="tier" style="background:${tierCol(W.tier)}">${W.tier}</span>
+      ${own ? `<div class="lv">${lvl}</div><div class="bl">${W.blurb}</div>` : `<div class="lockmsg">${first ? 'Clear level ' + first + ', or find in war chests' : 'Find in war chests'}</div>`}</div>`;
+  }).join('');
+  $('cards').querySelectorAll('canvas').forEach((c, k) => addPortrait(c, c.dataset.unit, {zoom: 1.05, delay: -k * 0.33}));
+}
+$('b-bands-back').addEventListener('click', () => { S.play('tap'); showMap(); });
+
+// ------------------------------------------------------------ battle
+let battle = null, mode = 'menu', speed = 1, paused = false, levelIdx = 0;
+const ui = {sel: null, pick: null, rally: false, powerAim: null, aimAt: null, rallyFlash: null};
+function startBattle(i) {
+  levelIdx = i; speed = 1; paused = false;
+  battle = new Battle(i, {loadout: save.loadout.slice(), cardLv: Object.fromEntries(Object.entries(save.cards).map(([k, v]) => [k, v.lv])), seed: (Date.now() & 0xffff) + 1});
+  view.setBattle(battle);
+  show(null); $('hud').hidden = false; mode = 'battle';
+  $('b-speed').textContent = '1×'; $('b-speed').classList.remove('on');
+  closeRing(); track('level_start', {level: i + 1});
+  hintStep = !save.hints.tutorial && i === 0 ? 'build' : null;
+  updateHud(true);
+}
+function closeRing() { ui.sel = null; ui.pick = null; ui.rally = false; $('ring').hidden = true; $('tip').hidden = true; }
+function cancelAim() { ui.powerAim = null; ui.aimAt = null; for (const b of document.querySelectorAll('.power')) b.classList.remove('aim'); }
+
+// ring menus
+const ICONS = {
+  up: '<svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v8H9v-8H4z" fill="#5fa83a" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  sell: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.2"/><path d="M12 7v10M9 9.5c0-1.5 6-1.5 6 0s-6 1.5-6 3 6 1.5 6 0" fill="none" stroke="#2b1b14" stroke-width="1.8"/></svg>',
+  rally: '<svg viewBox="0 0 24 24"><path d="M6 22V3" stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round"/><path d="M6 3l13 3-6 4 6 4-13-1z" fill="#e6b845" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  max: '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/></svg>'
+};
+function openPlotRing(plot) {
+  ui.sel = {plot: plot.i, x: plot.x, y: plot.y}; ui.pick = null; ui.rally = false;
+  const opts = battle.loadout.map(k => ({id: 'b:' + k, html: `<img alt="" src="${artURL(WARBANDS[k].bld)}"><span class="price">${WARBANDS[k].cost}</span>`, cost: WARBANDS[k].cost, wb: k}));
+  renderRing(opts); S.play('tap');
+  if (hintStep === 'build') hintStep = 'pick';
+}
+function openTowerRing(tw) {
+  ui.sel = {tower: tw, x: tw.x, y: tw.y}; ui.pick = null; ui.rally = false;
+  const up = battle.upgradeCost(tw);
+  const opts = [up === null ? {id: 'max', html: ICONS.max + '<span class="price">MAX</span>', cost: 0, pos: -90} : {id: 'up', html: ICONS.up + `<span class="price">${up}</span>`, cost: up, pos: -90},
+    {id: 'sell', html: ICONS.sell + `<span class="price">+${battle.sellValue(tw)}</span>`, cost: 0, pos: 90}];
+  if (tw.kind === 'melee') opts.push({id: 'rally', html: ICONS.rally, cost: 0, pos: 180});
+  renderRing(opts); S.play('tap'); showTip(tw);
+}
+let ringOpts = [];
+function renderRing(opts) {
+  ringOpts = opts; const ring = $('ring'); ring.hidden = false;
+  const n = opts.length; const angles = n === 4 ? [-135, -45, 45, 135] : n === 3 ? [-90, 30, 150] : n === 2 ? [-90, 90] : n === 1 ? [-90] : [-150, -90, -30, 30, 150];
+  ring.innerHTML = '<div class="halo"></div>' + opts.map((o, i) => {
+    const a = (o.pos !== undefined ? o.pos : angles[i]) * Math.PI / 180; const r = 64;
+    return `<button class="opt${o.cost > battle.gold ? ' poor' : ''}" data-i="${i}" style="left:${(Math.cos(a) * r).toFixed(0)}px;top:${(Math.sin(a) * r).toFixed(0)}px">${o.html}</button>`;
+  }).join('');
+  for (const b of ring.querySelectorAll('.opt')) b.addEventListener('pointerdown', e => { e.stopPropagation(); ringTap(+b.dataset.i, b); });
+  placeRing();
+}
+function placeRing() {
+  if (!ui.sel || $('ring').hidden) return;
+  let [x, y] = view.toScreen(ui.sel.x, ui.sel.y - 18);
+  x = Math.max(100, Math.min(AW - 100, x)); y = Math.max(96, Math.min(AH - 96, y));
+  const ring = $('ring'); ring.style.left = x + 'px'; ring.style.top = y + 'px';
+}
+function refreshRingAfford() { if ($('ring').hidden) return; $('ring').querySelectorAll('.opt').forEach((b, i) => b.classList.toggle('poor', ringOpts[i].cost > battle.gold)); }
+function showTip(arg, anchor) {
+  const tip = $('tip'); let h = '';
+  if (typeof arg === 'string') { const W = WARBANDS[arg]; h = `<b>${W.name}<span class="tier" style="background:${tierCol(W.tier)}">${W.tier}</span></b>${W.blurb}${(save.cards[arg].lv > 1) ? ` <i>(Lv ${save.cards[arg].lv})</i>` : ''}`; }
+  else { const tw = arg, W = WARBANDS[tw.wb]; h = `<b>${W.name} · rank ${tw.rank}</b>${tw.rank < 3 ? (tw.rank === 2 && W.elite ? 'Rank 3 brings a ' + UNITS[W.elite].name.toLowerCase() + '.' : 'Upgrade for tougher troops.') : 'Fully upgraded.'}${tw.kind === 'melee' ? ' Use the flag to move them.' : ''}`; }
+  tip.innerHTML = h; tip.hidden = false;
+  const [x, y] = [parseFloat($('ring').style.left), parseFloat($('ring').style.top)];
+  const below = y < AH / 2; tip.style.left = Math.max(8, Math.min(AW - 280, x - 135)) + 'px'; tip.style.top = (below ? y + 100 : y - 100 - 70) + 'px';
+}
+function ringTap(i, btn) {
+  const o = ringOpts[i]; if (!o || !battle) return;
+  if (o.id === 'max') return;
+  if (o.id === 'rally') { ui.rally = true; $('ring').hidden = true; $('tip').hidden = true; S.play('tap'); setHint('Tap the road to move the flag', ui.sel.x, ui.sel.y + 40); return; }
+  if (ui.pick !== o.id) {
+    ui.pick = o.id; $('ring').querySelectorAll('.opt').forEach(b => b.classList.toggle('pick', b === btn)); S.play('tap');
+    if (o.wb) showTip(o.wb);
+    if (hintStep === 'pick') { setHint(null); hintStep = 'confirm'; }
+    return;
+  }
+  // confirm
+  if (o.cost > battle.gold) { S.play('leak'); toast('Not enough gold'); return; }
+  if (o.wb) { if (battle.build(ui.sel.plot, o.wb)) { closeRing(); if (hintStep === 'confirm' || hintStep === 'pick' || hintStep === 'build') hintStep = 'wave'; } }
+  else if (o.id === 'up') { const tw = ui.sel.tower; if (battle.upgrade(tw.id)) openTowerRing(tw); }
+  else if (o.id === 'sell') { battle.sell(ui.sel.tower.id); closeRing(); }
+}
+// canvas taps
+cv.addEventListener('pointerdown', e => {
+  S.unlock();
+  if (mode !== 'battle' || !battle || paused) return;
+  const [lx, ly] = local(e); const [x, y] = view.toWorld(lx, ly);
+  if (ui.powerAim) {
+    const k = ui.powerAim;
+    if (battle.usePower(k, x, y)) { cancelAim(); haptic('medium'); } else { S.play('leak'); toast(k === 'levy' ? 'Call the levy onto the road' : 'Not ready'); }
+    return;
+  }
+  if (ui.rally && ui.sel && ui.sel.tower) {
+    const tw = ui.sel.tower;
+    if (battle.setRally(tw.id, x, y)) { S.play('rally'); ui.rallyFlash = {x: tw.rally[0], y: tw.rally[1], t: 0.8}; setHint(null); closeRing(); }
+    else { const tw2 = towerAt(x, y); setHint(null); closeRing(); if (tw2 && tw2 !== tw) openTowerRing(tw2); else toast('Too far from the barracks'); }
+    return;
+  }
+  const tw = towerAt(x, y); if (tw) { if (ui.sel && ui.sel.tower === tw) closeRing(); else openTowerRing(tw); return; }
+  const p = battle.plots.find(q => !q.tower && Math.hypot(q.x - x, (q.y - 8 - y) * 1.3) < 46);
+  if (p) { if (ui.sel && ui.sel.plot === p.i) closeRing(); else openPlotRing(p); return; }
+  closeRing();
+});
+cv.addEventListener('pointermove', e => { if (ui.powerAim) { const [lx, ly] = local(e); ui.aimAt = view.toWorld(lx, ly); } });
+function towerAt(x, y) { return battle.towers.find(t => Math.abs(t.x - x) < 46 && y < t.y + 22 && y > t.y - 80); }
+
+for (const b of document.querySelectorAll('.power')) b.addEventListener('click', () => {
+  if (mode !== 'battle' || paused) return; const k = b.dataset.power; closeRing();
+  if (ui.powerAim === k) { cancelAim(); return; }
+  if (battle.powers[k].cd > 0) { S.play('leak'); toast(POWERS[k].name + ' is recharging'); return; }
+  cancelAim(); ui.powerAim = k; b.classList.add('aim'); S.play('tap');
+  toast(k === 'volley' ? 'Tap where the arrows should fall' : 'Tap the road to call the levy');
+});
+$('b-speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('b-speed').textContent = speed + '×'; $('b-speed').classList.toggle('on', speed > 1); S.play('tap'); });
+$('b-pause').addEventListener('click', () => pause(true));
+function pause(on) { if (mode !== 'battle') return; paused = on; $('t-sound').checked = save.sound; modal('m-pause', on); if (on) S.play('tap'); }
+$('b-resume').addEventListener('click', () => pause(false));
+$('b-restart').addEventListener('click', () => { modal('m-pause', false); startBattle(levelIdx); });
+$('b-quit').addEventListener('click', () => { modal('m-pause', false); paused = false; battle = null; showMap(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'battle' && !battle.result) pause(true); });
+// another device's save (iCloud): keep the best of both
+function mergeSave(other) {
+  if (!other || other.v !== 1) return;
+  for (const id in other.stars || {}) save.stars[id] = Math.max(save.stars[id] || 0, other.stars[id]);
+  for (const k of other.unlocked || []) if (!save.unlocked.includes(k) && WARBANDS[k]) save.unlocked.push(k);
+  for (const k in other.cards || {}) { const a = save.cards[k], b = other.cards[k]; if (a && b && (b.lv > a.lv || (b.lv === a.lv && b.c > a.c))) save.cards[k] = {lv: b.lv, c: b.c}; }
+  persist(); if (screen === 's-map') showMap();
+}
+root.MusterNative = {pause: () => { if (mode === 'battle' && battle && !battle.result) pause(true); }, resume: () => {}, cloudSave: mergeSave};
+
+// wave buttons at each road entrance
+function updateWaveButtons() {
+  const box = $('wavebtns');
+  const show = battle && battle.canCallWave() && mode === 'battle';
+  if (!show) { if (box.childElementCount) box.innerHTML = ''; return; }
+  const bonus = battle.waveBonus();
+  const lab = battle.wave === 0 ? 'Start!' : 'Next wave' + (bonus ? ' +' + bonus : '');
+  const want = battle.paths.map((p, i) => {
+    // first on-screen point of each road, nudged inside
+    const q = p.pts.find(v => v[0] > 30 && v[0] < 1250 && v[1] > 30 && v[1] < 570) || p.pts[0];
+    const [sx, sy] = view.toScreen(q[0], q[1]);
+    return [Math.max(50, Math.min(AW - 60, sx)), Math.max(70, Math.min(AH - 50, sy)), i];
+  });
+  // only roads that this next wave uses (all of them for the start)
+  const groups = battle.L.waves[battle.wave] || [];
+  const used = new Set(groups.map(g => Math.min(g[4], battle.paths.length - 1)));
+  const key = lab + want.filter(w => used.has(w[2])).map(w => w.join(',')).join('|');
+  if (box.dataset.key === key) return; box.dataset.key = key;
+  box.innerHTML = want.filter(w => used.has(w[2])).map(([x, y]) => `<button class="wavebtn" style="left:${x}px;top:${y}px" aria-label="${lab}"><span class="disc"><svg viewBox="0 0 32 32"><path d="M6 20 C6 12 12 8 22 8 L26 5 L26 23 L22 20 Z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 20 L10 27 L14 27 L13 20" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span class="lab">${lab}</span></button>`).join('');
+  for (const b of box.querySelectorAll('.wavebtn')) b.addEventListener('click', () => { if (paused) return; if (battle.callWave()) { box.dataset.key = ''; haptic('heavy'); if (hintStep === 'wave') { hintStep = 'later'; setHint(null); } } });
+}
+
+// tutorial hints (level 1, first time)
+let hintStep = null, hintT = 0;
+function setHint(text, wx, wy) {
+  const h = $('hint'); if (!text) { h.hidden = true; return; }
+  h.textContent = text; h.hidden = false;
+  const [x, y] = view.toScreen(wx, wy); h.style.left = Math.max(8, Math.min(AW - 300, x - 110)) + 'px'; h.style.top = Math.max(60, Math.min(AH - 60, y)) + 'px';
+}
+function updateHints(dt) {
+  if (!hintStep || !battle) return;
+  if (hintStep === 'build') { const p = battle.plots.find(q => !q.tower); if (p) setHint('Tap a build spot', p.x, p.y + 26); else setHint(null); }
+  else if (hintStep === 'pick') setHint('Pick a warband', ui.sel ? ui.sel.x : 600, (ui.sel ? ui.sel.y : 300) + 60);
+  else if (hintStep === 'confirm') setHint('Tap it again to build', ui.sel ? ui.sel.x : 600, (ui.sel ? ui.sel.y : 300) + 60);
+  else if (hintStep === 'wave') { if (!$('ring').hidden) { setHint(null); return; } const q = battle.paths[0].pts.find(v => v[0] < 1250); setHint('Build more, then tap the horn', q[0] - 160, q[1] + 50); }
+  else if (hintStep === 'later') { hintT += dt; if (hintT > 6 && battle.towers.length) { const t = battle.towers[0]; setHint('Tap a barracks to upgrade it or move its flag', t.x, t.y + 30); } if (hintT > 13) { setHint(null); hintStep = null; save.hints.tutorial = 1; persist(); } }
+}
+
+// hud
+let lastHud = '';
+function updateHud(force) {
+  if (!battle) return;
+  const s = battle.lives + '|' + battle.gold + '|' + battle.wave;
+  if (force || s !== lastHud) { lastHud = s; $('h-lives').textContent = battle.lives; $('h-gold').textContent = battle.gold; $('h-wave').textContent = 'Wave ' + battle.wave + '/' + battle.waves; refreshRingAfford(); }
+  for (const b of document.querySelectorAll('.power')) {
+    const P = battle.powers[b.dataset.power]; const pct = P.cd > 0 ? (P.cd / P.max * 100) : 0;
+    b.querySelector('.cd').style.setProperty('--p', pct.toFixed(1) + '%'); b.classList.toggle('ready', P.cd <= 0 && ui.powerAim !== b.dataset.power);
+  }
+}
+function handleEvents() {
+  for (const ev of battle.drainEvents()) {
+    switch (ev.k) {
+      case 'build': S.play('build'); haptic('medium'); break;
+      case 'upgrade': S.play('upgrade'); haptic('medium'); break;
+      case 'sell': S.play('sell'); break;
+      case 'wave': S.play('wave'); break;
+      case 'hit': S.play('hit'); break;
+      case 'heavy': S.play('heavy'); break;
+      case 'arrow': S.play('arrow'); break;
+      case 'kill': S.play('kill'); if (ev.big) { S.play('coin'); } break;
+      case 'leak': S.play('leak'); haptic('warning'); view.shake = Math.max(view.shake, 4); break;
+      case 'slam': S.play('slam'); view.shake = Math.max(view.shake, ev.big === 2 ? 9 : 5); haptic('light'); break;
+      case 'volley': S.play('volley'); view.shake = Math.max(view.shake, 3); break;
+      case 'power': S.play('power'); break;
+      case 'fall': S.play('fall'); break;
+      case 'win': case 'lose': setTimeout(() => endBattle(ev.k), 1200); break;
+    }
+  }
+}
+
+// ------------------------------------------------------------ results and war chests
+function rollDraws(n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    let tot = 0; for (const t in TIERS) tot += TIERS[t].w;
+    let r = Math.random() * tot, tier = 'Common'; for (const t in TIERS) { r -= TIERS[t].w; if (r <= 0) { tier = t; break; } }
+    const pool = WARBAND_ORDER.filter(k => WARBANDS[k].tier === tier);
+    const k = pool[Math.floor(Math.random() * pool.length)];
+    out.push(grant(k));
+  }
+  return out;
+}
+function grant(k) {
+  if (!save.unlocked.includes(k)) { save.unlocked.push(k); if (save.loadout.length < 4) save.loadout.push(k); return {k, isNew: true}; }
+  const c = save.cards[k]; if (c.lv >= CARD.max) { return {k, max: true}; }
+  c.c++; let up = false; if (c.c >= CARD.need[c.lv]) { c.c -= CARD.need[c.lv]; c.lv++; up = true; }
+  return {k, up, lv: c.lv};
+}
+const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f2c84b" stroke="#2b1b14" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const STAR_OFF = STAR_SVG.replace('#f2c84b', '#d9c7a3');
+function endBattle(kind) {
+  if (!battle || mode !== 'battle') return;
+  mode = 'result'; closeRing(); cancelAim(); hintStep = null; setHint(null); $('wavebtns').innerHTML = '';
+  const L = LEVELS[levelIdx];
+  const btns = $('r-btns'); $('r-reward').innerHTML = '';
+  if (kind === 'win') {
+    S.play('win'); haptic('success');
+    const prev = save.stars[L.id] || 0, st = battle.stars; const first = !prev;
+    save.stars[L.id] = Math.max(prev, st);
+    $('r-title').textContent = 'Victory!';
+    $('r-sub').textContent = `${battle.lives} of 20 lives left.` + (st < 3 ? ' Lose 2 or fewer for three stars.' : '');
+    $('r-stars').innerHTML = [0, 1, 2].map(i => i < st ? STAR_SVG : STAR_OFF).join('');
+    $('r-stars').querySelectorAll('svg').forEach((s, i) => setTimeout(() => { s.classList.add('in'); if (i < st) S.play('coin'); }, 250 + i * 280));
+    // rewards: a guaranteed recruit on first clear, plus a war chest
+    const draws = []; let newBand = null;
+    if (first && FIRST_CLEAR[L.id] && !save.unlocked.includes(FIRST_CLEAR[L.id])) { newBand = grant(FIRST_CLEAR[L.id]); }
+    const nDraws = first ? 3 : st === 3 && prev < 3 ? 3 : 2;
+    save.pendingChest = (save.pendingChest || 0) + nDraws; // kept until opened, even if the app closes
+    persist();
+    const chest = `<svg class="chest" viewBox="0 0 110 90" role="button" aria-label="Open the war chest"><ellipse cx="55" cy="84" rx="44" ry="5" fill="#000" opacity=".2"/><path d="M10 40 h90 v40 h-90z" fill="#8b5a2b" stroke="#2b1b14" stroke-width="4"/><path d="M10 40 q45 -42 90 0z" fill="#a66a33" stroke="#2b1b14" stroke-width="4"/><path d="M10 52 h90 M10 70 h90" stroke="#e6b845" stroke-width="5"/><rect x="46" y="44" width="18" height="20" rx="3" fill="#f2c84b" stroke="#2b1b14" stroke-width="3"/></svg>`;
+    $('r-reward').innerHTML = (newBand ? `<div class="draw new">${drawCard(newBand)}</div>` : '') + `<div>${chest}<div class="small">Tap the war chest</div></div>`;
+    const ch = $('r-reward').querySelector('.chest');
+    btns.innerHTML = '';
+    const open = () => {
+      S.play('chest'); haptic('success');
+      const res = rollDraws(save.pendingChest || nDraws); save.pendingChest = 0; persist(); track('chest', {draws: res.map(r => r.k).join(',')});
+      ch.parentElement.outerHTML = res.map((r, i) => `<div class="draw${r.isNew ? ' new' : ''}" style="animation-delay:${i * 0.25}s">${drawCard(r)}</div>`).join('');
+      btns.innerHTML = `<button id="r-again">Replay</button><button class="big" id="r-next">${levelIdx + 1 < LEVELS.length ? 'Next level' : 'Map'}</button>`;
+      $('r-again').onclick = () => { modal('m-result', false); startBattle(levelIdx); };
+      $('r-next').onclick = () => { modal('m-result', false); battle = null; if (levelIdx + 1 < LEVELS.length) { showMap(); openMuster(levelIdx + 1); } else showMap(); };
+    };
+    ch.addEventListener('click', open);
+    track('level_win', {level: L.id, stars: st, lives: battle.lives});
+    if (L.id === 3 && first) native({type: 'requestReview'});
+  } else {
+    S.play('lose'); haptic('error');
+    $('r-title').textContent = 'The road has fallen';
+    $('r-sub').textContent = `You held ${battle.wave - 1} of ${battle.waves} waves. Try more longbowmen early, and upgrade before the big waves.`;
+    $('r-stars').innerHTML = '';
+    btns.innerHTML = '<button id="r-map">Map</button><button class="big" id="r-retry">Try again</button>';
+    $('r-retry').onclick = () => { modal('m-result', false); startBattle(levelIdx); };
+    $('r-map').onclick = () => { modal('m-result', false); battle = null; showMap(); };
+    track('level_lose', {level: L.id, wave: battle.wave});
+  }
+  modal('m-result', true);
+}
+function openPendingChest() {
+  if (!(save.pendingChest > 0)) return;
+  $('r-title').textContent = 'Unopened war chest'; $('r-sub').textContent = 'From your last victory.'; $('r-stars').innerHTML = '';
+  $('r-reward').innerHTML = `<svg class="chest" viewBox="0 0 110 90" role="button" aria-label="Open the war chest"><ellipse cx="55" cy="84" rx="44" ry="5" fill="#000" opacity=".2"/><path d="M10 40 h90 v40 h-90z" fill="#8b5a2b" stroke="#2b1b14" stroke-width="4"/><path d="M10 40 q45 -42 90 0z" fill="#a66a33" stroke="#2b1b14" stroke-width="4"/><path d="M10 52 h90 M10 70 h90" stroke="#e6b845" stroke-width="5"/><rect x="46" y="44" width="18" height="20" rx="3" fill="#f2c84b" stroke="#2b1b14" stroke-width="3"/></svg>`;
+  $('r-btns').innerHTML = '';
+  $('r-reward').querySelector('.chest').addEventListener('click', () => {
+    S.play('chest'); haptic('success');
+    const res = rollDraws(save.pendingChest); save.pendingChest = 0; persist();
+    $('r-reward').innerHTML = res.map((r, i) => `<div class="draw${r.isNew ? ' new' : ''}" style="animation-delay:${i * 0.25}s">${drawCard(r)}</div>`).join('');
+    $('r-btns').innerHTML = '<button class="big" id="r-ok">Nice</button>';
+    $('r-ok').onclick = () => { modal('m-result', false); showMap(); };
+  });
+  modal('m-result', true);
+}
+function drawCard(r) {
+  const W = WARBANDS[r.k]; const what = r.isNew ? 'NEW warband!' : r.max ? 'Max level' : r.up ? 'Level up! Lv ' + r.lv : `+1 copy (${save.cards[r.k].c}/${CARD.need[save.cards[r.k].lv]})`;
+  return `<img alt="" src="${artURL(W.bld)}">${W.name}<span class="tag" style="background:${tierCol(W.tier)}">${W.tier}</span><span class="what">${what}</span>`;
+}
+
+// ------------------------------------------------------------ main loop
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  view.shake = Math.max(0, view.shake - dt * 20);
+  if (ui.rallyFlash) { ui.rallyFlash.t -= dt; if (ui.rallyFlash.t <= 0) ui.rallyFlash = null; }
+  if (mode === 'demo' && demo) {
+    demo.step(dt); demo.drainEvents(); if (demo.canCallWave() && demo.enemies.length < 6) { if (demo.wave >= demo.waves) startDemo(); else demo.callWave(); }
+    if (demo.result) startDemo();
+    demo.lives = 20; view.draw({});
+  } else if ((mode === 'battle' || mode === 'result') && battle) {
+    if (!paused) battle.step(dt * speed);
+    handleEvents(); view.draw(ui); updateHud(); updateWaveButtons(); updateHints(dt);
+  }
+  for (const a of anims) a(dt, now / 1000);
+  requestAnimationFrame(frame);
+}
+
+// ------------------------------------------------------------ boot
+function boot() {
+  R.measureArt();
+  layout(); root.addEventListener('resize', layout);
+  if (root.visualViewport) root.visualViewport.addEventListener('resize', layout);
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  showTitle();
+  requestAnimationFrame(frame);
+  native({type: 'ready'}); track('app_open');
+  // test hook: ?level=N jumps straight into a battle
+  const q = new URLSearchParams(location.search);
+  if (q.get('level')) { const i = +q.get('level') - 1; save.loadout = save.loadout.length ? save.loadout : ['levy', 'archery', 'privateer']; startBattle(i); }
+  root.__muster = {get battle() { return battle; }, save: () => save, startBattle, showMap, showBands, openMuster, view, ui, grant, persist};
+}
+if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(boot); else boot();
+})(this);
+
+</script>
+</body>
+</html>

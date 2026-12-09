@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3a2518">
+<title>Muster – Test Build</title>
+<meta name="claude:search" content="Muster, a playable tower defense test build: build barracks of historical warriors (longbowmen, Norman knights, Vikings, Landsknechts, Aztec and Comanche warriors) to hold roads against jackal raiders and clay colossi. Six levels, stars, a warband collection and war chests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-label="Battlefield"></canvas>
+
+  <div id="hud" hidden>
+    <div class="chips">
+      <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#d9483b" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/></svg><span id="h-lives">20</span></div>
+      <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f2c84b" stroke="#2b1b14" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#b58a1c" stroke-width="2"/></svg><span id="h-gold">0</span></div>
+      <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-3 4 3 4H6" fill="#b8342c" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="h-wave">Wave 0/6</span></div>
+    </div>
+    <div class="tr">
+      <button class="round" id="b-speed" aria-label="Game speed">1×</button>
+      <button class="round" id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#2b1b14" stroke-width="4" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="powers">
+      <button class="power" data-power="volley" aria-label="Arrow volley"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round"><path d="M10 6 L18 26 M18 4 L26 24 M26 6 L32 20" /><path d="M16 22 l2 6 l3 -5 M24 20 l2 6 l3 -5 M30 16 l2 6 l3 -5" fill="#dfe5ea" stroke-linejoin="round"/></g><ellipse cx="22" cy="33" rx="13" ry="3.5" fill="#000" opacity=".2"/></svg><span class="cd"></span></button>
+      <button class="power" data-power="levy" aria-label="Call the levy"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#2b1b14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 36 L26 6" stroke="#6e4527" stroke-width="5"/><path d="M14 36 L26 6"/><path d="M20 8 L26 6 L28 12 M23 2 L26 6 M29 4 L26 6" fill="none" stroke="#7f8a94" stroke-width="3"/></g></svg><span class="cd"></span></button>
+    </div>
+  </div>
+  <div id="wavebtns"></div>
+  <div id="ring" hidden></div>
+  <div id="tip" hidden></div>
+  <div id="hint" hidden></div>
+
+  <!-- screens -->
+  <section class="screen" id="s-title" hidden>
+    <div class="title-art"><canvas id="title-cv"></canvas></div>
+    <div class="title-box">
+      <h1>Muster</h1>
+      <p class="sub">Warbands of History</p>
+      <button class="big" id="b-play">Play</button>
+    </div>
+    <p class="ver" id="ver"></p>
+  </section>
+
+  <section class="screen" id="s-map" hidden>
+    <div class="topbar">
+      <div class="chip star-chip"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/></svg><span id="m-stars">0/18</span></div>
+      <button class="tab" id="b-bands">Warbands</button>
+      <button class="round" id="b-settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="#2b1b14" stroke-width="2.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="mapwrap"><svg id="mapsvg" viewBox="0 0 1280 600" preserveAspectRatio="xMidYMid meet"></svg></div>
+  </section>
+
+  <section class="screen" id="s-bands" hidden>
+    <div class="topbar">
+      <button class="round" id="b-bands-back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#2b1b14" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2>Warbands</h2>
+      <p class="bands-note">Clear levels and open war chests to recruit more. Copies raise a warband's level.</p>
+    </div>
+    <div id="cards"></div>
+  </section>
+
+  <div class="modal" id="m-muster" hidden>
+    <div class="panel wide">
+      <button class="x" data-close aria-label="Close">×</button>
+      <h2 id="mu-name"></h2>
+      <p id="mu-blurb" class="blurb"></p>
+      <div class="mu-row">
+        <div class="mu-col">
+          <h3>Your warbands <span class="small">(pick 4)</span></h3>
+          <div id="mu-pick"></div>
+        </div>
+        <div class="mu-col foes">
+          <h3>Foes</h3>
+          <div id="mu-foes"></div>
+        </div>
+      </div>
+      <button class="big" id="b-go">To battle!</button>
+    </div>
+  </div>
+
+  <div class="modal" id="m-pause" hidden>
+    <div class="panel">
+      <h2>Paused</h2>
+      <button class="big" id="b-resume">Resume</button>
+      <div class="row"><button id="b-restart">Restart</button><button id="b-quit">Map</button></div>
+      <label class="toggle"><input type="checkbox" id="t-sound" checked> Sound</label>
+    </div>
+  </div>
+
+  <div class="modal" id="m-settings" hidden>
+    <div class="panel">
+      <button class="x" data-close aria-label="Close">×</button>
+      <h2>Settings</h2>
+      <label class="toggle"><input type="checkbox" id="t-sound2" checked> Sound</label>
+      <label class="toggle"><input type="checkbox" id="t-haptics" checked> Vibration</label>
+      <button id="b-reset" class="danger">Reset progress</button>
+      <p class="small" id="set-ver"></p>
+    </div>
+  </div>
+
+  <div class="modal" id="m-result" hidden>
+    <div class="panel">
+      <h2 id="r-title">Victory!</h2>
+      <div id="r-stars"></div>
+      <p id="r-sub" class="blurb"></p>
+      <div id="r-reward"></div>
+      <div class="row" id="r-btns"></div>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+</div>
+<div id="rotate" hidden><div>Turn your phone sideways</div></div>
+
+<script src="units.js"></script>
+<script src="art.js"></script>
+<script src="data.js"></script>
+<script src="path.js"></script>
+<script src="engine.js"></script>
+<script src="render.js"></script>
+<script src="sound.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
