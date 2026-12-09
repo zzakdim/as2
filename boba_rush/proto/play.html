@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Magic Boba: Rush Hour</title>
+<meta name="claude:search" content="A mobile café time-management game prototype: take orders from cute night-café regulars, pour tea and milk to the ticket line, add toppings, cook pearls, shake and serve before customers get impatient. Dark pink twilight look with emoji customers. A restaurant-rush, serve-the-order cooking game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+  /* Sakura Twilight, the same look as Magic Boba, so the two games read as one café. */
+  :root {
+    --bg: #2a1b2c; --panel: #3a2639; --panel-edge: #5e3f5a; --text: #fbe9f0; --muted: #c9a2b5;
+    --accent: #ff8fb3; --good: #7fe0a4; --warn: #ffcf5a; --bad: #ff7a7a; --gold: #ffcf5a;
+    --cta: linear-gradient(180deg, #ff9fc0, #e8608f); --btn: linear-gradient(180deg, #4a3048, #382437);
+    --card: linear-gradient(180deg, #4a3048, #382437);
+    --glass: rgba(255,230,240,.13); --glass-edge: rgba(255,236,244,.85);
+    --counter: linear-gradient(180deg, #e8a9c0, #b97391);
+    --font: "Baloo 2", "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden;
+    -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  body { background:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255,240,250,.7), transparent),
+    radial-gradient(1px 1px at 33% 9%, rgba(255,240,250,.55), transparent),
+    radial-gradient(1.4px 1.4px at 58% 22%, rgba(255,240,250,.6), transparent),
+    radial-gradient(1px 1px at 81% 7%, rgba(255,240,250,.5), transparent),
+    radial-gradient(60% 40% at 15% 0%, rgba(255,150,190,.20), transparent 70%),
+    radial-gradient(50% 40% at 90% 18%, rgba(170,150,255,.16), transparent 70%),
+    linear-gradient(180deg, #3b263c 0%, #1f1422 100%); }
+  #app { position: relative; height: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  .btn { background: var(--btn); border: 1.5px solid var(--panel-edge); border-radius: 14px; padding: 8px 14px; font-weight: 700; }
+  .btn:active { transform: translateY(1px) scale(.98); }
+  .btn.cta { background: var(--cta); border-color: transparent; color: #fff; text-shadow: 0 1px 0 rgba(120,20,60,.4); box-shadow: 0 4px 0 #a8406a; }
+  .btn.cta:active { box-shadow: 0 2px 0 #a8406a; transform: translateY(2px); }
+  .btn[disabled] { opacity: .4; pointer-events: none; }
+  .screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .screen.on { display: flex; }
+  .muted { color: var(--muted); }
+
+  /* ---- title ---- */
+  #title { align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+  .logo { font-size: 46px; line-height: .95; font-weight: 800; letter-spacing: -.5px;
+    background: linear-gradient(180deg, #fff, #ffc2d8); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 #b8507c); }
+  .logo small { display: block; font-size: 22px; letter-spacing: 2px; margin-top: 6px; }
+  .title-cast { font-size: 34px; letter-spacing: 4px; }
+  .title-stats { color: var(--muted); font-size: 15px; }
+  #title .btn.cta { font-size: 24px; padding: 12px 34px; border-radius: 18px; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* ---- top bar ---- */
+  .top { display: flex; align-items: center; gap: 10px; padding: 8px 12px 6px; font-weight: 700; }
+  .top .day { font-size: 18px; }
+  .top .left { flex: 1; height: 10px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .top .left i { display: block; height: 100%; background: linear-gradient(90deg, #ffb3cc, #ff7fa8, #ffcf5a); transition: width .3s; }
+  .coins { background: rgba(0,0,0,.25); border-radius: 12px; padding: 2px 10px; }
+  .pause { width: 34px; height: 34px; border-radius: 10px; }
+
+  /* ---- station area ---- */
+  .stage { position: relative; flex: 1; min-height: 0; margin: 0 10px; border-radius: 22px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border: 1.5px solid var(--panel-edge); }
+  .station { position: absolute; inset: 0; display: none; flex-direction: column; padding: 10px; }
+  .station.on { display: flex; }
+  .hint { min-height: 24px; font-size: 15px; color: var(--warn); text-align: center; font-weight: 600; }
+  .st-title { font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); text-align: center; }
+
+  /* counter */
+  .shopfront { flex: 1; position: relative; display: flex; flex-direction: column; }
+  .wall { flex: 1; position: relative; }
+  .lamp { position: absolute; top: 0; width: 2px; height: 34px; background: rgba(255,255,255,.25); }
+  .lamp::after { content: ""; position: absolute; left: -9px; top: 32px; width: 20px; height: 14px; border-radius: 10px 10px 4px 4px;
+    background: #ffcf5a; box-shadow: 0 0 22px 8px rgba(255,207,90,.35); }
+  .queue { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 0 10px; }
+  .guest { position: relative; font-size: 64px; line-height: 1; transition: transform .3s; animation: bob 1.8s ease-in-out infinite; }
+  .guest.back { font-size: 40px; opacity: .8; animation-delay: .4s; }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+  .bubble { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: #fff; color: #5b3a44; border-radius: 14px;
+    font-size: 15px; font-weight: 700; padding: 4px 10px; white-space: nowrap; margin-bottom: 4px; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  .counter-top { height: 26px; background: var(--counter); border-radius: 8px 8px 0 0; box-shadow: 0 -2px 0 #ffd6e4 inset; }
+  .counter-front { height: 54px; background: linear-gradient(180deg, #8f5370, #6c3b55); display: flex; align-items: center; justify-content: center; }
+  .seats { display: flex; gap: 8px; justify-content: center; padding: 8px 0 2px; min-height: 64px; flex-wrap: wrap; }
+  .seat { position: relative; width: 52px; text-align: center; font-size: 30px; line-height: 1.1; }
+  .seat .ring { position: absolute; inset: -2px 4px auto; height: 44px; border-radius: 50%; }
+  .seat small { display: block; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .seats-label { text-align: center; font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+  /* cups */
+  .cup { position: relative; width: 120px; height: 190px; border: 3px solid var(--glass-edge); border-top: 0; border-radius: 6px 6px 30px 30px;
+    background: var(--glass); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 24px rgba(0,0,0,.35); }
+  .cup::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,.35) 0 9%, transparent 28% 74%, rgba(60,10,40,.16)); pointer-events: none; }
+  .cup .layer { position: absolute; left: 0; right: 0; bottom: 0; transition: height .05s linear; }
+  .cup .layer.tea { z-index: 1; } .cup .layer.milk { z-index: 2; }
+  .cup .tops { position: absolute; left: 6px; right: 6px; bottom: 4px; display: flex; flex-wrap: wrap-reverse; gap: 2px; z-index: 3; justify-content: center; }
+  .cup .tops i { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset -2px -2px 0 rgba(0,0,0,.25), inset 2px 2px 0 rgba(255,255,255,.3); }
+  .cup .tops i.jelly { border-radius: 3px; width: 14px; height: 10px; opacity: .9; }
+  .cup .tops i.pudding { border-radius: 4px; width: 18px; height: 12px; }
+  .cup .ice { position: absolute; z-index: 4; width: 22px; height: 22px; border-radius: 5px; background: rgba(230,245,255,.55); border: 1.5px solid rgba(255,255,255,.8); }
+  .cup .lid { position: absolute; top: 0; left: -3px; right: -3px; height: 12px; background: linear-gradient(180deg, #ffd0e0, #ff9fc0); z-index: 6; display: none; }
+  .cup.sealed .lid { display: block; }
+  .cup .straw { position: absolute; z-index: 5; left: 58%; top: -40px; width: 10px; height: 120px; display: none;
+    background: repeating-linear-gradient(180deg, #fff 0 5px, #8fd3ff 5px 10px); border-radius: 4px; transform: rotate(8deg); }
+  .cup.sealed .straw { display: block; }
+  .cup-wrap { position: relative; padding-top: 40px; display: flex; justify-content: center; }
+  .cup.small { width: 84px; height: 133px; border-radius: 5px 5px 22px 22px; }
+  .cup.tiny { width: 30px; height: 46px; border-width: 2px; border-radius: 3px 3px 9px 9px; }
+  .line { position: absolute; left: -4px; right: -4px; height: 0; border-top: 2px dashed; z-index: 7; }
+  .shake-anim { animation: shake .45s ease-in-out 2; }
+  @keyframes shake { 25% { transform: rotate(-14deg) translateY(-6px); } 75% { transform: rotate(14deg) translateY(-6px); } }
+
+  /* ticket */
+  .ticket { background: #fff8ef; color: #5b3a44; border-radius: 10px; padding: 8px 10px; font-weight: 700; font-size: 14px; box-shadow: 0 4px 0 rgba(0,0,0,.25);
+    position: relative; }
+  .ticket::before { content: ""; position: absolute; top: -5px; left: 10px; right: 10px; height: 10px;
+    background: radial-gradient(circle at 5px 0, transparent 5px, #fff8ef 5.5px) 0 0 / 12px 10px repeat-x; }
+  .ticket .who { font-size: 26px; line-height: 1; }
+  .ticket .ln { display: flex; align-items: center; gap: 6px; line-height: 1.35; }
+  .ticket .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.25); flex: none; }
+  .ticket .wrap { display: flex; gap: 10px; align-items: flex-end; }
+  .ticket .cup { --glass: #fde9ef; --glass-edge: #c98aa2; box-shadow: none; }
+  .ticket .cup::after { display: none; }
+
+  /* brew */
+  .bench { flex: 1; display: flex; gap: 10px; align-items: center; justify-content: center; min-height: 0; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 4px 0; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 20px; background: var(--btn); border: 1.5px solid var(--panel-edge); font-weight: 700; font-size: 14px; }
+  .chip .dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5); }
+  .chip.sel { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+  .pour { width: 100%; font-size: 22px; padding: 14px; margin-top: 6px; touch-action: none; }
+  .pour.on { filter: brightness(1.15); transform: scale(.98); }
+  .tools { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
+  .tools .btn { font-size: 14px; padding: 6px 12px; }
+
+  /* toppings */
+  .jars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+  .jar { padding: 8px; border-radius: 16px; background: var(--btn); border: 1.5px solid var(--panel-edge); display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; text-align: left; }
+  .jar .blob { width: 26px; height: 26px; border-radius: 50%; flex: none; box-shadow: inset -3px -3px 0 rgba(0,0,0,.25), inset 3px 3px 0 rgba(255,255,255,.3); }
+  .jar small { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .pot { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: rgba(0,0,0,.2); margin-top: 8px; }
+  .pot .icon { font-size: 30px; position: relative; }
+  .pot .bar { flex: 1; height: 14px; border-radius: 8px; background: rgba(255,255,255,.1); position: relative; overflow: hidden; }
+  .pot .bar i { position: absolute; top: 0; bottom: 0; left: 0; background: #ffcf5a; }
+  .pot .bar b { position: absolute; top: 0; bottom: 0; background: rgba(127,224,164,.45); border-left: 2px solid var(--good); border-right: 2px solid var(--good); }
+  .pot .state { width: 64px; font-size: 13px; font-weight: 700; text-align: center; }
+  .steam { position: absolute; left: 50%; top: -8px; font-size: 14px; animation: steam 1.2s ease-out infinite; opacity: 0; }
+  @keyframes steam { 0% { opacity: .8; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -16px); } }
+
+  /* shake */
+  .meter { position: relative; height: 34px; border-radius: 17px; background: linear-gradient(90deg, #ff7a7a, #ffcf5a 30%, #7fe0a4 41% 59%, #ffcf5a 70%, #ff7a7a); margin: 10px 6px; border: 2px solid rgba(255,255,255,.6); }
+  .meter .zone { position: absolute; top: -4px; bottom: -4px; border: 2px solid #fff; border-radius: 8px; }
+  .meter .needle { position: absolute; top: -8px; bottom: -8px; width: 6px; margin-left: -3px; background: #fff; border-radius: 3px; box-shadow: 0 0 0 2px #5b3a44; }
+
+  /* rail + tabs */
+  .rail { display: flex; gap: 8px; padding: 10px 10px 4px; overflow-x: auto; min-height: 76px; align-items: flex-end; }
+  .rail:empty::before { content: "Tickets show up here when you take orders"; color: var(--muted); font-size: 13px; margin: auto; }
+  .tk { flex: none; display: flex; align-items: center; gap: 6px; background: #fff8ef; color: #5b3a44; border-radius: 10px; padding: 5px 8px; font-weight: 800; font-size: 13px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.3); position: relative; border: 2px solid transparent; }
+  .tk.active { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 7px 0 rgba(0,0,0,.3), 0 0 0 3px rgba(255,143,179,.4); }
+  .tk .e { font-size: 24px; }
+  .tk .pat { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 3px; border-radius: 2px; }
+  .tk .steps { font-size: 11px; color: #a07080; display: block; letter-spacing: 1px; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px 10px 10px; }
+  .tab { position: relative; padding: 6px 2px; border-radius: 14px; background: var(--btn); border: 1.5px solid var(--panel-edge); font-weight: 700; font-size: 13px; line-height: 1.1; }
+  .tab span { display: block; font-size: 22px; }
+  .tab.on { background: var(--cta); border-color: transparent; color: #fff; }
+  .tab .badge { position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px; font-size: 12px; line-height: 20px; background: var(--warn); color: #3b263c; font-weight: 800; padding: 0 5px; }
+  .tab .badge.good { background: var(--good); } .tab .badge.bad { background: var(--bad); color: #fff; }
+
+  /* overlays */
+  .overlay { position: absolute; inset: 0; background: rgba(20,10,22,.7); display: none; align-items: center; justify-content: center; z-index: 20; padding: 18px; }
+  .overlay.on { display: flex; }
+  .card { width: 100%; max-width: 380px; background: var(--card); border: 1.5px solid var(--panel-edge); border-radius: 24px; padding: 18px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,.45); animation: pop .25s ease-out; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+  .card h2 { margin: 0 0 4px; font-size: 26px; }
+  .card .big { font-size: 60px; line-height: 1; }
+  .card .say { font-style: italic; color: var(--muted); margin: 4px 0 8px; }
+  .bars { text-align: left; margin: 8px 0; }
+  .bars .b { display: grid; grid-template-columns: 74px 1fr 36px; gap: 8px; align-items: center; font-size: 14px; font-weight: 700; margin: 4px 0; }
+  .bars .b > div { height: 12px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .bars .b > div i { display: block; height: 100%; border-radius: 6px; }
+  .stars { font-size: 30px; letter-spacing: 4px; }
+  .tip { font-size: 22px; font-weight: 800; color: var(--gold); }
+  .card .btn { margin-top: 8px; }
+  .shop-list { text-align: left; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .shop-item { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.2); border-radius: 14px; padding: 8px 10px; }
+  .shop-item div { flex: 1; } .shop-item b { display: block; } .shop-item small { color: var(--muted); }
+  .adsim { font-size: 20px; font-weight: 800; }
+  .float { position: absolute; z-index: 30; font-weight: 800; font-size: 22px; color: var(--gold); pointer-events: none; animation: rise 1s ease-out forwards; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  @keyframes rise { to { transform: translateY(-50px); opacity: 0; } }
+  .toast { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); background: #fff; color: #5b3a44; border-radius: 14px; padding: 6px 14px; font-weight: 700; z-index: 25; display: none; box-shadow: 0 4px 0 rgba(0,0,0,.25); white-space: nowrap; }
+  .toast.on { display: block; animation: pop .2s ease-out; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Title -->
+  <section class="screen on" id="title">
+    <div class="logo">Magic Boba<small>RUSH HOUR</small></div>
+    <div class="title-cast" id="titleCast">🐱🧙</div>
+    <div class="title-stats" id="titleStats"></div>
+    <button class="btn cta" id="startBtn">Open the café</button>
+    <div class="row"><button class="btn" id="shopBtn">🛠️ Upgrades</button></div>
+    <div class="muted" style="font-size:13px;max-width:300px">Take orders, pour, top, shake and serve before your guests get grumpy.</div>
+  </section>
+
+  <!-- Game -->
+  <section class="screen" id="game">
+    <div class="top">
+      <span class="day" id="dayLbl">Day 1</span>
+      <span class="left" title="Customers left today"><i id="leftBar" style="width:0%"></i></span>
+      <span class="coins">🪙 <b id="coinLbl">0</b></span>
+      <button class="btn pause" id="pauseBtn" aria-label="Pause">❚❚</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="station on" id="st-counter">
+        <div class="hint" id="hint-counter"></div>
+        <div class="shopfront">
+          <div class="wall"><span class="lamp" style="left:22%"></span><span class="lamp" style="left:50%"></span><span class="lamp" style="left:78%"></span>
+            <div class="queue" id="queue"></div></div>
+          <div class="counter-top"></div>
+          <div class="counter-front"><button class="btn cta" id="takeBtn">Take order</button></div>
+          <div class="seats-label">WAITING FOR DRINKS</div>
+          <div class="seats" id="seats"></div>
+        </div>
+      </div>
+      <div class="station" id="st-brew">
+        <div class="hint" id="hint-brew"></div>
+        <div class="bench"><div class="cup-wrap"><div class="cup" id="brewCup"></div></div><div id="brewTicket"></div></div>
+        <div class="chips" id="teaChips"></div>
+        <div class="chips" id="milkChips"></div>
+        <div class="chips" id="iceChips"></div>
+        <button class="btn cta pour" id="pourBtn">Hold to pour</button>
+        <div class="tools"><button class="btn" id="dumpBtn">🗑️ Dump</button></div>
+      </div>
+      <div class="station" id="st-tops">
+        <div class="hint" id="hint-tops"></div>
+        <div class="bench"><div class="cup-wrap"><div class="cup small" id="topsCup"></div></div><div id="topsTicket"></div></div>
+        <div class="jars" id="jars"></div>
+        <div class="pot" id="pot"><span class="icon">🍲<span class="steam" id="steam" hidden>〰️</span></span>
+          <span class="bar"><b id="potZone"></b><i id="potFill"></i></span>
+          <span class="state" id="potState"></span><button class="btn" id="potBtn"></button></div>
+        <div class="tools"><button class="btn" id="unscoopBtn">↩️ Take out last scoop</button></div>
+      </div>
+      <div class="station" id="st-serve">
+        <div class="hint" id="hint-serve"></div>
+        <div class="bench"><div class="cup-wrap"><div class="cup" id="serveCup"></div></div><div id="serveTicket"></div></div>
+        <div class="meter" id="meter"><div class="zone" id="zone"></div><div class="needle" id="needle"></div></div>
+        <div class="row"><button class="btn cta" id="shakeBtn" style="font-size:20px;padding:10px 24px">Shake!</button>
+          <button class="btn cta" id="serveBtn" style="font-size:20px;padding:10px 24px">Serve</button></div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div class="rail" id="rail"></div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-st="counter"><span>🛎️</span>Counter<i class="badge" hidden></i></button>
+      <button class="tab" data-st="brew"><span>🫖</span>Brew<i class="badge" hidden></i></button>
+      <button class="tab" data-st="tops"><span>🧋</span>Toppings<i class="badge" hidden></i></button>
+      <button class="tab" data-st="serve"><span>🥤</span>Shake<i class="badge" hidden></i></button>
+    </div>
+  </section>
+
+  <div class="overlay" id="ov"><div class="card" id="ovCard"></div></div>
+</div>
+
+<script src="engine.js"></script>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const TEA = Object.fromEntries(Rush.TEAS.map((t) => [t.id, t]));
+const MILK = Object.fromEntries(Rush.MILKS.map((t) => [t.id, t]));
+const TOP = Object.fromEntries(Rush.TOPPINGS.map((t) => [t.id, t]));
+const WHO = Object.fromEntries(Rush.REGULARS.map((t) => [t.id, t]));
+const params = new URLSearchParams(location.search);
+const MANUAL = params.has('manual');   // tests drive the clock with __rush.tick(dt)
+
+// ---- Native bridge (same protocol as Magic Boba's iOS shell) -------------------------------
+const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.boba;
+const post = (msg) => { try { native && native.postMessage(msg); } catch (e) {} };
+const adWaiters = {};
+let adSeq = 0;
+window.BobaNative = { adResult(id, ok) { const f = adWaiters[id]; delete adWaiters[id]; f && f(!!ok); }, pause() { setPaused(true); }, resume() {} };
+function showAd(kind, placement) {
+  return new Promise((res) => {
+    const id = 'ad' + (++adSeq);
+    adWaiters[id] = res;
+    if (native) { post({ type: kind === 'rewarded' ? 'showRewardedAd' : 'showInterstitial', id, placement }); return; }
+    // browser: a short simulated ad
+    const prev = $('#ovCard').innerHTML, wasOn = $('#ov').classList.contains('on');
+    openCard(`<div class="adsim">📺 Ad (simulated)</div><p class="muted">${kind === 'rewarded' ? 'Rewarded video' : 'Interstitial'} · ${placement}</p>`);
+    setTimeout(() => { if (wasOn) openCard(prev); else closeCard(); window.BobaNative.adResult(id, true); }, MANUAL ? 0 : 1200);
+  });
+}
+
+// ---- Save ----------------------------------------------------------------------------------
+const SAVE_KEY = 'bobaRush.v1';
+const Save = {
+  d: null,
+  load() {
+    let raw = window.__BOBA_SAVE__ || null;
+    if (!raw) try { raw = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+    const d = { day: 1, coins: 0, upgrades: {}, served: 0, perfect: 0, best: 0, seed: (Date.now() % 100000) | 0, noAds: false };
+    if (raw && typeof raw === 'object') {
+      if (raw.day >= 1) d.day = raw.day | 0;
+      if (raw.coins >= 0) d.coins = raw.coins | 0;
+      if (raw.upgrades && typeof raw.upgrades === 'object') for (const u of Rush.UPGRADES) d.upgrades[u.id] = Math.min(u.max, raw.upgrades[u.id] | 0);
+      for (const k of ['served', 'perfect', 'best', 'seed']) if (raw[k] >= 0) d[k] = raw[k] | 0;
+      d.noAds = !!raw.noAds;
+    }
+    if (params.has('seed')) d.seed = +params.get('seed');
+    if (params.has('day')) d.day = +params.get('day');
+    this.d = d;
+  },
+  write() {
+    const json = JSON.stringify(this.d);
+    try { localStorage.setItem(SAVE_KEY, json); } catch (e) {}
+    post({ type: 'save', json });
+  },
+};
+Save.load();
+
+// ---- Sound (tiny synth) --------------------------------------------------------------------
+let ac = null;
+function beep(freq, dur, type, vol) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq; g.gain.value = vol || 0.06;
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.12));
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + (dur || 0.12));
+  } catch (e) {}
+}
+const sfx = {
+  tap: () => beep(660, 0.06, 'triangle'),
+  ding: () => { beep(880, 0.15); setTimeout(() => beep(1320, 0.2), 90); },
+  coin: () => { beep(1200, 0.08, 'square', 0.03); setTimeout(() => beep(1600, 0.1, 'square', 0.03), 70); },
+  bad: () => beep(180, 0.2, 'sawtooth', 0.04),
+  plop: () => beep(300 + Math.random() * 120, 0.07, 'sine', 0.08),
+};
+const haptic = (kind) => post({ type: 'haptic', kind });
+
+// ---- Day state -----------------------------------------------------------------------------
+let S = null;   // the running day
+function newDay() {
+  const sv = Save.d;
+  const plan = Rush.makeDay(sv.day, sv.seed);
+  S = {
+    day: sv.day, plan, time: 0, next: 0, queue: [], tickets: [], active: null, done: [], tips: 0, tid: 0,
+    pot: { start: null }, pearls: { stock: 0, q: 1 }, pouring: false, station: 'counter', paused: false,
+    needleT: 0, shaking: false, chimed: false, adDoubled: false, over: false,
+  };
+  $('#dayLbl').textContent = 'Day ' + S.day;
+  showScreen('game'); go('counter'); render();
+}
+const activeTicket = () => S && S.tickets.find((t) => t.id === S.active);
+const emptyDrink = () => ({ tea: null, teaAt: 0, milk: null, milkAt: 0, ice: 0, toppings: {}, pearlQ: null, shake: null, scoops: [] });
+
+function tick(dt) {
+  if (!S || S.paused || S.over) return;
+  S.time += dt;
+  // arrivals: at most 4 waiting at the counter; the rest are held back a little
+  while (S.next < S.plan.arrivals.length && S.plan.arrivals[S.next].at <= S.time && S.queue.length < 4) {
+    const a = S.plan.arrivals[S.next++];
+    S.queue.push({ order: a.order, arrived: S.time });
+    if (S.station !== 'counter') flashBadge('counter');
+  }
+  // pouring
+  const t = activeTicket();
+  if (S.pouring && t && !t.sealed) {
+    const d = t.drink, add = Rush.BAL.pourRate * dt;
+    if (S.pourWhat === 'milk') d.milkAt = Math.min(1, Math.max(d.milkAt, d.teaAt) + add);
+    else d.teaAt = Math.min(1, d.teaAt + add);
+    if (Math.max(d.teaAt, d.milkAt) >= 1) { S.pouring = false; toast('Whoa, it\'s full!'); sfx.bad(); }
+  }
+  // pearl pot
+  if (S.pot.start != null) {
+    const st = Rush.pearlState(S.time - S.pot.start);
+    if (st === 'perfect' && !S.chimed) { S.chimed = true; if (Save.d.upgrades.timer) { sfx.ding(); toast('Pearls are perfect!'); } }
+  }
+  // shake needle
+  S.needleT += dt;
+  // day over?
+  if (S.next >= S.plan.arrivals.length && !S.queue.length && !S.tickets.length && !S.over) { S.over = true; setTimeout(endDay, MANUAL ? 0 : 700); }
+  render();
+}
+
+// ---- Actions -------------------------------------------------------------------------------
+function takeOrder() {
+  if (!S.queue.length) return;
+  const g = S.queue.shift();
+  const t = { id: ++S.tid, order: g.order, arrived: g.arrived, drink: emptyDrink(), sealed: false };
+  S.tickets.push(t);
+  if (!S.active) S.active = t.id;
+  sfx.tap(); haptic('select');
+  render();
+}
+function selectTicket(id) { S.active = id; S.pouring = false; sfx.tap(); render(); }
+function chooseTea(id) {
+  const t = activeTicket(); if (!t) return toast('Pick a ticket first');
+  const d = t.drink;
+  if (d.teaAt > 0 && d.tea !== id) return toast('Dump the cup to change tea');
+  d.tea = id; S.pourWhat = 'tea'; sfx.tap(); render();
+}
+function chooseMilk(id) {
+  const t = activeTicket(); if (!t) return toast('Pick a ticket first');
+  const d = t.drink;
+  if (!d.tea || d.teaAt === 0) return toast('Pour the tea first');
+  if (d.milkAt > 0 && d.milk !== id) return toast('Dump the cup to change milk');
+  d.milk = id; S.pourWhat = 'milk'; sfx.tap(); render();
+}
+function chooseIce(n) { const t = activeTicket(); if (!t) return; t.drink.ice = n; sfx.plop(); render(); }
+function pourStart() {
+  const t = activeTicket(); if (!t) return toast('Take an order first');
+  if (t.sealed) return toast('That one is sealed');
+  const d = t.drink;
+  if (S.pourWhat === 'milk' && d.milk) { S.pouring = true; }
+  else if (d.tea) { if (d.milkAt > 0) return toast('Milk is already on top'); S.pourWhat = 'tea'; S.pouring = true; }
+  else return toast('Choose a tea first');
+  haptic('pour'); render();
+}
+function pourEnd() { if (S && S.pouring) { S.pouring = false; sfx.plop(); render(); } }
+function dump() { const t = activeTicket(); if (!t || t.sealed) return; t.drink = emptyDrink(); S.pourWhat = 'tea'; sfx.bad(); render(); }
+function scoop(id) {
+  const t = activeTicket(); if (!t) return toast('Take an order first');
+  if (t.sealed) return toast('That one is sealed');
+  const d = t.drink;
+  if (id === 'pearls') {
+    if (S.pearls.stock <= 0) return toast('No pearls ready. Cook a pot!');
+    S.pearls.stock--; d.pearlQ = d.pearlQ == null ? S.pearls.q : Math.min(d.pearlQ, S.pearls.q);
+  }
+  d.toppings[id] = (d.toppings[id] || 0) + 1; d.scoops.push(id);
+  sfx.plop(); haptic('select'); render();
+}
+function unscoop() {
+  const t = activeTicket(); if (!t || t.sealed || !t.drink.scoops.length) return;
+  const d = t.drink, id = d.scoops.pop();
+  d.toppings[id]--; if (!d.toppings[id]) delete d.toppings[id];
+  if (id === 'pearls') { S.pearls.stock++; if (!d.toppings.pearls) d.pearlQ = null; }
+  sfx.tap(); render();
+}
+function potAction() {
+  if (S.pot.start == null) { S.pot.start = S.time; S.chimed = false; sfx.tap(); haptic('select'); }
+  else {
+    const age = S.time - S.pot.start;
+    if (Rush.pearlState(age) === 'raw') return toast('Still raw, give them a moment');
+    const q = Rush.pearlQuality(age);
+    // fresh pearls replace what's left in the bowl
+    S.pearls = { stock: Rush.BAL.pearlBatch + 4 * (Save.d.upgrades.pot || 0), q };
+    S.pot.start = null; sfx.ding(); toast(q >= 1 ? 'Perfect pearls!' : q > 0.6 ? 'Pearls drained' : 'Mushy pearls…');
+  }
+  render();
+}
+function shake() {
+  const t = activeTicket(); if (!t) return toast('Take an order first');
+  if (!t.drink.tea || !t.drink.teaAt) return toast('Brew the drink first');
+  if (t.sealed) return toast('Already shaken and sealed');
+  const pos = Rush.shakeNeedle(S.needleT, needleSpeed());
+  t.drink.shake = Rush.shakeScore(pos); t.sealed = true;
+  const cup = $('#serveCup'); cup.classList.remove('shake-anim'); void cup.offsetWidth; cup.classList.add('shake-anim');
+  sfx.ding(); haptic('complete');
+  toast(t.drink.shake >= 1 ? 'Perfect shake!' : t.drink.shake > 0.6 ? 'Good shake' : 'Sloppy shake…');
+  render();
+}
+const needleSpeed = () => 0.7 + Math.min(0.5, S.day * 0.04);
+function serve() {
+  const t = activeTicket(); if (!t) return toast('Take an order first');
+  if (!t.sealed) return toast('Shake and seal it first');
+  const waited = S.time - t.arrived;
+  const g = Rush.grade(t.order, t.drink, waited, Save.d.upgrades);
+  S.tickets = S.tickets.filter((x) => x !== t);
+  S.active = S.tickets.length ? S.tickets[0].id : null;
+  S.done.push({ who: t.order.who, ...g }); S.tips += g.tip;
+  Save.d.coins += g.tip; Save.d.served++; if (g.total >= 90) Save.d.perfect++;
+  post({ type: 'track', name: 'serve', props: { day: S.day, total: g.total } });
+  sfx.coin(); haptic(g.stars >= 3 ? 'win' : 'complete');
+  showResult(t, g);
+  render();
+}
+
+// ---- Rendering -----------------------------------------------------------------------------
+function cupHTML(d, opts) {
+  opts = opts || {};
+  let h = '';
+  if (d.tea && d.teaAt > 0) h += `<div class="layer tea" style="height:${d.teaAt * 100}%;background:${TEA[d.tea].color}"></div>`;
+  if (d.milk && d.milkAt > d.teaAt) h += `<div class="layer milk" style="height:${d.milkAt * 100}%;background:linear-gradient(180deg, ${MILK[d.milk].color}, ${MILK[d.milk].color}cc 60%, ${TEA[d.tea] ? TEA[d.tea].color : '#fff'})"></div>`;
+  if (!opts.noTops) {
+    h += '<div class="tops">' + (d.scoops || []).map((id) => {
+      const n = id === 'pearls' ? 3 : 2;
+      return Array.from({ length: n }, () => `<i class="${id}" style="background:${TOP[id].color}"></i>`).join('');
+    }).join('') + '</div>';
+  }
+  for (let i = 0; i < (d.ice || 0) * 2; i++) h += `<span class="ice" style="left:${14 + (i * 37) % 70}%;bottom:${Math.max(18, (d.milkAt || d.teaAt) * 100 - 14 - (i % 2) * 12)}%;transform:rotate(${i * 23}deg)"></span>`;
+  if (opts.lines) {
+    const o = opts.lines;
+    h += `<div class="line" style="bottom:${o.teaTo * 100}%;border-color:${TEA[o.tea].color}"></div>`;
+    if (o.milk) h += `<div class="line" style="bottom:${o.milkTo * 100}%;border-color:#c98aa2"></div>`;
+  }
+  h += '<div class="lid"></div><div class="straw"></div>';
+  return h;
+}
+function ticketHTML(t) {
+  const o = t.order, w = WHO[o.who];
+  const ice = o.ice ? '🧊'.repeat(o.ice) : 'No ice';
+  const tops = Object.entries(o.toppings).map(([id, n]) => `<div class="ln"><span class="dot" style="background:${TOP[id].color}"></span>${n}× ${TOP[id].name}</div>`).join('');
+  const linesCup = { tea: o.tea, teaAt: 0, ice: 0, toppings: {} };
+  return `<div class="ticket"><div class="wrap"><div class="who">${w.emoji}</div><div>
+    <div class="ln"><span class="dot" style="background:${TEA[o.tea].color}"></span>${TEA[o.tea].name}</div>
+    <div class="ln"><span class="dot" style="background:${o.milk ? MILK[o.milk].color : 'transparent'}"></span>${o.milk ? MILK[o.milk].name : 'No milk'}</div>
+    ${S.day >= Rush.ICE_FROM_DAY ? `<div class="ln">${ice}</div>` : ''}${tops}</div>
+    <div class="cup tiny" style="width:40px;height:63px">${cupHTML(linesCup, { lines: o, noTops: true })}</div></div></div>`;
+}
+let lastSig = {};
+function setHTML(node, html) { if (lastSig[node.id] !== html) { lastSig[node.id] = html; node.innerHTML = html; } }
+
+function render() {
+  if (!S) return;
+  const t = activeTicket();
+  const total = S.plan.arrivals.length;
+  $('#leftBar').style.width = (S.done.length / total * 100) + '%';
+  $('#coinLbl').textContent = Save.d.coins;
+  const day1 = S.day === 1;
+
+  // counter
+  setHTML($('#queue'), S.queue.map((g, i) => {
+    const w = WHO[g.order.who];
+    return `<div class="guest${i ? ' back' : ''}">${i === 0 ? '<span class="bubble">Hi! Order, please?</span>' : ''}${w.emoji}</div>`;
+  }).reverse().join(''));
+  $('#takeBtn').disabled = !S.queue.length;
+  const seatHTML = S.tickets.map((tk) => {
+    const w = WHO[tk.order.who];
+    const p = patience(tk);
+    return `<div class="seat"><div class="ring" style="box-shadow:0 0 0 3px ${p.color}"></div>${w.emoji}<small>#${tk.id}</small></div>`;
+  }).join('');
+  setHTML($('#seats'), seatHTML);
+
+  // rail
+  setHTML($('#rail'), S.tickets.map((tk) => {
+    const p = patience(tk), d = tk.drink;
+    const steps = (d.teaAt ? '🫖' : '·') + (d.scoops.length ? '🧋' : '·') + (tk.sealed ? '🥤' : '·');
+    return `<button class="tk${tk.id === S.active ? ' active' : ''}" data-id="${tk.id}"><span class="e">${WHO[tk.order.who].emoji}</span><span>#${tk.id}<span class="steps">${steps}</span></span><i class="pat" style="background:${p.color}"></i></button>`;
+  }).join(''));
+
+  // brew
+  const unlockedTeas = Rush.unlocked(Rush.TEAS, S.day), unlockedMilks = Rush.unlocked(Rush.MILKS, S.day);
+  const d = t ? t.drink : emptyDrink();
+  $('#brewCup').innerHTML = cupHTML(d, { noTops: true });
+  setHTML($('#brewTicket'), t ? ticketHTML(t) : '<div class="muted" style="width:130px">No ticket yet. Take an order at the counter.</div>');
+  setHTML($('#teaChips'), unlockedTeas.map((x) => `<button class="chip${d.tea === x.id ? ' sel' : ''}" data-tea="${x.id}"><span class="dot" style="background:${x.color}"></span>${x.name}</button>`).join(''));
+  setHTML($('#milkChips'), unlockedMilks.map((x) => `<button class="chip${d.milk === x.id ? ' sel' : ''}" data-milk="${x.id}"><span class="dot" style="background:${x.color}"></span>${x.name}</button>`).join(''));
+  setHTML($('#iceChips'), S.day >= Rush.ICE_FROM_DAY ? [0, 1, 2].map((n) => `<button class="chip${d.ice === n ? ' sel' : ''}" data-ice="${n}">${n ? '🧊'.repeat(n) : 'No ice'}</button>`).join('') : '');
+  const pb = $('#pourBtn');
+  pb.classList.toggle('on', S.pouring);
+  pb.textContent = S.pouring ? 'Pouring…' : (S.pourWhat === 'milk' && d.milk ? `Hold to pour ${MILK[d.milk].name.toLowerCase()}` : d.tea ? `Hold to pour ${TEA[d.tea].name.toLowerCase()}` : 'Hold to pour');
+
+  // toppings
+  $('#topsCup').innerHTML = cupHTML(d);
+  setHTML($('#topsTicket'), t ? ticketHTML(t) : '');
+  setHTML($('#jars'), Rush.unlocked(Rush.TOPPINGS, S.day).map((x) => {
+    const sub = x.id === 'pearls' ? `${S.pearls.stock} scoops left${S.pearls.stock && S.pearls.q < 1 ? (S.pearls.q < 0.7 ? ' · mushy' : ' · chewy') : ''}` : 'Tap to add a scoop';
+    const have = d.toppings[x.id] || 0;
+    return `<button class="jar" data-top="${x.id}"><span class="blob" style="background:${x.color}"></span><span>${x.name}${have ? ` <b style="color:var(--accent)">×${have}</b>` : ''}<small>${sub}</small></span></button>`;
+  }).join(''));
+  const pot = potInfo();
+  $('#steam').hidden = S.pot.start == null;
+  $('#potZone').style.cssText = `left:${pot.zoneL}%;width:${pot.zoneW}%`;
+  $('#potFill').style.cssText = `width:${pot.pct}%;background:${pot.color}`;
+  $('#potState').textContent = pot.label; $('#potState').style.color = pot.color;
+  $('#potBtn').textContent = S.pot.start == null ? 'Cook pearls' : 'Drain';
+  $('#potBtn').className = 'btn' + (S.pot.start == null || pot.state !== 'raw' ? ' cta' : '');
+  $('#unscoopBtn').disabled = !t || t.sealed || !d.scoops.length;
+
+  // serve
+  const sc = $('#serveCup');
+  sc.innerHTML = cupHTML(d); sc.classList.toggle('sealed', !!(t && t.sealed));
+  setHTML($('#serveTicket'), t ? ticketHTML(t) : '');
+  const pos = Rush.shakeNeedle(S.needleT, needleSpeed());
+  $('#needle').style.left = (t && t.sealed ? 50 : pos * 100) + '%';
+  $('#zone').style.left = (50 - Rush.BAL.shakeZone * 50) + '%'; $('#zone').style.width = (Rush.BAL.shakeZone * 100) + '%';
+  $('#shakeBtn').disabled = !t || t.sealed;
+  $('#serveBtn').disabled = !t || !t.sealed;
+  $('#serveBtn').textContent = t ? `Serve ${WHO[t.order.who].emoji}` : 'Serve';
+
+  // tab badges
+  badge('counter', S.queue.length ? S.queue.length : null);
+  badge('tops', pot.state === 'perfect' ? '✓' : pot.state === 'mushy' ? '!' : null, pot.state === 'perfect' ? 'good' : 'bad');
+  badge('serve', S.tickets.some((x) => x.sealed) ? '🥤' : null, 'good');
+
+  // coaching (day 1 walks you through one drink; later days only nudge)
+  const hints = { counter: '', brew: '', tops: '', serve: '' };
+  if (day1 || S.queue.length > 2) {
+    if (S.queue.length && !S.tickets.length) hints.counter = 'A customer! Tap “Take order”.';
+    else if (S.tickets.length && S.station === 'counter' && day1) hints.counter = 'Now go to 🫖 Brew.';
+  }
+  if (day1 && t) {
+    if (!d.tea) hints.brew = 'Pick the tea on the ticket.';
+    else if (!d.teaAt) hints.brew = 'Hold Pour. Let go at the tea line.';
+    else if (t.order.milk && !d.milk) hints.brew = 'Now pick the milk and pour to the top line.';
+    else hints.brew = 'Looks good! Next: 🧋 Toppings.';
+    if (S.pot.start == null && !S.pearls.stock) hints.tops = 'Tap “Cook pearls”. Drain when the bar is green.';
+    else if (S.pot.start != null && pot.state !== 'perfect') hints.tops = 'Pearls are cooking… drain them in the green zone.';
+    else if (!d.scoops.length) hints.tops = 'Add the toppings on the ticket.';
+    else hints.tops = 'Next: 🥤 Shake.';
+    hints.serve = t.sealed ? 'Tap Serve!' : 'Tap Shake! when the needle is in the white box.';
+  }
+  for (const k in hints) $('#hint-' + k).textContent = hints[k];
+}
+function patience(tk) {
+  const items = Object.values(tk.order.toppings).reduce((a, b) => a + b, 0);
+  const par = Rush.BAL.waitPar + Rush.BAL.waitParPerItem * items + 10 * (Save.d.upgrades.stools || 0);
+  const f = (S.time - tk.arrived) / par;
+  return { f, color: f < 0.6 ? 'var(--good)' : f < 1 ? 'var(--warn)' : 'var(--bad)' };
+}
+function potInfo() {
+  const B = Rush.BAL, full = B.pearlCook + B.pearlPerfect + B.pearlMushy;
+  const zoneL = B.pearlCook / full * 100, zoneW = B.pearlPerfect / full * 100;
+  if (S.pot.start == null) return { pct: 0, zoneL, zoneW, color: 'var(--muted)', label: 'Empty', state: 'empty' };
+  const age = S.time - S.pot.start, st = Rush.pearlState(age);
+  const color = { raw: '#c9a2b5', chewy: 'var(--warn)', perfect: 'var(--good)', mushy: 'var(--bad)' }[st];
+  return { pct: Math.min(100, age / full * 100), zoneL, zoneW, color, label: { raw: 'Raw', chewy: 'Chewy', perfect: 'Perfect!', mushy: 'Mushy' }[st], state: st };
+}
+function badge(st, v, cls) {
+  const b = document.querySelector(`.tab[data-st="${st}"] .badge`);
+  b.hidden = v == null; if (v != null) { b.textContent = v; b.className = 'badge' + (cls ? ' ' + cls : ''); }
+}
+function flashBadge() { sfx.tap(); }
+let toastTimer = 0;
+function toast(msg) {
+  const tEl = $('#toast'); tEl.textContent = msg; tEl.classList.remove('on'); void tEl.offsetWidth; tEl.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => tEl.classList.remove('on'), 1500);
+}
+
+// ---- Screens and cards ---------------------------------------------------------------------
+function showScreen(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); }
+function go(st) {
+  if (!S) return;
+  S.station = st; S.pouring = false;
+  document.querySelectorAll('.station').forEach((s) => s.classList.toggle('on', s.id === 'st-' + st));
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.st === st));
+  render();
+}
+function openCard(html) { $('#ovCard').innerHTML = html; $('#ov').classList.add('on'); }
+function closeCard() { $('#ov').classList.remove('on'); }
+const LINES = {
+  3: ['Perfect. Exactly how I like it!', 'You remembered everything!', 'This is the best boba in the forest.'],
+  2: ['Pretty good!', 'Mm, nice. Thank you!', 'Almost perfect!'],
+  1: ['Hmm… it\'s okay.', 'Not quite what I asked for.', 'I\'ll drink it, I guess.'],
+  0: ['That is NOT my order.', 'Did you even read the ticket?', '…I\'m going to pretend this didn\'t happen.'],
+};
+function bar(label, v) {
+  const c = v >= 90 ? 'var(--good)' : v >= 60 ? 'var(--warn)' : 'var(--bad)';
+  return `<div class="b"><span>${label}</span><div><i style="width:${v}%;background:${c}"></i></div><span>${v}</span></div>`;
+}
+function showResult(t, g) {
+  const w = WHO[t.order.who];
+  const line = LINES[g.stars][(t.id + S.day) % 3];
+  const wasPaused = S.paused; S.paused = true;
+  openCard(`<div class="big">${w.emoji}</div><h2>${w.name}</h2><div class="say">“${line}”</div>
+    <div class="bars">${bar('Wait', g.parts.wait)}${bar('Pour', g.parts.pour)}${bar('Toppings', g.parts.toppings)}${bar('Shake', g.parts.shake)}</div>
+    <div class="stars">${'★'.repeat(g.stars)}${'☆'.repeat(3 - g.stars)}</div>
+    <div class="tip">+${g.tip} 🪙 tip</div><button class="btn cta" id="resOk">Back to work</button>`);
+  $('#resOk').onclick = () => { closeCard(); S.paused = wasPaused; sfx.tap(); };
+}
+function endDay() {
+  const n = S.done.length, avg = n ? Math.round(S.done.reduce((a, b) => a + b.total, 0) / n) : 0;
+  const perfect = S.done.filter((x) => x.stars === 3).length;
+  Save.d.best = Math.max(Save.d.best, avg);
+  const next = Rush.REGULARS.find((r) => r.day === S.day + 1);
+  const unlocks = [...Rush.TEAS, ...Rush.MILKS, ...Rush.TOPPINGS].filter((x) => x.day === S.day + 1).map((x) => x.name);
+  if (S.day + 1 === Rush.ICE_FROM_DAY) unlocks.push('Ice');
+  Save.d.day = S.day + 1; Save.write();
+  post({ type: 'track', name: 'day_end', props: { day: S.day, avg, tips: S.tips } });
+  const card = () => openCard(`<h2>Day ${S.day} done!</h2>
+    <div class="big" style="font-size:44px">${S.done.map((x) => WHO[x.who].emoji).join('')}</div>
+    <p>${n} drinks served · average <b>${avg}</b>/100 · ${perfect} perfect</p>
+    <div class="tip">+${S.tips} 🪙 in tips</div>
+    ${S.adDoubled ? '<p class="muted">Tips doubled!</p>' : `<button class="btn" id="dblBtn">📺 Watch an ad: double tips</button>`}
+    ${unlocks.length || next ? `<p class="muted">Tomorrow: ${[next ? `${next.emoji} ${next.name} visits` : '', ...unlocks].filter(Boolean).join(' · ')}</p>` : ''}
+    <div class="row"><button class="btn" id="upBtn">🛠️ Upgrades</button><button class="btn cta" id="nextBtn">Next day</button></div>`);
+  const wire = () => {
+    const dbl = $('#dblBtn');
+    if (dbl) dbl.onclick = async () => {
+      const ok = await showAd('rewarded', 'double_tips');
+      if (ok && !S.adDoubled) { S.adDoubled = true; Save.d.coins += S.tips; S.tips *= 2; Save.write(); sfx.coin(); }
+      card(); wire();
+    };
+    $('#upBtn').onclick = () => openShop(() => { card(); wire(); });
+    $('#nextBtn').onclick = async () => {
+      closeCard();
+      // an interstitial between days, from day 3, every other day, never with Remove Ads
+      if (!Save.d.noAds && S.day >= 3 && S.day % 2 === 1) await showAd('interstitial', 'day_end');
+      newDay();
+    };
+  };
+  card(); wire();
+  sfx.ding();
+}
+function openShop(back) {
+  const draw = () => {
+    openCard(`<h2>Upgrades</h2><div class="muted">🪙 ${Save.d.coins} to spend</div><div class="shop-list">${Rush.UPGRADES.map((u) => {
+      const lvl = Save.d.upgrades[u.id] || 0, maxed = lvl >= u.max, cost = Rush.upgradeCost(u, lvl);
+      return `<div class="shop-item"><div><b>${u.name} ${'●'.repeat(lvl)}${'○'.repeat(u.max - lvl)}</b><small>${u.desc}</small></div>
+        <button class="btn${maxed ? '' : ' cta'}" data-buy="${u.id}" ${maxed || Save.d.coins < cost ? 'disabled' : ''}>${maxed ? 'Max' : cost + ' 🪙'}</button></div>`;
+    }).join('')}</div><button class="btn" id="shopBack">Done</button>`);
+    document.querySelectorAll('[data-buy]').forEach((b) => b.onclick = () => {
+      const u = Rush.UPGRADES.find((x) => x.id === b.dataset.buy), lvl = Save.d.upgrades[u.id] || 0, cost = Rush.upgradeCost(u, lvl);
+      if (Save.d.coins < cost || lvl >= u.max) return;
+      Save.d.coins -= cost; Save.d.upgrades[u.id] = lvl + 1; Save.write(); sfx.coin(); draw();
+    });
+    $('#shopBack').onclick = () => { if (back) back(); else { closeCard(); drawTitle(); } };
+  };
+  draw();
+}
+function drawTitle() {
+  const sv = Save.d;
+  $('#titleCast').textContent = Rush.unlocked(Rush.REGULARS, sv.day).map((r) => r.emoji).join('');
+  $('#titleStats').textContent = sv.served ? `Day ${sv.day} · ${sv.served} drinks served · 🪙 ${sv.coins}` : 'A night café for witches, ghosts and forest spirits';
+  $('#startBtn').textContent = sv.day > 1 ? `Open day ${sv.day}` : 'Open the café';
+}
+function setPaused(p) {
+  if (!S || S.over) return;
+  S.paused = p; S.pouring = false;
+  if (p) {
+    openCard(`<h2>Paused</h2><p class="muted">Day ${S.day} · ${S.done.length}/${S.plan.arrivals.length} served</p>
+      <div class="row"><button class="btn" id="quitBtn">Close café</button><button class="btn cta" id="resumeBtn">Resume</button></div>`);
+    $('#resumeBtn').onclick = () => setPaused(false);
+    $('#quitBtn').onclick = () => { closeCard(); S = null; showScreen('title'); drawTitle(); };
+  } else closeCard();
+}
+
+// ---- Input ---------------------------------------------------------------------------------
+$('#startBtn').onclick = () => { sfx.tap(); newDay(); };
+$('#shopBtn').onclick = () => openShop(null);
+$('#pauseBtn').onclick = () => setPaused(true);
+$('#takeBtn').onclick = takeOrder;
+$('#dumpBtn').onclick = dump;
+$('#unscoopBtn').onclick = unscoop;
+$('#shakeBtn').onclick = shake;
+$('#serveBtn').onclick = serve;
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) { sfx.tap(); go(b.dataset.st); } });
+$('#rail').addEventListener('click', (e) => { const b = e.target.closest('.tk'); if (b) selectTicket(+b.dataset.id); });
+$('#teaChips').addEventListener('click', (e) => { const b = e.target.closest('[data-tea]'); if (b) chooseTea(b.dataset.tea); });
+$('#milkChips').addEventListener('click', (e) => { const b = e.target.closest('[data-milk]'); if (b) chooseMilk(b.dataset.milk); });
+$('#iceChips').addEventListener('click', (e) => { const b = e.target.closest('[data-ice]'); if (b) chooseIce(+b.dataset.ice); });
+$('#jars').addEventListener('click', (e) => { const b = e.target.closest('[data-top]'); if (b) scoop(b.dataset.top); });
+$('#potBtn').onclick = potAction;
+const pour = $('#pourBtn');
+pour.addEventListener('pointerdown', (e) => { e.preventDefault(); try { pour.setPointerCapture(e.pointerId); } catch (_) {} pourStart(); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => pour.addEventListener(ev, pourEnd));
+document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.paused && !S.over) setPaused(true); });
+document.addEventListener('keydown', (e) => {
+  if (!S || S.paused) return;
+  if (e.key === ' ' && S.station === 'brew' && !e.repeat) { e.preventDefault(); pourStart(); }
+  const map = { 1: 'counter', 2: 'brew', 3: 'tops', 4: 'serve' }; if (map[e.key]) go(map[e.key]);
+});
+document.addEventListener('keyup', (e) => { if (e.key === ' ') pourEnd(); });
+
+// ---- Loop ----------------------------------------------------------------------------------
+let lastT = null;
+function frame(ts) {
+  if (lastT != null) tick(Math.min(0.1, (ts - lastT) / 1000));
+  lastT = ts; requestAnimationFrame(frame);
+}
+if (!MANUAL) requestAnimationFrame(frame);
+window.__rush = { get S() { return S; }, tick, Save, Rush, go, newDay };
+post({ type: 'ready' });
+drawTitle();
+</script>
+</body>
+</html>
