@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style></head><body>
+<canvas id="c" width="1024" height="1024" style="width:1024px;height:1024px"></canvas>
+<script src="../game/units.js"></script><script src="../game/art.js"></script><script src="../game/data.js"></script><script src="../game/path.js"></script><script src="../game/engine.js"></script><script src="../game/render.js"></script>
+<script>
+// App icon: the gold-helm jarl with his axe raised, on a red banner sky.
+RENDER.measureArt();
+const c = document.getElementById('c'), x = c.getContext('2d');
+const unit = {type: 'jarl', side: 0, x: 0, y: 0, state: 'fight', hp: 1, max: 1, ph: 0, atk: {kind: 'bigsweep', t: 0.36}, hurt: 0, flash: 0, kb: 0, die: 0, n: 0, face: -1};
+RENDER.unitLayers('jarl', 7); RENDER.artImage('b_viking', 4);
+RENDER.ready().then(() => setTimeout(() => {
+  const g = x.createRadialGradient(512, 420, 60, 512, 512, 720); g.addColorStop(0, '#e0533a'); g.addColorStop(1, '#7a1f19');
+  x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
+  x.globalAlpha = 0.16; x.fillStyle = '#fff3b0'; for (let i = 0; i < 12; i++) { x.beginPath(); x.moveTo(512, 520); const a = i / 12 * Math.PI * 2; x.arc(512, 520, 900, a, a + 0.18); x.fill(); } x.globalAlpha = 1;
+  x.fillStyle = '#97b356'; x.strokeStyle = '#2b1b14'; x.lineWidth = 14; x.beginPath(); x.ellipse(512, 1000, 640, 200, 0, 0, Math.PI * 2); x.fill(); x.stroke();
+  x.save(); x.translate(250, 860); RENDER.drawArt(x, 'b_viking', 0, 0, 2.6, 4); x.restore();
+  x.save(); x.translate(560, 930); x.scale(6.4 / 0.36, 6.4 / 0.36); RENDER.drawUnit(x, unit, 0, 7, {noBar: true}); x.restore();
+  document.title = 'done';
+}, 300));
+</script></body></html>
