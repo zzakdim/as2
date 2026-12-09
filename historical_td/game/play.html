@@ -60,7 +60,7 @@
     <div class="topbar">
       <button class="round" id="b-bands-back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#2b1b14" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2>Warbands</h2>
-      <p class="bands-note">Clear levels and open war chests to recruit more. Copies raise a warband's level.</p>
+      <p class="bands-note">Win battles to earn war chests: they recruit new warbands, and copies raise a warband's level.</p>
     </div>
     <div id="cards"></div>
   </section>
@@ -80,7 +80,7 @@
           <div id="mu-foes"></div>
         </div>
       </div>
-      <button class="big" id="b-go">To battle!</button>
+      <div class="row"><button id="b-gold"></button><button class="big" id="b-go">To battle!</button></div>
     </div>
   </div>
 
@@ -99,6 +99,8 @@
       <h2>Settings</h2>
       <label class="toggle"><input type="checkbox" id="t-sound2" checked> Sound</label>
       <label class="toggle"><input type="checkbox" id="t-haptics" checked> Vibration</label>
+      <button id="b-noads" class="big">Remove Ads</button>
+      <button id="b-restore">Restore purchases</button>
       <button id="b-reset" class="danger">Reset progress</button>
       <p class="small" id="set-ver"></p>
     </div>
@@ -114,11 +116,16 @@
     </div>
   </div>
 
+  <div class="modal" id="m-ad" hidden>
+    <div class="panel adpanel"><p class="small" id="ad-kind">Ad</p><h2>Your ad here</h2><p class="blurb">In the app this is a real video ad. Remove Ads turns these off and makes bonuses free.</p><p id="ad-left"></p><button id="ad-close">Close</button></div>
+  </div>
+
   <div id="toast" hidden></div>
 </div>
 <div id="rotate" hidden><div>Turn your phone sideways</div></div>
 
 <script src="units.js"></script>
+<script src="mounts.js"></script>
 <script src="art.js"></script>
 <script src="data.js"></script>
 <script src="path.js"></script>

@@ -1,12 +1,12 @@
 // Screens, input, save and the main loop.
 (function (root) {
 'use strict';
-const {WARBANDS, WARBAND_ORDER, STARTER, TIERS, LEVELS, FIRST_CLEAR, ENEMIES, UNITS, POWERS, CARD} = root.DATA;
+const {WARBANDS, WARBAND_ORDER, STARTER, TIERS, LEVELS, PITY, ENEMIES, UNITS, POWERS, CARD} = root.DATA;
 const {Battle} = root.ENGINE;
 const R = root.RENDER, S = root.SOUND;
 const $ = id => document.getElementById(id);
 const app = $('app');
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 // ------------------------------------------------------------ native bridge + save
 const bridge = root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.muster;
@@ -129,7 +129,7 @@ function showMap() {
   for (const n of svg.querySelectorAll('.node')) n.addEventListener('click', () => { const i = +n.dataset.level; if (!unlockedLevel(i)) { S.play('leak'); toast('Clear level ' + i + ' first'); return; } S.play('tap'); openMuster(i); });
 }
 $('b-bands').addEventListener('click', () => { S.play('tap'); showBands(); });
-$('b-settings').addEventListener('click', () => { S.play('tap'); $('t-sound2').checked = save.sound; $('t-haptics').checked = save.haptics; $('set-ver').textContent = 'Muster v' + VERSION; modal('m-settings', true); });
+$('b-settings').addEventListener('click', () => { S.play('tap'); $('t-sound2').checked = save.sound; $('t-haptics').checked = save.haptics; $('set-ver').textContent = 'Muster v' + VERSION; refreshShop(); modal('m-settings', true); });
 $('t-sound2').addEventListener('change', e => { save.sound = S.on = e.target.checked; persist(); });
 $('t-sound').addEventListener('change', e => { save.sound = S.on = e.target.checked; persist(); });
 $('t-haptics').addEventListener('change', e => { save.haptics = e.target.checked; persist(); });
@@ -148,6 +148,7 @@ function openMuster(i) {
   renderPick();
   const foes = []; for (const w of L.waves) for (const g of w) if (!foes.includes(g[0])) foes.push(g[0]);
   $('mu-foes').innerHTML = foes.map(f => `<div class="foe"><canvas data-foe="${f}"></canvas><span>${ENEMIES[f].name}</span></div>`).join('');
+  bonusGold = 0; $('b-gold').disabled = false; $('b-gold').innerHTML = (noAds() ? '' : '<span class="adtag">▶ Ad: </span>') + '+100 starting gold';
   modal('m-muster', true);
   anims.length = 0;
   $('mu-foes').querySelectorAll('canvas').forEach((c, k) => addPortrait(c, c.dataset.foe, {zoom: ENEMIES[c.dataset.foe].big ? 0.55 : 0.9, delay: -k * 0.4}));
@@ -166,6 +167,11 @@ function renderPick() {
   });
 }
 $('b-go').addEventListener('click', () => { S.play('tap'); modal('m-muster', false); startBattle(musterLevel); });
+let bonusGold = 0;
+$('b-gold').addEventListener('click', () => {
+  if (bonusGold) return; S.play('tap');
+  rewarded('start_gold').then(ok => { if (!ok) { toast('No reward this time'); return; } bonusGold = 100; $('b-gold').disabled = true; $('b-gold').textContent = '+100 gold ready ✓'; });
+});
 
 // ------------------------------------------------------------ warbands collection
 function showBands() {
@@ -173,10 +179,9 @@ function showBands() {
   $('cards').innerHTML = WARBAND_ORDER.map((k, i) => {
     const W = WARBANDS[k], own = save.unlocked.includes(k), c = save.cards[k];
     const need = CARD.need[c.lv] || 0; const lvl = c.lv >= CARD.max ? '<span>Max level</span>' : `<span>Lv ${c.lv}</span><span class="bar"><i style="width:${Math.min(100, c.c / need * 100)}%"></i></span><span>${c.c}/${need}</span>`;
-    const first = Object.keys(FIRST_CLEAR).find(l => FIRST_CLEAR[l] === k);
     return `<div class="card${own ? '' : ' locked'}"><div class="por"><img class="bld" alt="" src="${artURL(W.bld)}"><canvas data-unit="${W.elite && own && c.lv >= 1 ? W.unit : W.unit}"></canvas></div>
       <div class="name">${own ? W.name : W.name}</div><span class="tier" style="background:${tierCol(W.tier)}">${W.tier}</span>
-      ${own ? `<div class="lv">${lvl}</div><div class="bl">${W.blurb}</div>` : `<div class="lockmsg">${first ? 'Clear level ' + first + ', or find in war chests' : 'Find in war chests'}</div>`}</div>`;
+      ${own ? `<div class="lv">${lvl}</div><div class="bl">${W.blurb}</div>` : '<div class="lockmsg">Find it in a war chest</div>'}</div>`;
   }).join('');
   $('cards').querySelectorAll('canvas').forEach((c, k) => addPortrait(c, c.dataset.unit, {zoom: 1.05, delay: -k * 0.33}));
 }
@@ -188,6 +193,7 @@ const ui = {sel: null, pick: null, rally: false, powerAim: null, aimAt: null, ra
 function startBattle(i) {
   levelIdx = i; speed = 1; paused = false;
   battle = new Battle(i, {loadout: save.loadout.slice(), cardLv: Object.fromEntries(Object.entries(save.cards).map(([k, v]) => [k, v.lv])), seed: (Date.now() & 0xffff) + 1});
+  if (bonusGold) { battle.gold += bonusGold; bonusGold = 0; }
   view.setBattle(battle);
   show(null); $('hud').hidden = false; mode = 'battle';
   $('b-speed').textContent = '1×'; $('b-speed').classList.remove('on');
@@ -307,7 +313,13 @@ function mergeSave(other) {
   for (const k in other.cards || {}) { const a = save.cards[k], b = other.cards[k]; if (a && b && (b.lv > a.lv || (b.lv === a.lv && b.c > a.c))) save.cards[k] = {lv: b.lv, c: b.c}; }
   persist(); if (screen === 's-map') showMap();
 }
-root.MusterNative = {pause: () => { if (mode === 'battle' && battle && !battle.result) pause(true); }, resume: () => {}, cloudSave: mergeSave};
+root.MusterNative = {
+  pause: () => { if (mode === 'battle' && battle && !battle.result) pause(true); }, resume: () => {}, cloudSave: mergeSave,
+  adResult: (id, earned) => { const f = adWait[id]; delete adWait[id]; if (f) f(!!earned); },
+  entitlements: owned => { const had = !!save.noads; save.noads = (owned || []).includes('noads'); if (had !== save.noads) persist(); refreshShop(); },
+  price: (name, price) => { if (name === 'noads') { noAdsPrice = price; refreshShop(); } },
+  purchaseResult: (product, ok, message) => { if (ok) { save.noads = true; persist(); toast('Ads removed. Thank you!'); track('purchase_done'); } else if (message) toast(message); refreshShop(); }
+};
 
 // wave buttons at each road entrance
 function updateWaveButtons() {
@@ -379,15 +391,70 @@ function handleEvents() {
   }
 }
 
+// ------------------------------------------------------------ ads and Remove Ads
+// Rewarded ads give bonuses the player asks for; interstitials play between battles, never mid-battle,
+// at most one every 3 finished battles and 3 minutes, and not before level 3. Remove Ads turns
+// interstitials off and makes every rewarded bonus free.
+const AD_GAP_BATTLES = 3, AD_GAP_MS = 180000, AD_FROM_LEVEL = 3;
+const noAds = () => !!save.noads;
+let adSeq = 0; const adWait = {};
+function simulatedAd(kind) { // browser test build: a stand-in ad with a countdown
+  return new Promise(res => {
+    const m = $('m-ad'); m.hidden = false; let left = kind === 'rewarded' ? 3 : 2;
+    $('ad-kind').textContent = kind === 'rewarded' ? 'Rewarded ad (test)' : 'Ad break (test)';
+    const tickAd = () => { $('ad-left').textContent = left > 0 ? left + 's' : ''; $('ad-close').textContent = left > 0 ? (kind === 'rewarded' ? 'Skip (no reward)' : 'Close') : (kind === 'rewarded' ? 'Collect reward' : 'Close'); };
+    tickAd(); const h = setInterval(() => { left--; tickAd(); if (left <= 0) clearInterval(h); }, 1000);
+    $('ad-close').onclick = () => { clearInterval(h); m.hidden = true; res(left <= 0); };
+  });
+}
+function rewarded(placement) {
+  track('ad_rewarded', {placement});
+  if (noAds()) return Promise.resolve(true);
+  if (!bridge) return simulatedAd('rewarded');
+  const id = ++adSeq; native({type: 'showRewardedAd', id, placement});
+  return new Promise(res => { adWait[id] = res; });
+}
+function interstitial(placement) {
+  const n = save.battlesSinceAd || 0; const since = Date.now() - (save.lastAdAt || 0);
+  if (noAds() || n < AD_GAP_BATTLES || since < AD_GAP_MS || levelIdx + 1 < AD_FROM_LEVEL) return Promise.resolve(false);
+  save.battlesSinceAd = 0; save.lastAdAt = Date.now(); persist(); track('ad_interstitial', {placement});
+  if (!bridge) return simulatedAd('interstitial');
+  const id = ++adSeq; native({type: 'showInterstitial', id, placement});
+  return new Promise(res => { adWait[id] = res; });
+}
+let noAdsPrice = '$4.99';
+function buyNoAds() {
+  if (noAds()) { toast('Ads are already off. Thank you!'); return; }
+  track('purchase_start');
+  if (bridge) { native({type: 'purchase', product: 'noads'}); return; }
+  save.noads = true; persist(); toast('Test build: Remove Ads switched on'); refreshShop();
+}
+function refreshShop() {
+  $('b-noads').textContent = noAds() ? 'Ads removed ✓' : 'Remove Ads · ' + noAdsPrice;
+  $('b-noads').disabled = noAds();
+  for (const el of document.querySelectorAll('.adtag')) el.hidden = noAds();
+}
+$('b-noads').addEventListener('click', () => { S.play('tap'); buyNoAds(); });
+$('b-restore').addEventListener('click', () => { S.play('tap'); if (bridge) native({type: 'restore'}); else toast('Nothing to restore in the test build'); });
+
 // ------------------------------------------------------------ results and war chests
+const CHEST_SVG = `<svg class="chest" viewBox="0 0 110 90" role="button" aria-label="Open the war chest"><ellipse cx="55" cy="84" rx="44" ry="5" fill="#000" opacity=".2"/><path d="M10 40 h90 v40 h-90z" fill="#8b5a2b" stroke="#2b1b14" stroke-width="4"/><path d="M10 40 q45 -42 90 0z" fill="#a66a33" stroke="#2b1b14" stroke-width="4"/><path d="M10 52 h90 M10 70 h90" stroke="#e6b845" stroke-width="5"/><rect x="46" y="44" width="18" height="20" rx="3" fill="#f2c84b" stroke="#2b1b14" stroke-width="3"/></svg>`;
+function pickTier(pool) {
+  let tot = 0; for (const k of pool) tot += TIERS[WARBANDS[k].tier].w;
+  let r = Math.random() * tot; for (const k of pool) { r -= TIERS[WARBANDS[k].tier].w; if (r <= 0) return k; }
+  return pool[pool.length - 1];
+}
+// War chest: each draw picks a warband weighted by tier. A locked one is recruited; a known one
+// gains a copy. Pity: after PITY draws with no new warband, the next draw is a new one.
 function rollDraws(n) {
   const out = [];
   for (let i = 0; i < n; i++) {
-    let tot = 0; for (const t in TIERS) tot += TIERS[t].w;
-    let r = Math.random() * tot, tier = 'Common'; for (const t in TIERS) { r -= TIERS[t].w; if (r <= 0) { tier = t; break; } }
-    const pool = WARBAND_ORDER.filter(k => WARBANDS[k].tier === tier);
-    const k = pool[Math.floor(Math.random() * pool.length)];
-    out.push(grant(k));
+    const locked = WARBAND_ORDER.filter(k => !save.unlocked.includes(k));
+    const forced = locked.length && (save.pity || 0) >= PITY - 1;
+    const k = forced ? pickTier(locked) : pickTier(WARBAND_ORDER);
+    const r = grant(k);
+    save.pity = r.isNew ? 0 : (save.pity || 0) + 1;
+    out.push(r);
   }
   return out;
 }
@@ -399,9 +466,15 @@ function grant(k) {
 }
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f2c84b" stroke="#2b1b14" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const STAR_OFF = STAR_SVG.replace('#f2c84b', '#d9c7a3');
+const showDraws = res => res.map((r, i) => `<div class="draw${r.isNew ? ' new' : ''}" style="animation-delay:${i * 0.25}s">${drawCard(r)}</div>`).join('');
+function leaveResult(then) { // an ad break may play between battles
+  modal('m-result', false); battle = null;
+  interstitial('between_battles').then(then);
+}
 function endBattle(kind) {
   if (!battle || mode !== 'battle') return;
   mode = 'result'; closeRing(); cancelAim(); hintStep = null; setHint(null); $('wavebtns').innerHTML = '';
+  save.battlesSinceAd = (save.battlesSinceAd || 0) + 1;
   const L = LEVELS[levelIdx];
   const btns = $('r-btns'); $('r-reward').innerHTML = '';
   if (kind === 'win') {
@@ -412,25 +485,30 @@ function endBattle(kind) {
     $('r-sub').textContent = `${battle.lives} of 20 lives left.` + (st < 3 ? ' Lose 2 or fewer for three stars.' : '');
     $('r-stars').innerHTML = [0, 1, 2].map(i => i < st ? STAR_SVG : STAR_OFF).join('');
     $('r-stars').querySelectorAll('svg').forEach((s, i) => setTimeout(() => { s.classList.add('in'); if (i < st) S.play('coin'); }, 250 + i * 280));
-    // rewards: a guaranteed recruit on first clear, plus a war chest
-    const draws = []; let newBand = null;
-    if (first && FIRST_CLEAR[L.id] && !save.unlocked.includes(FIRST_CLEAR[L.id])) { newBand = grant(FIRST_CLEAR[L.id]); }
-    const nDraws = first ? 3 : st === 3 && prev < 3 ? 3 : 2;
+    const nDraws = first ? 4 : st === 3 && prev < 3 ? 3 : 2;
     save.pendingChest = (save.pendingChest || 0) + nDraws; // kept until opened, even if the app closes
     persist();
-    const chest = `<svg class="chest" viewBox="0 0 110 90" role="button" aria-label="Open the war chest"><ellipse cx="55" cy="84" rx="44" ry="5" fill="#000" opacity=".2"/><path d="M10 40 h90 v40 h-90z" fill="#8b5a2b" stroke="#2b1b14" stroke-width="4"/><path d="M10 40 q45 -42 90 0z" fill="#a66a33" stroke="#2b1b14" stroke-width="4"/><path d="M10 52 h90 M10 70 h90" stroke="#e6b845" stroke-width="5"/><rect x="46" y="44" width="18" height="20" rx="3" fill="#f2c84b" stroke="#2b1b14" stroke-width="3"/></svg>`;
-    $('r-reward').innerHTML = (newBand ? `<div class="draw new">${drawCard(newBand)}</div>` : '') + `<div>${chest}<div class="small">Tap the war chest</div></div>`;
+    $('r-reward').innerHTML = `<div>${CHEST_SVG}<div class="small">Tap the war chest</div></div>`;
     const ch = $('r-reward').querySelector('.chest');
     btns.innerHTML = '';
-    const open = () => {
+    const finish = () => {
+      btns.innerHTML = `<button id="r-again">Replay</button><button class="big" id="r-next">${levelIdx + 1 < LEVELS.length ? 'Next level' : 'Map'}</button>`;
+      $('r-again').onclick = () => { const i = levelIdx; leaveResult(() => startBattle(i)); };
+      $('r-next').onclick = () => { const i = levelIdx; leaveResult(() => { showMap(); if (i + 1 < LEVELS.length) openMuster(i + 1); }); };
+    };
+    ch.addEventListener('click', () => {
       S.play('chest'); haptic('success');
       const res = rollDraws(save.pendingChest || nDraws); save.pendingChest = 0; persist(); track('chest', {draws: res.map(r => r.k).join(',')});
-      ch.parentElement.outerHTML = res.map((r, i) => `<div class="draw${r.isNew ? ' new' : ''}" style="animation-delay:${i * 0.25}s">${drawCard(r)}</div>`).join('');
-      btns.innerHTML = `<button id="r-again">Replay</button><button class="big" id="r-next">${levelIdx + 1 < LEVELS.length ? 'Next level' : 'Map'}</button>`;
-      $('r-again').onclick = () => { modal('m-result', false); startBattle(levelIdx); };
-      $('r-next').onclick = () => { modal('m-result', false); battle = null; if (levelIdx + 1 < LEVELS.length) { showMap(); openMuster(levelIdx + 1); } else showMap(); };
-    };
-    ch.addEventListener('click', open);
+      ch.parentElement.outerHTML = showDraws(res);
+      // rewarded: a second, smaller chest
+      btns.innerHTML = `<button class="big" id="r-bonus">${noAds() ? 'Open bonus chest' : '<span class="adtag">▶ Ad: </span>Bonus chest'}</button><button id="r-skip">No thanks</button>`;
+      $('r-skip').onclick = finish;
+      $('r-bonus').onclick = () => rewarded('bonus_chest').then(ok => {
+        if (!ok) { toast('No reward this time'); finish(); return; }
+        S.play('chest'); const more = rollDraws(2); persist();
+        $('r-reward').insertAdjacentHTML('beforeend', showDraws(more)); finish();
+      });
+    });
     track('level_win', {level: L.id, stars: st, lives: battle.lives});
     if (L.id === 3 && first) native({type: 'requestReview'});
   } else {
@@ -438,22 +516,35 @@ function endBattle(kind) {
     $('r-title').textContent = 'The road has fallen';
     $('r-sub').textContent = `You held ${battle.wave - 1} of ${battle.waves} waves. Try more longbowmen early, and upgrade before the big waves.`;
     $('r-stars').innerHTML = '';
-    btns.innerHTML = '<button id="r-map">Map</button><button class="big" id="r-retry">Try again</button>';
-    $('r-retry').onclick = () => { modal('m-result', false); startBattle(levelIdx); };
-    $('r-map').onclick = () => { modal('m-result', false); battle = null; showMap(); };
+    const canRevive = !battle.revived;
+    btns.innerHTML = (canRevive ? `<button class="big" id="r-revive">${noAds() ? '' : '<span class="adtag">▶ Ad: </span>'}Rally! +5 lives</button>` : '') + '<button id="r-map">Map</button><button id="r-retry">Try again</button>';
+    if (canRevive) $('r-revive').onclick = () => rewarded('revive').then(ok => {
+      if (!ok) { toast('No reward this time'); return; }
+      reviveBattle();
+    });
+    $('r-retry').onclick = () => { const i = levelIdx; leaveResult(() => startBattle(i)); };
+    $('r-map').onclick = () => leaveResult(showMap);
     track('level_lose', {level: L.id, wave: battle.wave});
   }
+  persist();
   modal('m-result', true);
+}
+// Revive (rewarded): back to 5 lives, the raiders nearest the gate are driven off.
+function reviveBattle() {
+  const b = battle; b.revived = true; b.result = null; b.lives = 5; b.leaked = 0;
+  for (const e of b.enemies) if (e.state !== 'dying' && e.d > b.paths[e.pi].len * 0.8) { e.killer = null; b.kill(e); }
+  b.drainEvents(); modal('m-result', false); mode = 'battle'; save.battlesSinceAd = Math.max(0, (save.battlesSinceAd || 1) - 1);
+  S.play('wave'); haptic('success'); toast('The levy rallies!');
 }
 function openPendingChest() {
   if (!(save.pendingChest > 0)) return;
   $('r-title').textContent = 'Unopened war chest'; $('r-sub').textContent = 'From your last victory.'; $('r-stars').innerHTML = '';
-  $('r-reward').innerHTML = `<svg class="chest" viewBox="0 0 110 90" role="button" aria-label="Open the war chest"><ellipse cx="55" cy="84" rx="44" ry="5" fill="#000" opacity=".2"/><path d="M10 40 h90 v40 h-90z" fill="#8b5a2b" stroke="#2b1b14" stroke-width="4"/><path d="M10 40 q45 -42 90 0z" fill="#a66a33" stroke="#2b1b14" stroke-width="4"/><path d="M10 52 h90 M10 70 h90" stroke="#e6b845" stroke-width="5"/><rect x="46" y="44" width="18" height="20" rx="3" fill="#f2c84b" stroke="#2b1b14" stroke-width="3"/></svg>`;
+  $('r-reward').innerHTML = CHEST_SVG;
   $('r-btns').innerHTML = '';
   $('r-reward').querySelector('.chest').addEventListener('click', () => {
     S.play('chest'); haptic('success');
     const res = rollDraws(save.pendingChest); save.pendingChest = 0; persist();
-    $('r-reward').innerHTML = res.map((r, i) => `<div class="draw${r.isNew ? ' new' : ''}" style="animation-delay:${i * 0.25}s">${drawCard(r)}</div>`).join('');
+    $('r-reward').innerHTML = showDraws(res);
     $('r-btns').innerHTML = '<button class="big" id="r-ok">Nice</button>';
     $('r-ok').onclick = () => { modal('m-result', false); showMap(); };
   });
