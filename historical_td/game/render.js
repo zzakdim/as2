@@ -4,7 +4,7 @@
 const {ATK, UNITS, ENEMIES, WARBANDS, THEMES} = root.DATA;
 const {track} = root.ENGINE;
 const TAU = Math.PI * 2, W = 1280, H = 600;
-const VB = {x: -80, y: -165, w: 160, h: 180};
+const VB = {x: -100, y: -215, w: 200, h: 230};
 /* global ART, SPR */
 const ARTS = typeof ART !== 'undefined' ? ART : root.ART, SPRS = typeof SPR !== 'undefined' ? SPR : root.SPR;
 const OUTC = '#2b1b14', SLW = 4.2;
@@ -133,6 +133,7 @@ function pose(u, t) {
     for (const key of ['wa', 'wx', 'lean', 'bx', 'sy', 'sh', 'spin', 'th', 'tw', 'pull']) { const v = track(A[key], k); if (v !== null) P[key] = v; }
     P.sx = (1 + (1 - P.sy) * 0.7) * P.tw; const lunge = P.bx; P.legL = [lunge * 0.4 - 3, 0]; P.legR = [4, 0];
   }
+  if (u.charge && u.charge.phase === 'run') { P.wa = -1.45; P.lean = -0.08; }
   if (u.hurt > 0) { const h = u.hurt / 0.28; P.lean += 0.22 * h; P.sy *= 1 - 0.12 * h; P.sx *= 1 + 0.1 * h; P.bx += 6 * h; }
   return P;
 }
@@ -200,7 +201,7 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
   }
   ctx.restore();
   if (!opt.noBar && u.state !== 'dying' && u.state !== 'dead' && u.hp < u.max) {
-    const big = isFoe && ENEMIES[key].big; const bw = big === 2 ? 46 : big ? 30 : 16; const by = u.y - 130 * sc - 4;
+    const big = isFoe && ENEMIES[key].big; const bw = big === 2 ? 46 : big ? 30 : 16; const by = u.y - (key === 'comanche' ? 165 : 130) * sc - 4;
     ctx.fillStyle = OUTC; ctx.fillRect(u.x - bw / 2 - 1, by - 1, bw + 2, 5); ctx.fillStyle = '#5a1f17'; ctx.fillRect(u.x - bw / 2, by, bw, 3);
     ctx.fillStyle = isFoe ? '#e0533a' : key === 'jarl' ? '#f2c84b' : '#7cc243'; ctx.fillRect(u.x - bw / 2, by, bw * Math.max(0, u.hp / u.max), 3);
   }
@@ -281,6 +282,7 @@ class BattleView {
       const k = Math.min(1, a.t / a.fl); const pt = k2 => [a.sx + (a.tx - a.sx) * k2, a.sy + (a.ty - a.sy) * k2 - Math.sin(k2 * Math.PI) * 45]; const [x, y] = pt(k), [x2, y2] = pt(Math.min(1, k + 0.02));
       ctx.save(); ctx.translate(x, y); ctx.rotate(a.done ? (a.tx > a.sx ? 0.9 : Math.PI - 0.9) : Math.atan2(y2 - y, x2 - x)); this.arrowShape(ctx); ctx.restore();
     }
+    for (const st of b.stones) { const k = Math.min(1, st.t / st.fl); const x = st.sx + ((st.tx ?? st.sx) - st.sx) * k, y = st.sy + ((st.ty ?? st.sy) - st.sy) * k - Math.sin(k * Math.PI) * 22; ctx.fillStyle = '#8f877a'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TAU); ctx.fill(); ctx.stroke(); }
     for (const r of b.rains) for (const a of r.arrows) {
       const k = Math.max(0, Math.min(1, (r.t - a.delay) / 0.45)); if (r.t < a.delay) continue;
       const y = a.y - (1 - k) * 260, x = a.x + (1 - k) * 60;

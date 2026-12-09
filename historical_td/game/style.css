@@ -136,3 +136,13 @@ button.danger{background:#e9b3a6}
 #toast{position:absolute;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);background:var(--ink);color:var(--chip);border-radius:12px;padding:6px 14px;z-index:30;font-size:15px}
 #rotate{position:fixed;inset:0;background:var(--wood2);color:var(--chip);display:grid;place-items:center;font:26px 'Lilita One',sans-serif;z-index:99}
 @media (prefers-reduced-motion:reduce){.wavebtn .disc,.power.ready,.chest,#hint{animation:none}}
+
+.adtag{font-size:.8em;opacity:.85}
+#m-ad{z-index:40;background:rgba(10,6,4,.85)}
+.adpanel{background:#fff}
+#ad-left{font:22px 'Lilita One';margin:0}
+#b-gold{font-size:15px}
+#r-stars:empty{display:none}
+#r-reward .draw{width:84px;font-size:12px;padding:3px}
+#r-reward .draw img{width:44px;height:32px}
+#r-reward{gap:6px}

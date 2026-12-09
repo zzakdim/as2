@@ -12,9 +12,15 @@ import StoreKit
 /// | `track`         | `name`,`props` | forwards an analytics event (`Analytics`)           |
 /// | `requestReview` | —              | asks iOS to show the App Store rating prompt        |
 /// | `ready`         | —              | replies with another device's iCloud save, if any   |
+/// | `showRewardedAd`| `id`,`placement` | rewarded ad; replies `adResult(id, earned)`        |
+/// | `showInterstitial`| `id`,`placement` | ad break between battles; replies `adResult`     |
+/// | `purchase`      | `product`      | StoreKit 2 purchase (`Store`), replies `purchaseResult` |
+/// | `restore`       | —              | Restore purchases                                   |
+/// | `privacyChoices`| —              | Google consent form (EEA ad privacy choices)        |
 /// | `openURL`       | `url`          | opens privacy/support pages in Safari               |
 ///
-/// Native → game calls go through `window.MusterNative` (`pause`, `resume`, `cloudSave`).
+/// Native → game calls go through `window.MusterNative` (`pause`, `resume`, `cloudSave`, `adResult`,
+/// `entitlements`, `price`, `purchaseResult`).
 final class GameViewController: UIViewController {
     private var webView: WKWebView!
     private let saves = SaveStore()
@@ -72,6 +78,21 @@ final class GameViewController: UIViewController {
         nc.addObserver(self, selector: #selector(appResumed), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
 
+    private var servicesStarted = false
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !servicesStarted else { return }
+        servicesStarted = true
+        let store = Store.shared
+        store.onPrice = { [weak self] name, price in self?.callGame("window.MusterNative && MusterNative.price(\(Self.jsonString(name)), \(Self.jsonString(price)))") }
+        store.onEntitlements = { [weak self] owned in self?.callGame("window.MusterNative && MusterNative.entitlements(\(Self.jsonString(owned)))") }
+        store.start()
+        // Consent first (EEA), then the ads SDK; ads are never requested before consent is settled.
+        Consent.gather(from: self) { canRequestAds in
+            if canRequestAds { Ads.shared.start(); Ads.interstitial.start() }
+        }
+    }
+
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }   // swipes near the edges go to the game first
@@ -103,8 +124,32 @@ final class GameViewController: UIViewController {
         case "requestReview":
             if let scene = view.window?.windowScene { AppStore.requestReview(in: scene) }
         case "ready":
+            Task { await Store.shared.loadProducts(); await Store.shared.refreshEntitlements() }
             // Another device may have saved since this one last ran: let the game merge it in.
             if let json = saves.cloudJSON() { callGame("window.MusterNative && MusterNative.cloudSave(\(json))") }
+        case "showRewardedAd":
+            let id = (body["id"] as? NSNumber)?.intValue ?? 0
+            Ads.shared.showRewarded(from: self) { [weak self] outcome in
+                self?.callGame("window.MusterNative.adResult(\(id), \(outcome == .earned))")
+            }
+        case "showInterstitial":
+            let id = (body["id"] as? NSNumber)?.intValue ?? 0
+            Ads.interstitial.showInterstitial(from: self) { [weak self] shown in
+                self?.callGame("window.MusterNative.adResult(\(id), \(shown))")
+            }
+        case "purchase":
+            let product = body["product"] as? String ?? ""
+            Task { [weak self] in
+                let (ok, message) = await Store.shared.purchase(product)
+                self?.callGame("window.MusterNative.purchaseResult(\(Self.jsonString(product)), \(ok), \(Self.jsonString(message ?? "")))")
+            }
+        case "restore":
+            Task { [weak self] in
+                let message = await Store.shared.restore()
+                self?.callGame("window.MusterNative.purchaseResult('', false, \(Self.jsonString(message)))")
+            }
+        case "privacyChoices":
+            Consent.showPrivacyOptions(from: self)
         case "openURL":
             if let text = body["url"] as? String, let url = URL(string: text), url.scheme == "https" { UIApplication.shared.open(url) }
         default:

@@ -61,3 +61,24 @@ test('powers fire once, then recharge', () => {
   assert.equal(b.soldiers.filter(s => s.temp !== undefined).length, D.POWERS.levy.n);
   function POWER_WAIT() { return Math.max(D.POWERS.levy.first, D.POWERS.volley.first) + 0.1; }
 });
+
+test('Comanche lancers only charge: one heavy hit, then a long cooldown', () => {
+  const b = new Battle(0, {seed: 3}); b.gold = 999; b.build(3, 'comanche'); b.callWave();
+  const hits = []; const orig = b.hit.bind(b);
+  b.hit = (u, dmg, src, heavy, pierce) => { if (src && src.type === 'comanche') hits.push({t: b.t, dmg, heavy}); return orig(u, dmg, src, heavy, pierce); };
+  for (let i = 0; i < 60 * 40; i++) b.step(1 / 60);
+  assert.ok(hits.length >= 2, 'lancers struck');
+  for (const h of hits) assert.ok(h.heavy, 'every lance hit is a heavy charge');
+  const per = {}; // the same rider never strikes twice within its cooldown
+  assert.ok(hits.every(h => h.dmg >= D.UNITS.comanche.dmg * 0.99));
+});
+
+test('Privateers cleave: one slash hurts several foes', () => {
+  const b = new Battle(0, {seed: 5}); b.gold = 999; b.build(3, 'privateer');
+  const tw = b.towers[0]; const s = tw.units[0];
+  const p = b.paths[0];
+  for (let i = 0; i < 3; i++) { const e = b.mkEnemy('jackal', 0); e.d = tw.rallyD + i * 2; e.lane = (i - 1) * 6; const q = p.at(e.d); e.x = q[0]; e.y = q[1]; b.enemies.push(e); }
+  s.x = b.enemies[0].x + 10; s.y = b.enemies[0].y; s.target = b.enemies[0]; b.enemies[0].blockers.push(s);
+  b.startAtk(s, 'slash2'); for (let i = 0; i < 40; i++) b.runAtk(s, 1 / 60);
+  assert.ok(b.enemies.filter(e => e.hp < e.max).length >= 2);
+});

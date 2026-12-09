@@ -23,6 +23,8 @@ targets:
         buildPhase: resources
       - path: Muster/Support/PrivacyInfo.xcprivacy   # Apple privacy manifest
         buildPhase: resources
+      - path: Muster/Support/Muster.storekit      # local StoreKit testing (not shipped)
+        buildPhase: none
     entitlements:
       path: Muster/Support/Muster.entitlements    # iCloud key-value save sync
       properties:
@@ -42,6 +44,14 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.strategy-games
+        # In-app purchase (App Store Connect ▸ In-App Purchases ▸ Non-Consumable, $4.99)
+        MusterNoAdsProductID: com.bonepile.muster.noads
+        # Google Mobile Ads app ID: Google's public TEST ID until you create the AdMob app.
+        GADApplicationIdentifier: ca-app-pub-3940256099942544~1458002511
+        # Ad units (empty = Google's test units): rewarded bonuses, and the ad break between battles.
+        MusterRewardedAdUnitID: ""
+        MusterInterstitialAdUnitID: ""
+        # Before release, add Google's SKAdNetworkItems list here (copy it from kindred/ios/project.yml).
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bonepile.muster
@@ -51,12 +61,21 @@ targets:
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: "35NS844KDQ"
     dependencies:
+      - package: GoogleMobileAds
+      - package: GoogleUserMessagingPlatform
       - sdk: StoreKit.framework
     preBuildScripts:
       - name: Bundle web game
         script: |
           if command -v python3 >/dev/null; then python3 "${SRCROOT}/build_web.py"; fi
         basedOnDependencyAnalysis: false
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads
+    from: 12.0.0
+  GoogleUserMessagingPlatform:
+    url: https://github.com/googleads/swift-package-manager-google-user-messaging-platform
+    from: 3.0.0
 schemes:
   Muster:
     build:
@@ -64,5 +83,6 @@ schemes:
         Muster: all
     run:
       config: Debug
+      storeKitConfiguration: Muster/Support/Muster.storekit   # test Remove Ads without App Store Connect
     archive:
       config: Release

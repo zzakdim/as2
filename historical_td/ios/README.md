@@ -11,7 +11,10 @@ view. The battle, art and sound are the same code as the browser test build. The
 | Analytics | `Sources/Analytics.swift` | Receives every game event (`level_start`, `level_win`, `chest`…); logs to Xcode's console until an SDK is plugged in |
 | Audio | `Sources/MusterApp.swift` | `.ambient` session: respects the silent switch and lets the player's music play |
 
-No ads, purchases or tracking yet: monetization is still an open decision.
+| Ads | `Sources/Ads.swift`, `Sources/Consent.swift` | AdMob rewarded (bonus chest, +100 starting gold, revive) and an ad break between battles (from level 3, at most every 3 battles and 3 minutes). Google consent (UMP) runs before any ad request. Google's test IDs until yours are in `project.yml` |
+| Remove Ads | `Sources/Store.swift`, `Support/Muster.storekit` | StoreKit 2 non-consumable `com.bonepile.muster.noads` ($4.99): no ad breaks, every ad bonus free. Restore purchases in Settings |
+
+No tracking SDKs. Analytics only logs to the Xcode console.
 
 > **Status:** written in a Linux container with no Xcode. The Swift files are adapted from Kindred's
 > shell (same structure) but have not been compiled yet. Expect a small fix or two on the first
@@ -35,6 +38,8 @@ bundled in `Muster/Web/fonts`, so the app works offline.
 
 - [ ] App icon: `Muster/Assets.xcassets/AppIcon.appiconset/AppIcon.png` (1024×1024) is a placeholder render
 - [ ] Final name and bundle ID (`com.bonepile.muster` is a working title)
-- [ ] Monetization decision, then ads/IAP (Kindred's `Ads.swift`, `Store.swift`, `Consent.swift` can be copied in)
+- [ ] AdMob app + rewarded and interstitial units; put the IDs in `project.yml`; add the SKAdNetwork list
+- [ ] Create Remove Ads ($4.99, Non-Consumable) in App Store Connect
+- [ ] App Privacy questionnaire that matches AdMob
 - [ ] Privacy and support pages on zzakdim.github.io
 - [ ] Screenshots: 6.9" iPhone, landscape

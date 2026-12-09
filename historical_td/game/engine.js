@@ -32,7 +32,7 @@ class Battle {
     this.wave = 0; this.waves = L.waves.length;     // wave = number of waves started
     this.nextWaveAt = null;                          // null: waiting for the player to start
     this.queue = []; this.spawnEndAt = 0;
-    this.enemies = []; this.soldiers = []; this.towers = []; this.arrows = []; this.parts = []; this.texts = []; this.rains = [];
+    this.enemies = []; this.soldiers = []; this.towers = []; this.arrows = []; this.stones = []; this.parts = []; this.texts = []; this.rains = [];
     this.events = []; this.result = null; this.nextId = 1; this.kills = 0; this.leaked = 0;
     this.powers = {};
     for (const k in POWERS) this.powers[k] = {cd: POWERS[k].first, max: POWERS[k].cd};
@@ -192,7 +192,7 @@ class Battle {
     for (let i = 0; i < 6; i++) this.parts.push({k: 'dust', x: u.x + (this.rnd() - 0.5) * 10, y: u.y - 2, vx: (this.rnd() - 0.5) * 30, vy: -this.rnd() * 14, life: 0.7, t: 0, r: 3 + this.rnd() * 3});
     if (u.side === 1) {
       let g = ENEMIES[u.type].gold;
-      if (u.killer && u.killer.wb && WARBANDS[u.killer.wb] && WARBANDS[u.killer.wb].perk === 'plunder') g += 2;
+      if (u.killer && u.killer.wb && WARBANDS[u.killer.wb] && WARBANDS[u.killer.wb].perk === 'plunder') g += 1;
       this.gold += g; this.kills++;
       this.texts.push({x: u.x, y: u.y - 34 * ENEMIES[u.type].sc / 0.3, s: '+' + g, t: 0});
       this.events.push({k: 'kill', big: ENEMIES[u.type].big || 0});
@@ -228,6 +228,11 @@ class Battle {
         const tgt = u.target;
         this.hit(tgt, bash ? dmg * 0.4 : dmg, u, bash ? 1 : A.heavy || 0);
         if (bash) tgt.cd += 0.5;
+        const arc = u.side === 0 && UNITS[u.type].arc;
+        if (arc) { // wide slash: also cuts the nearest foes beside the target
+          const others = this.enemies.filter(e => e !== tgt && e.state !== 'dying' && !e.gone && Math.hypot(e.x - u.x, e.y - u.y) < 30).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y)).slice(0, arc);
+          for (const o of others) this.hit(o, dmg * (UNITS[u.type].arcMul || 0.75), u, 0);
+        }
         const cleave = u.side === 0 && UNITS[u.type].cleave;
         if (cleave) { // pike runs through to the enemy behind
           const other = this.enemies.find(e => e !== tgt && e.state !== 'dying' && Math.hypot(e.x - tgt.x, e.y - tgt.y) < 22);
@@ -269,6 +274,19 @@ class Battle {
       this.result = 'win'; this.stars = this.lives >= 18 ? 3 : this.lives >= 10 ? 2 : 1; this.events.push({k: 'win'});
     }
   }
+  slingAt(e, E, dt) {
+    let tg = null, bd = E.sling;
+    for (const s of this.soldiers) { if (s.state === 'dying' || s.state === 'dead' || s.gone) continue; const dd = Math.hypot(s.x - e.x, s.y - e.y); if (dd < bd) { bd = dd; tg = s; } }
+    if (!tg) return false;
+    e.state = 'fight'; e.face = tg.x > e.x ? 1 : -1;
+    if (e.atk) { e.atk.t += dt / ATK[e.atk.kind].dur; if (e.atk.t >= 1) e.atk = null; return true; }
+    e.cd -= dt;
+    if (e.cd <= 0) {
+      e.atk = {kind: 'jab', t: 0, done: [1]}; e.cd = E.cd * (0.85 + this.rnd() * 0.3);
+      this.stones.push({sx: e.x + e.face * 6, sy: e.y - 16, tg, t: 0, fl: 0.5, dmg: E.dmg, src: e});
+    }
+    return true;
+  }
   tickEnemies(dt) {
     for (const e of this.enemies) {
       if (e.state === 'dying') { e.die += dt; continue; }
@@ -279,6 +297,8 @@ class Battle {
         e.state = 'fight'; const s = engaged[0]; e.target = s; e.face = s.x > e.x ? 1 : -1;
         if (e.atk) this.runAtk(e, dt);
         else { e.cd -= dt; if (e.cd <= 0 && e.hurt < 0.12) { this.startAtk(e, E.atk); e.cd = E.cd * (0.85 + this.rnd() * 0.3); } }
+      } else if (E.sling && this.slingAt(e, E, dt)) {
+        // throwing: stands still (handled in slingAt)
       } else {
         e.atk = null; e.state = 'walk'; e.target = null;
         e.d += E.spd * dt; e.ph += dt * E.spd * 0.32;
@@ -332,6 +352,7 @@ class Battle {
       }
       const dx = gx - s.x, dy = gy - s.y, dist = Math.hypot(dx, dy);
       if (s.atk) { this.runAtk(s, dt); continue; }
+      if (s.charge) { if (s.target) { this.tickCharge(s, U, dt); continue; } s.charge = null; }
       if (dist > 2.5) {
         const sp = (U.spd || 50) * dt; s.x += dx / dist * Math.min(sp, dist); s.y += dy / dist * Math.min(sp, dist);
         s.ph += dt * 15; s.face = dx > 0 ? 1 : -1; s.state = 'move';
@@ -339,10 +360,31 @@ class Battle {
         s.state = 'fight'; s.face = s.target.x > s.x ? 1 : -1; s.cd -= dt;
         if (s.cd <= 0 && s.hurt < 0.12) {
           const near = this.enemies.filter(e => e.state !== 'dying' && Math.hypot(e.x - s.x, e.y - s.y) < 26).length;
-          this.startAtk(s, U.spin && s.n % 3 === 2 && near >= 2 ? 'spin' : U.atk); s.cd = U.cd * (0.85 + this.rnd() * 0.3);
+          if (U.charge) s.charge = {phase: 'back'};
+          else { this.startAtk(s, U.spin && s.n % 3 === 2 && near >= 2 ? 'spin' : U.atk); s.cd = U.cd * (0.85 + this.rnd() * 0.3); }
         }
       } else { s.state = 'idle'; s.face = s.home[0] < (s.tower ? s.tower.x : s.home[0]) ? -1 : 1; s.hp = Math.min(s.max, s.hp + dt * 6); }
     }
+  }
+  // Cavalry: ride back from the foe, then gallop into it for one heavy lance hit.
+  tickCharge(s, U, dt) {
+    const e = s.target; const dx = s.x - e.x, dy = s.y - e.y, d = Math.hypot(dx, dy) || 1;
+    s.state = 'move'; s.ph += dt * 24;
+    if (s.charge.phase === 'back') {
+      const side = dx >= 0 ? 1 : -1; const bx = e.x + side * 52, by = e.y + dy * 0.3;
+      const mx = bx - s.x, my = by - s.y, md = Math.hypot(mx, my);
+      if (md < 3 || (s.charge.t = (s.charge.t || 0) + dt) > 1.2) { s.charge.phase = 'run'; return; }
+      const sp = 120 * dt; s.x += mx / md * Math.min(sp, md); s.y += my / md * Math.min(sp, md); s.face = mx > 0 ? 1 : -1;
+      return;
+    }
+    s.face = e.x > s.x ? 1 : -1;
+    if (d < 16) {
+      s.charge = null; this.startAtk(s, U.atk); s.cd = U.cd * (0.9 + this.rnd() * 0.2);
+      for (let i = 0; i < 5; i++) this.parts.push({k: 'dust', x: s.x + (this.rnd() - 0.5) * 12, y: s.y, vx: (this.rnd() - 0.5) * 40, vy: -this.rnd() * 16, life: 0.6, t: 0, r: 3 + this.rnd() * 3});
+      return;
+    }
+    const sp = U.charge * dt; s.x -= dx / d * Math.min(sp, d - 8); s.y -= dy / d * Math.min(sp, d - 8);
+    if (this.rnd() < dt * 20) this.parts.push({k: 'dust', x: s.x, y: s.y, vx: 0, vy: -6, life: 0.4, t: 0, r: 2.5});
   }
   tickArcher(s, dt) {
     const U = UNITS[s.type];
@@ -373,6 +415,11 @@ class Battle {
       }
     }
     this.rains = this.rains.filter(r => r.t < 2.2);
+    for (const st of this.stones) {
+      st.t += dt; const s = st.tg; st.tx = s.x; st.ty = s.y - 10;
+      if (st.t >= st.fl) { st.done = true; if (s.state !== 'dying' && s.state !== 'dead' && !s.gone) this.hit(s, st.dmg, st.src, 0); }
+    }
+    this.stones = this.stones.filter(st => !st.done);
   }
   fx(dt) {
     for (const p of this.parts) { p.t += dt; if (p.vx !== undefined) { p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'spark') p.vy += 260 * dt; } }
