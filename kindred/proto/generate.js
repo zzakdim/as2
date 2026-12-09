@@ -41,22 +41,27 @@ function shuffle(a, rng) {
 
 const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
 
-// choose categories for one level: least used first, no clashes, at most one hard topic (none
-// before HARD_FROM). From DECOYS_FROM, start from a pair that has decoys, so the level has some.
+// how many knowledge-heavy categories a level should have: none at first, then more as it goes on
+const hardFor = (n) => (n < HARD_FROM ? 0 : n < 23 ? 1 : n < 32 ? 2 : 3);
+// choose categories for one level: hard topics first (exactly hardFor(n) where possible), then from
+// DECOYS_FROM a pair that has decoys, then the least used. No clashes.
 const compatible = (a, b) => !(a.clash || []).includes(b.id) && !(b.clash || []).includes(a.id);
 function pickCats(chapter, k, used, rng, n) {
   const order = shuffle(chapter.cats.slice(), rng).sort((a, b) => (used[a.id] || 0) - (used[b.id] || 0));
   const chosen = [];
-  const ok = (c) => !chosen.includes(c) && chosen.every((o) => compatible(o, c)) && !(c.hard && (n < HARD_FROM || chosen.some((o) => o.hard)));
+  const maxHard = Math.min(hardFor(n), k - 1);
+  const ok = (c) => !chosen.includes(c) && chosen.every((o) => compatible(o, c)) && !(c.hard && chosen.filter((o) => o.hard).length >= maxHard);
+  for (const c of order) if (c.hard && ok(c) && chosen.length < maxHard) chosen.push(c);
   if (n >= DECOYS_FROM && k >= 2) {
     const pairs = [];
     for (const a of chapter.cats) for (const other of Object.keys(a.lures || {})) {
       const b = chapter.cats.find((x) => x.id === other);
-      if (b && compatible(a, b) && !(a.hard && b.hard)) pairs.push([a, b, (used[a.id] || 0) + (used[b.id] || 0)]);
+      const can = (c) => chosen.includes(c) || ok(c);
+      if (b && can(a) && can(b) && compatible(a, b) && !(chosen.includes(a) && chosen.includes(b))) pairs.push([a, b, (used[a.id] || 0) + (used[b.id] || 0)]);
     }
     if (pairs.length) {
       shuffle(pairs, rng).sort((x, y) => x[2] - y[2]);
-      for (const c of pairs[0].slice(0, 2)) if (ok(c)) chosen.push(c);
+      for (const c of pairs[0].slice(0, 2)) if (ok(c) && chosen.length < k) chosen.push(c);
     }
   }
   for (const c of order) {

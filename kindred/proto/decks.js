@@ -45,6 +45,10 @@
         { id: 'bread', name: 'Breads', words: ['bagel', 'baguette', 'brioche', 'ciabatta', 'focaccia', 'pita', 'rye', 'sourdough', 'naan', 'bun'], clash: ['breakfast'] },
         { id: 'desserts', name: 'Desserts', words: ['trifle', 'pudding', 'pie', 'tart', 'crumble', 'custard', 'mousse', 'sundae', 'jelly', 'cobbler'] },
         { id: 'teas', name: 'In the Teapot', words: ['earl grey', 'green', 'chamomile', 'jasmine', 'oolong', 'darjeeling', 'rooibos', 'peppermint', 'assam', 'chai'] },
+        { id: 'french', name: 'French Cooking Terms', words: ['saute', 'flambe', 'julienne', 'roux', 'puree', 'braise', 'confit', 'coulis', 'bechamel', 'mirepoix'] },
+        { id: 'japanese', name: 'Japanese Dishes', words: ['sushi', 'tempura', 'udon', 'soba', 'edamame', 'gyoza', 'mochi', 'wasabi', 'teriyaki', 'onigiri'], clash: ['soups'] },
+        { id: 'cocktails', name: 'Cocktails', words: ['mojito', 'martini', 'negroni', 'daiquiri', 'margarita', 'manhattan', 'sidecar', 'gimlet', 'bellini', 'sazerac'] },
+        { id: 'measures', name: 'Measures', words: ['tablespoon', 'ounce', 'pint', 'quart', 'gallon', 'gram', 'pinch', 'litre', 'pound', 'cupful'], clash: ['utensils'] },
       ],
     },
     {
@@ -65,6 +69,10 @@
         { id: 'library', name: 'In a Library', words: ['shelf', 'catalog', 'librarian', 'reading lamp', 'bookmark', 'atlas', 'archive', 'index', 'due date', 'quiet sign'] },
         { id: 'languages', name: 'Languages', words: ['French', 'German', 'Spanish', 'Italian', 'Greek', 'Latin', 'Dutch', 'Polish', 'Swedish', 'Japanese'] },
         { id: 'tales', name: 'Fairy Tales', words: ['Cinderella', 'Rapunzel', 'Snow White', 'Rumpelstiltskin', 'Thumbelina', 'Goldilocks', 'Pinocchio', 'Little Red', 'Hansel', 'Puss in Boots'], clash: ['myth'] },
+        { id: 'philosophers', name: 'Philosophers', words: ['Plato', 'Socrates', 'Kant', 'Hume', 'Locke', 'Hegel', 'Descartes', 'Spinoza', 'Nietzsche', 'Aristotle'] },
+        { id: 'muses', name: 'The Nine Muses', words: ['Calliope', 'Clio', 'Erato', 'Euterpe', 'Melpomene', 'Polyhymnia', 'Terpsichore', 'Thalia', 'Urania'], clash: ['greekgods', 'myth'] },
+        { id: 'dickens', name: 'Dickens Characters', words: ['Pip', 'Scrooge', 'Fagin', 'Magwitch', 'Micawber', 'Havisham', 'Pickwick', 'Uriah Heep', 'Estella', 'Tiny Tim'] },
+        { id: 'latin', name: 'Latin Phrases', words: ['carpe diem', 'ad hoc', 'et cetera', 'status quo', 'alter ego', 'bona fide', 'de facto', 'per se', 'vice versa', 'ad nauseam'], clash: ['languages'] },
       ],
     },
     {
@@ -85,6 +93,12 @@
         { id: 'shed', name: 'In the Shed', words: ['ladder', 'toolbox', 'bicycle', 'paint tin', 'flowerpot', 'twine', 'seed packet', 'cobweb', 'workbench', 'lantern'], clash: ['tools'] },
         { id: 'veggarden', name: 'Veg Patch', words: ['runner bean', 'courgette', 'pumpkin', 'radish', 'beetroot', 'lettuce', 'spinach', 'kale', 'marrow', 'squash'] },
         { id: 'pond', name: 'By the Pond', words: ['frog', 'toad', 'newt', 'duck', 'lily pad', 'reed', 'tadpole', 'heron', 'moorhen', 'pondweed'], clash: ['gardenbirds'] },
+        { id: 'mushrooms', name: 'Mushrooms', words: ['chanterelle', 'porcini', 'morel', 'shiitake', 'truffle', 'enoki', 'puffball', 'portobello', 'chestnut', 'oyster'], clash: ['trees'] },
+        { id: 'border', name: 'Border Plants', words: ['delphinium', 'foxglove', 'hollyhock', 'lupin', 'salvia', 'phlox', 'astilbe', 'verbena', 'aster', 'larkspur'], clash: ['flowers'] },
+        { id: 'apples', name: 'Apple Varieties', words: ['Bramley', 'Gala', 'Fuji', 'Braeburn', 'Cox', 'Jazz', 'Honeycrisp', 'Pink Lady', 'Russet', 'McIntosh'] },
+        { id: 'wildflowers', name: 'Wildflowers', words: ['cowslip', 'bluebell', 'primrose', 'harebell', 'campion', 'buttercup', 'celandine', 'speedwell', 'meadowsweet', 'yarrow'], clash: ['flowers', 'border'] },
+        { id: 'cereals', name: 'Cereal Crops', words: ['barley', 'oats', 'wheat', 'millet', 'sorghum', 'spelt', 'maize', 'buckwheat', 'teff', 'triticale'] },
+        { id: 'raptors', name: 'Birds of Prey', words: ['kestrel', 'falcon', 'buzzard', 'osprey', 'harrier', 'merlin', 'hawk', 'kite', 'eagle', 'sparrowhawk'], clash: ['gardenbirds', 'flyers'] },
       ],
     },
   ];
@@ -101,7 +115,8 @@
 //   lures: { otherCatId: [[word, why]] }  decoys: words of catId that LOOK like otherCat but clearly
 //                                   aren't once you think. From DECOYS_FROM, a level that has both
 //                                   categories includes them. `why` is shown on the win screen.
-//   hard: true                      a knowledge-heavy topic: at most one per level, only from HARD_FROM
+//   hard: true                      a knowledge-heavy topic: none before HARD_FROM, then more per level
+//                                   as the game goes on (hardFor in generate.js)
 // }
 (function (root) {
   const FAIR = {
@@ -128,6 +143,20 @@
     library: { avoid: { greekgods: ['atlas'] } },
     languages: { lures: { greekgods: [['Greek', 'a language, not a god']] } },
     painters: { hard: true },
+    philosophers: { hard: true, lures: { greekgods: [['Plato', 'a philosopher, not a god'], ['Socrates', 'a philosopher, not a god'], ['Aristotle', 'a philosopher, not a god']] } },
+    muses: { hard: true },
+    dickens: { hard: true },
+    latin: { hard: true },
+    french: { hard: true, lures: { desserts: [['coulis', 'a cooking term (a fruit sauce), not a dessert']] } },
+    japanese: { hard: true, avoid: { desserts: ['mochi'] } },
+    cocktails: { hard: true, lures: { fruit: [['bellini', 'a cocktail, not a fruit']] } },
+    measures: { hard: true },
+    mushrooms: { hard: true },
+    border: { hard: true },
+    apples: { hard: true },
+    raptors: { hard: true },
+    wildflowers: { hard: true },
+    cereals: { hard: true },
     composers: { hard: true },
     // garden
     greens: { avoid: { trees: ['olive'], veggarden: ['pea'] }, lures: { trees: [['forest', 'forest green, not a tree']], berries: [['lime', 'a green, not a berry']] } },
