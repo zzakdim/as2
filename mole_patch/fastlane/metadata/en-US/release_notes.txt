@@ -1,0 +1,5 @@
+What's new in Mole Patch:
+
+• A fresh garden look: a wooden planter board, planted beds and a picket-fence title screen (Settings > Classic look switches back)
+• On smaller iPhones the Undo, Hint and Restart buttons stay on screen
+• Small fixes and polish
