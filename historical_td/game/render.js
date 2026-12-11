@@ -65,7 +65,8 @@ function levelBackgroundSVG(L, paths) {
   const T = THEMES[L.theme] || THEMES.grass; const rnd = rngFrom(L.id * 977 + 13);
   const o = [`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`];
   o.push(`<rect width="${W}" height="${H}" fill="${T.ground}"/>`);
-  for (let i = 0; i < 40; i++) o.push(`<ellipse cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" rx="${(40 + rnd() * 80) | 0}" ry="${(20 + rnd() * 30) | 0}" fill="${T.blobs[i % T.blobs.length]}" opacity="0.8"/>`);
+  for (let i = 0; i < 28; i++) o.push(`<ellipse cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" rx="${(40 + rnd() * 80) | 0}" ry="${(20 + rnd() * 30) | 0}" fill="${T.blobs[i % T.blobs.length]}" opacity="0.6"/>`);
+  o.push(fieldsSVG(L, paths, T));
   for (let i = 0; i < 120; i++) { const x = (rnd() * W) | 0, y = (rnd() * H) | 0; o.push(`<path d="M${x},${y} l-3,-7 M${x},${y} l0,-9 M${x},${y} l3,-7" stroke="${T.tuft}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`); }
   for (let i = 0; i < 50; i++) o.push(`<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" r="2.4" fill="${T.flowers[i % T.flowers.length]}"/>`);
   if (L.river) {
@@ -80,7 +81,9 @@ function levelBackgroundSVG(L, paths) {
   for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="${OUTC}" stroke-width="80" stroke-linecap="round"/>`);
   for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#b8894f" stroke-width="74" stroke-linecap="round"/>`);
   for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#ddb77c" stroke-width="60" stroke-linecap="round"/>`);
-  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#c99f63" stroke-width="2.4" stroke-dasharray="22 16" transform="translate(0,-12)" opacity="0.7"/><path d="${d}" fill="none" stroke="#c99f63" stroke-width="2.4" stroke-dasharray="18 22" transform="translate(0,12)" opacity="0.7"/>`);
+  // wheel ruts and a shaded north verge, so the road looks worn rather than painted
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#a87c45" stroke-width="5" stroke-dasharray="60 14 30 10" transform="translate(0,-11)" opacity="0.45" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a87c45" stroke-width="5" stroke-dasharray="44 12 70 16" transform="translate(0,11)" opacity="0.45" stroke-linecap="round"/>`);
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="${OUTC}" stroke-width="2" stroke-dasharray="3 7" transform="translate(0,-25)" opacity="0.28"/>`);
   // bridges where a road crosses the river
   let riverPts = null;
   if (L.river) {
@@ -99,8 +102,50 @@ function levelBackgroundSVG(L, paths) {
   const all = paths.flatMap(p => p.pts);
   for (let i = 0; i < 160; i++) { const q = all[(rnd() * all.length) | 0]; const x = q[0] + (rnd() - 0.5) * 48, y = q[1] + (rnd() - 0.5) * 40; const r = 1.6 + rnd() * 1.8; if (riverPts && riverPts.some(z => Math.hypot(z[0] - x, z[1] - y) < 34)) continue; o.push(`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r.toFixed(1)}" ry="${(r * 0.7).toFixed(1)}" fill="${['#c4a06a', '#b48e58', '#e8cc98'][i % 3]}"/>`); }
   for (let i = 0; i < 90; i++) { const q = all[(rnd() * all.length) | 0]; const a = rnd() * TAU; const x = (q[0] + Math.cos(a) * (47 + rnd() * 9)) | 0, y = (q[1] + Math.sin(a) * (45 + rnd() * 9)) | 0; if (all.some(z => Math.hypot(z[0] - x, z[1] - y) < 44)) continue; o.push(`<path d="M${x},${y} l-3,-8 M${x},${y} l0,-10 M${x},${y} l3,-8" stroke="${T.edge}" stroke-width="2" stroke-linecap="round" fill="none"/>`); }
+  // paper grain over everything, the same tooth as the menus
+  o.push(`<filter id="g" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="${L.id}"/><feColorMatrix values="0 0 0 0 0.17  0 0 0 0 0.1  0 0 0 0 0.05  0 0 0 0.16 0"/></filter><rect width="${W}" height="${H}" filter="url(#g)"/>`);
   o.push('</svg>');
   return o.join('');
+}
+// Farm fields and walls in the open ground: ploughed strips with hedges on green maps,
+// cracked hardpan with stone walls on dry ones. They keep clear of roads, river and plots.
+const fieldCache = {};
+function fieldPlan(L, paths) {
+  if (fieldCache[L.id]) return fieldCache[L.id];
+  const rnd = rngFrom(L.id * 53 + 7);
+  const all = paths.flatMap(p => p.pts.filter((_, i) => i % 4 === 0));
+  const riv = L.river ? root.PATH.makePath(L.river).pts.filter((_, i) => i % 4 === 0) : [];
+  const placed = [];
+  for (let tries = 0; tries < 400 && placed.length < 6; tries++) {
+    const w = 120 + rnd() * 110, h = 64 + rnd() * 54, x = 20 + rnd() * (W - w - 40), y = 70 + rnd() * (H - h - 90), a = (rnd() - 0.5) * 16;
+    const cx = x + w / 2, cy = y + h / 2, R = Math.hypot(w, h) / 2;
+    const near = (q, m) => Math.abs(q[0] - cx) < w / 2 + m && Math.abs(q[1] - cy) < h / 2 + m;
+    if (all.some(q => near(q, 52)) || riv.some(q => near(q, 44)) || L.plots.some(q => near(q, 56))) continue;
+    if (placed.some(f => Math.hypot(f.cx - cx, f.cy - cy) < f.R + R - 30)) continue;
+    if (x < 300 && y < 100) continue;
+    placed.push({x, y, w, h, a, cx, cy, R});
+  }
+  return (fieldCache[L.id] = placed);
+}
+function fieldsSVG(L, paths, T) {
+  const rnd = rngFrom(L.id * 59 + 3);
+  const green = L.theme === 'grass' || L.theme === 'ruins';
+  const out = [];
+  fieldPlan(L, paths).forEach(({x, y, w, h, a, cx, cy}, n) => {
+    const tf = `rotate(${a.toFixed(1)} ${cx.toFixed(0)} ${cy.toFixed(0)})`;
+    const rect = `x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"`;
+    if (green) {
+      const kind = n % 3, fill = ['#c9b964', '#a98a57', '#a9c26a'][kind], line = ['#a8963f', '#8a6c3c', '#8aa64c'][kind];
+      let furrows = ''; for (let fx = x + 9; fx < x + w - 4; fx += 9) furrows += `M${fx.toFixed(0)},${(y + 4).toFixed(0)} V${(y + h - 4).toFixed(0)} `;
+      out.push(`<g transform="${tf}"><rect ${rect} fill="${fill}" opacity="0.85"/><path d="${furrows}" stroke="${line}" stroke-width="2.4" opacity="0.8"/>` +
+        `<rect ${rect} fill="none" stroke="#4f6e2a" stroke-width="9" stroke-dasharray="2 7" stroke-linecap="round"/><rect ${rect} fill="none" stroke="#6f8c3a" stroke-width="4" stroke-dasharray="1 5" stroke-linecap="round"/></g>`);
+    } else {
+      let cracks = ''; for (let k = 0; k < 7; k++) { let px = x + rnd() * w, py = y + rnd() * h; cracks += `M${px.toFixed(0)},${py.toFixed(0)}`; for (let s2 = 0; s2 < 3; s2++) { px += (rnd() - 0.5) * 34; py += (rnd() - 0.5) * 22; cracks += ` L${px.toFixed(0)},${py.toFixed(0)}`; } }
+      let stones = ''; const per = 2 * (w + h); for (let d = 0; d < per * 0.55; d += 11) { const t = d / per * 4; const side = Math.floor(t), f = t - side; const sx = side === 0 ? x + f * w : side === 1 ? x + w : x + w - f * w, sy = side === 0 ? y : side === 1 ? y + f * h : y + h; stones += `<ellipse cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" rx="5.5" ry="4" fill="#cfc2a4" stroke="${OUTC}" stroke-width="1.6"/>`; }
+      out.push(`<g transform="${tf}"><rect ${rect} rx="18" fill="${T.blobs[1]}" opacity="0.6"/><path d="${cracks}" fill="none" stroke="${T.edge}" stroke-width="1.6" opacity="0.6"/>${stones}</g>`);
+    }
+  });
+  return out.join('');
 }
 // Scenery positions: scattered away from roads, river, plots and the HUD corners.
 function scatterDecor(L, paths) {
@@ -113,6 +158,7 @@ function scatterDecor(L, paths) {
     if (all.some(q => Math.hypot(q[0] - x, q[1] - y) < 58)) continue;
     if (riverPts.some(q => Math.hypot(q[0] - x, q[1] - y) < 44)) continue;
     if (L.plots.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.3) < 78)) continue;
+    if (fieldPlan(L, paths).some(f => Math.abs(f.cx - x) < f.w / 2 + 14 && Math.abs(f.cy - y) < f.h / 2 + 30)) continue;
     if (out.some(o => Math.hypot(o.x - x, o.y - y) < 46)) continue;
     if (x < 300 && y < 90) continue;
     out.push({x, y, k: T.decor[(rnd() * T.decor.length) | 0], s: 0.55 + rnd() * 0.25, flip: rnd() < 0.5});
@@ -295,7 +341,7 @@ class BattleView {
       else if (p.k === 'dust') { ctx.globalAlpha = (1 - k) * 0.7; ctx.fillStyle = '#e8d6ae'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + k), 0, TAU); ctx.fill(); }
       else if (p.k === 'star') { ctx.globalAlpha = 1 - k * k; const r = p.r * (0.6 + k * 0.8); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, rr = i % 2 ? r * 0.38 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.4; ctx.fill(); ctx.stroke(); ctx.restore(); }
     }
-    ctx.globalAlpha = 1; ctx.font = "15px 'Lilita One', sans-serif"; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = OUTC; ctx.lineJoin = 'round';
+    ctx.globalAlpha = 1; ctx.font = "800 16px 'Alegreya SC', serif"; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = OUTC; ctx.lineJoin = 'round';
     for (const tx of b.texts) { ctx.globalAlpha = 1 - tx.t; ctx.strokeText(tx.s, tx.x, tx.y - tx.t * 18); ctx.fillStyle = '#f2c84b'; ctx.fillText(tx.s, tx.x, tx.y - tx.t * 18); }
     ctx.globalAlpha = 1;
   }
