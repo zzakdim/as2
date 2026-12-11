@@ -6,7 +6,7 @@ const {Battle} = root.ENGINE;
 const R = root.RENDER, S = root.SOUND;
 const $ = id => document.getElementById(id);
 const app = $('app');
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 
 // ------------------------------------------------------------ native bridge + save
 const bridge = root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.muster;
@@ -93,36 +93,102 @@ $('b-play').addEventListener('click', () => { S.unlock(); S.play('tap'); showMap
 const NODES = [[180, 440], [360, 318], [560, 420], [760, 292], [950, 400], [1110, 230]];
 function unlockedLevel(i) { return i === 0 || (save.stars[LEVELS[i - 1].id] || 0) > 0; }
 function starPath(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
+// The campaign map: an inked chart on parchment. Drawn once, seeded, then nodes go on top.
+let mapBaseSVG = null;
+function mapBase() {
+  if (mapBaseSVG) return mapBaseSVG;
+  const rnd = root.ENGINE.makeRng(41), o = [];
+  const K = '#2b1b14', W = 1280, H = 600;
+  const jit = (v, a) => +(v + (rnd() - 0.5) * a).toFixed(1);
+  o.push('<defs><filter id="rough"><feTurbulence baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>' +
+    '<filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0.22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>' +
+    '<filter id="stain"><feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="3" seed="12"/><feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.38  0 0 0 0 0.18  0 0 0 0.9 -0.35"/><feComposite in2="SourceGraphic" operator="in"/></filter>' +
+    '<clipPath id="sheet"><rect x="16" y="12" width="1248" height="576" rx="6"/></clipPath>' +
+    '<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0,0 V7" stroke="#2b1b14" stroke-width="1.1" opacity="0.35"/></pattern>' +
+    '<pattern id="stip" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.1" fill="#6e4a2a" opacity=".5"/><circle cx="10" cy="11" r="0.9" fill="#6e4a2a" opacity=".45"/></pattern></defs>');
+  // the sheet itself, with grain and age stains
+  o.push('<rect x="16" y="12" width="1248" height="576" rx="6" fill="#0f0805" opacity=".5" transform="translate(0,8)" filter="url(#rough)"/>');
+  o.push('<g filter="url(#rough)"><rect x="16" y="12" width="1248" height="576" rx="6" fill="#ecd9ac" stroke="#2b1b14" stroke-width="5"/></g>');
+  o.push('<g clip-path="url(#sheet)"><rect x="16" y="12" width="1248" height="576" fill="#ecd9ac" filter="url(#stain)"/><rect x="16" y="12" width="1248" height="576" fill="#ecd9ac" filter="url(#grain)"/>');
+  // sea: top-left bay and bottom-right coast, ringed with ripple lines
+  const bay = 'M16,12 L330,12 C320,60 260,70 250,110 C240,150 170,150 130,190 C90,230 40,220 16,250 Z';
+  const coast = 'M1264,420 C1220,440 1200,470 1150,480 C1100,490 1080,530 1040,550 C1000,570 990,588 980,588 L1264,588 Z';
+  for (const sea of [bay, coast]) {
+    for (let k = 4; k >= 1; k--) o.push(`<path d="${sea}" fill="none" stroke="#4d7f99" stroke-width="${k * 9}" stroke-linejoin="round" opacity="${0.09 + (4 - k) * 0.035}"/>`);
+    o.push(`<path d="${sea}" fill="#a9c9cf" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`);
+    o.push(`<path d="${sea}" fill="url(#hatch)" opacity="0.5"/>`);
+  }
+  // little waves
+  for (const [x, y] of [[70, 60], [150, 95], [60, 150], [230, 40], [1120, 540], [1200, 500], [1210, 560], [1080, 570]]) o.push(`<path d="M${x - 10},${y} q5,-6 10,0 q5,-6 10,0" fill="none" stroke="${K}" stroke-width="2" opacity="0.6"/>`);
+  // a ship in the bay
+  o.push(`<g transform="translate(150,58) scale(0.9)"><path d="M-22,8 L22,8 L16,18 L-16,18 Z" fill="#7a5536" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/><path d="M0,8 V-24" stroke="${K}" stroke-width="2.4"/><path d="M2,-22 Q18,-12 2,4 Z" fill="#f3e3bd" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M-2,-18 Q-14,-8 -2,4 Z" fill="#f3e3bd" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M0,-24 l9,3 l-9,3" fill="#b8342c" stroke="${K}" stroke-width="1.6"/></g>`);
+  // regions: the dry hills and the clay pits, stippled
+  o.push('<path d="M820,330 C900,300 1040,320 1100,360 C1160,420 1120,500 1020,520 C920,530 840,480 820,420 Z" fill="#dcbf86" opacity="0.55"/><path d="M820,330 C900,300 1040,320 1100,360 C1160,420 1120,500 1020,520 C920,530 840,480 820,420 Z" fill="url(#stip)"/>');
+  o.push('<path d="M980,120 C1060,100 1180,140 1190,220 C1180,280 1100,300 1030,280 C960,250 940,160 980,120 Z" fill="#cf9a72" opacity="0.5"/><path d="M980,120 C1060,100 1180,140 1190,220 C1180,280 1100,300 1030,280 C960,250 940,160 980,120 Z" fill="url(#stip)"/>');
+  // river: two inked banks with water between
+  const riv = 'M470,12 C462,120 400,200 420,280 C440,360 520,400 480,588';
+  o.push(`<path d="${riv}" fill="none" stroke="${K}" stroke-width="17" stroke-linecap="round"/><path d="${riv}" fill="none" stroke="#a9c9cf" stroke-width="12" stroke-linecap="round"/><path d="${riv}" fill="none" stroke="#4d7f99" stroke-width="1.4" stroke-dasharray="14 18" opacity="0.7"/>`);
+  // mountains along the north: humps with one hatched flank
+  const hill = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-30,0 C-20,-10 -10,-34 0,-36 C10,-34 18,-14 30,0" fill="#e2cd9c" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"/><path d="M0,-36 C10,-34 18,-14 30,0 L4,0 C8,-12 4,-26 0,-36 Z" fill="url(#hatch)"/><path d="M-12,-4 l4,-6 M-4,-6 l3,-5" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  for (const [x, y, sc] of [[640, 120, 1.1], [690, 100, 1.4], [745, 125, 1], [800, 105, 1.25], [860, 130, 0.9], [610, 160, 0.8], [900, 110, 1.05], [1010, 80, 0.85], [1210, 110, 1], [1240, 160, 0.8]]) o.push(hill(x, y, sc));
+  // forests: clusters of round trees, shaded on one side
+  const tree = (x, y, r) => rnd() < 0.4
+    ? `<path d="M${x},${y - r * 1.9} L${x + r * 0.75},${y} L${x - r * 0.75},${y} Z" fill="#7f9447" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x},${y - r * 1.9} L${x + r * 0.75},${y} L${x + r * 0.15},${y} Z" fill="#2b1b14" opacity="0.25"/><path d="M${x},${y} v4" stroke="${K}" stroke-width="2.4"/>`
+    : `<path d="M${x},${y - r * 0.2} v${r * 1.1}" stroke="${K}" stroke-width="2.6"/><path d="M${x - r},${y - r * 0.3} C${x - r * 1.2},${y - r * 1.4} ${x - r * 0.2},${y - r * 1.8} ${x + r * 0.2},${y - r * 1.4} C${x + r * 1.3},${y - r * 1.5} ${x + r * 1.3},${y - r * 0.2} ${x + r * 0.6},${y} C${x},${y + r * 0.3} ${x - r * 0.8},${y + r * 0.2} ${x - r},${y - r * 0.3} Z" fill="#9fae63" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x + r * 0.7},${y - r * 1.1} C${x + r},${y - r * 0.6} ${x + r * 0.8},${y - r * 0.2} ${x + r * 0.4},${y - r * 0.05}" fill="none" stroke="${K}" stroke-width="1.3" opacity="0.5"/>`;
+  for (const [cx, cy, n] of [[230, 250, 7], [140, 360, 6], [300, 520, 5], [640, 520, 6], [700, 240, 4], [590, 270, 3], [880, 560, 4], [1180, 330, 5], [90, 560, 4]]) {
+    const pts = []; for (let k = 0; k < n; k++) pts.push([jit(cx, 80), jit(cy, 50), 11 + rnd() * 5]);
+    pts.sort((p, q) => p[1] - q[1]).forEach(([x, y, r]) => o.push(tree(x, y, r)));
+  }
+  // compass rose in the southern sea
+  o.push(`<g transform="translate(1212,512)"><circle r="30" fill="#ecd9ac" stroke="${K}" stroke-width="2.4"/><circle r="22" fill="none" stroke="${K}" stroke-width="1.2"/>` +
+    `<path d="M0,-40 L6,-6 L0,0 Z M0,40 L-6,6 L0,0 Z M-40,0 L-6,-6 L0,0 Z M40,0 L6,6 L0,0 Z" fill="${K}"/><path d="M0,-40 L-6,-6 L0,0 Z M0,40 L6,6 L0,0 Z M-40,0 L-6,6 L0,0 Z M40,0 L6,-6 L0,0 Z" fill="#f3e3bd" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>` +
+    `<text y="-46" text-anchor="middle" font-family="Alegreya SC, serif" font-weight="800" font-size="16" fill="${K}">N</text></g>`);
+  // the city: a walled town
+  o.push(`<g transform="translate(70,470)"><path d="M-36,22 V-8 H-28 V-14 H-20 V-8 H-6 V-26 L4,-38 L14,-26 V-8 H22 V-14 H30 V-8 H36 V22 Z" fill="#e7dcc4" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-36,4 H36" stroke="${K}" stroke-width="1.4" opacity=".4"/><path d="M-7,22 V8 Q0,0 7,8 V22 Z" fill="#3a2418"/><path d="M4,-38 V-52 l12,4 l-12,4" fill="#b8342c" stroke="${K}" stroke-width="2"/>` +
+    `<text x="0" y="46" text-anchor="middle" font-family="Alegreya SC, serif" font-weight="800" font-size="18" fill="${K}" stroke="#ecd9ac" stroke-width="5" paint-order="stroke">The City</text></g>`);
+  // place names in italic, the way a chart labels land and water
+  const lab = (x, y, t, sz, rot = 0, c = '#5a4030') => `<text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" text-anchor="middle" font-family="Alegreya Sans, serif" font-style="italic" font-weight="700" font-size="${sz}" letter-spacing="3" fill="${c}" opacity="0.8">${t}</text>`;
+  o.push(lab(150, 160, 'Bay of Gulls', 18, -18, '#2f5566'), lab(1110, 568, 'The Ember Sea', 17, -14, '#2f5566'), lab(760, 205, 'The Greyspine', 20, 0), lab(250, 330, 'Westwold', 18, -6), lab(900, 510, 'Dust Downs', 16, 4));
+  // neat line: a double frame with tick marks, like an old survey sheet
+  o.push(`<rect x="30" y="26" width="1220" height="548" fill="none" stroke="${K}" stroke-width="2.4"/><rect x="36" y="32" width="1208" height="536" fill="none" stroke="${K}" stroke-width="1"/>`);
+  for (let x = 60; x < 1250; x += 40) o.push(`<path d="M${x},26 v6 M${x},568 v6" stroke="${K}" stroke-width="1.2"/>`);
+  for (let y = 60; y < 570; y += 40) o.push(`<path d="M30,${y} h6 M1244,${y} h6" stroke="${K}" stroke-width="1.2"/>`);
+  o.push('</g>');
+  return (mapBaseSVG = o.join(''));
+}
 function showMap() {
   show('s-map'); mode = 'menu';
   if (save.pendingChest > 0 && $('m-result').hidden) setTimeout(openPendingChest, 300);
   $('m-stars').textContent = totalStars() + '/' + LEVELS.length * 3;
-  const o = [];
-  o.push('<defs><filter id="rough"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter></defs>');
-  o.push('<rect x="14" y="10" width="1252" height="580" rx="26" fill="#ead6a8" stroke="#2b1b14" stroke-width="5" filter="url(#rough)"/>');
-  // land masses
-  o.push('<path d="M60,90 C200,40 380,70 520,60 C700,50 860,40 1040,70 C1180,90 1230,160 1220,260 C1210,380 1240,480 1160,540 C980,580 760,560 560,560 C360,560 160,570 80,520 C30,440 40,300 50,200 Z" fill="#cfdc9a" stroke="#6f8c3a" stroke-width="3" opacity="0.9"/>');
-  o.push('<path d="M820,330 C900,300 1040,320 1100,360 C1160,420 1120,500 1020,520 C920,530 840,480 820,420 Z" fill="#e2c98c" opacity="0.9"/>');
-  o.push('<path d="M980,120 C1060,100 1180,140 1190,220 C1180,280 1100,300 1030,280 C960,250 940,160 980,120 Z" fill="#d9a87a" opacity="0.85"/>');
-  o.push('<path d="M470,40 C460,140 400,200 420,280 C440,360 520,400 480,560" fill="none" stroke="#5aaad6" stroke-width="16" stroke-linecap="round"/><path d="M470,40 C460,140 400,200 420,280 C440,360 520,400 480,560" fill="none" stroke="#bfe3f2" stroke-width="3" stroke-dasharray="10 26"/>');
-  // trees
-  for (const [x, y] of [[120, 300], [150, 250], [250, 200], [300, 150], [620, 150], [680, 110], [740, 170], [270, 520], [650, 520], [860, 200]]) o.push(`<path d="M${x},${y} l-12,22 h24 Z M${x},${y - 12} l-10,20 h20 Z" fill="#5f8a3e" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/>`);
-  // trail
-  let d = 'M' + NODES[0].join(',');
-  for (let i = 1; i < NODES.length; i++) { const [a, b] = NODES[i - 1], [c, e] = NODES[i]; d += ` C${a + 90},${b} ${c - 90},${e} ${c},${e}`; }
-  o.push(`<path d="${d}" fill="none" stroke="#7a5536" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/>`);
-  // the city
-  o.push('<g transform="translate(70,470)"><path d="M-30,20 L-30,-30 L30,-30 L30,20 Z" fill="#d8cbb0" stroke="#2b1b14" stroke-width="3"/><path d="M-8,20 L-8,0 Q0,-10 8,0 L8,20 Z" fill="#3a2418"/><path d="M-36,-30 L36,-30 L36,-38 L-36,-38 Z" fill="#e7dcc4" stroke="#2b1b14" stroke-width="3"/><text x="0" y="46" text-anchor="middle" font-family="Lilita One" font-size="18" fill="#2b1b14">The City</text></g>');
+  const o = [mapBase()];
+  // route between battles: inked dashes, red where it is already marched
+  let reach = 0; LEVELS.forEach((L, i) => { if (save.stars[L.id]) reach = i + 1; });
+  for (let i = 1; i < NODES.length; i++) {
+    const [a, b] = NODES[i - 1], [c, e] = NODES[i];
+    const d = `M${a},${b} C${a + 90},${b} ${c - 90},${e} ${c},${e}`;
+    o.push(`<path d="${d}" fill="none" stroke="#f3e3bd" stroke-width="9" stroke-linecap="round" opacity="0.7"/>`);
+    o.push(`<path d="${d}" fill="none" stroke="${i <= reach ? '#a32c22' : '#5e4330'}" stroke-width="4" stroke-dasharray="11 9" stroke-linecap="round"/>`);
+  }
+  o.push(`<path d="M${NODES[0][0]},${NODES[0][1]} C140,470 120,480 92,478" fill="none" stroke="#a32c22" stroke-width="4" stroke-dasharray="11 9" stroke-linecap="round"/>`);
   LEVELS.forEach((L, i) => {
     const [x, y] = NODES[i]; const open = unlockedLevel(i); const st = save.stars[L.id] || 0;
     const next = open && !st;
+    const shield = 'M-24,-30 H24 V-4 C24,14 10,24 0,30 C-10,24 -24,14 -24,-4 Z';
     o.push(`<g class="node${open ? '' : ' locked'}" data-level="${i}" transform="translate(${x},${y})">`);
-    o.push('<circle r="56" fill="transparent"/>');
-    if (next) o.push('<circle r="40" fill="none" stroke="#fff3b0" stroke-width="5"><animate attributeName="r" values="34;44;34" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0.2;1" dur="1.4s" repeatCount="indefinite"/></circle>');
-    o.push(`<path d="M-2,22 L-2,-46" stroke="#2b1b14" stroke-width="5" stroke-linecap="round"/><path d="M0,-46 L34,-38 L22,-28 L34,-18 L0,-18 Z" fill="${open ? '#b8342c' : '#8f8a80'}" stroke="#2b1b14" stroke-width="3" stroke-linejoin="round"/>`);
-    o.push(`<circle r="22" fill="${open ? '#f6e7c4' : '#cdbfa0'}" stroke="#2b1b14" stroke-width="4"/>${open ? `<text y="9" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#2b1b14">${L.id}</text>` : '<path d="M-7,-2 v-5 a7,7 0 0 1 14,0 v5" fill="none" stroke="#2b1b14" stroke-width="3.4"/><rect x="-10" y="-2" width="20" height="14" rx="3" fill="#7a6a55" stroke="#2b1b14" stroke-width="3"/>'}`);
-    for (let k = 0; k < 3; k++) o.push(`<path d="${starPath(-30 + k * 30, 42, 14)}" fill="${k < st ? '#f2c84b' : '#d9c7a3'}" stroke="#2b1b14" stroke-width="2.4" stroke-linejoin="round"/>`);
-    o.push(`<text y="${-58}" x="12" text-anchor="middle" font-family="Lilita One" font-size="27" fill="#2b1b14" stroke="#ead6a8" stroke-width="6" paint-order="stroke">${L.name}</text>`);
+    o.push('<circle r="58" fill="transparent"/>');
+    if (next) o.push('<path d="M-34,-40 H34 V-6 C34,20 14,34 0,42 C-14,34 -34,20 -34,-6 Z" fill="none" stroke="#a32c22" stroke-width="3" stroke-dasharray="6 6"><animateTransform attributeName="transform" type="scale" values="1;1.08;1" dur="1.4s" repeatCount="indefinite"/></path>');
+    o.push(`<path d="${shield}" fill="#2b1b14" transform="translate(0,5)"/>`);
+    if (open) {
+      const field = st ? '#2f5f9e' : '#b8342c';
+      o.push(`<path d="${shield}" fill="${field}" stroke="#2b1b14" stroke-width="3.5" stroke-linejoin="round"/>`);
+      o.push(`<path d="M-24,-30 H24 V-18 H-24 Z" fill="#e2b23c" stroke="#2b1b14" stroke-width="2.5"/>`);
+      o.push(`<text y="16" text-anchor="middle" font-family="Grenze Gotisch, serif" font-weight="700" font-size="34" fill="#f6e7c4" stroke="#2b1b14" stroke-width="1.2">${L.id}</text>`);
+    } else {
+      o.push(`<path d="${shield}" fill="#a39985" stroke="#2b1b14" stroke-width="3.5" stroke-linejoin="round"/><path d="M-24,-10 H24 M-24,8 H22 M0,-30 V30" stroke="#2b1b14" stroke-width="1.4" opacity="0.35"/>`);
+      o.push('<path d="M-7,-1 v-5 a7,7 0 0 1 14,0 v5" fill="none" stroke="#2b1b14" stroke-width="3.4"/><rect x="-10" y="-1" width="20" height="14" rx="2" fill="#5e5242" stroke="#2b1b14" stroke-width="3"/>');
+    }
+    for (let k = 0; k < 3; k++) o.push(`<path d="${starPath(-26 + k * 26, 50, 12)}" fill="${k < st ? '#f2c84b' : '#e6d4a8'}" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/>`);
+    o.push(`<text y="-44" text-anchor="middle" font-family="Alegreya SC, serif" font-weight="800" font-size="25" fill="#2b1b14" stroke="#f0dfb6" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${L.name}</text>`);
     o.push('</g>');
   });
   const svg = $('mapsvg'); svg.innerHTML = o.join('');
@@ -180,7 +246,7 @@ function showBands() {
     const W = WARBANDS[k], own = save.unlocked.includes(k), c = save.cards[k];
     const need = CARD.need[c.lv] || 0; const lvl = c.lv >= CARD.max ? '<span>Max level</span>' : `<span>Lv ${c.lv}</span><span class="bar"><i style="width:${Math.min(100, c.c / need * 100)}%"></i></span><span>${c.c}/${need}</span>`;
     return `<div class="card${own ? '' : ' locked'}"><div class="por"><img class="bld" alt="" src="${artURL(W.bld)}"><canvas data-unit="${W.elite && own && c.lv >= 1 ? W.unit : W.unit}"></canvas></div>
-      <div class="name">${own ? W.name : W.name}</div><span class="tier" style="background:${tierCol(W.tier)}">${W.tier}</span>
+      <div class="name">${own ? W.name : W.name}</div><span class="tier rib-${W.tier}">${W.tier}</span>
       ${own ? `<div class="lv">${lvl}</div><div class="bl">${W.blurb}</div>` : '<div class="lockmsg">Find it in a war chest</div>'}</div>`;
   }).join('');
   $('cards').querySelectorAll('canvas').forEach((c, k) => addPortrait(c, c.dataset.unit, {zoom: 1.05, delay: -k * 0.33}));
@@ -245,7 +311,7 @@ function placeRing() {
 function refreshRingAfford() { if ($('ring').hidden) return; $('ring').querySelectorAll('.opt').forEach((b, i) => b.classList.toggle('poor', ringOpts[i].cost > battle.gold)); }
 function showTip(arg, anchor) {
   const tip = $('tip'); let h = '';
-  if (typeof arg === 'string') { const W = WARBANDS[arg]; h = `<b>${W.name}<span class="tier" style="background:${tierCol(W.tier)}">${W.tier}</span></b>${W.blurb}${(save.cards[arg].lv > 1) ? ` <i>(Lv ${save.cards[arg].lv})</i>` : ''}`; }
+  if (typeof arg === 'string') { const W = WARBANDS[arg]; h = `<b>${W.name}<span class="tier rib-${W.tier}">${W.tier}</span></b>${W.blurb}${(save.cards[arg].lv > 1) ? ` <i>(Lv ${save.cards[arg].lv})</i>` : ''}`; }
   else { const tw = arg, W = WARBANDS[tw.wb]; h = `<b>${W.name} · rank ${tw.rank}</b>${tw.rank < 3 ? (tw.rank === 2 && W.elite ? 'Rank 3 brings a ' + UNITS[W.elite].name.toLowerCase() + '.' : 'Upgrade for tougher troops.') : 'Fully upgraded.'}${tw.kind === 'melee' ? ' Use the flag to move them.' : ''}`; }
   tip.innerHTML = h; tip.hidden = false;
   const [x, y] = [parseFloat($('ring').style.left), parseFloat($('ring').style.top)];
@@ -332,7 +398,9 @@ function updateWaveButtons() {
     // first on-screen point of each road, nudged inside
     const q = p.pts.find(v => v[0] > 30 && v[0] < 1250 && v[1] > 30 && v[1] < 570) || p.pts[0];
     const [sx, sy] = view.toScreen(q[0], q[1]);
-    return [Math.max(50, Math.min(AW - 60, sx)), Math.max(70, Math.min(AH - 50, sy)), i];
+    let x = Math.max(50, Math.min(AW - 60, sx)), y = Math.max(70, Math.min(AH - 50, sy));
+    if (x > AW - 170 && y < 120) y = 120; // keep clear of the speed and pause seals
+    return [x, y, i];
   });
   // only roads that this next wave uses (all of them for the start)
   const groups = battle.L.waves[battle.wave] || [];
@@ -552,7 +620,7 @@ function openPendingChest() {
 }
 function drawCard(r) {
   const W = WARBANDS[r.k]; const what = r.isNew ? 'NEW warband!' : r.max ? 'Max level' : r.up ? 'Level up! Lv ' + r.lv : `+1 copy (${save.cards[r.k].c}/${CARD.need[save.cards[r.k].lv]})`;
-  return `<img alt="" src="${artURL(W.bld)}">${W.name}<span class="tag" style="background:${tierCol(W.tier)}">${W.tier}</span><span class="what">${what}</span>`;
+  return `<img alt="" src="${artURL(W.bld)}">${W.name}<span class="tag rib-${W.tier}">${W.tier}</span><span class="what">${what}</span>`;
 }
 
 // ------------------------------------------------------------ main loop
