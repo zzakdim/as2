@@ -1,0 +1,1 @@
+100 giardini, ognuno verificato da un risolutore: con la logica trovi sempre la mossa successiva. Gli aiuti spiegano il ragionamento, non solo la risposta.

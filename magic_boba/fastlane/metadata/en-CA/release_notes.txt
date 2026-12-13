@@ -1,0 +1,7 @@
+What's new in Magic Boba:
+
+• A new level map: a winding path through the shop, with NEW tags on levels that bring a new ingredient or tool
+• Your regular hops onto the win card when they leave a tip
+• Remove Ads: one purchase turns off the ads between levels for good
+• The tutorial tip no longer covers the cups on the first level
+• Small fixes and polish

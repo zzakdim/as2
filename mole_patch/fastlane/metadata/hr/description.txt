@@ -1,0 +1,21 @@
+U svakoj gredici skriva se jedna krtica. Pronađi ih sve!
+
+Mole Patch je opuštena logička zagonetka: postavljaš krtice na šarenu vrtnu mrežu. Pravila stanu u jedan redak:
+
+• Jedna krtica u svakoj obojenoj gredici
+• Jedna krtica u svakom retku i stupcu
+• Krtice se nikad ne dodiruju, ni dijagonalno
+
+BEZ NAGAĐANJA
+Svaku zagonetku provjerio je rješavač: sljedeći potez uvijek se nađe samo logikom.
+
+SAVJETI KOJI UČE
+Savjet pokazuje sljedeći korak i objašnjava zašto vrijedi.
+
+• 100 razina u šest vrtova
+• Igraj offline
+• Poništi, obriši i neobavezni mjerač vremena
+• Oznake za daltoniste, svijetli i tamni način
+• Besplatno: jedan besplatni savjet po razini, zatim neobavezni oglasi za više
+
+Napomena: igra je na engleskom; pravila su kratka, a ikone jasne.

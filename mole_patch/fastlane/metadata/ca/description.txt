@@ -1,0 +1,21 @@
+A cada parterre del jardí s'amaga un talp. Troba'ls tots!
+
+Mole Patch és un trencaclosques de lògica tranquil: col·loca talps en una graella de jardí plena de color. Les regles caben en una línia:
+
+• Un talp a cada parterre de color
+• Un talp a cada fila i a cada columna
+• Els talps no es toquen mai, ni en diagonal
+
+SENSE ENDEVINAR
+Cada nivell el revisa un solucionador: la jugada següent sempre es troba només amb lògica.
+
+PISTES QUE ENSENYEN
+Una pista mostra el pas següent i explica per què funciona.
+
+• 100 nivells en sis jardins
+• Es juga sense connexió
+• Desfer, esborrar i cronòmetre opcional
+• Etiquetes per a daltònics, mode clar i fosc
+• Gratuït: una pista gratis per nivell i anuncis opcionals per a més pistes
+
+Nota: el joc és en anglès; les regles són breus i les icones s'entenen soles.

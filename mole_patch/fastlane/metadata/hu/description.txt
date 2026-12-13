@@ -1,0 +1,21 @@
+Minden kertágyásban elbújt egy vakond. Találd meg mindet!
+
+A Mole Patch nyugodt logikai játék: vakondokat helyezel el egy színes kerti rácson. A szabályok elférnek egy sorban:
+
+• Minden színes ágyásban egy vakond
+• Minden sorban és oszlopban egy vakond
+• A vakondok sosem érnek egymáshoz, átlósan sem
+
+NINCS TIPPELÉS
+Minden rejtvényt megoldóprogram ellenőrzött: a következő lépés mindig kikövetkeztethető.
+
+TANÍTÓ TIPPEK
+A tipp megmutatja a következő lépést, és elmagyarázza, miért működik.
+
+• 100 pálya hat kertben
+• Offline is játszható
+• Visszavonás, törlés és opcionális időmérő
+• Címkék színtévesztőknek, világos és sötét mód
+• Ingyenes: pályánként egy ingyen tipp, utána opcionális reklámok további tippekért
+
+Megjegyzés: a játék angol nyelvű; a szabályok rövidek, az ikonok egyértelműek.

@@ -1,0 +1,1 @@
+100 jardins, cada um verificado por um solucionador: com lógica há sempre uma próxima jogada. As dicas explicam o raciocínio, não só a resposta.

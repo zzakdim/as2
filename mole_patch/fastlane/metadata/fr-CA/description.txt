@@ -1,0 +1,27 @@
+Une taupe se cache dans chaque parcelle du jardin. Trouvez-les toutes !
+
+Mole Patch est un puzzle logique tout en douceur : placez des taupes sur une grille de jardin colorée. Les règles tiennent en une ligne :
+• Une taupe dans chaque parcelle de couleur
+• Une taupe par ligne et par colonne
+• Les taupes ne se touchent jamais, même en diagonale
+
+Touchez pour marquer une case vide, glissez pour marquer toute une rangée, touchez deux fois pour creuser. Creusez au mauvais endroit et vous perdez un cœur.
+
+AUCUN HASARD
+Chaque puzzle est vérifié par un solveur avant sa sortie. Le coup suivant se trouve toujours par la seule logique, jusqu'à la dernière prairie, où un 50/50 équitable fait partie du défi.
+
+DES INDICES QUI ENSEIGNENT
+Bloqué? Un indice montre l'étape suivante et explique pourquoi elle fonctionne. Vous apprenez les astuces au lieu de recevoir les réponses.
+
+100 NIVEAUX, SIX JARDINS
+Des jardins d'échauffement aux longues chaînes de déduction.
+
+ET AUSSI
+• Jouable hors ligne
+• Sons doux et vibrations, chacun avec son interrupteur
+• Annuler, effacer et chronomètre facultatif
+• Étiquettes de parcelles pour les joueurs daltoniens
+• Mode clair et sombre
+• Gratuit : un indice offert par niveau, puis des pubs facultatives pour en obtenir d'autres
+
+Remarque : le jeu est en anglais ; les règles sont courtes et les icônes parlent d'elles-mêmes.

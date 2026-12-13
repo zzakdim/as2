@@ -1,0 +1,1 @@
+100 havepuslespil, alle tjekket af en løser: med logik finder du altid næste træk. Hints forklarer tankegangen, ikke kun svaret.

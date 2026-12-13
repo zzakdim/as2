@@ -1,0 +1,21 @@
+W każdej grządce ukrywa się jeden kret. Znajdź je wszystkie!
+
+Mole Patch to spokojna łamigłówka logiczna: rozmieszczasz krety na kolorowej siatce ogrodu. Zasady mieszczą się w jednej linijce:
+
+• Jeden kret w każdej kolorowej grządce
+• Jeden kret w każdym wierszu i każdej kolumnie
+• Krety nigdy się nie stykają, nawet po skosie
+
+BEZ ZGADYWANIA
+Każda łamigłówka jest sprawdzona przez solver: kolejny ruch zawsze znajdziesz samą logiką.
+
+PODPOWIEDZI, KTÓRE UCZĄ
+Podpowiedź pokazuje następny krok i wyjaśnia, dlaczego działa.
+
+• 100 poziomów w sześciu ogrodach
+• Gra offline
+• Cofnij, wyczyść i opcjonalny stoper
+• Oznaczenia dla daltonistów, tryb jasny i ciemny
+• Za darmo: jedna darmowa podpowiedź na poziom, potem opcjonalne reklamy za kolejne
+
+Uwaga: gra jest po angielsku; zasady są krótkie, a ikony zrozumiałe.

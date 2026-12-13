@@ -1,0 +1,21 @@
+Mỗi luống vườn có một chú chuột chũi đang trốn. Tìm hết chúng nhé!
+
+Mole Patch là trò giải đố logic nhẹ nhàng: đặt chuột chũi lên lưới vườn đầy màu sắc. Luật chơi chỉ một dòng:
+
+• Mỗi luống màu có một chú chuột chũi
+• Mỗi hàng và mỗi cột có một chú
+• Chuột chũi không bao giờ chạm nhau, kể cả đường chéo
+
+KHÔNG CẦN ĐOÁN
+Mọi câu đố đều được bộ giải kiểm tra: nước tiếp theo luôn tìm được chỉ bằng logic.
+
+GỢI Ý BIẾT DẠY
+Gợi ý chỉ ra bước tiếp theo và giải thích vì sao đúng.
+
+• 100 màn trong sáu khu vườn
+• Chơi offline
+• Hoàn tác, xóa và đồng hồ tùy chọn
+• Nhãn cho người mù màu, chế độ sáng và tối
+• Miễn phí: mỗi màn một gợi ý miễn phí, sau đó xem quảng cáo tùy chọn để có thêm
+
+Lưu ý: trò chơi bằng tiếng Anh; luật ngắn và biểu tượng dễ hiểu.

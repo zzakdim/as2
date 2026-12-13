@@ -1,0 +1,20 @@
+In ogni aiuola del giardino si nasconde una talpa. Trovale tutte!
+
+Mole Patch è un rilassante gioco di logica: posiziona le talpe su una griglia colorata. Le regole stanno in una riga:
+• Una talpa in ogni aiuola colorata
+• Una talpa in ogni riga e in ogni colonna
+• Le talpe non si toccano mai, nemmeno in diagonale
+
+NIENTE TENTATIVI A CASO
+Ogni puzzle è verificato da un risolutore: la mossa successiva si trova sempre con la sola logica.
+
+AIUTI CHE INSEGNANO
+Un aiuto mostra il passo successivo e spiega perché funziona.
+
+• 100 livelli in sei giardini
+• Si gioca offline
+• Annulla, cancella e timer facoltativo
+• Etichette per daltonici, modalità chiara e scura
+• Gratis: un aiuto gratuito per livello, poi pubblicità facoltative per altri aiuti
+
+Nota: il gioco è in inglese; le regole sono brevi e le icone si capiscono da sole.

@@ -1,0 +1,21 @@
+Seekor tikus mondok bersembunyi di setiap batas taman. Cari semuanya!
+
+Mole Patch ialah teka-teki logik yang tenang: letakkan tikus mondok di grid taman yang berwarna-warni. Peraturannya muat dalam satu baris:
+
+• Seekor di setiap batas berwarna
+• Seekor di setiap baris dan lajur
+• Tikus mondok tidak pernah bersentuhan, walaupun secara pepenjuru
+
+TANPA MENEKA
+Setiap teka-teki disemak oleh penyelesai: langkah seterusnya sentiasa boleh ditemui dengan logik.
+
+PETUNJUK YANG MENGAJAR
+Petunjuk menunjukkan langkah seterusnya dan menerangkan sebabnya.
+
+• 100 tahap dalam enam taman
+• Main di luar talian
+• Buat asal, kosongkan dan pemasa pilihan
+• Label untuk pemain buta warna, mod cerah dan gelap
+• Percuma: satu petunjuk percuma setiap tahap, kemudian iklan pilihan untuk lebih
+
+Nota: permainan ini dalam bahasa Inggeris; peraturannya ringkas dan ikonnya mudah difahami.
