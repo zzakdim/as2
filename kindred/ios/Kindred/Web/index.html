@@ -61,6 +61,7 @@ button { font-family: inherit; color: inherit; }
 }
 .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
 .btn.ghost { background: transparent; color: var(--ink); box-shadow: none; }
+.btn:disabled { opacity: .4; }
 .btn.small { min-width: 0; min-height: 48px; font-size: calc(18px * var(--fs)); padding: 0 18px; }
 .stack { display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .sub { color: var(--ink2); font-size: calc(16px * var(--fs)); margin-top: 6px; }
@@ -165,6 +166,11 @@ button { font-family: inherit; color: inherit; }
 .tier.t0 { background: var(--card); }
 .tricky { margin: -6px 0 16px; font-size: calc(16px * var(--fs)); color: var(--ink2); line-height: 1.4; }
 .tricky b { color: var(--ink); }
+.dweek { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 14px 4px 10px; }
+.dday { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(14px * var(--fs)); color: var(--ink2); padding: 6px 0; border-radius: 10px; }
+.dday.today { background: var(--paper); color: var(--ink); font-weight: 700; }
+.dday .tier { width: 30px; height: 30px; }
+.tier.none { background: transparent; border-style: dashed; opacity: .5; }
 .learned { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 16px; }
 .learned span { border: 2px solid; border-radius: 999px; padding: 3px 10px; font-size: calc(14px * var(--fs)); font-weight: 700; }
 .toast { position: fixed; left: 50%; top: calc(64px + var(--safe-top)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; z-index: 1000; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center; }
@@ -185,6 +191,8 @@ button { font-family: inherit; color: inherit; }
   <div class="stack">
     <button class="btn" id="playBtn">Play</button>
     <div class="sub" id="playSub"></div>
+    <button class="btn ghost small" id="dailyBtn">Daily puzzle</button>
+    <div class="sub" id="dailySub"></div>
     <button class="btn ghost small" id="tripsBtn">Trips &amp; postcards</button>
   </div>
   <button class="icon" id="titleSettings" style="position:absolute; top:calc(10px + var(--safe-top)); right:12px" aria-label="Settings">
@@ -546,6 +554,440 @@ window.KINDRED_PACK = {"chapters":[{"id":"seaside","name":"Seaside Town","levels
 
 </script>
 <script>
+// Category decks, grouped into chapters ("trips"). Every level draws its categories from its chapter.
+//
+// Each category: id (stable, never reuse), name (fits on a card), words (8+; a level uses a subset).
+// `clash` lists category ids that must never share a level with this one, because a word could
+// reasonably belong to both (e.g. Fish vs Sea Creatures). Identical words in two categories are
+// caught automatically by the generator; `clash` is for the near-misses a machine can't see.
+// Rules for writing words: common, unambiguous, at most 11 letters, no brand names.
+(function (root) {
+  const CHAPTERS = [
+    {
+      id: 'seaside',
+      name: 'Seaside Town',
+      cats: [
+        { id: 'beach', name: 'At the Beach', words: ['sand', 'towel', 'bucket', 'spade', 'umbrella', 'sunscreen', 'flip-flops', 'sandcastle', 'deckchair', 'windbreak'] },
+        { id: 'seacreatures', name: 'Sea Creatures', words: ['crab', 'starfish', 'octopus', 'jellyfish', 'seal', 'dolphin', 'lobster', 'shrimp', 'squid', 'seahorse'], clash: ['fish'] },
+        { id: 'icecream', name: 'Ice Cream', words: ['vanilla', 'chocolate', 'strawberry', 'mint chip', 'pistachio', 'caramel', 'rum raisin', 'butter pecan', 'rocky road', 'neapolitan'] },
+        { id: 'boats', name: 'Boats', words: ['canoe', 'yacht', 'ferry', 'kayak', 'rowboat', 'sailboat', 'tugboat', 'dinghy', 'raft', 'gondola'] },
+        { id: 'weather', name: 'Weather', words: ['sunny', 'rainy', 'windy', 'foggy', 'cloudy', 'stormy', 'misty', 'drizzle', 'breezy', 'humid'] },
+        { id: 'seabirds', name: 'Birds', words: ['gull', 'pelican', 'puffin', 'heron', 'sparrow', 'robin', 'owl', 'eagle', 'crow', 'swan'] },
+        { id: 'blues', name: 'Shades of Blue', words: ['navy', 'teal', 'azure', 'cobalt', 'sky', 'indigo', 'cyan', 'sapphire', 'turquoise', 'denim'] },
+        { id: 'fish', name: 'Fish', words: ['cod', 'tuna', 'salmon', 'trout', 'haddock', 'sardine', 'mackerel', 'herring', 'halibut', 'anchovy'], clash: ['seacreatures'] },
+        { id: 'snacks', name: 'Seaside Snacks', words: ['fries', 'cotton candy', 'popcorn', 'pretzel', 'hot dog', 'donut', 'fudge', 'taffy', 'corn dog', 'churro'] },
+        { id: 'fair', name: 'At the Fair', words: ['carousel', 'big wheel', 'bumper cars', 'coaster', 'ring toss', 'arcade', 'prize', 'ticket', 'balloon', 'hook a duck'] },
+        { id: 'swim', name: 'Swim Bag', words: ['swimsuit', 'trunks', 'goggles', 'snorkel', 'flippers', 'wetsuit', 'swim cap', 'sarong', 'armbands', 'beach bag'], clash: ['beach'] },
+        { id: 'shells', name: 'Shells', words: ['clam', 'oyster', 'mussel', 'scallop', 'cockle', 'whelk', 'limpet', 'conch', 'cowrie', 'periwinkle'], clash: ['seacreatures'] },
+        { id: 'harbor', name: 'In the Harbor', words: ['anchor', 'buoy', 'lighthouse', 'jetty', 'crane', 'net', 'rope', 'mast', 'dock', 'pier'] },
+        { id: 'postcard', name: 'On a Postcard', words: ['stamp', 'address', 'greeting', 'picture', 'postmark', 'signature', 'message', 'zip code', 'airmail', 'wish'] },
+      ],
+    },
+    {
+      id: 'kitchen',
+      name: "Grandma's Kitchen",
+      cats: [
+        { id: 'herbs', name: 'Herbs', words: ['basil', 'parsley', 'thyme', 'rosemary', 'sage', 'dill', 'oregano', 'chives', 'tarragon', 'coriander'] },
+        { id: 'baking', name: 'Baking Cupboard', words: ['flour', 'sugar', 'butter', 'eggs', 'yeast', 'baking soda', 'vanilla', 'cocoa', 'milk', 'icing'] },
+        { id: 'utensils', name: 'Utensils', words: ['whisk', 'ladle', 'spatula', 'tongs', 'peeler', 'grater', 'sieve', 'rolling pin', 'colander', 'masher'] },
+        { id: 'pans', name: 'Pots & Pans', words: ['skillet', 'wok', 'saucepan', 'stockpot', 'casserole', 'roasting pan', 'frying pan', 'griddle', 'dutch oven', 'steamer'] },
+        { id: 'veg', name: 'Vegetables', words: ['carrot', 'potato', 'onion', 'leek', 'cabbage', 'pea', 'turnip', 'parsnip', 'broccoli', 'celery'] },
+        { id: 'fruit', name: 'Fruit', words: ['apple', 'pear', 'plum', 'cherry', 'peach', 'banana', 'orange', 'lemon', 'apricot', 'grape'] },
+        { id: 'breakfast', name: 'Breakfast', words: ['porridge', 'toast', 'pancakes', 'waffles', 'cereal', 'bacon', 'omelet', 'muffin', 'granola', 'crumpet'] },
+        { id: 'pasta', name: 'Pasta Shapes', words: ['penne', 'fusilli', 'spaghetti', 'macaroni', 'farfalle', 'lasagna', 'ravioli', 'linguine', 'rigatoni', 'orzo'] },
+        { id: 'spices', name: 'Spices', words: ['cinnamon', 'nutmeg', 'paprika', 'cumin', 'ginger', 'clove', 'turmeric', 'pepper', 'saffron', 'cardamom'], clash: ['herbs'] },
+        { id: 'cheese', name: 'Cheeses', words: ['cheddar', 'brie', 'feta', 'gouda', 'stilton', 'mozzarella', 'parmesan', 'ricotta', 'camembert', 'edam'] },
+        { id: 'soups', name: 'Soups', words: ['ramen', 'minestrone', 'chowder', 'gazpacho', 'broth', 'bisque', 'borscht', 'miso', 'goulash', 'consomme'] },
+        { id: 'bread', name: 'Breads', words: ['bagel', 'baguette', 'brioche', 'ciabatta', 'focaccia', 'pita', 'rye', 'sourdough', 'naan', 'bun'], clash: ['breakfast'] },
+        { id: 'desserts', name: 'Desserts', words: ['trifle', 'pudding', 'pie', 'tart', 'crumble', 'custard', 'mousse', 'sundae', 'jelly', 'cobbler'] },
+        { id: 'teas', name: 'In the Teapot', words: ['earl grey', 'green', 'chamomile', 'jasmine', 'oolong', 'darjeeling', 'rooibos', 'peppermint', 'assam', 'chai'] },
+        { id: 'french', name: 'French Cooking Terms', words: ['saute', 'flambe', 'julienne', 'roux', 'puree', 'braise', 'confit', 'coulis', 'bechamel', 'mirepoix'] },
+        { id: 'japanese', name: 'Japanese Dishes', words: ['sushi', 'tempura', 'udon', 'soba', 'edamame', 'gyoza', 'mochi', 'wasabi', 'teriyaki', 'onigiri'], clash: ['soups'] },
+        { id: 'cocktails', name: 'Cocktails', words: ['mojito', 'martini', 'negroni', 'daiquiri', 'margarita', 'manhattan', 'sidecar', 'gimlet', 'bellini', 'sazerac'] },
+        { id: 'measures', name: 'Measures', words: ['tablespoon', 'ounce', 'pint', 'quart', 'gallon', 'gram', 'pinch', 'litre', 'pound', 'cupful'], clash: ['utensils'] },
+      ],
+    },
+    {
+      id: 'library',
+      name: 'The Old Library',
+      cats: [
+        { id: 'genres', name: 'Book Genres', words: ['mystery', 'romance', 'thriller', 'poetry', 'fantasy', 'horror', 'western', 'biography', 'memoir', 'sci-fi'] },
+        { id: 'punct', name: 'Punctuation', words: ['comma', 'period', 'colon', 'semicolon', 'hyphen', 'dash', 'apostrophe', 'ellipsis', 'bracket', 'question mark'] },
+        { id: 'shakespeare', name: 'Shakespeare Plays', words: ['Hamlet', 'Macbeth', 'Othello', 'King Lear', 'The Tempest', 'Twelfth Night', 'Coriolanus', 'Cymbeline', 'Pericles', 'Henry V'] },
+        { id: 'greekgods', name: 'Greek Gods', words: ['Zeus', 'Hera', 'Athena', 'Apollo', 'Ares', 'Hermes', 'Poseidon', 'Hades', 'Artemis', 'Demeter'] },
+        { id: 'planets', name: 'Planets', words: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'] },
+        { id: 'myth', name: 'Mythical Beasts', words: ['dragon', 'unicorn', 'griffin', 'phoenix', 'mermaid', 'centaur', 'troll', 'goblin', 'ogre', 'kraken'] },
+        { id: 'writing', name: 'Writing Tools', words: ['pen', 'pencil', 'quill', 'ink', 'crayon', 'chalk', 'marker', 'typewriter', 'eraser', 'notebook'] },
+        { id: 'chess', name: 'Chess', words: ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn', 'checkmate', 'castling'] },
+        { id: 'painters', name: 'Painters', words: ['Monet', 'Picasso', 'Van Gogh', 'Rembrandt', 'Vermeer', 'Degas', 'Renoir', 'Matisse', 'Cezanne', 'Turner'] },
+        { id: 'composers', name: 'Composers', words: ['Bach', 'Mozart', 'Beethoven', 'Chopin', 'Vivaldi', 'Handel', 'Brahms', 'Haydn', 'Schubert', 'Verdi'] },
+        { id: 'instruments', name: 'Instruments', words: ['violin', 'cello', 'flute', 'oboe', 'harp', 'trumpet', 'piano', 'clarinet', 'bassoon', 'tuba'] },
+        { id: 'library', name: 'In a Library', words: ['shelf', 'catalog', 'librarian', 'reading lamp', 'bookmark', 'atlas', 'archive', 'index', 'due date', 'quiet sign'] },
+        { id: 'languages', name: 'Languages', words: ['French', 'German', 'Spanish', 'Italian', 'Greek', 'Latin', 'Dutch', 'Polish', 'Swedish', 'Japanese'] },
+        { id: 'tales', name: 'Fairy Tales', words: ['Cinderella', 'Rapunzel', 'Snow White', 'Rumpelstiltskin', 'Thumbelina', 'Goldilocks', 'Pinocchio', 'Little Red', 'Hansel', 'Puss in Boots'], clash: ['myth'] },
+        { id: 'philosophers', name: 'Philosophers', words: ['Plato', 'Socrates', 'Kant', 'Hume', 'Locke', 'Hegel', 'Descartes', 'Spinoza', 'Nietzsche', 'Aristotle'] },
+        { id: 'muses', name: 'The Nine Muses', words: ['Calliope', 'Clio', 'Erato', 'Euterpe', 'Melpomene', 'Polyhymnia', 'Terpsichore', 'Thalia', 'Urania'], clash: ['greekgods', 'myth'] },
+        { id: 'dickens', name: 'Dickens Characters', words: ['Pip', 'Scrooge', 'Fagin', 'Magwitch', 'Micawber', 'Havisham', 'Pickwick', 'Uriah Heep', 'Estella', 'Tiny Tim'] },
+        { id: 'latin', name: 'Latin Phrases', words: ['carpe diem', 'ad hoc', 'et cetera', 'status quo', 'alter ego', 'bona fide', 'de facto', 'per se', 'vice versa', 'ad nauseam'], clash: ['languages'] },
+      ],
+    },
+    {
+      id: 'garden',
+      name: 'Country Garden',
+      cats: [
+        { id: 'flowers', name: 'Flowers', words: ['rose', 'tulip', 'daisy', 'lily', 'poppy', 'daffodil', 'iris', 'orchid', 'peony', 'sunflower'] },
+        { id: 'trees', name: 'Trees', words: ['oak', 'ash', 'birch', 'willow', 'maple', 'elm', 'beech', 'pine', 'cedar', 'chestnut'] },
+        { id: 'tools', name: 'Garden Tools', words: ['rake', 'hoe', 'trowel', 'shears', 'shovel', 'pitchfork', 'wheelbarrow', 'hose', 'watering can', 'secateurs'] },
+        { id: 'bugs', name: 'Creepy Crawlies', words: ['beetle', 'ant', 'ladybug', 'caterpillar', 'snail', 'slug', 'worm', 'spider', 'centipede', 'earwig'], clash: ['flyers'] },
+        { id: 'flyers', name: 'Things with Wings', words: ['bee', 'wasp', 'butterfly', 'moth', 'dragonfly', 'bat', 'gnat', 'hornet', 'mosquito', 'cricket'], clash: ['bugs', 'gardenbirds'] },
+        { id: 'farm', name: 'Farm Animals', words: ['cow', 'pig', 'sheep', 'goat', 'horse', 'donkey', 'hen', 'goose', 'turkey', 'llama'], clash: ['babies'] },
+        { id: 'babies', name: 'Baby Animals', words: ['calf', 'foal', 'lamb', 'piglet', 'chick', 'duckling', 'kitten', 'puppy', 'cub', 'gosling'], clash: ['farm'] },
+        { id: 'berries', name: 'Berries', words: ['strawberry', 'raspberry', 'blueberry', 'blackberry', 'gooseberry', 'cranberry', 'elderberry', 'mulberry', 'currant', 'boysenberry'] },
+        { id: 'gardenbirds', name: 'Garden Birds', words: ['robin', 'wren', 'blackbird', 'finch', 'thrush', 'starling', 'magpie', 'blue tit', 'jay', 'woodpecker'], clash: ['flyers'] },
+        { id: 'greens', name: 'Shades of Green', words: ['emerald', 'lime', 'olive', 'jade', 'forest', 'moss', 'mint', 'pea', 'sage', 'pistachio'] },
+        { id: 'seasons', name: 'Seasons & Months', words: ['spring', 'summer', 'autumn', 'winter', 'April', 'May', 'June', 'July', 'October', 'March'] },
+        { id: 'shed', name: 'In the Shed', words: ['ladder', 'toolbox', 'bicycle', 'paint tin', 'flowerpot', 'twine', 'seed packet', 'cobweb', 'workbench', 'lantern'], clash: ['tools'] },
+        { id: 'veggarden', name: 'Veg Patch', words: ['runner bean', 'courgette', 'pumpkin', 'radish', 'beetroot', 'lettuce', 'spinach', 'kale', 'marrow', 'squash'] },
+        { id: 'pond', name: 'By the Pond', words: ['frog', 'toad', 'newt', 'duck', 'lily pad', 'reed', 'tadpole', 'heron', 'moorhen', 'pondweed'], clash: ['gardenbirds'] },
+        { id: 'mushrooms', name: 'Mushrooms', words: ['chanterelle', 'porcini', 'morel', 'shiitake', 'truffle', 'enoki', 'puffball', 'portobello', 'chestnut', 'oyster'], clash: ['trees'] },
+        { id: 'border', name: 'Border Plants', words: ['delphinium', 'foxglove', 'hollyhock', 'lupin', 'salvia', 'phlox', 'astilbe', 'verbena', 'aster', 'larkspur'], clash: ['flowers'] },
+        { id: 'apples', name: 'Apple Varieties', words: ['Bramley', 'Gala', 'Fuji', 'Braeburn', 'Cox', 'Jazz', 'Honeycrisp', 'Pink Lady', 'Russet', 'McIntosh'] },
+        { id: 'wildflowers', name: 'Wildflowers', words: ['cowslip', 'bluebell', 'primrose', 'harebell', 'campion', 'buttercup', 'celandine', 'speedwell', 'meadowsweet', 'yarrow'], clash: ['flowers', 'border'] },
+        { id: 'cereals', name: 'Cereal Crops', words: ['barley', 'oats', 'wheat', 'millet', 'sorghum', 'spelt', 'maize', 'buckwheat', 'teff', 'triticale'] },
+        { id: 'raptors', name: 'Birds of Prey', words: ['kestrel', 'falcon', 'buzzard', 'osprey', 'harrier', 'merlin', 'hawk', 'kite', 'eagle', 'sparrowhawk'], clash: ['gardenbirds', 'flyers'] },
+      ],
+    },
+    {
+      id: 'lodge',
+      name: 'Mountain Lodge',
+      cats: [
+        { id: 'hotdrinks', name: 'Hot Drinks', words: ['cocoa', 'cider', 'coffee', 'mulled wine', 'eggnog', 'toddy', 'latte', 'tea', 'broth', 'glogg'] },
+        { id: 'winterwear', name: 'Winter Wear', words: ['scarf', 'mittens', 'beanie', 'parka', 'earmuffs', 'thermals', 'gloves', 'balaclava', 'fleece', 'snow boots'] },
+        { id: 'snowsports', name: 'Snow Sports', words: ['skiing', 'sledding', 'snowboard', 'curling', 'biathlon', 'slalom', 'luge', 'bobsleigh', 'ice hockey', 'ski jump'] },
+        { id: 'forest', name: 'Forest Animals', words: ['moose', 'elk', 'bear', 'wolf', 'beaver', 'fox', 'badger', 'deer', 'marmot', 'chipmunk'] },
+        { id: 'camping', name: 'Camping Gear', words: ['tent', 'lantern', 'compass', 'sleeping bag', 'camp stove', 'flask', 'map', 'rope', 'torch', 'penknife'] },
+        { id: 'fireside', name: 'By the Fire', words: ['logs', 'kindling', 'poker', 'bellows', 'embers', 'hearth', 'chimney', 'matches', 'grate', 'ashes'] },
+        { id: 'gamesnight', name: 'Games Night', words: ['checkers', 'backgammon', 'dominoes', 'ludo', 'mahjong', 'bingo', 'charades', 'jigsaw', 'mancala', 'darts'] },
+        { id: 'peaks', name: 'Up the Mountain', words: ['peak', 'summit', 'ridge', 'glacier', 'crag', 'scree', 'avalanche', 'cliff', 'snowline', 'crevasse'] },
+        { id: 'cabin', name: 'Cabin Furniture', words: ['rocking chair', 'bunk bed', 'quilt', 'rug', 'stool', 'dresser', 'bench', 'footstool', 'armchair', 'blanket box'] },
+        { id: 'knitting', name: 'Knitting Basket', words: ['needles', 'yarn', 'stitch', 'purl', 'cable', 'skein', 'pattern', 'wool', 'cast on', 'mohair'] },
+        { id: 'cardgames', name: 'Card Games', words: ['poker', 'rummy', 'snap', 'bridge', 'whist', 'cribbage', 'canasta', 'gin', 'euchre', 'patience'] },
+        { id: 'stars', name: 'Constellations', words: ['Orion', 'Cassiopeia', 'Pegasus', 'Draco', 'Lyra', 'Cygnus', 'Perseus', 'Andromeda', 'Taurus', 'Ursa Major'] },
+        { id: 'gems', name: 'Gemstones', words: ['ruby', 'emerald', 'garnet', 'topaz', 'opal', 'amethyst', 'jade', 'onyx', 'peridot', 'sapphire'] },
+        { id: 'knots', name: 'Knots', words: ['bowline', 'reef knot', 'clove hitch', 'sheepshank', 'half hitch', 'granny knot', 'slipknot', 'sheet bend', 'timber hitch', 'figure eight'] },
+        { id: 'ranges', name: 'Mountain Ranges', words: ['Alps', 'Andes', 'Rockies', 'Himalayas', 'Pyrenees', 'Urals', 'Dolomites', 'Carpathians', 'Apennines', 'Cascades'], clash: ['peaks'] },
+        { id: 'alpine', name: 'Alpine Flowers', words: ['edelweiss', 'gentian', 'saxifrage', 'alpenrose', 'crocus', 'pasqueflower', 'soldanella', 'moss campion', 'arnica', 'globeflower'] },
+      ],
+    },
+    {
+      id: 'market',
+      name: 'Market Square',
+      cats: [
+        { id: 'shopkeepers', name: 'Shopkeepers', words: ['baker', 'butcher', 'florist', 'grocer', 'chemist', 'cobbler', 'tailor', 'barber', 'jeweller', 'stationer'] },
+        { id: 'streetfood', name: 'Street Food', words: ['taco', 'falafel', 'kebab', 'crepe', 'samosa', 'burrito', 'dumpling', 'arepa', 'empanada', 'bao'] },
+        { id: 'hats', name: 'Hats', words: ['beret', 'fedora', 'bowler', 'trilby', 'stetson', 'panama', 'bonnet', 'turban', 'sombrero', 'top hat'] },
+        { id: 'shoes', name: 'Shoes', words: ['loafer', 'sandal', 'clog', 'brogue', 'slipper', 'sneaker', 'moccasin', 'mule', 'wedge', 'espadrille'] },
+        { id: 'exotic', name: 'Exotic Fruit', words: ['mango', 'papaya', 'lychee', 'guava', 'kiwi', 'durian', 'passion fruit', 'starfruit', 'pomelo', 'rambutan'] },
+        { id: 'coffee', name: 'Coffee Orders', words: ['espresso', 'mocha', 'cappuccino', 'americano', 'macchiato', 'flat white', 'cortado', 'ristretto', 'affogato', 'latte'] },
+        { id: 'clock', name: 'Telling Time', words: ['hour', 'minute', 'second', 'dial', 'chime', 'pendulum', 'noon', 'midnight', 'hand', 'tick'] },
+        { id: 'jewellery', name: 'Jewellery', words: ['ring', 'brooch', 'locket', 'bangle', 'necklace', 'earring', 'pendant', 'tiara', 'anklet', 'cufflink'] },
+        { id: 'stall', name: 'At a Stall', words: ['awning', 'crate', 'scales', 'price tag', 'basket', 'till', 'receipt', 'bargain', 'change', 'paper bag'] },
+        { id: 'busk', name: 'Street Band', words: ['banjo', 'accordion', 'fiddle', 'harmonica', 'ukulele', 'drum', 'guitar', 'tambourine', 'kazoo', 'saxophone'] },
+        { id: 'reds', name: 'Shades of Red', words: ['crimson', 'scarlet', 'ruby', 'maroon', 'burgundy', 'vermilion', 'carmine', 'claret', 'cerise', 'brick'] },
+        { id: 'fabrics', name: 'Fabrics', words: ['calico', 'gingham', 'tweed', 'denim', 'velvet', 'linen', 'chiffon', 'corduroy', 'muslin', 'satin'] },
+        { id: 'currencies', name: 'Currencies', words: ['euro', 'yen', 'rupee', 'peso', 'franc', 'krona', 'rand', 'dinar', 'baht', 'zloty'] },
+        { id: 'oldtrades', name: 'Old Trades', words: ['cooper', 'fletcher', 'chandler', 'wheelwright', 'tanner', 'thatcher', 'mason', 'weaver', 'farrier', 'cutler'], clash: ['shopkeepers'] },
+        { id: 'coins', name: 'Old Coins', words: ['farthing', 'shilling', 'sixpence', 'guinea', 'florin', 'doubloon', 'ducat', 'groat', 'sovereign', 'thaler'], clash: ['currencies'] },
+        { id: 'cheesemkt', name: 'Cheese Counter', words: ['manchego', 'halloumi', 'gruyere', 'emmental', 'roquefort', 'taleggio', 'pecorino', 'raclette', 'comte', 'havarti'] },
+      ],
+    },
+  ];
+
+  const api = { CHAPTERS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.WordDecks = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// ---- fairness and decoys -----------------------------------------------------------------------
+// FAIR[catId] = {
+//   avoid: { otherCatId: [words] }  words of catId that could honestly belong to otherCat: dropped when
+//                                   otherCat is in the same level (a slip there would feel unfair)
+//   lures: { otherCatId: [[word, why]] }  decoys: words of catId that LOOK like otherCat but clearly
+//                                   aren't once you think. From DECOYS_FROM, a level that has both
+//                                   categories includes them. `why` is shown on the win screen.
+//   hard: true                      a knowledge-heavy topic: none before HARD_FROM, then more per level
+//                                   as the game goes on (hardFor in generate.js)
+// }
+(function (root) {
+  const FAIR = {
+    // seaside
+    seacreatures: { lures: { postcard: [['seal', 'a seal is an animal here, not a wax seal']] } },
+    icecream: { avoid: { snacks: ['chocolate', 'caramel'] } },
+    boats: { clash: ['harbor'], lures: { fair: [['gondola', 'a Venice boat, not a ride car']] } },
+    blues: { avoid: { seabirds: ['teal'] }, lures: { boats: [['navy', 'a shade of blue, not a ship'], ['sapphire', 'a blue, not a yacht name']], weather: [['sky', 'sky blue, not the weather']] } },
+    snacks: { clash: ['fair'] },
+    shells: { hard: true, lures: { fish: [['clam', 'a shell, not a fish'], ['oyster', 'a shell, not a fish']] } },
+    harbor: { avoid: { seabirds: ['crane'] }, clash: ['boats'] },
+    fair: { lures: { seabirds: [['hook a duck', 'a fairground game, not a bird']] } },
+    // kitchen
+    baking: { avoid: { breakfast: ['eggs', 'milk', 'butter'], spices: ['vanilla'] }, lures: { desserts: [['icing', 'an ingredient, not a dessert']] } },
+    breakfast: { lures: { baking: [['muffin', 'a breakfast, not a cupboard ingredient']] } },
+    pans: { lures: { utensils: [['steamer', 'a pan, not a hand tool']] } },
+    spices: { avoid: { teas: ['ginger'], veg: ['pepper'] } },
+    teas: { avoid: { herbs: ['peppermint', 'chamomile'] }, lures: { veg: [['green', 'green tea, not a vegetable']] } },
+    // library
+    genres: { lures: { languages: [['romance', 'a book genre here, not a language family']] } },
+    shakespeare: { hard: true, lures: { chess: [['King Lear', 'a play, not a chess piece']], greekgods: [['Pericles', 'a play (and a statesman), not a god']] } },
+    planets: { avoid: { greekgods: ['Uranus'] }, lures: { greekgods: [['Jupiter', 'Roman, not Greek: a planet'], ['Mars', 'Roman, not Greek: a planet'], ['Neptune', 'Roman, not Greek: a planet'], ['Venus', 'Roman, not Greek: a planet'], ['Mercury', 'Roman, not Greek: a planet'], ['Saturn', 'Roman, not Greek: a planet']] } },
+    greekgods: { hard: true, lures: { planets: [['Apollo', 'a god (and a moon mission), not a planet']] } },
+    library: { avoid: { greekgods: ['atlas'] } },
+    languages: { lures: { greekgods: [['Greek', 'a language, not a god']] } },
+    painters: { hard: true },
+    philosophers: { hard: true, lures: { greekgods: [['Plato', 'a philosopher, not a god'], ['Socrates', 'a philosopher, not a god'], ['Aristotle', 'a philosopher, not a god']] } },
+    muses: { hard: true },
+    dickens: { hard: true },
+    latin: { hard: true },
+    french: { hard: true, lures: { desserts: [['coulis', 'a cooking term (a fruit sauce), not a dessert']] } },
+    japanese: { hard: true, avoid: { desserts: ['mochi'] } },
+    cocktails: { hard: true, lures: { fruit: [['bellini', 'a cocktail, not a fruit']] } },
+    measures: { hard: true },
+    mushrooms: { hard: true },
+    border: { hard: true },
+    apples: { hard: true },
+    raptors: { hard: true },
+    wildflowers: { hard: true },
+    // lodge
+    fireside: { avoid: { cardgames: ['poker'] } },
+    knots: { hard: true, avoid: { snowsports: ['figure eight'] } },
+    cardgames: { hard: true, avoid: { fireside: ['poker'] }, lures: { gamesnight: [['patience', 'a card game (solitaire), not a board game'], ['snap', 'a card game']] } },
+    knitting: { lures: { snowsports: [['cable', 'a knitting stitch, not a ski lift']] } },
+    stars: { hard: true, lures: { forest: [['Taurus', 'a constellation (the bull), not a forest animal']] } },
+    gems: { hard: true },
+    ranges: { hard: true },
+    alpine: { hard: true },
+    hotdrinks: { avoid: { fireside: [] } },
+    // market
+    streetfood: { avoid: { fabrics: ['crepe'] } },
+    reds: { hard: true, lures: { jewellery: [['ruby', 'a shade of red here, not something you wear']] } },
+    fabrics: { hard: true },
+    currencies: { hard: true },
+    oldtrades: { hard: true, lures: { shopkeepers: [['chandler', 'an old trade (candles), not a shop today']] } },
+    coins: { hard: true },
+    cheesemkt: { hard: true },
+    shoes: { lures: { hats: [['wedge', 'a shoe, not a hat']] } },
+    coffee: { lures: { exotic: [['affogato', 'coffee poured on ice cream, not a fruit']] } },
+    cereals: { hard: true },
+    composers: { hard: true },
+    // garden
+    greens: { avoid: { trees: ['olive'], veggarden: ['pea'] }, lures: { trees: [['forest', 'forest green, not a tree']], berries: [['lime', 'a green, not a berry']] } },
+    pond: { avoid: { farm: ['duck'] } },
+    farm: { avoid: { pond: ['goose'] } },
+    seasons: { lures: { pond: [['spring', 'a season here, not a water spring']] } },
+    shed: { lures: { bugs: [['cobweb', 'found in the shed, not a creature']] } },
+  };
+  const DECOYS_FROM = 15;
+  const HARD_FROM = 15;
+  const decks = root.WordDecks || (typeof module !== 'undefined' && module.exports);
+  for (const ch of decks.CHAPTERS) for (const c of ch.cats) {
+    const f = FAIR[c.id];
+    if (!f) continue;
+    if (f.clash) c.clash = [...new Set([...(c.clash || []), ...f.clash])];
+    if (f.avoid) c.avoid = f.avoid;
+    if (f.lures) c.lures = f.lures;
+    if (f.hard) c.hard = true;
+    for (const [other, list] of Object.entries(f.lures || {})) for (const [w] of list) if (!c.words.includes(w)) c.words.push(w);
+  }
+  // clashes go both ways
+  for (const ch of decks.CHAPTERS) for (const c of ch.cats) for (const o of c.clash || []) {
+    const other = ch.cats.find((x) => x.id === o);
+    if (other && !(other.clash || []).includes(c.id)) other.clash = [...(other.clash || []), c.id];
+  }
+  Object.assign(decks, { FAIR, DECOYS_FROM, HARD_FROM });
+})(typeof window !== 'undefined' ? window : module.exports);
+
+</script>
+<script>
+// Level building blocks, shared by generate.js (the campaign, in Node) and daily.js (in the browser).
+(function (root) {
+  const E = root.WordEngine || require('./engine');
+  const { DECOYS_FROM, HARD_FROM } = root.WordDecks || require('./decks');
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // difficulty spec for level index i of n (0-based)
+  function spec(i, n) {
+    const t = n <= 1 ? 0 : i / (n - 1);
+    if (i === 0) return { cats: 2, sizes: [3, 3], trays: 2, cols: 3, depth: [1, 2, 2], stuck: [0, 0] }; // first-run lesson
+    if (i === 1) return { cats: 3, sizes: [3, 4], trays: 2, cols: 3, depth: [1, 2, 3], stuck: [0, 10] };
+    const cats = Math.round(lerp(3, 7, Math.pow(t, 0.8)));
+    const lo = Math.round(lerp(3, 5, t));
+    const hi = Math.round(lerp(4, 7, t));
+    const cols = 4; // four piles keep the cards wide enough for big type
+    const trays = cats <= 4 ? 2 : 3;
+    const maxDepth = Math.round(lerp(3, 7, t));
+    const depth = Array.from({ length: cols }, (_, j) => Math.max(1, Math.min(maxDepth, 1 + Math.round((j * (maxDepth - 1)) / (cols - 1)))));
+    // breather every 5th level: a level that feels easy after a hard one
+    const breather = i % 5 === 4;
+    const target = breather ? [0, 10] : [Math.round(lerp(5, 25, t)), Math.round(lerp(20, 55, t))];
+    return { cats: breather ? Math.max(3, cats - 1) : cats, sizes: [lo, hi], trays, cols, depth, stuck: target };
+  }
+
+  function shuffle(a, rng) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
+
+  // how many knowledge-heavy categories a level should have: none at first, then more as it goes on
+  const hardFor = (n) => (n < HARD_FROM ? 0 : n < 25 ? 1 : n < 40 ? 2 : 3);
+  // choose categories for one level: hard topics first (exactly hardFor(n) where possible), then from
+  // DECOYS_FROM a pair that has decoys, then the least used. No clashes.
+  const compatible = (a, b) => !(a.clash || []).includes(b.id) && !(b.clash || []).includes(a.id);
+  function pickCats(chapter, k, used, rng, n) {
+    const order = shuffle(chapter.cats.slice(), rng).sort((a, b) => (used[a.id] || 0) - (used[b.id] || 0));
+    const chosen = [];
+    const maxHard = Math.min(hardFor(n), k - 1);
+    const ok = (c) => !chosen.includes(c) && chosen.every((o) => compatible(o, c)) && !(c.hard && chosen.filter((o) => o.hard).length >= maxHard);
+    for (const c of order) if (c.hard && ok(c) && chosen.length < maxHard) chosen.push(c);
+    if (n >= DECOYS_FROM && k >= 2) {
+      const pairs = [];
+      for (const a of chapter.cats) for (const other of Object.keys(a.lures || {})) {
+        const b = chapter.cats.find((x) => x.id === other);
+        const can = (c) => chosen.includes(c) || ok(c);
+        if (b && can(a) && can(b) && compatible(a, b) && !(chosen.includes(a) && chosen.includes(b))) pairs.push([a, b, (used[a.id] || 0) + (used[b.id] || 0)]);
+      }
+      if (pairs.length) {
+        shuffle(pairs, rng).sort((x, y) => x[2] - y[2]);
+        for (const c of pairs[0].slice(0, 2)) if (ok(c) && chosen.length < k) chosen.push(c);
+      }
+    }
+    for (const c of order) {
+      if (chosen.length === k) break;
+      if (ok(c)) chosen.push(c);
+    }
+    if (chosen.length < k) throw new Error(`${chapter.id}: cannot pick ${k} compatible categories`);
+    for (const c of chosen) used[c.id] = (used[c.id] || 0) + 1;
+    return chosen;
+  }
+
+  // words for each chosen category. Dropped: a word shared by two chosen categories, a word the other
+  // category could honestly claim (`avoid`), and decoys before DECOYS_FROM. Decoys aimed at a chosen
+  // category go in first (at most 2 per category).
+  function pickWords(chosen, sizes, rng, n) {
+    const count = {};
+    for (const c of chosen) for (const w of new Set(c.words.map(norm))) count[w] = (count[w] || 0) + 1;
+    const ids = new Set(chosen.map((c) => c.id));
+    return chosen.map((c) => {
+      const drop = new Set();
+      const decoys = [];
+      for (const [other, words] of Object.entries(c.avoid || {})) if (ids.has(other)) words.forEach((w) => drop.add(w));
+      for (const [other, list] of Object.entries(c.lures || {})) {
+        if (!ids.has(other)) continue;
+        for (const [w, why] of list) { if (n < DECOYS_FROM) drop.add(w); else decoys.push({ w, why, looks: other }); }
+      }
+      const pool = shuffle(c.words.filter((w) => count[norm(w)] === 1 && !drop.has(w)), rng);
+      const want = Math.min(pool.length, sizes[0] + Math.floor(rng() * (sizes[1] - sizes[0] + 1)));
+      const lure = shuffle(decoys.filter((d) => pool.includes(d.w)), rng).slice(0, 2);
+      const words = lure.map((d) => d.w);
+      for (const w of pool) { if (words.length >= want) break; if (!words.includes(w) && !decoys.some((d) => d.w === w)) words.push(w); }
+      shuffle(words, rng);
+      const out = { id: c.id, name: c.name, words };
+      if (lure.length) out.tricky = lure.map((d) => ({ w: d.w, why: d.why }));
+      // ordinary words of this category that are also decoys for a chosen category
+      const extra = decoys.filter((d) => words.includes(d.w) && !lure.includes(d));
+      if (extra.length) out.tricky = (out.tricky || []).concat(extra.map((d) => ({ w: d.w, why: d.why })));
+      return out;
+    });
+  }
+
+  function deal(cats, sp, rng) {
+    const cards = [];
+    cats.forEach((c, ci) => {
+      cards.push('c' + ci);
+      c.words.forEach((_, wi) => cards.push(`w${ci}.${wi}`));
+    });
+    shuffle(cards, rng);
+    const cols = [];
+    const down = [];
+    for (const d of sp.depth) {
+      cols.push(cards.splice(0, d));
+      down.push(d - 1);
+    }
+    return { cats, trays: sp.trays, cols, down, deck: cards };
+  }
+
+
+  // Deal `tries` seeds of the chosen categories; keep a solver-proven deal whose casual stuck rate is
+  // closest to sp.stuck. Returns { lvl, stuck, steps } or null.
+  function bestDeal(chosen, sp, seedBase, tries, nodeLimit = 60000) {
+    let best = null;
+    for (let s = 0; s < tries; s++) {
+      const lvl = deal(chosen, sp, E.rngFrom(seedBase + s + 1));
+      const r = E.solve(lvl, nodeLimit);
+      if (r.solvable !== true) continue;
+      const stuck = E.stuckRate(lvl, 40, s + 1);
+      const mid = (sp.stuck[0] + sp.stuck[1]) / 2;
+      const off = stuck < sp.stuck[0] || stuck > sp.stuck[1] ? 100 + Math.abs(stuck - mid) : Math.abs(stuck - mid);
+      if (!best || off < best.off) best = { lvl, stuck, off, steps: r.path.length };
+      if (off < 3) break;
+    }
+    return best;
+  }
+
+  const api = { spec, shuffle, norm, hardFor, pickCats, pickWords, deal, bestDeal };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.LevelGen = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// Daily puzzle: one fresh level per local calendar day, the same for everyone on that date.
+// Built in the browser from the category decks: the day picks a trip (in rotation), mid-campaign
+// difficulty, and the solver proves the deal winnable before it is shown.
+(function (root) {
+  const E = root.WordEngine || require('./engine');
+  const { CHAPTERS } = root.WordDecks || require('./decks');
+  const G = root.LevelGen || require('./levelgen');
+
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const dayNumber = (key) => { const [y, m, d] = key.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
+
+  const cache = {};
+  function level(key = dayKey()) {
+    if (cache[key]) return cache[key];
+    const day = dayNumber(key);
+    const ch = CHAPTERS[((day % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length];
+    const rng = E.rngFrom(day * 2654435761);
+    const sp = G.spec(27, 60); // a mid-game level (not a breather): 5-6 categories, a decoy or two
+    sp.stuck = [15, 40];
+    const n = 25; // difficulty rules (decoys, one or two hard topics) of a level-25 player
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const chosen = G.pickWords(G.pickCats(ch, sp.cats, {}, rng, n), sp.sizes, rng, n);
+      const best = G.bestDeal(chosen, sp, day * 100 + attempt * 20, 20, 40000);
+      if (best) return (cache[key] = { n: 'daily', daily: key, chapter: ch.id, chapterName: ch.name, ...best.lvl });
+    }
+    return null;
+  }
+
+  // streak: consecutive days with the daily puzzle solved, ending today or yesterday
+  function streak(doneDays, key = dayKey()) {
+    let d = dayNumber(key), k = 0;
+    const has = (num) => doneDays.some((x) => dayNumber(x) === num);
+    if (!has(d)) d--;
+    while (has(d)) { k++; d--; }
+    return k;
+  }
+
+  const api = { dayKey, dayNumber, level, streak };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Daily = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 // Trip postcards: an ink drawing per chapter, built from 10 pieces. Each level won draws one piece.
 // Postcards.svg(chapterId, done[10], newIndex (the piece to animate, or -1), locked) -> SVG string (viewBox 300 x 200).
 (function (root) {
@@ -714,6 +1156,7 @@ const $ = (id) => document.getElementById(id);
 const INKS = ['#8c2f39', '#2f4b7c', '#4f6d3a', '#a46b12', '#6a4c7d', '#2f6f6f', '#a14d2a', '#4a4a58'];
 const ADS_FROM_LEVEL = 10; // no forced ads before this level is won
 const AD_EVERY = 3; // at most one between-level ad every 3 wins
+const DAILY_FROM = 5; // the daily puzzle is mid-game difficulty: open it once the basics are learned
 const AD_GAP_MS = 3 * 60 * 1000; // and never two within 3 minutes
 const isDev = () => /[?&]dev\b/.test(location.search);
 
@@ -747,6 +1190,8 @@ const Save = (() => {
       const before = JSON.stringify(mine);
       mine.unlocked = Math.max(mine.unlocked, other.unlocked | 0);
       for (const k of Object.keys(other.done || {})) mine.done[k] = true;
+      mine.daily = mine.daily || {};
+      for (const [k, v] of Object.entries(other.daily || {})) mine.daily[k] = Math.max(v, mine.daily[k] ?? -1);
       if (JSON.stringify(mine) === before) return false;
       this.write();
       return true;
@@ -836,19 +1281,28 @@ const Game = {
 
   async start(n) {
     if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]);
-    const lv = PACK.levels[n - 1];
+    const lv = typeof n === 'object' ? n : PACK.levels[n - 1];
     if (!lv) return;
+    n = lv.n;
     this.level = lv; this.st = E.initState(lv); this.hist = []; this.extra = 0; this.busy = false; this.sel = null; this.slips = 0;
     $('table').innerHTML = ''; this.els.clear();
     this.title();
     show('game');
     this.layout(); this.render(true); this.coach();
-    track('level_start', { level: n });
+    track('level_start', { level: lv.daily ? 'daily' : n, day: lv.daily });
+  },
+  isDaily() { return !!(this.level && this.level.daily); },
+  startDaily() {
+    const lv = Daily.level();
+    if (!lv) return toast('No daily puzzle today. Try again later.');
+    this.start(lv);
   },
 
   title() {
-    const n = this.level.n, ch = chapterOf(n);
+    const n = this.level.n;
     const sl = this.slips ? ` · ${this.slips} slip${this.slips > 1 ? 's' : ''}` : '';
+    if (this.isDaily()) { $('lvTitle').innerHTML = `Daily puzzle<small>${prettyDay(this.level.daily)} · ${this.level.cats.length} categories${sl}</small>`; return; }
+    const ch = chapterOf(n);
     $('lvTitle').innerHTML = `${ch.name}<small>Level ${n} · ${this.level.cats.length} categories${sl}</small>`;
   },
 
@@ -1004,7 +1458,9 @@ const Game = {
     }
   },
 
-  helpCostsAd() { return this.level && this.level.n > ADS_FROM_LEVEL && !freeHelp(); },
+  // ads (rewarded help, between-level ads) only once the player has won level ADS_FROM_LEVEL
+  adsOn() { return this.isDaily() ? Save.get().unlocked > ADS_FROM_LEVEL : this.level && this.level.n > ADS_FROM_LEVEL; },
+  helpCostsAd() { return this.level && this.adsOn() && !freeHelp(); },
 
   // ---- input ----
   sourceOf(card) {
@@ -1174,7 +1630,7 @@ const Game = {
     Sound.play('undo'); haptic('select');
     this.render();
   },
-  restart() { this.start(this.level.n); },
+  restart() { if (this.isDaily()) this.startDaily(); else this.start(this.level.n); },
 
   // ---- help ----
   async hint() {
@@ -1223,7 +1679,7 @@ const Game = {
   clearHint() { for (const el of this.hintEls) el.classList.remove('hint'); this.hintEls = []; },
   stuck() {
     if (E.hasPlay(this.st) || E.isWon(this.st)) return;
-    $('stuckTrayAd').textContent = freeHelp() || this.level.n <= ADS_FROM_LEVEL ? '' : '(watch an ad)';
+    $('stuckTrayAd').textContent = freeHelp() || !this.adsOn() ? '' : '(watch an ad)';
     // offer an extra tray only if it would actually unblock something
     const t = E.clone(this.st); t.trays.push(null);
     $('stuckTray').hidden = this.extra >= 1 || !E.hasPlay(t);
@@ -1276,6 +1732,7 @@ const Game = {
 
   // ---- win ----
   async win() {
+    if (this.isDaily()) return this.winDaily();
     const n = this.level.n, sv = Save.get();
     const firstTime = !sv.done[n];
     const tier = this.slips === 0 ? 2 : this.slips <= 2 ? 1 : 0; // gold, silver, plain
@@ -1301,23 +1758,64 @@ const Game = {
     if (n === 6 && !sv.reviewAsked) { sv.reviewAsked = true; Save.write(); Native.post('requestReview'); }
     sheet('winBg', true);
   },
+  winDaily() {
+    const sv = Save.get(), key = this.level.daily;
+    const tier = this.slips === 0 ? 2 : this.slips <= 2 ? 1 : 0;
+    sv.daily = sv.daily || {};
+    sv.daily[key] = Math.max(tier, sv.daily[key] == null ? -1 : sv.daily[key]);
+    if (sv.unlocked > ADS_FROM_LEVEL) sv.sinceAd = (sv.sinceAd || 0) + 1;
+    Save.write();
+    const k = Daily.streak(Object.keys(sv.daily), Daily.dayKey());
+    track('level_win', { level: 'daily', day: key, slips: this.slips, streak: k });
+    Sound.play('win'); haptic('win');
+    $('winTitle').textContent = 'Daily puzzle solved!';
+    $('winCard').innerHTML = dailyCard(sv, k);
+    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}`, 'Gold stamp · no slips!'][tier];
+    const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
+    $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
+    $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
+    $('nextBtn').textContent = 'Continue the trips';
+    sheet('winBg', true);
+  },
   async next() {
     sheet('winBg', false);
-    const sv = Save.get(), n = this.level.n;
-    if (n > ADS_FROM_LEVEL && !sv.noads && sv.sinceAd >= AD_EVERY && Date.now() - (sv.lastAd || 0) >= AD_GAP_MS) {
+    const sv = Save.get(), wasDaily = this.isDaily(), n = wasDaily ? Math.min(sv.unlocked, PACK.levels.length) - 1 : this.level.n;
+    if (this.adsOn() && !sv.noads && sv.sinceAd >= AD_EVERY && Date.now() - (sv.lastAd || 0) >= AD_GAP_MS) {
       const r = await Native.interstitial('between_levels');
       if (r.ok) { sv.sinceAd = 0; sv.lastAd = Date.now(); Save.write(); }
     }
-    if (n >= PACK.levels.length) { this.level = null; renderTrips(); show('trips'); return; }
+    if (n >= PACK.levels.length || (wasDaily && PACK.levels.every((l) => sv.done[l.n]))) { this.level = null; renderTrips(); show('trips'); return; }
     this.start(n + 1);
   },
 };
+
+// ==== daily puzzle ===========================================================================
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function prettyDay(key) { const [y, m, d] = key.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; }
+// the last 7 days, each with its stamp (or an empty circle), and the streak
+function dailyCard(sv, k) {
+  const today = new Date();
+  const cells = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+    const key = Daily.dayKey(d), t = (sv.daily || {})[key];
+    cells.push(`<div class="dday${i === 0 ? ' today' : ''}"><span>${DOW[d.getDay()]}</span><i class="tier ${t == null ? 'none' : 't' + t}"></i><span>${d.getDate()}</span></div>`);
+  }
+  const msg = k >= 2 ? `${k}-day streak` : k === 1 ? 'Streak started' : 'Solve today to start a streak';
+  return `<div class="dweek">${cells.join('')}</div><div class="cap"><b>${msg}</b><span>A new puzzle every day</span></div>`;
+}
 
 // ==== title, trips, settings =====================================================================
 function renderTitle() {
   const sv = Save.get();
   const n = Math.min(sv.unlocked, PACK.levels.length);
   const allDone = PACK.levels.every((l) => sv.done[l.n]);
+  const dk = Daily.dayKey(), dd = (sv.daily || {})[dk], k = Daily.streak(Object.keys(sv.daily || {}), dk);
+  const dailyOpen = sv.unlocked > DAILY_FROM || isDev();
+  $('dailyBtn').disabled = !dailyOpen;
+  if (!dailyOpen) $('dailySub').textContent = `Unlocks after level ${DAILY_FROM}`;
+  else $('dailySub').textContent = dd != null ? `Solved today${k >= 2 ? ` · ${k}-day streak` : ''}. New one tomorrow.` : k >= 1 ? `Keep your ${k}-day streak going` : `${prettyDay(dk)}`;
   $('playSub').textContent = allDone ? 'Every trip finished. More on the way!' : `${chapterOf(n).name} · Level ${n}`;
   const fan = $('fan');
   if (!fan.childElementCount) {
@@ -1362,6 +1860,7 @@ document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click
   if (b.dataset.set === 'xl' && Game.level) { for (const el of Game.els.values()) el.remove(); Game.els.clear(); Game.layout(); Game.render(true); }
 }));
 $('playBtn').addEventListener('click', () => { Sound.unlock(); const sv = Save.get(); Game.start(Math.min(sv.unlocked, PACK.levels.length)); });
+$('dailyBtn').addEventListener('click', () => { Sound.unlock(); Game.startDaily(); });
 $('tripsBtn').addEventListener('click', () => { Sound.unlock(); renderTrips(); show('trips'); });
 document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { renderTitle(); show('title'); }));
 $('homeBtn').addEventListener('click', () => { Game.level = null; renderTitle(); show('title'); });

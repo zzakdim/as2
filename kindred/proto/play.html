@@ -60,6 +60,7 @@ button { font-family: inherit; color: inherit; }
 }
 .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
 .btn.ghost { background: transparent; color: var(--ink); box-shadow: none; }
+.btn:disabled { opacity: .4; }
 .btn.small { min-width: 0; min-height: 48px; font-size: calc(18px * var(--fs)); padding: 0 18px; }
 .stack { display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .sub { color: var(--ink2); font-size: calc(16px * var(--fs)); margin-top: 6px; }
@@ -164,6 +165,11 @@ button { font-family: inherit; color: inherit; }
 .tier.t0 { background: var(--card); }
 .tricky { margin: -6px 0 16px; font-size: calc(16px * var(--fs)); color: var(--ink2); line-height: 1.4; }
 .tricky b { color: var(--ink); }
+.dweek { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 14px 4px 10px; }
+.dday { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(14px * var(--fs)); color: var(--ink2); padding: 6px 0; border-radius: 10px; }
+.dday.today { background: var(--paper); color: var(--ink); font-weight: 700; }
+.dday .tier { width: 30px; height: 30px; }
+.tier.none { background: transparent; border-style: dashed; opacity: .5; }
 .learned { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 16px; }
 .learned span { border: 2px solid; border-radius: 999px; padding: 3px 10px; font-size: calc(14px * var(--fs)); font-weight: 700; }
 .toast { position: fixed; left: 50%; top: calc(64px + var(--safe-top)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; z-index: 1000; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center; }
@@ -184,6 +190,8 @@ button { font-family: inherit; color: inherit; }
   <div class="stack">
     <button class="btn" id="playBtn">Play</button>
     <div class="sub" id="playSub"></div>
+    <button class="btn ghost small" id="dailyBtn">Daily puzzle</button>
+    <div class="sub" id="dailySub"></div>
     <button class="btn ghost small" id="tripsBtn">Trips &amp; postcards</button>
   </div>
   <button class="icon" id="titleSettings" style="position:absolute; top:calc(10px + var(--safe-top)); right:12px" aria-label="Settings">
@@ -249,6 +257,9 @@ button { font-family: inherit; color: inherit; }
 
 <script src="engine.js"></script>
 <script src="levels.js"></script>
+<script src="decks.js"></script>
+<script src="levelgen.js"></script>
+<script src="daily.js"></script>
 <script src="postcards.js"></script>
 <script src="sound.js"></script>
 <script>
@@ -259,6 +270,7 @@ const $ = (id) => document.getElementById(id);
 const INKS = ['#8c2f39', '#2f4b7c', '#4f6d3a', '#a46b12', '#6a4c7d', '#2f6f6f', '#a14d2a', '#4a4a58'];
 const ADS_FROM_LEVEL = 10; // no forced ads before this level is won
 const AD_EVERY = 3; // at most one between-level ad every 3 wins
+const DAILY_FROM = 5; // the daily puzzle is mid-game difficulty: open it once the basics are learned
 const AD_GAP_MS = 3 * 60 * 1000; // and never two within 3 minutes
 const isDev = () => /[?&]dev\b/.test(location.search);
 
@@ -292,6 +304,8 @@ const Save = (() => {
       const before = JSON.stringify(mine);
       mine.unlocked = Math.max(mine.unlocked, other.unlocked | 0);
       for (const k of Object.keys(other.done || {})) mine.done[k] = true;
+      mine.daily = mine.daily || {};
+      for (const [k, v] of Object.entries(other.daily || {})) mine.daily[k] = Math.max(v, mine.daily[k] ?? -1);
       if (JSON.stringify(mine) === before) return false;
       this.write();
       return true;
@@ -381,19 +395,28 @@ const Game = {
 
   async start(n) {
     if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]);
-    const lv = PACK.levels[n - 1];
+    const lv = typeof n === 'object' ? n : PACK.levels[n - 1];
     if (!lv) return;
+    n = lv.n;
     this.level = lv; this.st = E.initState(lv); this.hist = []; this.extra = 0; this.busy = false; this.sel = null; this.slips = 0;
     $('table').innerHTML = ''; this.els.clear();
     this.title();
     show('game');
     this.layout(); this.render(true); this.coach();
-    track('level_start', { level: n });
+    track('level_start', { level: lv.daily ? 'daily' : n, day: lv.daily });
+  },
+  isDaily() { return !!(this.level && this.level.daily); },
+  startDaily() {
+    const lv = Daily.level();
+    if (!lv) return toast('No daily puzzle today. Try again later.');
+    this.start(lv);
   },
 
   title() {
-    const n = this.level.n, ch = chapterOf(n);
+    const n = this.level.n;
     const sl = this.slips ? ` · ${this.slips} slip${this.slips > 1 ? 's' : ''}` : '';
+    if (this.isDaily()) { $('lvTitle').innerHTML = `Daily puzzle<small>${prettyDay(this.level.daily)} · ${this.level.cats.length} categories${sl}</small>`; return; }
+    const ch = chapterOf(n);
     $('lvTitle').innerHTML = `${ch.name}<small>Level ${n} · ${this.level.cats.length} categories${sl}</small>`;
   },
 
@@ -549,7 +572,9 @@ const Game = {
     }
   },
 
-  helpCostsAd() { return this.level && this.level.n > ADS_FROM_LEVEL && !freeHelp(); },
+  // ads (rewarded help, between-level ads) only once the player has won level ADS_FROM_LEVEL
+  adsOn() { return this.isDaily() ? Save.get().unlocked > ADS_FROM_LEVEL : this.level && this.level.n > ADS_FROM_LEVEL; },
+  helpCostsAd() { return this.level && this.adsOn() && !freeHelp(); },
 
   // ---- input ----
   sourceOf(card) {
@@ -719,7 +744,7 @@ const Game = {
     Sound.play('undo'); haptic('select');
     this.render();
   },
-  restart() { this.start(this.level.n); },
+  restart() { if (this.isDaily()) this.startDaily(); else this.start(this.level.n); },
 
   // ---- help ----
   async hint() {
@@ -768,7 +793,7 @@ const Game = {
   clearHint() { for (const el of this.hintEls) el.classList.remove('hint'); this.hintEls = []; },
   stuck() {
     if (E.hasPlay(this.st) || E.isWon(this.st)) return;
-    $('stuckTrayAd').textContent = freeHelp() || this.level.n <= ADS_FROM_LEVEL ? '' : '(watch an ad)';
+    $('stuckTrayAd').textContent = freeHelp() || !this.adsOn() ? '' : '(watch an ad)';
     // offer an extra tray only if it would actually unblock something
     const t = E.clone(this.st); t.trays.push(null);
     $('stuckTray').hidden = this.extra >= 1 || !E.hasPlay(t);
@@ -821,6 +846,7 @@ const Game = {
 
   // ---- win ----
   async win() {
+    if (this.isDaily()) return this.winDaily();
     const n = this.level.n, sv = Save.get();
     const firstTime = !sv.done[n];
     const tier = this.slips === 0 ? 2 : this.slips <= 2 ? 1 : 0; // gold, silver, plain
@@ -846,23 +872,64 @@ const Game = {
     if (n === 6 && !sv.reviewAsked) { sv.reviewAsked = true; Save.write(); Native.post('requestReview'); }
     sheet('winBg', true);
   },
+  winDaily() {
+    const sv = Save.get(), key = this.level.daily;
+    const tier = this.slips === 0 ? 2 : this.slips <= 2 ? 1 : 0;
+    sv.daily = sv.daily || {};
+    sv.daily[key] = Math.max(tier, sv.daily[key] == null ? -1 : sv.daily[key]);
+    if (sv.unlocked > ADS_FROM_LEVEL) sv.sinceAd = (sv.sinceAd || 0) + 1;
+    Save.write();
+    const k = Daily.streak(Object.keys(sv.daily), Daily.dayKey());
+    track('level_win', { level: 'daily', day: key, slips: this.slips, streak: k });
+    Sound.play('win'); haptic('win');
+    $('winTitle').textContent = 'Daily puzzle solved!';
+    $('winCard').innerHTML = dailyCard(sv, k);
+    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}`, 'Gold stamp · no slips!'][tier];
+    const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
+    $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
+    $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
+    $('nextBtn').textContent = 'Continue the trips';
+    sheet('winBg', true);
+  },
   async next() {
     sheet('winBg', false);
-    const sv = Save.get(), n = this.level.n;
-    if (n > ADS_FROM_LEVEL && !sv.noads && sv.sinceAd >= AD_EVERY && Date.now() - (sv.lastAd || 0) >= AD_GAP_MS) {
+    const sv = Save.get(), wasDaily = this.isDaily(), n = wasDaily ? Math.min(sv.unlocked, PACK.levels.length) - 1 : this.level.n;
+    if (this.adsOn() && !sv.noads && sv.sinceAd >= AD_EVERY && Date.now() - (sv.lastAd || 0) >= AD_GAP_MS) {
       const r = await Native.interstitial('between_levels');
       if (r.ok) { sv.sinceAd = 0; sv.lastAd = Date.now(); Save.write(); }
     }
-    if (n >= PACK.levels.length) { this.level = null; renderTrips(); show('trips'); return; }
+    if (n >= PACK.levels.length || (wasDaily && PACK.levels.every((l) => sv.done[l.n]))) { this.level = null; renderTrips(); show('trips'); return; }
     this.start(n + 1);
   },
 };
+
+// ==== daily puzzle ===========================================================================
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function prettyDay(key) { const [y, m, d] = key.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; }
+// the last 7 days, each with its stamp (or an empty circle), and the streak
+function dailyCard(sv, k) {
+  const today = new Date();
+  const cells = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+    const key = Daily.dayKey(d), t = (sv.daily || {})[key];
+    cells.push(`<div class="dday${i === 0 ? ' today' : ''}"><span>${DOW[d.getDay()]}</span><i class="tier ${t == null ? 'none' : 't' + t}"></i><span>${d.getDate()}</span></div>`);
+  }
+  const msg = k >= 2 ? `${k}-day streak` : k === 1 ? 'Streak started' : 'Solve today to start a streak';
+  return `<div class="dweek">${cells.join('')}</div><div class="cap"><b>${msg}</b><span>A new puzzle every day</span></div>`;
+}
 
 // ==== title, trips, settings =====================================================================
 function renderTitle() {
   const sv = Save.get();
   const n = Math.min(sv.unlocked, PACK.levels.length);
   const allDone = PACK.levels.every((l) => sv.done[l.n]);
+  const dk = Daily.dayKey(), dd = (sv.daily || {})[dk], k = Daily.streak(Object.keys(sv.daily || {}), dk);
+  const dailyOpen = sv.unlocked > DAILY_FROM || isDev();
+  $('dailyBtn').disabled = !dailyOpen;
+  if (!dailyOpen) $('dailySub').textContent = `Unlocks after level ${DAILY_FROM}`;
+  else $('dailySub').textContent = dd != null ? `Solved today${k >= 2 ? ` · ${k}-day streak` : ''}. New one tomorrow.` : k >= 1 ? `Keep your ${k}-day streak going` : `${prettyDay(dk)}`;
   $('playSub').textContent = allDone ? 'Every trip finished. More on the way!' : `${chapterOf(n).name} · Level ${n}`;
   const fan = $('fan');
   if (!fan.childElementCount) {
@@ -907,6 +974,7 @@ document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click
   if (b.dataset.set === 'xl' && Game.level) { for (const el of Game.els.values()) el.remove(); Game.els.clear(); Game.layout(); Game.render(true); }
 }));
 $('playBtn').addEventListener('click', () => { Sound.unlock(); const sv = Save.get(); Game.start(Math.min(sv.unlocked, PACK.levels.length)); });
+$('dailyBtn').addEventListener('click', () => { Sound.unlock(); Game.startDaily(); });
 $('tripsBtn').addEventListener('click', () => { Sound.unlock(); renderTrips(); show('trips'); });
 document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { renderTitle(); show('title'); }));
 $('homeBtn').addEventListener('click', () => { Game.level = null; renderTitle(); show('title'); });
