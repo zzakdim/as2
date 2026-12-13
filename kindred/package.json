@@ -4,7 +4,7 @@
   "private": true,
   "description": "Kindred: word-category card solitaire. Web game in proto/, native iOS shell in ios/ (XcodeGen).",
   "scripts": {
-    "test": "node proto/engine.test.js",
+    "test": "node proto/engine.test.js && node proto/daily.test.js",
     "apply": "node scripts/ship/apply-config.mjs",
     "check": "node scripts/ship/apply-config.mjs --check",
     "key": "node scripts/ship/asc-key.mjs",

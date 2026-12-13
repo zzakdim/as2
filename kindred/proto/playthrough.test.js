@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
-  const from = +(process.argv[2] || 1), to = +(process.argv[3] || 60);
+  const from = +(process.argv[2] || 1), to = +(process.argv[3] || 80);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errs = [];

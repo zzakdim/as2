@@ -17,7 +17,7 @@
   },
   "copyright": "2026 Eric F Wu",
   "ship": {
-    "test": "node proto/engine.test.js",
+    "test": "node proto/engine.test.js && node proto/daily.test.js",
     "prepare": []
   },
   "ios": {
