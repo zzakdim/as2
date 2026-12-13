@@ -306,6 +306,12 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .howto summary { font-weight: 800; cursor: pointer; }
 .howto p { margin: 8px 0 0; color: var(--muted); font-weight: 600; font-size: .9rem; line-height: 1.45; }
 .danger { color: var(--bad) !important; border-color: color-mix(in srgb, var(--bad) 40%, transparent) !important; margin-top: 10px; }
+#sRate { display: block; text-align: center; text-decoration: none; margin-top: 12px; }
+.more { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.more h3 { font-family: var(--display); font-size: 1rem; margin: 0 0 6px; }
+.more .game { display: flex; flex-direction: column; padding: 8px 2px; color: var(--ink); text-decoration: none; border-bottom: 1px dashed var(--line); }
+.more .game:last-child { border-bottom: 0; }
+.more .game small { color: var(--muted); font-weight: 600; font-size: .85rem; }
 .fine { text-align: center; color: var(--muted); font-size: .75rem; margin: 6px 0 0; }
 
 .home { position: relative; }
@@ -516,6 +522,12 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       <p>Your first hint in each level is free. More hints play a short ad; Sniff out plays a longer one and reveals a mole.</p>
       <p class="kbd">Keyboard: arrows move, Space marks, Enter digs.</p>
     </details>
+    <a class="btn ghost" id="sRate" href="https://apps.apple.com/app/id6840511251?action=write-review">Rate Mole Patch</a>
+    <div class="more" aria-label="More games from us">
+      <h3>More games from us</h3>
+      <a class="game" href="https://apps.apple.com/app/id6843879695"><b>Magic Boba</b><small>Cozy bubble tea sorting puzzle</small></a>
+      <a class="game" href="https://apps.apple.com/app/id6826938640"><b>Pup Blast</b><small>Block puzzle with puppies to collect</small></a>
+    </div>
     <button class="btn ghost danger" id="sReset" type="button">Reset progress</button>
     <p class="fine">Mole Patch 1.0</p>
   </div>
@@ -596,6 +608,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       // iOS can clear a web view's localStorage, so the app keeps progress in native storage too
       async load(key) { if (!isNative || !P.Preferences) return null; try { return (await P.Preferences.get({ key })).value; } catch { return null; } },
       save(key, value) { if (isNative && P.Preferences) P.Preferences.set({ key, value }).catch(() => {}); },
+      // Apple's own rating sheet; iOS decides whether it actually appears (at most 3 times a year)
+      requestReview() { if (isNative && P.InAppReview) P.InAppReview.requestReview().catch(() => {}); },
     };
   })();
 
@@ -924,7 +938,17 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
         { kept: S.lives, best: improved });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
+      maybeAskForRating(game, before === 0);
     }, wave);
+  }
+  // Ask for a rating at a happy moment: the first clear of a milestone level with every heart kept.
+  const RATING_LEVELS = [10, 30, 60];
+  function maybeAskForRating(game, firstClear) {
+    if (!firstClear || game.lives < LIVES || !RATING_LEVELS.includes(game.level)) return;
+    progress.asked = progress.asked || [];
+    if (progress.asked.includes(game.level)) return;
+    progress.asked.push(game.level); saveProgress();
+    setTimeout(() => { if (S === game) Native.requestReview(); }, 1500);
   }
   function lose(t, msg) {
     S.over = true;
@@ -1175,6 +1199,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       const data = JSON.parse(json), saved = data.best || {};
       for (const l in saved) progress.best[l] = Math.max(progress.best[l] || 0, saved[l]);
       Object.assign(settings, data.settings || {});
+      progress.asked = [...new Set([...(progress.asked || []), ...(data.asked || [])])];
     } catch { return; }
     if (S) render();
     if (view === "home") renderHome(); else if (view === "levels") renderLevels();
