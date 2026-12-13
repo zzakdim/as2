@@ -692,7 +692,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
   function newGame(level) {
     // the free web version on the site (tools/build_site.js) stops here and points to the app
-    if (window.MOLE_WEB_LIMIT && level > window.MOLE_WEB_LIMIT && !Native.isNative) { window.onWebLimit?.(level); return; }
+    if (window.MOLE_WEB_LIMIT && level > window.MOLE_WEB_LIMIT && !Native.isNative) { window.onWebLimit?.(level); level = window.MOLE_WEB_LIMIT; }
     const lv = makeLevel(level), n = lv.n, info = levelInfo(level);
     S = {
       level, n, sol: lv.sol, beds: lv.beds,

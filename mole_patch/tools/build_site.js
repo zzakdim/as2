@@ -30,7 +30,7 @@ body { padding-bottom: 52px; }
 </style>
 <script>
 window.MOLE_WEB_LIMIT = ${WEB_LEVELS};
-window.onWebLimit = () => { document.getElementById("weblimit").hidden = false; };
+window.onWebLimit = () => { const card = document.getElementById("weblimit"); if (card) card.hidden = false; }; // not there yet at startup
 </script>
 `;
 const body = `
