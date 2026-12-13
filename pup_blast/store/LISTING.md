@@ -2,6 +2,11 @@
 
 Everything App Store Connect asks for, ready to paste. Fill in the **[brackets]** first.
 
+**Languages (from 1.7):** `fastlane/metadata/` holds the store text for all 50 App Store languages and is the source of truth
+(`fastlane deliver` uploads it). The game itself speaks 8 of them (en, de, es, pt, fr, ja, ko, id); the other 42
+descriptions say the game is in English. Localized screenshots for the game's own languages are in
+`store/screenshots/<locale>/` as JPEG (`SHOT_LANG=de node store/make-screenshots.cjs`). Use es-MX for es-ES, fr-FR for fr-CA and pt-BR for pt-PT; every other language uses the English set.
+
 | File | Goes where |
 |---|---|
 | `icon-1024.png` | Xcode (the app icon). Run `npx @capacitor/assets generate --ios --iconBackgroundColor '#1f1b45'` after copying it to `assets/icon-only.png`, or drag it into Xcode's AppIcon. |

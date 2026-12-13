@@ -1,0 +1,4 @@
+What's new in Pup Blast:
+
+• When you leave a run with no bones earned, the exit sheet no longer says you keep 0 bones
+• Small fixes and polish

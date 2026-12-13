@@ -1,0 +1,4 @@
+Novedades en Pup Blast:
+
+• Si sales de una partida sin ganar huesos, la ventana ya no dice que conservas 0 huesos
+• Pequeñas correcciones y mejoras

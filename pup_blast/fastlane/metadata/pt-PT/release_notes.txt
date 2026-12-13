@@ -1,0 +1,4 @@
+Novidades no Pup Blast:
+
+• Ao sair de uma partida sem ganhar ossos, a janela não diz mais que você fica com 0 ossos
+• Pequenas correções e melhorias

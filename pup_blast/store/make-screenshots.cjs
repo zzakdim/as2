@@ -5,13 +5,18 @@ const fs = require('fs');
 const { chromium } = require(process.env.PW || 'playwright');
 
 const GAME = 'file://' + path.resolve(__dirname, '../www/index.html');
-const OUT = path.join(__dirname, 'screenshots');
+// SHOT_LANG=de (or es, pt, fr, ja, ko, id) plays the game in that language and captions it to match;
+// those land in screenshots/<App Store locale>/. Without it: English, in screenshots/.
+const LANG = process.env.SHOT_LANG || 'en';
+const LOCALE = { en: '', de: 'de-DE', es: 'es-MX', pt: 'pt-BR', fr: 'fr-FR', ja: 'ja', ko: 'ko', id: 'id' }[LANG];
+if (LOCALE === undefined) throw new Error(`No captions for SHOT_LANG=${LANG}`);
+const OUT = path.join(__dirname, 'screenshots', LOCALE);
 fs.mkdirSync(OUT, { recursive: true });
 
 // A save that looks like a player a week in: some pups, stars on the map, bones to spend.
 function seed(s) {
   s.tutorial = { step: 5, done: true };
-  s.settings.dev = true; s.settings.devSkipAds = true; s.settings.devStarter = true; // tools for staging (the DEV tab is hidden below); starter-only keeps the seeded pups
+  s.settings.lang = LANG_; s.settings.dev = true; s.settings.devSkipAds = true; s.settings.devStarter = true; // tools for staging (the DEV tab is hidden below); starter-only keeps the seeded pups
   s.bones = 2450;
   const owned = { mochi: [3, 'common', 260], biscuit: [2], pudding: [2], noodle: [1], peanut: [2], waffles: [1], bean: [1], muffin: [2], sprout: [2], clover: [1], domino: [1], scoop: [1], captain: [2], disco: [1], sunny: [1] };
   s.pups = {};
@@ -29,13 +34,29 @@ const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(__dirn
 const FONTS = `@font-face{font-family:Fredoka;font-weight:300 700;src:url(${font('fredoka-latin.woff2')}) format('woff2')}
   @font-face{font-family:Nunito;font-weight:500 800;src:url(${font('nunito-latin.woff2')}) format('woff2')}`;
 
-const SHOTS = [
-  { file: '1-play', title: 'Block puzzle with puppies!', sub: 'Clear lines with a cute dog by your side' },
-  { file: '2-dig', title: 'Collect 27 cute dogs', sub: 'Corgis, pugs, huskies and more' },
-  { file: '3-kennel', title: 'Build your pack', sub: 'Level up pups and grow your bond' },
-  { file: '4-map', title: '200 levels, 5 worlds', sub: 'From the Living Room to the Backyard' },
-  { file: '5-worlds', title: 'Squirrels & a Leaf Blower', sub: 'New surprises in every world' },
-];
+const FILES = ['1-play', '2-dig', '3-kennel', '4-map', '5-worlds'];
+// [title, subtitle] per screenshot, in FILES order.
+const CAPTIONS = {
+  en: [['Block puzzle with puppies!', 'Clear lines with a cute dog by your side'], ['Collect 27 cute dogs', 'Corgis, pugs, huskies and more'],
+    ['Build your pack', 'Level up pups and grow your bond'], ['200 levels, 5 worlds', 'From the Living Room to the Backyard'], ['Squirrels & a Leaf Blower', 'New surprises in every world']],
+  de: [['Blockpuzzle mit Welpen!', 'Räum Reihen ab, mit einem süßen Hund an deiner Seite'], ['Sammle 27 süße Hunde', 'Corgis, Möpse, Huskys und mehr'],
+    ['Bau dein Rudel auf', 'Level deine Welpen auf und stärke eure Bindung'], ['200 Level, 5 Welten', 'Vom Wohnzimmer bis zum Herbstgarten'], ['Eichhörnchen & Laubbläser', 'Neue Überraschungen in jeder Welt']],
+  es: [['¡Puzzle de bloques con perritos!', 'Limpia líneas con un perrito a tu lado'], ['Colecciona 27 perritos', 'Corgis, pugs, huskies y más'],
+    ['Arma tu manada', 'Sube de nivel a tus perritos y su vínculo'], ['200 niveles, 5 mundos', 'De la Sala al Patio de Otoño'], ['Ardillas y un Soplador', 'Sorpresas nuevas en cada mundo']],
+  pt: [['Quebra-cabeça com cãezinhos!', 'Limpe linhas com um cãozinho ao seu lado'], ['Colecione 27 cãezinhos', 'Corgis, pugs, huskies e mais'],
+    ['Monte sua matilha', 'Suba o nível dos cãezinhos e o vínculo'], ['200 fases, 5 mundos', 'Da Sala ao Quintal de Outono'], ['Esquilos e um Soprador', 'Surpresas novas em cada mundo']],
+  fr: [['Puzzle de blocs avec des chiots\u00a0!', 'Efface des lignes avec un chien trop mignon'], ['Collectionne 27 chiens', 'Corgis, carlins, huskies et plus'],
+    ['Forme ta meute', 'Fais monter tes chiots de niveau'], ['200 niveaux, 5 mondes', 'Du Salon au Jardin d’automne'], ['Écureuils et Souffleur', 'Des surprises dans chaque monde']],
+  ja: [['子犬とブロックパズル！', 'かわいいワンちゃんとラインを消そう'], ['かわいい犬を27匹集めよう', 'コーギー、パグ、ハスキーなど'],
+    ['自分のチームを作ろう', '子犬をレベルアップして絆を深めよう'], ['200ステージ・5ワールド', 'リビングから秋の裏庭まで'], ['リスとリーフブロワー', 'ワールドごとに新しい驚き']],
+  ko: [['강아지 블록 퍼즐!', '귀여운 강아지와 줄을 지워요'], ['귀여운 강아지 27마리 수집', '코기, 퍼그, 허스키 등'],
+    ['나만의 무리를 만들어요', '강아지 레벨을 올리고 유대를 키워요'], ['200개 레벨, 5개 월드', '거실부터 가을 뒷마당까지'], ['다람쥐와 낙엽 송풍기', '월드마다 새로운 놀라움']],
+  id: [['Puzzle balok dengan anak anjing!', 'Hapus baris bersama anjing lucu'], ['Koleksi 27 anjing lucu', 'Corgi, pug, husky, dan lainnya'],
+    ['Bangun kawananmu', 'Naikkan level anak anjing dan ikatanmu'], ['200 level, 5 dunia', 'Dari Ruang Tamu ke Halaman Musim Gugur'], ['Tupai & Peniup Daun', 'Kejutan baru di setiap dunia']],
+};
+// Japanese and Korean have no Fredoka glyphs: smaller titles that never break mid-word.
+const CJK = LANG === 'ja' || LANG === 'ko';
+const SHOTS = FILES.map((file, k) => ({ file, title: CAPTIONS[LANG][k][0], sub: CAPTIONS[LANG][k][1] }));
 
 (async () => {
   const browser = await chromium.launch();
@@ -47,7 +68,7 @@ const SHOTS = [
       const seed = new Function('return ' + seedSrc)();
       const k = 'pupblast.v1';
       localStorage.setItem(k, JSON.stringify(seed(JSON.parse(localStorage.getItem(k)))));
-    }, seed.toString());
+    }, seed.toString().replace('LANG_', JSON.stringify(LANG)));
     await game.reload();
     await game.waitForTimeout(1200);
     // Close the Daily Treats calendar (or any other welcome sheet) so it doesn't cover the screen.
@@ -101,7 +122,7 @@ const SHOTS = [
   for (let tries = 0; tries < 6; tries++) {
     await boot(); await openLevel('w1', 'w1-11'); await play(5);
     for (let k = 0; k < 6 && (await game.$$('#tray .piece')).length < 3; k++) await play(1); // a full tray looks better
-    const stuck = await game.evaluate(() => document.body.innerText.includes('No room'));
+    const stuck = await game.evaluate(() => document.body.innerText.includes(window.PB.I18N.t('No room!').replace('!', '')));
     if (!stuck && (await game.$$('#tray .piece')).length === 3) break;
   }
   await snap('1-play');
@@ -134,13 +155,15 @@ const SHOTS = [
       <style>
         html,body{margin:0;width:440px;height:956px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#4a3fa8 0%,#2c2763 45%,#1f1b45 100%)}
         h1{margin:58px 24px 6px;text-align:center;color:#fff7ec;font:700 34px/1.05 'Fredoka',sans-serif}
+        ${CJK ? 'h1{font-size:28px;line-height:1.2;word-break:keep-all} p{word-break:keep-all}' : ''}
         p{margin:0 28px;text-align:center;color:#ffd0dc;font:700 17px/1.3 Nunito,sans-serif}
         .phone{position:absolute;left:50%;top:190px;width:356px;transform:translateX(-50%);border-radius:44px;overflow:hidden;
           box-shadow:0 0 0 7px #120f2c,0 0 0 9px #4a3fa8,0 24px 50px rgba(0,0,0,.45)}
         .phone img{display:block;width:100%}
       </style></head><body><h1>${s.title}</h1><p>${s.sub}</p><div class="phone"><img src="${img}"></div></body></html>`);
     await shot.waitForTimeout(700);
-    await shot.screenshot({ path: path.join(OUT, `${s.file}.png`) });
+    // English stays PNG; the language sets are JPEG (quality 92) so seven of them don't bloat the repo.
+    await shot.screenshot(LOCALE ? { path: path.join(OUT, `${s.file}.jpg`), type: 'jpeg', quality: 92 } : { path: path.join(OUT, `${s.file}.png`) });
     fs.unlinkSync(raw[s.file]);
   }
   await browser.close();

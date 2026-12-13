@@ -1,0 +1,4 @@
+Nouveautés de Pup Blast :
+
+• Si vous quittez une partie sans avoir gagné d'os, la fenêtre n'indique plus que vous gardez 0 os
+• Petites corrections et finitions
