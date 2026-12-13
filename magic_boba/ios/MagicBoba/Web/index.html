@@ -586,6 +586,7 @@
   @keyframes point { 0%,100% { transform: translate(-50%, 0) scale(1); } 50% { transform: translate(-50%, 10px) scale(.92); } }
   .links { margin-top: 12px; font-size: 13px; color: var(--muted); }
   .links a { color: var(--accent); text-decoration: none; }
+  .links.more { margin-top: 6px; opacity: .85; }
   body:not(.native) .native-only { display: none; }
   body.release #devRow { display: none; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -788,7 +789,8 @@
   <div class="toggle" id="devRow"><span>Developer mode<br><small class="fine" style="margin:0">Unlock all levels, hints, level stats</small></span><button class="switch" id="devBtn" role="switch" aria-label="Developer mode"></button></div>
   <div class="actions"><button class="native-only" id="gcBtn">🏆 Game Center</button><button class="native-only" id="restoreBtn">Restore purchases</button><button class="native-only" id="adPrivacyBtn" hidden>Ad privacy choices</button></div>
   <div class="actions"><button id="resetBtn">Reset progress</button><button class="cta btn" id="settingsDone" style="padding:8px 18px">Done</button></div>
-  <div class="links"><a href="#" id="privacyLink">Privacy</a> · <a href="#" id="supportLink">Support</a> · <a href="#" id="creditsLink">Credits</a></div>
+  <div class="links"><a href="#" id="rateLink">Rate Magic Boba</a> · <a href="#" id="privacyLink">Privacy</a> · <a href="#" id="supportLink">Support</a> · <a href="#" id="creditsLink">Credits</a></div>
+  <div class="links more">More games from us: <a href="#" id="moreMole">Mole Patch</a> · <a href="#" id="morePup">Pup Blast</a></div>
   <div class="fine" id="version"></div>
 </div></div>
 
@@ -3074,6 +3076,8 @@ async function celebrate() {
   announce(showStats() ? `Level complete. ${stars} star${stars > 1 ? 's' : ''}. ${base + tip} coins.` : `Solved! ${base + tip} coins.`);
   // Ask for an App Store rating at happy moments, at most once per install (iOS limits it further).
   if (Native.has && campaign && !sv.reviewAsked && sv.wins >= 6) { sv.reviewAsked = true; Save.write(); setTimeout(() => Native.post('requestReview'), 1200); }
+  // a second ask much later, for players who stayed (iOS still caps the prompt at 3 a year)
+  else if (Native.has && campaign && sv.reviewAsked && !sv.reviewAsked2 && sv.wins >= 40) { sv.reviewAsked2 = true; Save.write(); setTimeout(() => Native.post('requestReview'), 1200); }
   const pc = center($('coins'));
   FX.burst(pc.x, pc.y, { colors: ['#ffd76a', '#ffffff'], count: 12, speed: 150, g: 200, size: [1.5, 3] });
   busy = false;
@@ -3745,6 +3749,9 @@ $('gcBtn').onclick = () => { A.tap(); Native.post('showGameCenter'); };
 const LINKS = window.__BOBA_LINKS__ || { privacy: 'https://zzakdim.github.io/magicboba/privacy.html', support: 'https://zzakdim.github.io/magicboba/support.html' };
 const openLink = (url) => { if (Native.has) Native.post('openURL', { url }); else window.open(url, '_blank', 'noopener'); };
 $('privacyLink').onclick = (e) => { e.preventDefault(); openLink(LINKS.privacy); };
+$('rateLink').onclick = (e) => { e.preventDefault(); openLink('https://apps.apple.com/app/id6843879695?action=write-review'); };
+$('moreMole').onclick = (e) => { e.preventDefault(); openLink('https://apps.apple.com/app/id6840511251'); };
+$('morePup').onclick = (e) => { e.preventDefault(); openLink('https://apps.apple.com/app/id6826938640'); };
 $('supportLink').onclick = (e) => { e.preventDefault(); openLink(LINKS.support); };
 $('creditsLink').onclick = (e) => { e.preventDefault(); A.tap(); $('credits').classList.add('show'); };
 $('creditsDone').onclick = () => { A.tap(); $('credits').classList.remove('show'); };
