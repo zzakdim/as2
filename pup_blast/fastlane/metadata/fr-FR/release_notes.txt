@@ -1,9 +1,4 @@
 Nouveautés de Pup Blast :
 
-• Plus de puissance ! 13 chiots ont des pouvoirs renforcés, pour que chacun vaille le coup
-• Dumpling, Clover, Ziggy et Domino vident maintenant 2 lignes d’un coup
-• Sprout retire 15 blocs, et le zigzag de Cocoa est deux fois plus large
-• Waffles et Pretzel tournent tes pièces pour qu’elles rentrent et rétrécissent les autres
-• Pickles, Nacho et Bean retirent plus de blocs
-• Disco vide une ligne de plus, et Duchess change les pièces bloquées après une annulation
-• Petites améliorations
+• Si vous quittez une partie sans avoir gagné d'os, la fenêtre n'indique plus que vous gardez 0 os
+• Petites corrections et finitions

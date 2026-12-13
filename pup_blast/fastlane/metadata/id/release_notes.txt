@@ -1,9 +1,4 @@
 Yang baru di Pup Blast:
 
-• Kekuatan naik! 13 anak anjing punya kekuatan lebih hebat, jadi semuanya layak dibawa
-• Dumpling, Clover, Ziggy, dan Domino kini menghapus 2 baris sekaligus
-• Sprout menghapus 15 balok, dan zigzag Cocoa dua kali lebih lebar
-• Waffles dan Pretzel memutar kepinganmu agar muat, yang tidak muat diperkecil
-• Pickles, Nacho, dan Bean menghapus lebih banyak balok
-• Disco menghapus satu baris lagi, dan Duchess mengganti kepingan yang macet setelah batal
-• Perbaikan kecil
+• Saat keluar dari permainan tanpa mendapat tulang, layar keluar tidak lagi bilang kamu menyimpan 0 tulang
+• Perbaikan kecil dan penyempurnaan

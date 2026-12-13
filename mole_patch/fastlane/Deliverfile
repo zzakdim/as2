@@ -2,6 +2,9 @@
 # Text lives in fastlane/metadata/en-US/*.txt; screenshots are generated into fastlane/screenshots.
 metadata_path "./fastlane/metadata"
 screenshots_path "./fastlane/screenshots"
+# The version comes from the Xcode project (MARKETING_VERSION), so it can't drift from the build.
+# deliver creates that version in App Store Connect if it isn't there yet.
+app_version(File.read(["ios/App/App.xcodeproj/project.pbxproj", "../ios/App/App.xcodeproj/project.pbxproj"].find { |f| File.exist?(f) })[/MARKETING_VERSION = ([\d.]+);/, 1])
 
 primary_category "GAMES"
 primary_first_sub_category "GAMES_PUZZLE"

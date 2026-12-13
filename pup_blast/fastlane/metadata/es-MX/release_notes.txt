@@ -1,9 +1,4 @@
 Novedades en Pup Blast:
 
-• ¡Más poder! 13 perritos tienen poderes más fuertes para que todos valgan la pena
-• Dumpling, Clover, Ziggy y Domino ahora quitan 2 líneas a la vez
-• Sprout quita 15 bloques y el zigzag de Cocoa es el doble de ancho
-• Waffles y Pretzel giran tus piezas para que encajen y achican las que no
-• Pickles, Nacho y Bean quitan más bloques
-• Disco quita una fila más y Duchess cambia las piezas atascadas al deshacer
-• Pequeñas mejoras
+• Si sales de una partida sin ganar huesos, la ventana ya no dice que conservas 0 huesos
+• Pequeñas correcciones y mejoras

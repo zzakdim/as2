@@ -69,7 +69,7 @@ Build a signed App Store build and upload it to TestFlight
 [bundle exec] fastlane ios release
 ```
 
-Submit the latest TestFlight build for App Review, with the current listing
+Submit the latest TestFlight build for App Review. Waits for Apple to finish processing it first.
 
 ----
 

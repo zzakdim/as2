@@ -1,9 +1,4 @@
 Neu in Pup Blast:
 
-• Mehr Power! 13 Welpen haben stärkere Kräfte, damit sich jeder Welpe lohnt
-• Dumpling, Clover, Ziggy und Domino leeren jetzt 2 Reihen auf einmal
-• Sprout entfernt 15 Blöcke, und Cocoas Zickzack ist doppelt so breit
-• Waffles und Pretzel drehen deine Teile passend und verkleinern die, die nicht passen
-• Pickles, Nacho und Bean entfernen mehr Blöcke
-• Disco leert eine Reihe mehr, und Duchess tauscht nach dem Rückgängigmachen unpassende Teile
-• Kleine Verbesserungen
+• Wenn du einen Lauf ohne verdiente Knochen verlässt, zeigt das Fenster nicht mehr „Du behältst 0 Knochen“ an
+• Kleine Fehlerbehebungen und Feinschliff

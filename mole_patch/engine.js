@@ -15,11 +15,13 @@
     return ay === by || ax === bx || beds[ay][ax] === beds[by][bx] || (Math.abs(ay - by) < 2 && Math.abs(ax - bx) < 2);
   };
 
+  const clone = st => ({ ...st, open: st.open.slice(), mole: st.mole.slice() });
+
   // ---------- one deduction step ----------
   // state: { n, beds, open: Uint8Array (square may still hold a mole), mole: Uint8Array }
   // Steps are tried easiest-first, and each carries a grade:
   // 1 one open square left · 2 one bed in one line (or one line in one bed) · 3 "nowhere to go"
-  // 4 two-way squeeze · 5 three-or-more-way squeeze
+  // 4 two-way squeeze · 5 three-or-more-way squeeze · 6 short what-if chain (see chainStep)
   function units(n, beds) {
     const u = [];
     for (let i = 0; i < n; i++) {
@@ -72,6 +74,35 @@
         return { type: "elim", g: 3, cells: [c], text: `A mole here would leave ${v.name} with nowhere to go, so it gets an X.` };
     }
     for (let size = 2; size < liveBeds.length; size++) if ((sq = squeeze(size))) return { type: "elim", g: size === 2 ? 4 : 5, ...sq };
+    const chain = chainStep(st);
+    if (chain) return { type: "elim", g: 6, ...chain };
+    return null;
+  }
+  // Grade 6, a short "what if": a mole here would force one or two other moles (each the last open square
+  // of its row, column or bed), and then some row, column or bed would have nowhere to go.
+  // Grade 3 is the same idea with no forced moles in between.
+  const MAX_CHAIN = 2;
+  const sqName = (n, c) => `row ${Math.floor(c / n) + 1}, column ${c % n + 1}`;
+  function chainStep(st) {
+    const { n, open } = st;
+    for (let c = 0; c < n * n; c++) {
+      if (!open[c]) continue;
+      const alt = clone(st); place(alt, c);
+      const forced = [];
+      for (;;) {
+        const live = liveUnits(alt), dead = live.find(u => !u.open.length);
+        if (dead) {
+          if (!forced.length) break; // a grade 3 step; logicStep already looked for those
+          const via = forced.map(([u, m]) => `${u.name} would need its mole at ${sqName(n, m)}`).join(", then ");
+          return { cells: [c], chain: forced.length,
+            text: `Suppose a mole were here: ${via}, and that leaves ${dead.name} with nowhere to go. So this square gets an X.` };
+        }
+        if (forced.length >= MAX_CHAIN) break;
+        const single = live.find(u => u.open.length === 1);
+        if (!single) break;
+        forced.push([single, single.open[0]]); place(alt, single.open[0]);
+      }
+    }
     return null;
   }
   function place(st, m) {
@@ -83,19 +114,20 @@
     if (step.type === "place") place(st, step.cells[0]);
     else step.cells.forEach(c => st.open[c] = 0);
   }
-  const clone = st => ({ ...st, open: st.open.slice(), mole: st.mole.slice() });
   const freshState = (n, beds) => ({ n, beds, open: new Uint8Array(n * n).fill(1), mole: new Uint8Array(n * n) });
   const placedCount = st => st.mole.reduce((a, b) => a + b, 0);
 
-  // Run logic until solved or stuck. Returns { done, stuck, hardest, hardSteps }.
+  // Run logic until solved or stuck. Returns { done, stuck, hardest, hardSteps, squeezes }.
+  // hardSteps counts grade 3+ steps; squeezes counts grade 4+ steps, the ones that actually stop a player.
   function runLogic(st) {
-    let hardest = 0, hardSteps = 0;
+    let hardest = 0, hardSteps = 0, squeezes = 0;
     for (;;) {
-      if (placedCount(st) === st.n) return { done: true, hardest, hardSteps };
+      if (placedCount(st) === st.n) return { done: true, hardest, hardSteps, squeezes };
       const step = logicStep(st);
-      if (!step || step.type === "stuck") return { done: false, stuck: step?.type === "stuck", hardest, hardSteps };
+      if (!step || step.type === "stuck") return { done: false, stuck: step?.type === "stuck", hardest, hardSteps, squeezes };
       hardest = Math.max(hardest, step.g);
       if (step.g >= 3) hardSteps++;
+      if (step.g >= 4) squeezes++;
       applyLogic(st, step);
     }
   }
@@ -116,22 +148,22 @@
   }
   // Solve along the real answer, taking coin flips where logic runs out. With sol = null any branch may be followed.
   function solveWithGuesses(st, sol) {
-    let hardest = 0, hardSteps = 0, guesses = 0;
+    let hardest = 0, hardSteps = 0, squeezes = 0, guesses = 0;
     for (;;) {
       const r = runLogic(st);
-      hardest = Math.max(hardest, r.hardest); hardSteps += r.hardSteps;
-      if (r.done || r.stuck) return { done: r.done, hardest, hardSteps, guesses };
+      hardest = Math.max(hardest, r.hardest); hardSteps += r.hardSteps; squeezes += r.squeezes;
+      if (r.done || r.stuck) return { done: r.done, hardest, hardSteps, squeezes, guesses };
       if (!sol) {
         // any valid completion: try each pair branch
         for (const u of liveUnits(st)) if (u.open.length === 2) for (const c of u.open) {
           const alt = clone(st); place(alt, c);
           const s = solveWithGuesses(alt, null);
-          if (s.done) return { done: true, hardest: Math.max(hardest, s.hardest), hardSteps: hardSteps + s.hardSteps, guesses: guesses + 1 + s.guesses };
+          if (s.done) return { done: true, hardest: Math.max(hardest, s.hardest), hardSteps: hardSteps + s.hardSteps, squeezes: squeezes + s.squeezes, guesses: guesses + 1 + s.guesses };
         }
-        return { done: false, hardest, hardSteps, guesses };
+        return { done: false, hardest, hardSteps, squeezes, guesses };
       }
       const flip = findCoinFlip(st, sol);
-      if (!flip) return { done: false, hardest, hardSteps, guesses };
+      if (!flip) return { done: false, hardest, hardSteps, squeezes, guesses };
       guesses++;
       place(st, flip.real);
     }
@@ -140,7 +172,7 @@
   function analyze(n, beds, sol) {
     const st = freshState(n, beds);
     const r = solveWithGuesses(st, sol);
-    return { ok: r.done, hardest: r.hardest, hardSteps: r.hardSteps, guesses: r.guesses };
+    return { ok: r.done, hardest: r.hardest, hardSteps: r.hardSteps, squeezes: r.squeezes, guesses: r.guesses };
   }
 
   // ---------- generator ----------
@@ -157,7 +189,7 @@
     };
     go(0, 0, 0); return sols;
   }
-  // spec: { n, grade: [lo, hi], minHard, maxHard, guesses }. Deterministic for a given seed.
+  // spec: { n, grade: [lo, hi], minHard, maxHard, minSq, maxSq, guesses, climb }. Deterministic for a given seed.
   function generate(spec, seed, maxBoards = 20000) {
     const N = spec.n, r = rng(seed), wantFlips = spec.guesses || 0, maxSols = 1 << wantFlips;
     const inside = (y, x) => y >= 0 && y < N && x >= 0 && x < N;
@@ -194,7 +226,30 @@
       return seen.size === cnt;
     };
     const fits = a => a.ok && a.guesses === wantFlips && a.hardest >= spec.grade[0] && a.hardest <= spec.grade[1]
-      && a.hardSteps >= (spec.minHard || 0) && a.hardSteps <= (spec.maxHard ?? 99);
+      && a.hardSteps >= (spec.minHard || 0) && a.hardSteps <= (spec.maxHard ?? 99)
+      && a.squeezes >= (spec.minSq || 0) && a.squeezes <= (spec.maxSq ?? 99);
+    // Hill-climb a valid board toward spec.minSq grade 4+ steps: move one square to a neighbouring bed at a time,
+    // keeping the answer, the solution count and the coin flips, and keep the move if the puzzle got no easier.
+    // spec.climb is the move budget. Returns the analysis once the board fits, or null (the board is left changed).
+    const climb = (g, p, a) => {
+      const maxSq = spec.maxSq ?? 99, score = x => Math.min(x.squeezes, maxSq) * 10 + x.hardest;
+      let best = score(a);
+      for (let it = 0; it < spec.climb; it++) {
+        if (fits(a)) return a;
+        const y = Math.floor(r() * N), x = Math.floor(r() * N), k = g[y][x], [dy, dx] = D4[Math.floor(r() * 4)];
+        const yy = y + dy, xx = x + dx;
+        if (p[y] === x || !inside(yy, xx) || g[yy][xx] === k) continue;
+        g[y][x] = g[yy][xx];
+        let keep = connected(g, k) && countSolutions(N, g, maxSols + 1).length <= maxSols;
+        if (keep) {
+          const b = analyze(N, g, p);
+          keep = b.ok && b.guesses === wantFlips && b.hardest <= spec.grade[1] && b.squeezes <= maxSq && score(b) >= best;
+          if (keep) { a = b; best = score(b); }
+        }
+        if (!keep) g[y][x] = k;
+      }
+      return fits(a) ? a : null;
+    };
     for (let board = 0; board < maxBoards; board++) {
       const p = placeMoles(), g = growBeds(p);
       for (let it = 0; it < 300; it++) {
@@ -202,6 +257,10 @@
         if (sols.length <= maxSols) {
           const a = analyze(N, g, p);
           if (fits(a)) return { n: N, sol: p, beds: g, ...a, solutions: sols.length };
+          if (spec.climb && a.ok && a.guesses === wantFlips && a.hardest <= spec.grade[1]) {
+            const c = climb(g, p, a);
+            if (c) return { n: N, sol: p, beds: g, ...c, solutions: countSolutions(N, g, maxSols + 1).length };
+          }
           if (sols.length === 1) break; // can't add solutions back; start a new board
         }
         // move one square of a rival solution into a neighbouring bed to break it
