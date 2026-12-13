@@ -926,7 +926,7 @@ const Game = {
       } else {
         const cat = this.level.cats[t.c], ink = INKS[t.c % INKS.length];
         box.className = 'tray' + (i >= this.level.trays ? ' extra' : '');
-        box.innerHTML = `<div class="band" style="background:${ink}">${cat.name}</div><div class="count">${t.n} / ${cat.words.length}</div><div class="last">${t.last || ''}</div>`;
+        box.innerHTML = `<div class="band" style="background:${ink}; font-size:${fitFont(cat.name, r.w - 12, 13.5, 700) * (Save.get().settings.xl ? 1.14 : 1)}px">${cat.name}</div><div class="count">${t.n} / ${cat.words.length}</div><div class="last">${t.last || ''}</div>`;
       }
       T.appendChild(box);
     });
@@ -1180,7 +1180,9 @@ const Game = {
   async hint() {
     if (this.busy) return;
     this.clearHint();
+    const lv = this.level;
     if (this.helpCostsAd()) { const r = await Native.rewarded('hint'); if (!r.ok) return toast('No hint this time'); }
+    if (this.level !== lv) return; // left the level while the ad played
     track('hint', { level: this.level.n });
     const lvl = { ...this.level, trays: this.st.trays.length };
     const r = E.solve(lvl, 80000, this.st);
@@ -1229,7 +1231,9 @@ const Game = {
     track('stuck', { level: this.level.n });
   },
   async extraTray() {
+    const lv = this.level;
     if (this.helpCostsAd()) { const r = await Native.rewarded('tray'); if (!r.ok) return; }
+    if (this.level !== lv) return;
     this.extra++;
     this.st = E.clone(this.st); this.st.trays.push(null);
     this.hist = this.hist.map((h) => { const c = E.clone(h); c.trays.push(null); return c; });

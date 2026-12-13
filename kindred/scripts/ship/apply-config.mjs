@@ -119,8 +119,11 @@ if (ok(PASS) && pass.id && existsSync(skPath)) {
 // ---- 4. Store text: URLs and copyright (fastlane sends these with the rest of the text).
 const meta = 'fastlane/metadata';
 const put = (f, v) => { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, v + '\n'); };
+// every store language folder gets the same links
+import { readdirSync, statSync } from 'node:fs';
+const locales = readdirSync(meta).filter((d) => statSync(`${meta}/${d}`).isDirectory() && d !== 'review_information');
 for (const [file, key] of [['privacy_url', 'privacy'], ['support_url', 'support'], ['marketing_url', 'marketing']]) {
-  if (ok(`links.${key}`) && links[key]) put(`${meta}/en-US/${file}.txt`, links[key]);
+  if (ok(`links.${key}`) && links[key]) for (const loc of locales) put(`${meta}/${loc}/${file}.txt`, links[key]);
 }
 if (ok('copyright') && cfg.copyright) put(`${meta}/copyright.txt`, cfg.copyright);
 
