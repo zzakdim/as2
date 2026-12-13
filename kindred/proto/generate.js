@@ -42,7 +42,7 @@ function shuffle(a, rng) {
 const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
 
 // how many knowledge-heavy categories a level should have: none at first, then more as it goes on
-const hardFor = (n) => (n < HARD_FROM ? 0 : n < 23 ? 1 : n < 32 ? 2 : 3);
+const hardFor = (n) => (n < HARD_FROM ? 0 : n < 25 ? 1 : n < 40 ? 2 : 3);
 // choose categories for one level: hard topics first (exactly hardFor(n) where possible), then from
 // DECOYS_FROM a pair that has decoys, then the least used. No clashes.
 const compatible = (a, b) => !(a.clash || []).includes(b.id) && !(b.clash || []).includes(a.id);
