@@ -15,9 +15,11 @@ copyright "#{Time.now.year} #{ENV['COPYRIGHT_HOLDER']}"
 # Price: set once in App Store Connect > Pricing and Availability (Free). fastlane's price_tier uses an API Apple removed.
 app_rating_config_path "./fastlane/age_rating.json"
 
-support_url("en-US" => ENV["SUPPORT_URL"]) if ENV["SUPPORT_URL"]
-privacy_url("en-US" => ENV["PRIVACY_URL"]) if ENV["PRIVACY_URL"]
-marketing_url("en-US" => ENV["MARKETING_URL"]) if ENV["MARKETING_URL"].to_s != ""
+# Every language in fastlane/metadata needs its own support and privacy URL; all point at the same pages.
+LOCALES = Dir.glob(["fastlane/metadata/*/name.txt", "metadata/*/name.txt"]).map { |f| File.basename(File.dirname(f)) }.uniq
+support_url(LOCALES.to_h { |l| [l, ENV["SUPPORT_URL"]] }) if ENV["SUPPORT_URL"]
+privacy_url(LOCALES.to_h { |l| [l, ENV["PRIVACY_URL"]] }) if ENV["PRIVACY_URL"]
+marketing_url(LOCALES.to_h { |l| [l, ENV["MARKETING_URL"]] }) if ENV["MARKETING_URL"].to_s != ""
 
 if ENV["REVIEW_EMAIL"].to_s != ""
   app_review_information(

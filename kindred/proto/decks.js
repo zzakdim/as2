@@ -1,0 +1,250 @@
+// Category decks, grouped into chapters ("trips"). Every level draws its categories from its chapter.
+//
+// Each category: id (stable, never reuse), name (fits on a card), words (8+; a level uses a subset).
+// `clash` lists category ids that must never share a level with this one, because a word could
+// reasonably belong to both (e.g. Fish vs Sea Creatures). Identical words in two categories are
+// caught automatically by the generator; `clash` is for the near-misses a machine can't see.
+// Rules for writing words: common, unambiguous, at most 11 letters, no brand names.
+(function (root) {
+  const CHAPTERS = [
+    {
+      id: 'seaside',
+      name: 'Seaside Town',
+      cats: [
+        { id: 'beach', name: 'At the Beach', words: ['sand', 'towel', 'bucket', 'spade', 'umbrella', 'sunscreen', 'flip-flops', 'sandcastle', 'deckchair', 'windbreak'] },
+        { id: 'seacreatures', name: 'Sea Creatures', words: ['crab', 'starfish', 'octopus', 'jellyfish', 'seal', 'dolphin', 'lobster', 'shrimp', 'squid', 'seahorse'], clash: ['fish'] },
+        { id: 'icecream', name: 'Ice Cream', words: ['vanilla', 'chocolate', 'strawberry', 'mint chip', 'pistachio', 'caramel', 'rum raisin', 'butter pecan', 'rocky road', 'neapolitan'] },
+        { id: 'boats', name: 'Boats', words: ['canoe', 'yacht', 'ferry', 'kayak', 'rowboat', 'sailboat', 'tugboat', 'dinghy', 'raft', 'gondola'] },
+        { id: 'weather', name: 'Weather', words: ['sunny', 'rainy', 'windy', 'foggy', 'cloudy', 'stormy', 'misty', 'drizzle', 'breezy', 'humid'] },
+        { id: 'seabirds', name: 'Birds', words: ['gull', 'pelican', 'puffin', 'heron', 'sparrow', 'robin', 'owl', 'eagle', 'crow', 'swan'] },
+        { id: 'blues', name: 'Shades of Blue', words: ['navy', 'teal', 'azure', 'cobalt', 'sky', 'indigo', 'cyan', 'sapphire', 'turquoise', 'denim'] },
+        { id: 'fish', name: 'Fish', words: ['cod', 'tuna', 'salmon', 'trout', 'haddock', 'sardine', 'mackerel', 'herring', 'halibut', 'anchovy'], clash: ['seacreatures'] },
+        { id: 'snacks', name: 'Seaside Snacks', words: ['fries', 'cotton candy', 'popcorn', 'pretzel', 'hot dog', 'donut', 'fudge', 'taffy', 'corn dog', 'churro'] },
+        { id: 'fair', name: 'At the Fair', words: ['carousel', 'big wheel', 'bumper cars', 'coaster', 'ring toss', 'arcade', 'prize', 'ticket', 'balloon', 'hook a duck'] },
+        { id: 'swim', name: 'Swim Bag', words: ['swimsuit', 'trunks', 'goggles', 'snorkel', 'flippers', 'wetsuit', 'swim cap', 'sarong', 'armbands', 'beach bag'], clash: ['beach'] },
+        { id: 'shells', name: 'Shells', words: ['clam', 'oyster', 'mussel', 'scallop', 'cockle', 'whelk', 'limpet', 'conch', 'cowrie', 'periwinkle'], clash: ['seacreatures'] },
+        { id: 'harbor', name: 'In the Harbor', words: ['anchor', 'buoy', 'lighthouse', 'jetty', 'crane', 'net', 'rope', 'mast', 'dock', 'pier'] },
+        { id: 'postcard', name: 'On a Postcard', words: ['stamp', 'address', 'greeting', 'picture', 'postmark', 'signature', 'message', 'zip code', 'airmail', 'wish'] },
+      ],
+    },
+    {
+      id: 'kitchen',
+      name: "Grandma's Kitchen",
+      cats: [
+        { id: 'herbs', name: 'Herbs', words: ['basil', 'parsley', 'thyme', 'rosemary', 'sage', 'dill', 'oregano', 'chives', 'tarragon', 'coriander'] },
+        { id: 'baking', name: 'Baking Cupboard', words: ['flour', 'sugar', 'butter', 'eggs', 'yeast', 'baking soda', 'vanilla', 'cocoa', 'milk', 'icing'] },
+        { id: 'utensils', name: 'Utensils', words: ['whisk', 'ladle', 'spatula', 'tongs', 'peeler', 'grater', 'sieve', 'rolling pin', 'colander', 'masher'] },
+        { id: 'pans', name: 'Pots & Pans', words: ['skillet', 'wok', 'saucepan', 'stockpot', 'casserole', 'roasting pan', 'frying pan', 'griddle', 'dutch oven', 'steamer'] },
+        { id: 'veg', name: 'Vegetables', words: ['carrot', 'potato', 'onion', 'leek', 'cabbage', 'pea', 'turnip', 'parsnip', 'broccoli', 'celery'] },
+        { id: 'fruit', name: 'Fruit', words: ['apple', 'pear', 'plum', 'cherry', 'peach', 'banana', 'orange', 'lemon', 'apricot', 'grape'] },
+        { id: 'breakfast', name: 'Breakfast', words: ['porridge', 'toast', 'pancakes', 'waffles', 'cereal', 'bacon', 'omelet', 'muffin', 'granola', 'crumpet'] },
+        { id: 'pasta', name: 'Pasta Shapes', words: ['penne', 'fusilli', 'spaghetti', 'macaroni', 'farfalle', 'lasagna', 'ravioli', 'linguine', 'rigatoni', 'orzo'] },
+        { id: 'spices', name: 'Spices', words: ['cinnamon', 'nutmeg', 'paprika', 'cumin', 'ginger', 'clove', 'turmeric', 'pepper', 'saffron', 'cardamom'], clash: ['herbs'] },
+        { id: 'cheese', name: 'Cheeses', words: ['cheddar', 'brie', 'feta', 'gouda', 'stilton', 'mozzarella', 'parmesan', 'ricotta', 'camembert', 'edam'] },
+        { id: 'soups', name: 'Soups', words: ['ramen', 'minestrone', 'chowder', 'gazpacho', 'broth', 'bisque', 'borscht', 'miso', 'goulash', 'consomme'] },
+        { id: 'bread', name: 'Breads', words: ['bagel', 'baguette', 'brioche', 'ciabatta', 'focaccia', 'pita', 'rye', 'sourdough', 'naan', 'bun'], clash: ['breakfast'] },
+        { id: 'desserts', name: 'Desserts', words: ['trifle', 'pudding', 'pie', 'tart', 'crumble', 'custard', 'mousse', 'sundae', 'jelly', 'cobbler'] },
+        { id: 'teas', name: 'In the Teapot', words: ['earl grey', 'green', 'chamomile', 'jasmine', 'oolong', 'darjeeling', 'rooibos', 'peppermint', 'assam', 'chai'] },
+        { id: 'french', name: 'French Cooking Terms', words: ['saute', 'flambe', 'julienne', 'roux', 'puree', 'braise', 'confit', 'coulis', 'bechamel', 'mirepoix'] },
+        { id: 'japanese', name: 'Japanese Dishes', words: ['sushi', 'tempura', 'udon', 'soba', 'edamame', 'gyoza', 'mochi', 'wasabi', 'teriyaki', 'onigiri'], clash: ['soups'] },
+        { id: 'cocktails', name: 'Cocktails', words: ['mojito', 'martini', 'negroni', 'daiquiri', 'margarita', 'manhattan', 'sidecar', 'gimlet', 'bellini', 'sazerac'] },
+        { id: 'measures', name: 'Measures', words: ['tablespoon', 'ounce', 'pint', 'quart', 'gallon', 'gram', 'pinch', 'litre', 'pound', 'cupful'], clash: ['utensils'] },
+      ],
+    },
+    {
+      id: 'library',
+      name: 'The Old Library',
+      cats: [
+        { id: 'genres', name: 'Book Genres', words: ['mystery', 'romance', 'thriller', 'poetry', 'fantasy', 'horror', 'western', 'biography', 'memoir', 'sci-fi'] },
+        { id: 'punct', name: 'Punctuation', words: ['comma', 'period', 'colon', 'semicolon', 'hyphen', 'dash', 'apostrophe', 'ellipsis', 'bracket', 'question mark'] },
+        { id: 'shakespeare', name: 'Shakespeare Plays', words: ['Hamlet', 'Macbeth', 'Othello', 'King Lear', 'The Tempest', 'Twelfth Night', 'Coriolanus', 'Cymbeline', 'Pericles', 'Henry V'] },
+        { id: 'greekgods', name: 'Greek Gods', words: ['Zeus', 'Hera', 'Athena', 'Apollo', 'Ares', 'Hermes', 'Poseidon', 'Hades', 'Artemis', 'Demeter'] },
+        { id: 'planets', name: 'Planets', words: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'] },
+        { id: 'myth', name: 'Mythical Beasts', words: ['dragon', 'unicorn', 'griffin', 'phoenix', 'mermaid', 'centaur', 'troll', 'goblin', 'ogre', 'kraken'] },
+        { id: 'writing', name: 'Writing Tools', words: ['pen', 'pencil', 'quill', 'ink', 'crayon', 'chalk', 'marker', 'typewriter', 'eraser', 'notebook'] },
+        { id: 'chess', name: 'Chess', words: ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn', 'checkmate', 'castling'] },
+        { id: 'painters', name: 'Painters', words: ['Monet', 'Picasso', 'Van Gogh', 'Rembrandt', 'Vermeer', 'Degas', 'Renoir', 'Matisse', 'Cezanne', 'Turner'] },
+        { id: 'composers', name: 'Composers', words: ['Bach', 'Mozart', 'Beethoven', 'Chopin', 'Vivaldi', 'Handel', 'Brahms', 'Haydn', 'Schubert', 'Verdi'] },
+        { id: 'instruments', name: 'Instruments', words: ['violin', 'cello', 'flute', 'oboe', 'harp', 'trumpet', 'piano', 'clarinet', 'bassoon', 'tuba'] },
+        { id: 'library', name: 'In a Library', words: ['shelf', 'catalog', 'librarian', 'reading lamp', 'bookmark', 'atlas', 'archive', 'index', 'due date', 'quiet sign'] },
+        { id: 'languages', name: 'Languages', words: ['French', 'German', 'Spanish', 'Italian', 'Greek', 'Latin', 'Dutch', 'Polish', 'Swedish', 'Japanese'] },
+        { id: 'tales', name: 'Fairy Tales', words: ['Cinderella', 'Rapunzel', 'Snow White', 'Rumpelstiltskin', 'Thumbelina', 'Goldilocks', 'Pinocchio', 'Little Red', 'Hansel', 'Puss in Boots'], clash: ['myth'] },
+        { id: 'philosophers', name: 'Philosophers', words: ['Plato', 'Socrates', 'Kant', 'Hume', 'Locke', 'Hegel', 'Descartes', 'Spinoza', 'Nietzsche', 'Aristotle'] },
+        { id: 'muses', name: 'The Nine Muses', words: ['Calliope', 'Clio', 'Erato', 'Euterpe', 'Melpomene', 'Polyhymnia', 'Terpsichore', 'Thalia', 'Urania'], clash: ['greekgods', 'myth'] },
+        { id: 'dickens', name: 'Dickens Characters', words: ['Pip', 'Scrooge', 'Fagin', 'Magwitch', 'Micawber', 'Havisham', 'Pickwick', 'Uriah Heep', 'Estella', 'Tiny Tim'] },
+        { id: 'latin', name: 'Latin Phrases', words: ['carpe diem', 'ad hoc', 'et cetera', 'status quo', 'alter ego', 'bona fide', 'de facto', 'per se', 'vice versa', 'ad nauseam'], clash: ['languages'] },
+      ],
+    },
+    {
+      id: 'garden',
+      name: 'Country Garden',
+      cats: [
+        { id: 'flowers', name: 'Flowers', words: ['rose', 'tulip', 'daisy', 'lily', 'poppy', 'daffodil', 'iris', 'orchid', 'peony', 'sunflower'] },
+        { id: 'trees', name: 'Trees', words: ['oak', 'ash', 'birch', 'willow', 'maple', 'elm', 'beech', 'pine', 'cedar', 'chestnut'] },
+        { id: 'tools', name: 'Garden Tools', words: ['rake', 'hoe', 'trowel', 'shears', 'shovel', 'pitchfork', 'wheelbarrow', 'hose', 'watering can', 'secateurs'] },
+        { id: 'bugs', name: 'Creepy Crawlies', words: ['beetle', 'ant', 'ladybug', 'caterpillar', 'snail', 'slug', 'worm', 'spider', 'centipede', 'earwig'], clash: ['flyers'] },
+        { id: 'flyers', name: 'Things with Wings', words: ['bee', 'wasp', 'butterfly', 'moth', 'dragonfly', 'bat', 'gnat', 'hornet', 'mosquito', 'cricket'], clash: ['bugs', 'gardenbirds'] },
+        { id: 'farm', name: 'Farm Animals', words: ['cow', 'pig', 'sheep', 'goat', 'horse', 'donkey', 'hen', 'goose', 'turkey', 'llama'], clash: ['babies'] },
+        { id: 'babies', name: 'Baby Animals', words: ['calf', 'foal', 'lamb', 'piglet', 'chick', 'duckling', 'kitten', 'puppy', 'cub', 'gosling'], clash: ['farm'] },
+        { id: 'berries', name: 'Berries', words: ['strawberry', 'raspberry', 'blueberry', 'blackberry', 'gooseberry', 'cranberry', 'elderberry', 'mulberry', 'currant', 'boysenberry'] },
+        { id: 'gardenbirds', name: 'Garden Birds', words: ['robin', 'wren', 'blackbird', 'finch', 'thrush', 'starling', 'magpie', 'blue tit', 'jay', 'woodpecker'], clash: ['flyers'] },
+        { id: 'greens', name: 'Shades of Green', words: ['emerald', 'lime', 'olive', 'jade', 'forest', 'moss', 'mint', 'pea', 'sage', 'pistachio'] },
+        { id: 'seasons', name: 'Seasons & Months', words: ['spring', 'summer', 'autumn', 'winter', 'April', 'May', 'June', 'July', 'October', 'March'] },
+        { id: 'shed', name: 'In the Shed', words: ['ladder', 'toolbox', 'bicycle', 'paint tin', 'flowerpot', 'twine', 'seed packet', 'cobweb', 'workbench', 'lantern'], clash: ['tools'] },
+        { id: 'veggarden', name: 'Veg Patch', words: ['runner bean', 'courgette', 'pumpkin', 'radish', 'beetroot', 'lettuce', 'spinach', 'kale', 'marrow', 'squash'] },
+        { id: 'pond', name: 'By the Pond', words: ['frog', 'toad', 'newt', 'duck', 'lily pad', 'reed', 'tadpole', 'heron', 'moorhen', 'pondweed'], clash: ['gardenbirds'] },
+        { id: 'mushrooms', name: 'Mushrooms', words: ['chanterelle', 'porcini', 'morel', 'shiitake', 'truffle', 'enoki', 'puffball', 'portobello', 'chestnut', 'oyster'], clash: ['trees'] },
+        { id: 'border', name: 'Border Plants', words: ['delphinium', 'foxglove', 'hollyhock', 'lupin', 'salvia', 'phlox', 'astilbe', 'verbena', 'aster', 'larkspur'], clash: ['flowers'] },
+        { id: 'apples', name: 'Apple Varieties', words: ['Bramley', 'Gala', 'Fuji', 'Braeburn', 'Cox', 'Jazz', 'Honeycrisp', 'Pink Lady', 'Russet', 'McIntosh'] },
+        { id: 'wildflowers', name: 'Wildflowers', words: ['cowslip', 'bluebell', 'primrose', 'harebell', 'campion', 'buttercup', 'celandine', 'speedwell', 'meadowsweet', 'yarrow'], clash: ['flowers', 'border'] },
+        { id: 'cereals', name: 'Cereal Crops', words: ['barley', 'oats', 'wheat', 'millet', 'sorghum', 'spelt', 'maize', 'buckwheat', 'teff', 'triticale'] },
+        { id: 'raptors', name: 'Birds of Prey', words: ['kestrel', 'falcon', 'buzzard', 'osprey', 'harrier', 'merlin', 'hawk', 'kite', 'eagle', 'sparrowhawk'], clash: ['gardenbirds', 'flyers'] },
+      ],
+    },
+    {
+      id: 'lodge',
+      name: 'Mountain Lodge',
+      cats: [
+        { id: 'hotdrinks', name: 'Hot Drinks', words: ['cocoa', 'cider', 'coffee', 'mulled wine', 'eggnog', 'toddy', 'latte', 'tea', 'broth', 'glogg'] },
+        { id: 'winterwear', name: 'Winter Wear', words: ['scarf', 'mittens', 'beanie', 'parka', 'earmuffs', 'thermals', 'gloves', 'balaclava', 'fleece', 'snow boots'] },
+        { id: 'snowsports', name: 'Snow Sports', words: ['skiing', 'sledding', 'snowboard', 'curling', 'biathlon', 'slalom', 'luge', 'bobsleigh', 'ice hockey', 'ski jump'] },
+        { id: 'forest', name: 'Forest Animals', words: ['moose', 'elk', 'bear', 'wolf', 'beaver', 'fox', 'badger', 'deer', 'marmot', 'chipmunk'] },
+        { id: 'camping', name: 'Camping Gear', words: ['tent', 'lantern', 'compass', 'sleeping bag', 'camp stove', 'flask', 'map', 'rope', 'torch', 'penknife'] },
+        { id: 'fireside', name: 'By the Fire', words: ['logs', 'kindling', 'poker', 'bellows', 'embers', 'hearth', 'chimney', 'matches', 'grate', 'ashes'] },
+        { id: 'gamesnight', name: 'Games Night', words: ['checkers', 'backgammon', 'dominoes', 'ludo', 'mahjong', 'bingo', 'charades', 'jigsaw', 'mancala', 'darts'] },
+        { id: 'peaks', name: 'Up the Mountain', words: ['peak', 'summit', 'ridge', 'glacier', 'crag', 'scree', 'avalanche', 'cliff', 'snowline', 'crevasse'] },
+        { id: 'cabin', name: 'Cabin Furniture', words: ['rocking chair', 'bunk bed', 'quilt', 'rug', 'stool', 'dresser', 'bench', 'footstool', 'armchair', 'blanket box'] },
+        { id: 'knitting', name: 'Knitting Basket', words: ['needles', 'yarn', 'stitch', 'purl', 'cable', 'skein', 'pattern', 'wool', 'cast on', 'mohair'] },
+        { id: 'cardgames', name: 'Card Games', words: ['poker', 'rummy', 'snap', 'bridge', 'whist', 'cribbage', 'canasta', 'gin', 'euchre', 'patience'] },
+        { id: 'stars', name: 'Constellations', words: ['Orion', 'Cassiopeia', 'Pegasus', 'Draco', 'Lyra', 'Cygnus', 'Perseus', 'Andromeda', 'Taurus', 'Ursa Major'] },
+        { id: 'gems', name: 'Gemstones', words: ['ruby', 'emerald', 'garnet', 'topaz', 'opal', 'amethyst', 'jade', 'onyx', 'peridot', 'sapphire'] },
+        { id: 'knots', name: 'Knots', words: ['bowline', 'reef knot', 'clove hitch', 'sheepshank', 'half hitch', 'granny knot', 'slipknot', 'sheet bend', 'timber hitch', 'figure eight'] },
+        { id: 'ranges', name: 'Mountain Ranges', words: ['Alps', 'Andes', 'Rockies', 'Himalayas', 'Pyrenees', 'Urals', 'Dolomites', 'Carpathians', 'Apennines', 'Cascades'], clash: ['peaks'] },
+        { id: 'alpine', name: 'Alpine Flowers', words: ['edelweiss', 'gentian', 'saxifrage', 'alpenrose', 'crocus', 'pasqueflower', 'soldanella', 'moss campion', 'arnica', 'globeflower'] },
+      ],
+    },
+    {
+      id: 'market',
+      name: 'Market Square',
+      cats: [
+        { id: 'shopkeepers', name: 'Shopkeepers', words: ['baker', 'butcher', 'florist', 'grocer', 'chemist', 'cobbler', 'tailor', 'barber', 'jeweller', 'stationer'] },
+        { id: 'streetfood', name: 'Street Food', words: ['taco', 'falafel', 'kebab', 'crepe', 'samosa', 'burrito', 'dumpling', 'arepa', 'empanada', 'bao'] },
+        { id: 'hats', name: 'Hats', words: ['beret', 'fedora', 'bowler', 'trilby', 'stetson', 'panama', 'bonnet', 'turban', 'sombrero', 'top hat'] },
+        { id: 'shoes', name: 'Shoes', words: ['loafer', 'sandal', 'clog', 'brogue', 'slipper', 'sneaker', 'moccasin', 'mule', 'wedge', 'espadrille'] },
+        { id: 'exotic', name: 'Exotic Fruit', words: ['mango', 'papaya', 'lychee', 'guava', 'kiwi', 'durian', 'passion fruit', 'starfruit', 'pomelo', 'rambutan'] },
+        { id: 'coffee', name: 'Coffee Orders', words: ['espresso', 'mocha', 'cappuccino', 'americano', 'macchiato', 'flat white', 'cortado', 'ristretto', 'affogato', 'latte'] },
+        { id: 'clock', name: 'Telling Time', words: ['hour', 'minute', 'second', 'dial', 'chime', 'pendulum', 'noon', 'midnight', 'hand', 'tick'] },
+        { id: 'jewellery', name: 'Jewellery', words: ['ring', 'brooch', 'locket', 'bangle', 'necklace', 'earring', 'pendant', 'tiara', 'anklet', 'cufflink'] },
+        { id: 'stall', name: 'At a Stall', words: ['awning', 'crate', 'scales', 'price tag', 'basket', 'till', 'receipt', 'bargain', 'change', 'paper bag'] },
+        { id: 'busk', name: 'Street Band', words: ['banjo', 'accordion', 'fiddle', 'harmonica', 'ukulele', 'drum', 'guitar', 'tambourine', 'kazoo', 'saxophone'] },
+        { id: 'reds', name: 'Shades of Red', words: ['crimson', 'scarlet', 'ruby', 'maroon', 'burgundy', 'vermilion', 'carmine', 'claret', 'cerise', 'brick'] },
+        { id: 'fabrics', name: 'Fabrics', words: ['calico', 'gingham', 'tweed', 'denim', 'velvet', 'linen', 'chiffon', 'corduroy', 'muslin', 'satin'] },
+        { id: 'currencies', name: 'Currencies', words: ['euro', 'yen', 'rupee', 'peso', 'franc', 'krona', 'rand', 'dinar', 'baht', 'zloty'] },
+        { id: 'oldtrades', name: 'Old Trades', words: ['cooper', 'fletcher', 'chandler', 'wheelwright', 'tanner', 'thatcher', 'mason', 'weaver', 'farrier', 'cutler'], clash: ['shopkeepers'] },
+        { id: 'coins', name: 'Old Coins', words: ['farthing', 'shilling', 'sixpence', 'guinea', 'florin', 'doubloon', 'ducat', 'groat', 'sovereign', 'thaler'], clash: ['currencies'] },
+        { id: 'cheesemkt', name: 'Cheese Counter', words: ['manchego', 'halloumi', 'gruyere', 'emmental', 'roquefort', 'taleggio', 'pecorino', 'raclette', 'comte', 'havarti'] },
+      ],
+    },
+  ];
+
+  const api = { CHAPTERS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.WordDecks = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// ---- fairness and decoys -----------------------------------------------------------------------
+// FAIR[catId] = {
+//   avoid: { otherCatId: [words] }  words of catId that could honestly belong to otherCat: dropped when
+//                                   otherCat is in the same level (a slip there would feel unfair)
+//   lures: { otherCatId: [[word, why]] }  decoys: words of catId that LOOK like otherCat but clearly
+//                                   aren't once you think. From DECOYS_FROM, a level that has both
+//                                   categories includes them. `why` is shown on the win screen.
+//   hard: true                      a knowledge-heavy topic: none before HARD_FROM, then more per level
+//                                   as the game goes on (hardFor in generate.js)
+// }
+(function (root) {
+  const FAIR = {
+    // seaside
+    seacreatures: { lures: { postcard: [['seal', 'a seal is an animal here, not a wax seal']] } },
+    icecream: { avoid: { snacks: ['chocolate', 'caramel'] } },
+    boats: { clash: ['harbor'], lures: { fair: [['gondola', 'a Venice boat, not a ride car']] } },
+    blues: { avoid: { seabirds: ['teal'] }, lures: { boats: [['navy', 'a shade of blue, not a ship'], ['sapphire', 'a blue, not a yacht name']], weather: [['sky', 'sky blue, not the weather']] } },
+    snacks: { clash: ['fair'] },
+    shells: { hard: true, lures: { fish: [['clam', 'a shell, not a fish'], ['oyster', 'a shell, not a fish']] } },
+    harbor: { avoid: { seabirds: ['crane'] }, clash: ['boats'] },
+    fair: { lures: { seabirds: [['hook a duck', 'a fairground game, not a bird']] } },
+    // kitchen
+    baking: { avoid: { breakfast: ['eggs', 'milk', 'butter'], spices: ['vanilla'] }, lures: { desserts: [['icing', 'an ingredient, not a dessert']] } },
+    breakfast: { lures: { baking: [['muffin', 'a breakfast, not a cupboard ingredient']] } },
+    pans: { lures: { utensils: [['steamer', 'a pan, not a hand tool']] } },
+    spices: { avoid: { teas: ['ginger'], veg: ['pepper'] } },
+    teas: { avoid: { herbs: ['peppermint', 'chamomile'] }, lures: { veg: [['green', 'green tea, not a vegetable']] } },
+    // library
+    genres: { lures: { languages: [['romance', 'a book genre here, not a language family']] } },
+    shakespeare: { hard: true, lures: { chess: [['King Lear', 'a play, not a chess piece']], greekgods: [['Pericles', 'a play (and a statesman), not a god']] } },
+    planets: { avoid: { greekgods: ['Uranus'] }, lures: { greekgods: [['Jupiter', 'Roman, not Greek: a planet'], ['Mars', 'Roman, not Greek: a planet'], ['Neptune', 'Roman, not Greek: a planet'], ['Venus', 'Roman, not Greek: a planet'], ['Mercury', 'Roman, not Greek: a planet'], ['Saturn', 'Roman, not Greek: a planet']] } },
+    greekgods: { hard: true, lures: { planets: [['Apollo', 'a god (and a moon mission), not a planet']] } },
+    library: { avoid: { greekgods: ['atlas'] } },
+    languages: { lures: { greekgods: [['Greek', 'a language, not a god']] } },
+    painters: { hard: true },
+    philosophers: { hard: true, lures: { greekgods: [['Plato', 'a philosopher, not a god'], ['Socrates', 'a philosopher, not a god'], ['Aristotle', 'a philosopher, not a god']] } },
+    muses: { hard: true },
+    dickens: { hard: true },
+    latin: { hard: true },
+    french: { hard: true, lures: { desserts: [['coulis', 'a cooking term (a fruit sauce), not a dessert']] } },
+    japanese: { hard: true, avoid: { desserts: ['mochi'] } },
+    cocktails: { hard: true, lures: { fruit: [['bellini', 'a cocktail, not a fruit']] } },
+    measures: { hard: true },
+    mushrooms: { hard: true },
+    border: { hard: true },
+    apples: { hard: true },
+    raptors: { hard: true },
+    wildflowers: { hard: true },
+    // lodge
+    fireside: { avoid: { cardgames: ['poker'] } },
+    knots: { hard: true, avoid: { snowsports: ['figure eight'] } },
+    cardgames: { hard: true, avoid: { fireside: ['poker'] }, lures: { gamesnight: [['patience', 'a card game (solitaire), not a board game'], ['snap', 'a card game']] } },
+    knitting: { lures: { snowsports: [['cable', 'a knitting stitch, not a ski lift']] } },
+    stars: { hard: true, lures: { forest: [['Taurus', 'a constellation (the bull), not a forest animal']] } },
+    gems: { hard: true },
+    ranges: { hard: true },
+    alpine: { hard: true },
+    hotdrinks: { avoid: { fireside: [] } },
+    // market
+    streetfood: { avoid: { fabrics: ['crepe'] } },
+    reds: { hard: true, lures: { jewellery: [['ruby', 'a shade of red here, not something you wear']] } },
+    fabrics: { hard: true },
+    currencies: { hard: true },
+    oldtrades: { hard: true, lures: { shopkeepers: [['chandler', 'an old trade (candles), not a shop today']] } },
+    coins: { hard: true },
+    cheesemkt: { hard: true },
+    shoes: { lures: { hats: [['wedge', 'a shoe, not a hat']] } },
+    coffee: { lures: { exotic: [['affogato', 'coffee poured on ice cream, not a fruit']] } },
+    cereals: { hard: true },
+    composers: { hard: true },
+    // garden
+    greens: { avoid: { trees: ['olive'], veggarden: ['pea'] }, lures: { trees: [['forest', 'forest green, not a tree']], berries: [['lime', 'a green, not a berry']] } },
+    pond: { avoid: { farm: ['duck'] } },
+    farm: { avoid: { pond: ['goose'] } },
+    seasons: { lures: { pond: [['spring', 'a season here, not a water spring']] } },
+    shed: { lures: { bugs: [['cobweb', 'found in the shed, not a creature']] } },
+  };
+  const DECOYS_FROM = 15;
+  const HARD_FROM = 15;
+  const decks = root.WordDecks || (typeof module !== 'undefined' && module.exports);
+  for (const ch of decks.CHAPTERS) for (const c of ch.cats) {
+    const f = FAIR[c.id];
+    if (!f) continue;
+    if (f.clash) c.clash = [...new Set([...(c.clash || []), ...f.clash])];
+    if (f.avoid) c.avoid = f.avoid;
+    if (f.lures) c.lures = f.lures;
+    if (f.hard) c.hard = true;
+    for (const [other, list] of Object.entries(f.lures || {})) for (const [w] of list) if (!c.words.includes(w)) c.words.push(w);
+  }
+  // clashes go both ways
+  for (const ch of decks.CHAPTERS) for (const c of ch.cats) for (const o of c.clash || []) {
+    const other = ch.cats.find((x) => x.id === o);
+    if (other && !(other.clash || []).includes(c.id)) other.clash = [...(other.clash || []), c.id];
+  }
+  Object.assign(decks, { FAIR, DECOYS_FROM, HARD_FROM });
+})(typeof window !== 'undefined' ? window : module.exports);

@@ -1,0 +1,21 @@
+V každém záhonu se skrývá jeden krtek. Najdi je všechny!
+
+Mole Patch je klidná logická hádanka: rozmísti krtky na barevnou zahradní mřížku. Pravidla se vejdou na jeden řádek:
+
+• Jeden krtek v každém barevném záhonu
+• Jeden krtek v každém řádku a sloupci
+• Krtci se nikdy nedotýkají, ani úhlopříčně
+
+ŽÁDNÉ HÁDÁNÍ
+Každá hádanka je ověřená řešičem: další tah vždy najdeš jen logikou.
+
+NÁPOVĚDY, KTERÉ UČÍ
+Nápověda ukáže další krok a vysvětlí, proč funguje.
+
+• 100 úrovní v šesti zahradách
+• Hraj offline
+• Zpět, vymazat a volitelný časovač
+• Štítky pro barvoslepé, světlý a tmavý režim
+• Zdarma: jedna nápověda zdarma na úroveň, pak volitelné reklamy za další
+
+Poznámka: hra je v angličtině; pravidla jsou krátká a ikony srozumitelné.

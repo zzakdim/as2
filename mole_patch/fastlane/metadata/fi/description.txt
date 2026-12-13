@@ -1,0 +1,20 @@
+Jokaisessa puutarhapenkissä piileskelee myyrä. Löydä ne kaikki!
+
+Mole Patch on rauhallinen logiikkapeli, jossa sijoitat myyriä värikkääseen ruudukkoon. Säännöt mahtuvat yhdelle riville:
+• Yksi myyrä jokaisessa värillisessä penkissä
+• Yksi myyrä jokaisella rivillä ja sarakkeella
+• Myyrät eivät koskaan koske toisiaan, eivät edes viistosti
+
+EI ARVAAMISTA
+Jokainen pulma on ratkaisijan tarkistama: seuraava siirto löytyy aina pelkällä logiikalla.
+
+OPETTAVAT VIHJEET
+Vihje näyttää seuraavan askeleen ja kertoo miksi se toimii.
+
+• 100 tasoa kuudessa puutarhassa
+• Pelattavissa ilman verkkoa
+• Kumoa, tyhjennä ja valinnainen ajastin
+• Merkinnät värisokeille, vaalea ja tumma tila
+• Ilmainen: yksi ilmainen vihje per taso, sitten vapaaehtoisia mainoksia lisävihjeistä
+
+Huom: peli itsessään on englanniksi; säännöt ovat lyhyet ja kuvakkeet selkeät.

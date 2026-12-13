@@ -1,1 +1,1 @@
-logic,puzzle,brain teaser,star battle,sudoku,nonogram,mole,garden,grid,deduction,offline,relaxing
+sudoku,nonogram,brain,teaser,game,garden,deduction,grid,offline,relaxing,mind,iq,hard,kakuro,crown

@@ -1,0 +1,1 @@
+100 bahçe bulmacası, her biri bir çözücüyle kontrol edildi: mantıkla her zaman bir sonraki hamleyi bulursun. İpuçları cevabı değil, düşünceyi açıklar.

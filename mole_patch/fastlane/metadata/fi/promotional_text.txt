@@ -1,0 +1,1 @@
+100 puutarhapulmaa, jokainen ratkaisijan tarkistama: logiikalla löydät aina seuraavan siirron. Vihjeet selittävät päättelyn, eivät vain vastausta.

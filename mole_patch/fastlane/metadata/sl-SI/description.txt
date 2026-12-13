@@ -1,0 +1,21 @@
+V vsaki gredici se skriva en krt. Najdi jih vse!
+
+Mole Patch je umirjena logična uganka: krte postavljaš na pisano vrtno mrežo. Pravila gredo v eno vrstico:
+
+• En krt v vsaki obarvani gredici
+• En krt v vsaki vrstici in stolpcu
+• Krti se nikoli ne dotikajo, niti diagonalno
+
+BREZ UGIBANJA
+Vsako uganko je preveril reševalnik: naslednjo potezo vedno najdeš z logiko.
+
+NAMIGI, KI UČIJO
+Namig pokaže naslednji korak in pojasni, zakaj deluje.
+
+• 100 stopenj v šestih vrtovih
+• Igraj brez povezave
+• Razveljavi, počisti in izbirna štoparica
+• Oznake za barvno slepe, svetli in temni način
+• Brezplačno: en brezplačen namig na stopnjo, nato izbirni oglasi za več
+
+Opomba: igra je v angleščini; pravila so kratka, ikone pa jasne.

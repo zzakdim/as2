@@ -1,0 +1,1 @@
+Sort word cards into their categories, solitaire style. Big, clear type, no move limits, and a free undo whenever you want it.

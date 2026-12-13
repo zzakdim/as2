@@ -1,0 +1,4 @@
+What's new in Magic Boba:
+
+• A fresh App Store page, now in 50 languages
+• Small fixes and polish

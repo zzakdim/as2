@@ -1,0 +1,20 @@
+I hvert havebed gemmer sig en muldvarp. Find dem alle!
+
+Mole Patch er et roligt logikspil, hvor du placerer muldvarpe på et farverigt havegitter. Reglerne fylder én linje:
+• Én muldvarp i hvert farvet bed
+• Én muldvarp i hver række og hver kolonne
+• Muldvarpe rører aldrig hinanden, heller ikke diagonalt
+
+INGEN GÆT
+Hvert puslespil er tjekket af en løser: næste træk kan altid findes med logik.
+
+HINTS DER LÆRER DIG NOGET
+Et hint viser næste skridt og forklarer hvorfor.
+
+• 100 baner i seks haver
+• Spil offline
+• Fortryd, ryd og valgfri timer
+• Bedmærker til farveblinde, lys og mørk tilstand
+• Gratis: ét gratis hint pr. bane, derefter valgfri reklamer for flere hints
+
+Bemærk: selve spillet er på engelsk; reglerne er korte og ikonerne lette at forstå.

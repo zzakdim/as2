@@ -1,0 +1,4 @@
+Kindred is a single-player word-category card game. No account or login.
+How to play: tap a category card to open it in a tray at the top, then tap words that belong to it. Tap the deck (bottom right) for more cards.
+Ads: none before level 10. After that, an interstitial can show after the win screen at most every 3 levels and never twice within 3 minutes. Hints and an extra tray offer an optional rewarded ad after level 10.
+In-app purchase: Remove Ads (non-consumable, Settings > Remove Ads) turns off the between-level ads and makes hints and extra trays free. Restore purchases is in Settings.

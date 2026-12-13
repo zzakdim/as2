@@ -1,0 +1,20 @@
+In elk tuinbed verstopt zich één mol. Vind ze allemaal!
+
+Mole Patch is een rustige logische puzzel: plaats mollen op een kleurrijk tuinraster. De regels passen op één regel:
+• Eén mol in elk gekleurd bed
+• Eén mol in elke rij en elke kolom
+• Mollen raken elkaar nooit, ook niet diagonaal
+
+NIET GOKKEN
+Elke puzzel is gecontroleerd door een solver: de volgende zet vind je altijd met logica alleen.
+
+HINTS DIE IETS LEREN
+Een hint toont de volgende stap en legt uit waarom die klopt.
+
+• 100 levels in zes tuinen
+• Offline te spelen
+• Ongedaan maken, wissen en optionele timer
+• Bedlabels voor kleurenblinde spelers, lichte en donkere modus
+• Gratis: één gratis hint per level, daarna optionele advertenties voor meer hints
+
+Let op: het spel zelf is in het Engels; de regels zijn kort en de iconen spreken voor zich.
