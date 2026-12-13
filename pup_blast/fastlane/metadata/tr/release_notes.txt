@@ -1,1 +1,5 @@
-Küçük düzeltmeler ve iyileştirmeler.
+Pup Blast'te yenilikler:
+
+• Günlük ödüllerin ve ücretsiz kazıların hazır olduğunda isteğe bağlı hatırlatmalar
+• Bir haftadır yok musun? Dostun sana ücretsiz bir kazı saklar
+• Küçük düzeltmeler ve iyileştirmeler

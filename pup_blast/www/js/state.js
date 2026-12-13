@@ -64,6 +64,7 @@
       review: { last: 0, count: 0 }, // Apple rating prompt: when last asked, how many times
       shop: { starter: false, paid: [] }, // starter pack bought; paid: recent App Store transaction ids already granted
       tips: {}, // one-time tips already shown, by name
+      notify: { on: false, asked: 0, hour: null }, // reminders (reminders.js): on, when the soft ask was shown, usual play hour
     };
   }
 
@@ -74,7 +75,7 @@
     const out = Object.assign(base, raw);
     const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
     const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-    for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards', 'shop', 'review', 'tips']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
+    for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards', 'shop', 'review', 'tips', 'notify']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
     out.bones = Math.max(0, num(out.bones, STARTING_BONES));
     out.best = Math.max(0, num(out.best, 0));
     if (!Array.isArray(out.endless.milestones)) out.endless.milestones = [];
@@ -149,6 +150,17 @@
     return state.daily.unclaimed.bones;
   }
 
+  // Back after a week or more away (calendar days since the save last saw the clock): a free dig.
+  // Call before rollDaily/rollWeekly, which move `seen` to now. Returns true when the gift was given.
+  const COMEBACK_DAYS = 7;
+  function comebackGift(state, now) {
+    const seen = state.daily.seen || 0;
+    if (!seen || now < seen) return false;
+    if (dayNum(dayKey(now)) - dayNum(dayKey(seen)) < COMEBACK_DAYS) return false;
+    state.tokens.dig += 1;
+    return true;
+  }
+
   // Pays out today's calendar reward (waiting since rollDaily). Returns it, or null if there was none.
   function claimDaily(state) {
     const r = state.daily.unclaimed;
@@ -197,7 +209,7 @@
       && now - r.last >= RATING.GAP_DAYS * 86400000;
   }
 
-  const State = { KEY, grantPack, claimDaily, DAILY_REWARDS, RATING, shouldAskRating, DAILY_FREE_PULLS, WEEKLY_FREE_PULLS, DAILY_LOGIN_BONES, STARTING_BONES, dayKey, weekKey, msToNextWeek, freshState, normalize, rollDaily, rollWeekly, load, save };
+  const State = { KEY, comebackGift, COMEBACK_DAYS, grantPack, claimDaily, DAILY_REWARDS, RATING, shouldAskRating, DAILY_FREE_PULLS, WEEKLY_FREE_PULLS, DAILY_LOGIN_BONES, STARTING_BONES, dayKey, weekKey, msToNextWeek, freshState, normalize, rollDaily, rollWeekly, load, save };
 
   root.PB = root.PB || {};
   root.PB.State = State;

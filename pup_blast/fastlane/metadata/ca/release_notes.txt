@@ -1,1 +1,5 @@
-Petites correccions i millores.
+Novetats de Pup Blast:
+
+• Recordatoris opcionals quan els premis diaris i les excavacions gratis estiguin a punt
+• Una setmana fora? El teu company et guarda una excavació gratis
+• Petites correccions i millores

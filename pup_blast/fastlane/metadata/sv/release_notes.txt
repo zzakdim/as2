@@ -1,1 +1,5 @@
-Små fixar och förbättringar.
+Nytt i Pup Blast:
+
+• Valfria påminnelser när dagens godbitar och gratis grävningar är redo
+• Borta en vecka? Din kompis sparar en gratis grävning åt dig
+• Små fixar och förbättringar

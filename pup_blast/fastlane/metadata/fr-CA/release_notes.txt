@@ -1,4 +1,5 @@
 Nouveautés de Pup Blast :
 
-• Si vous quittez une partie sans avoir gagné d'os, la fenêtre n'indique plus que vous gardez 0 os
-• Petites corrections et finitions
+• Rappels facultatifs quand tes friandises du jour et tes fouilles gratuites sont prêtes
+• Absent une semaine ? Ton compagnon te garde une fouille gratuite
+• Petites corrections et améliorations

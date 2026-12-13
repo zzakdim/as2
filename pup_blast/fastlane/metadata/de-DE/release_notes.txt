@@ -1,4 +1,5 @@
 Neu in Pup Blast:
 
-• Wenn du einen Lauf ohne verdiente Knochen verlässt, zeigt das Fenster nicht mehr „Du behältst 0 Knochen“ an
+• Optionale Erinnerungen, wenn deine täglichen Leckerlis und Gratis-Grabungen bereit sind
+• Eine Woche weg? Dein Begleiter hebt dir eine Gratis-Grabung auf
 • Kleine Fehlerbehebungen und Feinschliff

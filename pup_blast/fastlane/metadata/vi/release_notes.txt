@@ -1,1 +1,5 @@
-Sửa lỗi nhỏ và cải tiến.
+Có gì mới trong Pup Blast:
+
+• Nhắc nhở tùy chọn khi quà hằng ngày và lượt đào miễn phí đã sẵn sàng
+• Vắng mặt một tuần? Bạn đồng hành giữ cho bạn một lượt đào miễn phí
+• Sửa lỗi nhỏ và cải tiến

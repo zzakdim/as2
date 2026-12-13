@@ -32,6 +32,7 @@
       save();
     }).catch(() => { /* leave the backup alone this session */ });
   }
+  const comeback = State.comebackGift(state, Date.now()); // a week+ away: a free dig (before the rolls move `seen`)
   const loginBonus = State.rollDaily(state, Date.now());
   const newWeek = State.rollWeekly(state, Date.now());
   const save = () => {
@@ -79,7 +80,7 @@
   devUnlockAll();
 
   // Anonymous play statistics (TelemetryDeck). Browser previews and developer mode count as test data.
-  const APP_VERSION = '1.6'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
+  const APP_VERSION = '1.7'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
   const analytics = Analytics.create({
     version: APP_VERSION,
     testMode: () => !native || dev(),
@@ -92,6 +93,12 @@
     }),
   });
   window.PB_TRACK = analytics.track;
+  // Reminder notifications (reminders.js + RemindersPlugin.swift). Re-planned every time the app goes to the
+  // background, so they count from the last visit; off until the player says yes (see maybeAskReminders).
+  const Reminders = window.PB.Reminders;
+  const reminders = Reminders.create({ plugin: (native && Capacitor.Plugins && Capacitor.Plugins.Reminders) || null });
+  const syncReminders = () => reminders.sync(state, Date.now(), { t: (x) => I18N.t(x), buddy: (Pups.BY_ID[state.buddy] || Pups.BY_ID[Pups.STARTER_ID]).name });
+  Reminders.notePlay(state, Date.now());
   // A/B tests (experiments.js). Dev mode can force a variant from the developer tools.
   var exp = window.PB.Experiments.create({
     id: analytics.installId, since: analytics.installedAt,
@@ -2153,7 +2160,53 @@
       if (t) { t.classList.add('claimed'); PullFX.burst(t, '#ffd04a', got.dig ? 16 : 10, 70); }
       if (got.dig) { sfx.ding(5); hapticNotify('SUCCESS'); }
       track('daily_claim', { day: got.day, streak: state.daily.streak, _value: got.bones });
-      setTimeout(() => { closeModal(); renderHome(); if (got.dig) toast(`A free ${verb().toLowerCase()} is waiting at the ${gachaName()}!`); }, 900);
+      setTimeout(() => { closeModal(); renderHome(); if (got.dig) toast(`A free ${verb().toLowerCase()} is waiting at the ${gachaName()}!`); else maybeAskReminders(); }, 900);
+    };
+  }
+
+  // Back after a week or more: the comeback dig (State.comebackGift) gets a warm hello.
+  function welcomeBack() {
+    if (!$('#modal').hidden || run) { toast(`Welcome back! A free ${verb().toLowerCase()} is waiting at the ${gachaName()}`); return; }
+    const pup = Pups.BY_ID[state.buddy] || Pups.BY_ID[Pups.STARTER_ID];
+    const sheet = openModal(`<div class="wb-pup">${Pups.renderPup(pup, { plain: true })}</div>
+      <p class="dt-title">Welcome back!</p>
+      <p class="go-sub">${pup.name} missed you and dug up a gift: a free ${verb().toLowerCase()} at the ${gachaName()}.</p>
+      <div class="stack"><button type="button" class="btn" data-act="go">${verb()} now</button><button type="button" class="btn ghost" data-act="close">Later</button></div>`, { cls: 'welcome' });
+    sfx.woof();
+    sheet.onclick = (e) => {
+      const a = e.target.closest('[data-act]');
+      if (!a) return;
+      closeModal();
+      if (a.dataset.act === 'go') show('gacha');
+    };
+  }
+
+  // The soft ask before iOS's own permission prompt: once the player has come back on a second day and
+  // just claimed a treat, when a reminder obviously helps. Asked once; "Not now" can ask again in 14 days.
+  const ASK_AGAIN_DAYS = 14;
+  async function maybeAskReminders() {
+    const n = state.notify;
+    if (!reminders.available || n.on || state.daily.days < 2 || !state.tutorial.done || run || !$('#modal').hidden) return;
+    if (n.asked && Date.now() - n.asked < ASK_AGAIN_DAYS * 86400000) return;
+    const status = await reminders.status();
+    if (status === 'denied') return; // only Settings can turn it back on; the toggle there says so
+    if (status === 'granted') { n.on = true; save(); syncReminders(); return; }
+    const pup = Pups.BY_ID[state.buddy] || Pups.BY_ID[Pups.STARTER_ID];
+    n.asked = Date.now(); save();
+    track('reminder_ask', {});
+    const sheet = openModal(`<div class="wb-pup">${Pups.renderPup(pup, { plain: true })}</div>
+      <p class="dt-title">Want a nudge?</p>
+      <p class="go-sub">${pup.name} can let you know when your daily treats and free ${verb().toLowerCase()}s are ready. No more than one a day.</p>
+      <div class="stack"><button type="button" class="btn" data-act="yes">Yes, remind me</button><button type="button" class="btn ghost" data-act="no">Not now</button></div>`, { cls: 'welcome' });
+    sheet.onclick = async (e) => {
+      const a = e.target.closest('[data-act]');
+      if (!a) return;
+      closeModal();
+      if (a.dataset.act !== 'yes') { track('reminder_answer', { yes: false }); return; }
+      const ok = await reminders.request();
+      n.on = ok; save(); syncReminders();
+      track('reminder_answer', { yes: true, granted: ok });
+      if (ok) toast(`${pup.name} will give you a nudge`);
     };
   }
 
@@ -2218,6 +2271,7 @@
         <label class="switch"><span>Sound</span><input id="set-sound" type="checkbox" ${s.sound ? 'checked' : ''}></label>
         <label class="switch"><span>Music</span><input id="set-music" type="checkbox" ${s.music !== false ? 'checked' : ''}></label>
         <label class="switch"><span>Vibration</span><input id="set-haptics" type="checkbox" ${s.haptics ? 'checked' : ''}></label>
+        ${reminders.available ? `<label class="switch"><span>Reminders</span><input id="set-remind" type="checkbox" ${state.notify.on ? 'checked' : ''}></label>` : ''}
         <label class="switch"><span>Placement hints in levels</span><input id="set-hints" type="checkbox" ${s.hints !== false ? 'checked' : ''}></label>
         <label class="switch"><span>Language</span><select id="set-lang" class="lang-select">
           <option value="auto" data-no-i18n>${I18N.t('Automatic')}</option>
@@ -2238,6 +2292,13 @@
     sheet.querySelector('#set-sound').onchange = (e) => { s.sound = e.target.checked; Audio.setSound(s.sound); save(); };
     sheet.querySelector('#set-music').onchange = (e) => { s.music = e.target.checked; Audio.setMusic(s.music); save(); };
     sheet.querySelector('#set-haptics').onchange = (e) => { s.haptics = e.target.checked; Audio.setHaptics(s.haptics); save(); };
+    const remindBox = sheet.querySelector('#set-remind');
+    if (remindBox) remindBox.onchange = async (e) => {
+      if (!e.target.checked) { state.notify.on = false; save(); syncReminders(); track('reminder_toggle', { on: false }); return; }
+      const ok = (await reminders.status()) === 'granted' || await reminders.request();
+      if (!ok) { e.target.checked = false; toast('Turn on notifications for Pup Blast in iPhone Settings first'); return; }
+      state.notify.on = true; save(); syncReminders(); track('reminder_toggle', { on: true });
+    };
     sheet.querySelector('#set-hints').onchange = (e) => { s.hints = e.target.checked; save(); if (!s.hints) clearHint(); };
     // A new language reloads the page, so every screen is drawn fresh in it.
     sheet.querySelector('#set-lang').onchange = (e) => { s.lang = e.target.value; save(); track('language_set', { lang: s.lang }); location.reload(); };
@@ -2638,15 +2699,20 @@
   show('home');
   renderDevButton();
   if (!state.tutorial.done) startTutorial();
+  if (comeback) { track('comeback_gift', {}); if (state.tutorial.done) setTimeout(welcomeBack, 400); }
+  syncReminders(); // replaces whatever was pending from last time with a plan from today
   if (!state.tutorial.done) { /* no toasts over the tutorial */ } else if (newWeek) setTimeout(() => toast(`Your weekly ${verb().toLowerCase()} is ready at the ${gachaName()}`), 500);
   // (today's login reward waits on the home screen as the daily calendar: see maybeDaily)
 
   // Phones resume apps from the background for days: roll the day and week over on resume too.
   document.addEventListener('visibilitychange', () => {
     Audio.setPaused('hidden', document.hidden); // no music from a backgrounded app
-    if (document.hidden) return;
+    if (document.hidden) { syncReminders(); return; }
+    const back = State.comebackGift(state, Date.now());
     const bonus = State.rollDaily(state, Date.now());
     const week = State.rollWeekly(state, Date.now());
+    Reminders.notePlay(state, Date.now());
+    if (back) { save(); track('comeback_gift', {}); if (state.tutorial.done) setTimeout(welcomeBack, 400); }
     if (!bonus && !week) return;
     save();
     if (!$('#screen-home').hidden) renderHome();
