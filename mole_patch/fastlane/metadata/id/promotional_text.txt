@@ -1,0 +1,1 @@
+100 teka-teki kebun, masing-masing diperiksa oleh solver: logika selalu menemukan langkah berikutnya. Petunjuk menjelaskan alasannya, bukan sekadar jawaban.
