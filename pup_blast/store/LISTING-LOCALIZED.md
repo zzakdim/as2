@@ -38,7 +38,7 @@ Desentierra perritos, limpia el tablero y supera 200 niveles acogedores. Nuevo: 
 Pup Blast es un rompecabezas de bloques acogedor con un giro: cada perrito que desentierras se une a tu equipo y trae un poder especial. ¿Sin espacio? Deja que tu compañero traiga piezas nuevas, excave una esquina o limpie todo el tablero.
 
 DESENTIERRA PERRITOS
-• 24 perritos dibujados a mano: corgis, pugs, huskies, una shiba llamada Mochi y muchos más
+• 27 perritos dibujados a mano: corgis, pugs, huskies, una shiba llamada Mochi y muchos más
 • Perritos Raros, Épicos y Legendarios con poderes más grandes
 • Cada copia extra sube de nivel a tu perrito para tener más usos por partida
 • Crea un vínculo con tu compañero mientras juegas para ganar más puntos
@@ -100,7 +100,7 @@ Encaixe blocos, limpe linhas e colecione uma matilha de cãezinhos adoráveis!
 Pup Blast é um quebra-cabeça de blocos aconchegante com um toque especial: cada cãozinho que você desenterra entra para o seu time e traz um poder especial. Sem espaço? Deixe seu parceiro buscar peças novas, cavar um canto ou limpar o tabuleiro inteiro.
 
 DESENTERRE CÃEZINHOS
-• 24 cãezinhos desenhados à mão: corgis, pugs, huskies, uma shiba chamada Mochi e muito mais
+• 27 cãezinhos desenhados à mão: corgis, pugs, huskies, uma shiba chamada Mochi e muito mais
 • Cãezinhos Raros, Épicos e Lendários com poderes maiores
 • Cada cópia extra sobe o nível do seu cãozinho e dá mais usos por partida
 • Crie um laço com seu parceiro enquanto joga para ganhar bônus de pontos
@@ -162,7 +162,7 @@ Blöcke legen, Reihen leeren und ein Rudel süßer Welpen sammeln!
 Pup Blast ist ein gemütliches Block-Puzzle mit Extra: Jeder Welpe, den du ausgräbst, kommt in dein Team und bringt eine besondere Kraft mit. Kein Platz mehr? Lass deinen Begleiter neue Teile holen, eine Ecke freigraben oder das ganze Brett leeren.
 
 WELPEN AUSGRABEN
-• 24 handgezeichnete Welpen: Corgis, Möpse, Huskys, eine Shiba namens Mochi und viele mehr
+• 27 handgezeichnete Welpen: Corgis, Möpse, Huskys, eine Shiba namens Mochi und viele mehr
 • Seltene, Epische und Legendäre Welpen mit stärkeren Kräften
 • Jede weitere Kopie levelt deinen Welpen auf, für mehr Einsätze pro Spiel
 • Baue beim Spielen eine Bindung zu deinem Begleiter auf und hol dir einen Punktebonus
@@ -224,7 +224,7 @@ Pose des blocs, complète des lignes et collectionne une meute de chiots adorabl
 Pup Blast est un puzzle de blocs douillet avec une touche en plus : chaque chiot que tu déterres rejoint ton équipe et apporte un pouvoir spécial. Plus de place ? Laisse ton compagnon rapporter de nouvelles pièces, creuser un coin ou vider toute la grille.
 
 DÉTERRE DES CHIOTS
-• 24 chiots dessinés à la main : corgis, carlins, huskies, une shiba nommée Mochi et bien d’autres
+• 27 chiots dessinés à la main : corgis, carlins, huskies, une shiba nommée Mochi et bien d’autres
 • Des chiots Rares, Épiques et Légendaires aux pouvoirs plus puissants
 • Chaque copie en plus fait monter ton chiot de niveau pour plus d’utilisations par partie
 • Crée un lien avec ton compagnon en jouant pour un bonus de points
@@ -286,7 +286,7 @@ Pup Blast: ブロックパズル
 Pup Blastは、ちょっとひねりの効いた癒し系ブロックパズル。掘り出した子犬はチームに加わり、特別なパワーで助けてくれます。置く場所がない？相棒に新しいピースを持ってきてもらったり、隅を掘ってもらったり、盤面をまるごと消してもらいましょう。
 
 子犬を掘り出そう
-• 手描きの子犬24匹：コーギー、パグ、ハスキー、柴犬の「モチ」など
+• 手描きの子犬27匹：コーギー、パグ、ハスキー、柴犬の「モチ」など
 • レア・エピック・レジェンダリーの子犬はさらに強力なパワーを持っています
 • 同じ子犬を見つけるとレベルアップ。1ゲームで使える回数が増えます
 • 一緒に遊ぶほど相棒との絆が深まり、スコアボーナスがアップ
@@ -348,7 +348,7 @@ Pup Blast: 블록 퍼즐
 Pup Blast는 특별한 재미가 더해진 아늑한 블록 퍼즐입니다. 발굴한 강아지는 팀에 합류해 특별한 능력을 빌려줘요. 놓을 곳이 없나요? 짝꿍 강아지가 새 조각을 가져오거나, 구석을 파내거나, 보드를 통째로 비워 줄 거예요.
 
 강아지 발굴
-• 손그림 강아지 24마리: 코기, 퍼그, 허스키, 시바견 모찌 등
+• 손그림 강아지 27마리: 코기, 퍼그, 허스키, 시바견 모찌 등
 • 더 강력한 능력을 가진 레어, 에픽, 레전더리 강아지
 • 같은 강아지를 또 찾으면 레벨업! 게임당 사용 횟수가 늘어나요
 • 함께 플레이할수록 짝꿍과의 유대가 깊어져 점수 보너스가 올라가요
@@ -410,7 +410,7 @@ Taruh balok, bersihkan garis, dan kumpulkan kawanan anak anjing yang menggemaska
 Pup Blast adalah puzzle balok yang santai dengan sentuhan unik: setiap anak anjing yang kamu gali bergabung dengan timmu dan membawa kekuatan khusus. Tidak ada tempat lagi? Biarkan temanmu mengambil kepingan baru, menggali sudut, atau membersihkan seluruh papan.
 
 GALI ANAK ANJING
-• 24 anak anjing gambar tangan: corgi, pug, husky, shiba bernama Mochi, dan masih banyak lagi
+• 27 anak anjing gambar tangan: corgi, pug, husky, shiba bernama Mochi, dan masih banyak lagi
 • Anak anjing Langka, Epik, dan Legendaris dengan kekuatan lebih besar
 • Setiap salinan tambahan menaikkan level anak anjingmu untuk lebih banyak pemakaian per permainan
 • Bangun ikatan dengan temanmu sambil bermain untuk bonus skor
