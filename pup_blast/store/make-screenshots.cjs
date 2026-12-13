@@ -11,7 +11,7 @@ fs.mkdirSync(OUT, { recursive: true });
 // A save that looks like a player a week in: some pups, stars on the map, bones to spend.
 function seed(s) {
   s.tutorial = { step: 5, done: true };
-  s.settings.dev = true; s.settings.devSkipAds = true; // tools for staging; the DEV tab is hidden below
+  s.settings.dev = true; s.settings.devSkipAds = true; s.settings.devStarter = true; // tools for staging (the DEV tab is hidden below); starter-only keeps the seeded pups
   s.bones = 2450;
   const owned = { mochi: [3, 'common', 260], biscuit: [2], pudding: [2], noodle: [1], peanut: [2], waffles: [1], bean: [1], muffin: [2], sprout: [2], clover: [1], domino: [1], scoop: [1], captain: [2], disco: [1], sunny: [1] };
   s.pups = {};
@@ -24,9 +24,14 @@ function seed(s) {
   return s;
 }
 
+// The game's own font files, inlined so the caption page needs no network.
+const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(__dirname, '../www/fonts', f)).toString('base64');
+const FONTS = `@font-face{font-family:Fredoka;font-weight:300 700;src:url(${font('fredoka-latin.woff2')}) format('woff2')}
+  @font-face{font-family:Nunito;font-weight:500 800;src:url(${font('nunito-latin.woff2')}) format('woff2')}`;
+
 const SHOTS = [
-  { file: '1-play', title: 'Drop blocks. Clear lines.', sub: 'A cozy block puzzle with a pup by your side' },
-  { file: '2-dig', title: 'Dig up puppies!', sub: '24 pups to collect, each with a power' },
+  { file: '1-play', title: 'Block puzzle with puppies!', sub: 'Clear lines with a cute dog by your side' },
+  { file: '2-dig', title: 'Collect 27 cute dogs', sub: 'Corgis, pugs, huskies and more' },
   { file: '3-kennel', title: 'Build your pack', sub: 'Level up pups and grow your bond' },
   { file: '4-map', title: '200 levels, 5 worlds', sub: 'From the Living Room to the Backyard' },
   { file: '5-worlds', title: 'Squirrels & a Leaf Blower', sub: 'New surprises in every world' },
@@ -44,6 +49,13 @@ const SHOTS = [
       localStorage.setItem(k, JSON.stringify(seed(JSON.parse(localStorage.getItem(k)))));
     }, seed.toString());
     await game.reload();
+    await game.waitForTimeout(1200);
+    // Close the Daily Treats calendar (or any other welcome sheet) so it doesn't cover the screen.
+    for (let k = 0; k < 2; k++) {
+      await game.evaluate(() => { const m = document.querySelector('#modal'); if (m && !m.hidden) { const b = m.querySelector('button'); if (b) b.click(); } });
+      await game.waitForTimeout(900);
+    }
+    await game.evaluate(() => { const m = document.querySelector('#modal'); if (m) m.hidden = true; });
     await game.addStyleTag({ content: hide });
     await game.waitForTimeout(600);
   }
@@ -77,22 +89,35 @@ const SHOTS = [
     await game.click(`.world-card[data-world="${world}"]`); await game.waitForTimeout(900);
     await game.click(`[data-level="${id}"]`, { force: true }); await game.waitForTimeout(250);
     await game.click('[data-act="play"]'); await game.waitForTimeout(1900); // title card, then the board
+    // Step through a first-time mechanic tip (it dims the board) so the shot shows plain play.
+    for (let k = 0; k < 4 && await game.isVisible('#coach .coach-next'); k++) { await game.click('#coach .coach-next'); await game.waitForTimeout(500); }
   }
   const raw = {};
-  const snap = async (name) => { raw[name] = path.join(OUT, `raw-${name}.png`); await game.waitForTimeout(1400); await game.screenshot({ path: raw[name] }); };
+  const snap = async (name) => { raw[name] = path.join(OUT, `raw-${name}.png`); await game.waitForTimeout(1400);
+    for (let k = 0; k < 4 && await game.isVisible('#coach .coach-next'); k++) { await game.click('#coach .coach-next'); await game.waitForTimeout(700); } await game.screenshot({ path: raw[name] }); };
 
   // 1. Gameplay: a Living Room level a few moves in.
-  await boot(); await openLevel('w1', 'w1-11'); await play(5);
-  for (let k = 0; k < 6 && (await game.$$('#tray .piece')).length < 3; k++) await play(1); // a full tray looks better
+  // Retry until the tray is full and the "No room!" prompt isn't up: a game in full swing, not a stuck one.
+  for (let tries = 0; tries < 6; tries++) {
+    await boot(); await openLevel('w1', 'w1-11'); await play(5);
+    for (let k = 0; k < 6 && (await game.$$('#tray .piece')).length < 3; k++) await play(1); // a full tray looks better
+    const stuck = await game.evaluate(() => document.body.innerText.includes('No room'));
+    if (!stuck && (await game.$$('#tray .piece')).length === 3) break;
+  }
   await snap('1-play');
   // 2. A dig: force a legendary reveal.
-  await boot(); await game.click('#btn-gacha'); await game.waitForTimeout(300);
-  await game.addStyleTag({ content: hide });
-  await game.evaluate(() => document.querySelector('#dev-btn').click());
-  await game.click('[data-dev="pull-legendary"]');
-  await game.waitForTimeout(600);
-  for (let i = 0; i < 8; i++) { await game.click('.dig-stage', { force: true }).catch(() => {}); await game.waitForTimeout(260); }
-  await game.waitForTimeout(3200); await snap('2-dig');
+  // The legendary is random; retry until it's Sunny the golden retriever, who reads as "cute dog" at a glance.
+  for (let tries = 0; tries < 8; tries++) {
+    await boot(); await game.click('#btn-gacha'); await game.waitForTimeout(300);
+    await game.addStyleTag({ content: hide });
+    await game.evaluate(() => document.querySelector('#dev-btn').click());
+    await game.click('[data-dev="pull-legendary"]');
+    await game.waitForTimeout(600);
+    for (let i = 0; i < 8; i++) { await game.click('.dig-stage', { force: true }).catch(() => {}); await game.waitForTimeout(260); }
+    await game.waitForTimeout(3200);
+    if (await game.evaluate(() => document.body.innerText.includes('Sunny'))) break;
+  }
+  await snap('2-dig');
   // 3. Kennel.
   await boot(); await game.click('#btn-kennel'); await game.waitForTimeout(500); await snap('3-kennel');
   // 4. The worlds.
@@ -105,7 +130,7 @@ const SHOTS = [
   for (const s of SHOTS) {
     const img = 'data:image/png;base64,' + fs.readFileSync(raw[s.file]).toString('base64');
     await shot.setContent(`<!doctype html><html><head>
-      <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700&display=swap" rel="stylesheet">
+      <style>${FONTS}</style>
       <style>
         html,body{margin:0;width:440px;height:956px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#4a3fa8 0%,#2c2763 45%,#1f1b45 100%)}
         h1{margin:58px 24px 6px;text-align:center;color:#fff7ec;font:700 34px/1.05 'Fredoka',sans-serif}

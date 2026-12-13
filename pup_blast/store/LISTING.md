@@ -24,7 +24,7 @@ AdMob is already wired: app ID `ca-app-pub-6694593592282571~7797930009` (Info.pl
 ## App information
 
 - **Name** (30 max): `Pup Blast: Block Puzzle`
-- **Subtitle** (30 max): `Collect puppies, clear lines`
+- **Subtitle** (30 max): `Cute Dog Game, Collect Puppies` (from 1.7; was `Collect puppies, clear lines`. "Block puzzle" is too crowded to rank for, "dog game"/"puppy" searches are winnable)
 - **Primary category:** Games → Puzzle
 - **Secondary category:** Games → Casual
 - **Content rights:** No, it doesn't contain third-party content (all art is original).
@@ -46,7 +46,7 @@ Drop blocks, clear lines, and collect a pack of adorable puppies!
 Pup Blast is a cozy block puzzle with a twist: every pup you dig up joins your team and brings a special power. Stuck with no room? Let your buddy fetch new pieces, dig out a corner, or clear the whole board.
 
 DIG UP PUPPIES
-• 24 hand-drawn pups to find: corgis, pugs, huskies, a shiba named Mochi and many more
+• 27 hand-drawn pups to find: corgis, pugs, huskies, a shiba named Mochi and many more
 • Rare, Epic and Legendary pups with bigger powers
 • Every extra copy levels your pup up for more charges per game
 • Build a bond with your buddy as you play for a score bonus
@@ -75,7 +75,7 @@ Grab a pup, drop some blocks, and see how far your pack can go!
 **Keywords** (100 max, commas, no spaces, don't repeat words from the name or subtitle):
 
 ```
-dog,doggy,pet,cute,kawaii,shiba,corgi,pug,husky,poodle,gacha,cube,tile,brain,relax,offline,woof
+puppy,doggy,pets,animal,kawaii,shiba,corgi,sudoku,cube,tile,brain,relax,offline,lines,clear,woof
 ```
 
 - **Support URL:** `https://zzakdim.github.io/pupblast/support.html`
