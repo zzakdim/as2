@@ -1,0 +1,27 @@
+Seekor tikus tanah bersembunyi di setiap petak kebun. Temukan semuanya!
+
+Mole Patch adalah teka-teki logika yang santai: tempatkan tikus tanah di grid kebun yang berwarna-warni. Aturannya cuma satu baris:
+• Satu tikus tanah di setiap petak berwarna
+• Satu tikus tanah di setiap baris dan kolom
+• Tikus tanah tidak pernah bersentuhan, termasuk secara diagonal
+
+Ketuk untuk menandai kotak kosong, geser untuk menandai satu deret, ketuk dua kali untuk menggali. Salah gali, hilang satu hati.
+
+TANPA MENEBAK
+Setiap teka-teki diperiksa oleh solver sebelum dirilis. Langkah berikutnya selalu bisa ditemukan dengan logika, sampai padang terakhir, tempat 50/50 yang adil menjadi bagian dari tantangan.
+
+PETUNJUK YANG MENGAJARKAN
+Buntu? Petunjuk menunjukkan langkah berikutnya dan menjelaskan alasannya. Kamu belajar triknya, bukan cuma dapat jawaban.
+
+100 LEVEL, ENAM KEBUN
+Dari kebun pemanasan hingga rantai penalaran yang panjang.
+
+LAINNYA
+• Bisa dimainkan offline
+• Efek suara lembut dan getaran, masing-masing bisa dimatikan
+• Undo, hapus, dan timer opsional
+• Label petak untuk pemain buta warna
+• Mode terang dan gelap
+• Gratis: satu petunjuk gratis per level, lalu iklan opsional untuk petunjuk tambahan
+
+Catatan: game ini berbahasa Inggris; aturannya singkat dan ikonnya mudah dipahami.

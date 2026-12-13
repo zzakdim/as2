@@ -1,0 +1,20 @@
+I varje trädgårdsrabatt gömmer sig en mullvad. Hitta alla!
+
+Mole Patch är ett lugnt logikpussel där du placerar mullvadar på ett färgglatt rutnät. Reglerna ryms på en rad:
+• En mullvad i varje färgad rabatt
+• En mullvad i varje rad och kolumn
+• Mullvadar rör aldrig varandra, inte ens diagonalt
+
+INGEN GISSNING
+Varje pussel kontrolleras av en lösare: nästa drag går alltid att hitta med logik.
+
+TIPS SOM LÄR UT
+Ett tips visar nästa steg och förklarar varför det fungerar.
+
+• 100 nivåer i sex trädgårdar
+• Spela offline
+• Ångra, rensa och valfri timer
+• Etiketter för färgblinda, ljust och mörkt läge
+• Gratis: ett gratis tips per nivå, sedan valfria annonser för fler tips
+
+Obs: själva spelet är på engelska; reglerna är korta och ikonerna lätta att förstå.

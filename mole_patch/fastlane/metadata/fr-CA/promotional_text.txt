@@ -1,0 +1,1 @@
+100 jardins, chacun vérifié par un solveur : la logique trouve toujours le coup suivant. Les indices expliquent le raisonnement au lieu de donner la réponse.

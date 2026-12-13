@@ -1,0 +1,21 @@
+În fiecare strat din grădină se ascunde o cârtiță. Găsește-le pe toate!
+
+Mole Patch este un puzzle logic liniștit: așezi cârtițe pe o grilă colorată. Regulile încap pe un rând:
+
+• O cârtiță în fiecare strat colorat
+• O cârtiță pe fiecare rând și coloană
+• Cârtițele nu se ating niciodată, nici pe diagonală
+
+FĂRĂ GHICIT
+Fiecare puzzle e verificat de un rezolvitor: mutarea următoare se găsește mereu doar cu logică.
+
+INDICII CARE TE ÎNVAȚĂ
+Un indiciu arată pasul următor și explică de ce funcționează.
+
+• 100 de niveluri în șase grădini
+• Se joacă offline
+• Anulare, ștergere și cronometru opțional
+• Etichete pentru daltoniști, mod luminos și întunecat
+• Gratuit: un indiciu gratuit pe nivel, apoi reclame opționale pentru altele
+
+Notă: jocul este în engleză; regulile sunt scurte, iar pictogramele ușor de înțeles.

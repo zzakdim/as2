@@ -1,0 +1,27 @@
+In jedem Gartenbeet versteckt sich ein Maulwurf. Finde sie alle!
+
+Mole Patch ist ein ruhiges Logikrätsel, bei dem du Maulwürfe auf einem bunten Gartenraster platzierst. Die Regeln passen in eine Zeile:
+• Ein Maulwurf in jedem farbigen Beet
+• Ein Maulwurf in jeder Zeile und jeder Spalte
+• Maulwürfe berühren sich nie, auch nicht diagonal
+
+Tippe, um ein Feld als leer zu markieren, wische, um eine ganze Reihe zu markieren, und tippe doppelt, um zu graben. Gräbst du an der falschen Stelle, verlierst du ein Herz.
+
+KEIN RATEN
+Jedes Rätsel wird vor der Veröffentlichung von einem Solver geprüft. Den nächsten Zug findest du immer allein mit Logik, bis zur letzten Wiese, wo ein faires 50/50 zur Herausforderung gehört.
+
+TIPPS, DIE ETWAS BEIBRINGEN
+Festgefahren? Ein Tipp zeigt den nächsten Schritt und erklärt, warum er funktioniert. So lernst du die Tricks, statt nur Antworten zu bekommen.
+
+100 LEVEL, SECHS GÄRTEN
+Von gemütlichen Aufwärmgärten bis zu langen Gedankenketten in den Alten Wurzeln.
+
+AUSSERDEM
+• Offline spielbar
+• Sanfte Soundeffekte und Haptik, jeweils abschaltbar
+• Rückgängig, Zurücksetzen und optionaler Timer
+• Beet-Beschriftungen für farbenblinde Spieler
+• Heller und dunkler Modus
+• Kostenlos: ein Gratis-Tipp pro Level, danach optionale Werbung für weitere Tipps
+
+Hinweis: Das Spiel selbst ist auf Englisch; die Regeln sind kurz und die Symbole selbsterklärend.

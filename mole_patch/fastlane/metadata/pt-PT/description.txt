@@ -1,0 +1,20 @@
+Há uma toupeira escondida em cada canteiro do jardim. Encontra-as todas!
+
+Mole Patch é um puzzle de lógica tranquilo: coloca toupeiras numa grelha de jardim colorida. As regras cabem numa linha:
+• Uma toupeira em cada canteiro colorido
+• Uma toupeira em cada linha e em cada coluna
+• As toupeiras nunca se tocam, nem na diagonal
+
+SEM PALPITES
+Cada nível é verificado por um solucionador. Encontras sempre a próxima jogada só com lógica.
+
+DICAS QUE ENSINAM
+Uma dica mostra o passo seguinte e explica porque funciona.
+
+• 100 níveis em seis jardins
+• Joga sem internet
+• Anular, limpar e cronómetro opcional
+• Etiquetas para jogadores daltónicos, modo claro e escuro
+• Grátis: uma dica grátis por nível, depois anúncios opcionais para mais dicas
+
+Nota: o jogo está em inglês; as regras são curtas e os ícones são fáceis de perceber.

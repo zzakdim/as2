@@ -1,0 +1,21 @@
+Bahçedeki her tarhta bir köstebek saklanıyor. Hepsini bul!
+
+Mole Patch, renkli bir bahçe ızgarasına köstebek yerleştirdiğin sakin bir mantık bulmacası. Kurallar tek satıra sığar:
+
+• Her renkli tarhta bir köstebek
+• Her satırda ve sütunda bir köstebek
+• Köstebekler asla birbirine değmez, çaprazdan bile
+
+TAHMİN YOK
+Her bulmaca bir çözücüyle kontrol edildi: sonraki hamle her zaman yalnızca mantıkla bulunur.
+
+ÖĞRETEN İPUÇLARI
+Bir ipucu sonraki adımı gösterir ve neden işe yaradığını açıklar.
+
+• Altı bahçede 100 bölüm
+• Çevrimdışı oynanır
+• Geri al, temizle ve isteğe bağlı zamanlayıcı
+• Renk körleri için etiketler, açık ve koyu mod
+• Ücretsiz: her bölümde bir ücretsiz ipucu, sonrası için isteğe bağlı reklamlar
+
+Not: oyun İngilizcedir; kurallar kısa, simgeler anlaşılırdır.

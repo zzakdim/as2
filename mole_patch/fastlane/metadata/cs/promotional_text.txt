@@ -1,0 +1,1 @@
+100 zahradních hádanek, každá ověřená řešičem: logika vždy najde další tah. Nápovědy vysvětlí úvahu, ne jen odpověď.

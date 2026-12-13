@@ -1,0 +1,27 @@
+Hay un topo escondido en cada parcela del jardín. ¡Encuéntralos todos!
+
+Mole Patch es un tranquilo juego de lógica en el que colocas topos en una cuadrícula de jardín llena de color. Las reglas caben en una línea:
+• Un topo en cada parcela de color
+• Un topo en cada fila y en cada columna
+• Los topos nunca se tocan, ni en diagonal
+
+Toca para marcar una casilla vacía, desliza para marcar una hilera completa y toca dos veces para excavar. Si excavas en el lugar equivocado, pierdes un corazón.
+
+SIN ADIVINAR
+Cada nivel lo revisa un solucionador antes de publicarse. Siempre puedes deducir la siguiente jugada solo con lógica, hasta la pradera final, donde un 50/50 justo es parte del reto.
+
+PISTAS QUE ENSEÑAN
+¿Te has atascado? Una pista muestra el siguiente paso y explica por qué funciona. Aprendes los trucos en lugar de solo recibir respuestas.
+
+100 NIVELES, SEIS JARDINES
+Desde jardines de calentamiento hasta largas cadenas de razonamiento.
+
+ADEMÁS
+• Se juega sin conexión
+• Sonidos suaves y vibración, cada uno con su interruptor
+• Deshacer, borrar y cronómetro opcional
+• Etiquetas en las parcelas para jugadores con daltonismo
+• Modo claro y oscuro
+• Gratis: una pista gratis por nivel y anuncios opcionales para más pistas
+
+Nota: el juego está en inglés; las reglas son breves y los íconos se entienden solos.

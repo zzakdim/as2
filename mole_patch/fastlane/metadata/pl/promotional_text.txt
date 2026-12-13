@@ -1,0 +1,1 @@
+100 ogrodowych łamigłówek, każda sprawdzona przez solver: logika zawsze wskaże kolejny ruch. Podpowiedzi wyjaśniają tok myślenia, a nie tylko odpowiedź.
