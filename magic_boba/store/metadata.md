@@ -5,10 +5,10 @@ Copy-paste into App Store Connect. Character limits are Apple's.
 | Field | Value | Limit |
 |---|---|---|
 | **Name** | Magic Boba: Bubble Tea Sort | 27 / 30 |
-| **Subtitle** | A cozy café of magic drinks | 27 / 30 |
+| **Subtitle** | Cozy Cafe Drink Sorting Game | 28 / 30 |
 | **Primary category** | Games › Puzzle | |
 | **Secondary category** | Games › Casual | |
-| **Keywords** | water,sort,color,liquid,potion,boba,bubble,tea,puzzle,cozy,cute,relaxing,brain,pour,drink,cafe | 94 / 100 |
+| **Keywords** | water,color,liquid,potion,pour,puzzle,cute,relax,brain,juice,coffee,kawaii,shop,cup,ball,tube,milk | 98 / 100 |
 | **Price** | Free (one in-app purchase) | |
 | **In-app purchase** | Remove Ads: non-consumable, $4.99 (no interstitials; vials still cost a rewarded ad) | |
 | **Support URL** | (host `site/support.html`) | |

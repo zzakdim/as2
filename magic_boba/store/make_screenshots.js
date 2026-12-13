@@ -8,11 +8,11 @@ const GAME = 'file://' + path.join(__dirname, '..', 'proto', 'play.html');
 const OUT = path.join(__dirname, 'screenshots');
 const VIEW = { width: 440, height: 956 }, DPR = 3; // 1320 × 2868
 const SHOTS = [
-  { name: '1-title', caption: 'A cozy café<br>of magic drinks' },
-  { name: '2-pour', caption: 'Pour, sort<br>and serve' },
-  { name: '3-customers', caption: 'Make every regular<br>their favourite' },
-  { name: '4-win', caption: 'Tips, regulars and<br>golden surprises' },
-  { name: '5-themes', caption: 'Unlock dreamy<br>themes and straws' },
+  { name: '1-title', caption: 'Bubble tea<br>sorting puzzle' },
+  { name: '2-pour', caption: 'Pour and sort<br>every flavor' },
+  { name: '3-customers', caption: 'Serve cute<br>café regulars' },
+  { name: '4-win', caption: '160 cozy levels,<br>no timers' },
+  { name: '5-themes', caption: 'Decorate your<br>own café' },
 ];
 
 (async () => {
