@@ -174,6 +174,7 @@ button { font-family: inherit; color: inherit; }
 .learned span { border: 2px solid; border-radius: 999px; padding: 3px 10px; font-size: calc(14px * var(--fs)); font-weight: 700; }
 .toast { position: fixed; left: 50%; top: calc(64px + var(--safe-top)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; z-index: 1000; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center; }
 .toast.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 .piece { opacity: .13; filter: grayscale(1); }
 .piece.on { opacity: 1; filter: none; }
 .piece.new { animation: draw 1.4s ease forwards; }
@@ -253,7 +254,7 @@ button { font-family: inherit; color: inherit; }
   <div class="links"><a href="#" data-link="privacy">Privacy</a><a href="#" data-link="support">Help &amp; contact</a><span id="ver" style="color:var(--ink2)"></span></div>
 </div></div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="engine.js"></script>
 <script src="levels.js"></script>
@@ -464,12 +465,16 @@ const Game = {
       el.classList.add('cat');
       const fs = fitFont(cat.name, this.dims.cw - 14, 15.5, 700);
       el.innerHTML = `<div class="band" style="background:${ink}; --cfs:${fs}px">${cat.name}</div><div class="n">${cat.words.length} words</div><div class="mark" style="color:${ink}"></div>`;
+      el.dataset.label = `Category card: ${cat.name}, ${cat.words.length} words`;
     } else {
       const word = cat.words[+card.split('.')[1]];
       el.innerHTML = `<div class="w" style="--wfs:${fitFont(word, this.dims.cw - 14, 20)}px">${word}</div>`;
       el.dataset.lines = fitLines;
+      el.dataset.label = word;
     }
     el.style.width = this.dims.cw + 'px'; el.style.height = this.dims.ch + 'px';
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', el.dataset.label);
     el.addEventListener('pointerdown', (e) => this.down(e, card));
     $('table').appendChild(el);
     this.els.set(card, el);
@@ -487,13 +492,16 @@ const Game = {
       const box = document.createElement('div');
       Object.assign(box.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
       box.dataset.tray = i;
+      box.setAttribute('role', 'button');
       box.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.tapTarget({ tray: i }); });
       if (!t) {
         box.className = 'slot' + (i >= this.level.trays ? ' extra' : '');
         box.textContent = this.level.n <= 3 ? 'Category card goes here' : '';
+        box.setAttribute('aria-label', 'Empty tray. Place a category card here.');
       } else {
         const cat = this.level.cats[t.c], ink = INKS[t.c % INKS.length];
         box.className = 'tray' + (i >= this.level.trays ? ' extra' : '');
+        box.setAttribute('aria-label', `Tray ${cat.name}: ${t.n} of ${cat.words.length} filed${t.last ? ', last ' + t.last : ''}`);
         box.innerHTML = `<div class="band" style="background:${ink}; font-size:${fitFont(cat.name, r.w - 12, 13.5, 700) * (Save.get().settings.xl ? 1.14 : 1)}px">${cat.name}</div><div class="count">${t.n} / ${cat.words.length}</div><div class="last">${t.last || ''}</div>`;
       }
       T.appendChild(box);
@@ -502,6 +510,7 @@ const Game = {
       if (col.length) return;
       const s = document.createElement('div');
       s.className = 'slot col'; s.dataset.col = i;
+      s.setAttribute('role', 'button'); s.setAttribute('aria-label', 'Empty pile. Only a category card can start it.');
       s.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.tapTarget({ col: i }); });
       Object.assign(s.style, { left: this.colX(i) + 'px', top: d.colY + 'px', width: d.cw + 'px', height: d.ch + 'px' });
       s.textContent = this.level.n <= 4 ? 'Only a category card starts a pile' : '';
@@ -513,6 +522,8 @@ const Game = {
     deck.className = 'deckbtn' + (st.deck.length ? '' : st.waste.length > 1 ? ' empty' : ' none');
     Object.assign(deck.style, { left: deckX + 'px', top: d.dockY + 'px', width: d.cw + 'px', height: d.ch + 'px' });
     deck.textContent = st.deck.length ? st.deck.length : '↻';
+    deck.setAttribute('role', 'button');
+    deck.setAttribute('aria-label', st.deck.length ? `Deck, ${st.deck.length} cards. Draw.` : 'Deck empty. Turn the drawn cards over.');
     deck.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.deselect(); this.draw(); });
     T.appendChild(deck);
     const tools = [
@@ -539,6 +550,7 @@ const Game = {
         const wasDown = el.classList.contains('down');
         const isDown = k < st.down[i];
         el.classList.toggle('down', isDown);
+        if (isDown) el.setAttribute('aria-label', 'Face-down card'); else el.setAttribute('aria-label', el.dataset.label);
         if (wasDown && !isDown && !first) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
         this.place(el, this.colX(i), ys[k], 10 + k);
       });
@@ -547,7 +559,7 @@ const Game = {
     const shown = st.waste.slice(-3);
     st.waste.forEach((card) => {
       const el = this.cardEl(card); live.add(card);
-      el.classList.remove('down');
+      el.classList.remove('down'); el.setAttribute('aria-label', el.dataset.label);
       const k = shown.indexOf(card);
       if (k < 0) { this.place(el, wx - 2 * 18, d.dockY, 1); el.style.visibility = 'hidden'; return; }
       el.style.visibility = '';
@@ -555,7 +567,7 @@ const Game = {
     });
     st.deck.forEach((card) => {
       const el = this.cardEl(card); live.add(card);
-      el.classList.add('down'); el.style.visibility = 'hidden';
+      el.classList.add('down'); el.style.visibility = 'hidden'; el.setAttribute('aria-label', 'Face-down card');
       this.place(el, deckX, d.dockY, 1);
     });
     for (const [card, el] of this.els) {
@@ -962,7 +974,7 @@ function renderTrips() {
 }
 function syncSettings() {
   const sv = Save.get();
-  document.querySelectorAll('[data-set]').forEach((b) => b.classList.toggle('on', !!sv.settings[b.dataset.set]));
+  document.querySelectorAll('[data-set]').forEach((b) => { const on = !!sv.settings[b.dataset.set]; b.classList.toggle('on', on); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); });
   document.body.classList.toggle('xl', !!sv.settings.xl);
   $('noadsRow').hidden = sv.noads;
   $('buyNoads').textContent = window.__KINDRED_PRICE__ || '$4.99';
