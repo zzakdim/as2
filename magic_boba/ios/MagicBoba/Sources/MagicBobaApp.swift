@@ -20,7 +20,7 @@ struct MagicBobaApp: App {
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
     /// TelemetryDeck app ID for Magic Boba (telemetrydeck.com > the app > Settings). Empty: events only go to the Xcode console.
-    static let telemetryDeckAppID = ""
+    static let telemetryDeckAppID = "ACC187EF-9077-4972-BEB3-EA2BC97E4977"
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {

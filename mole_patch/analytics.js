@@ -6,7 +6,7 @@
   'use strict';
 
   // TelemetryDeck app ID for Mole Patch (telemetrydeck.com > the app > Settings). Empty: nothing is sent.
-  const APP_ID = '';
+  const APP_ID = 'DAA4C449-0A81-466C-8DC5-80177CA16AB7';
   const ENDPOINT = 'https://nom.telemetrydeck.com/v2/';
   const UID_KEY = 'molepatch.uid';
   const QUEUE_KEY = 'molepatch.signals';
