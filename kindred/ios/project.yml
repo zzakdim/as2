@@ -104,11 +104,11 @@ targets:
           - SKAdNetworkIdentifier: 97r2b46745.skadnetwork
           - SKAdNetworkIdentifier: 3qcr597p9d.skadnetwork
         # Google Mobile Ads app ID (starts as Google's public TEST ID until ship.config.json has yours).
-        GADApplicationIdentifier: ca-app-pub-3940256099942544~1458002511
+        GADApplicationIdentifier: ca-app-pub-6694593592282571~5718648261
         # Your rewarded ad unit (empty = Google's test unit).
-        KindredRewardedAdUnitID: ""
+        KindredRewardedAdUnitID: "ca-app-pub-6694593592282571/3635410401"
         # Your interstitial ad unit, shown at most every 3 levels after level 10 (empty = Google's test unit).
-        KindredInterstitialAdUnitID: ""
+        KindredInterstitialAdUnitID: "ca-app-pub-6694593592282571/9210336565"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bonepile.kindred
