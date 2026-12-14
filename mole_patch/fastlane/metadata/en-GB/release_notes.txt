@@ -1,5 +1,5 @@
 What's new in Mole Patch:
 
-• Tougher gardens from level 31 on: every world past Vegetable Rows now asks for more hard deductions, and the challenge keeps climbing all the way to level 100
-• A new technique in Old Roots and Coin Toss Meadow: suppose a mole is here, follow where it forces the others, and see what runs out of room. Hints walk you through it
-• Levels 1–30 and your progress are unchanged
+• Daily Patch: a new garden every day, the same for everyone. Small on Monday, big by the weekend. Unlocks after level 2
+• Keep a daily streak going and share your time with friends, spoiler-free
+• Fits small screens better, and your progress is safer
