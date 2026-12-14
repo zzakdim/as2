@@ -91,6 +91,10 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .home .btn { font-size: 1.15rem; padding: 12px 28px; min-width: 220px; }
 .home .stack { display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .home .btn small { display: block; font-size: .78rem; opacity: .85; font-weight: 500; }
+.home .stack .btn { width: 250px; }
+.home .btn.daily { background: var(--r1); color: #3b2a10; }
+.home .btn.daily.done { background: var(--panel); color: var(--ink); }
+.home .btn.daily .streak { font-weight: 800; }
 .progress { color: var(--muted); font-weight: 800; font-size: .9rem; font-variant-numeric: tabular-nums; margin: 0; }
 .progress:not(:empty) { background: var(--panel); border-radius: 999px; padding: 4px 12px; } /* stays readable where it meets the fence */
 
@@ -329,6 +333,9 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   .tool svg { width: 24px; height: 24px; }
   .tip { display: none; }
   .card { padding: 14px 18px; gap: 7px; }
+  .home { gap: 12px; }
+  .home .stack { gap: 8px; }
+  .home .btn { padding-block: 8px; }
   .card svg { width: 60px; height: 60px; }
 }
 @media (max-width: 380px) { .rules div { font-size: .76rem; } .board { gap: 3px; } header h1 { font-size: 1.45rem; } .tool { font-size: .72rem; } }
@@ -476,6 +483,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   <p class="tag">One mole hides in every garden bed. Work out where, without guessing.</p>
   <div class="stack">
     <button class="btn" id="play" type="button">Play<small id="playSub">Level 1</small></button>
+    <button class="btn daily" id="daily" type="button" hidden>Daily Patch<small id="dailySub">A new garden every day</small></button>
     <button class="btn ghost" id="openLevels" type="button">Choose a level</button>
   </div>
   <div class="progress" id="progress"></div>
@@ -517,6 +525,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       <p>Tap a square to mark it empty with an X. Drag across squares to mark several. Double-tap to dig for a mole.
         A wrong dig, or an X on a square that hides a mole, costs a heart. Three hearts per level.</p>
       <p>Your first hint in each level is free. More hints play a short ad; Sniff out plays a longer one and reveals a mole.</p>
+      <p>Daily Patch is one new garden a day, the same for everyone: small on Monday, big by the weekend. Solve it on consecutive days to build a streak, and share your time.</p>
       <p class="kbd">Keyboard: arrows move, Space marks, Enter digs.</p>
     </details>
     <button class="btn ghost danger" id="sReset" type="button">Reset progress</button>
@@ -579,6 +588,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
 <script src="engine.js"></script>
 <script src="levels.js"></script>
+<script src="daily.js"></script>
 <script>
 (() => {
   const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHI", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10, FREE_HINTS_PER_LEVEL = 1;
@@ -663,14 +673,53 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   const E = window.MoleEngine, LEVELS = window.MOLE_LEVELS, WORLDS = window.MOLE_WORLDS;
   const { conflictIdx, logicStep } = E;
   const LAST_LEVEL = LEVELS.length - 1;
+  // ---------- Daily Patch: one board per calendar day (daily.js), the same for everyone ----------
+  // A daily game's `level` is its date key ("2026-12-14", the player's local date) instead of a number.
+  const DAILY = window.MOLE_DAILY, APP_URL = "https://apps.apple.com/app/id6840511251";
+  const isDaily = level => typeof level === "string";
+  const pad2 = v => String(v).padStart(2, "0");
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const keyDate = key => new Date(key + "T12:00:00");
+  const dayLabel = key => keyDate(key).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  function dailyBoard(key) {
+    const days = Math.round((Date.parse(key + "T00:00:00Z") - Date.parse(DAILY.start + "T00:00:00Z")) / 864e5), m = DAILY.boards.length;
+    const s = DAILY.boards[((days % m) + m) % m], n = Math.round((Math.sqrt(1 + 4 * s.length) - 1) / 2);
+    return { n, beds: Array.from({ length: n }, (_, y) => s.slice(y * n, y * n + n)), sol: s.slice(n * n) };
+  }
+  const fmtTime = secs => `${Math.floor(secs / 60)}:${pad2(secs % 60)}`;
+  // consecutive days solved, ending today (or yesterday, while today is still open)
+  function dailyStreak() {
+    const d = new Date(); let n = 0;
+    if (!progress.daily[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (progress.daily[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  // Spoiler-free result for the share sheet: day, size, time, hearts, streak and the App Store link.
+  function dailyShareText(key) {
+    const r = progress.daily[key], n = dailyBoard(key).n, streak = key === dayKey() ? dailyStreak() : 0;
+    return `Mole Patch Daily · ${dayLabel(key)}\n🌱 ${n}×${n} in ${fmtTime(r.secs)} ${"❤️".repeat(r.lives)}${"🤍".repeat(LIVES - r.lives)}` +
+      (streak > 1 ? `\n🔥 ${streak}-day streak` : "") + `\n${APP_URL}`;
+  }
+  // The phone's share sheet in the app (Capacitor Share), the Web Share API in a browser, else copy to the clipboard.
+  async function shareText(text) {
+    const P = Native.plugins;
+    try {
+      if (Native.isNative && P.Share) { await P.Share.share({ text, dialogTitle: "Share your result" }); return; }
+      if (navigator.share) { await navigator.share({ text }); return; }
+    } catch (e) { if (e?.name === "AbortError" || /cancel/i.test(e?.message || "")) return; }
+    try { await navigator.clipboard.writeText(text); say("Result copied. Paste it anywhere to share."); }
+    catch { say("Sharing isn't available here."); }
+  }
+
   function levelInfo(level) {
+    if (isDaily(level)) return { n: dailyBoard(level).n, guesses: 0, world: { name: dayLabel(level) } };
     const L = LEVELS[level];
     const w = WORLDS.find(w => level >= w.from && level <= w.to);
     return { n: L.n, guesses: L.guesses, world: w };
   }
-  const levelName = level => `Level ${level}`;
+  const levelName = level => isDaily(level) ? "Daily Patch" : `Level ${level}`;
   function makeLevel(level) {
-    const L = LEVELS[level];
+    const L = isDaily(level) ? dailyBoard(level) : LEVELS[level];
     return { n: L.n, sol: [...L.sol].map(Number), beds: L.beds.map(r => [...r].map(c => GLYPHS.indexOf(c))) };
   }
 
@@ -762,6 +811,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (broken.size && !S.over && !$("status").dataset.hint) say("A row, column or bed has no room left. One of your X's is wrong.", true, true);
     else if (!broken.size && $("status").dataset.broken) say("");
     $("title").textContent = levelName(S.level);
+    $("toLevels").textContent = isDaily(S.level) ? "‹ Home" : "‹ Levels";
     const w = levelInfo(S.level).world;
     const flips = levelInfo(S.level).guesses;
     $("worldName").textContent = `${w.name} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? "one 50/50" : flips + " 50/50s"}` : ""}`;
@@ -910,6 +960,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
   const WIN_TITLES = ["Patch cleared!", "Garden sorted!", "Every mole found!", "Lovely digging!"];
   function win() {
+    if (isDaily(S.level)) return winDaily();
     S.over = true; render(); Native.haptic("success");
     const before = progress.best[S.level] || 0, improved = before > 0 && S.lives > before;
     progress.best[S.level] = Math.max(before, S.lives); saveProgress();
@@ -929,6 +980,26 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
     }, wave);
   }
+  function winDaily() {
+    S.over = true; render(); Native.haptic("success");
+    const key = S.level, prev = progress.daily[key], used = S.elapsed, game = S;
+    const improved = !!prev && (S.lives > prev.lives || (S.lives === prev.lives && used < prev.secs));
+    if (!prev || improved) { progress.daily[key] = { lives: S.lives, secs: used }; saveProgress(); }
+    const wave = calm.matches ? 0 : 380 + S.n * 60;
+    if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
+      const c = m.parentElement; m.style.setProperty("--wd", `${+c.dataset.y * 60}ms`); m.classList.add("cheer");
+    });
+    Sfx.play("win");
+    setTimeout(() => {
+      if (S !== game) return;
+      const streak = key === dayKey() ? dailyStreak() : 0;
+      showOverlay("Daily Patch solved!", `All ${S.n} moles found in ${fmtTime(used)}.${streak > 1 ? ` 🔥 ${streak}-day streak!` : " Come back tomorrow for a new garden."}`,
+        [["Share", () => shareText(dailyShareText(key)), false, true], ["Home", () => showView("home"), true]],
+        { kept: S.lives, best: improved });
+      petals();
+      for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
+    }, wave);
+  }
   function lose(t, msg) {
     S.over = true;
     for (let y = 0; y < S.n; y++) if (S.cells[y][S.sol[y]] !== "mole") S.cells[y][S.sol[y]] = "reveal";
@@ -943,9 +1014,9 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       `<svg class="${i < extra.kept ? "" : "off"}" style="--hd:${.15 + i * .14}s" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
     kept.setAttribute("aria-label", `${extra.kept} of ${LIVES} hearts kept`);
     const box = $("ovBtns"); box.innerHTML = "";
-    btns.forEach(([label, fn, ghost]) => {
+    btns.forEach(([label, fn, ghost, keep]) => { // keep: the card stays up (Share)
       const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (ghost ? " ghost" : "");
-      b.textContent = label; b.onclick = () => { Sfx.play("ui"); hideOverlay(); fn(); }; box.appendChild(b);
+      b.textContent = label; b.onclick = () => { Sfx.play("ui"); if (!keep) hideOverlay(); fn(); }; box.appendChild(b);
     });
     $("overlay").hidden = false; box.firstChild.focus();
   }
@@ -1155,16 +1226,20 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (found() === S.n) win();
   };
   $("tRestart").onclick = () => newGame(S.level);
-  $("toLevels").onclick = () => { Sfx.play("ui"); showView("levels"); };
+  $("toLevels").onclick = () => { Sfx.play("ui"); showView(isDaily(S.level) ? "home" : "levels"); };
   $("levelsBack").onclick = () => { Sfx.play("ui"); showView("home"); };
   $("openLevels").onclick = () => { Sfx.play("ui"); showView("levels"); };
   $("play").onclick = () => { showView("game"); newGame(nextLevel()); };
+  $("daily").onclick = () => { showView("game"); newGame(dayKey()); };
+  // a new day can start while the app sits in the background
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "home") renderHome(); });
 
   // ---------- progress (kept in this browser only) ----------
   const KEY = "molepatch.progress.v1";
   let progress = { best: {} };
   try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && typeof raw === "object" && !Array.isArray(raw)) progress = raw; } catch { }
   if (!progress.best || typeof progress.best !== "object") progress.best = {}; // a damaged save can't stop the game
+  if (!progress.daily || typeof progress.daily !== "object" || Array.isArray(progress.daily)) progress.daily = {}; // { "2026-12-14": { lives, secs } }
   if (!progress.settings || typeof progress.settings !== "object") delete progress.settings;
   const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, classic: false }, progress.settings);
   progress.settings = settings;
@@ -1179,6 +1254,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     try {
       const data = JSON.parse(json) || {}, saved = (data.best && typeof data.best === "object") ? data.best : {};
       for (const l in saved) progress.best[l] = Math.max(progress.best[l] || 0, saved[l]);
+      const days = (data.daily && typeof data.daily === "object") ? data.daily : {};
+      for (const k in days) { const a = progress.daily[k], b = days[k]; if (b && b.lives > 0 && (!a || b.lives > a.lives || (b.lives === a.lives && b.secs < a.secs))) progress.daily[k] = b; }
       Object.assign(settings, data.settings || {});
     } catch { return; }
     document.documentElement.classList.toggle("garden", garden()); // a restored Classic look applies right away
@@ -1209,6 +1286,11 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     const n = nextLevel(), done = Object.keys(progress.best).filter(l => +l > 0 && cleared(+l)).length;
     $("playSub").textContent = `Level ${n} · ${levelInfo(n).world.name}`;
     $("progress").textContent = done ? `${done} of ${LAST_LEVEL} levels cleared` : "";
+    const today = progress.daily[dayKey()], streak = dailyStreak();
+    $("daily").classList.toggle("done", !!today);
+    $("daily").hidden = !cleared(2); // after two levels teach the rules
+    $("dailySub").innerHTML = today ? `Solved in ${fmtTime(today.secs)} · ${streak > 1 ? `<span class="streak">🔥 ${streak} days</span>` : "back tomorrow"}`
+      : streak ? `${dayLabel(dayKey())} · <span class="streak">🔥 ${streak}-day streak</span>` : `${dayLabel(dayKey())} · new every day`;
   }
   const heartsRow = lives => `<span class="stars">${[0, 1, 2].map(i => `<svg class="${i < lives ? "" : "off"}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("")}</span>`;
   function tile(level, extra = "") {
@@ -1258,7 +1340,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   });
   $("sReset").onclick = () => {
     if (!resetArmed) { $("sReset").textContent = "Tap again to erase all progress"; resetArmed = setTimeout(disarmReset, 4000); return; }
-    disarmReset(); progress.best = {}; saveProgress(); Sfx.play("undo");
+    disarmReset(); progress.best = {}; progress.daily = {}; saveProgress(); Sfx.play("undo");
     $("sReset").textContent = "Progress erased";
     if (view === "home") renderHome(); else if (view === "levels") renderLevels();
   };
