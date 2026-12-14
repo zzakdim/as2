@@ -180,7 +180,9 @@
   // ---------------------------------------------------------------- screens
   const screens = ['home', 'game', 'gacha', 'kennel', 'worlds', 'map'];
   const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lastScreen = null;
   function show(name) {
+    if (name !== lastScreen) { track('screen_view', { screen: name, from: lastScreen || 'launch' }); lastScreen = name; }
     screens.forEach((s) => { $('#screen-' + s).hidden = s !== name; });
     if (state.tutorial.done && coachOpts) coachHide(); // the goodbye bubble doesn't follow you around
     if (name === 'home') setTimeout(maybeDaily, 450);
@@ -456,7 +458,8 @@
         ${crate ? `<span class="wipe-note">Free ${Pups.BY_ID[lvl.gift].name} from the crate!</span>` : ''}`, HOLD).then(() => enter(HOLD));
     } else enter(0);
     run.startedAt = Date.now();
-    track('run_start', { buddy: pup.id, level: lvl ? lvl.id : 'endless' });
+    if (lvl) { state.attempts = state.attempts || {}; state.attempts[lvl.id] = (state.attempts[lvl.id] || 0) + 1; }
+    track('run_start', { buddy: pup.id, level: lvl ? lvl.id : 'endless', attempt: lvl ? state.attempts[lvl.id] : null });
   }
 
   const GOLD_SVG = '<svg class="bone golden-bone" viewBox="0 0 24 24" aria-label="Golden bone"><path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" fill="#ffd04a" stroke="#a87400" stroke-width="1.2"/></svg>';
@@ -1232,6 +1235,7 @@
       if (lvl.reward.type === 'dig') { state.tokens.dig++; rewards.push(`A free ${verb().toLowerCase()} at the ${gachaName()}`); }
       else { state.bones += lvl.reward.amount; rewards.push(`+${lvl.reward.amount} bones for clearing it`); }
     }
+    if (firstClear) track('level_first_clear', { level: lvl.id, world: lvl.world, stars: got, score, attempts: (state.attempts && state.attempts[lvl.id]) || 1 });
     if (firstClear) {
       Levels.WORLDS.filter((w) => w.unlockAfter === lvl.id).forEach((w) => { rewards.push(`New world open: the ${w.name}!`); track('world_open', { world: w.id }); newWorld = w; });
     }
@@ -1272,7 +1276,8 @@
     submitScores(lvl, g.score);
     if (summary) summary.rewards.push(...bondNotes);
     track('run_end', { _value: g.score, score: g.score, bones, revived: run.revived, doubled: run.doubled, level: lvl ? lvl.id : 'endless', stars: summary ? summary.got : null,
-      newStars: summary ? Math.max(0, summary.got - (summary.prevStars || 0)) : null, seconds: Math.round((Date.now() - (run.startedAt || Date.now())) / 1000), buddy: run.pup.id, powersLeft: run.charges });
+      newStars: summary ? Math.max(0, summary.got - (summary.prevStars || 0)) : null, seconds: Math.round((Date.now() - (run.startedAt || Date.now())) / 1000), buddy: run.pup.id, powersLeft: run.charges,
+      end: run.quit ? 'quit' : summary && summary.got > 0 ? 'cleared' : 'board_full', lines: g.linesCleared, placements: g.placements, treats: g.treatsCollected, attempt: lvl && state.attempts ? state.attempts[lvl.id] : null });
     run = null;
     closeModal();
     save();
@@ -1711,7 +1716,7 @@
     sheet.onclick = (e) => {
       const act = e.target.closest('[data-act]');
       if (!act) return;
-      if (act.dataset.act === 'stay') closeModal(); else finishRun('home');
+      if (act.dataset.act === 'stay') closeModal(); else { run.quit = true; finishRun('home'); }
     };
   });
 
@@ -2299,9 +2304,9 @@
       </div>
       ${LINKS.privacy || LINKS.support ? `<div class="pull-row">${LINKS.privacy ? `<a class="btn ghost small" href="${LINKS.privacy}" target="_blank" rel="noopener">Privacy policy</a>` : ''}${LINKS.support ? `<a class="btn ghost small" href="${LINKS.support}" target="_blank" rel="noopener">Support</a>` : ''}</div>` : ''}
       <p class="fine">${gachaName()} odds: Common 62%, Rare 27%, Epic 9%, Legendary 2%. Epic or better at least once every ${Gacha.PITY_EPIC} ${verb().toLowerCase()}s; Legendary at least once every ${Gacha.PITY_LEGENDARY}.</p>`);
-    sheet.querySelector('#set-sound').onchange = (e) => { s.sound = e.target.checked; Audio.setSound(s.sound); save(); };
-    sheet.querySelector('#set-music').onchange = (e) => { s.music = e.target.checked; Audio.setMusic(s.music); save(); };
-    sheet.querySelector('#set-haptics').onchange = (e) => { s.haptics = e.target.checked; Audio.setHaptics(s.haptics); save(); };
+    sheet.querySelector('#set-sound').onchange = (e) => { s.sound = e.target.checked; Audio.setSound(s.sound); save(); track('setting_change', { setting: 'sound', on: s.sound }); };
+    sheet.querySelector('#set-music').onchange = (e) => { s.music = e.target.checked; Audio.setMusic(s.music); save(); track('setting_change', { setting: 'music', on: s.music }); };
+    sheet.querySelector('#set-haptics').onchange = (e) => { s.haptics = e.target.checked; Audio.setHaptics(s.haptics); save(); track('setting_change', { setting: 'haptics', on: s.haptics }); };
     const remindBox = sheet.querySelector('#set-remind');
     if (remindBox) remindBox.onchange = async (e) => {
       if (!e.target.checked) { state.notify.on = false; save(); syncReminders(); track('reminder_toggle', { on: false }); return; }
@@ -2309,7 +2314,7 @@
       if (!ok) { e.target.checked = false; toast('Turn on notifications for Pup Blast in iPhone Settings first'); return; }
       state.notify.on = true; save(); syncReminders(); track('reminder_toggle', { on: true });
     };
-    sheet.querySelector('#set-hints').onchange = (e) => { s.hints = e.target.checked; save(); if (!s.hints) clearHint(); };
+    sheet.querySelector('#set-hints').onchange = (e) => { s.hints = e.target.checked; save(); if (!s.hints) clearHint(); track('setting_change', { setting: 'hints', on: s.hints }); };
     // A new language reloads the page, so every screen is drawn fresh in it.
     sheet.querySelector('#set-lang').onchange = (e) => { s.lang = e.target.value; save(); track('language_set', { lang: s.lang }); location.reload(); };
     const devBox = sheet.querySelector('#set-dev');

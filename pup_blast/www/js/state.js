@@ -56,6 +56,7 @@
       stats: { games: 0, pulls: 0, lines: 0 },
       tutorial: { step: 0, done: false },
       levels: {}, // level id -> { stars, best }
+      attempts: {}, // level id -> runs started (analytics: how many tries a first clear took)
       gifts: {}, // level id -> true once its crated pup is freed
       sweeps: {}, // world id -> true once every level has 3 stars
       tokens: { dig: 0, epic: 0 }, // digs earned on the map; epic = guaranteed Epic or better
@@ -75,7 +76,7 @@
     const out = Object.assign(base, raw);
     const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
     const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-    for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards', 'shop', 'review', 'tips', 'notify']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
+    for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards', 'shop', 'review', 'tips', 'notify', 'attempts']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
     out.bones = Math.max(0, num(out.bones, STARTING_BONES));
     out.best = Math.max(0, num(out.best, 0));
     if (!Array.isArray(out.endless.milestones)) out.endless.milestones = [];
