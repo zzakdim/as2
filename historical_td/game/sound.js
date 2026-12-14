@@ -43,7 +43,11 @@ const FX = {
   win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', 0.18, i * 0.13)); },
   lose: () => { [392, 330, 262].forEach((f, i) => tone(f, 0.35, 'sawtooth', 0.1, i * 0.2)); },
   chest: () => { noise(0.2, 900, 1, 0.25); [660, 880, 1100, 1320].forEach((f, i) => tone(f, 0.15, 'triangle', 0.14, 0.1 + i * 0.07)); },
-  rally: () => tone(500, 0.08, 'triangle', 0.12, 0, 700)
+  rally: () => tone(500, 0.08, 'triangle', 0.12, 0, 700),
+  heal: () => { tone(988, 0.18, 'sine', 0.06); tone(1319, 0.22, 'sine', 0.05, 0.08); },
+  herolv: () => { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, 'square', 0.06, i * 0.07)); },
+  throw: () => noise(0.25, 500, 2, 0.12),
+  summon: () => { tone(110, 0.5, 'sawtooth', 0.12, 0, 90); tone(98, 0.6, 'sawtooth', 0.1, 0.2, 70); }
 };
 const GAP = {hit: 0.05, arrow: 0.06, kill: 0.05, heavy: 0.08, fall: 0.1, coin: 0.08};
 function play(name) {

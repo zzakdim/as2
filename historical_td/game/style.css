@@ -155,3 +155,96 @@ button.danger{border-image-source:var(--plaque-red)}
 #r-reward .draw{width:84px;font-size:12px;padding:3px}
 #r-reward .draw img{width:44px;height:32px}
 #r-reward{gap:6px}
+
+/* v0.4: muster with heroes and difficulty */
+.panel.muster{gap:4px;padding:10px 18px 14px;max-width:min(98vw,860px)}
+#app.rot .panel.muster{max-width:min(98vh,860px)}
+.panel.muster h2{font-size:30px}
+.panel.muster .blurb{font-size:14px}
+.panel.muster h3{font-size:15px;margin:2px 0 4px}
+.panel.muster .mu-row{gap:12px}
+.mu-col.side{flex:0 0 232px}
+#mu-pick{grid-template-columns:repeat(5,1fr);gap:4px}
+.pk{padding:2px 2px 6px;font-size:11px;border-image-width:16px}
+.pk img{width:40px;height:30px}
+.pk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#mu-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.hp{position:relative;padding:0 2px 6px;min-height:0;font:800 11px/1.05 var(--fl);display:flex;flex-direction:column;align-items:center;border-image-width:16px}
+.hp canvas{width:100%;height:50px;display:block}
+.hp i{font-style:normal;color:#7e2018}
+.hp.on{border-image-source:var(--plaque-on)}
+.hp.on::after{content:'✓';position:absolute;right:-5px;top:-7px;width:20px;height:20px;border-radius:50%;background:#5fa83a;border:2.5px solid var(--ink);color:#fff;font:13px/15px var(--fl);text-align:center}
+.hp.lock canvas{filter:brightness(.2) saturate(0)}
+#mu-diff{display:flex;gap:3px}
+.df{flex:1;min-height:34px;padding:0 4px 3px;font-size:13px;border-image-width:14px}
+.df.on{border-image-source:var(--plaque-on)}
+.df.iron{color:#3f4a55}
+.df.iron.on{border-image-source:var(--plaque-dark);color:#dfe5ea}
+.df.lock{opacity:.5}
+#mu-foes{grid-template-columns:repeat(4,1fr)}
+.foe{height:62px}
+.foe canvas{height:46px}
+.foe span{font-size:9.5px}
+.panel.muster .row button{min-height:48px}
+.panel.muster button.big{font-size:26px;min-height:52px}
+.chip.iron{border-image-source:var(--plaque-red)}
+
+/* hero button and the first-sighting foe card */
+.power.hero{width:62px;height:62px;background:radial-gradient(circle at 50% 70%,#f3e3bd,#d6bd86)}
+.power.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.power.hero .hlv{position:absolute;right:-2px;bottom:-2px;z-index:3;min-width:22px;height:22px;border-radius:50%;background:var(--gold);border:2.5px solid var(--ink);font:800 13px/17px var(--fl);text-align:center}
+.power.hero.down canvas{filter:grayscale(1) brightness(.7)}
+.power.hero{overflow:visible}
+.power.hero .cd{overflow:hidden}
+#foecard{position:absolute;z-index:8;left:50%;top:calc(62px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:8px;border:3px solid transparent;border-image:var(--plaque) 22 fill / 22px stretch;padding:4px 16px 8px 6px;max-width:min(440px,80vw);pointer-events:auto}
+#foecard.in{animation:drop .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}
+#foecard canvas{width:64px;height:58px;flex:none;border-radius:50% 50% 6px 6px/26px 26px 6px 6px;background:radial-gradient(ellipse at 50% 70%,#e9d6aa,#cdb07a);border:2px solid var(--ink)}
+#foecard b{display:block;font:800 16px var(--fl);color:#7e2018}
+#foecard span{font-size:13px;font-weight:700;line-height:1.2}
+#ring .opt .price.own{color:#8fe07a}
+
+/* War Council */
+#council{flex:1;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:max-content;align-content:start;gap:12px;padding:4px calc(14px + var(--sar)) calc(16px + var(--sab)) calc(14px + var(--sal))}
+.ctrack{position:relative;border:3px solid transparent;border-image:var(--card) 40 fill / 40px stretch;padding:10px 14px 14px;display:flex;flex-direction:column}
+.ctrack svg{position:absolute;right:12px;top:8px;width:40px;height:40px}
+.ctrack h3{font:26px/1 var(--ft);margin:0 0 6px}
+.ctrack ol{list-style:none;margin:0 0 8px;padding:0;font-size:14px;font-weight:700}
+.ctrack li{display:flex;gap:8px;align-items:center;padding:2px 0;opacity:.6}
+.ctrack li b{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);background:#e6d4a8;font:800 12px/16px var(--fl);text-align:center}
+.ctrack li.got{opacity:1}
+.ctrack li.got b{background:var(--gold)}
+.cbuy{font-size:16px;min-height:40px}
+.cbuy.poor{opacity:.55}
+#b-council-reset{font-size:15px;min-height:40px}
+
+/* Almanac */
+#almanac{flex:1;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;align-content:start;gap:12px;padding:4px calc(14px + var(--sar)) calc(16px + var(--sab)) calc(14px + var(--sal))}
+#almanac .sect{grid-column:1/-1;font:30px/1 var(--ft);color:var(--chip);margin:4px 0 0;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.card .stats{font-size:12px;font-weight:800;margin-top:4px;color:#7e2018}
+.card.foe-card .por{background:linear-gradient(#e7d7b2 0 30%,#e9dcae 52%,#c9a873 52.5%,#a3824f)}
+.card .sk{font-size:11.5px;font-weight:800;margin-top:5px;color:#7e2018;line-height:1.2}
+.card .por .bld.solo{left:50%;bottom:6px;width:96px;transform:translateX(-50%)}
+.panel.muster .blurb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#mu-pick{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pk{font-size:10.5px}
+#mu-foes{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:3px}
+#mu-foes .foe{height:46px;border-radius:50% 50% 5px 5px/20px 20px 5px 5px}
+#mu-foes .foe canvas{height:44px}
+.row.go{margin-top:8px;flex-wrap:nowrap;gap:6px}
+.row.go #b-gold{font-size:13px;padding:0 8px 3px;min-height:48px;white-space:nowrap}
+.row.go button.big{padding:0 16px 5px;font-size:24px;flex:1}
+.topbar h2{white-space:nowrap}
+.panel.muster{padding:8px 16px 10px}
+.panel.muster h2{font-size:26px}
+.hp canvas{height:40px}
+#mu-foes{display:flex;gap:3px}
+#mu-foes .foe{flex:1 1 0;min-width:0;max-width:46px;height:42px}
+#mu-foes .foe canvas{height:40px}
+.row.go{margin-top:6px}
+.ctrack{padding:8px 12px 10px}
+.ctrack h3{font-size:22px;margin-bottom:3px}
+.ctrack ol{font-size:13px;margin-bottom:5px}
+.ctrack li{padding:1px 0}
+#foecard{top:auto;bottom:calc(14px + var(--sab));left:calc(50% + 50px);max-width:min(400px,52vw)}
+@keyframes drop{from{transform:translate(-50%,30px);opacity:0}}

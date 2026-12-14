@@ -3,7 +3,7 @@
 'use strict';
 const {ATK, UNITS, ENEMIES, WARBANDS, THEMES} = root.DATA;
 const {track} = root.ENGINE;
-const TAU = Math.PI * 2, W = 1280, H = 600;
+const TAU = Math.PI * 2, W = 1280, H = 600, FLY = 34;
 const VB = {x: -100, y: -215, w: 200, h: 230};
 /* global ART, SPR */
 const ARTS = typeof ART !== 'undefined' ? ART : root.ART, SPRS = typeof SPR !== 'undefined' ? SPR : root.SPR;
@@ -69,6 +69,13 @@ function levelBackgroundSVG(L, paths) {
   o.push(fieldsSVG(L, paths, T));
   for (let i = 0; i < 120; i++) { const x = (rnd() * W) | 0, y = (rnd() * H) | 0; o.push(`<path d="M${x},${y} l-3,-7 M${x},${y} l0,-9 M${x},${y} l3,-7" stroke="${T.tuft}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`); }
   for (let i = 0; i < 50; i++) o.push(`<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" r="2.4" fill="${T.flowers[i % T.flowers.length]}"/>`);
+  if (L.sea) { // open water along one edge, with a sand line and ripples
+    o.push(`<path d="${L.sea}" fill="#e6d3a0" stroke="none" transform="translate(0,-14)"/>`,
+      `<path d="${L.sea}" fill="#3f8fc2" stroke="${OUTC}" stroke-width="5"/>`,
+      `<path d="${L.sea}" fill="#5aaad6" stroke="none" transform="translate(0,14)"/>`);
+    for (let i = 0; i < 26; i++) { const x = (rnd() * W) | 0, y = 470 + ((rnd() * 160) | 0); o.push(`<path d="M${x},${y} q8,-6 16,0 q8,-6 16,0" fill="none" stroke="#bfe3f2" stroke-width="2.4" stroke-linecap="round" opacity="0.8" clip-path="url(#seaclip)"/>`); }
+    o.push(`<clipPath id="seaclip"><path d="${L.sea}" transform="translate(0,16)"/></clipPath>`);
+  }
   if (L.river) {
     const R = L.river;
     o.push(`<path d="${R}" fill="none" stroke="${OUTC}" stroke-width="64" stroke-linecap="round"/>`,
@@ -79,8 +86,10 @@ function levelBackgroundSVG(L, paths) {
   }
   const roads = L.paths;
   for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="${OUTC}" stroke-width="80" stroke-linecap="round"/>`);
-  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#b8894f" stroke-width="74" stroke-linecap="round"/>`);
-  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#ddb77c" stroke-width="60" stroke-linecap="round"/>`);
+  const RC = T.road || ['#b8894f', '#ddb77c'];
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="${RC[0]}" stroke-width="74" stroke-linecap="round"/>`);
+  for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="${RC[1]}" stroke-width="60" stroke-linecap="round"/>`);
+  if (T.snow) for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#f4f7f8" stroke-width="8" stroke-dasharray="30 50 12 70" stroke-linecap="round" opacity="0.8"/>`);
   // wheel ruts and a shaded north verge, so the road looks worn rather than painted
   for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="#a87c45" stroke-width="5" stroke-dasharray="60 14 30 10" transform="translate(0,-11)" opacity="0.45" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a87c45" stroke-width="5" stroke-dasharray="44 12 70 16" transform="translate(0,11)" opacity="0.45" stroke-linecap="round"/>`);
   for (const d of roads) o.push(`<path d="${d}" fill="none" stroke="${OUTC}" stroke-width="2" stroke-dasharray="3 7" transform="translate(0,-25)" opacity="0.28"/>`);
@@ -110,6 +119,12 @@ function levelBackgroundSVG(L, paths) {
 // Farm fields and walls in the open ground: ploughed strips with hedges on green maps,
 // cracked hardpan with stone walls on dry ones. They keep clear of roads, river and plots.
 const fieldCache = {};
+let seaCtx = null;
+function inSea(L, x, y, pad = 30) {
+  if (!L.sea) return false;
+  if (!seaCtx) seaCtx = document.createElement('canvas').getContext('2d');
+  const P = new Path2D(L.sea); return seaCtx.isPointInPath(P, x, y + pad) || seaCtx.isPointInPath(P, x, y);
+}
 function fieldPlan(L, paths) {
   if (fieldCache[L.id]) return fieldCache[L.id];
   const rnd = rngFrom(L.id * 53 + 7);
@@ -123,6 +138,7 @@ function fieldPlan(L, paths) {
     if (all.some(q => near(q, 52)) || riv.some(q => near(q, 44)) || L.plots.some(q => near(q, 56))) continue;
     if (placed.some(f => Math.hypot(f.cx - cx, f.cy - cy) < f.R + R - 30)) continue;
     if (x < 300 && y < 100) continue;
+    if (inSea(L, cx, cy + h / 2, 30) || inSea(L, x, cy + h / 2, 30) || inSea(L, x + w, cy + h / 2, 30)) continue;
     placed.push({x, y, w, h, a, cx, cy, R});
   }
   return (fieldCache[L.id] = placed);
@@ -140,7 +156,7 @@ function fieldsSVG(L, paths, T) {
       out.push(`<g transform="${tf}"><rect ${rect} fill="${fill}" opacity="0.85"/><path d="${furrows}" stroke="${line}" stroke-width="2.4" opacity="0.8"/>` +
         `<rect ${rect} fill="none" stroke="#4f6e2a" stroke-width="9" stroke-dasharray="2 7" stroke-linecap="round"/><rect ${rect} fill="none" stroke="#6f8c3a" stroke-width="4" stroke-dasharray="1 5" stroke-linecap="round"/></g>`);
     } else {
-      let cracks = ''; for (let k = 0; k < 7; k++) { let px = x + rnd() * w, py = y + rnd() * h; cracks += `M${px.toFixed(0)},${py.toFixed(0)}`; for (let s2 = 0; s2 < 3; s2++) { px += (rnd() - 0.5) * 34; py += (rnd() - 0.5) * 22; cracks += ` L${px.toFixed(0)},${py.toFixed(0)}`; } }
+      let cracks = ''; for (let k = 0; k < (T.snow ? 0 : 7); k++) { let px = x + rnd() * w, py = y + rnd() * h; cracks += `M${px.toFixed(0)},${py.toFixed(0)}`; for (let s2 = 0; s2 < 3; s2++) { px += (rnd() - 0.5) * 34; py += (rnd() - 0.5) * 22; cracks += ` L${px.toFixed(0)},${py.toFixed(0)}`; } }
       let stones = ''; const per = 2 * (w + h); for (let d = 0; d < per * 0.55; d += 11) { const t = d / per * 4; const side = Math.floor(t), f = t - side; const sx = side === 0 ? x + f * w : side === 1 ? x + w : x + w - f * w, sy = side === 0 ? y : side === 1 ? y + f * h : y + h; stones += `<ellipse cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" rx="5.5" ry="4" fill="#cfc2a4" stroke="${OUTC}" stroke-width="1.6"/>`; }
       out.push(`<g transform="${tf}"><rect ${rect} rx="18" fill="${T.blobs[1]}" opacity="0.6"/><path d="${cracks}" fill="none" stroke="${T.edge}" stroke-width="1.6" opacity="0.6"/>${stones}</g>`);
     }
@@ -158,6 +174,7 @@ function scatterDecor(L, paths) {
     if (all.some(q => Math.hypot(q[0] - x, q[1] - y) < 58)) continue;
     if (riverPts.some(q => Math.hypot(q[0] - x, q[1] - y) < 44)) continue;
     if (L.plots.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.3) < 78)) continue;
+    if (inSea(L, x, y, 20)) continue;
     if (fieldPlan(L, paths).some(f => Math.abs(f.cx - x) < f.w / 2 + 14 && Math.abs(f.cy - y) < f.h / 2 + 30)) continue;
     if (out.some(o => Math.hypot(o.x - x, o.y - y) < 46)) continue;
     if (x < 300 && y < 90) continue;
@@ -172,6 +189,7 @@ function scatterDecor(L, paths) {
 // ------------------------------------------------------------ drawing units
 function pose(u, t) {
   const P = {legL: [0, 0], legR: [0, 0], bob: 0, lean: 0, wa: 0, wx: 0, bx: 0, sx: 1, sy: 1, sh: 0, spin: 0, th: 0, tw: 1, pull: 0};
+  if (u.fly) { const s = Math.sin(u.ph); P.legL = [0, s * 12]; P.legR = [0, -s * 9]; P.bob = s * 5; return P; }
   if (u.state === 'walk' || u.state === 'move') { const s = Math.sin(u.ph); P.legL = [s * 5, -Math.max(0, s) * 5]; P.legR = [-s * 5, -Math.max(0, -s) * 5]; P.bob = -Math.abs(Math.cos(u.ph)) * 4; P.wa = s * 0.08; }
   else { P.bob = Math.sin(t * 3 + u.ph) * 1.2; if (u.state === 'fight') { P.legL = [-3, 0]; P.legR = [4, 0]; } }
   if (u.atk) {
@@ -219,8 +237,13 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
   const P = pose(u, t); const flip = u.face > 0 ? -1 : 1; const spinS = P.spin ? Math.cos(P.spin * TAU) : 1;
   const dl = im => ctx.drawImage(im, VB.x, VB.y, VB.w, VB.h);
   ctx.save(); ctx.translate(u.x + fx, u.y); ctx.globalAlpha = alpha;
+  if (u.hero && u.state !== 'dying') { // heroes stand on a gold ring
+    ctx.save(); ctx.strokeStyle = OUTC; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.ellipse(0, 1, 17, 6.5, 0, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = '#f2c84b'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore();
+  }
   ctx.save(); ctx.scale(sc, sc); for (const {part, im} of L.layers) if (part === 'shadow' && im.naturalWidth) dl(im); ctx.restore();
-  ctx.translate(0, fy); ctx.rotate(u.state === 'dying' ? (u.dd || 1) * fall * 1.5 : 0);
+  const lift = u.fly && u.state !== 'dying' ? FLY : u.fly ? FLY * (1 - fall) : 0;
+  ctx.translate(0, fy - lift); ctx.rotate(u.state === 'dying' ? (u.dd || 1) * fall * 1.5 : 0);
   ctx.scale(flip * sc * spinS, sc); ctx.scale(P.sx, P.sy);
   const A = u.atk ? ATK[u.atk.kind] : null;
   const behind = Math.cos(P.th) < -0.05; const order = behind ? [...L.layers.filter(l => l.part === 'weapon'), ...L.layers.filter(l => l.part !== 'weapon')] : L.layers;
@@ -246,10 +269,18 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
     ctx.globalCompositeOperation = 'source-over';
   }
   ctx.restore();
-  if (!opt.noBar && u.state !== 'dying' && u.state !== 'dead' && u.hp < u.max) {
-    const big = isFoe && ENEMIES[key].big; const bw = big === 2 ? 46 : big ? 30 : 16; const by = u.y - (key === 'comanche' ? 165 : 130) * sc - 4;
+  const top = u.y - (key === 'comanche' ? 165 : 130) * sc - 4 - (u.fly ? FLY : 0);
+  if (!opt.noBar && u.state !== 'dying' && u.state !== 'dead' && (u.hp < u.max || u.hero)) {
+    const big = isFoe && ENEMIES[key].big; const bw = big === 2 ? 46 : big ? 30 : u.hero ? 24 : 16; const by = top;
     ctx.fillStyle = OUTC; ctx.fillRect(u.x - bw / 2 - 1, by - 1, bw + 2, 5); ctx.fillStyle = '#5a1f17'; ctx.fillRect(u.x - bw / 2, by, bw, 3);
-    ctx.fillStyle = isFoe ? '#e0533a' : key === 'jarl' ? '#f2c84b' : '#7cc243'; ctx.fillRect(u.x - bw / 2, by, bw * Math.max(0, u.hp / u.max), 3);
+    ctx.fillStyle = isFoe ? '#e0533a' : u.hero || key === 'jarl' ? '#f2c84b' : '#7cc243'; ctx.fillRect(u.x - bw / 2, by, bw * Math.max(0, u.hp / u.max), 3);
+  }
+  if (u.hero && !opt.noBar && u.state !== 'dying' && u.state !== 'dead') { // level badge
+    const bx = u.x - 17, by = top + 1.5; ctx.fillStyle = '#9a2e24'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(bx, by, 6, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f6e7c4'; ctx.font = "800 9px 'Alegreya SC', serif"; ctx.textAlign = 'center'; ctx.fillText(u.lv, bx, by + 3);
+  }
+  if (u.stun > 0 && u.state !== 'dying') { // little circling stars
+    for (let i = 0; i < 3; i++) { const a = t * 6 + i * TAU / 3; ctx.fillStyle = '#fff3b0'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(u.x + Math.cos(a) * 9, top - 4 + Math.sin(a) * 3, 2.2, 0, TAU); ctx.fill(); ctx.stroke(); }
   }
 }
 
@@ -296,11 +327,13 @@ class BattleView {
     const t = b.t, brs = this.brs;
     // selection range
     if (ui.sel && ui.sel.tower) {
-      const tw = ui.sel.tower; const r = tw.kind === 'ranged' ? UNITS.longbow.ranged : root.ENGINE.RALLY_RANGE;
+      const tw = ui.sel.tower; const ranged = tw.kind !== 'melee';
+      const r = tw.kind === 'siege' ? 235 : tw.kind === 'ranged' ? (tw.units[0] ? b.rangeOf(tw.units[0]) : UNITS[WARBANDS[tw.wb].unit].ranged) : root.ENGINE.RALLY_RANGE;
       ctx.save(); ctx.fillStyle = 'rgba(255,248,220,0.16)'; ctx.strokeStyle = 'rgba(255,248,220,0.75)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
-      ctx.beginPath(); if (tw.kind === 'ranged') ctx.ellipse(tw.x, tw.y, r, r / 1.25, 0, 0, TAU); else ctx.arc(tw.x, tw.y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+      ctx.beginPath(); if (ranged) ctx.ellipse(tw.x, tw.y, r, r / (tw.kind === 'siege' ? 1.2 : 1.25), 0, 0, TAU); else ctx.arc(tw.x, tw.y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
     }
-    if (ui.powerAim) { const r = ui.powerAim === 'volley' ? 62 : 30; if (ui.aimAt) { ctx.save(); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(ui.aimAt[0], ui.aimAt[1], r, r * 0.6, 0, 0, TAU); ctx.stroke(); ctx.restore(); } }
+    if (ui.heroAim && b.hero) { const h = b.hero; ctx.save(); ctx.strokeStyle = '#f2c84b'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(h.x, h.y, 26, 10, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
+    if (ui.powerAim) { const r = ui.powerAim === 'volley' ? 62 * ((b.council.volley || 0) >= 1 ? 1.2 : 1) : 30; if (ui.aimAt) { ctx.save(); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(ui.aimAt[0], ui.aimAt[1], r, r * 0.6, 0, 0, TAU); ctx.stroke(); ctx.restore(); } }
     // empty plots
     for (const p of b.plots) if (!p.tower) {
       const hot = ui.sel && ui.sel.plot === p.i;
@@ -308,6 +341,7 @@ class BattleView {
       if (hot) { ctx.save(); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.y, 36, 14, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
     }
     // rings under slams
+    for (const p of b.parts) if (p.k === 'healring') { const k = p.t / p.life; ctx.globalAlpha = (1 - k) * 0.8; ctx.strokeStyle = p.gold ? '#f2c84b' : '#8fe07a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * (0.4 + k * 0.6), p.r * 0.4 * (0.4 + k * 0.6), 0, 0, TAU); ctx.stroke(); }
     for (const p of b.parts) if (p.k === 'ring') { const k = p.t / p.life, r = p.r || 1; ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, (8 + k * 34) * r, (3 + k * 12) * r, 0, 0, TAU); ctx.stroke(); }
     ctx.globalAlpha = 1;
     // y-sorted: buildings and units
@@ -326,7 +360,18 @@ class BattleView {
     // arrows
     for (const a of b.arrows) {
       const k = Math.min(1, a.t / a.fl); const pt = k2 => [a.sx + (a.tx - a.sx) * k2, a.sy + (a.ty - a.sy) * k2 - Math.sin(k2 * Math.PI) * 45]; const [x, y] = pt(k), [x2, y2] = pt(Math.min(1, k + 0.02));
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a.done ? (a.tx > a.sx ? 0.9 : Math.PI - 0.9) : Math.atan2(y2 - y, x2 - x)); this.arrowShape(ctx); ctx.restore();
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a.done ? (a.tx > a.sx ? 0.9 : Math.PI - 0.9) : Math.atan2(y2 - y, x2 - x)); if (a.bolt) this.boltShape(ctx); else this.arrowShape(ctx); ctx.restore();
+    }
+    for (const j of b.javelins) {
+      const k = Math.min(1, j.t / j.fl); const pt = k2 => [j.sx + ((j.tx ?? j.sx) - j.sx) * k2, j.sy + ((j.ty ?? j.sy) - j.sy) * k2 - Math.sin(k2 * Math.PI) * 50]; const [x, y] = pt(k), [x2, y2] = pt(Math.min(1, k + 0.02));
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(y2 - y, x2 - x)); ctx.scale(1.6, 1.2); this.arrowShape(ctx); ctx.restore();
+    }
+    for (const bo of b.boulders) {
+      const k = Math.min(1, bo.t / bo.fl); const x = bo.sx + (bo.tx - bo.sx) * k, y = bo.sy + (bo.ty - bo.sy) * k - Math.sin(k * Math.PI) * 150;
+      ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(bo.tx, bo.ty, 6 + k * 8, 3 + k * 3, 0, 0, TAU); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(x, y); ctx.rotate(k * 7); ctx.fillStyle = '#a39985'; ctx.strokeStyle = OUTC; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, r = 7.5 + (i % 2) * 1.6; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7f776b'; ctx.beginPath(); ctx.arc(2, 2, 3, 0, TAU); ctx.fill(); ctx.restore();
     }
     for (const st of b.stones) { const k = Math.min(1, st.t / st.fl); const x = st.sx + ((st.tx ?? st.sx) - st.sx) * k, y = st.sy + ((st.ty ?? st.sy) - st.sy) * k - Math.sin(k * Math.PI) * 22; ctx.fillStyle = '#8f877a'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TAU); ctx.fill(); ctx.stroke(); }
     for (const r of b.rains) for (const a of r.arrows) {
@@ -339,17 +384,26 @@ class BattleView {
       const k = p.t / p.life;
       if (p.k === 'spark') { ctx.globalAlpha = 1 - k; ctx.fillStyle = '#fff3b0'; ctx.fillRect(p.x - 1, p.y - 1, 2.2, 2.2); }
       else if (p.k === 'dust') { ctx.globalAlpha = (1 - k) * 0.7; ctx.fillStyle = '#e8d6ae'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + k), 0, TAU); ctx.fill(); }
+      else if (p.k === 'heal') { ctx.globalAlpha = 1 - k; ctx.fillStyle = '#8fe07a'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.2; const y = p.y - k * 16; ctx.beginPath(); ctx.rect(p.x - 1.6, y - 5, 3.2, 10); ctx.rect(p.x - 5, y - 1.6, 10, 3.2); ctx.fill(); ctx.stroke(); }
       else if (p.k === 'star') { ctx.globalAlpha = 1 - k * k; const r = p.r * (0.6 + k * 0.8); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, rr = i % 2 ? r * 0.38 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.4; ctx.fill(); ctx.stroke(); ctx.restore(); }
     }
     ctx.globalAlpha = 1; ctx.font = "800 16px 'Alegreya SC', serif"; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = OUTC; ctx.lineJoin = 'round';
     for (const tx of b.texts) { ctx.globalAlpha = 1 - tx.t; ctx.strokeText(tx.s, tx.x, tx.y - tx.t * 18); ctx.fillStyle = '#f2c84b'; ctx.fillText(tx.s, tx.x, tx.y - tx.t * 18); }
     ctx.globalAlpha = 1;
   }
+  boltShape(ctx) { ctx.lineCap = 'round'; ctx.strokeStyle = OUTC; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(4, 0); ctx.stroke(); ctx.fillStyle = '#9aa3ab'; ctx.beginPath(); ctx.moveTo(3, -2.8); ctx.lineTo(8, 0); ctx.lineTo(3, 2.8); ctx.fill(); }
   arrowShape(ctx) { ctx.lineCap = 'round'; ctx.strokeStyle = OUTC; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(4, 0); ctx.stroke(); ctx.fillStyle = '#dfe5ea'; ctx.beginPath(); ctx.moveTo(4, -2.2); ctx.lineTo(8, 0); ctx.lineTo(4, 2.2); ctx.fill(); }
   drawTower(ctx, tw, t, ui) {
     const W2 = WARBANDS[tw.wb]; const age = t - tw.built; const pop = age < 0.35 ? 0.75 + 0.25 * Math.sin(age / 0.35 * Math.PI / 2) + 0.08 * Math.sin(age / 0.35 * Math.PI) : 1;
-    const s = 0.66 * pop;
+    let s = 0.66 * pop;
+    if (tw.kind === 'siege' && tw.throwT !== undefined && t - tw.throwT < 0.3) s *= 1 + 0.05 * Math.sin((t - tw.throwT) / 0.3 * Math.PI);
     drawArt(ctx, W2.bld, tw.x, tw.y + 8, s, this.brs * 0.7);
+    const nsk = Object.keys(tw.skills || {}).length;
+    for (let i = 0; i < nsk; i++) { // veteran skills: small red shields beside the stars
+      const x = tw.x + (i ? 1 : -1) * (tw.rank * 7 + 10), y = tw.y + 20;
+      ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.moveTo(-5, -6); ctx.lineTo(5, -6); ctx.lineTo(5, 0); ctx.quadraticCurveTo(5, 5, 0, 7); ctx.quadraticCurveTo(-5, 5, -5, 0); ctx.closePath();
+      ctx.fillStyle = '#b8342c'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.8; ctx.fill(); ctx.stroke(); ctx.restore();
+    }
     // rank pips
     for (let i = 0; i < tw.rank; i++) {
       const x = tw.x - (tw.rank - 1) * 7 + i * 14, y = tw.y + 20;

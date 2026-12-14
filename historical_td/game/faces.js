@@ -1,6 +1,6 @@
 // Faces: units.js came out of art.py with one shared eye helper, so every soldier had the same
 // shiny bead eyes and brows. This pass swaps each unit's eyes for its own expression and gives
-// each warband its own skin tone. Loaded after units.js and before mounts.js.
+// each warband its own skin tone. Loaded after units.js and units_more.js, before mounts.js.
 (function () {
   const S = typeof SPR !== 'undefined' ? SPR : window.SPR;
   const K = '#2b1b14';
@@ -63,6 +63,35 @@
     // Comanche lancer: calm and steady. Small eyes under a long upper lid line, no frown.
     comanche: (a, b, y) =>
       [a, b].map((x, i) => { const o = i ? 1 : -1; return dot(x, y + 0.6, 2.3) + ln(`M${x - 4 * o},${y - 1.6} Q${x},${y - 3.2} ${x + 4.6 * o},${y - 0.6}`, 1.8) + ln(`M${x - 2.5},${y + 4.6} Q${x},${y + 5.6} ${x + 2.5},${y + 4.6}`, 1.1); }).join(''),
+    // Immortal: kohl-lined almond eyes with a long outer wing.
+    immortal: (a, b, y) =>
+      [a, b].map((x, i) => { const o = i ? 1 : -1; return fl(`M${x - 4},${y} Q${x},${y - 3.6} ${x + 4},${y} Q${x},${y + 3} ${x - 4},${y} Z`, '#fbf3e0', 1.2) + dot(x - o * 0.6, y, 1.7) +
+        ln(`M${x - 4.4 * -o},${y + 0.4} Q${x},${y - 4.6} ${x + 4.4 * -o},${y - 0.4} L${x + 7 * -o},${y - 2.4}`, 2.4); }).join('') +
+      ln(`M${a - 5},${y - 7} Q${a},${y - 9} ${a + 4},${y - 7}`, 2.2) + ln(`M${b + 5},${y - 7} Q${b},${y - 9} ${b - 4},${y - 7}`, 2.2),
+    // Varangian: a hard glare, lids pressed down flat.
+    varangian: (a, b, y) => (y += 3.5,
+      [a, b].map(x => fl(`M${x - 4},${y - 1} L${x + 4},${y - 1} Q${x + 3.4},${y + 3.6} ${x},${y + 3.6} Q${x - 3.4},${y + 3.6} ${x - 4},${y - 1} Z`, K, 1)).join('') +
+      ln(`M${a - 6},${y - 6} L${a + 4},${y - 2}`, 3.2) + ln(`M${b + 6},${y - 6} L${b - 4},${y - 2}`, 3.2)),
+    // Legionary: drilled and blank. Small dot eyes, dead-level brows.
+    legionary: (a, b, y) =>
+      dot(a, y + 0.5, 2.2) + dot(b, y + 0.5, 2.2) + ln(`M${a - 4.5},${y - 5} L${a + 4},${y - 5}`, 2.6) + ln(`M${b - 4},${y - 5} L${b + 4.5},${y - 5}`, 2.6),
+    // Centurion: an old soldier. One brow raised, crow's feet.
+    centurion: (a, b, y) =>
+      dot(a, y + 0.5, 2.2) + dot(b, y + 0.2, 2.6) + ln(`M${a - 4.5},${y - 4} L${a + 4},${y - 5}`, 2.6) + ln(`M${b - 4},${y - 8} Q${b + 1},${y - 10} ${b + 5},${y - 7}`, 2.6) +
+      ln(`M${a - 6},${y + 1} l-2.5,-1.5 M${a - 6},${y + 3} l-2.5,1`, 1.2) + ln(`M${b + 6},${y + 1} l2.5,-1.5 M${b + 6},${y + 3} l2.5,1`, 1.2),
+    // Samurai: wide, fierce eyes above the mask, sharp brows.
+    samurai: (a, b, y) => (y += 2.5,
+      [a, b].map((x, i) => { const o = i ? 1 : -1; return fl(`M${x - 4.2},${y + 1 - o * 1.2} L${x + 4.2},${y + 1 + o * 1.2} Q${x},${y - 4} ${x - 4.2},${y + 1 - o * 1.2} Z`, '#fbf3e0', 1.4) + dot(x, y - 0.2, 1.4); }).join('') +
+      ln(`M${a - 6},${y - 9} L${a + 5},${y - 4}`, 3) + ln(`M${b + 6},${y - 9} L${b - 5},${y - 4}`, 3)),
+    // Crossbowman: a bored hireling. Half lids, eyes slid to the side.
+    crossbow: (a, b, y, sk) =>
+      [a, b].map(x => `<ellipse cx="${x}" cy="${y + 0.6}" rx="3.4" ry="3.4" fill="#fbf3e0" stroke="${K}" stroke-width="1.4"/>` + dot(x - 1.6, y + 1.6, 1.6) +
+        `<path d="M${x - 4.6},${y + 0.4} Q${x},${y - 5} ${x + 4.6},${y + 0.4} Z" fill="${sk}" stroke="none"/>` + ln(`M${x - 4.4},${y + 0.4} L${x + 4.4},${y + 0.4}`, 2)).join(''),
+    // Shieldmaiden: bright, sure of herself. Lashes flick out at the corners.
+    shieldmaiden: (a, b, y) =>
+      [a, b].map((x, i) => { const o = i ? 1 : -1; return `<ellipse cx="${x}" cy="${y + 0.4}" rx="2.6" ry="3.4" fill="${K}" stroke="none"/>` + dot(x + 0.8, y - 1, 0.9, '#fbf3e0') +
+        ln(`M${x - 3},${y - 3.2} Q${x},${y - 4.6} ${x + 3},${y - 3.2} M${x + 3.4 * o},${y - 3} l${2.4 * o},-1.6`, 1.6); }).join('') +
+      ln(`M${a - 4.5},${y - 7.5} Q${a},${y - 9.5} ${a + 4},${y - 8}`, 2) + ln(`M${b + 4.5},${y - 7.5} Q${b},${y - 9.5} ${b - 4},${y - 8}`, 2),
   };
 
   // Skin per warband, [fill, shade]. The old art used one tone for all of Europe.
@@ -70,9 +99,13 @@
     huscarl: ['#ebbf9c', '#c9926f'], jarl: ['#e6b393', '#c28a68'], privateer: ['#c58554', '#a06535'],
     landsknecht: ['#e8ad86', '#c4825d'], longbow: ['#e2b28b', '#bf8a62'], peasant: ['#cc915e', '#a8703e'],
     militia: ['#a8714b', '#86552f'], comanche: ['#a96d45', '#88522d'], norman: ['#dcaa7a', '#b98557'],
+    immortal: ['#c08756', '#9c6636'], samurai: ['#e2b48c', '#c08f68'], legionary: ['#d0a070', '#ad7c4e'],
+    centurion: ['#c99466', '#a67146'], crossbow: ['#dca476', '#b98054'], yeoman: ['#d9a87e', '#b5835a'],
   };
+  // Sprites that share another unit's face.
+  FACES.yeoman = FACES.longbow; FACES.varangian_gold = FACES.varangian;
 
-  const EYE = /<ellipse cx="(-?[\d.]+)" cy="(-?[\d.]+)" rx="3\.4" ry="4(?:\.1)?" fill="#2b1b14" stroke="none"\/><circle [^>]*fill="#fff" stroke="none"\/><path [^>]*\/>/g;
+  const EYE = /<ellipse cx="(-?[\d.]+)" cy="(-?[\d.]+)" rx="3(?:\.4|\.0)?" ry="[\d.]+" fill="#2b1b14" stroke="none"\/><circle [^>]*fill="#fff" stroke="none"\/><path [^>]*\/>/g;
   for (const k in FACES) {
     const u = S[k]; if (!u) continue;
     const sk = SKIN[k] || ['#d6a06c', '#b57f50'];
