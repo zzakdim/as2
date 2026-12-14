@@ -267,6 +267,121 @@ button.danger{border-image-source:var(--plaque-red)}
 #foecard{top:auto;bottom:calc(14px + var(--sab));left:calc(50% + 50px);max-width:min(400px,52vw)}
 @keyframes drop{from{transform:translate(-50%,30px);opacity:0}}
 
+/* v0.5: codex screens (Warbands, Almanac): tiles on the left, a big detail card on the right */
+#cards,#almanac{flex:1;min-height:0;display:flex!important;gap:12px;padding:0 calc(12px + var(--sar)) calc(10px + var(--sab)) calc(12px + var(--sal));overflow:hidden}
+.tiles{flex:1 1 52%;min-width:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-auto-rows:max-content;align-content:start;gap:6px;padding:6px 4px 8px 2px}
+.tile{position:relative;min-height:0;height:84px;padding:4px 4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;border-image-width:16px;font:800 11.5px/1.05 var(--fl)}
+.tile img{width:58px;height:44px;object-fit:contain;flex:none}
+.tile canvas{width:100%;height:54px;display:block;flex:none}
+.tile .tn{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tl{position:absolute;left:5px;top:4px;font:800 10.5px var(--fl);background:var(--ink);color:var(--gold);border-radius:6px;padding:0 5px 1px}
+.tile .ts{position:absolute;left:14px;right:14px;bottom:4px;height:4px;border:1px solid var(--ink)}
+.tile .up{position:absolute;right:4px;top:3px;width:18px;height:18px;border-radius:50%;background:#5fa83a;border:2px solid var(--ink);color:#fff;font:11px/14px var(--fl);text-align:center}
+.tile.on{border-image-source:var(--plaque-on);transform:translateY(-2px)}
+.tile.locked img,.tile.locked canvas{filter:brightness(.15) saturate(0);opacity:.7}
+.tile.locked .tn{opacity:.55}
+.tile.marching::after{content:'⚑';position:absolute;right:5px;top:2px;color:#b8342c;font-size:15px}
+.tiles .tabs{grid-column:1/-1;display:flex;gap:6px}
+.tabb{flex:1;min-height:38px;font-size:16px;border-image-width:16px}
+.tabb.on{border-image-source:var(--plaque-on)}
+.detail{flex:1 1 48%;min-width:0;display:flex;gap:10px;border:3px solid transparent;border-image:var(--card) 40 fill / 40px stretch;padding:12px 14px 12px 12px;margin-top:6px;overflow:hidden}
+.detail.in{animation:slidein .25s ease-out}
+@keyframes slidein{from{opacity:.3;transform:translateX(14px)}}
+.detail .stage{position:relative;flex:0 0 38%;border-radius:90px 90px 4px 4px;background:linear-gradient(#cfe0d8 0 32%,#e9dcae 56%,#a9b865 56.5%,#7f9a48);border:3px solid var(--ink);box-shadow:inset 0 0 0 3px #f6e7c4,inset 0 0 0 4.5px rgba(43,27,20,.35);overflow:hidden}
+.detail .stage.foe{background:linear-gradient(#e2cfa6 0 32%,#e9dcae 56%,#c9a873 56.5%,#a3824f)}
+.detail .stage.hero{background:linear-gradient(#f3d98c 0 32%,#f2e2b0 56%,#a9b865 56.5%,#7f9a48)}
+.detail .stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.detail .stage .bld{position:absolute;left:4px;bottom:4px;width:54px}
+.detail .stage .bld.big{left:50%;bottom:16%;width:82%;transform:translateX(-50%)}
+.detail .stage.locked canvas,.detail .stage.locked .bld{filter:brightness(.15) saturate(0)}
+.detail .info{flex:1;min-width:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-right:2px}
+.detail h3{font:28px/1 var(--ft);margin:0}
+.detail .tier{display:inline-block;color:#fff;padding:0 14px 4px;font:800 12px var(--fl);background:none!important;border-style:solid;border-color:transparent;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.detail .tag{display:inline-block;background:var(--ink);color:var(--chip);font:800 11px var(--fl);border-radius:6px;padding:1px 7px 2px;margin:0 3px 0 0}
+.detail .lv{display:flex;align-items:center;gap:6px;width:100%;font-size:12px}
+.detail .lv b{font:800 14px var(--fl)}
+.detail .bar{flex:1;height:9px;background:#d7c39a;border:2px solid var(--ink);overflow:hidden}
+.detail .bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,#b8342c 0 4px,#9a2a22 4px 8px)}
+.detail .bl{margin:2px 0 0;font-size:13.5px;font-weight:500;line-height:1.22}
+.detail .bl.tip{font-weight:700;font-style:italic;color:#5a2a18}
+.detail .elite{margin:0;font-size:12.5px;font-weight:600;color:#5a2a18}
+.detail .stats{width:100%;display:flex;flex-direction:column;gap:2px;margin:3px 0}
+.detail .st{display:flex;align-items:center;gap:6px;font-size:12px}
+.detail .sl{flex:0 0 52px;font:800 12px var(--fl)}
+.detail .sb{flex:1;height:8px;border:1.5px solid var(--ink);background:#e6d4a8;overflow:hidden}
+.detail .sb i{display:block;height:100%;background:#5f7a3a}
+.detail .sv{flex:0 0 60px;text-align:right;font-weight:800}
+.detail h4{margin:3px 0 0;font:800 13px var(--fl);border-bottom:1.5px solid rgba(43,27,20,.3);width:100%}
+.detail .skills{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+.detail .skill{position:relative;display:grid;grid-template-columns:26px 1fr;grid-template-rows:auto auto;column-gap:5px;background:rgba(255,248,225,.55);border:1.5px solid rgba(43,27,20,.4);border-radius:4px;padding:3px 5px 4px}
+.detail .skill .ico{grid-row:1/3}
+.detail .skill .ico svg{width:26px;height:26px}
+.detail .skill b{font:800 12px/1.1 var(--fl)}
+.detail .skill span:not(.ico){font-size:11px;line-height:1.15;font-weight:600}
+.detail .skill i{position:absolute;right:4px;top:2px;font:800 10px var(--fl);font-style:normal;color:#7a5410}
+.hsel{min-height:40px;font-size:16px;margin-top:4px;align-self:stretch}
+.topbar .chip.tab{white-space:nowrap}
+.detail{flex-basis:54%}
+.detail .stage{flex-basis:34%}
+.detail .stats{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+.detail .sl{flex-basis:46px;font-size:11px}
+.detail .sv{flex:0 0 auto;min-width:34px;font-size:11px}
+.tiles.few{grid-template-columns:repeat(3,1fr)}
+.tiles.few .tile{height:150px}
+.tiles.few .tile canvas{height:118px}
+.tiles.few .tile .tn{font-size:14px}
+
+/* v0.5: full-bleed campaign map with overlaid controls */
+#s-map #mapwrap{position:absolute;inset:0;padding:0}
+#s-map #mapsvg{width:100%;height:100%;display:block}
+.map-tl{position:absolute;left:calc(10px + var(--sal));top:calc(8px + var(--sat));display:flex;flex-direction:column;align-items:flex-start;gap:8px;z-index:2}
+.medal{position:relative;width:70px;height:70px;min-height:0;padding:0;border:0;border-image:none;border-radius:50%;background:radial-gradient(circle at 50% 65%,#f6e7c4,#d6bd86);box-shadow:0 0 0 3px var(--ink),0 0 0 7px #e2b23c,0 0 0 9.5px var(--ink),0 5px 0 9px rgba(20,10,5,.5)}
+.medal canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.medal .mlab{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:var(--ink);color:var(--gold);font:800 12px var(--fl);border-radius:8px;padding:0 7px 2px;white-space:nowrap}
+.map-set{position:absolute;right:calc(10px + var(--sar));top:calc(8px + var(--sat));z-index:2}
+.map-next{position:absolute;left:calc(25% - 10px);bottom:calc(8px + var(--sab));z-index:2;display:flex;flex-direction:column;align-items:center;line-height:1;font-size:24px;padding:4px 28px 8px;min-height:56px;animation:nudge 2.4s ease-in-out infinite}
+.map-next small{font:800 11px var(--fl);letter-spacing:1px;text-transform:uppercase;opacity:.85;margin-bottom:1px}
+@keyframes nudge{0%,80%,100%{transform:none}88%{transform:translateY(-4px)}}
+.dock{position:absolute;right:calc(10px + var(--sar));bottom:calc(6px + var(--sab));display:flex;gap:10px;z-index:2}
+.dk{position:relative;width:66px;height:72px;min-height:0;padding:0;border:0;border-image:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dk svg{width:52px;height:52px;padding:7px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#f6e7c4,#dcc48e);box-shadow:0 0 0 3px var(--ink),0 0 0 6px #8a6a3a,0 0 0 8.5px var(--ink),0 5px 0 8px rgba(20,10,5,.5)}
+.dk span:not(.dot){font:800 13px var(--fl);color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;margin-top:5px}
+.dk .dot,.medal .dot{position:absolute;right:2px;top:-2px;width:16px;height:16px;border-radius:50%;background:#d9483b;border:2.5px solid var(--ink)}
+@media (prefers-reduced-motion:reduce){.map-next{animation:none}}
+.dk{width:60px;height:64px}
+.dk svg{width:46px;height:46px;padding:6px}
+.dk span:not(.dot){font-size:12px;margin-top:4px}
+.map-next{min-height:50px;font-size:22px}
+/* v0.5: War Council as a full 3x2 board */
+#council{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(150px,1fr));grid-auto-rows:unset;align-content:stretch;gap:10px;padding-top:2px}
+.ctrack{display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto 1fr auto;column-gap:10px;padding:10px 12px 10px}
+.ctrack .cmed{grid-row:1/3;position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#f6e7c4,#dcc48e);box-shadow:0 0 0 2.5px var(--ink),0 0 0 5px #8a6a3a,0 0 0 7px var(--ink);display:grid;place-items:center;margin:6px 0 0 4px}
+.ctrack .cmed svg{position:static;width:38px;height:38px}
+.ctrack .cmed span{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--gold);font:800 11px var(--fl);border-radius:7px;padding:0 6px 1px}
+.ctrack h3{font-size:24px;margin:0 0 2px;align-self:end}
+.ctrack ol{font-size:13.5px;margin:0;align-self:start}
+.ctrack .cbuy{grid-column:1/-1;margin-top:6px}
+.ctrack.done .cmed{background:radial-gradient(circle at 50% 40%,#fff3b0,#e2b23c)}
+#r-tally{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+#r-tally:empty{display:none}
+#r-tally span{display:flex;flex-direction:column;align-items:center;min-width:66px;padding:2px 8px 4px;background:rgba(255,248,225,.6);border:1.5px solid rgba(43,27,20,.35);border-radius:4px;font-size:11px;font-weight:700}
+#r-tally b{font:800 17px/1.1 var(--fl)}
+@media (max-width:760px){
+  .bands-note{display:none}
+  .detail .sb{display:none}
+  .detail .sv{flex:1}
+  .detail .skills{grid-template-columns:1fr}
+  .ctrack{grid-template-columns:40px 1fr;padding:8px 10px}
+  .ctrack .cmed{width:40px;height:40px}
+  .ctrack .cmed svg{width:28px;height:28px}
+  .ctrack h3{font-size:19px}
+  .ctrack ol{font-size:11.5px}
+  .ctrack li b{width:16px;height:16px;font-size:10px;line-height:12px}
+  .ctrack .cbuy{min-height:34px;font-size:14px;margin-top:3px}
+  .map-next{left:calc(18% - 10px)}
+}
+.detail .skill i{top:auto;bottom:2px}.detail .skill{padding-right:22px}
+
 </style>
 </head>
 <body>
@@ -311,14 +426,18 @@ button.danger{border-image-source:var(--plaque-red)}
   </section>
 
   <section class="screen" id="s-map" hidden>
-    <div class="topbar">
-      <div class="chip star-chip"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/></svg><span id="m-stars">0/36</span></div>
-      <button class="tab" id="b-almanac">Almanac</button>
-      <button class="tab" id="b-council">War Council<span class="dot" id="council-dot" hidden></span></button>
-      <button class="tab" id="b-bands">Warbands</button>
-      <button class="round" id="b-settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="#2b1b14" stroke-width="2.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-    </div>
     <div id="mapwrap"><svg id="mapsvg" viewBox="0 0 1280 600" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="map-tl">
+      <div class="chip star-chip"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/></svg><span id="m-stars">0/36</span></div>
+      <button class="medal" id="b-hero-map" aria-label="Your hero"><canvas id="map-hero"></canvas><span class="mlab" id="map-hero-lab"></span></button>
+    </div>
+    <button class="round map-set" id="b-settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="#2b1b14" stroke-width="2.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <button class="big map-next" id="b-next"></button>
+    <div class="dock">
+      <button class="dk" id="b-bands" aria-label="Warbands"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 5 H32 V20 C32 31 24 36 20 38 C16 36 8 31 8 20 Z" fill="#b8342c" stroke="#2b1b14" stroke-width="2.8" stroke-linejoin="round"/><path d="M20 5 V38 M8 18 H32" stroke="#e2b23c" stroke-width="4"/><path d="M8 5 H32 V20 C32 31 24 36 20 38 C16 36 8 31 8 20 Z" fill="none" stroke="#2b1b14" stroke-width="2.8" stroke-linejoin="round"/></svg><span>Warbands</span><span class="dot" id="bands-dot" hidden></span></button>
+      <button class="dk" id="b-council" aria-label="War Council"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30 L10 10 L20 20 L30 10 L34 30 Z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.8" stroke-linejoin="round"/><path d="M6 30 H34 V35 H6 Z" fill="#e2b23c" stroke="#2b1b14" stroke-width="2.6"/><circle cx="10" cy="9" r="3" fill="#b8342c" stroke="#2b1b14" stroke-width="1.8"/><circle cx="30" cy="9" r="3" fill="#b8342c" stroke="#2b1b14" stroke-width="1.8"/><circle cx="20" cy="18" r="3" fill="#2f5f9e" stroke="#2b1b14" stroke-width="1.8"/></svg><span>Council</span><span class="dot" id="council-dot" hidden></span></button>
+      <button class="dk" id="b-almanac" aria-label="Almanac"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8 C12 6 17 7 20 10 C23 7 28 6 34 8 V33 C28 31 23 32 20 35 C17 32 12 31 6 33 Z" fill="#f3e3bd" stroke="#2b1b14" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 10 V35" stroke="#2b1b14" stroke-width="2"/><path d="M10 14 h6 M10 19 h6 M24 14 h6 M24 19 h6 M24 24 h5" stroke="#8a6a3a" stroke-width="1.8" stroke-linecap="round"/><path d="M8 4 V10 l2 -2 l2 2 V4" fill="#b8342c" stroke="#2b1b14" stroke-width="1.4"/></svg><span>Almanac</span></button>
+    </div>
   </section>
 
   <section class="screen" id="s-bands" hidden>
@@ -401,6 +520,7 @@ button.danger{border-image-source:var(--plaque-red)}
       <h2 id="r-title">Victory!</h2>
       <div id="r-stars"></div>
       <p id="r-sub" class="blurb"></p>
+      <div id="r-tally"></div>
       <div id="r-reward"></div>
       <div class="row" id="r-btns"></div>
     </div>
@@ -2252,7 +2372,7 @@ const {Battle} = root.ENGINE;
 const R = root.RENDER, S = root.SOUND;
 const $ = id => document.getElementById(id);
 const app = $('app');
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 
 // ------------------------------------------------------------ native bridge + save
 const bridge = root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.muster;
@@ -2343,8 +2463,8 @@ $('b-play').addEventListener('click', () => { S.unlock(); S.play('tap'); showMap
 
 // ------------------------------------------------------------ campaign map
 // Act I runs east along the south; Act II turns back west across the frozen north.
-const NODES = [[180, 470], [350, 392], [590, 480], [750, 390], [930, 480], [1110, 400],
-  [1150, 232], [990, 128], [820, 222], [650, 150], [500, 232], [270, 190]];
+const NODES = [[185, 432], [350, 352], [565, 432], [745, 350], [930, 430], [1110, 352],
+  [1160, 214], [990, 124], [820, 214], [650, 148], [500, 226], [270, 186]];
 function unlockedLevel(i) { return i === 0 || (save.stars[LEVELS[i - 1].id] || 0) > 0; }
 function starPath(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
 // The campaign map: an inked chart on parchment. Drawn once, seeded, then nodes go on top.
@@ -2391,14 +2511,13 @@ function mapBase() {
   const riv = 'M470,40 C462,120 400,200 420,280 C440,360 520,400 480,588';
   o.push(`<path d="${riv}" fill="none" stroke="${K}" stroke-width="17" stroke-linecap="round"/><path d="${riv}" fill="none" stroke="#a9c9cf" stroke-width="12" stroke-linecap="round"/><path d="${riv}" fill="none" stroke="#4d7f99" stroke-width="1.4" stroke-dasharray="14 18" opacity="0.7"/>`);
   // the old aqueduct, marching across the Aqueduct Road country
-  { const ax = 560, ay = 292, n = 6, w = 26; let d = `M${ax},${ay - 22} h${n * w} v4 h${-n * w} Z`; let arches = '';
+  { const ax = 548, ay = 290, n = 5, w = 26; let d = `M${ax},${ay - 22} h${n * w} v4 h${-n * w} Z`; let arches = '';
     for (let k = 0; k < n; k++) arches += `M${ax + k * w + 4},${ay} v-12 a9,9 0 0 1 18,0 v12`;
     o.push(`<path d="${d}" fill="#e7dcc4" stroke="${K}" stroke-width="2.4"/><path d="M${ax},${ay} V${ay - 18} H${ax + n * w} V${ay}" fill="#e7dcc4" stroke="${K}" stroke-width="2.4"/><path d="${arches}" fill="#c9b48a" stroke="${K}" stroke-width="2"/>`); }
   // mountains: humps with one hatched flank; snow caps in the north
   const hill = (x, y, s, cap) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-30,0 C-20,-10 -10,-34 0,-36 C10,-34 18,-14 30,0" fill="${cap ? '#dfe3e0' : '#e2cd9c'}" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"/><path d="M0,-36 C10,-34 18,-14 30,0 L4,0 C8,-12 4,-26 0,-36 Z" fill="url(#hatch)"/>` +
     (cap ? `<path d="M-12,-26 C-6,-34 4,-36 11,-26 L5,-22 L1,-28 L-4,-21 Z" fill="#fff" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/>` : `<path d="M-12,-4 l4,-6 M-4,-6 l3,-5" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>`) + '</g>';
   for (const [x, y, sc] of [[1075, 152, 1], [1110, 128, 0.8], [1220, 124, 1.1], [1180, 106, 0.8], [905, 144, 0.95], [800, 112, 0.9], [740, 136, 0.75], [930, 276, 0.8], [720, 262, 0.75], [1230, 282, 0.7]]) o.push(hill(x, y, sc, true));
-  for (const [x, y, sc] of [[640, 380, 0.8], [600, 404, 0.65]]) o.push(hill(x, y, sc, false));
   // forests: clusters of round trees, shaded on one side; pines in the snow
   const tree = (x, y, r) => rnd() < 0.4
     ? `<path d="M${x},${y - r * 1.9} L${x + r * 0.75},${y} L${x - r * 0.75},${y} Z" fill="#7f9447" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x},${y - r * 1.9} L${x + r * 0.75},${y} L${x + r * 0.15},${y} Z" fill="#2b1b14" opacity="0.25"/><path d="M${x},${y} v4" stroke="${K}" stroke-width="2.4"/>`
@@ -2408,17 +2527,13 @@ function mapBase() {
     const pts = []; for (let k = 0; k < n; k++) pts.push([jit(cx, 70), jit(cy, 40), 11 + rnd() * 5]);
     pts.sort((p, q) => p[1] - q[1]).forEach(([x, y, r]) => o.push(sp ? pine(x, y, r) : tree(x, y, r)));
   }
-  // compass rose in the southern sea
-  o.push(`<g transform="translate(1212,512)"><circle r="30" fill="#ecd9ac" stroke="${K}" stroke-width="2.4"/><circle r="22" fill="none" stroke="${K}" stroke-width="1.2"/>` +
-    `<path d="M0,-40 L6,-6 L0,0 Z M0,40 L-6,6 L0,0 Z M-40,0 L-6,-6 L0,0 Z M40,0 L6,6 L0,0 Z" fill="${K}"/><path d="M0,-40 L-6,-6 L0,0 Z M0,40 L6,6 L0,0 Z M-40,0 L-6,6 L0,0 Z M40,0 L6,-6 L0,0 Z" fill="#f3e3bd" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>` +
-    `<text y="-46" text-anchor="middle" font-family="Alegreya SC, serif" font-weight="800" font-size="16" fill="${K}">N</text></g>`);
   // the city: a walled town
-  o.push(`<g transform="translate(70,470)"><path d="M-36,22 V-8 H-28 V-14 H-20 V-8 H-6 V-26 L4,-38 L14,-26 V-8 H22 V-14 H30 V-8 H36 V22 Z" fill="#e7dcc4" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-36,4 H36" stroke="${K}" stroke-width="1.4" opacity=".4"/><path d="M-7,22 V8 Q0,0 7,8 V22 Z" fill="#3a2418"/><path d="M4,-38 V-52 l12,4 l-12,4" fill="#b8342c" stroke="${K}" stroke-width="2"/>` +
+  o.push(`<g transform="translate(72,440)"><path d="M-36,22 V-8 H-28 V-14 H-20 V-8 H-6 V-26 L4,-38 L14,-26 V-8 H22 V-14 H30 V-8 H36 V22 Z" fill="#e7dcc4" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-36,4 H36" stroke="${K}" stroke-width="1.4" opacity=".4"/><path d="M-7,22 V8 Q0,0 7,8 V22 Z" fill="#3a2418"/><path d="M4,-38 V-52 l12,4 l-12,4" fill="#b8342c" stroke="${K}" stroke-width="2"/>` +
     `<text x="0" y="46" text-anchor="middle" font-family="Alegreya SC, serif" font-weight="800" font-size="18" fill="${K}" stroke="#ecd9ac" stroke-width="5" paint-order="stroke">The City</text></g>`);
   // place names in italic, the way a chart labels land and water
   const lab = (x, y, t, sz, rot = 0, c = '#5a4030') => `<text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" text-anchor="middle" font-family="Alegreya Sans, serif" font-style="italic" font-weight="700" font-size="${sz}" letter-spacing="3" fill="${c}" opacity="0.8">${t}</text>`;
   o.push(lab(92, 124, 'Bay of Gulls', 17, -24, '#2f5566'), lab(1110, 568, 'The Ember Sea', 17, -14, '#2f5566'), lab(700, 36, 'The Cold Firth', 15, 0, '#2f5566'),
-    lab(965, 296, 'The Greyspine', 18, 0, '#4f6a78'), lab(108, 392, 'Westwold', 17, -6), lab(800, 548, 'Dust Downs', 16, 4), lab(300, 318, 'Ashlands', 16, 0));
+    lab(965, 296, 'The Greyspine', 18, 0, '#4f6a78'), lab(112, 540, 'Westwold', 17, -6), lab(800, 548, 'Dust Downs', 16, 4), lab(218, 272, 'Ashlands', 15, 0));
   // neat line: a double frame with tick marks, like an old survey sheet
   o.push(`<rect x="30" y="26" width="1220" height="548" fill="none" stroke="${K}" stroke-width="2.4"/><rect x="36" y="32" width="1208" height="536" fill="none" stroke="${K}" stroke-width="1"/>`);
   for (let x = 60; x < 1250; x += 40) o.push(`<path d="M${x},26 v6 M${x},568 v6" stroke="${K}" stroke-width="1.2"/>`);
@@ -2426,12 +2541,22 @@ function mapBase() {
   o.push('</g>');
   return (mapBaseSVG = o.join(''));
 }
+let mapNext = -1;
 function showMap() {
   show('s-map'); mode = 'menu';
   if (save.pendingChest > 0 && $('m-result').hidden) setTimeout(openPendingChest, 300);
   $('m-stars').textContent = totalStars() + '/' + LEVELS.length * 3;
   const nextRank = Math.min(...Object.keys(COUNCIL).map(k => (save.council[k] || 0) < 3 ? (save.council[k] || 0) + 1 : 99));
   $('council-dot').hidden = councilFree() < nextRank;
+  $('bands-dot').hidden = !WARBAND_ORDER.some(k => save.unlocked.includes(k) && save.cards[k].lv < CARD.max && save.cards[k].c >= CARD.need[save.cards[k].lv]);
+  // hero medallion and the next-battle banner
+  const hk = heroUnlocked(save.hero) ? save.hero : 'marshal';
+  $('map-hero-lab').textContent = 'Lv ' + heroLevel(hk);
+  addPortrait($('map-hero'), HEROES[hk].unit, {zoom: 1.35});
+  let nx = LEVELS.findIndex((L, i) => unlockedLevel(i) && !save.stars[L.id]);
+  if (nx < 0) nx = LEVELS.findIndex(L => (save.stars[L.id] || 0) < 3);
+  $('b-next').hidden = nx < 0; mapNext = nx;
+  if (nx >= 0) $('b-next').innerHTML = `<small>${save.stars[LEVELS[nx].id] ? 'Earn 3 stars' : 'Next battle'}</small>${LEVELS[nx].id}. ${LEVELS[nx].name}`;
   const o = [mapBase()];
   // route between battles: inked dashes, red where it is already marched
   let reach = 0; LEVELS.forEach((L, i) => { if (save.stars[L.id]) reach = i + 1; });
@@ -2441,7 +2566,7 @@ function showMap() {
     o.push(`<path d="${d}" fill="none" stroke="#f3e3bd" stroke-width="9" stroke-linecap="round" opacity="0.7"/>`);
     o.push(`<path d="${d}" fill="none" stroke="${i <= reach ? '#a32c22' : '#5e4330'}" stroke-width="4" stroke-dasharray="11 9" stroke-linecap="round"/>`);
   }
-  o.push(`<path d="M${NODES[0][0]},${NODES[0][1]} C140,470 120,480 92,478" fill="none" stroke="#a32c22" stroke-width="4" stroke-dasharray="11 9" stroke-linecap="round"/>`);
+  o.push(`<path d="M${NODES[0][0]},${NODES[0][1]} C140,436 120,448 94,448" fill="none" stroke="#a32c22" stroke-width="4" stroke-dasharray="11 9" stroke-linecap="round"/>`);
   LEVELS.forEach((L, i) => {
     const [x, y] = NODES[i]; const open = unlockedLevel(i); const st = save.stars[L.id] || 0;
     const next = open && !st;
@@ -2468,8 +2593,10 @@ function showMap() {
   for (const n of svg.querySelectorAll('.node')) n.addEventListener('click', () => { const i = +n.dataset.level; if (!unlockedLevel(i)) { S.play('leak'); toast('Clear level ' + i + ' first'); return; } S.play('tap'); openMuster(i); });
 }
 $('b-bands').addEventListener('click', () => { S.play('tap'); showBands(); });
+$('b-next').addEventListener('click', () => { if (mapNext >= 0) { S.play('tap'); openMuster(mapNext); } });
+$('b-hero-map').addEventListener('click', () => { S.play('tap'); almTab = 'heroes'; almSel = null; showAlmanac(); });
 $('b-council').addEventListener('click', () => { S.play('tap'); showCouncil(); });
-$('b-almanac').addEventListener('click', () => { S.play('tap'); showAlmanac(); });
+$('b-almanac').addEventListener('click', () => { S.play('tap'); almTab = 'foes'; almSel = null; showAlmanac(); });
 $('b-settings').addEventListener('click', () => { S.play('tap'); $('t-sound2').checked = save.sound; $('t-haptics').checked = save.haptics; $('set-ver').textContent = 'Muster v' + VERSION; refreshShop(); modal('m-settings', true); });
 $('t-sound2').addEventListener('change', e => { save.sound = S.on = e.target.checked; persist(); });
 $('t-sound').addEventListener('change', e => { save.sound = S.on = e.target.checked; persist(); });
@@ -2559,8 +2686,8 @@ function showCouncil() {
   $('council').innerHTML = Object.keys(COUNCIL).map(k => {
     const C = COUNCIL[k], r = save.council[k] || 0, cost = r + 1;
     const ranks = C.ranks.map((t, i) => `<li class="${i < r ? 'got' : ''}"><b>${i + 1}</b>${t}</li>`).join('');
-    const btn = r >= 3 ? '<button class="cbuy" disabled>Complete</button>' : `<button class="cbuy${free < cost ? ' poor' : ''}" data-k="${k}">Rank ${cost} · ${cost} ★</button>`;
-    return `<div class="ctrack"><svg viewBox="0 0 40 40" aria-hidden="true">${COUNCIL_ICONS[k]}</svg><h3>${C.name}</h3><ol>${ranks}</ol>${btn}</div>`;
+    const btn = r >= 3 ? '<button class="cbuy" disabled>Complete</button>' : `<button class="cbuy${free < cost ? ' poor' : ''}" data-k="${k}">Raise to rank ${cost} · ${cost} ★</button>`;
+    return `<div class="ctrack${r >= 3 ? ' done' : ''}"><div class="cmed"><svg viewBox="0 0 40 40" aria-hidden="true">${COUNCIL_ICONS[k]}</svg><span>${r}/3</span></div><h3>${C.name}</h3><ol>${ranks}</ol>${btn}</div>`;
   }).join('');
   for (const b of $('council').querySelectorAll('.cbuy[data-k]')) b.addEventListener('click', () => {
     const k = b.dataset.k, cost = (save.council[k] || 0) + 1;
@@ -2573,42 +2700,92 @@ $('b-council-reset').addEventListener('click', () => { S.play('sell'); save.coun
 
 // ------------------------------------------------------------ Almanac (heroes and foes)
 const FOE_ORDER = ['jackal', 'runner', 'brute', 'slinger', 'shaman', 'harpy', 'imp', 'scarab', 'colossus', 'titan', 'warlord'];
+const foeZoom = E => E.big ? (E.big >= 2 ? 0.42 : 0.55) : 1.0;
+let almTab = 'heroes', almSel = null;
+function heroDetail(k) {
+  const H = HEROES[k], U = UNITS[H.unit], open = heroUnlocked(k), lv = heroLevel(k), g = 1 + (lv - 1) * root.DATA.HERO_GROW;
+  const xp = save.heroXp[k] || 0, nxt = HERO_XP[lv], prev = HERO_XP[lv - 1] || 0;
+  const bar = lv >= HERO_XP.length ? `<div class="lv"><b>Lv ${lv}</b><span>Max level</span></div>` : `<div class="lv"><b>Lv ${lv}</b><span class="bar"><i style="width:${Math.min(100, (xp - prev) / (nxt - prev) * 100).toFixed(0)}%"></i></span><span>${Math.round(xp - prev)}/${nxt - prev} xp</span></div>`;
+  const stats = statRows([['Health', U.hp * g / 900, Math.round(U.hp * g)], ['Damage', U.dmg * g / 50, Math.round(U.dmg * g)], ['Speed', (1 / U.cd) / 1.4, (1 / U.cd).toFixed(1) + '/s'],
+    ['Armor', (U.armor || 0) / 0.5, Math.round((U.armor || 0) * 100) + '%'], ['Range', U.ranged ? U.ranged / 240 : 0.12, U.ranged ? 'Ranged' : 'Melee']]);
+  const pick = open ? (save.hero === k ? '<p class="elite"><b>Marching with you.</b> Pick heroes at the muster.</p>' : '<button class="hsel" data-hero="' + k + '">Take into battle</button>') : `<p class="elite">Earn <b>${H.stars} stars</b> to recruit. You have ${totalStars()}.</p>`;
+  setDetail(`<div class="stage hero${open ? '' : ' locked'}"><canvas></canvas></div><div class="info"><h3>${H.name}</h3><span class="tier rib-Legendary">Hero</span>${open ? bar : ''}<p class="bl">${H.blurb}</p>${stats}<p class="elite">Levels up from kills nearby and keeps every level between battles.</p>${pick}</div>`, H.unit, {zoom: 0.9});
+  const b = document.querySelector('.hsel'); if (b) b.addEventListener('click', () => { S.play('tap'); save.hero = k; persist(); toast(H.name + ' will march with you'); heroDetail(k); });
+}
+function foeDetail(k) {
+  const E = ENEMIES[k], seen = save.seen.includes(k);
+  if (!seen) return setDetail(`<div class="stage foe locked"><canvas></canvas></div><div class="info"><h3>???</h3><p class="bl">Not met yet. It will get a card the first time it shows up on a road.</p></div>`, k, {zoom: foeZoom(E)});
+  const tags = [E.fly ? 'Flies over soldiers' : '', E.heal ? 'Heals nearby foes' : '', E.summon ? 'Calls raiders' : '', E.big ? 'Boss-sized' : ''].filter(Boolean);
+  const stats = statRows([['Health', Math.log10(E.hp) / 4, E.hp], ['Armor', (E.armor || 0) / 0.6, Math.round((E.armor || 0) * 100) + '%'], ['Speed', E.spd / 60, E.spd >= 50 ? 'Fast' : E.spd <= 20 ? 'Slow' : 'Steady'],
+    ['Damage', E.dmg / 70, E.dmg], ['Lives', E.lives / 20, E.lives], ['Bounty', E.gold / 60, E.gold + ' gold']]);
+  setDetail(`<div class="stage foe"><canvas></canvas></div><div class="info"><h3>${E.name}</h3>${tags.map(t => `<span class="tag">${t}</span>`).join('')}<p class="bl tip">${FOE_TIPS[k] || ''}</p>${stats}</div>`, k, {zoom: foeZoom(E) * 0.85});
+}
 function showAlmanac() {
   show('s-almanac'); mode = 'menu';
-  const heroes = Object.keys(HEROES).map(k => {
-    const H = HEROES[k], U = UNITS[H.unit], open = heroUnlocked(k), lv = heroLevel(k);
-    const xp = save.heroXp[k] || 0, nxt = HERO_XP[lv], prev = HERO_XP[lv - 1] || 0;
-    const bar = lv >= HERO_XP.length ? '<span>Max level</span>' : `<span>Lv ${lv}</span><span class="bar"><i style="width:${Math.min(100, (xp - prev) / (nxt - prev) * 100).toFixed(0)}%"></i></span>`;
-    return `<div class="card hero${open ? '' : ' locked'}"><div class="por"><canvas data-unit="${H.unit}"></canvas></div><div class="name">${H.name}</div>
-      ${open ? `<div class="lv">${bar}</div><div class="bl">${H.blurb}</div><div class="stats">${U.hp} health · ${U.dmg} damage${U.ranged ? ' · ranged' : ''}</div>` : `<div class="lockmsg">Earn ${H.stars} stars to recruit</div>`}</div>`;
-  }).join('');
-  const foes = FOE_ORDER.filter(k => ENEMIES[k]).map(k => {
-    const E = ENEMIES[k], seen = save.seen.includes(k);
-    const tags = [E.armor ? Math.round(E.armor * 100) + '% armor' : '', E.fly ? 'flies' : '', E.spd >= 50 ? 'fast' : E.spd <= 20 ? 'slow' : '', E.lives > 1 ? 'costs ' + E.lives + ' lives' : ''].filter(Boolean).join(' · ');
-    return `<div class="card foe-card${seen ? '' : ' locked'}"><div class="por"><canvas data-foe="${k}"></canvas></div><div class="name">${seen ? E.name : '???'}</div>
-      ${seen ? `<div class="stats">${E.hp} health${tags ? ' · ' + tags : ''}</div><div class="bl">${FOE_TIPS[k] || ''}</div>` : '<div class="lockmsg">Not met yet</div>'}</div>`;
-  }).join('');
-  $('almanac').innerHTML = `<h3 class="sect">Heroes</h3>${heroes}<h3 class="sect">Foes</h3>${foes}`;
-  $('almanac').querySelectorAll('canvas').forEach((c, k) => {
-    const t = c.dataset.unit || c.dataset.foe; const E = ENEMIES[t];
-    addPortrait(c, t, {zoom: E && E.big ? (E.big >= 2 ? 0.42 : 0.55) : 1.0, delay: -k * 0.33});
-  });
+  const keys = almTab === 'heroes' ? Object.keys(HEROES) : FOE_ORDER.filter(k => ENEMIES[k]);
+  const seenN = FOE_ORDER.filter(k => save.seen.includes(k)).length;
+  $('almanac').innerHTML = `<div class="tiles alm${keys.length <= 4 ? ' few' : ''}"><div class="tabs"><button class="tabb${almTab === 'heroes' ? ' on' : ''}" data-t="heroes">Heroes</button><button class="tabb${almTab === 'foes' ? ' on' : ''}" data-t="foes">Foes ${seenN}/${FOE_ORDER.length}</button></div>` +
+    keys.map(k => {
+      const isH = almTab === 'heroes', open = isH ? heroUnlocked(k) : save.seen.includes(k);
+      const name = isH ? HEROES[k].name.replace('The ', '') : open ? ENEMIES[k].name.replace('Jackal ', '') : '???';
+      return `<button class="tile por${open ? '' : ' locked'}${isH && save.hero === k ? ' marching' : ''}" data-k="${k}"><canvas data-t="${isH ? HEROES[k].unit : k}"></canvas><span class="tn">${name}</span>${isH && open ? `<span class="tl">Lv ${heroLevel(k)}</span>` : ''}</button>`;
+    }).join('') + '</div><div class="detail"></div>';
+  $('almanac').querySelectorAll('.tile canvas').forEach(c => { const t = c.dataset.t, E = ENEMIES[t]; stillPortrait(c, t, {zoom: E ? foeZoom(E) * 1.1 : 1.15}); });
+  for (const b of $('almanac').querySelectorAll('.tabb')) b.addEventListener('click', () => { S.play('tap'); almTab = b.dataset.t; almSel = null; showAlmanac(); });
+  const tiles = $('almanac').querySelectorAll('.tile');
+  const pick = k => { almSel = k; tiles.forEach(t => t.classList.toggle('on', t.dataset.k === k)); (almTab === 'heroes' ? heroDetail : foeDetail)(k); };
+  tiles.forEach(t => t.addEventListener('click', () => { S.play('tap'); pick(t.dataset.k); }));
+  pick(almSel && keys.includes(almSel) ? almSel : almTab === 'heroes' ? save.hero : (keys.find(k => save.seen.includes(k)) || keys[0]));
 }
 $('b-almanac-back').addEventListener('click', () => { S.play('tap'); showMap(); });
 
-// ------------------------------------------------------------ warbands collection
+// ------------------------------------------------------------ codex screens (Warbands, Almanac)
+// Left: a grid of tiles. Right: a big detail card with an animated portrait, stats and skills.
+const TIER_ORDER = Object.keys(TIERS);
+let detailAnim = null;
+function stillPortrait(c, type, opt) { addPortrait(c, type, Object.assign({delay: -Math.random() * 2}, opt)); }
+function statRows(rows) {
+  return '<div class="stats">' + rows.map(([lab, frac, val]) => `<div class="st"><span class="sl">${lab}</span><span class="sb"><i style="width:${Math.max(4, Math.min(100, frac * 100)).toFixed(0)}%"></i></span><span class="sv">${val}</span></div>`).join('') + '</div>';
+}
+function setDetail(html, type, opt) {
+  const d = document.querySelector('.screen:not([hidden]) .detail'); d.innerHTML = html;
+  detailAnim = null; const c = d.querySelector('canvas');
+  if (c && type) requestAnimationFrame(() => { detailAnim = R.portrait(c, type, opt || {zoom: 0.9}); });
+  d.classList.remove('in'); void d.offsetWidth; d.classList.add('in');
+}
+function wbDetail(k) {
+  const W = WARBANDS[k], own = save.unlocked.includes(k), c = save.cards[k], mul = 1 + (c.lv - 1) * CARD.bonus;
+  if (!own) return setDetail(`<div class="stage locked"><img class="bld big" alt="" src="${artURL(W.bld)}"></div><div class="info"><h3>${W.name}</h3><span class="tier rib-${W.tier}">${W.tier}</span><p class="bl">Not recruited yet. Every war chest has a chance to bring them in, and after ${PITY} draws with nothing new, the next one always is.</p></div>`);
+  const need = CARD.need[c.lv] || 0;
+  const lvl = c.lv >= CARD.max ? '<div class="lv"><b>Lv ' + c.lv + '</b><span>Max level</span></div>' : `<div class="lv"><b>Lv ${c.lv}</b><span class="bar"><i style="width:${Math.min(100, c.c / need * 100)}%"></i></span><span>${c.c}/${need} copies</span></div>`;
+  let stats, who;
+  if (W.unit) {
+    const U = UNITS[W.unit], E = W.elite ? UNITS[W.elite] : null;
+    stats = statRows([['Health', U.hp * mul / 400, Math.round(U.hp * mul)], ['Damage', U.dmg * mul / 50, Math.round(U.dmg * mul)],
+      ['Speed', (1 / U.cd) / 1.2, (1 / U.cd).toFixed(1) + '/s'], ['Range', U.ranged ? U.ranged / 240 : 0.12, U.ranged ? 'Ranged' : 'Melee'], ['Cost', W.cost / 130, W.cost + ' gold']]);
+    who = E ? `<p class="elite">Rank 3: a <b>${E.name.toLowerCase()}</b> takes command.</p>` : '';
+  } else {
+    stats = statRows([['Damage', 0.9, 'Heavy'], ['Area', 0.8, 'Wide'], ['Speed', 0.3, 'Slow'], ['Range', 1, 'Longest'], ['Cost', W.cost / 130, W.cost + ' gold']]);
+    who = '<p class="elite">Cannot hit flying foes.</p>';
+  }
+  const sk = (SKILLS[k] || []).map((x, n) => `<div class="skill"><span class="ico">${ICONS.skill(n ? 'II' : 'I')}</span><b>${x.name}</b><span>${x.blurb}</span><i>${x.cost}</i></div>`).join('');
+  setDetail(`<div class="stage">${W.unit ? `<canvas></canvas><img class="bld" alt="" src="${artURL(W.bld)}">` : `<img class="bld big" alt="" src="${artURL(W.bld)}">`}</div>
+    <div class="info"><h3>${W.name}</h3><span class="tier rib-${W.tier}">${W.tier}</span>${lvl}<p class="bl">${W.blurb}</p>${who}${stats}<h4>Veteran skills</h4><div class="skills">${sk}</div></div>`, W.unit, {zoom: 0.9});
+}
+let bandsSel = null;
 function showBands() {
   show('s-bands'); mode = 'menu';
   $('bands-count').textContent = save.unlocked.length + ' of ' + WARBAND_ORDER.length + ' recruited';
-  $('cards').innerHTML = WARBAND_ORDER.map((k, i) => {
-    const W = WARBANDS[k], own = save.unlocked.includes(k), c = save.cards[k];
-    const need = CARD.need[c.lv] || 0; const lvl = c.lv >= CARD.max ? '<span>Max level</span>' : `<span>Lv ${c.lv}</span><span class="bar"><i style="width:${Math.min(100, c.c / need * 100)}%"></i></span><span>${c.c}/${need}</span>`;
-    const sk = (SKILLS[k] || []).map(x => x.name).join(' · ');
-    return `<div class="card${own ? '' : ' locked'}"><div class="por">${W.unit ? `<img class="bld" alt="" src="${artURL(W.bld)}"><canvas data-unit="${W.unit}"></canvas>` : `<img class="bld solo" alt="" src="${artURL(W.bld)}">`}</div>
-      <div class="name">${own ? W.name : W.name}</div><span class="tier rib-${W.tier}">${W.tier}</span>
-      ${own ? `<div class="lv">${lvl}</div><div class="bl">${W.blurb}</div>${sk ? `<div class="sk">Veteran: ${sk}</div>` : ''}` : '<div class="lockmsg">Find it in a war chest</div>'}</div>`;
-  }).join('');
-  $('cards').querySelectorAll('canvas').forEach((c, k) => addPortrait(c, c.dataset.unit, {zoom: 1.05, delay: -k * 0.33}));
+  const order = WARBAND_ORDER.slice();
+  $('cards').innerHTML = '<div class="tiles">' + order.map(k => {
+    const W = WARBANDS[k], own = save.unlocked.includes(k), c = save.cards[k], need = CARD.need[c.lv] || 1;
+    const ready = own && c.lv < CARD.max && c.c >= need;
+    return `<button class="tile${own ? '' : ' locked'}" data-k="${k}" aria-label="${own ? W.name : 'Locked warband'}"><img alt="" src="${artURL(W.bld)}"><span class="tn">${own ? W.name : '???'}</span>${own ? `<span class="tl">Lv ${c.lv}</span>` : ''}<i class="ts" style="background:${tierCol(W.tier)}"></i>${ready ? '<span class="up">▲</span>' : ''}</button>`;
+  }).join('') + '</div><div class="detail"></div>';
+  const tiles = $('cards').querySelectorAll('.tile');
+  const pick = k => { bandsSel = k; tiles.forEach(t => t.classList.toggle('on', t.dataset.k === k)); wbDetail(k); };
+  tiles.forEach(t => t.addEventListener('click', () => { S.play('tap'); pick(t.dataset.k); }));
+  pick(bandsSel && WARBANDS[bandsSel] ? bandsSel : save.loadout[0] || 'levy');
 }
 $('b-bands-back').addEventListener('click', () => { S.play('tap'); showMap(); });
 
@@ -2965,6 +3142,10 @@ function endBattle(kind) {
   const L = LEVELS[levelIdx];
   const btns = $('r-btns'); $('r-reward').innerHTML = '';
   if (battle.hero) save.heroXp[battle.hero.hero] = Math.max(save.heroXp[battle.hero.hero] || 0, Math.round(battle.hero.xp));
+  { const b = battle, mm = Math.floor(b.t / 60), ss = String(Math.floor(b.t % 60)).padStart(2, '0');
+    const cell = (v, l) => `<span><b>${v}</b>${l}</span>`;
+    $('r-tally').innerHTML = cell(b.kills || 0, 'foes slain') + cell(b.towers.length, 'warbands') + cell(mm + ':' + ss, 'time') +
+      (b.hero ? cell('Lv ' + b.hero.lv, HEROES[b.hero.hero].name.replace('The ', '')) : '') + cell(b.iron ? 'Iron' : DIFF[b.diff].name, 'difficulty'); }
   if (kind === 'win') {
     S.play('win'); haptic('success');
     const prev = save.stars[L.id] || 0, st = battle.stars; const first = !prev;
@@ -3030,7 +3211,7 @@ function reviveBattle() {
 }
 function openPendingChest() {
   if (!(save.pendingChest > 0)) return;
-  $('r-title').textContent = 'Unopened war chest'; $('r-sub').textContent = 'From your last victory.'; $('r-stars').innerHTML = '';
+  $('r-title').textContent = 'Unopened war chest'; $('r-tally').innerHTML = ''; $('r-sub').textContent = 'From your last victory.'; $('r-stars').innerHTML = '';
   $('r-reward').innerHTML = CHEST_SVG;
   $('r-btns').innerHTML = '';
   $('r-reward').querySelector('.chest').addEventListener('click', () => {
@@ -3063,6 +3244,7 @@ function frame(now) {
     for (const a of hudAnims) a(dt, now / 1000);
   }
   for (const a of anims) a(dt, now / 1000);
+  if (detailAnim && screen && (screen === 's-bands' || screen === 's-almanac')) detailAnim(dt, now / 1000);
   requestAnimationFrame(frame);
 }
 
