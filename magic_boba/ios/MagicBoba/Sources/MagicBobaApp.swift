@@ -19,6 +19,9 @@ struct MagicBobaApp: App {
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
+    /// TelemetryDeck app ID for Magic Boba (telemetrydeck.com > the app > Settings). Empty: events only go to the Xcode console.
+    static let telemetryDeckAppID = ""
+
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         // .ambient: the game respects the silent switch and lets the player's own music keep playing,
@@ -26,6 +29,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
         // Ads start from GameViewController once the consent flow has run (Consent.swift).
+        if !Self.telemetryDeckAppID.isEmpty {
+            Analytics.shared.sink = TelemetryDeckSink(appID: Self.telemetryDeckAppID, namespace: "MagicBoba")
+        }
         Analytics.shared.log("app_launch", [:])
         return true
     }

@@ -898,6 +898,8 @@ function applySkin(name, announce) {
 }
 
 let idx = 0, level, state, history = [], sel = null, moves = 0, hintCups = [], vialsUsed = 0, adTimer = null, hinted = false;
+let hintsUsed = 0, undosUsed = 0; // per level, for analytics
+const levelKind = (i) => (i === DAILY ? 'daily' : i === ENDLESS ? 'endless' : i >= 0 ? 'campaign' : 'experiment');
 let levelStart = 0, wasStuck = false, lastServed = null;
 let busy = false, streak = 0, quietMoves = 0, hiddenCup = null, flying = null, knownOpen = new Set(), lastProgress = 0;
 
@@ -952,7 +954,7 @@ function load(i) {
   $('over').classList.remove('show');
   $('winNext').textContent = i === DAILY ? 'Back to the café' : 'Next level ›';
   hideCoach(); levelStart = Date.now();
-  state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0; hinted = false;
+  state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0; hinted = false; hintsUsed = 0; undosUsed = 0;
   streak = 0; quietMoves = 0; busy = false; lastProgress = 0; celebrating = false;
   finishFlight();
   knownOpen = new Set((state.open || []).map((o) => o.i));
@@ -961,7 +963,7 @@ function load(i) {
   lockedNow = new Set();
   $('win').classList.remove('show');
   if (i >= 0) { Save.get().current = i; Save.write(); }
-  track('level_start', { id: level.id });
+  track('level_start', { id: level.id, kind: levelKind(i), replay: i >= 0 ? !!Save.get().stars[level.id] : i === DAILY ? !!Save.get().daily[level.date] : false });
   later(() => (state.open || []).forEach((o, k) => cast[o.i]?.line && say($('counter').querySelectorAll('.cust-slot')[k], cast[o.i].line, k * 500)), 900);
   render();
   later(() => tutorial('start'), 650);
@@ -1649,7 +1651,8 @@ async function celebrate() {
     Save.write();
   }
   sv.sinceAd = Math.min(sv.sinceAd + 1, INTERSTITIAL_EVERY); Save.write();
-  track('level_win', { id: level.id, moves, stars, vials: vialsUsed, secs: Math.round((Date.now() - levelStart) / 1000) });
+  track('level_win', { id: level.id, kind: levelKind(idx), moves, optimal: opt, stars, vials: vialsUsed, hints: hintsUsed, undos: undosUsed, secs: Math.round((Date.now() - levelStart) / 1000),
+    firstClear: campaign ? !best : daily ? firstBrewToday : null, streak: daily ? dailyRecord().streak : null });
   hideCoach();
   const golden = Math.random() < 0.15;
   const tip = golden ? 30 : 1 + Math.floor(Math.random() * 5);
@@ -1737,7 +1740,7 @@ $('undo').onclick = () => {
   if (busy || !history.length) return;
   finishFlight();
   const prev = state;
-  state = history.pop(); moves--; sel = null; hintCups = []; streak = 0; quietMoves = 0;
+  state = history.pop(); moves--; undosUsed++; sel = null; hintCups = []; streak = 0; quietMoves = 0;
   if (state.open) knownOpen = new Set([...knownOpen, ...state.open.map((o) => o.i)]);
   A.undo();
   render();
@@ -1849,7 +1852,8 @@ $('hint').onclick = () => {
   // in a few milliseconds there, nearly always as short.
   let sol = Boba.solve(level, 20000, state);
   if (sol.solvable === null) sol = Boba.solveAny(level, 300000, state);
-  if (sol.solvable && sol.path.length) { hintCups = sol.path[0]; sel = null; hinted = true; render(); }
+  track('hint_used', { id: level.id, kind: levelKind(idx), moves, result: sol.solvable ? 'step' : sol.solvable === false ? 'stuck' : 'none' });
+  if (sol.solvable && sol.path.length) { hintCups = sol.path[0]; sel = null; hinted = true; hintsUsed++; render(); }
   else $('meta').insertAdjacentHTML('beforeend', sol.solvable === false ? '<br><b style="color:var(--warn)">Stuck! Undo, restart, or grab a vial.</b>'
     : '<br><b style="color:var(--warn)">No hint found here. Try undo or a vial.</b>');
 };

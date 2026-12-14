@@ -370,7 +370,11 @@ function track(name, props = {}) {
 let toastT = 0;
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
 const SCREENS = ['title', 'trips', 'game'];
-function show(id) { for (const s of SCREENS) $(s).classList.toggle('show', s === id); }
+let shownScreen = null;
+function show(id) {
+  if (id !== shownScreen) { track('screen_view', { screen: id, from: shownScreen || 'launch' }); shownScreen = id; }
+  for (const s of SCREENS) $(s).classList.toggle('show', s === id);
+}
 function sheet(id, on) { $(id).classList.toggle('show', on); }
 const chapterOf = (n) => PACK.chapters[Math.floor((n - 1) / 10)];
 // Largest font size (before the text-size setting) at which `text` fits `maxW` in at most 2 lines,
@@ -411,12 +415,13 @@ const Game = {
     const lv = typeof n === 'object' ? n : PACK.levels[n - 1];
     if (!lv) return;
     n = lv.n;
-    this.level = lv; this.st = E.initState(lv); this.hist = []; this.extra = 0; this.busy = false; this.sel = null; this.slips = 0;
+    this.level = lv; this.st = E.initState(lv); this.hist = []; this.extra = 0; this.busy = false; this.sel = null; this.slips = 0; this.hints = 0; this.rewinds = 0; this.t0 = Date.now();
     $('table').innerHTML = ''; this.els.clear();
     this.title();
     show('game');
     this.layout(); this.render(true); this.coach();
-    track('level_start', { level: lv.daily ? 'daily' : n, day: lv.daily });
+    const sv0 = Save.get();
+    track('level_start', { level: lv.daily ? 'daily' : n, day: lv.daily, replay: lv.daily ? (sv0.daily || {})[lv.daily] != null : !!sv0.done[n] });
   },
   isDaily() { return !!(this.level && this.level.daily); },
   startDaily() {
@@ -777,7 +782,7 @@ const Game = {
     const lv = this.level;
     if (this.helpCostsAd()) { const r = await Native.rewarded('hint'); if (!r.ok) return toast('No hint this time'); }
     if (this.level !== lv) return; // left the level while the ad played
-    track('hint', { level: this.level.n });
+    this.hints++; track('hint', { level: this.level.n });
     const lvl = { ...this.level, trays: this.st.trays.length };
     const r = E.solve(lvl, 80000, this.st);
     if (r.solvable === true && r.path.length) return this.showHint(E.realMoves(this.st, r.path[0])[0]);
@@ -795,7 +800,7 @@ const Game = {
         this.render();
         toast(`Went back ${back} move${back > 1 ? 's' : ''} to where it can still be won.`);
         if (withHint && rr.path.length) this.showHint(E.realMoves(this.st, rr.path[0])[0]);
-        track('rewind', { level: this.level.n, back });
+        this.rewinds++; track('rewind', { level: this.level.n, back });
         return;
       }
     }
@@ -880,7 +885,8 @@ const Game = {
     sv.done[n] = true; sv.unlocked = Math.max(sv.unlocked, Math.min(PACK.levels.length, n + 1));
     if (n > ADS_FROM_LEVEL) sv.sinceAd = (sv.sinceAd || 0) + 1;
     Save.write();
-    track('level_win', { level: n, moves: this.hist.length, extra: this.extra, slips: this.slips });
+    track('level_win', { level: n, moves: this.hist.length, extra: this.extra, slips: this.slips, hints: this.hints, rewinds: this.rewinds, stamp: ['plain', 'silver', 'gold'][tier], firstClear: firstTime,
+      secs: Math.round((Date.now() - this.t0) / 1000), _value: Math.round((Date.now() - this.t0) / 1000) });
     Sound.play('win'); haptic('win');
     const ch = chapterOf(n);
     const idx = (n - 1) % 10;
@@ -904,7 +910,8 @@ const Game = {
     if (sv.unlocked > ADS_FROM_LEVEL) sv.sinceAd = (sv.sinceAd || 0) + 1;
     Save.write();
     const k = Daily.streak(Object.keys(sv.daily), Daily.dayKey());
-    track('level_win', { level: 'daily', day: key, slips: this.slips, streak: k });
+    track('level_win', { level: 'daily', day: key, slips: this.slips, streak: k, hints: this.hints, rewinds: this.rewinds, stamp: ['plain', 'silver', 'gold'][tier],
+      secs: Math.round((Date.now() - this.t0) / 1000), _value: Math.round((Date.now() - this.t0) / 1000) });
     Sound.play('win'); haptic('win');
     $('winTitle').textContent = 'Daily puzzle solved!';
     $('winCard').innerHTML = dailyCard(sv, k);
