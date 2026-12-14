@@ -589,6 +589,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 <script src="engine.js"></script>
 <script src="levels.js"></script>
 <script src="daily.js"></script>
+<script src="analytics.js"></script>
 <script>
 (() => {
   const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHI", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10, FREE_HINTS_PER_LEVEL = 1;
@@ -611,6 +612,11 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       save(key, value) { if (isNative && P.Preferences) P.Preferences.set({ key, value }).catch(() => {}); },
     };
   })();
+
+  // ---------- analytics: anonymous play statistics (analytics.js, TelemetryDeck); set up once progress loads ----------
+  let analytics = null;
+  function track(event, params) { try { analytics?.track(event, params || {}); } catch { } }
+  const lvlTag = level => typeof level === "string" ? "daily" : level;
 
   // ---------- sound: small synthesized effects (no audio files), quiet and short ----------
   const Sfx = (() => {
@@ -703,10 +709,11 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   // The phone's share sheet in the app (Capacitor Share), the Web Share API in a browser, else copy to the clipboard.
   async function shareText(text) {
     const P = Native.plugins;
+    track("share_open", { kind: "daily" });
     try {
-      if (Native.isNative && P.Share) { await P.Share.share({ text, dialogTitle: "Share your result" }); return; }
-      if (navigator.share) { await navigator.share({ text }); return; }
-    } catch (e) { if (e?.name === "AbortError" || /cancel/i.test(e?.message || "")) return; }
+      if (Native.isNative && P.Share) { const r = await P.Share.share({ text, dialogTitle: "Share your result" }); track("share_done", { kind: "daily", activity: r?.activityType || "" }); return; }
+      if (navigator.share) { await navigator.share({ text }); track("share_done", { kind: "daily", activity: "web" }); return; }
+    } catch (e) { if (e?.name === "AbortError" || /cancel/i.test(e?.message || "")) { track("share_cancel", { kind: "daily" }); return; } }
     try { await navigator.clipboard.writeText(text); say("Result copied. Paste it anywhere to share."); }
     catch { say("Sharing isn't available here."); }
   }
@@ -728,14 +735,21 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   const boardEl = $("board");
   let S;
 
-  function newGame(level) {
+  function newGame(level, quiet) { // quiet: the board behind the home screen at launch, not a real start
     const lv = makeLevel(level), n = lv.n, info = levelInfo(level);
     S = {
       level, n, sol: lv.sol, beds: lv.beds,
       cells: Array.from({ length: n }, () => Array(n).fill("")), // "", "mole", "flag", "reveal"
       lives: LIVES, time: n * 20, timeMax: n * 20, elapsed: 0, started: false, over: false,
       freeHints: FREE_HINTS_PER_LEVEL, undo: [],
+      hints: 0, adHints: 0, sniffs: 0, undos: 0, mistakes: 0, // for analytics
     };
+    if (!quiet) {
+      progress.attempts = progress.attempts || {};
+      const k = String(level); progress.attempts[k] = (progress.attempts[k] || 0) + 1;
+      track("level_start", { level: lvlTag(level), day: typeof level === "string" ? level : null, size: n, attempt: progress.attempts[k],
+        replay: typeof level === "string" ? !!progress.daily[level] : cleared(level), timer: settings.timer });
+    }
     if (pending) { clearTimeout(pending.timer); pending = null; }
     drag = null; lastTap = null;
     hideOverlay();
@@ -916,7 +930,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       S.cells[y][x] = "mole"; say(""); render(); digFx(y, x); Native.haptic("dig"); Sfx.play("dig");
       if (found() === S.n) win();
     } else {
-      S.lives--; S.cells[y][x] = "flag";
+      S.lives--; S.mistakes++; S.cells[y][x] = "flag"; track("mistake", { kind: "dig", level: lvlTag(S.level), livesLeft: S.lives });
       cell.classList.remove("bonk"); void cell.offsetWidth; cell.classList.add("bonk"); Native.haptic("error"); Sfx.play("wrong");
       say(S.lives ? "Empty hole! That cost a heart." : "", true);
       render();
@@ -933,7 +947,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   // an X on a square that really hides a mole is a wrong guess: it costs a heart and the X is refused
   function wrongMark(y, x) {
     if (S.over || S.sol[y] !== x || S.cells[y][x] !== "flag") return false;
-    S.cells[y][x] = ""; S.lives--;
+    S.cells[y][x] = ""; S.lives--; S.mistakes++; track("mistake", { kind: "x", level: lvlTag(S.level), livesLeft: S.lives });
     const cell = boardEl.children[y * S.n + x];
     cell.classList.remove("bonk"); void cell.offsetWidth; cell.classList.add("bonk");
     Native.haptic("error"); Sfx.play("wrong");
@@ -958,11 +972,15 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   }
   function pushUndo(changes) { if (changes.length) S.undo.push(changes); if (S.undo.length > 200) S.undo.shift(); }
 
+  // what every end-of-level signal carries
+  const runStats = () => ({ level: lvlTag(S.level), size: S.n, secs: S.elapsed, lives: S.lives, found: found(), hints: S.hints, adHints: S.adHints,
+    sniffs: S.sniffs, undos: S.undos, mistakes: S.mistakes, attempt: progress.attempts?.[String(S.level)] || 1, timer: settings.timer });
   const WIN_TITLES = ["Patch cleared!", "Garden sorted!", "Every mole found!", "Lovely digging!"];
   function win() {
     if (isDaily(S.level)) return winDaily();
     S.over = true; render(); Native.haptic("success");
     const before = progress.best[S.level] || 0, improved = before > 0 && S.lives > before;
+    track("level_win", { ...runStats(), _value: S.elapsed, firstClear: before === 0, improved });
     progress.best[S.level] = Math.max(before, S.lives); saveProgress();
     const wave = calm.matches ? 0 : 380 + S.n * 60;
     if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
@@ -985,6 +1003,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     const key = S.level, prev = progress.daily[key], used = S.elapsed, game = S;
     const improved = !!prev && (S.lives > prev.lives || (S.lives === prev.lives && used < prev.secs));
     if (!prev || improved) { progress.daily[key] = { lives: S.lives, secs: used }; saveProgress(); }
+    track("daily_win", { ...runStats(), _value: used, day: key, today: key === dayKey(), firstSolve: !prev, improved, streak: dailyStreak() });
     const wave = calm.matches ? 0 : 380 + S.n * 60;
     if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
       const c = m.parentElement; m.style.setProperty("--wd", `${+c.dataset.y * 60}ms`); m.classList.add("cheer");
@@ -1002,6 +1021,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   }
   function lose(t, msg) {
     S.over = true;
+    track("level_lose", { ...runStats(), reason: S.lives <= 0 ? "hearts" : "time" });
     for (let y = 0; y < S.n; y++) if (S.cells[y][S.sol[y]] !== "mole") S.cells[y][S.sol[y]] = "reveal";
     say(""); render(); Sfx.play("lose", .25);
     showOverlay(t, msg, [["Try again", () => newGame(S.level)], ["See answer", hideOverlay, true]]);
@@ -1092,8 +1112,10 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   let adBusy = false;
   async function payWithAd(placement, label) {
     adBusy = true; render();
+    track("ad_rewarded_request", { placement, level: lvlTag(S.level) });
     const result = await Ads.rewarded(placement);
     adBusy = false; render();
+    track("ad_rewarded_result", { placement, result, level: lvlTag(S.level) });
     if (result === "cancelled") { say(`No ${label} this time. Watch the ad to the end to get one.`); return null; }
     return result === "unavailable" ? `No ad available right now, so this ${label} is free. ` : "";
   }
@@ -1119,10 +1141,13 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (S.over || adBusy) return;
     let freeNote = "";
     if (!planHint()) { say("No step found. Try Sniff out to reveal a mole."); return; }
-    if (S.freeHints > 0) { S.freeHints--; freeNote = "Free hint used. "; }
+    const free = S.freeHints > 0;
+    if (free) { S.freeHints--; freeNote = "Free hint used. "; }
     else { freeNote = await payWithAd("hint", "hint"); if (freeNote === null) return; }
     const step = S.over ? null : planHint();
     if (!step) return;
+    S.hints++; if (!free) S.adHints++;
+    track("hint_used", { level: lvlTag(S.level), free, kind: step.type, grade: step.grade ?? null, found: found(), size: S.n });
     const n = S.n;
     if (step.type === "elim") pushUndo(step.cells.map(c => setMark(Math.floor(c / n), c % n, true)).filter(Boolean));
     render(); Sfx.play("hint");
@@ -1206,6 +1231,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   $("tUndo").onclick = () => {
     if (S.over || !S.undo.length) return;
     for (const [y, x, prev] of S.undo.pop().reverse()) if (!isMole(S.cells[y][x])) S.cells[y][x] = prev;
+    S.undos++;
     say(""); render(); Sfx.play("undo");
   };
   $("tClear").onclick = () => {
@@ -1222,11 +1248,15 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (note === null || S.over) return;
     const rows = [...Array(S.n).keys()].filter(y => !isMole(S.cells[y][S.sol[y]]));
     const y = rows[Math.floor(Math.random() * rows.length)];
+    S.sniffs++; track("sniff_used", { level: lvlTag(S.level), found: found(), size: S.n });
     S.started = true; S.cells[y][S.sol[y]] = "mole"; say(note + "Sniffed out a mole."); render(); digFx(y, S.sol[y]); Sfx.play("sniff"); Native.haptic("dig");
     if (found() === S.n) win();
   };
-  $("tRestart").onclick = () => newGame(S.level);
-  $("toLevels").onclick = () => { Sfx.play("ui"); showView(isDaily(S.level) ? "home" : "levels"); };
+  $("tRestart").onclick = () => { if (!S.over && S.started) track("level_restart", runStats()); newGame(S.level); };
+  $("toLevels").onclick = () => {
+    if (!S.over && S.started) track("level_quit", runStats());
+    Sfx.play("ui"); showView(isDaily(S.level) ? "home" : "levels");
+  };
   $("levelsBack").onclick = () => { Sfx.play("ui"); showView("home"); };
   $("openLevels").onclick = () => { Sfx.play("ui"); showView("levels"); };
   $("play").onclick = () => { showView("game"); newGame(nextLevel()); };
@@ -1263,6 +1293,19 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     if (S) render();
     if (view === "home") renderHome(); else if (view === "levels") renderLevels();
   });
+  if (!progress.attempts || typeof progress.attempts !== "object" || Array.isArray(progress.attempts)) progress.attempts = {};
+  const firstBoot = !localStorage.getItem("molepatch.uid");
+  try {
+    const ver = ($("appVersion").textContent.match(/[\d.]+/) || [""])[0];
+    analytics = window.MP.Analytics.create({
+      version: ver || "web", testMode: () => !Native.isNative,
+      onResume: () => track("app_open", { resumed: true }),
+      // sent with every signal, so any event can be split by how far along the player is
+      context: () => ({ levelsCleared: Object.keys(progress.best).filter(l => progress.best[l] > 0).length, nextLevel: nextLevel(),
+        dailies: Object.keys(progress.daily).length, dailyStreak: dailyStreak(), look: settings.classic ? "classic" : "garden" }),
+    });
+  } catch { }
+  setTimeout(() => track("app_open", { firstBoot }), 0); // once the helpers below exist, so it carries the context
   const cleared = l => (progress.best[l] || 0) > 0;
   const unlocked = l => l <= 1 || cleared(l - 1);
   const isFirstGame = () => S?.level === 1 && !cleared(1); // first-time help on Level 1
@@ -1274,6 +1317,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   // ---------- screens ----------
   let view = "home";
   function showView(v) {
+    if (v !== view || !showView.seen) track("screen_view", { screen: v, from: showView.seen ? view : "launch" });
+    showView.seen = true;
     view = v;
     if (v !== "game") hideOverlay();
     $("home").hidden = v !== "home"; $("levels").hidden = v !== "levels"; $("app").hidden = v !== "game";
@@ -1332,7 +1377,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   $("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("settings").hidden) closeSettings(); });
   for (const [id, key] of Object.entries(SWITCHES)) $(id).addEventListener("change", () => {
-    settings[key] = $(id).checked; saveProgress();
+    settings[key] = $(id).checked; saveProgress(); track("setting_change", { setting: key, on: settings[key] });
     if (key === "timer" && settings.timer && S && !S.over) S.time = S.timeMax;
     Sfx.play("toggle"); if (key === "haptics") Native.haptic("tick");
     if (key === "classic") { document.documentElement.classList.toggle("garden", garden()); if (S) requestAnimationFrame(drawBedLines); }
@@ -1340,7 +1385,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   });
   $("sReset").onclick = () => {
     if (!resetArmed) { $("sReset").textContent = "Tap again to erase all progress"; resetArmed = setTimeout(disarmReset, 4000); return; }
-    disarmReset(); progress.best = {}; progress.daily = {}; saveProgress(); Sfx.play("undo");
+    disarmReset(); track("progress_reset", {}); progress.best = {}; progress.daily = {}; saveProgress(); Sfx.play("undo");
     $("sReset").textContent = "Progress erased";
     if (view === "home") renderHome(); else if (view === "levels") renderLevels();
   };
@@ -1348,7 +1393,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   window.claude?.hot?.snapshot?.(() => ({ S, view }));
   const saved = window.claude?.hot?.data;
   if (saved?.S?.n && saved.S.undo && saved.S.level >= 1) { S = saved.S; showView(saved.view || "game"); render(true); }
-  else { newGame(nextLevel()); showView("home"); }
+  else { newGame(nextLevel(), true); showView("home"); }
   if (Native.isNative && Native.plugins.AdMob) startAds();
 })();
 </script>
