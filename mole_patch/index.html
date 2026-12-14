@@ -1163,7 +1163,9 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   // ---------- progress (kept in this browser only) ----------
   const KEY = "molepatch.progress.v1";
   let progress = { best: {} };
-  try { progress = JSON.parse(localStorage.getItem(KEY)) || progress; progress.best ||= {}; } catch { }
+  try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && typeof raw === "object" && !Array.isArray(raw)) progress = raw; } catch { }
+  if (!progress.best || typeof progress.best !== "object") progress.best = {}; // a damaged save can't stop the game
+  if (!progress.settings || typeof progress.settings !== "object") delete progress.settings;
   const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, classic: false }, progress.settings);
   progress.settings = settings;
   const garden = () => !settings.classic;
@@ -1175,10 +1177,12 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   Native.load(KEY).then(json => {
     if (!json) return;
     try {
-      const data = JSON.parse(json), saved = data.best || {};
+      const data = JSON.parse(json) || {}, saved = (data.best && typeof data.best === "object") ? data.best : {};
       for (const l in saved) progress.best[l] = Math.max(progress.best[l] || 0, saved[l]);
       Object.assign(settings, data.settings || {});
     } catch { return; }
+    document.documentElement.classList.toggle("garden", garden()); // a restored Classic look applies right away
+    if (S) requestAnimationFrame(drawBedLines);
     if (S) render();
     if (view === "home") renderHome(); else if (view === "levels") renderLevels();
   });
