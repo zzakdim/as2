@@ -51,6 +51,13 @@ button { font-family: inherit; color: inherit; }
 .tagline { font-size: 19px; color: var(--ink2); margin: 10px 0 28px; font-style: italic; }
 .fan { position: relative; width: 220px; height: 150px; margin: 6px auto 26px; }
 .fan .card { position: absolute; left: 68px; top: 14px; width: 84px; height: 108px; transform-origin: 50% 140%; }
+.fan { flex: none; } /* never squeezed: a squeezed fan spills its cards over the Play button */
+@media (max-height: 600px) { /* iPhone SE with Display Zoom and other short screens */
+  .wordmark { font-size: 52px; }
+  .tagline { font-size: 17px; margin: 6px 0 12px; }
+  .fan { height: 128px; margin: 0 auto 10px; }
+  .fan .card { top: 4px; }
+}
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-width: 220px; min-height: 58px; padding: 0 28px; border-radius: 14px;
@@ -287,9 +294,14 @@ const Save = (() => {
       if (data) return data;
       let raw = window.__KINDRED_SAVE__;
       if (raw == null) { try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { raw = null; } }
-      data = Object.assign(fresh(), raw || {});
-      data.settings = Object.assign(fresh().settings, data.settings || {});
-      data.seen = data.seen || {};
+      const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : null);
+      data = Object.assign(fresh(), obj(raw) || {});
+      // a damaged save can't crash the game: wrong-typed fields fall back to fresh ones
+      data.settings = Object.assign(fresh().settings, obj(data.settings) || {});
+      data.seen = obj(data.seen) || {};
+      data.done = obj(data.done) || {};
+      if (data.daily !== undefined && !obj(data.daily)) data.daily = {};
+      data.unlocked = Math.max(1, Number.isFinite(+data.unlocked) ? Math.floor(+data.unlocked) : 1);
       return data;
     },
     write() {
