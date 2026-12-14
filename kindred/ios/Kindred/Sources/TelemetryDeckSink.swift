@@ -210,8 +210,8 @@ final class TelemetryDeckSink: AnalyticsSink {
         let parts = device.systemVersion.split(separator: ".").map(String.init)
         var system = utsname()
         uname(&system)
-        let model = withUnsafePointer(to: &system.machine) {
-            $0.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: system.machine)) { String(cString: $0) }
+        let model = withUnsafeBytes(of: system.machine) { raw in
+            String(decoding: raw.prefix(while: { $0 != 0 }), as: UTF8.self)
         }
         let screen = UIScreen.main
         var out: [String: String] = [
