@@ -46,7 +46,7 @@ if (hint && sniff) {
   if (out === before || out.includes("testing: true,")) throw new Error("Could not insert AdMob IDs: AD_CONFIG in index.html changed shape; update tools/build_web.js");
   // Between-level ads need their own interstitial unit; without one the release build shows none (never Google's test unit).
   // Default: the "Between levels" unit in Mole Patch's AdMob app (ca-app-pub-6694593592282571~4958749293).
-  const inter = (process.env.ADMOB_INTERSTITIAL_UNIT || "ca-app-pub-6694593592282571/9348586296").trim();
+  const inter = (process.env.ADMOB_INTERSTITIAL_UNIT || "ca-app-pub-6694593592282571/9981326902").trim();
   const before2 = out;
   out = out.replace(/(interstitial: \{ unit: ")[^"]*(")/, `$1${inter}$2`);
   if (out === before2 && inter) throw new Error("Could not insert the interstitial unit: AD_CONFIG in index.html changed shape; update tools/build_web.js");
