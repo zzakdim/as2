@@ -1,6 +1,6 @@
 // Propose build plots for each level: beside the road, off it, spread out, high coverage.
 const P = require('../game/path.js'), D = require('../game/data.js');
-const want = {1:8,2:8,3:9,4:10,5:9,6:10};
+const want = {1:8,2:8,3:9,4:10,5:9,6:10,7:10,8:10,9:11,10:11,11:12,12:12};
 const out = {};
 for (const L of D.LEVELS) {
   const paths = L.paths.map(P.makePath);

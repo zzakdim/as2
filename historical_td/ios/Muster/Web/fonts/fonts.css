@@ -1,3 +1,8 @@
-/* Bundled copies of Google Fonts (SIL Open Font License), so the app works offline. */
-@font-face{font-family:'Lilita One';font-style:normal;font-weight:400;font-display:block;src:url(fonts/LilitaOne.woff2) format('woff2')}
-@font-face{font-family:'Nunito';font-style:normal;font-weight:700 900;font-display:block;src:url(fonts/Nunito.woff2) format('woff2')}
+/* Bundled copies of Google Fonts (SIL Open Font License), so the app works offline. Latin subset. */
+@font-face{font-family:'Alegreya SC';font-style:normal;font-weight:800;font-display:block;src:url(fonts/AlegreyaSC-800.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-style:italic;font-weight:500;font-display:block;src:url(fonts/AlegreyaSans-500i.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-style:italic;font-weight:700;font-display:block;src:url(fonts/AlegreyaSans-700i.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:500;font-display:block;src:url(fonts/AlegreyaSans-500.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:700;font-display:block;src:url(fonts/AlegreyaSans-700.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:800;font-display:block;src:url(fonts/AlegreyaSans-800.woff2) format('woff2')}
+@font-face{font-family:'Grenze Gotisch';font-style:normal;font-weight:700;font-display:block;src:url(fonts/GrenzeGotisch-700.woff2) format('woff2')}

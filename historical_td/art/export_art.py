@@ -7,6 +7,7 @@ import json, pathlib, sys
 here = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
 from art import *  # noqa
+import art_more as am  # noqa
 
 STONE = globals().get('STONE', '#d8cbb0')
 
@@ -77,6 +78,21 @@ def pine(h=1.0):
     return s
 
 
+def pine_snow(h=1.1):
+    s = shadow(16, 5)
+    s += p(f"M-2,0 L-2,{-12*h} L2,{-12*h} L2,0 Z", "#6b4a2c", 'stroke-width="2"')
+    for i, (w, y0, y1) in enumerate([(22, -12, -44), (18, -32, -64), (13, -52, -84)]):
+        s += p(f"M{-w},{y0*h} L0,{y1*h} L{w},{y0*h} Z", "#3f6a44")
+        s += ns(f"M0,{y1*h} L{w},{y0*h} L{w*0.3:.1f},{y0*h} Z", "#2e5034", 0.9)
+        # snow on each tier
+        s += p(f"M{-w*0.55:.1f},{(y0 + (y1 - y0) * 0.45)*h:.1f} L0,{y1*h} L{w*0.55:.1f},{(y0 + (y1 - y0) * 0.45)*h:.1f} Q{w*0.2:.1f},{(y0 + (y1 - y0) * 0.36)*h:.1f} 0,{(y0 + (y1 - y0) * 0.5)*h:.1f} Q{-w*0.25:.1f},{(y0 + (y1 - y0) * 0.36)*h:.1f} {-w*0.55:.1f},{(y0 + (y1 - y0) * 0.45)*h:.1f} Z", "#f4f8fa", 'stroke-width="1.6"')
+    return s
+
+
+def snowrock(sz=1.1):
+    return (rock(sz) + p(f"M{-13*sz:.1f},{-10*sz:.1f} L{-2*sz:.1f},{-17*sz:.1f} L{12*sz:.1f},{-12*sz:.1f} Q{4*sz:.1f},{-9*sz:.1f} {-2*sz:.1f},{-11*sz:.1f} Q{-8*sz:.1f},{-8*sz:.1f} {-13*sz:.1f},{-10*sz:.1f} Z", "#f4f8fa", 'stroke-width="1.6"'))
+
+
 def cactus():
     s = shadow(12, 4)
     s += p("M-5,0 L-5,-40 Q0,-46 5,-40 L5,0 Z", "#6f9a4a")
@@ -100,6 +116,13 @@ ITEMS = {
     'b_comanche': (tipi(), 3.0),
     'b_aztec': (aztec_temple(), 3.0),
     'b_landsknecht': (pavilion(), 3.0),
+    'b_crossbow': (am.crossbow_post(), 3.0),
+    'b_legion': (legion_camp(), 3.0),
+    'b_immortal': (persian_barracks(), 3.0),
+    'b_varangian': (am.byzantine_guardhouse(), 3.0),
+    'b_samurai': (dojo(), 3.0),
+    'b_templar': (am.preceptory(), 3.2),
+    'b_siege': (am.trebuchet(), 3.0),
     'plot': (build_plot(), 2.6),
     'flag': (rally_flag(), 1.8),
     'gate': (gate(), 3.0),
@@ -114,6 +137,8 @@ ITEMS = {
     'bush': (bush(), 2.2),
     'pine': (pine(1.0), 3.0),
     'cactus': (cactus(), 2.6),
+    'pine_snow': (pine_snow(), 3.0),
+    'snowrock': (snowrock(), 2.6),
     'redrock': (skull_rock(), 2.6),
 }
 

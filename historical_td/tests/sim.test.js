@@ -82,3 +82,77 @@ test('Privateers cleave: one slash hurts several foes', () => {
   b.startAtk(s, 'slash2'); for (let i = 0; i < 40; i++) b.runAtk(s, 1 / 60);
   assert.ok(b.enemies.filter(e => e.hp < e.max).length >= 2);
 });
+
+// ---- v0.4: skills, heroes, flyers, council, difficulty
+const place = (b, type, d, pi = 0) => { const e = b.mkEnemy(type, pi); e.d = d; const q = b.paths[pi].at(d); e.x = q[0]; e.y = q[1]; b.enemies.push(e); return e; };
+
+test('veteran skills: only at rank 3, bought once, and they change stats', () => {
+  const b = new Battle(0); b.gold = 9999; b.build(0, 'norman'); const tw = b.towers[0];
+  assert.equal(b.skillCost(tw, 'hauberk'), null, 'not before rank 3');
+  b.upgrade(tw.id); b.upgrade(tw.id);
+  const hp0 = tw.units[0].max, g0 = b.gold;
+  assert.ok(b.buySkill(tw.id, 'hauberk'));
+  assert.equal(b.gold, g0 - D.SKILLS.norman.find(s => s.id === 'hauberk').cost);
+  assert.ok(!b.buySkill(tw.id, 'hauberk'), 'only once');
+  assert.ok(tw.units[0].max > hp0 * 1.25, 'health went up');
+  for (const k of D.WARBAND_ORDER) assert.equal((D.SKILLS[k] || []).length, 2, k + ' has two skills');
+});
+
+test('the hero spawns, walks where it is sent, and levels from nearby kills', () => {
+  const b = new Battle(0, {hero: 'marshal', seed: 2});
+  const h = b.hero; assert.ok(h && h.lv === 1);
+  const p = b.paths[0].at(200); assert.ok(b.moveHero(p[0], p[1]));
+  for (let i = 0; i < 60 * 8; i++) b.step(1 / 60);
+  assert.ok(Math.hypot(h.x - p[0], h.y - p[1]) < 30, 'hero reached the spot');
+  b.heroXp(D.HERO_XP[2]); assert.ok(h.lv >= 3); assert.ok(h.max > D.UNITS.marshal.hp);
+  const b2 = new Battle(0, {hero: 'marshal', heroXp: D.HERO_XP[4]}); assert.equal(b2.hero.lv, 5, 'saved xp carries over');
+});
+
+test('harpies fly over soldiers; arrows still reach them', () => {
+  const b = new Battle(0, {seed: 4}); b.gold = 9999; b.build(3, 'norman'); const tw = b.towers[0];
+  const e = place(b, 'harpy', Math.max(0, tw.rallyD - 120));
+  for (let i = 0; i < 60 * 8; i++) b.step(1 / 60);
+  assert.ok(e.d > tw.rallyD || e.state === 'dying', 'not blocked by knights');
+  assert.ok(tw.units.every(s => s.target !== e));
+  const b2 = new Battle(0, {seed: 4}); b2.gold = 9999; b2.build(3, 'archery'); const t2 = b2.towers[0];
+  const r = b2.nearestRoad(t2.x, t2.y); const f = place(b2, 'harpy', Math.max(0, r.d - 60), r.pi);
+  for (let i = 0; i < 60 * 6; i++) b2.step(1 / 60);
+  assert.ok(f.hp < f.max, 'archers hit the harpy');
+});
+
+test('scarab armor: swords glance off, bolts do not', () => {
+  const b = new Battle(0); const e = place(b, 'scarab', 100);
+  const sw = {side: 0, type: 'levy', tower: null}, before = e.hp;
+  b.hit(e, 100, sw, false, 0); const cut = before - e.hp;
+  b.hit(e, 100, sw, false, 1); const bolt = before - cut - e.hp;
+  assert.ok(cut < 50 && bolt > 95, `sword ${cut}, bolt ${bolt}`);
+});
+
+test('difficulty and Iron change health and lives', () => {
+  const hp = d => { const b = new Battle(0, {diff: d}); return b.mkEnemy('jackal', 0).max; };
+  assert.ok(hp('casual') < hp('normal') && hp('normal') < hp('veteran'));
+  const iron = new Battle(0, {iron: true}); assert.equal(iron.lives, 1); assert.equal(iron.maxLives, 1);
+});
+
+test('War Council: coffers add starting gold, drill yard adds melee health', () => {
+  const a = new Battle(0), c = new Battle(0, {council: {coffers: 2, foot: 3}});
+  assert.equal(c.gold - a.gold, 60);
+  a.gold = c.gold = 999; a.build(0, 'levy'); c.build(0, 'levy');
+  assert.ok(c.towers[0].units[0].max > a.towers[0].units[0].max * 1.25);
+});
+
+test('the Jackal Khan calls raiders as he walks', () => {
+  const b = new Battle(11, {seed: 9}); const k = place(b, 'warlord', 50);
+  const n0 = b.enemies.length; for (let i = 0; i < 60 * 10; i++) b.step(1 / 60);
+  assert.ok(b.enemies.filter(e => e.type === 'jackal').length >= 3 || b.enemies.length > n0, 'summoned');
+  assert.ok(k.hp > 0);
+});
+
+test('the trebuchet throws boulders that hurt a crowd', () => {
+  const b = new Battle(0, {seed: 6}); b.gold = 999; b.build(3, 'siege'); const tw = b.towers[0];
+  const r = b.nearestRoad(tw.x, tw.y);
+  const foes = [0, 1, 2].map(i => place(b, 'brute', Math.max(0, r.d - 40 + i * 6), r.pi));
+  foes.forEach(e => { e.spd0 = e.spd; }); for (const e of foes) e.state = 'walk';
+  for (let i = 0; i < 60 * 6; i++) b.step(1 / 60);
+  assert.ok(foes.filter(e => e.hp < e.max).length >= 2);
+});
