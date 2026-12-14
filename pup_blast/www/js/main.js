@@ -239,7 +239,17 @@
     $('#toast').hidden = true; // a toast never sits on top of a sheet
     return $('#modal-sheet');
   }
-  function closeModal() { $('#modal').hidden = true; $('#modal').className = 'modal'; $('#modal-sheet').innerHTML = ''; askForRating(); }
+  function closeModal() { $('#modal').hidden = true; $('#modal').className = 'modal'; $('#modal-sheet').innerHTML = ''; askForRating(); flushLaterToast(); }
+
+  // A news toast (the weekly dig is ready) that would land on top of an open sheet, like the daily
+  // calendar at launch, waits until the sheet closes instead of covering it.
+  let laterToast = '';
+  function toastWhenFree(text) { if ($('#modal').hidden) toast(text); else laterToast = text; }
+  function flushLaterToast() {
+    if (!laterToast) return;
+    const text = laterToast;
+    setTimeout(() => { if ($('#modal').hidden && laterToast === text) { laterToast = ''; toast(text); } }, 1200);
+  }
 
   // Apple's "Enjoying Pup Blast?" prompt. A happy moment (a rare new pup, a new best, three stars, a new
   // world) marks the sheet; when that sheet closes, iOS is asked, if the player qualifies (State.shouldAskRating).
@@ -2701,7 +2711,7 @@
   if (!state.tutorial.done) startTutorial();
   if (comeback) { track('comeback_gift', {}); if (state.tutorial.done) setTimeout(welcomeBack, 400); }
   syncReminders(); // replaces whatever was pending from last time with a plan from today
-  if (!state.tutorial.done) { /* no toasts over the tutorial */ } else if (newWeek) setTimeout(() => toast(`Your weekly ${verb().toLowerCase()} is ready at the ${gachaName()}`), 500);
+  if (!state.tutorial.done) { /* no toasts over the tutorial */ } else if (newWeek) setTimeout(() => toastWhenFree(`Your weekly ${verb().toLowerCase()} is ready at the ${gachaName()}`), 500);
   // (today's login reward waits on the home screen as the daily calendar: see maybeDaily)
 
   // Phones resume apps from the background for days: roll the day and week over on resume too.
@@ -2718,7 +2728,7 @@
     if (!$('#screen-home').hidden) renderHome();
     if (!$('#screen-gacha').hidden) renderGacha();
     if (!state.tutorial.done) return;
-    if (week) toast(`Your weekly ${verb().toLowerCase()} is ready at the ${gachaName()}`);
+    if (week) toastWhenFree(`Your weekly ${verb().toLowerCase()} is ready at the ${gachaName()}`);
     if (bonus && !$('#screen-home').hidden) maybeDaily();
   });
 })();
