@@ -177,6 +177,14 @@ t('a year of Daily Brews: every one replays to a win, varies, and is stable per 
   }
   assert.ok(seen.size > 300, 'days differ: ' + seen.size);
 });
+t('the Hint fallback (fast search) finds a way on every Daily Brew start, even where the exact search runs out', () => {
+  const D = require('./daily.js');
+  for (let k = 0; k < 60; k++) {
+    const l = D.brew(L, D.today(new Date(2026, 11, 1 + k)));
+    const r = B.solveAny(l, 300000, B.initState(l));
+    assert.ok(r.solvable === true && r.path.length > 0, l.date);
+  }
+});
 t('every mechanic, once introduced, comes back within 8 levels, all the way to the end', () => {
   assert.deepStrictEqual(require('./concepts').coverage(L), []);
 });

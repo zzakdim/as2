@@ -1,4 +1,5 @@
-Novidades no Pup Blast:
+Novidades do Pup Blast:
 
-• Ao sair de uma partida sem ganhar ossos, a janela não diz mais que você fica com 0 ossos
+• Lembretes opcionais quando seus petiscos diários e escavações grátis estiverem prontos
+• Ficou uma semana fora? Seu parceiro guarda uma escavação grátis para você
 • Pequenas correções e melhorias

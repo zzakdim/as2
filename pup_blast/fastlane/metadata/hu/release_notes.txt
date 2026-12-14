@@ -1,1 +1,5 @@
-Apró javítások és fejlesztések.
+Újdonságok a Pup Blastban:
+
+• Választható emlékeztetők, amikor kész a napi jutalomfalat és az ingyenes ásás
+• Egy hétig nem voltál? A társad félretesz neked egy ingyenes ásást
+• Apró javítások és fejlesztések

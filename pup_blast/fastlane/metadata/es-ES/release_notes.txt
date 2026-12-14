@@ -1,4 +1,5 @@
-Novedades en Pup Blast:
+Novedades de Pup Blast:
 
-• Si sales de una partida sin ganar huesos, la ventana ya no dice que conservas 0 huesos
+• Recordatorios opcionales cuando tus premios diarios y excavaciones gratis estén listos
+• ¿Una semana fuera? Tu compañero te guarda una excavación gratis
 • Pequeñas correcciones y mejoras

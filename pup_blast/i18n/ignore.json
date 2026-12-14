@@ -69,11 +69,14 @@
  "Unlock all pups",
  "Weekly pull",
  "Your best scores. The iOS build ranks them against everyone through Game Center.",
+ "back{0}",
  "com.bonepile.pupblast.endless",
  "com.bonepile.pupblast.endless.weekly",
  "com.bonepile.pupblast.removeads",
  "com.bonepile.pupblast.stars",
  "cr.hp",
+ "exp:",
+ "exp_{0}",
  "image/png",
  "mech:",
  "mock-{0}-{1}",
@@ -87,7 +90,5 @@
  "rotate({0} 60 66)",
  "run.doubled || bones",
  "{0} · StoreKit handles this in the iOS build.",
- "{0} · test slot",
- "exp_{0}",
- "exp:"
+ "{0} · test slot"
 ]

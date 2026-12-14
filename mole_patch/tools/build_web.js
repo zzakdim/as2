@@ -48,6 +48,10 @@ if (hint && sniff) {
 } else {
   console.log("AdMob: Google's TEST ad units (set ADMOB_HINT_UNIT and ADMOB_SNIFF_UNIT in fastlane/.env for real ads)");
 }
+// The version line in Settings shows the app's real version (MARKETING_VERSION in the Xcode project).
+const pbx = fs.readFileSync(path.join(root, "ios", "App", "App.xcodeproj", "project.pbxproj"), "utf8");
+const ver = (pbx.match(/MARKETING_VERSION = ([^;]+);/) || [])[1];
+if (ver) out = out.replace('<p class="fine" id="appVersion">Mole Patch</p>', `<p class="fine" id="appVersion">Mole Patch ${ver.trim()}</p>`);
 fs.writeFileSync(path.join(www, "index.html"), out);
 for (const f of ["engine.js", "levels.js"]) fs.copyFileSync(path.join(root, f), path.join(www, f));
 fs.copyFileSync(path.join(root, "assets", "fonts.css"), path.join(www, "fonts.css"));

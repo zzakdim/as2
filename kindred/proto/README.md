@@ -9,6 +9,8 @@ the iOS app (a native Swift shell around a web view, copied from Magic Boba).
 | `decks.js` | Category content, grouped into chapters ("trips"). `clash` marks categories that must never share a level; `FAIR` holds per-category `avoid` (words another category could honestly claim, dropped when both are in a level), `lures` (decoys from level 15, explained on the win screen) and `hard` (knowledge-heavy topics: 1 per level from 15, 2 from 23, 3 from 32; see `hardFor` in generate.js). |
 | `generate.js` | Builds `levels.json` / `levels.js`: one difficulty curve, many seeds per level, only solver-proven deals kept |
 | `play.html` | The game: title, trips (postcards), board, hints, rewind, win postcard, settings, native bridge |
+| `levelgen.js` | Shared level-building blocks (difficulty spec, category/word picking with fairness rules, deal + solver check) |
+| `daily.js` | Daily puzzle: one solver-proven level per local date, trips in rotation; streaks |
 | `postcards.js` | Ink drawing per trip, 10 pieces; each level won adds one |
 | `sound.js` | Synthesized paper/stamp/chime sounds |
 | `engine.test.js` | Rules and solver tests: `node engine.test.js` |

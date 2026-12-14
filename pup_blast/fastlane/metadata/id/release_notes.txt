@@ -1,4 +1,5 @@
 Yang baru di Pup Blast:
 
-• Saat keluar dari permainan tanpa mendapat tulang, layar keluar tidak lagi bilang kamu menyimpan 0 tulang
+• Pengingat opsional saat camilan harian dan gali gratis siap
+• Pergi seminggu? Temanmu menyimpan gali gratis untukmu
 • Perbaikan kecil dan penyempurnaan
