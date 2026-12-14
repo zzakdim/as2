@@ -24,10 +24,10 @@
     "iphoneOnly": true,
     "ads": {
       "enabled": true,
-      "admobAppId": "TODO: AdMob app ID for Kindred (ca-app-pub-...~...)",
-      "rewardedAdUnitId": "TODO: rewarded ad unit (ca-app-pub-.../...)",
+      "admobAppId": "ca-app-pub-6694593592282571~5718648261",
+      "rewardedAdUnitId": "ca-app-pub-6694593592282571/3635410401",
       "skadnetworkFile": "ios/skadnetwork-ids.txt",
-      "interstitialAdUnitId": "TODO: interstitial ad unit (ca-app-pub-.../...)"
+      "interstitialAdUnitId": "ca-app-pub-6694593592282571/9210336565"
     }
   },
   "iaps": {
