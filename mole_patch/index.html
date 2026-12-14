@@ -333,6 +333,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   .tool svg { width: 24px; height: 24px; }
   .tip { display: none; }
   .card { padding: 14px 18px; gap: 7px; }
+  .overlay.many .card > svg { display: none; } /* three buttons: drop the mole so the card fits */
   .home { gap: 12px; }
   .home .stack { gap: 8px; }
   .home .btn { padding-block: 8px; }
@@ -518,6 +519,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     <label class="switch"><span>Sound</span><input type="checkbox" id="sSound"><i></i></label>
     <label class="switch" id="rowHaptics"><span>Vibration</span><input type="checkbox" id="sHaptics"><i></i></label>
     <label class="switch"><span>Timer<small>Race the clock on every level</small></span><input type="checkbox" id="sTimer"><i></i></label>
+    <label class="switch" id="rowRemind" hidden><span>Daily reminder<small>A nudge when a new Daily Patch is ready</small></span><input type="checkbox" id="sRemind"><i></i></label>
     <label class="switch"><span>Classic look<small>The original flat colors</small></span><input type="checkbox" id="sClassic"><i></i></label>
     <label class="switch"><span>Bed labels<small>A letter on every square, for color-blind play</small></span><input type="checkbox" id="sLabels"><i></i></label>
     <details class="howto"><summary>How to play</summary>
@@ -717,6 +719,35 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     try { await navigator.clipboard.writeText(text); say("Result copied. Paste it anywhere to share."); }
     catch { say("Sharing isn't available here."); }
   }
+
+  // ---------- daily reminders (iOS local notifications): one a day at the player's usual hour, skipping solved days ----------
+  const Remind = {
+    plugin: () => (Native.isNative && Native.plugins.LocalNotifications) || null,
+    async allowed(ask) {
+      const P = this.plugin(); if (!P) return false;
+      try {
+        let r = await P.checkPermissions();
+        if (r.display !== "granted" && ask) r = await P.requestPermissions();
+        return r.display === "granted";
+      } catch { return false; }
+    },
+    // Re-planned whenever the app goes to the background or a daily is solved, for the next 7 days.
+    async sync() {
+      const P = this.plugin(); if (!P) return;
+      try {
+        await P.cancel({ notifications: [1, 2, 3, 4, 5, 6, 7].map(id => ({ id })) });
+        if (!settings.remind || !cleared(2)) return;
+        const hour = progress.remindHour ?? 9, now = new Date(), streak = dailyStreak(), list = [];
+        for (let d = 0; d < 7; d++) {
+          const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, hour, 0, 0);
+          if (at <= now || progress.daily[dayKey(at)]) continue;
+          list.push({ id: d + 1, title: "Today's Daily Patch is ready 🌱", schedule: { at },
+            body: !list.length && streak > 0 ? `Keep your ${streak}-day streak going. A new garden is waiting.` : "A new garden is waiting, the same for everyone today." });
+        }
+        if (list.length) await P.schedule({ notifications: list });
+      } catch { }
+    },
+  };
 
   function levelInfo(level) {
     if (isDaily(level)) return { n: dailyBoard(level).n, guesses: 0, world: { name: dayLabel(level) } };
@@ -1003,6 +1034,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     const key = S.level, prev = progress.daily[key], used = S.elapsed, game = S;
     const improved = !!prev && (S.lives > prev.lives || (S.lives === prev.lives && used < prev.secs));
     if (!prev || improved) { progress.daily[key] = { lives: S.lives, secs: used }; saveProgress(); }
+    progress.remindHour = Math.min(20, Math.max(8, new Date().getHours())); saveProgress(); Remind.sync();
+    const offerRemind = Native.isNative && !!Native.plugins.LocalNotifications && !settings.remind && !progress.remindAsked;
     track("daily_win", { ...runStats(), _value: used, day: key, today: key === dayKey(), firstSolve: !prev, improved, streak: dailyStreak() });
     const wave = calm.matches ? 0 : 380 + S.n * 60;
     if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
@@ -1013,11 +1046,22 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       if (S !== game) return;
       const streak = key === dayKey() ? dailyStreak() : 0;
       showOverlay("Daily Patch solved!", `All ${S.n} moles found in ${fmtTime(used)}.${streak > 1 ? ` 🔥 ${streak}-day streak!` : " Come back tomorrow for a new garden."}`,
-        [["Share", () => shareText(dailyShareText(key)), false, true], ["Home", () => showView("home"), true]],
+        [["Share", () => shareText(dailyShareText(key)), false, true],
+         ...(offerRemind ? [["Remind me", askRemind, true, true]] : []),
+         ["Home", () => showView("home"), true]],
         { kept: S.lives, best: improved });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
     }, wave);
+  }
+  // the soft ask, from the first Daily Patch win card; iOS asks for permission only if the player says yes here
+  async function askRemind() {
+    progress.remindAsked = true; saveProgress(); track("reminder_ask", {});
+    const ok = await Remind.allowed(true);
+    track("reminder_answer", { granted: ok });
+    const btn = [...$("ovBtns").children].find(b => b.textContent === "Remind me");
+    if (ok) { settings.remind = true; saveProgress(); Remind.sync(); if (btn) { btn.textContent = "Reminder on ✓"; btn.disabled = true; } }
+    else { say("Notifications are off for Mole Patch. You can turn them on in iPhone Settings."); btn?.remove(); }
   }
   function lose(t, msg) {
     S.over = true;
@@ -1038,6 +1082,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (ghost ? " ghost" : "");
       b.textContent = label; b.onclick = () => { Sfx.play("ui"); if (!keep) hideOverlay(); fn(); }; box.appendChild(b);
     });
+    $("overlay").classList.toggle("many", btns.length > 2);
     $("overlay").hidden = false; box.firstChild.focus();
   }
   function hideOverlay() { $("overlay").hidden = true; }
@@ -1262,7 +1307,10 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   $("play").onclick = () => { showView("game"); newGame(nextLevel()); };
   $("daily").onclick = () => { showView("game"); newGame(dayKey()); };
   // a new day can start while the app sits in the background
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "home") renderHome(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) Remind.sync(); // plan reminders from the latest state
+    else if (view === "home") renderHome();
+  });
 
   // ---------- progress (kept in this browser only) ----------
   const KEY = "molepatch.progress.v1";
@@ -1271,7 +1319,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   if (!progress.best || typeof progress.best !== "object") progress.best = {}; // a damaged save can't stop the game
   if (!progress.daily || typeof progress.daily !== "object" || Array.isArray(progress.daily)) progress.daily = {}; // { "2026-12-14": { lives, secs } }
   if (!progress.settings || typeof progress.settings !== "object") delete progress.settings;
-  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, classic: false }, progress.settings);
+  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, classic: false, remind: false }, progress.settings);
   progress.settings = settings;
   const garden = () => !settings.classic;
   document.documentElement.classList.toggle("garden", garden());
@@ -1367,6 +1415,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   function openSettings() {
     for (const [id, key] of Object.entries(SWITCHES)) $(id).checked = settings[key];
     $("rowHaptics").hidden = !Native.isNative;
+    $("rowRemind").hidden = !Remind.plugin(); $("sRemind").checked = settings.remind;
     disarmReset();
     $("settings").hidden = false; Sfx.play("ui"); $("setClose").focus();
   }
@@ -1374,6 +1423,12 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   function disarmReset() { clearTimeout(resetArmed); resetArmed = null; $("sReset").textContent = "Reset progress"; }
   ["gearHome", "gearLevels", "gearGame"].forEach(id => $(id).onclick = openSettings);
   $("setClose").onclick = closeSettings;
+  $("sRemind").addEventListener("change", async () => {
+    const on = $("sRemind").checked;
+    if (on && !(await Remind.allowed(true))) { $("sRemind").checked = false; say("Turn on notifications for Mole Patch in iPhone Settings first."); return; }
+    settings.remind = on; progress.remindAsked = true; saveProgress(); Remind.sync(); Sfx.play("toggle");
+    track("setting_change", { setting: "remind", on });
+  });
   $("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("settings").hidden) closeSettings(); });
   for (const [id, key] of Object.entries(SWITCHES)) $(id).addEventListener("change", () => {

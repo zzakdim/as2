@@ -2,4 +2,5 @@ What's new in Mole Patch:
 
 • Daily Patch: a new garden every day, the same for everyone. Small on Monday, big by the weekend. Unlocks after level 2
 • Keep a daily streak going and share your time with friends, spoiler-free
+• Optional daily reminder when a new garden is ready
 • Fits small screens better, and your progress is safer
