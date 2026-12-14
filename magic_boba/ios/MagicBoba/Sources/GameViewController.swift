@@ -22,6 +22,7 @@ import StoreKit
 /// | `showGameCenter` | —                       | Game Center dashboard                          |
 /// | `privacyChoices` | —                       | Google consent form (EEA ad privacy choices)   |
 /// | `openURL`        | `url`                   | opens privacy/support pages in Safari          |
+/// | `share`          | `text`                  | iOS share sheet with the player's Daily Brew result |
 ///
 /// Native → game calls go through `window.BobaNative` (`adResult`, `pause`, `resume`,
 /// `entitlements`, `purchaseResult`, `price`, `privacyOptions`, `cloudSave`, `pad`, `dailyRank`).
@@ -187,6 +188,18 @@ final class GameViewController: UIViewController {
             Consent.showPrivacyOptions(from: self)
         case "openURL":
             if let text = body["url"] as? String, let url = URL(string: text), url.scheme == "https" { UIApplication.shared.open(url) }
+        case "share":
+            guard let text = body["text"] as? String, !text.isEmpty, presentedViewController == nil else { return }
+            let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+            sheet.completionWithItemsHandler = { activity, completed, _, _ in
+                Analytics.shared.log(completed ? "share_done" : "share_cancel", ["kind": "daily", "activity": activity?.rawValue ?? ""])
+            }
+            if let pop = sheet.popoverPresentationController { // iPad: anchor the popover to the middle of the screen
+                pop.sourceView = view
+                pop.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
+                pop.permittedArrowDirections = []
+            }
+            present(sheet, animated: true)
         default:
             break
         }

@@ -650,6 +650,7 @@
   <div class="win-guest" id="winGuest" aria-hidden="true" hidden></div>
   <div id="winText" class="tip"></div>
   <div class="drec" id="dailyRec" hidden></div>
+  <button id="winShare" hidden style="margin-top:8px">Share result</button>
   <div class="earn">🪙 +<span id="earnN">0</span></div>
   <div class="tip" id="tipLine"></div>
   <button id="winNext">Next level ›</button>
@@ -1672,6 +1673,8 @@ async function celebrate() {
       (firstBrewToday ? '' : ' · already brewed today');
   }
   renderDailyRecord(daily);
+  $('winShare').hidden = !daily;
+  shareMoves = daily ? { date: level.date, moves, opt, clean } : null;
   $('earnN').textContent = 0;
   $('tipLine').textContent = ''; $('tipLine').className = 'tip';
   const starEls = [...$('stars').children];
@@ -1769,6 +1772,24 @@ function winNext() {
 // Going to the map from the win card first moves the board on to the next level, so backing out
 // of the map never lands on a finished board with nothing to do.
 $('winLevels').onclick = () => { A.tap(); afterInterstitial(winLevels); };
+// Daily Brew result for the share sheet: no spoilers, just the day, moves, medal, streak and the App Store link.
+const APP_URL = 'https://apps.apple.com/app/id6843879695';
+let shareMoves = null;
+function dailyShareText(r) {
+  const day = new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const medal = r.clean ? ['', ' 🥈', ' 🥇'][medalOf(r.moves, r.opt) - 1] : '';
+  const streak = dailyRecord().streak;
+  return `Magic Boba Daily Brew · ${day}\n🧋 ${r.moves} moves (fewest possible ${r.opt})${medal}` +
+    (streak > 1 ? `\n🔥 ${streak}-day streak` : '') + `\n${APP_URL}`;
+}
+// The app opens the iOS share sheet; a browser uses the Web Share API, or copies the text.
+async function shareText(text) {
+  track('share_open', { kind: 'daily' });
+  if (Native.has) return Native.post('share', { text });
+  try { if (navigator.share) return await navigator.share({ text }); } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast('Result copied. Paste it anywhere to share.'); } catch { toast('Sharing isn\'t available here.'); }
+}
+$('winShare').onclick = () => { A.tap(); if (shareMoves) shareText(dailyShareText(shareMoves)); };
 function winLevels() {
   if (idx >= 0) load(Math.min(idx + 1, LEVELS.length - 1)); else if (idx === DAILY) load(Math.min(Save.get().current, unlockedUpTo())); else $('win').classList.remove('show');
   screenStack = ['titleScreen']; showScreen('levelsScreen');

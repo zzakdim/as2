@@ -201,6 +201,12 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     assert.deepStrictEqual(sent, [{ type: 'dailyScore', board: 'boba.daily_moves', value: opt, day: +today.replaceAll('-', '') }], 'a clean win goes to the daily leaderboard, tagged with the day');
     assert.match(await p.textContent('#dailyRec'), /🥇 Perfect × 1/);
     assert.match(await p.textContent('#dailyRec'), /🔥 1-day streak/);
+    // Share sends a spoiler-free result with the App Store link to the iOS share sheet.
+    assert.ok(await p.isVisible('#winShare'));
+    await p.evaluate(() => $('winShare').click());
+    const shared = await p.evaluate(() => window.__native.filter((m) => m.type === 'share'));
+    assert.strictEqual(shared.length, 1);
+    assert.match(shared[0].text, new RegExp(`^Magic Boba Daily Brew · \\w+ \\d+\\n🧋 ${opt} moves \\(fewest possible ${opt}\\) 🥇\\nhttps://apps\\.apple\\.com/app/id6843879695$`));
     // The app answers with ranks: live for today, final for an earlier day.
     await p.evaluate((d) => { BobaNative.dailyRank({ day: +d.replaceAll('-', ''), rank: 2, total: 40, final: false }); BobaNative.dailyRank({ day: 20261130, rank: 1, total: 55, final: true }); BobaNative.dailyRank({ day: 20261130, rank: 4, total: 60, final: false }); }, today);
     const rec = await p.textContent('#dailyRec');
