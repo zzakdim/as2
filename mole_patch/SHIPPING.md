@@ -44,6 +44,7 @@ and one command uploads it.
 4. **Host `site/`** anywhere static (GitHub Pages, Netlify, your domain). Fill in the contact email and date in
    `privacy.html` and `support.html` first. Put the two URLs in `.env`.
 5. **AdMob** (admob.google.com): add an iOS app, then two **Rewarded** ad units, "Hint" and "Sniff". Then:
+   Add one **Interstitial** unit too, "Between levels", for `ADMOB_INTERSTITIAL_UNIT` (leave it empty for no between-level ads).
    - Put the IDs in `fastlane/.env`: `ADMOB_APP_ID` (the **app** ID) and `ADMOB_HINT_UNIT` / `ADMOB_SNIFF_UNIT`
      (the two **ad unit** IDs). `fastlane beta` writes them into the build and turns test mode off; without them it
      builds with Google's test ads and says so. Nothing to edit in `index.html` or `Info.plist`.

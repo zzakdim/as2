@@ -1012,7 +1012,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     S.over = true; render(); Native.haptic("success");
     const before = progress.best[S.level] || 0, improved = before > 0 && S.lives > before;
     track("level_win", { ...runStats(), _value: S.elapsed, firstClear: before === 0, improved });
-    progress.best[S.level] = Math.max(before, S.lives); saveProgress();
+    progress.best[S.level] = Math.max(before, S.lives); saveProgress(); countWinForAds();
     const wave = calm.matches ? 0 : 380 + S.n * 60;
     if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
       const c = m.parentElement; m.style.setProperty("--wd", `${+c.dataset.y * 60}ms`); m.classList.add("cheer");
@@ -1022,8 +1022,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     setTimeout(() => {
       if (S !== game) return;
       showOverlay(WIN_TITLES[S.level % WIN_TITLES.length], `All ${S.n} moles found in ${Math.floor(used / 60)}:${String(used % 60).padStart(2, "0")}.`,
-        S.level < LAST_LEVEL ? [["Next level", () => newGame(S.level + 1)], ["Levels", () => showView("levels"), true]]
-                             : [["Levels", () => showView("levels")], ["Play again", () => newGame(S.level), true]],
+        S.level < LAST_LEVEL ? [["Next level", afterAd(game, () => newGame(game.level + 1))], ["Levels", afterAd(game, () => showView("levels")), true]]
+                             : [["Levels", afterAd(game, () => showView("levels"))], ["Play again", afterAd(game, () => newGame(game.level)), true]],
         { kept: S.lives, best: improved });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
@@ -1034,6 +1034,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     const key = S.level, prev = progress.daily[key], used = S.elapsed, game = S;
     const improved = !!prev && (S.lives > prev.lives || (S.lives === prev.lives && used < prev.secs));
     if (!prev || improved) { progress.daily[key] = { lives: S.lives, secs: used }; saveProgress(); }
+    countWinForAds();
     progress.remindHour = Math.min(20, Math.max(8, new Date().getHours())); saveProgress(); Remind.sync();
     const offerRemind = Native.isNative && !!Native.plugins.LocalNotifications && !settings.remind && !progress.remindAsked;
     track("daily_win", { ...runStats(), _value: used, day: key, today: key === dayKey(), firstSolve: !prev, improved, streak: dailyStreak() });
@@ -1048,7 +1049,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       showOverlay("Daily Patch solved!", `All ${S.n} moles found in ${fmtTime(used)}.${streak > 1 ? ` 🔥 ${streak}-day streak!` : " Come back tomorrow for a new garden."}`,
         [["Share", () => shareText(dailyShareText(key)), false, true],
          ...(offerRemind ? [["Remind me", askRemind, true, true]] : []),
-         ["Home", () => showView("home"), true]],
+         ["Home", afterAd(game, () => showView("home")), true]],
         { kept: S.lives, best: improved });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
@@ -1100,10 +1101,43 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     testing: true,
     hint: { unit: "ca-app-pub-3940256099942544/1712485313", count: 1 },
     sniff: { unit: "ca-app-pub-3940256099942544/1712485313", count: 2 },
+    interstitial: { unit: "ca-app-pub-3940256099942544/4411468910" }, // empty: no between-level ads
   };
+  // Between-level ads, kept fair: none until level 10 is cleared, at most one every 3 wins and 3 minutes, only as the
+  // player leaves a win card (never mid-puzzle or over the celebration), and never after a level where they already
+  // watched a rewarded ad. The browser and web versions show none.
+  const INTERSTITIAL = { fromLevel: 10, every: 3, gapMs: 3 * 60000 };
+  let interstitialReady = null;
+  function preloadInterstitial() {
+    if (!AD_CONFIG.interstitial.unit) return null;
+    interstitialReady = Native.plugins.AdMob.prepareInterstitial({ adId: AD_CONFIG.interstitial.unit, isTesting: AD_CONFIG.testing, npa: true }).then(() => true, () => false);
+    return interstitialReady;
+  }
+  function interstitialDue(game) {
+    return Native.isNative && !!Native.plugins.AdMob && !!AD_CONFIG.interstitial.unit && cleared(INTERSTITIAL.fromLevel)
+      && !game.adHints && !game.sniffs && (progress.sinceAd || 0) >= INTERSTITIAL.every && Date.now() - (progress.lastAd || 0) >= INTERSTITIAL.gapMs;
+  }
+  // count a win toward the next between-level ad (only once ads have started)
+  function countWinForAds() { if (cleared(INTERSTITIAL.fromLevel)) { progress.sinceAd = (progress.sinceAd || 0) + 1; saveProgress(); } }
+  // wraps a win card's way out: plays the ad first when one is due, then carries on
+  function afterAd(game, fn) {
+    return async () => {
+      if (interstitialDue(game)) {
+        let shown = false;
+        try {
+          await setupAds();
+          if (await (interstitialReady || preloadInterstitial())) { await Native.plugins.AdMob.showInterstitial(); shown = true; }
+        } catch { }
+        interstitialReady = null; preloadInterstitial();
+        if (shown) { progress.sinceAd = 0; progress.lastAd = Date.now(); saveProgress(); }
+        track("ad_interstitial", { shown, level: lvlTag(game.level) });
+      }
+      fn();
+    };
+  }
   let adsSetup = null, adReady = null; // adReady: { placement, loaded: Promise<boolean> } (the SDK holds one rewarded ad at a time)
   // The app does not track: it never asks for App Tracking Transparency and requests non-personalized ads only (npa).
-  function startAds() { return setupAds().then(() => preloadAd("hint")).catch(() => {}); }
+  function startAds() { return setupAds().then(() => { preloadAd("hint"); preloadInterstitial(); }).catch(() => {}); }
   function setupAds() { // once per launch: start the SDK, then show Google's privacy consent form where the law requires it
     return adsSetup ||= (async () => {
       const A = Native.plugins.AdMob;
@@ -1335,6 +1369,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       const days = (data.daily && typeof data.daily === "object") ? data.daily : {};
       for (const k in days) { const a = progress.daily[k], b = days[k]; if (b && b.lives > 0 && (!a || b.lives > a.lives || (b.lives === a.lives && b.secs < a.secs))) progress.daily[k] = b; }
       Object.assign(settings, data.settings || {});
+      if (data.lastAd > (progress.lastAd || 0)) progress.lastAd = data.lastAd;
     } catch { return; }
     document.documentElement.classList.toggle("garden", garden()); // a restored Classic look applies right away
     if (S) requestAnimationFrame(drawBedLines);

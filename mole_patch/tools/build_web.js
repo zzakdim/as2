@@ -44,6 +44,12 @@ if (hint && sniff) {
   const before = out;
   out = out.replace(/(hint: \{ unit: ")[^"]+(")/, `$1${hint}$2`).replace(/(sniff: \{ unit: ")[^"]+(")/, `$1${sniff}$2`).replace("testing: true,", "testing: false,");
   if (out === before || out.includes("testing: true,")) throw new Error("Could not insert AdMob IDs: AD_CONFIG in index.html changed shape; update tools/build_web.js");
+  // Between-level ads need their own interstitial unit; without one the release build shows none (never Google's test unit).
+  const inter = (process.env.ADMOB_INTERSTITIAL_UNIT || "").trim();
+  const before2 = out;
+  out = out.replace(/(interstitial: \{ unit: ")[^"]*(")/, `$1${inter}$2`);
+  if (out === before2 && inter) throw new Error("Could not insert the interstitial unit: AD_CONFIG in index.html changed shape; update tools/build_web.js");
+  console.log(inter ? "AdMob: between-level ads on" : "AdMob: no ADMOB_INTERSTITIAL_UNIT in fastlane/.env, so no between-level ads");
   console.log("AdMob: using your ad units, test mode off");
 } else {
   console.log("AdMob: Google's TEST ad units (set ADMOB_HINT_UNIT and ADMOB_SNIFF_UNIT in fastlane/.env for real ads)");
