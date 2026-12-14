@@ -1823,9 +1823,14 @@ $('vial').onclick = () => {
 };
 $('adCancel').onclick = () => { clearInterval(adTimer); $('ad').classList.remove('show'); A.tap(); track('ad_cancel', { id: level.id }); };
 $('hint').onclick = () => {
-  const sol = Boba.solve(level, 200000, state);
+  // The exact search is quick on most boards but runs out of room on some big ones (about 1 Daily
+  // Brew in 5 froze for seconds, then wrongly said Stuck). The fast best-first search finds a way
+  // in a few milliseconds there, nearly always as short.
+  let sol = Boba.solve(level, 20000, state);
+  if (sol.solvable === null) sol = Boba.solveAny(level, 300000, state);
   if (sol.solvable && sol.path.length) { hintCups = sol.path[0]; sel = null; hinted = true; render(); }
-  else $('meta').insertAdjacentHTML('beforeend', '<br><b style="color:var(--warn)">Stuck! Undo, restart, or grab a vial.</b>');
+  else $('meta').insertAdjacentHTML('beforeend', sol.solvable === false ? '<br><b style="color:var(--warn)">Stuck! Undo, restart, or grab a vial.</b>'
+    : '<br><b style="color:var(--warn)">No hint found here. Try undo or a vial.</b>');
 };
 
 
