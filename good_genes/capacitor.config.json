@@ -1,0 +1,10 @@
+{
+  "appId": "com.bonepile.goodgenes",
+  "appName": "Good Genes",
+  "webDir": "www",
+  "backgroundColor": "#16133a",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true
+  }
+}

@@ -42,3 +42,11 @@ Color B, Coat L and Ears U are on from the start. Red E, Spots S, Dilute D, Blue
 The Genalyzer (levels 1 to 5, bought with banked coins) reads 2 genes per scan at first, then 4, then all, then adds a scan a week, then deep scan.
 
 Saved between seasons in localStorage: `gg-genes`, `gg-gz`, `gg-bank`, `gg-best`, `gg-codex`. The season in progress is `gg-run`.
+
+## iOS app (Capacitor)
+
+- `capacitor.config.json`: bundle ID `com.bonepile.goodgenes`. `ios/` was made with `npx cap add ios` (Swift Package Manager, no CocoaPods).
+- `www/js/native.js`: haptics, native Share, and a copy of every `gg-*` save key in Preferences (restored if iOS clears localStorage).
+- `tools/make-icons.cjs` redraws the app icon and splash from the pup renderer.
+- Shipping uses `shipping-kit/` (`ship.config.json`, `scripts/ship/`, `fastlane/`). Before the first ship: create the app in App Store Connect, put its Apple ID in `ship.config.json` → `ascAppId`, and pick the signing team once in Xcode (`npm run ios:open`).
+- On the Mac: `npm install && npx cap sync ios && npm run ios:setup`, then build from Xcode.
