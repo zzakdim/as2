@@ -62,6 +62,12 @@
     { id: 'saddle', name: 'Dark saddle', f: (l) => { l.marks = [...l.marks, 'saddle']; l.dark = l.dark || '#2e2730'; } },
     { id: 'wink', name: 'Cheeky wink', f: (l) => { l.eyes = 'wink'; l.mouth = 'smug'; } },
     { id: 'topknot', name: 'Topknot bow', f: (l) => { l.marks = [...l.marks, 'topknot']; } },
+    { id: 'tan', name: 'Tan points', f: (l) => { l.marks = [...l.marks, 'tricolor']; l.rust = '#c9712e'; } },
+    { id: 'urajiro', name: 'Cream belly', f: (l) => { l.marks = [...l.marks, 'urajiro']; } },
+    { id: 'wrinkles', name: 'Wrinkly face', f: (l) => { l.marks = [...l.marks, 'wrinkles']; } },
+    { id: 'sleepy', name: 'Sleepy eyes', f: (l) => { l.eyes = 'sleepy'; } },
+    { id: 'fold', name: 'Folded ears', f: (l) => { l.ears = 'fold'; } },
+    { id: 'squish', name: 'Squishy nose', f: (l) => { l.muzzle = 'flat'; } },
   ];
 
   // Locked genes are still carried, hidden, but they don't show until the gene is discovered or unlocked.

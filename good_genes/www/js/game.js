@@ -160,10 +160,13 @@ const PERKS = [
   { id: 'match', name: 'Matchmaker', text: 'Every family pays 3 extra coins.' },
   { id: 'patient', name: 'Patient families', text: 'Families wait 2 more weeks before leaving.' },
   { id: 'farm', name: 'Sunny farm', text: 'Parents can have 5 litters before they retire.' },
-  { id: 'friend', name: 'New friend', text: 'A new pup with papers joins your kennel right now.', repeat: true },
+  { id: 'groomer', name: 'Groomer', text: 'Extra fur points pay double.' },
+  { id: 'scout', name: 'Busy town', text: 'Four families wait at a time instead of three.' },
+  { id: 'discount', name: 'Kind landlord', text: 'Kennel bills cost a quarter less.' },
+  { id: 'friend', name: 'New friend', text: 'A new founder pup joins your kennel right now.', repeat: true },
 ];
 const BILL_WEEKS = [3, 6, 9], BILLS = [6, 16, 32];
-const nextBill = () => { const i = BILL_WEEKS.findIndex((w) => w >= S.week); return i < 0 ? null : { week: BILL_WEEKS[i], amount: BILLS[i] }; };
+const nextBill = () => { const i = BILL_WEEKS.findIndex((w) => w >= S.week); return i < 0 ? null : { week: BILL_WEEKS[i], amount: Math.round(BILLS[i] * (S.perks.discount ? 0.75 : 1)) }; };
 function earn(n) { S.coins += n; S.earned += n; }
 const WEEKS = 10, STAR_AT = [60, 120, 200], BIS_REWARD = 40;
 let S;
@@ -297,7 +300,7 @@ function makeRequest(hard) {
   return { id: 'r' + (++uid), who: pick(FAMILIES.filter((f) => !taken.has(f))), type, wishes: chosen.map((w) => w.id), reward: hard ? BIS_REWARD : reward,
     left: T.left + (S.perks.patient ? 2 : 0), gradeMult: T.gradeMult || 1 };
 }
-function refillRequests() { while (S.requests.length < 3) S.requests.push(makeRequest(false)); }
+function refillRequests() { while (S.requests.length < (S.perks.scout ? 4 : 3)) S.requests.push(makeRequest(false)); }
 
 function startRun() {
   S.kennel = S.draftSel.map((id) => S.draft.find((p) => p.id === id));
@@ -430,7 +433,7 @@ function removePup(p, why) {
   render();
 }
 // What a family pays for this pup: its price, plus extra fur points, the wild bonus and the Matchmaker perk.
-const fee = (r, p) => r.reward + Math.round(gradeBonus(r, p) * (r.gradeMult || 1) * REP_PAY[repLevel() - 1]) + (S.perks.match ? 3 : 0) + (p.quirk ? 3 : 0);
+const fee = (r, p) => r.reward + Math.round(gradeBonus(r, p) * (r.gradeMult || 1) * (S.perks.groomer ? 2 : 1) * REP_PAY[repLevel() - 1]) + (S.perks.match ? 3 : 0) + (p.quirk ? 3 : 0);
 // The five fur gene pairs count as one gene for the Genalyzer.
 const scanGroups = () => ACTIVE().filter((g) => !g.grade || g.k === 'F1').map((g) => (g.grade ? FUR : [g.k]));
 function test(pupId) {
@@ -503,6 +506,7 @@ function buyLab(i) {
 }
 function takePerk(id) {
   S.perks[id] = true;
+  if (id === 'scout') refillRequests();
   if (id === 'friend') {
     if (S.kennel.length >= kennelCap()) S.perks.kennel = true;
     S.kennel.push(makePup(randomFounderGenes(), { founder: true, color: pick(FAMILY_COLORS) }));
@@ -530,7 +534,7 @@ function reqCard(r, isBis) {
     <header>${portrait(r.who)}<h3>${esc(r.who)}</h3><span class="rw">${coin}${r.reward}</span></header>
     ${r.type && TYPES[r.type].label ? `<p class="type t-${r.type}"><b>${TYPES[r.type].label}</b> ${TYPES[r.type].note}</p>` : ''}
     <div class="wishes">${r.wishes.map((id) => chip(id)).join('')}</div>
-    ${o}${r.wishes.some((id) => W[id].min) ? `<div class="odds">Pays ${coin}${Genes.GRADE_BONUS * (r.gradeMult || 1)} more for every fur point above</div>` : ''}<footer>${isBis ? (S.bisDone ? 'Won!' : 'Enter any time before week 10 ends') : `Waits ${r.left} more week${r.left === 1 ? '' : 's'}`}</footer>
+    ${o}${r.wishes.some((id) => W[id].min) ? `<div class="odds">Pays ${coin}${Math.round(Genes.GRADE_BONUS * (r.gradeMult || 1) * (S.perks.groomer ? 2 : 1) * REP_PAY[repLevel() - 1])} more for every fur point above</div>` : ''}<footer>${isBis ? (S.bisDone ? 'Won!' : 'Enter any time before week 10 ends') : `Waits ${r.left} more week${r.left === 1 ? '' : 's'}`}</footer>
   </article>`;
 }
 function pupCard(p, opts) {
