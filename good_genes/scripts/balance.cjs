@@ -19,12 +19,13 @@ const mode = process.argv[3] === 'all' ? 'devall' : 'devreset';
     q(`[data-act=${mode}]`).click();
     const out = [];
     for (let run = 0; run < n; run++) {
+      if (q('[data-act=gohome]')) q('[data-act=gohome]').click();
       if (q('[data-act=again]')) q('[data-act=again]').click();
       if (!q('[data-act=draft]')) { localStorage.removeItem('gg-run'); location.reload(); return out; }
       for (let i = 0; i < 3; i++) qa('[data-act=draft]')[i].click();
       q('[data-act=start]').click();
       let found = null, guard = 0;
-      while (!q('[data-act=again]') && guard++ < 500) {
+      while (!q('[data-act=gohome]') && guard++ < 500) {
         if (q('.found')) found = q('.found b').textContent.replace(/^New gene discovered: |!$/g, '');
         if (q('[data-act=perk]')) { q('[data-act=perk]').click(); continue; }
         if (q('.litter')) {
