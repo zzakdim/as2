@@ -51,7 +51,16 @@ button { font-family: inherit; color: inherit; }
 .wordmark span { color: var(--accent); }
 .tagline { font-size: 19px; color: var(--ink2); margin: 10px 0 28px; font-style: italic; }
 .fan { position: relative; width: 220px; height: 150px; margin: 6px auto 26px; }
-.fan .card { position: absolute; left: 68px; top: 14px; width: 84px; height: 108px; transform-origin: 50% 140%; }
+.fan .card { position: absolute; left: 68px; top: 14px; width: 84px; height: 108px; transform-origin: 50% 140%; animation: bob 3.6s ease-in-out infinite; }
+.fan .card .w { font-size: 16px; padding-left: 8px; padding-right: 8px; }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+.postmark { position: absolute; right: 38px; bottom: 60px; width: 60px; height: 60px; border-radius: 50%; border: 3px double currentColor; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: var(--display); font-weight: 800; line-height: 1; background: rgba(255,250,240,.6); transform: rotate(-12deg) scale(2.4); opacity: 0; animation: postmark .45s cubic-bezier(.3,1.6,.5,1) .45s forwards; pointer-events: none; }
+.postmark b { font-size: 19px; } .postmark small { font-size: 8.5px; letter-spacing: .8px; margin-top: 2px; }
+.postmark.t2 { color: #b8860b; } .postmark.t1 { color: #7d8290; } .postmark.t0 { color: var(--accent); }
+@keyframes postmark { to { transform: rotate(-12deg) scale(1); opacity: .92; } }
+#winTitle { animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
 .fan { flex: none; } /* never squeezed: a squeezed fan spills its cards over the Play button */
 @media (max-height: 600px) { /* iPhone SE with Display Zoom and other short screens */
   .wordmark { font-size: 52px; }
@@ -99,7 +108,7 @@ button { font-family: inherit; color: inherit; }
 #game { padding-top: var(--safe-top); }
 #table { position: relative; flex: 1; margin: 0 auto; width: 100%; max-width: 520px; touch-action: none; }
 .slot { position: absolute; border-radius: 10px; border: 2px dashed rgba(42,41,51,.35); display: flex; align-items: center; justify-content: center; text-align: center; color: rgba(42,41,51,.5); font-size: calc(13px * var(--fs)); padding: 6px; line-height: 1.2; }
-.slot.col { border-style: solid; border-color: rgba(42,41,51,.12); background: rgba(255,255,255,.18); }
+.slot.col { border-color: rgba(42,41,51,.2); background: none; }
 .tray { position: absolute; border-radius: 10px; overflow: hidden; background: var(--card); border: 2px solid var(--line); display: flex; flex-direction: column; box-shadow: 0 3px 0 rgba(42,41,51,.15); }
 .tray .band { color: #fff; font-weight: 700; padding: 6px 6px 5px; font-size: calc(13.5px * var(--fs)); line-height: 1.12; text-align: center; min-height: 40%; display: flex; align-items: center; justify-content: center; letter-spacing: .2px; }
 .tray .count { text-align: center; font-weight: 700; font-size: calc(18px * var(--fs)); padding-top: 4px; }
@@ -1339,6 +1348,7 @@ function track(name, props = {}) {
 
 // ==== helpers ================================================================================
 let toastT = 0;
+function replay(el) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
 const SCREENS = ['title', 'trips', 'game'];
 let shownScreen = null;
@@ -1398,7 +1408,7 @@ const Game = {
   startDaily() {
     const lv = Daily.level();
     if (!lv) return toast('No daily puzzle today. Try again later.');
-    this.start(lv);
+    return this.start(lv);
   },
 
   title() {
@@ -1862,9 +1872,11 @@ const Game = {
     const ch = chapterOf(n);
     const idx = (n - 1) % 10;
     const got = PACK.levels.filter((l) => l.chapter === ch.id && sv.done[l.n]).length;
-    $('winTitle').textContent = ['Lovely!', 'Well sorted!', 'Splendid!', 'Neatly done!', 'Bravo!'][n % 5];
+    $('winTitle').textContent = ['Lovely!', 'Well sorted!', 'Splendid!', 'Neatly done!', 'Bravo!'][n % 5]; replay($('winTitle'));
     $('winCard').innerHTML = Postcards.svg(ch.id, PACK.levels.filter((l) => l.chapter === ch.id).map((l) => !!sv.done[l.n]), firstTime ? got - 1 : -1) +
-      `<div class="cap"><b>${ch.name}</b><span>${got} of 10 stamps</span></div>`;
+      `<div class="cap"><b>${ch.name}</b><span>${got} of 10 stamps</span></div>` +
+      `<div class="postmark t${tier}" aria-hidden="true"><b>${n}</b><small>${['SORTED', 'SILVER', 'GOLD'][tier]}</small></div>`;
+    setTimeout(() => Sound.play('stamp'), 520);
     $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips. Fewer than 3 earns silver.`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}. No slips earns gold.`, 'Gold stamp · no slips!'][tier];
     const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
     $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
@@ -1884,7 +1896,7 @@ const Game = {
     track('level_win', { level: 'daily', day: key, slips: this.slips, streak: k, hints: this.hints, rewinds: this.rewinds, stamp: ['plain', 'silver', 'gold'][tier],
       secs: Math.round((Date.now() - this.t0) / 1000), _value: Math.round((Date.now() - this.t0) / 1000) });
     Sound.play('win'); haptic('win');
-    $('winTitle').textContent = 'Daily puzzle solved!';
+    $('winTitle').textContent = 'Daily puzzle solved!'; replay($('winTitle'));
     $('winCard').innerHTML = dailyCard(sv, k);
     $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}`, 'Gold stamp · no slips!'][tier];
     const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
@@ -1935,12 +1947,13 @@ function renderTitle() {
   $('playSub').textContent = allDone ? 'Every trip finished. More on the way!' : `${chapterOf(n).name} · Level ${n}`;
   const fan = $('fan');
   if (!fan.childElementCount) {
-    const words = [['Fruit', 0], ['plum', -1], ['pear', -1], ['fig', -1]];
-    const rot = [-18, -6, 6, 18];
+    const words = [['Birds', 0], ['owl', -1], ['wren', -1], ['robin', -1]];
+    const rot = [-14, -5, 5, 14], dx = [-75, -25, 25, 75];
     words.forEach(([w, cat], k) => {
       const el = document.createElement('div');
       el.className = 'card' + (cat === 0 ? ' cat' : '');
-      el.style.transform = `translateX(${rot[k] * 2.2}px) rotate(${rot[k]}deg)`; el.style.transition = 'none'; el.style.cursor = 'default';
+      el.style.transform = `translateX(${dx[k]}px) rotate(${rot[k]}deg)`; el.style.transition = 'none'; el.style.cursor = 'default';
+      el.style.animationDelay = `${-k * 0.45}s`; el.setAttribute('aria-hidden', 'true');
       el.innerHTML = cat === 0 ? `<div class="band" style="background:${INKS[0]}">${w}</div><div class="n">3 words</div>` : `<div class="w">${w}</div>`;
       fan.appendChild(el);
     });
@@ -2005,6 +2018,8 @@ $('ver').textContent = window.__KINDRED_VERSION__ ? 'v' + window.__KINDRED_VERSI
 syncSettings();
 renderTitle();
 show('title');
+// First launch: straight into level 1 (the coach explains the rest), so a new player is playing within a second.
+if (!navigator.webdriver && !Object.keys(Save.get().done || {}).length && !Object.keys(Save.get().daily || {}).length) Game.start(1);
 Native.post('ready');
 track('app_open');
 // test hooks

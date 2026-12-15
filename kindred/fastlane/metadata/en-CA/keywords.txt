@@ -1,1 +1,1 @@
-word,solitaire,category,associations,card,puzzle,sort,brain,connect,groups,relaxing,large,print
+associations,connect,groups,puzzle,brain,relaxing,large,print,vocabulary,trivia,daily,offline,themes

@@ -8,7 +8,7 @@ answers you type into App Store Connect by hand.
 - **Languages:** English (US, UK, Australia, Canada). The words are English only.
 
 ## App Privacy ("nutrition label")
-Same as Magic Boba: assumes AdMob on, no analytics SDK.
+Assumes AdMob on. If the TelemetryDeck app ID is filled in, also declare Usage Data › Product Interaction (analytics, not linked, not tracking).
 - **Data used to track you:** none (no ATT prompt).
 - **Data linked to you:** none.
 - **Data collected by Google AdMob:** copy what Google's current App Store data disclosure for the Mobile Ads SDK
@@ -19,5 +19,5 @@ Same as Magic Boba: assumes AdMob on, no analytics SDK.
 Expected rating **4+**. Not the Kids category (it forbids AdMob).
 
 ## Screenshots
-`store/screenshots/*.jpg`, 6.9" iPhone (1320 × 2868). Regenerate: `node kindred/store/make_screenshots.js`.
+`store/screenshots/*.jpg`, 6 shots, 6.9" iPhone (1320 × 2868): play, tricky words, daily puzzle, trips, big words, fair. Regenerate: `node kindred/store/make_screenshots.js`.
 Remove Ads review screenshot: `store/iap/remove-ads.png`.

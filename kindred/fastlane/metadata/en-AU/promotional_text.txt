@@ -1,1 +1,1 @@
-Sort word cards into their categories, solitaire style. Big, clear type, no move limits, and a free undo whenever you want it.
+A new daily puzzle every day, plus 80 levels across 8 trips. Sort word cards into their categories, solitaire style: big, clear words, no move limits, free undo.

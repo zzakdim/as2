@@ -20,15 +20,17 @@ const playUntil = async (p, n, steps) => p.evaluate(async ([n, steps]) => {
 
 const SHOTS = [
   { file: '1-play.png', title: 'Sort the words\nthat belong together', sub: 'A calm word game, played like solitaire',
-    setup: async (p) => { await playUntil(p, 23, 14); } },
-  { file: '2-bigwords.png', title: 'Big, clear words', sub: 'Easy on the eyes, with an extra large setting',
-    setup: async (p) => { await p.evaluate(() => { const sv = window.__kindred.Save.get(); sv.settings.xl = true; }); await p.evaluate(() => document.body.classList.add('xl')); await playUntil(p, 33, 10); } },
-  { file: '3-tricky.png', title: 'Clever categories,\ntricky words', sub: 'Is Jupiter a Greek god? Not quite.',
+    setup: async (p) => { await playUntil(p, 23, 7); await p.waitForTimeout(1100); } },
+  { file: '2-tricky.png', title: 'Clever categories,\ntricky words', sub: 'Is Jupiter a Greek god? Not quite.',
     setup: async (p) => { await p.evaluate(() => { const sv = window.__kindred.Save.get(); sv.settings.xl = false; document.body.classList.remove('xl'); }); await playUntil(p, 29, 400); await p.waitForTimeout(1400); } },
+  { file: '3-daily.png', title: 'A new puzzle\nevery day', sub: 'Keep your streak going',
+    setup: async (p) => { await p.evaluate(async () => { const { Game, E, Save } = window.__kindred; const sv = Save.get(); document.getElementById('winBg').classList.remove('show'); sv.daily = {}; const t = new Date(); for (let i = 1; i <= 5; i++) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - i); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); sv.daily[k] = i % 3 ? 2 : 1; } await Game.startDaily(); }); await p.waitForTimeout(1500); await p.evaluate(async () => { const { Game, E } = window.__kindred; for (let i = 0; i < 400 && !E.isWon(Game.st); i++) { const r = E.solve({ ...Game.level, trays: Game.st.trays.length }, 80000, Game.st); for (const m of E.realMoves(Game.st, r.path[0])) { if (m[0] === 'draw') Game.draw(); else Game.move(m); } } }); await p.waitForTimeout(1600); } },
   { file: '4-trips.png', title: 'Take a trip', sub: 'Every level adds to the postcard',
     setup: async (p) => { await p.evaluate(() => { const sv = window.__kindred.Save.get(); sv.unlocked = 26; for (let n = 1; n <= 25; n++) { sv.done[n] = true; } sv.stamps = {}; for (let n = 1; n <= 25; n++) sv.stamps[n] = n % 4 ? 2 : 1; document.getElementById('winBg').classList.remove('show'); window.__kindred.Game.level = null; document.getElementById('tripsBtn').click(); }); await p.waitForTimeout(300); await p.evaluate(() => { document.getElementById('tripList').scrollTop = 980; }); } },
-  { file: '5-fair.png', title: 'No move limits.\nFree undo.', sub: 'Stuck? Hint shows a good next move',
-    setup: async (p) => { await playUntil(p, 45, 8); await p.evaluate(() => [...document.querySelectorAll('.tool')][1].click()); await p.waitForTimeout(900); } },
+  { file: '5-bigwords.png', title: 'Big, clear words', sub: 'Easy on the eyes, with an extra large setting',
+    setup: async (p) => { await p.evaluate(() => { const sv = window.__kindred.Save.get(); sv.settings.xl = true; }); await p.evaluate(() => document.body.classList.add('xl')); await playUntil(p, 33, 10); } },
+  { file: '6-fair.png', title: 'No move limits.\nFree undo.', sub: 'Stuck? Hint shows a good next move',
+    setup: async (p) => { await p.evaluate(() => { window.__kindred.Save.get().settings.xl = false; document.body.classList.remove('xl'); }); await playUntil(p, 45, 8); await p.evaluate(() => [...document.querySelectorAll('.tool')][1].click()); await p.waitForTimeout(900); } },
 ];
 
 (async () => {
@@ -39,7 +41,7 @@ const SHOTS = [
   await p.evaluate(() => { localStorage.clear(); });
   await p.reload();
   // hide the simulated-ad toast and the AD badge text from test runs
-  await p.addStyleTag({ content: '.toast{display:none!important}' });
+  await p.addStyleTag({ content: '.toast{display:none!important} .tool .ad{display:none!important}' });
   const raw = [];
   for (const s of SHOTS) {
     await s.setup(p);
