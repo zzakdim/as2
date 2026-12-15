@@ -144,6 +144,18 @@ h2 small{color:var(--muted);font-size:14px}
 .pvc{flex:0 0 112px;background:var(--panel);border-radius:14px;padding:8px;text-align:center;display:grid;gap:2px;align-content:start}
 .pvc .art{height:80px}.pvc .art svg{width:100%;height:100%}.pvc b{font:700 18px var(--display);color:var(--gold)}.pvc small{font-size:12px;color:var(--muted);font-weight:700}
 .pvc.more{align-content:center;min-height:120px}
+
+.req header .ppl{width:34px;height:34px;flex:none;background:var(--well);border-radius:50%}
+.req header h3{flex:1}
+#sendoff{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(10,8,30,.45)}
+#sendoff[hidden]{display:none}
+.so-card{background:var(--panel);border:2px solid var(--accent);border-radius:22px;padding:16px 18px;display:grid;gap:10px;justify-items:center;text-align:center;max-width:300px}
+.so-card b{font:600 19px var(--display)}
+.so-row{display:flex;align-items:center;gap:6px}.so-row .art{width:96px;height:96px}.so-row .art svg{width:100%;height:100%}.so-row .ppl{width:72px;height:72px;background:var(--well);border-radius:50%}
+.so-heart svg{width:30px;height:30px}
+#sendoff.on .so-card{animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}#sendoff.on .so-heart{animation:beat .7s ease-in-out .3s 2}
+#sendoff.on .so-row .art{animation:hop .5s ease-out .15s}
+@keyframes beat{50%{transform:scale(1.35)}}@keyframes hop{40%{transform:translate(10px,-12px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .al.sm{width:20px;height:24px;font-size:13px;margin-right:1px;border-radius:6px}
 .pairs{display:inline-flex;margin-right:5px}
