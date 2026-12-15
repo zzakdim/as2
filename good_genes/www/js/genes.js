@@ -14,7 +14,8 @@
     { k: 'B', name: 'Color', dom: 'B', rec: 'b', domW: 'black', recW: 'chocolate' },
     { k: 'D', name: 'Dilute', dom: 'D', rec: 'd', domW: 'rich color', recW: 'soft color' },
     { k: 'S', name: 'Spots', dom: 'S', rec: 's', domW: 'solid', recW: 'spotted' },
-    { k: 'L', name: 'Coat', dom: 'L', rec: 'l', domW: 'short coat', recW: 'fluffy coat' },
+    // Fur is graded: five gene pairs, and every long copy adds a point, from 0 (sleek) to 10 (a walking cloud).
+    ...[1, 2, 3, 4, 5].map((i) => ({ k: 'F' + i, name: 'Fur', dom: 'F', rec: 'f', domW: 'long fur', recW: 'short fur', grade: 'fur' })),
     { k: 'U', name: 'Ears', dom: 'U', rec: 'u', domW: 'pointy ears', recW: 'floppy ears' },
     { k: 'N', name: 'Eyes', dom: 'N', rec: 'n', domW: 'brown eyes', recW: 'blue eyes' },
     { k: 'Z1', name: 'Size A', dom: 'Z', rec: 'z', domW: 'big', recW: 'small', add: true },
@@ -23,8 +24,11 @@
     { k: 'W', name: 'Wild', dom: '~', rec: '-', domW: 'wild', recW: 'tame', rare: true },
   ];
   const G = Object.fromEntries(GENES.map((g) => [g.k, g]));
+  const FUR = ['F1', 'F2', 'F3', 'F4', 'F5'];
+  // Bonus coins for every fur point above what a family asked for.
+  const GRADE_BONUS = 2;
   // New players start with three genes. The Gene Lab unlocks the rest between seasons with banked coins.
-  const START_GENES = ['B', 'L', 'U'];
+  const START_GENES = ['B', ...FUR, 'U'];
   const LAB = [
     { genes: ['E'], name: 'Red', text: 'Red and golden coats, and a gene that hides black.', cost: 30 },
     { genes: ['S'], name: 'Spots', text: 'White coats with patches.', cost: 45 },
@@ -64,9 +68,10 @@
   function phen(g) {
     const hom = (k) => on(k) && g[k][0] === G[k].rec && g[k][1] === G[k].rec;
     const ee = hom('E'), bb = hom('B'), dd = hom('D');
+    const fur = FUR.reduce((n, k) => n + g[k].filter((a) => a === 'F').length, 0);
     const coat = ee ? (dd ? 'cream' : 'red') : bb ? (dd ? 'lilac' : 'chocolate') : (dd ? 'blue' : 'black');
     const size = on('Z1') ? [...g.Z1, ...g.Z2].filter((a) => a === 'Z').length : 2;
-    return { coat, spotted: hom('S'), fluffy: hom('L'), floppy: hom('U'), blue: hom('N'), size, sparkle: on('X') && g.X.includes('*'), wild: on('W') && g.W.includes('~') };
+    return { coat, spotted: hom('S'), fur, furBand: fur <= 2 ? 0 : fur <= 5 ? 1 : fur <= 7 ? 2 : 3, fluffy: fur >= 6, floppy: hom('U'), blue: hom('N'), size, sparkle: on('X') && g.X.includes('*'), wild: on('W') && g.W.includes('~') };
   }
   // Would this genotype show a locked gene, if that gene were on? Returns the gene key or null.
   function hiddenShow(g) {
@@ -83,8 +88,9 @@
     { id: 'blue', text: 'Blue coat', d: 2, coat: 1, t: (p) => p.coat === 'blue', need: ['d'] },
     { id: 'cream', text: 'Cream', d: 3, coat: 1, t: (p) => p.coat === 'cream', need: ['e', 'd'] },
     { id: 'lilac', text: 'Lilac', d: 4, coat: 1, t: (p) => p.coat === 'lilac', need: ['b', 'd'] },
-    { id: 'fluffy', text: 'Fluffy', d: 2, grp: 'coat', t: (p) => p.fluffy, need: ['l'] },
-    { id: 'short', text: 'Short coat', d: 1, grp: 'coat', t: (p) => !p.fluffy },
+    // Graded wishes: a minimum, and a bonus for every point above it.
+    ...[4, 5, 6, 7, 8, 9].map((min) => ({ id: 'fur' + min, text: `Fur ${min}+`, d: Math.max(1, min - 4), grp: 'coat', grade: 'fur', min, t: (p) => p.fur >= min })),
+    { id: 'furshort', text: 'Short fur (3 or less)', d: 2, grp: 'coat', t: (p) => p.fur <= 3 },
     { id: 'floppy', text: 'Floppy ears', d: 1, grp: 'ears', t: (p) => p.floppy, need: ['u'] },
     { id: 'pointy', text: 'Pointy ears', d: 1, grp: 'ears', t: (p) => !p.floppy },
     { id: 'spotted', text: 'Spotted', d: 2, grp: 'spots', t: (p) => p.spotted, need: ['s'] },
@@ -94,13 +100,12 @@
   ];
   const W = Object.fromEntries(WISHES.map((w) => [w.id, w]));
   // Gene wishes need proof: the pup's copies of that gene must be known (papers or a DNA test).
-  const ALLELE_GENE = { e: 'E', b: 'B', d: 'D', s: 'S', l: 'L', u: 'U', n: 'N', z: 'Z1', '~': 'W' };
+  const ALLELE_GENE = { e: 'E', b: 'B', d: 'D', s: 'S', f: 'F1', u: 'U', n: 'N', z: 'Z1', '~': 'W' };
   const carrier = (k) => (ph, g) => g && g[k].includes(G[k].rec) && g[k].includes(G[k].dom);
   const pure = (k) => (ph, g) => g && g[k][0] === G[k].dom && g[k][1] === G[k].dom;
   WISHES.push(
     { id: 'wild', text: 'Wild quirk', d: 3, grp: 'wild', t: (p) => p.wild, need: ['~'], rep: 2 },
     { id: 'c-b', text: 'Carries chocolate', d: 3, grp: 'gB', gene: 'B', t: carrier('B'), need: ['b'], rep: 2 },
-    { id: 'c-l', text: 'Carries fluffy', d: 3, grp: 'gL', gene: 'L', t: carrier('L'), need: ['l'], rep: 2 },
     { id: 'c-n', text: 'Carries blue eyes', d: 3, grp: 'gN', gene: 'N', t: carrier('N'), need: ['n'], rep: 2 },
     { id: 'c-s', text: 'Carries spots', d: 3, grp: 'gS', gene: 'S', t: carrier('S'), need: ['s'], rep: 2 },
     { id: 'p-u', text: 'Pure pointy ears', d: 3, grp: 'gU', gene: 'U', t: pure('U'), rep: 3 },
@@ -118,13 +123,15 @@
       // A locked gene is the same in every pup, so it never changes a look.
       if (!on(gene.k) && gene.rare) { g[gene.k] = ['-', '-']; continue; }
       if (gene.rare) { g[gene.k] = ['-', gene.k === 'W' && rand() < 0.15 ? '~' : '-']; continue; }
-      const recP = gene.add ? 0.5 : 0.42;
+      const recP = gene.grade ? 0.55 : gene.add ? 0.5 : 0.42;
       g[gene.k] = [0, 0].map(() => (rand() < recP ? gene.rec : gene.dom));
     }
     return g;
   }
 
-  const lookKey = (p) => [p.ph.coat, p.ph.spotted, p.ph.fluffy, p.ph.floppy, p.ph.blue, p.ph.size].join('|');
+  const lookKey = (p) => [p.ph.coat, p.ph.spotted, p.ph.furBand, p.ph.floppy, p.ph.blue, p.ph.size].join('|');
+  // Extra coins a pup earns on a request for beating its graded minimums.
+  const gradeBonus = (req, p) => req.wishes.reduce((n, id) => n + (W[id].min ? Math.max(0, p.ph.fur - W[id].min) * GRADE_BONUS : 0), 0);
   // What the player knows of each gene copy: [allele|null, allele|null]. Founders and tested pups know everything.
   function knowledge(p) {
     const out = {};
@@ -143,7 +150,8 @@
     if (ph.coat === 'chocolate' || ph.coat === 'lilac') setAll('B', 'b'); else if (ph.coat === 'black' || ph.coat === 'blue') showDom('B');
     if (['blue', 'lilac', 'cream'].includes(ph.coat)) setAll('D', 'd'); else showDom('D');
     ph.spotted ? setAll('S', 's') : showDom('S');
-    ph.fluffy ? setAll('L', 'l') : showDom('L');
+    if (ph.fur === 0) FUR.forEach((k) => setAll(k, 'f'));
+    if (ph.fur === 10) FUR.forEach((k) => setAll(k, 'F'));
     ph.floppy ? setAll('U', 'u') : showDom('U');
     ph.blue ? setAll('N', 'n') : showDom('N');
     if (ph.size === 0) { setAll('Z1', 'z'); setAll('Z2', 'z'); }
@@ -158,27 +166,38 @@
   // A genotype consistent with what is known (unknown copies filled in at random, rejecting ones that break the look).
   function guessGenes(p) {
     const kn = knowledge(p);
-    for (let tries = 0; tries < 60; tries++) {
+    for (let tries = 0; tries < 400; tries++) {
       const g = {};
       for (const gene of GENES) g[gene.k] = kn[gene.k].map((a) => a || (gene.rare ? '-' : rand() < 0.5 ? gene.dom : gene.rec));
       const ph = phen(g);
-      if (lookKey({ ph }) === lookKey(p) && ph.sparkle === p.ph.sparkle && ph.wild === p.ph.wild) return g;
+      if (lookKey({ ph }) === lookKey(p) && ph.fur === p.ph.fur && ph.sparkle === p.ph.sparkle && ph.wild === p.ph.wild) return g;
     }
     return p.g; // never shown; only a fallback
   }
 
   // Exact chance that a puppy of these genotypes fits a set of wishes (mutations aside).
+  // Genes are inherited independently, so wishes that share no genes are worked out separately and multiplied.
   function exactOdds(gm, gd, wishes) {
-    const keys = GENES.map((g) => g.k);
-    let total = 0;
-    const child = {};
-    (function rec(i, pr) {
-      if (i === keys.length) { if (wishes.every((id) => W[id].t(phen(child), child))) total += pr; return; }
-      const k = keys[i];
-      const used = wishes.some((id) => geneUse(id).includes(k));
-      if (!used) { child[k] = [gm[k][0], gd[k][0]]; rec(i + 1, pr); return; }
-      for (const a of gm[k]) for (const b of gd[k]) { child[k] = [a, b]; rec(i + 1, pr / 4); }
-    })(0, 1);
+    const groups = [];
+    for (const id of wishes) {
+      const genes = new Set(geneUse(id));
+      const hit = groups.filter((gr) => [...gr.genes].some((k) => genes.has(k)));
+      const merged = { ids: [id, ...hit.flatMap((gr) => gr.ids)], genes: new Set([...genes, ...hit.flatMap((gr) => [...gr.genes])]) };
+      hit.forEach((gr) => groups.splice(groups.indexOf(gr), 1));
+      groups.push(merged);
+    }
+    let total = 1;
+    for (const gr of groups) {
+      const keys = [...gr.genes], child = {};
+      for (const gene of GENES) child[gene.k] = [gm[gene.k][0], gd[gene.k][0]];
+      let p = 0;
+      (function rec(i, pr) {
+        if (i === keys.length) { if (gr.ids.every((id) => W[id].t(phen(child), child))) p += pr; return; }
+        const k = keys[i];
+        for (const a of gm[k]) for (const b of gd[k]) { child[k] = [a, b]; rec(i + 1, pr / 4); }
+      })(0, 1);
+      total *= p;
+    }
     return total;
   }
   function geneUse(id) {
@@ -186,7 +205,7 @@
     if (w.coat) return ['E', 'B', 'D'];
     if (w.gene) return [w.gene];
     if (w.grp === 'wild') return ['W'];
-    return { coat: ['L'], ears: ['U'], spots: ['S'], eyes: ['N'], size: ['Z1', 'Z2'] }[w.grp];
+    return { coat: FUR, ears: ['U'], spots: ['S'], eyes: ['N'], size: ['Z1', 'Z2'] }[w.grp];
   }
   // One puppy's genes from two parents, with the chance of a mutation. boost multiplies mutation odds.
   function inherit(gm, gd, boost) {
@@ -204,7 +223,7 @@
   }
 
   const Genes = {
-    GENES, G, START_GENES, LAB, COATS, SIZES, QUIRKS, WISHES, W, ALLELE_GENE,
+    GENES, G, FUR, GRADE_BONUS, gradeBonus, START_GENES, LAB, COATS, SIZES, QUIRKS, WISHES, W, ALLELE_GENE,
     unlocked, setUnlocked, on, ACTIVE, setRng,
     phen, hiddenShow, lookKey, proven, looksOk, wishOk, needsProof,
     knowledge, fullyKnown, guessGenes, exactOdds, geneUse, randomFounderGenes, inherit,

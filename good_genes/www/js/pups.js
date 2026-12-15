@@ -142,7 +142,18 @@
     }
   }
 
+  // Good Genes: l.fluff (0 to 1) grows a scalloped ring of fur around the head, from a light fringe to a full mane.
+  function fluffRing(l, L, cx, cy, rx, ry, from, to) {
+    const f = l.fluff, n = Math.round(12 + 10 * f), r = 3 + 6 * f, pts = [];
+    for (let k = 0; k <= n; k++) {
+      const a = from + ((to - from) * k) / n;
+      pts.push([cx + Math.cos(a) * (rx + 7 * f), cy + Math.sin(a) * (ry + 6 * f)]);
+    }
+    return pts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + 1).toFixed(1)}" fill="${l.fur}" ${L}/>`).join('') +
+      pts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${l.fur}"/>`).join('');
+  }
   function maneSvg(l, L) {
+    if (l.fluff != null) return l.fluff > 0 ? fluffRing(l, L, 60, 46, 27, 22, 0, Math.PI * 2) : '';
     if (!l.mane) return '';
     const pts = [];
     for (let k = 0; k < 16; k++) {
@@ -321,6 +332,7 @@
   function tailSvg(l, line) {
     const fur = l.fur;
     const stroke = (d, w) => `<path d="${d}" fill="none" stroke="${line}" stroke-width="${w + 3.4}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${fur}" stroke-width="${w}" stroke-linecap="round"/>`;
+    if (l.fluff != null && l.tail === 'plume') return stroke('M86 96 C104 96 110 78 104 66', 6 + 10 * l.fluff);
     switch (l.tail) {
       case 'curl': return stroke('M86 92 C104 92 108 72 97 70 C89 69 89 80 97 80', 7);
       case 'plume': return stroke('M86 96 C104 96 110 78 104 66', 11);
@@ -395,6 +407,7 @@
       <g filter="url(#pb-wob)">
         <g transform="${bodyT}">
           ${tailSvg(l, line)}
+          ${l.fluff > 0.3 ? fluffRing(Object.assign({}, l, { fluff: (l.fluff - 0.3) / 0.7 * 0.6 }), L, 60, 90, 25, 18, Math.PI * 1.05, Math.PI * 1.95) : ''}
           <path d="M31 106 C25 80 37 63 60 63 C83 63 95 80 89 106 Q60 113 31 106 Z" fill="${l.fur}" ${L}/>
           ${bodyMarks(l)}
           <ellipse cx="45" cy="106" rx="8.5" ry="5.2" fill="${l.fur}" ${L}/><ellipse cx="75" cy="106" rx="8.5" ry="5.2" fill="${l.fur}" ${L}/>

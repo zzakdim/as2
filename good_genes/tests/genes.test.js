@@ -43,7 +43,7 @@ test('carrier x carrier gives about one recessive puppy in four', () => {
 test('exact odds match Punnett squares', () => {
   assert.equal(exactOdds(geno({ B: 'Bb' }), geno({ B: 'Bb' }), ['chocolate']), 0.25);
   assert.equal(exactOdds(geno({ B: 'Bb' }), geno({ B: 'bb' }), ['chocolate']), 0.5);
-  assert.equal(exactOdds(geno({ L: 'Ll' }), geno({ L: 'Ll' }), ['fluffy', 'black']), 0.25);
+  assert.equal(exactOdds(geno({ U: 'Uu' }), geno({ U: 'Uu' }), ['floppy', 'black']), 0.25);
   assert.equal(exactOdds(geno({ E: 'Ee', B: 'Bb' }), geno({ E: 'Ee', B: 'Bb' }), ['chocolate']), 0.75 * 0.25);
   assert.equal(exactOdds(geno({ B: 'Bb' }), geno({ B: 'Bb' }), ['c-b']), 0.5);
 });
@@ -64,7 +64,7 @@ test('mutations only touch unlocked genes', () => {
     const { g, mutation } = inherit(geno(), geno(), 50);
     assert.deepEqual(g.X, ['-', '-']);
     assert.deepEqual(g.W, ['-', '-']);
-    if (mutation) assert.match(mutation, /^(Color|Coat|Ears) gene changed$/);
+    if (mutation) assert.match(mutation, /^(Color|Fur|Ears) gene changed$/);
   }
 });
 
@@ -73,23 +73,43 @@ test('a puppy shows what it can prove from its look and its parents', () => {
   const dad = pup(geno({ B: 'BB' }), { tested: new Set(ALL) });
   const kid = pup(geno({ B: 'bB' }), { parents: [mom, dad] });
   assert.deepEqual(knowledge(kid).B, ['b', 'B'], 'got b from mom, so the black look means B from dad');
-  const loner = pup(geno({ L: 'Ll' }));
-  const kn = knowledge(loner).L;
-  assert.equal(kn.filter((a) => a === 'L').length, 1);
-  assert.ok(kn.includes(null), 'the second coat copy is unknown');
-  assert.deepEqual(knowledge(pup(geno({ L: 'll' }))).L, ['l', 'l'], 'a fluffy look proves both copies');
+  const loner = pup(geno({ U: 'Uu' }));
+  const kn = knowledge(loner).U;
+  assert.equal(kn.filter((a) => a === 'U').length, 1);
+  assert.ok(kn.includes(null), 'the second ear copy is unknown');
+  assert.deepEqual(knowledge(pup(geno({ U: 'uu' }))).U, ['u', 'u'], 'floppy ears prove both copies');
 });
 
 test('gene wishes need proof', () => {
-  const req = { wishes: ['c-l'] };
-  const p = pup(geno({ L: 'Ll' }));
+  const req = { wishes: ['c-n'] };
+  const p = pup(geno({ N: 'Nn' }));
   assert.equal(wishOk(req, p), false);
   assert.equal(needsProof(req, p), true);
-  p.tested.add('L');
+  p.tested.add('N');
   assert.equal(wishOk(req, p), true);
 });
 
 test('guessed genes always fit the look', () => {
-  const p = pup(geno({ B: 'Bb', L: 'll', U: 'Uu', E: 'Ee' }));
+  const p = pup(geno({ B: 'Bb', F1: 'FF', F2: 'Ff', F3: 'fF', U: 'Uu', E: 'Ee' }));
   for (let i = 0; i < 50; i++) assert.equal(lookKey({ ph: phen(guessGenes(p)) }), lookKey(p));
+});
+
+test('fur is graded from 0 to 10 and pays a bonus above the minimum', () => {
+  const f = (n) => { const o = {}; Genes.FUR.forEach((k, i) => { const c = Math.max(0, Math.min(2, n - i * 2)); o[k] = 'F'.repeat(c) + 'f'.repeat(2 - c); }); return o; };
+  assert.equal(phen(geno(f(0))).fur, 0);
+  assert.equal(phen(geno(f(7))).fur, 7);
+  assert.equal(phen(geno(f(10))).fur, 10);
+  const req = { wishes: ['fur7'] };
+  assert.equal(wishOk(req, pup(geno(f(6)))), false);
+  assert.equal(Genes.gradeBonus(req, pup(geno(f(7)))), 0);
+  assert.equal(Genes.gradeBonus(req, pup(geno(f(10)))), 3 * Genes.GRADE_BONUS);
+});
+
+test('graded odds add up across the five fur pairs', () => {
+  // Every pair Ff x Ff: each puppy's fur is a sum of 10 coin flips, so fur 10 is 1 in 1024.
+  const het = {}; Genes.FUR.forEach((k) => { het[k] = 'Ff'; });
+  assert.equal(exactOdds(geno(het), geno(het), ['fur9']), 11 / 1024);
+  assert.equal(exactOdds(geno(het), geno(het), ['fur4']), 1 - (1 + 10 + 45 + 120) / 1024);
+  // Fur and coat color are separate genes, so their odds multiply.
+  assert.equal(exactOdds(geno({ ...het, B: 'Bb' }), geno({ ...het, B: 'Bb' }), ['fur9', 'chocolate']), (11 / 1024) * 0.25);
 });

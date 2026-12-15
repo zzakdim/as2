@@ -132,3 +132,6 @@ h2 small{color:var(--muted);font-size:14px}
 @media (max-width:460px){.wk{display:none}}
 @media (max-width:380px){.logo{font-size:19px}.top{gap:6px}#hud{gap:6px;font-size:13px}#hud b{font-size:15px}.grid,.litter{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.al.sm{width:20px;height:24px;font-size:13px;margin-right:1px;border-radius:6px}
+.pairs{display:inline-flex;margin-right:5px}
+.als.fur{white-space:normal;max-width:150px}
