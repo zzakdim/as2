@@ -63,6 +63,63 @@ function traitList(p) {
   return t;
 }
 
+// Likely puppies for a pair: sample many litters with a separate generator, so the season's own dice are never touched.
+const previewCache = new Map();
+function previewLooks(a, b) {
+  const key = [a.id, [...a.tested].join(''), b.id, [...b.tested].join(''), [...unlocked].join('')].join('|');
+  if (previewCache.has(key)) return previewCache.get(key);
+  const pr = window.GG.Rng.create([...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7));
+  Genes.setRng(() => pr.next());
+  const exact = fullyKnown(a) && fullyKnown(b), N = 320, groups = new Map();
+  let ga = a.g, gb = b.g;
+  for (let i = 0; i < N; i++) {
+    if (!exact && i % 8 === 0) { ga = fullyKnown(a) ? a.g : guessGenes(a); gb = fullyKnown(b) ? b.g : guessGenes(b); }
+    const g = {};
+    for (const gene of GENES) g[gene.k] = [ga[gene.k][pr.next() < 0.5 ? 0 : 1], gb[gene.k][pr.next() < 0.5 ? 0 : 1]];
+    const ph = phen(g), k = [ph.coat, ph.spotted, ph.floppy, ph.blue, ph.size].join('|');
+    const o = groups.get(k) || { ph, n: 0, lo: 10, hi: 0, furs: [] };
+    o.n++; o.lo = Math.min(o.lo, ph.fur); o.hi = Math.max(o.hi, ph.fur); o.furs.push(ph.fur);
+    groups.set(k, o);
+  }
+  Genes.setRng(rand);
+  const list = [...groups.values()].sort((x, y) => y.n - x.n);
+  const top = list.slice(0, 4).map((o, i) => {
+    const mid = o.furs.sort((x, y) => x - y)[o.furs.length >> 1];
+    return { pct: o.n / N, lo: o.lo, hi: o.hi, pup: { id: 'pv' + i, name: '', hash: 3 + i * 4, ph: Object.assign({}, o.ph, { fur: mid, sparkle: false, wild: false }) } };
+  });
+  const r = { exact, top, rest: list.slice(4).reduce((s, o) => s + o.n, 0) / N };
+  previewCache.set(key, r);
+  return r;
+}
+function previewView(a, b) {
+  const v = previewLooks(a, b);
+  const pct = (x) => (x < 0.01 ? '<1' : Math.round(x * 100)) + '%';
+  return `<section class="preview"><h2>Possible puppies <small>${v.exact ? 'from scanned genes' : 'best guess, scans make it exact'}</small></h2>
+    <div class="pv">${v.top.map((o) => {
+      const ph = o.pup.ph, t = [COATS[ph.coat].label];
+      if (ph.spotted) t.push('Spotted');
+      if (on('U')) t.push(ph.floppy ? 'Floppy' : 'Pointy');
+      if (ph.blue) t.push('Blue eyes');
+      if (on('Z1')) t.push(SIZES[ph.size]);
+      return `<div class="pvc"><div class="art">${art(o.pup)}</div><b>${v.exact ? '' : '~'}${pct(o.pct)}</b><small>${t.join(' · ')}<br>Fur ${o.lo === o.hi ? o.lo : `${o.lo} to ${o.hi}`}</small></div>`;
+    }).join('')}${v.rest > 0.005 ? `<div class="pvc more"><b>${pct(v.rest)}</b><small>other looks</small></div>` : ''}</div></section>`;
+}
+
+// First-season coach: one short tip at a time, until the first season ends or the player skips.
+function coachTip() {
+  if (store.get('gg-tut', false) || !S || S.draft || S.over || S.perkOffer) return '';
+  let t = '';
+  if (S.litter) {
+    const L = S.litter, left = L.pups.filter((p) => !L.done[p.id]);
+    t = left.length ? 'Puppies with a coin button match a family. Give them away for coins, or keep one with good genes as a future parent.' : 'All set! Tap Next week. Families wait a few weeks, so plan ahead.';
+  } else if (S.week === 1 || S.week === 2) {
+    const n = S.sel.length;
+    t = n === 0 ? 'Tap two pups to pair them. The heart badge counts the family wishes a pup already matches.' : n === 1 ? 'Now tap a partner. Pick one whose looks add what the families want.' : 'Check the possible puppies below, then tap Breed.';
+  } else if (S.week === 3) t = 'The kennel bill comes after week 3. Keep enough coins to pay it, or the season ends early.';
+  else if (S.week === 4) t = `The ${helix} button scans a pup's hidden genes. Scanned pairs show exact odds.`;
+  else return '';
+  return `<p class="coach"><span>${t}</span><button data-act="tutoff" aria-label="Hide tips">Hide tips</button></p>`;
+}
 const oddsCache = new Map();
 function odds(a, b, wishes) {
   const key = [a.id, [...a.tested].join(''), b.id, [...b.tested].join(''), ...wishes].join('|');
@@ -224,7 +281,7 @@ function startRun() {
   S.bis = makeRequest(true); S.bis.who = 'Best in Show';
   refillRequests();
   render();
-  toast('Pick two pups, then tap Breed.');
+  if (store.get('gg-tut', false)) toast('Pick two pups, then tap Breed.');
 }
 
 // ------------------------------------------------------------------ actions
@@ -344,6 +401,7 @@ function endWeek() {
 }
 function finishSeason(why) {
   S.over = true; S.why = why;
+  store.set('gg-tut', true);
   S.banked = S.coins;
   store.set('gg-bank', store.get('gg-bank', 0) + S.coins);
   const best = store.get('gg-best', 0);
@@ -442,12 +500,13 @@ function draw() {
   if (S.litter) { app.innerHTML = litterView(); S.litter.pups.forEach((p) => { p.shown = true; }); if (S.litter.found) S.litter.foundShown = true; return; }
   const sel = S.sel.map(byId).filter(Boolean);
   const rel = sel.length === 2 && related(sel[0], sel[1]);
-  app.innerHTML = `
-    ${(() => { const b = nextBill(); return b ? `<p class="bill${S.coins >= b.amount ? ' ok' : ''}">${coin} Kennel bill: <b>${b.amount}</b> coins after week ${b.week}. ${S.coins >= b.amount ? 'You can pay it.' : `You need ${b.amount - S.coins} more.`}</p>` : ''; })()}
+  app.innerHTML = `${coachTip()}
+    ${(() => { const b = nextBill(); return b ? `<p class="bill${S.coins >= b.amount ? ' ok' : ''}">${coin}<span>Kennel bill: <b>${b.amount}</b> coins after week ${b.week}. ${S.coins >= b.amount ? 'You can pay it.' : `You need ${b.amount - S.coins} more.`}</span></p>` : ''; })()}
     <h2>Families waiting <small>Kennel rep ${'★'.repeat(repLevel())}${'☆'.repeat(5 - repLevel())} · pay x${REP_PAY[repLevel() - 1]}</small></h2>
     <div class="reqs">${S.bisDone ? '' : reqCard(S.bis, true)}${S.requests.map((r) => reqCard(r)).join('')}</div>
     <h2>Your kennel <small>${S.kennel.length}/${kennelCap()}</small></h2>
     <div class="grid">${S.kennel.map((p) => pupCard(p)).join('')}</div>
+    ${sel.length === 2 && !rel ? previewView(sel[0], sel[1]) : ''}
     <div class="bar">
       <div class="pair">${[0, 1].map((i) => sel[i] ? `<div class="mini">${art(sel[i])}</div>` : '<div class="mini empty"></div>').join(`<span class="plus">${heart}</span>`)}</div>
       <button class="go" data-act="breed" ${sel.length === 2 && !rel ? '' : 'disabled'}>${rel ? 'They are family' : sel.length === 2 ? `Breed ${esc(sel[0].name)} + ${esc(sel[1].name)}` : 'Pick two pups'}</button>
@@ -456,7 +515,7 @@ function draw() {
 function litterView() {
   const L = S.litter, left = L.pups.filter((p) => !L.done[p.id]);
   const full = S.kennel.length >= kennelCap();
-  return `<section class="intro"><h1>${L.pups.length} puppies!</h1><p>${esc(L.parents[0].name)} and ${esc(L.parents[1].name)} had a litter. Give each puppy a home, or keep it as a future parent.</p>
+  return `${coachTip()}<section class="intro"><h1>${L.pups.length} puppies!</h1><p>${esc(L.parents[0].name)} and ${esc(L.parents[1].name)} had a litter. Give each puppy a home, or keep it as a future parent.</p>
     ${L.found ? `<div class="found${L.foundShown ? ' still' : ''}"><b>New gene discovered: ${esc(L.found.name)}!</b><span>${esc(L.found.pup.name)} got two hidden copies from its parents, and now the gene shows. Every pup carrying two copies shows it too, and families can ask for it. It stays unlocked for future seasons.</span></div>` : ''}</section>
     <div class="litter">${L.pups.map((p, i) => {
       const d = L.done[p.id];
@@ -567,6 +626,7 @@ document.addEventListener('click', (e) => {
     case 'next': endWeek(); window.scrollTo({ top: 0 }); break;
     case 'perk': takePerk(id); break;
     case 'again': newRun(); break;
+    case 'tutoff': store.set('gg-tut', true); render(); break;
     case 'how': $('#how').hidden = !$('#how').hidden; break;
     case 'lab': buyLab(+id); break;
     case 'gz': buyGz(); break;
