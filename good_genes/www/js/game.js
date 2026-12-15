@@ -330,6 +330,43 @@ function doBreed() {
   const end = 0.3 + pups.length * 0.22;
   if (found) snd('fanfare', end); else if (pups.some((p) => p.newLook || p.mutation)) snd('sparkle', end);
 }
+
+// Little family portraits, built from the name so a family always looks the same.
+const SKIN = ['#f6d2b8', '#e9b48f', '#c98d63', '#a36b45', '#7a4a2e', '#f1c9a5'];
+const HAIR = ['#2b1d14', '#5a3720', '#8a5a2b', '#c9873a', '#e8c66a', '#1c1c24', '#a33b2a'];
+const SHIRT = ['#ff8fab', '#62bdff', '#5fd98a', '#ffd04a', '#b48cff', '#ff9a5c'];
+const nameHash = (n) => [...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 11);
+function face(h, x, s, old, kid) {
+  const skin = SKIN[h % SKIN.length], hair = old ? '#d9d6e6' : HAIR[(h >>> 3) % HAIR.length], shirt = SHIRT[(h >>> 6) % SHIRT.length];
+  const style = (h >>> 9) % 4, y = kid ? 24 : 18, r = s;
+  const hairSvg = style === 0 ? `<path d="M${x - r} ${y} a${r} ${r} 0 0 1 ${2 * r} 0 q-${r} -${r * 0.35} -${2 * r} 0z" fill="${hair}"/>`
+    : style === 1 ? `<path d="M${x - r * 1.05} ${y + r * 0.5} a${r * 1.05} ${r * 1.1} 0 0 1 ${2.1 * r} 0 l0 ${r * 0.6} q-${r * 0.2} -${r * 0.9} -${r * 1.05} -${r * 1.1} q-${r * 0.85} ${r * 0.2} -${r * 1.05} ${r * 1.1}z" fill="${hair}"/>`
+    : style === 2 ? `<circle cx="${x}" cy="${y - r * 1.05}" r="${r * 0.45}" fill="${hair}"/><path d="M${x - r} ${y} a${r} ${r} 0 0 1 ${2 * r} 0 q-${r} -${r * 0.3} -${2 * r} 0z" fill="${hair}"/>`
+    : `<path d="M${x - r * 0.95} ${y - r * 0.2} q${r * 0.95} -${r * 1.3} ${r * 1.9} 0 q-${r * 0.95} -${r * 0.5} -${r * 1.9} 0z" fill="${hair}"/>`;
+  return `<path d="M${x - r * 1.2} 48 q0 -${r * 1.5} ${r * 1.2} -${r * 1.5} q${r * 1.2} 0 ${r * 1.2} ${r * 1.5}z" fill="${shirt}"/>
+    <circle cx="${x}" cy="${y}" r="${r}" fill="${skin}"/>${hairSvg}
+    <circle cx="${x - r * 0.35}" cy="${y + r * 0.1}" r="${r * 0.11}" fill="#2a1f2e"/><circle cx="${x + r * 0.35}" cy="${y + r * 0.1}" r="${r * 0.11}" fill="#2a1f2e"/>
+    <path d="M${x - r * 0.3} ${y + r * 0.45} q${r * 0.3} ${r * 0.3} ${r * 0.6} 0" stroke="#2a1f2e" stroke-width="${r * 0.1}" fill="none" stroke-linecap="round"/>`;
+}
+function portrait(who) {
+  if (who === 'Best in Show') return `<svg class="ppl" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8h20v8a10 10 0 0 1-20 0z" fill="#ffd04a"/><path d="M14 10h-5a5 5 0 0 0 5 8M34 10h5a5 5 0 0 1-5 8" stroke="#ffd04a" stroke-width="3" fill="none"/><rect x="21" y="25" width="6" height="9" fill="#e0a92a"/><rect x="15" y="34" width="18" height="6" rx="2" fill="#ffd04a"/></svg>`;
+  const h = nameHash(who), old = /Grandpa|Nana|Aunt/.test(who);
+  let faces;
+  if (/class/.test(who)) faces = [face(h, 11, 6, false, true), face(h >>> 2, 24, 6.5, false, true), face(h >>> 4, 37, 6, false, true)];
+  else if (/twins/.test(who)) faces = [face(h, 16, 8, false, true), face(h, 32, 8, false, true)];
+  else if (/^The /.test(who)) faces = [face(h, 18, 9.5), face(h >>> 5, 34, 7, false, true)];
+  else faces = [face(h, 24, 11, old)];
+  return `<svg class="ppl" viewBox="0 0 48 48" aria-hidden="true">${faces.join('')}</svg>`;
+}
+// A happy send-off when a puppy goes home.
+let sendT;
+function sendOff(p, who) {
+  const el = $('#sendoff');
+  if (!el) return;
+  el.innerHTML = `<div class="so-card"><div class="so-row"><div class="art">${art(p)}</div><span class="so-heart">${heart}</span>${portrait(who)}</div><b>${esc(p.name)} is going home${who === 'Best in Show' ? ' a champion!' : ` with ${esc(who)}!`}</b></div>`;
+  el.hidden = false; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(sendT); sendT = setTimeout(() => { el.hidden = true; }, 1900);
+}
 const byId = (id) => S.kennel.find((p) => p.id === id) || (S.litter && S.litter.pups.find((p) => p.id === id));
 
 function place(pupId, reqId) {
@@ -341,8 +378,8 @@ function place(pupId, reqId) {
   S.placed++;
   S.rep += reqId === 'bis' ? 3 : 1;
   if (repLevel() > before) { const msg = `Kennel reputation up! Pickier families now pay x${REP_PAY[repLevel() - 1]}.`; setTimeout(() => { toast(msg); snd('sparkle'); }, 1400); }
-  if (reqId === 'bis') { S.bisDone = true; S.best = p; snd('fanfare'); burst(`${p.name} wins Best in Show! +${r.reward + bonus} coins`); }
-  else { S.requests = S.requests.filter((x) => x !== r); snd('coin'); snd('woof', 0.15); burst(`${p.name} joins ${r.who}! Adoption fee +${r.reward + bonus}`); }
+  if (reqId === 'bis') { S.bisDone = true; S.best = p; sendOff(p, 'Best in Show'); snd('fanfare'); burst(`${p.name} wins Best in Show! +${r.reward + bonus} coins`); }
+  else { S.requests = S.requests.filter((x) => x !== r); sendOff(p, r.who); snd('coin'); snd('woof', 0.15); burst(`${p.name} joins ${r.who}! Adoption fee +${r.reward + bonus}`); }
   removePup(p, 'placed');
   sheetClose();
 }
@@ -461,7 +498,7 @@ function reqCard(r, isBis) {
     o = `<div class="odds"><b>${od.exact ? '' : '~'}${Math.round(od.p * 100)}%</b> chance per puppy${od.exact ? '' : ' (guess: scan both for exact)'}</div>`;
   }
   return `<article class="req${isBis ? ' bis' : ''}">
-    <header><h3>${esc(r.who)}</h3><span class="rw">${coin}${r.reward}</span></header>
+    <header>${portrait(r.who)}<h3>${esc(r.who)}</h3><span class="rw">${coin}${r.reward}</span></header>
     ${r.type && TYPES[r.type].label ? `<p class="type t-${r.type}"><b>${TYPES[r.type].label}</b> ${TYPES[r.type].note}</p>` : ''}
     <div class="wishes">${r.wishes.map((id) => chip(id)).join('')}</div>
     ${o}${r.wishes.some((id) => W[id].min) ? `<div class="odds">Pays ${coin}${Genes.GRADE_BONUS * (r.gradeMult || 1)} more for every fur point above</div>` : ''}<footer>${isBis ? (S.bisDone ? 'Won!' : 'Enter any time before week 10 ends') : `Waits ${r.left} more week${r.left === 1 ? '' : 's'}`}</footer>
@@ -644,6 +681,7 @@ document.addEventListener('click', (e) => {
     case 'devreset': Genes.setUnlocked(START_GENES); store.set('gg-genes', START_GENES); store.set('gg-bank', 0); gzLevel = 0; store.set('gg-gz', 0); toast('Back to 3 genes and an empty bank.'); break;
   }
 });
+document.addEventListener('pointerdown', (e) => { if (e.target.closest('#sendoff')) $('#sendoff').hidden = true; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sheetClose(); });
 gzLevel = Math.min(store.get('gg-gz', 0), GZ.length - 1);
 if (!loadRun()) newRun();
