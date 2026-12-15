@@ -184,6 +184,7 @@ const dailySeed = (date) => +date.replace(/-/g, '') * 7919 % 2147483647;
 const dailyGenes = (date) => [...START_GENES, ['E', 'D', 'S', 'N'][dailySeed(date) % 4]];
 const restoreGenes = () => Genes.setUnlocked(store.get('gg-genes', START_GENES));
 function newRun(seed, daily) {
+  atHome = false;
   usedNames = new Set(); uid = 0; oddsCache.clear(); previewCache.clear();
   const date = daily ? today() : null;
   if (daily) { Genes.setUnlocked(dailyGenes(date)); seed = dailySeed(date); } else restoreGenes();
@@ -563,6 +564,7 @@ function pupCard(p, opts) {
 function render() { draw(); saveRun(); }
 function draw() {
   const app = $('#app');
+  if (atHome) { $('#hud').innerHTML = ''; app.innerHTML = homeView(); return; }
   $('#hud').innerHTML = S && !S.draft ? `<span><small class="wk">Week&nbsp;</small><b>${Math.min(S.week, WEEKS)}</b>/${WEEKS}</span><span class="h">${coin}<b>${S.coins}</b></span><span title="Genalyzer scans">${helix}<b>${S.kits}</b></span>` : '';
   if (S.draft) {
     app.innerHTML = `<section class="intro"><h1>Pick 3 founders</h1>
@@ -630,23 +632,41 @@ function share() {
 }
 function endView() {
   const stars = STAR_AT.filter((x) => S.earned >= x).length;
-  const bank = store.get('gg-bank', 0);
-  const nextLab = LAB.findIndex((it) => !it.genes.every(on));
   return `<section class="end"><h1>${S.why ? 'Season ended early' : 'Season over'}</h1>
     ${S.why ? `<p class="why">${S.why} You keep every coin you earned.</p>` : ''}
     <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('')}</div>
     <p class="big">${coin}<b>${S.earned}</b> coins earned</p>
     ${S.best ? `<div class="champ"><div class="art">${art(S.best)}</div><p><b>${esc(S.best.name)}</b> won Best in Show</p></div>` : '<p>No pup won Best in Show this time.</p>'}
     <dl><div><dt>Puppies matched</dt><dd>${S.placed}</dd></div><div><dt>New looks found</dt><dd>${S.newLooks}</dd></div><div><dt>Mutations</dt><dd>${S.mutations}</dd></div><div><dt>Kennel rep</dt><dd>${'★'.repeat(repLevel())}</dd></div><div><dt>Coat Codex</dt><dd><button class="linkish" data-act="codex">${codex.size}/${CODEX_TOTAL}</button></dd></div><div><dt>Best season</dt><dd>${Math.max(S.prevBest, S.earned)}</dd></div></dl>
+    <p class="fine">${coin}${S.banked} coins went to your bank. Spend them on genes and Genalyzer upgrades at home.</p>
+    ${S.daily ? '<button class="share" data-act="share">Share my daily score</button>' : ''}<button class="go" data-act="gohome">Continue</button></section>`;
+}
+
+// Home: the bank, upgrades, the Codex and the Hall of Fame, between seasons.
+let atHome = false;
+function hofPup(h, i) {
+  const g = {};
+  for (const gene of GENES) g[gene.k] = h.g[gene.k] || [gene.rec, gene.rec];
+  return { id: 'hof' + i, name: h.name, g, hash: [...h.name].reduce((x, c) => x * 31 + c.charCodeAt(0), 7) >>> 0, ph: phen(g), founder: true, color: '#ffd04a' };
+}
+function homeView() {
+  const bank = store.get('gg-bank', 0), best = store.get('gg-best', 0), seasons = store.get('gg-seasons', 0);
+  const nextLab = LAB.findIndex((it) => !it.genes.every(on));
+  const hof = store.get('gg-hof', []);
+  return `<section class="home"><h1>Your kennel</h1>
+    <dl><div><dt>Bank</dt><dd>${coin}${bank}</dd></div><div><dt>Best season</dt><dd>${best}</dd></div><div><dt>Seasons</dt><dd>${seasons}</dd></div><div><dt>Coat Codex</dt><dd><button class="linkish" data-act="codex">${codex.size}/${CODEX_TOTAL}</button></dd></div></dl>
+    <div class="home-go"><button class="go" data-act="again">Start a season</button>${(() => { const d = store.get('gg-daily', null); return d && d.date === today() ? `<p class="daily-done">Today's daily: ${coin}${d.earned}. A new one comes tomorrow.</p>` : '<button class="daily-btn" data-act="daily">Play today\'s daily season</button>'; })()}</div>
     <section class="lab"><h2>Gene Lab <small>${coin}${bank} banked</small></h2>
       <p class="fine">Coins left after bills go to the bank. Unlock genes for more looks, pickier families and bigger fees.</p>
       ${LAB.map((it, i) => { const got = it.genes.every(on); return `<div class="labrow${got ? ' got' : ''}"><div><b>${it.name}</b><span>${it.text}</span></div>${got ? '<em>Unlocked</em>' : `<button data-act="lab" data-id="${i}" ${i === nextLab && bank >= it.cost ? '' : 'disabled'}>${coin}${it.cost}</button>`}</div>`; }).join('')}
     </section>
     <section class="lab"><h2>Genalyzer <small>Level ${gzLevel + 1} of ${GZ.length}</small></h2>
-      <p class="fine">Now: ${gz().genes >= 99 ? 'reads every gene' : `reads ${gz().genes} genes per scan`}, ${gz().scans} scans a week${gz().deep ? ', deep scan' : ''}.</p>
+      <p class="fine">Now: ${GZ[gzLevel].genes >= 99 ? 'reads every gene' : `reads ${GZ[gzLevel].genes} genes per scan`}, ${GZ[gzLevel].scans} scans a week${GZ[gzLevel].deep ? ', deep scan' : ''}.</p>
       ${GZ.slice(1).map((it, i) => { const lv = i + 1, got = gzLevel >= lv; return `<div class="labrow${got ? ' got' : ''}"><div><b>Level ${lv + 1}</b><span>${it.text}</span></div>${got ? '<em>Installed</em>' : `<button data-act="gz" ${lv === gzLevel + 1 && bank >= it.cost ? '' : 'disabled'}>${coin}${it.cost}</button>`}</div>`; }).join('')}
     </section>
-    ${S.daily ? '<button class="share" data-act="share">Share my daily score</button>' : ''}<button class="go" data-act="again">New season</button></section>`;
+    <section class="lab"><h2>Hall of Fame <small>${hof.length} champion${hof.length === 1 ? '' : 's'}</small></h2>
+      ${hof.length ? `<div class="hof">${hof.map((h, i) => `<div class="hofc"><div class="art">${art(hofPup(h, i))}</div><b>${esc(h.name)}</b></div>`).join('')}</div><p class="fine">Champions can show up as a sixth founder in later seasons.</p>` : '<p class="fine">Win Best in Show to put a pup here for good.</p>'}
+    </section></section>`;
 }
 
 // Gene sheet
@@ -745,6 +765,7 @@ document.addEventListener('click', (e) => {
     case 'next': endWeek(); window.scrollTo({ top: 0 }); break;
     case 'perk': takePerk(id); break;
     case 'again': newRun(); break;
+    case 'gohome': atHome = true; render(); window.scrollTo({ top: 0 }); break;
     case 'tutoff': store.set('gg-tut', true); render(); break;
     case 'snd': if (Sfx) { Sfx.setOn(!Sfx.isOn()); Sfx.unlock(); el.classList.toggle('off', !Sfx.isOn()); el.setAttribute('aria-pressed', Sfx.isOn()); snd('pick'); } break;
     case 'codex': openCodex(); break;
@@ -760,6 +781,6 @@ document.addEventListener('click', (e) => {
 document.addEventListener('pointerdown', (e) => { if (e.target.closest('#sendoff')) $('#sendoff').hidden = true; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sheetClose(); });
 gzLevel = Math.min(store.get('gg-gz', 0), GZ.length - 1);
-if (!loadRun()) newRun();
+if (!loadRun()) { if (store.get('gg-seasons', 0) > 0) { atHome = true; render(); } else newRun(); }
 if (Sfx && !Sfx.isOn()) { const b = $('[data-act=snd]'); if (b) { b.classList.add('off'); b.setAttribute('aria-pressed', 'false'); } }
 }
