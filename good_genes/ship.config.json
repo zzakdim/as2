@@ -1,0 +1,46 @@
+{
+  "_comment": "Good Genes shipping settings (shipping-kit). ascAppId is filled in once the app exists in App Store Connect.",
+  "appName": "Good Genes",
+  "bundleId": "com.bonepile.goodgenes",
+  "ascAppId": "",
+  "xcodeproj": "ios/App/App.xcodeproj",
+  "scheme": "App",
+  "outputName": "GoodGenes",
+  "minBuildNumber": 1,
+  "versionFiles": [
+    {
+      "file": "www/js/game.js",
+      "pattern": "const APP_VERSION = '([\\d.]+)'"
+    }
+  ],
+  "ship": {
+    "test": "npm test --silent",
+    "build": "",
+    "prepare": [],
+    "afterSync": [
+      "node scripts/ship/ios-setup.mjs >/dev/null"
+    ]
+  },
+  "ios": {
+    "iphoneOnly": true,
+    "portraitOnly": true,
+    "usesNonExemptEncryption": false,
+    "statusBar": "light",
+    "launchBackground": "#16133a",
+    "gameCenter": false,
+    "swiftFiles": []
+  },
+  "privacy": {
+    "tracking": false,
+    "trackingDomains": [],
+    "collected": [],
+    "apis": [
+      {
+        "type": "UserDefaults",
+        "reasons": [
+          "CA92.1"
+        ]
+      }
+    ]
+  }
+}

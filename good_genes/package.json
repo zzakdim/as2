@@ -2,11 +2,28 @@
   "name": "good-genes",
   "version": "0.1.0",
   "private": true,
-  "description": "Dog breeding roguelike with real-feeling genetics. Web core in www/, to be wrapped for iOS with Capacitor.",
+  "description": "Dog breeding genetics roguelike. Web core wrapped for iOS with Capacitor.",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "serve": "npx --yes http-server www -p 8080 -c-1",
     "build:preview": "node scripts/build-single.mjs",
-    "balance": "node scripts/balance.cjs"
+    "balance": "node scripts/balance.cjs",
+    "ios:add": "npx cap add ios",
+    "ios:sync": "npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "ship": "bash scripts/ship/ship.sh",
+    "iaps": "node scripts/ship/make-iaps.mjs",
+    "ios:setup": "node scripts/ship/ios-setup.mjs",
+    "bump": "node scripts/ship/bump-version.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.5.3",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/share": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.3"
   }
 }

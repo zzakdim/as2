@@ -4,9 +4,19 @@ const Pups = window.PB.Pups;
 const Genes = window.GG.Genes;
 const { GENES, G, FUR, gradeBonus, START_GENES, LAB, COATS, SIZES, QUIRKS, WISHES, W, ALLELE_GENE, unlocked, on, ACTIVE, phen, hiddenShow, lookKey, proven, wishOk, needsProof,
   knowledge, fullyKnown, guessGenes, exactOdds, geneUse, randomFounderGenes, inherit } = Genes;
+const APP_VERSION = '0.1';
 const $ = (s) => document.querySelector(s);
 const Sfx = window.GG.Sfx || null;
-const snd = (name, ...a) => { if (Sfx) Sfx[name](...a); };
+const Native = window.GG.Native || null;
+// Each sound has a matching tap on iPhone: a style name for one tap, N: for the system's success/warning patterns.
+const HAPTIC = { pick: 'LIGHT', coin: 'N:SUCCESS', fanfare: 'N:SUCCESS', sad: 'N:ERROR', bill: 'MEDIUM', scan: 'LIGHT', sparkle: 'MEDIUM' };
+const snd = (name, ...a) => {
+  if (Sfx) Sfx[name](...a);
+  if (!Native) return;
+  if (name === 'litter') { Native.pattern(Array.from({ length: a[0] }, (_, i) => [150 + i * a[1] * 1000, 'MEDIUM'])); return; }
+  const h = HAPTIC[name];
+  if (h) { if (h.startsWith('N:')) Native.notify(h.slice(2)); else Native.impact(h); }
+};
 // Each season runs on its own seeded random numbers, so a saved season resumes exactly and a daily season is possible.
 let R = window.GG.Rng.create(1);
 const rand = () => R.next();
@@ -172,7 +182,7 @@ const WEEKS = 10, STAR_AT = [60, 120, 200], BIS_REWARD = 40;
 let S;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } if (window.GG.Native) window.GG.Native.backup(); },
   // Typed reads, so a damaged or hand-edited save falls back instead of breaking the game.
   num(k, d) { const v = Number(store.get(k, d)); return Number.isFinite(v) && v >= 0 ? Math.floor(v) : d; },
   list(k) { const v = store.get(k, []); return Array.isArray(v) ? v : []; },
@@ -633,6 +643,8 @@ function shareText() {
 }
 function share() {
   const t = shareText();
+  const n = Native && Native.share(t);
+  if (n) return;
   if (navigator.share) navigator.share({ text: t }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Copied! Paste it to a friend.'), () => toast(t));
   else toast(t);
@@ -788,6 +800,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('pointerdown', (e) => { if (e.target.closest('#sendoff')) $('#sendoff').hidden = true; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sheetClose(); });
 gzLevel = Math.min(store.num('gg-gz', 0), GZ.length - 1);
+$('#how').insertAdjacentHTML('beforeend', `<p class="fine">Version ${APP_VERSION}</p>`);
 if (!loadRun()) { if (store.num('gg-seasons', 0) > 0) { atHome = true; render(); } else newRun(); }
 if (Sfx && !Sfx.isOn()) { const b = $('[data-act=snd]'); if (b) { b.classList.add('off'); b.setAttribute('aria-pressed', 'false'); } }
 }
