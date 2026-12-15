@@ -7,3 +7,6 @@ fastlane/*.p8
 fastlane/report.xml
 fastlane/README.md
 ios/App/output/
+shots/
+ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+.swiftpm/
