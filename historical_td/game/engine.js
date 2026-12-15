@@ -93,7 +93,7 @@ class Battle {
   upgrade(towerId) {
     const tw = this.towers.find(t => t.id === towerId); if (!tw || this.result) return false;
     const c = this.upgradeCost(tw); if (c === null || this.gold < c) return false;
-    this.gold -= c; tw.spent += c; tw.rank++;
+    this.gold -= c; tw.spent += c; tw.rank++; tw.upAt = this.t;
     this.respawnTower(tw);
     this.events.push({k: 'upgrade', x: tw.x, y: tw.y});
     return true;
@@ -263,6 +263,7 @@ class Battle {
     for (let i = 0; i < 6; i++) this.parts.push({k: 'dust', x: u.x + (this.rnd() - 0.5) * 10, y: u.y - 2, vx: (this.rnd() - 0.5) * 30, vy: -this.rnd() * 14, life: 0.7, t: 0, r: 3 + this.rnd() * 3});
     if (u.side === 1) {
       let g = ENEMIES[u.type].gold;
+      this.parts.push({k: 'coin', x: u.x, y: u.y - 18, life: 0.9, t: 0});
       const kr = u.killer;
       if (kr && kr.wb && WARBANDS[kr.wb] && WARBANDS[kr.wb].perk === 'plunder') g += 1;
       if (kr && kr.tower) g += this.skillFx(kr.tower).gold;
@@ -270,7 +271,7 @@ class Battle {
       if (h && h.state !== 'dying' && h.state !== 'dead' && (kr === h || Math.hypot(h.x - u.x, h.y - u.y) < 150)) this.heroXp(ENEMIES[u.type].gold);
       this.gold += g; this.kills++;
       this.texts.push({x: u.x, y: u.y - 34 * ENEMIES[u.type].sc / 0.3, s: '+' + g, t: 0});
-      this.events.push({k: 'kill', big: ENEMIES[u.type].big || 0});
+      this.events.push({k: 'kill', big: ENEMIES[u.type].big || 0, x: u.x, y: u.y});
       for (const b of u.blockers) if (b.target === u) b.target = null;
       u.blockers = [];
     } else {
