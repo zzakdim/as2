@@ -10,7 +10,7 @@ body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;min-he
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,calc(50% - 300px));background:rgba(22,19,58,.88);backdrop-filter:blur(8px);border-bottom:1px solid #2f2a57}
-.logo{white-space:nowrap;font:800 26px/1 'Gluten',var(--display);color:var(--accent);letter-spacing:.5px;margin:0;text-shadow:0 2px 0 #7a2c48}
+.logo{white-space:nowrap;font:800 clamp(15px,5.2vw,26px)/1 'Gluten',var(--display);color:var(--accent);letter-spacing:.5px;margin:0;flex:none;text-shadow:0 2px 0 #7a2c48}
 .logo span{color:var(--bone)}
 #hud{display:flex;gap:10px;margin-left:auto;white-space:nowrap;font:600 15px var(--display);color:var(--muted)}
 #hud b{color:var(--ink);font-size:17px}#hud small{font-size:inherit}
@@ -131,10 +131,12 @@ h2 small{color:var(--muted);font-size:14px}
 .end dl div{background:var(--panel);border-radius:14px;padding:10px}
 .end dt{font-size:13px;color:var(--muted)}.end dd{margin:0;font:700 22px var(--display)}
 .help{flex:none;border:0;background:var(--well);border-radius:50%;width:40px;height:40px;font:700 20px var(--display);color:var(--bone)}
+.help.snd.off{opacity:.45;text-decoration:line-through}
 #how{background:var(--panel);border-radius:18px;padding:12px 16px;margin-top:10px;font-size:15px}
 #how p{margin:6px 0}
 @media (max-width:460px){.wk{display:none}}
-@media (max-width:380px){.logo{font-size:19px}.top{gap:6px}#hud{gap:6px;font-size:13px}#hud b{font-size:15px}.grid,.litter{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:360px){.help{width:34px;height:34px;font-size:17px}#hud{gap:4px}}
+@media (max-width:380px){.top{gap:6px}#hud{gap:6px;font-size:13px}#hud b{font-size:15px}.grid,.litter{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .coach{display:flex;gap:10px;align-items:center;background:#2c3f7a;border:2px solid var(--sky);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px;font-weight:700}
 .coach span{flex:1}.coach button{flex:none;background:none;border:0;color:var(--muted);font:700 12px var(--body,inherit);text-decoration:underline;cursor:pointer;padding:4px}

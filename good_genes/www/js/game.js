@@ -5,6 +5,8 @@ const Genes = window.GG.Genes;
 const { GENES, G, FUR, gradeBonus, START_GENES, LAB, COATS, SIZES, QUIRKS, WISHES, W, ALLELE_GENE, unlocked, on, ACTIVE, phen, hiddenShow, lookKey, proven, wishOk, needsProof,
   knowledge, fullyKnown, guessGenes, exactOdds, geneUse, randomFounderGenes, inherit } = Genes;
 const $ = (s) => document.querySelector(s);
+const Sfx = window.GG.Sfx || null;
+const snd = (name, ...a) => { if (Sfx) Sfx[name](...a); };
 // Each season runs on its own seeded random numbers, so a saved season resumes exactly and a daily season is possible.
 let R = window.GG.Rng.create(1);
 const rand = () => R.next();
@@ -288,6 +290,7 @@ function startRun() {
 function select(id) {
   const i = S.sel.indexOf(id);
   if (i >= 0) S.sel.splice(i, 1); else { S.sel.push(id); if (S.sel.length > 2) S.sel.shift(); }
+  snd(i >= 0 ? 'tap' : 'pick');
   render();
 }
 function doBreed() {
@@ -322,6 +325,10 @@ function doBreed() {
   store.set('gg-codex', [...codex]);
   S.sel = [];
   render();
+  // Sounds follow the cards popping in, then a sparkle for a new look and a fanfare for a new gene.
+  snd('litter', pups.length, 0.22);
+  const end = 0.3 + pups.length * 0.22;
+  if (found) snd('fanfare', end); else if (pups.some((p) => p.newLook || p.mutation)) snd('sparkle', end);
 }
 const byId = (id) => S.kennel.find((p) => p.id === id) || (S.litter && S.litter.pups.find((p) => p.id === id));
 
@@ -333,21 +340,21 @@ function place(pupId, reqId) {
   earn(r.reward + bonus);
   S.placed++;
   S.rep += reqId === 'bis' ? 3 : 1;
-  if (repLevel() > before) { const msg = `Kennel reputation up! Pickier families now pay x${REP_PAY[repLevel() - 1]}.`; setTimeout(() => toast(msg), 1400); }
-  if (reqId === 'bis') { S.bisDone = true; S.best = p; burst(`${p.name} wins Best in Show! +${r.reward + bonus} coins`); }
-  else { S.requests = S.requests.filter((x) => x !== r); burst(`${p.name} joins ${r.who}! Adoption fee +${r.reward + bonus}`); }
+  if (repLevel() > before) { const msg = `Kennel reputation up! Pickier families now pay x${REP_PAY[repLevel() - 1]}.`; setTimeout(() => { toast(msg); snd('sparkle'); }, 1400); }
+  if (reqId === 'bis') { S.bisDone = true; S.best = p; snd('fanfare'); burst(`${p.name} wins Best in Show! +${r.reward + bonus} coins`); }
+  else { S.requests = S.requests.filter((x) => x !== r); snd('coin'); snd('woof', 0.15); burst(`${p.name} joins ${r.who}! Adoption fee +${r.reward + bonus}`); }
   removePup(p, 'placed');
   sheetClose();
 }
 function keep(pupId) {
   const p = byId(pupId);
   if (S.kennel.length >= kennelCap()) { toast('The kennel is full. Rehome a pup first.'); return; }
-  S.kennel.push(p); S.litter.done[p.id] = 'kept';
+  S.kennel.push(p); S.litter.done[p.id] = 'kept'; snd('pick');
   render();
 }
 function rehome(pupId) {
   const p = byId(pupId);
-  earn(1);
+  earn(1); snd('coin');
   removePup(p, 'home');
   sheetClose();
   toast(`${p.name} went to a happy home. +1 coin`);
@@ -373,6 +380,7 @@ function test(pupId) {
   const read = order.slice(0, gz().genes);
   read.forEach((k) => (k === 'F1' ? FUR : [k]).forEach((x) => p.tested.add(x)));
   if (gz().deep) p.deep = true;
+  snd('scan');
   toast(read.length ? `Genalyzer read ${read.map((k) => G[k].name).join(', ')}.` : 'Genalyzer deep scan done.');
   render(); if (sheetFor) openSheet(p.id);
 }
@@ -386,10 +394,10 @@ function endWeek() {
   if (bill && bill.week === S.week) {
     if (S.coins < bill.amount) { finishSeason(`You couldn't pay the ${bill.amount}-coin kennel bill after week ${S.week}, so the season ended early.`); return; }
     S.coins -= bill.amount;
-    toast(`Paid the kennel bill: ${bill.amount} coins.`);
+    toast(`Paid the kennel bill: ${bill.amount} coins.`); snd('bill');
   }
   if (S.week >= WEEKS) { finishSeason(null); return; }
-  S.week++;
+  S.week++; snd('page');
   S.kits = Math.min(S.kits + kitsPerWeek(), 6);
   S.requests.forEach((r) => r.left--);
   const gone = S.requests.filter((r) => r.left <= 0);
@@ -401,6 +409,7 @@ function endWeek() {
 }
 function finishSeason(why) {
   S.over = true; S.why = why;
+  snd(why ? 'sad' : 'fanfare');
   store.set('gg-tut', true);
   S.banked = S.coins;
   store.set('gg-bank', store.get('gg-bank', 0) + S.coins);
@@ -414,7 +423,7 @@ function buyGz() {
   if (!next || bank < next.cost) return;
   store.set('gg-bank', bank - next.cost);
   gzLevel++; store.set('gg-gz', gzLevel);
-  burst(`Genalyzer upgraded to level ${gzLevel + 1}!`);
+  snd('fanfare'); burst(`Genalyzer upgraded to level ${gzLevel + 1}!`);
   render();
 }
 function buyLab(i) {
@@ -423,7 +432,7 @@ function buyLab(i) {
   store.set('gg-bank', bank - item.cost);
   item.genes.forEach((k) => unlocked.add(k));
   store.set('gg-genes', [...unlocked]);
-  burst(`${item.name} unlocked! It shows up from your next season.`);
+  snd('fanfare'); burst(`${item.name} unlocked! It shows up from your next season.`);
   render();
 }
 function takePerk(id) {
@@ -627,6 +636,7 @@ document.addEventListener('click', (e) => {
     case 'perk': takePerk(id); break;
     case 'again': newRun(); break;
     case 'tutoff': store.set('gg-tut', true); render(); break;
+    case 'snd': if (Sfx) { Sfx.setOn(!Sfx.isOn()); Sfx.unlock(); el.classList.toggle('off', !Sfx.isOn()); el.setAttribute('aria-pressed', Sfx.isOn()); snd('pick'); } break;
     case 'how': $('#how').hidden = !$('#how').hidden; break;
     case 'lab': buyLab(+id); break;
     case 'gz': buyGz(); break;
@@ -637,4 +647,5 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sheetClose(); });
 gzLevel = Math.min(store.get('gg-gz', 0), GZ.length - 1);
 if (!loadRun()) newRun();
+if (Sfx && !Sfx.isOn()) { const b = $('[data-act=snd]'); if (b) { b.classList.add('off'); b.setAttribute('aria-pressed', 'false'); } }
 }
