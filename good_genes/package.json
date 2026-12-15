@@ -1,0 +1,12 @@
+{
+  "name": "good-genes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dog breeding roguelike with real-feeling genetics. Web core in www/, to be wrapped for iOS with Capacitor.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "npx --yes http-server www -p 8080 -c-1",
+    "build:preview": "node scripts/build-single.mjs",
+    "balance": "node scripts/balance.cjs"
+  }
+}

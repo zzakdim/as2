@@ -1,0 +1,546 @@
+{
+'use strict';
+const Pups = window.PB.Pups;
+const Genes = window.GG.Genes;
+const { GENES, G, START_GENES, LAB, COATS, SIZES, QUIRKS, WISHES, W, ALLELE_GENE, unlocked, on, ACTIVE, phen, hiddenShow, lookKey, proven, wishOk, needsProof,
+  knowledge, fullyKnown, guessGenes, exactOdds, geneUse, randomFounderGenes, inherit } = Genes;
+const $ = (s) => document.querySelector(s);
+// Each season runs on its own seeded random numbers, so a saved season resumes exactly and a daily season is possible.
+let R = window.GG.Rng.create(1);
+const rand = () => R.next();
+Genes.setRng(rand);
+const rnd = (n) => Math.floor(rand() * n);
+const pick = (a) => a[rnd(a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ------------------------------------------------------------------ pups
+const NAMES = 'Bean Pip Waffle Biscotti Maple Nugget Pickle Sprout Tofu Olive Juniper Pepper Clover Toast Noodle Fig Hazel Ziggy Pumpkin Socks Momo Luna Kiwi Peaches Bao Dumpling Mango Oreo Sesame Cocoa Taffy Poppy Rolo Scout Daisy Basil Miso Pudding Chai Latte Bubbles Gizmo Nori Udon Jelly Button Comet Pixel Marble Willow Acorn Bramble Cinnamon Dot Echo Fudge Gumdrop Honey Indigo Jojo Kip Lemon Muffin Nutmeg Otis Pancake Quill Radish Sugar Tater Velvet Wren Yuzu Ziti'.split(' ');
+let usedNames = new Set();
+function newName() {
+  const free = NAMES.filter((n) => !usedNames.has(n));
+  const n = free.length ? pick(free) : pick(NAMES) + ' ' + (usedNames.size % 9 + 2);
+  usedNames.add(n);
+  return n;
+}
+let uid = 0;
+const FAMILY_COLORS = ['#e8473c', '#3e8ef0', '#2fb36b', '#f0a21a', '#a35bf0'];
+
+function makePup(g, extra) {
+  const p = Object.assign({ id: 'p' + (++uid), name: newName(), g, litters: 0, parents: null, tested: new Set(), gen: 0 }, extra || {});
+  p.ph = phen(g);
+  if (p.ph.wild) p.quirk = pick(QUIRKS).id;
+  p.hash = [...p.name].reduce((h, c) => h * 31 + c.charCodeAt(0), 7) >>> 0;
+  return p;
+}
+
+function lookFor(p) {
+  const ph = p.ph, c = COATS[ph.coat];
+  const l = {
+    fur: c.fur, light: c.light, ears: ph.floppy ? 'drop' : 'prick', muzzle: 'long',
+    tail: ph.fluffy ? 'plume' : 'otter', mane: ph.fluffy, size: 0.84 + ph.size * 0.06,
+    marks: ['chest'], eyes: ph.blue ? 'husky' : (p.hash % 3 === 0 ? 'sparkle' : 'puppy'), eye: '#4fb4f5',
+    mouth: ['pant', 'grin', 'small', 'pant'][p.hash % 4], tilt: (p.hash % 13) - 6,
+    stars: ph.sparkle, aura: ph.sparkle,
+  };
+  if (ph.spotted) Object.assign(l, { fur: '#fbf8f2', light: '#ffffff', dark: c.fur, earColor: c.fur, marks: ['patch', 'spots'] });
+  if (p.quirk) QUIRKS.find((q) => q.id === p.quirk).f(l);
+  if (p.founder) Object.assign(l, { acc: 'bandana', bandana: p.color });
+  return l;
+}
+function art(p) {
+  return Pups.renderPup({ id: p.id, name: p.name, breed: 'pup', rarity: p.ph.sparkle ? 'legendary' : 'common', look: lookFor(p) });
+}
+function traitList(p) {
+  const ph = p.ph, t = [COATS[ph.coat].label];
+  if (ph.spotted) t.push('Spotted');
+  t.push(ph.fluffy ? 'Fluffy' : 'Short coat', ph.floppy ? 'Floppy ears' : 'Pointy ears');
+  if (ph.blue) t.push('Blue eyes');
+  if (on('Z1')) t.push(SIZES[ph.size]);
+  if (ph.sparkle) t.push('Sparkle');
+  if (p.quirk) t.push(QUIRKS.find((q) => q.id === p.quirk).name);
+  return t;
+}
+
+const oddsCache = new Map();
+function odds(a, b, wishes) {
+  const key = [a.id, [...a.tested].join(''), b.id, [...b.tested].join(''), ...wishes].join('|');
+  if (oddsCache.has(key)) return oddsCache.get(key);
+  let r;
+  if (fullyKnown(a) && fullyKnown(b)) r = { p: exactOdds(a.g, b.g, wishes), exact: true };
+  else {
+    let s = 0; const n = 40;
+    for (let i = 0; i < n; i++) s += exactOdds(guessGenes(a), guessGenes(b), wishes);
+    r = { p: s / n, exact: false };
+  }
+  oddsCache.set(key, r);
+  return r;
+}
+
+function breed(m, d) {
+  const { g, mutation } = inherit(m.g, d.g, S.perks.clover ? 3 : 1);
+  return makePup(g, { parents: [m, d], gen: Math.max(m.gen, d.gen) + 1, mutation });
+}
+const related = (a, b) => {
+  const pa = a.parents || [], pb = b.parents || [];
+  return pa.includes(b) || pb.includes(a) || pa.some((x) => pb.includes(x));
+};
+
+// ------------------------------------------------------------------ run state
+const FAMILIES = ['The Okafors', 'The Nguyens', 'Grandpa Lou', 'The Patels', 'Ms. Rivera\'s class', 'The Kims', 'Farmer Joy', 'The Sato twins', 'Coach Dee', 'The Moreaus', 'Aunt Bea', 'The Larsens', 'Dr. Haddad', 'The Wongs', 'Nana Pearl', 'The Mendozas'];
+const PERKS = [
+  { id: 'litter', name: 'Big litters', text: 'One more puppy in every litter.' },
+  { id: 'dna', name: 'Lab assistant', text: 'Two more Genalyzer scans each week.' },
+  { id: 'clover', name: 'Lucky clover', text: 'Mutations happen three times as often, sparkle and wild included.' },
+  { id: 'kennel', name: 'Bigger kennel', text: 'Room for two more pups.' },
+  { id: 'match', name: 'Matchmaker', text: 'Every family pays 3 extra coins.' },
+  { id: 'patient', name: 'Patient families', text: 'Families wait 2 more weeks before leaving.' },
+  { id: 'farm', name: 'Sunny farm', text: 'Parents can have 5 litters before they retire.' },
+  { id: 'friend', name: 'New friend', text: 'A new pup with papers joins your kennel right now.', repeat: true },
+];
+const BILL_WEEKS = [3, 6, 9], BILLS = [6, 16, 32];
+const nextBill = () => { const i = BILL_WEEKS.findIndex((w) => w >= S.week); return i < 0 ? null : { week: BILL_WEEKS[i], amount: BILLS[i] }; };
+function earn(n) { S.coins += n; S.earned += n; }
+const WEEKS = 10, STAR_AT = [60, 120, 200], BIS_REWARD = 40;
+let S;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+};
+let codex = new Set(store.get('gg-codex', []));
+Genes.setUnlocked(store.get('gg-genes', START_GENES));
+const CODEX_TOTAL = 6 * 2 * 2 * 2 * 2 * 5;
+
+function newRun(seed) {
+  usedNames = new Set(); uid = 0; oddsCache.clear();
+  R = window.GG.Rng.create(seed != null ? seed : Math.floor(Math.random() * 2 ** 31));
+  S = { week: 1, coins: 0, earned: 0, rep: 0, kennel: [], requests: [], perks: {}, kits: 3, discovered: null, sel: [], litter: null, bis: null, bisDone: false, log: [], placed: 0, mutations: 0, newLooks: 0, best: null };
+  const draft = [];
+  for (let i = 0; i < 5; i++) draft.push(makePup(randomFounderGenes(), { founder: true, color: FAMILY_COLORS[i] }));
+  S.draft = draft; S.draftSel = [];
+  render();
+}
+// ------------------------------------------------------------------ save and resume
+// Pups point at their parents, so a save lists every pup once by id and rebuilds the links on load.
+const SAVE_KEY = 'gg-run', SAVE_VERSION = 1;
+const PUP_FIELDS = ['id', 'name', 'g', 'litters', 'gen', 'founder', 'color', 'quirk', 'mutation', 'deep', 'hash', 'newLook', 'surprise'];
+function saveRun() {
+  if (!S || S.over) { store.set(SAVE_KEY, null); return; }
+  const all = new Map();
+  const add = (p) => { if (!p || all.has(p.id)) return; all.set(p.id, p); (p.parents || []).forEach(add); };
+  [...S.kennel, ...(S.draft || []), ...(S.litter ? [...S.litter.pups, ...S.litter.parents] : []), S.best].forEach(add);
+  const pups = [...all.values()].map((p) => { const o = {}; PUP_FIELDS.forEach((f) => { if (p[f] !== undefined) o[f] = p[f]; }); o.parents = p.parents ? p.parents.map((x) => x.id) : null; o.tested = [...p.tested]; return o; });
+  const ids = (a) => a.map((p) => p.id);
+  const st = Object.assign({}, S, {
+    kennel: ids(S.kennel), draft: S.draft ? ids(S.draft) : null, best: S.best ? S.best.id : null,
+    litter: S.litter ? Object.assign({}, S.litter, { pups: ids(S.litter.pups), parents: ids(S.litter.parents), found: S.litter.found ? { name: S.litter.found.name, pup: S.litter.found.pup.id } : null }) : null,
+  });
+  store.set(SAVE_KEY, { v: SAVE_VERSION, S: st, pups, rng: R.state(), uid, names: [...usedNames] });
+}
+function loadRun() {
+  const d = store.get(SAVE_KEY, null);
+  if (!d || d.v !== SAVE_VERSION) return false;
+  try {
+    const by = new Map(d.pups.map((o) => [o.id, Object.assign({}, o, { tested: new Set(o.tested) })]));
+    for (const p of by.values()) { p.parents = p.parents ? p.parents.map((id) => by.get(id)) : null; p.ph = phen(p.g); }
+    const get = (id) => by.get(id);
+    S = Object.assign({}, d.S, {
+      kennel: d.S.kennel.map(get), draft: d.S.draft ? d.S.draft.map(get) : null, best: d.S.best ? get(d.S.best) : null,
+      litter: d.S.litter ? Object.assign({}, d.S.litter, { pups: d.S.litter.pups.map(get), parents: d.S.litter.parents.map(get), found: d.S.litter.found ? { name: d.S.litter.found.name, pup: get(d.S.litter.found.pup) } : null }) : null,
+    });
+    R = window.GG.Rng.create(1); R.setState(d.rng);
+    uid = d.uid; usedNames = new Set(d.names);
+    render();
+    return true;
+  } catch (e) { store.set(SAVE_KEY, null); return false; }
+}
+const kennelCap = () => 6 + (S.perks.kennel ? 2 : 0);
+const maxLitters = () => (S.perks.farm ? 5 : 3);
+// The Genalyzer: upgraded between seasons with banked coins.
+const GZ = [
+  { genes: 2, scans: 2, text: 'Each scan reads 2 genes.' },
+  { genes: 4, scans: 2, cost: 40, text: 'Each scan reads 4 genes.' },
+  { genes: 99, scans: 2, cost: 80, text: 'Each scan reads every gene.' },
+  { genes: 99, scans: 3, cost: 120, text: 'One more scan every week.' },
+  { genes: 99, scans: 3, deep: true, cost: 160, text: 'Deep scan: spots undiscovered genes a pup carries, and they turn up twice as often.' },
+];
+let gzLevel = 0;
+const gz = () => GZ[gzLevel];
+const kitsPerWeek = () => gz().scans + (S.perks.dna ? 2 : 0);
+const poolAlleles = () => { const s = new Set(); for (const p of S.kennel) for (const k in p.g) p.g[k].forEach((a) => s.add(a)); return s; };
+
+// Kennel reputation: every match raises it, and pickier families at higher levels pay more.
+const REP_AT = [0, 3, 7, 12, 18], REP_PAY = [1, 1.25, 1.5, 2, 2.5];
+const repLevel = () => REP_AT.filter((x) => S.rep >= x).length;
+const CLASH = { 'c-b': ['chocolate', 'lilac'], 'c-l': ['fluffy'], 'c-n': ['blueeyes'], 'c-s': ['spotted'], 'p-u': ['floppy'], 'p-e': ['red', 'cream'] };
+const clash = (a, b) => (CLASH[a.id] || []).includes(b.id) || (CLASH[b.id] || []).includes(a.id);
+function makeRequest(hard) {
+  const pool = poolAlleles(), L = repLevel();
+  const ok = WISHES.filter((w) => (w.need || []).every((a) => pool.has(a) && on(ALLELE_GENE[a])) && (w.rep || 1) <= L && (w.coat || geneUse(w.id).every(on)));
+  const n = hard ? 4 : S.week <= 2 && L === 1 ? 1 + rnd(2) : [2, 2, 2 + rnd(2), 3, 3 + rnd(2)][L - 1];
+  const chosen = [];
+  // From level 2, about half the families want a gene proven by DNA, or a wild quirk.
+  const special = !hard && L >= 2 && rand() < 0.55 ? pick(ok.filter((w) => w.gene || w.grp === 'wild')) : null;
+  if (special) chosen.push(special);
+  for (const w of shuffle(ok)) {
+    if (chosen.length >= n) break;
+    if (w.gene || w.grp === 'wild') continue;
+    if (chosen.some((c) => (c.coat && w.coat) || (c.grp && c.grp === w.grp) || clash(c, w))) continue;
+    if (hard && !chosen.length && !(w.coat && w.d >= 2)) continue;
+    chosen.push(w);
+  }
+  if (!chosen.length) chosen.push(W.black);
+  const d = chosen.reduce((s, w) => s + w.d, 0);
+  const reward = Math.round((2 + d * 3) * (1 + 0.25 * (chosen.length - 1)) * REP_PAY[L - 1]);
+  const taken = new Set(S.requests.map((r) => r.who));
+  return { id: 'r' + (++uid), who: pick(FAMILIES.filter((f) => !taken.has(f))), wishes: chosen.map((w) => w.id), reward: hard ? BIS_REWARD : reward, left: 3 + (S.perks.patient ? 2 : 0) };
+}
+function refillRequests() { while (S.requests.length < 3) S.requests.push(makeRequest(false)); }
+
+function startRun() {
+  S.kennel = S.draftSel.map((id) => S.draft.find((p) => p.id === id));
+  S.draft = null;
+  S.bis = makeRequest(true); S.bis.who = 'Best in Show';
+  refillRequests();
+  render();
+  toast('Pick two pups, then tap Breed.');
+}
+
+// ------------------------------------------------------------------ actions
+function select(id) {
+  const i = S.sel.indexOf(id);
+  if (i >= 0) S.sel.splice(i, 1); else { S.sel.push(id); if (S.sel.length > 2) S.sel.shift(); }
+  render();
+}
+function doBreed() {
+  const [a, b] = S.sel.map(byId);
+  if (!a || !b) return;
+  if (related(a, b)) { toast(`${a.name} and ${b.name} are family. Pick pups from different families.`); return; }
+  const n = 3 + rnd(3) + (S.perks.litter ? 1 : 0);
+  const pups = [];
+  for (let i = 0; i < n; i++) pups.push(breed(a, b));
+  a.litters++; b.litters++;
+  // The surprise gene: a puppy with two hidden copies of a locked gene can reveal it, once per season.
+  let found = null;
+  const cand = S.discovered ? null : pups.find((p) => hiddenShow(p.g));
+  if (cand && rand() < (gz().deep ? 0.18 : 0.06)) found = { k: hiddenShow(cand.g), pup: cand };
+  if (found) {
+    const item = LAB.find((it) => it.genes.includes(found.k));
+    item.genes.forEach((k) => unlocked.add(k));
+    store.set('gg-genes', [...unlocked]);
+    S.discovered = item.name;
+    oddsCache.clear();
+    for (const p of [...S.kennel, ...pups, a, b]) p.ph = phen(p.g);
+  }
+  S.litter = { parents: [a, b], pups, done: {}, found: found && { name: S.discovered, pup: found.pup } };
+  for (const p of pups) {
+    if (p.mutation) S.mutations++;
+    const key = lookKey(p);
+    const seen = new Set([...traitList(a), ...traitList(b)]);
+    p.surprise = traitList(p).filter((t) => !seen.has(t) && !SIZES.includes(t) && t !== 'Sparkle');
+    p.newLook = !codex.has(key);
+    if (p.newLook) { codex.add(key); S.newLooks++; }
+  }
+  store.set('gg-codex', [...codex]);
+  S.sel = [];
+  render();
+}
+const byId = (id) => S.kennel.find((p) => p.id === id) || (S.litter && S.litter.pups.find((p) => p.id === id));
+
+function place(pupId, reqId) {
+  const p = byId(pupId), r = reqId === 'bis' ? S.bis : S.requests.find((x) => x.id === reqId);
+  if (!p || !r || !wishOk(r, p)) return;
+  const bonus = (S.perks.match ? 3 : 0) + (p.quirk ? 3 : 0);
+  const before = repLevel();
+  earn(r.reward + bonus);
+  S.placed++;
+  S.rep += reqId === 'bis' ? 3 : 1;
+  if (repLevel() > before) { const msg = `Kennel reputation up! Pickier families now pay x${REP_PAY[repLevel() - 1]}.`; setTimeout(() => toast(msg), 1400); }
+  if (reqId === 'bis') { S.bisDone = true; S.best = p; burst(`${p.name} wins Best in Show! +${r.reward + bonus} coins`); }
+  else { S.requests = S.requests.filter((x) => x !== r); burst(`${p.name} joins ${r.who}! Adoption fee +${r.reward + bonus}`); }
+  removePup(p, 'placed');
+  sheetClose();
+}
+function keep(pupId) {
+  const p = byId(pupId);
+  if (S.kennel.length >= kennelCap()) { toast('The kennel is full. Rehome a pup first.'); return; }
+  S.kennel.push(p); S.litter.done[p.id] = 'kept';
+  render();
+}
+function rehome(pupId) {
+  const p = byId(pupId);
+  earn(1);
+  removePup(p, 'home');
+  sheetClose();
+  toast(`${p.name} went to a happy home. +1 coin`);
+}
+function removePup(p, why) {
+  if (S.litter && S.litter.pups.includes(p) && !S.litter.done[p.id]) S.litter.done[p.id] = why;
+  S.kennel = S.kennel.filter((x) => x !== p);
+  S.sel = S.sel.filter((x) => x !== p.id);
+  render();
+}
+function test(pupId) {
+  const p = byId(pupId);
+  const unknown = ACTIVE().filter((g) => !proven(p, g.k)).map((g) => g.k);
+  if (S.kits <= 0 || (!unknown.length && (!gz().deep || p.deep))) return;
+  S.kits--;
+  // Genes the families are asking about get read first.
+  const asked = new Set([...S.requests, ...(S.bisDone ? [] : [S.bis])].flatMap((r) => r.wishes.flatMap(geneUse)));
+  const order = [...unknown.filter((k) => asked.has(k)), ...shuffle(unknown.filter((k) => !asked.has(k)))];
+  const read = order.slice(0, gz().genes);
+  read.forEach((k) => p.tested.add(k));
+  if (gz().deep) p.deep = true;
+  toast(read.length ? `Genalyzer read ${read.map((k) => G[k].name).join(', ')}.` : 'Genalyzer deep scan done.');
+  render(); if (sheetFor) openSheet(p.id);
+}
+function endWeek() {
+  const L = S.litter;
+  for (const a of L.parents) {
+    if (a.litters >= maxLitters() && S.kennel.includes(a)) { S.kennel = S.kennel.filter((x) => x !== a); toast(`${a.name} retired to the sunny farm.`); }
+  }
+  S.litter = null;
+  const bill = nextBill();
+  if (bill && bill.week === S.week) {
+    if (S.coins < bill.amount) { finishSeason(`You couldn't pay the ${bill.amount}-coin kennel bill after week ${S.week}, so the season ended early.`); return; }
+    S.coins -= bill.amount;
+    toast(`Paid the kennel bill: ${bill.amount} coins.`);
+  }
+  if (S.week >= WEEKS) { finishSeason(null); return; }
+  S.week++;
+  S.kits = Math.min(S.kits + kitsPerWeek(), 6);
+  S.requests.forEach((r) => r.left--);
+  const gone = S.requests.filter((r) => r.left <= 0);
+  S.requests = S.requests.filter((r) => r.left > 0);
+  refillRequests();
+  if (gone.length) toast(`${gone.length > 1 ? `${gone.slice(0, -1).map((r) => r.who).join(', ')} and ${gone[gone.length - 1].who}` : gone[0].who} found a pup elsewhere.`);
+  if ([4, 7, 10].includes(S.week)) S.perkOffer = shuffle(PERKS.filter((p) => p.repeat || !S.perks[p.id])).slice(0, 3);
+  render();
+}
+function finishSeason(why) {
+  S.over = true; S.why = why;
+  S.banked = S.coins;
+  store.set('gg-bank', store.get('gg-bank', 0) + S.coins);
+  const best = store.get('gg-best', 0);
+  S.prevBest = best;
+  if (S.earned > best) store.set('gg-best', S.earned);
+  render();
+}
+function buyGz() {
+  const next = GZ[gzLevel + 1], bank = store.get('gg-bank', 0);
+  if (!next || bank < next.cost) return;
+  store.set('gg-bank', bank - next.cost);
+  gzLevel++; store.set('gg-gz', gzLevel);
+  burst(`Genalyzer upgraded to level ${gzLevel + 1}!`);
+  render();
+}
+function buyLab(i) {
+  const item = LAB[i], bank = store.get('gg-bank', 0);
+  if (!item || bank < item.cost || item.genes.every(on)) return;
+  store.set('gg-bank', bank - item.cost);
+  item.genes.forEach((k) => unlocked.add(k));
+  store.set('gg-genes', [...unlocked]);
+  burst(`${item.name} unlocked! It shows up from your next season.`);
+  render();
+}
+function takePerk(id) {
+  S.perks[id] = true;
+  if (id === 'friend') {
+    if (S.kennel.length >= kennelCap()) S.perks.kennel = true;
+    S.kennel.push(makePup(randomFounderGenes(), { founder: true, color: pick(FAMILY_COLORS) }));
+    S.perks.friend = false;
+  }
+  if (id === 'dna') S.kits += 2;
+  S.perkOffer = null;
+  render();
+}
+
+// ------------------------------------------------------------------ views
+const heart = '<svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.2 0 3.6 1.3 5.4 3.3 1.8-2 3.2-3.3 5.4-3.3 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+const coin = '<svg class="hi coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd04a" stroke="#c99a12" stroke-width="2"/><g fill="#b57f0a"><ellipse cx="12" cy="14.5" rx="3.6" ry="3"/><circle cx="8" cy="10.3" r="1.6"/><circle cx="10.6" cy="8" r="1.6"/><circle cx="13.4" cy="8" r="1.6"/><circle cx="16" cy="10.3" r="1.6"/></g></svg>';
+const helix = '<svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 5h7M8.5 19h7M10 9.5h4M10 14.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const chip = (id, met) => { const w = W[id]; const dot = w.coat ? `<i style="background:${COATS[id].fur}"></i>` : w.gene ? helix : w.grp === 'wild' ? '<b class="sq">~</b>' : ''; return `<span class="wish${met === true ? ' met' : met === false ? ' miss' : ''}">${dot}${w.text}</span>`; };
+
+function reqCard(r, isBis) {
+  const sel = S.sel.map(byId).filter(Boolean);
+  let o = '';
+  if (sel.length === 2 && !related(sel[0], sel[1])) {
+    const od = odds(sel[0], sel[1], r.wishes);
+    o = `<div class="odds"><b>${od.exact ? '' : '~'}${Math.round(od.p * 100)}%</b> chance per puppy${od.exact ? '' : ' (guess: scan both for exact)'}</div>`;
+  }
+  return `<article class="req${isBis ? ' bis' : ''}">
+    <header><h3>${esc(r.who)}</h3><span class="rw">${coin}${r.reward}</span></header>
+    <div class="wishes">${r.wishes.map((id) => chip(id)).join('')}</div>
+    ${o}<footer>${isBis ? (S.bisDone ? 'Won!' : 'Enter any time before week 10 ends') : `Waits ${r.left} more week${r.left === 1 ? '' : 's'}`}</footer>
+  </article>`;
+}
+function pupCard(p, opts) {
+  const o = opts || {};
+  const sel = S.sel.includes(p.id);
+  const tags = [];
+  if (p.tested.size) tags.push(`<em class="tag dna">${ACTIVE().every((g) => p.tested.has(g.k)) ? 'Fully scanned' : 'Scanned'}</em>`);
+  if (p.surprise && p.surprise.length && o.litter) tags.push(`<em class="tag sur">Surprise: ${esc(p.surprise.join(', ').toLowerCase())}!</em>`);
+  if (p.newLook) tags.push('<em class="tag new">New look</em>');
+  if (p.mutation) tags.push(`<em class="tag mut">${esc(p.mutation)}</em>`);
+  const matches = S.requests.filter((r) => wishOk(r, p)).length + (!S.bisDone && wishOk(S.bis, p) ? 1 : 0);
+  return `<div class="pup${sel ? ' sel' : ''}${o.litter ? ' born' : ''}" style="--i:${o.i || 0}">
+    <button class="pick" data-act="${o.litter ? 'info' : 'select'}" data-id="${p.id}" aria-pressed="${sel}">
+      <div class="art">${art(p)}</div>
+      <b>${esc(p.name)}</b>
+      <small>${traitList(p).join(' · ')}</small>
+      ${tags.length ? `<div class="tags">${tags.join('')}</div>` : ''}
+      ${matches ? `<span class="fit">${heart}${matches} fit</span>` : ''}
+      ${!o.litter ? `<span class="lit">${p.litters}/${maxLitters()} litters</span>` : ''}
+    </button>
+    <button class="info" data-act="info" data-id="${p.id}" aria-label="Genes of ${esc(p.name)}">${helix}</button>
+  </div>`;
+}
+
+function render() { draw(); saveRun(); }
+function draw() {
+  const app = $('#app');
+  $('#hud').innerHTML = S && !S.draft ? `<span><small class="wk">Week&nbsp;</small><b>${Math.min(S.week, WEEKS)}</b>/${WEEKS}</span><span class="h">${coin}<b>${S.coins}</b></span><span title="Genalyzer scans">${helix}<b>${S.kits}</b></span>` : '';
+  if (S.draft) {
+    app.innerHTML = `<section class="intro"><h1>Pick 3 founders</h1>
+      <p>You can only see their looks. Their hidden genes show up in their puppies, or in a Genalyzer scan. Some founders even carry genes nobody has discovered yet.</p></section>
+      <div class="grid">${S.draft.map((p) => `<div class="pup${S.draftSel.includes(p.id) ? ' sel' : ''}"><button class="pick" data-act="draft" data-id="${p.id}" aria-pressed="${S.draftSel.includes(p.id)}"><div class="art">${art(p)}</div><b>${esc(p.name)}</b><small>${traitList(p).join(' · ')}</small></button><button class="info" data-act="info" data-id="${p.id}" aria-label="Genes of ${esc(p.name)}">${helix}</button></div>`).join('')}</div>
+      <div class="bar"><button class="go" data-act="start" ${S.draftSel.length === 3 ? '' : 'disabled'}>${S.draftSel.length === 3 ? 'Open the kennel' : `Pick ${3 - S.draftSel.length} more`}</button></div>`;
+    return;
+  }
+  if (S.over) { app.innerHTML = endView(); return; }
+  if (S.perkOffer) {
+    app.innerHTML = `<section class="intro"><h1>Pick a perk</h1><p>Week ${S.week} is here. Choose one boost for the rest of this season.</p></section>
+      <div class="perks">${S.perkOffer.map((p) => `<button class="perk" data-act="perk" data-id="${p.id}"><b>${p.name}</b><span>${p.text}</span></button>`).join('')}</div>`;
+    return;
+  }
+  if (S.litter) { app.innerHTML = litterView(); return; }
+  const sel = S.sel.map(byId).filter(Boolean);
+  const rel = sel.length === 2 && related(sel[0], sel[1]);
+  app.innerHTML = `
+    ${(() => { const b = nextBill(); return b ? `<p class="bill${S.coins >= b.amount ? ' ok' : ''}">${coin} Kennel bill: <b>${b.amount}</b> coins after week ${b.week}. ${S.coins >= b.amount ? 'You can pay it.' : `You need ${b.amount - S.coins} more.`}</p>` : ''; })()}
+    <h2>Families waiting <small>Kennel rep ${'★'.repeat(repLevel())}${'☆'.repeat(5 - repLevel())} · pay x${REP_PAY[repLevel() - 1]}</small></h2>
+    <div class="reqs">${S.bisDone ? '' : reqCard(S.bis, true)}${S.requests.map((r) => reqCard(r)).join('')}</div>
+    <h2>Your kennel <small>${S.kennel.length}/${kennelCap()}</small></h2>
+    <div class="grid">${S.kennel.map((p) => pupCard(p)).join('')}</div>
+    <div class="bar">
+      <div class="pair">${[0, 1].map((i) => sel[i] ? `<div class="mini">${art(sel[i])}</div>` : '<div class="mini empty"></div>').join(`<span class="plus">${heart}</span>`)}</div>
+      <button class="go" data-act="breed" ${sel.length === 2 && !rel ? '' : 'disabled'}>${rel ? 'They are family' : sel.length === 2 ? `Breed ${esc(sel[0].name)} + ${esc(sel[1].name)}` : 'Pick two pups'}</button>
+    </div>`;
+}
+function litterView() {
+  const L = S.litter, left = L.pups.filter((p) => !L.done[p.id]);
+  const full = S.kennel.length >= kennelCap();
+  return `<section class="intro"><h1>${L.pups.length} puppies!</h1><p>${esc(L.parents[0].name)} and ${esc(L.parents[1].name)} had a litter. Give each puppy a home, or keep it as a future parent.</p>
+    ${L.found ? `<div class="found"><b>New gene discovered: ${esc(L.found.name)}!</b><span>${esc(L.found.pup.name)} got two hidden copies from its parents, and now the gene shows. Every pup carrying two copies shows it too, and families can ask for it. It stays unlocked for future seasons.</span></div>` : ''}</section>
+    <div class="litter">${L.pups.map((p, i) => {
+      const d = L.done[p.id];
+      const all = [...(S.bisDone ? [] : [Object.assign({ isBis: true }, S.bis)]), ...S.requests];
+      const fits = all.filter((r) => wishOk(r, p)), proof = all.filter((r) => needsProof(r, p));
+      return `<div class="born-wrap${d ? ' gone' : ''}">${pupCard(p, { litter: true, i })}
+        <div class="acts">${d ? `<span class="done">${d === 'kept' ? 'In your kennel' : d === 'placed' ? 'With a family' : 'Happy home'}</span>` :
+          fits.map((r) => `<button class="give" data-act="place" data-id="${p.id}" data-req="${r.isBis ? 'bis' : r.id}">To ${esc(r.who)} <span>${coin}${r.reward}</span></button>`).join('') +
+          proof.map((r) => `<button class="prove" data-act="test" data-id="${p.id}" ${S.kits ? '' : 'disabled'}>${helix} Scan to prove for ${esc(r.who)}</button>`).join('') +
+          `<button data-act="keep" data-id="${p.id}" ${full ? 'disabled' : ''}>${full ? 'Kennel full' : 'Keep'}</button><button data-act="home" data-id="${p.id}">Happy home <span>${coin}1</span></button>`}
+        </div></div>`;
+    }).join('')}</div>
+    <div class="bar"><button class="go" data-act="next" ${left.length ? 'disabled' : ''}>${left.length ? `${left.length} ${left.length === 1 ? 'puppy still needs' : 'puppies still need'} a plan` : S.week >= WEEKS ? 'Finish the season' : 'Next week'}</button></div>`;
+}
+function endView() {
+  const stars = STAR_AT.filter((x) => S.earned >= x).length;
+  const bank = store.get('gg-bank', 0);
+  const nextLab = LAB.findIndex((it) => !it.genes.every(on));
+  return `<section class="end"><h1>${S.why ? 'Season ended early' : 'Season over'}</h1>
+    ${S.why ? `<p class="why">${S.why} You keep every coin you earned.</p>` : ''}
+    <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('')}</div>
+    <p class="big">${coin}<b>${S.earned}</b> coins earned</p>
+    ${S.best ? `<div class="champ"><div class="art">${art(S.best)}</div><p><b>${esc(S.best.name)}</b> won Best in Show</p></div>` : '<p>No pup won Best in Show this time.</p>'}
+    <dl><div><dt>Puppies matched</dt><dd>${S.placed}</dd></div><div><dt>New looks found</dt><dd>${S.newLooks}</dd></div><div><dt>Mutations</dt><dd>${S.mutations}</dd></div><div><dt>Kennel rep</dt><dd>${'★'.repeat(repLevel())}</dd></div><div><dt>Coat Codex</dt><dd>${codex.size}/${CODEX_TOTAL}</dd></div><div><dt>Best season</dt><dd>${Math.max(S.prevBest, S.earned)}</dd></div></dl>
+    <section class="lab"><h2>Gene Lab <small>${coin}${bank} banked</small></h2>
+      <p class="fine">Coins left after bills go to the bank. Unlock genes for more looks, pickier families and bigger fees.</p>
+      ${LAB.map((it, i) => { const got = it.genes.every(on); return `<div class="labrow${got ? ' got' : ''}"><div><b>${it.name}</b><span>${it.text}</span></div>${got ? '<em>Unlocked</em>' : `<button data-act="lab" data-id="${i}" ${i === nextLab && bank >= it.cost ? '' : 'disabled'}>${coin}${it.cost}</button>`}</div>`; }).join('')}
+    </section>
+    <section class="lab"><h2>Genalyzer <small>Level ${gzLevel + 1} of ${GZ.length}</small></h2>
+      <p class="fine">Now: ${gz().genes >= 99 ? 'reads every gene' : `reads ${gz().genes} genes per scan`}, ${gz().scans} scans a week${gz().deep ? ', deep scan' : ''}.</p>
+      ${GZ.slice(1).map((it, i) => { const lv = i + 1, got = gzLevel >= lv; return `<div class="labrow${got ? ' got' : ''}"><div><b>Level ${lv + 1}</b><span>${it.text}</span></div>${got ? '<em>Installed</em>' : `<button data-act="gz" ${lv === gzLevel + 1 && bank >= it.cost ? '' : 'disabled'}>${coin}${it.cost}</button>`}</div>`; }).join('')}
+    </section>
+    <button class="go" data-act="again">New season</button></section>`;
+}
+
+// Gene sheet
+let sheetFor = null;
+function openSheet(id) {
+  const p = byId(id) || (S.draft || []).find((x) => x.id === id);
+  if (!p) return;
+  sheetFor = id;
+  const kn = knowledge(p);
+  const rows = ACTIVE().map((gene) => {
+    const k = kn[gene.k];
+    const cells = k.map((a) => a ? `<span class="al ${a === gene.dom ? 'd' : 'r'}">${a}</span>` : '<span class="al q">?</span>').join('');
+    let note;
+    const real = p.g[gene.k];
+    if (gene.k === 'W') note = p.ph.wild ? 'Wild! Every puppy that gets this copy rolls a random quirk.' : 'Tame: no wild copy.';
+    else if (gene.rare) note = p.ph.sparkle ? 'Sparkle! One copy is enough to show.' : 'No sparkle.';
+    else if (k[0] && k[1]) note = k[0] === k[1] ? `Two ${k[0] === gene.dom ? gene.domW : gene.recW} copies` : `Shows ${gene.domW}, secretly carries ${gene.recW}`;
+    else if (k[0] || k[1]) { const a = k[0] || k[1]; note = a === gene.dom ? `Shows ${gene.domW}. Might carry ${gene.recW}` : `Carries ${gene.recW}. Other copy unknown`; }
+    else note = gene.k === 'B' && (p.ph.coat === 'red' || p.ph.coat === 'cream') ? 'Hidden under the red gene' : 'Unknown';
+    void real;
+    return `<tr><th>${gene.name}</th><td class="als">${cells}</td><td>${note}</td></tr>`;
+  }).join('');
+  const all = S.draft ? [] : [...(S.bisDone ? [] : [Object.assign({ isBis: true }, S.bis)]), ...S.requests];
+  const fits = all.filter((r) => wishOk(r, p)), proof = all.filter((r) => needsProof(r, p));
+  const inKennel = S.kennel.includes(p);
+  $('#sheet').innerHTML = `<div class="sheet-card" role="dialog" aria-modal="true" aria-label="${esc(p.name)}'s genes">
+    <button class="x" data-act="close" aria-label="Close">×</button>
+    <div class="sheet-top"><div class="art">${art(p)}</div><div><h2>${esc(p.name)}</h2><p>${traitList(p).join(' · ')}</p>
+    <p class="fine">${p.founder ? 'Founder. Its hidden genes are a mystery until you scan it or see its puppies.' : `Puppy of ${esc(p.parents[0].name)} and ${esc(p.parents[1].name)}.`}</p></div></div>
+    ${proof.length ? `<p class="hint">${helix} Its genes might fit ${proof.map((r) => esc(r.who)).join(' and ')}. A Genalyzer scan proves it.</p>` : ''}
+    <table class="genes">${rows}</table>
+    ${p.deep ? (() => { const n = GENES.filter((g) => !on(g.k) && !g.rare && g.k !== 'Z2' && p.g[g.k].includes(g.rec)).length; return `<p class="hint">${helix} Deep scan: ${n ? `carries ${n} undiscovered gene${n > 1 ? 's' : ''}! Pair it with another carrier to reveal one.` : 'no undiscovered genes.'}</p>`; })() : ''}
+    <p class="fine">Big letter = the copy that shows when there is one. Small letter = only shows with two copies. Two copies, one from each parent.</p>
+    <div class="acts">
+      ${!S.draft && (ACTIVE().some((g) => !proven(p, g.k)) || (gz().deep && !p.deep)) ? `<button data-act="test" data-id="${p.id}" ${S.kits ? '' : 'disabled'}>${helix} Genalyzer scan: ${gz().genes >= 99 ? 'all genes' : `${gz().genes} genes`} (${S.kits} left)</button>` : ''}
+      ${inKennel ? fits.map((r) => `<button class="give" data-act="place" data-id="${p.id}" data-req="${r.isBis ? 'bis' : r.id}">Give to ${esc(r.who)} <span>${coin}${r.reward}</span></button>`).join('') : ''}
+      ${inKennel ? `<button data-act="home" data-id="${p.id}">Happy home <span>${coin}1</span></button>` : ''}
+    </div></div>`;
+  $('#sheet').hidden = false;
+}
+function sheetClose() { sheetFor = null; $('#sheet').hidden = true; }
+
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function burst(msg) {
+  toast(msg);
+  const b = $('#burst');
+  b.innerHTML = Array.from({ length: 14 }, (_, i) => `<span style="--a:${i * 25.7}deg;--d:${60 + rnd(60)}px">${heart}</span>`).join('');
+  b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire');
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) { if (e.target.id === 'sheet') sheetClose(); return; }
+  const id = el.dataset.id;
+  switch (el.dataset.act) {
+    case 'draft': { const i = S.draftSel.indexOf(id); if (i >= 0) S.draftSel.splice(i, 1); else if (S.draftSel.length < 3) S.draftSel.push(id); render(); break; }
+    case 'start': startRun(); break;
+    case 'select': select(id); break;
+    case 'info': openSheet(id); break;
+    case 'close': sheetClose(); break;
+    case 'breed': doBreed(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+    case 'place': place(id, el.dataset.req); break;
+    case 'keep': keep(id); break;
+    case 'home': rehome(id); break;
+    case 'test': test(id); break;
+    case 'next': endWeek(); window.scrollTo({ top: 0 }); break;
+    case 'perk': takePerk(id); break;
+    case 'again': newRun(); break;
+    case 'how': $('#how').hidden = !$('#how').hidden; break;
+    case 'lab': buyLab(+id); break;
+    case 'gz': buyGz(); break;
+    case 'devall': GENES.forEach((g) => unlocked.add(g.k)); store.set('gg-genes', [...unlocked]); gzLevel = GZ.length - 1; store.set('gg-gz', gzLevel); toast('All genes and the top Genalyzer unlocked. Start a new season to use them.'); break;
+    case 'devreset': Genes.setUnlocked(START_GENES); store.set('gg-genes', START_GENES); store.set('gg-bank', 0); gzLevel = 0; store.set('gg-gz', 0); toast('Back to 3 genes and an empty bank.'); break;
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sheetClose(); });
+gzLevel = Math.min(store.get('gg-gz', 0), GZ.length - 1);
+if (!loadRun()) newRun();
+}

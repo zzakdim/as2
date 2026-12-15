@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good Genes</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top"><p class="logo">Good <span>Genes</span></p><div id="hud"></div><button class="help" data-act="how" aria-label="How it works">?</button></header>
+<main>
+  <div id="how" hidden>
+    <p><b>Every pup has two copies of each gene</b>, one from mom and one from dad. Each puppy gets one random copy from each parent.</p>
+    <p><b>Big letters show, small letters hide.</b> A pup with B and b looks black but secretly carries chocolate. Two b copies make a chocolate pup.</p>
+    <p><b>Coat color:</b> two b copies make chocolate. Once unlocked, two e copies make red (it hides black and brown), and two d copies soften colors: black to blue, chocolate to lilac, red to cream.</p>
+    <p><b>Puppies hide their genes.</b> Tap the helix button on a pup to see what you know. Scan pups with the Genalyzer to read their genes; once both parents are fully read, the odds on family cards become exact. Upgrade the Genalyzer between seasons.</p>
+    <p><b>Rare mutations</b> can change a gene, give a pup sparkle, or give it the wild gene. A wild pup's puppies each roll a random quirk, like a beard or a snow mask.</p>
+    <p><b>Reputation:</b> every family match raises your kennel's stars. Higher stars bring pickier families who pay more, some asking for genes you must prove with a Genalyzer scan.</p>
+    <p><b>Kennel bills</b> are due after weeks 3, 6 and 9. If you can't pay, the season ends early, but you keep what you earned.</p>
+    <p><b>Undiscovered genes:</b> you start with three genes (color, coat and ears). Founders secretly carry the rest. A puppy that gets two hidden copies can reveal a brand-new gene mid-season, once per season. You can also buy the next gene in the Gene Lab with coins left at season end.</p>
+    <p class="fine">Prototype: balance numbers are first guesses. Testing buttons:</p>
+    <div class="dev"><button data-act="devall">Unlock everything</button><button data-act="devreset">Reset to 3 genes</button></div>
+  </div>
+  <div id="app"></div>
+</main>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="burst" aria-hidden="true"></div>
+<script src="js/pups.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/genes.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
