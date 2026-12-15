@@ -156,6 +156,17 @@ h2 small{color:var(--muted);font-size:14px}
 #sendoff.on .so-card{animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}#sendoff.on .so-heart{animation:beat .7s ease-in-out .3s 2}
 #sendoff.on .so-row .art{animation:hop .5s ease-out .15s}
 @keyframes beat{50%{transform:scale(1.35)}}@keyframes hop{40%{transform:translate(10px,-12px)}}
+
+.linkish{background:none;border:0;padding:0;color:var(--sky);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.cx-open{font-size:14px}
+.codex h2{margin-top:0}
+.cx-grid{display:grid;gap:8px}
+.cx-row{display:grid;grid-template-columns:64px repeat(4,1fr);gap:6px;align-items:center}
+.cx-name{font:600 13px var(--display);color:var(--muted)}
+.cx{background:var(--well);border-radius:12px;padding:4px;text-align:center;display:grid;gap:0}
+.cx .art{height:62px}.cx .art svg{width:100%;height:100%}
+.cx small{font-size:10px;color:var(--muted);font-weight:700}.cx em{font-style:normal;font:700 12px var(--display);color:var(--gold)}
+.cx.unseen .art{filter:brightness(0);opacity:.35}.cx.unseen em{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .al.sm{width:20px;height:24px;font-size:13px;margin-right:1px;border-radius:6px}
 .pairs{display:inline-flex;margin-right:5px}
