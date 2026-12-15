@@ -6,7 +6,7 @@ const {Battle} = root.ENGINE;
 const R = root.RENDER, S = root.SOUND;
 const $ = id => document.getElementById(id);
 const app = $('app');
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 
 // ------------------------------------------------------------ native bridge + save
 const bridge = root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.muster;

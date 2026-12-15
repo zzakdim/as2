@@ -187,21 +187,67 @@ function scatterDecor(L, paths) {
 }
 
 // ------------------------------------------------------------ drawing units
+// Each unit gets its own rhythm so a squad never breathes in lockstep.
+const seedOf = u => u.seed ?? (u.seed = ((u.id || 0) * 2654435761 % 1000) / 1000 * TAU + (u.cyc || 0));
 function pose(u, t) {
   const P = {legL: [0, 0], legR: [0, 0], bob: 0, lean: 0, wa: 0, wx: 0, bx: 0, sx: 1, sy: 1, sh: 0, spin: 0, th: 0, tw: 1, pull: 0};
-  if (u.fly) { const s = Math.sin(u.ph); P.legL = [0, s * 12]; P.legR = [0, -s * 9]; P.bob = s * 5; return P; }
-  if (u.state === 'walk' || u.state === 'move') { const s = Math.sin(u.ph); P.legL = [s * 5, -Math.max(0, s) * 5]; P.legR = [-s * 5, -Math.max(0, -s) * 5]; P.bob = -Math.abs(Math.cos(u.ph)) * 4; P.wa = s * 0.08; }
-  else { P.bob = Math.sin(t * 3 + u.ph) * 1.2; if (u.state === 'fight') { P.legL = [-3, 0]; P.legR = [4, 0]; } }
+  const ph0 = seedOf(u), big = u.side === 1 && ENEMIES[u.type] && ENEMIES[u.type].big;
+  if (u.fly) { const s = Math.sin(u.ph); P.legL = [0, s * 12]; P.legR = [0, -s * 9]; P.bob = s * 5; P.lean = -0.06 + s * 0.05; return P; }
+  if (u.state === 'walk' || u.state === 'move') {
+    // stride: legs swing, the body dips and squashes as each foot lands, the torso rocks, the weapon bounces
+    const s = Math.sin(u.ph), plant = Math.abs(Math.cos(u.ph));
+    const stride = big ? 4 : 5.5;
+    P.legL = [s * stride, -Math.max(0, s) * stride]; P.legR = [-s * stride, -Math.max(0, -s) * stride];
+    P.bob = -plant * (big ? 3 : 4.5); P.sy = 1 - (1 - plant) * (big ? 0.07 : 0.045); P.sx = 1 + (1 - plant) * (big ? 0.05 : 0.03);
+    P.lean = s * (big ? 0.035 : 0.055) - 0.03; P.wa = s * 0.1 - 0.04;
+  } else if (u.state === 'fight' && !u.atk) {
+    // ready stance between blows: crouched, weight forward, weapon up, a quick bounce
+    const b = Math.sin(t * 5.5 + ph0);
+    P.legL = [-4, 0]; P.legR = [5, 0]; P.bob = 1.5 + b * 1.1; P.sy = 0.965 + b * 0.012; P.sx = 1.02; P.lean = -0.06; P.wa = -0.22 + Math.sin(t * 2.1 + ph0) * 0.05;
+  } else {
+    // idle: breathing, a slow weight shift, the weapon resting and swaying, now and then a look around
+    const br = Math.sin(t * 2.2 + ph0), sh = Math.sin(t * 0.7 + ph0 * 1.7);
+    P.bob = br * 0.9; P.sy = 1 + br * 0.028; P.sx = 1 - br * 0.016; P.bx = sh * 1.4; P.lean = sh * 0.025;
+    P.legL = [sh > 0 ? 1.2 : 0, 0]; P.legR = [sh < 0 ? -1.2 : 0, 0];
+    P.wa = 0.06 + Math.sin(t * 1.3 + ph0 * 0.6) * 0.06;
+    const lk = ((t + ph0 * 3) % 7.5) / 7.5; if (lk > 0.9) { const q = Math.sin((lk - 0.9) / 0.1 * Math.PI); P.tw = 1 - q * 0.12; P.bx += q * 1.5; }
+  }
   if (u.atk) {
     const A = ATK[u.atk.kind], k = Math.min(1, u.atk.t);
     for (const key of ['wa', 'wx', 'lean', 'bx', 'sy', 'sh', 'spin', 'th', 'tw', 'pull']) { const v = track(A[key], k); if (v !== null) P[key] = v; }
-    P.sx = (1 + (1 - P.sy) * 0.7) * P.tw; const lunge = P.bx; P.legL = [lunge * 0.4 - 3, 0]; P.legR = [4, 0];
+    P.sx = (1 + (1 - P.sy) * 0.7) * P.tw; const lunge = P.bx; P.legL = [lunge * 0.55 - 3, lunge < -4 ? -1.5 : 0]; P.legR = [4 - lunge * 0.15, 0];
   }
   if (u.charge && u.charge.phase === 'run') { P.wa = -1.45; P.lean = -0.08; }
-  if (u.hurt > 0) { const h = u.hurt / 0.28; P.lean += 0.22 * h; P.sy *= 1 - 0.12 * h; P.sx *= 1 + 0.1 * h; P.bx += 6 * h; }
+  if (u.hurt > 0) { const h = u.hurt / 0.28, e = h * h * (3 - 2 * h); P.lean += 0.26 * e - 0.05 * Math.sin(h * Math.PI); P.sy *= 1 - 0.14 * e; P.sx *= 1 + 0.12 * e; P.bx += 7 * e; P.wa += 0.25 * e; }
   return P;
 }
 const WBASE = -Math.PI / 2;
+// ARMS TRIAL: arms drawn as two-bone limbs from the shoulder to the fist (the weapon's grip), so a swing
+// moves the arm instead of floating the weapon. Only units listed here get arms, and only when asked.
+const SKIN = '#d6a06c';
+const ARMS = {
+  norman: {sh: [15, -47], up: '#a4adb5', fore: '#a4adb5', ssh: [-13, -47], shand: [-30, -44]},
+  huscarl: {sh: [16, -46], up: '#2f5d7a', fore: '#e8b88e', ssh: [-14, -46], shand: [-27, -32]},
+  jarl: {sh: [16, -46], up: '#8d2f26', fore: '#e8b88e', ssh: [-14, -46], shand: [-27, -32]},
+  landsknecht: {sh: [20, -44], up: '#e6b845', fore: '#24345c'},
+  privateer: {sh: [15, -46], up: '#f3ead2', fore: '#f3ead2'},
+  peasant: {sh: [14, -44], up: '#a88d5c', fore: SKIN},
+  legionary: {sh: [16, -48], up: '#b8342c', fore: SKIN},
+  centurion: {sh: [16, -48], up: '#b8342c', fore: SKIN},
+  samurai: {sh: [15, -48], up: '#2f3e5e', fore: '#2f3e5e'},
+  manatarms: {sh: [16, -50], up: '#d3dae0', fore: '#9aa6b0'}
+};
+function limb(ctx, S, H, up, fore, bendDown) {
+  const dx = H[0] - S[0], dy = H[1] - S[1], d = Math.max(1, Math.hypot(dx, dy));
+  const L = Math.max(15, d * 0.56); // each bone; the arm stays a little bent
+  const a = Math.atan2(dy, dx), k = Math.min(1, d / (2 * L)), off = Math.acos(k) * (bendDown ? 1 : -1);
+  const E = [S[0] + Math.cos(a + off) * L, S[1] + Math.sin(a + off) * L];
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = OUTC; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(S[0], S[1]); ctx.lineTo(E[0], E[1]); ctx.lineTo(H[0], H[1]); ctx.stroke();
+  ctx.strokeStyle = up; ctx.lineWidth = 10.5; ctx.beginPath(); ctx.moveTo(S[0], S[1]); ctx.lineTo(E[0], E[1]); ctx.stroke();
+  ctx.strokeStyle = fore; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(E[0], E[1]); ctx.lineTo(H[0], H[1]); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(E[0] + 2, E[1] + 1); ctx.lineTo(H[0] + 2, H[1] + 1); ctx.stroke();
+}
 function smear(ctx, u, P, A, pivot) {
   if (!A.smear) return; const k = u.atk.t; const [px, py] = pivot;
   for (const S of A.smear) {
@@ -252,8 +298,18 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
     if (part === 'legL' || part === 'legR') { const o = P[part]; ctx.translate(o[0], o[1]); }
     else {
       ctx.translate(P.bx, P.bob); ctx.rotate(P.lean);
-      if (part === 'weapon') { const [px, py] = pivot; ctx.translate(P.wx, 0); ctx.translate(px, py + Math.sin(P.th) * 5); ctx.scale(Math.cos(P.th), 1); ctx.rotate(P.wa); ctx.translate(-px, -py); }
-      if (part === 'shield') ctx.translate(P.sh, 0);
+      const AR = opt.arms && ARMS[key];
+      if (part === 'weapon') {
+        const [px, py] = pivot;
+        if (AR) {
+          // the fist orbits the shoulder: a horizontal swing carries it across the body and back
+          const S = AR.sh, c = Math.cos(P.th), raise = Math.sin(Math.min(0, P.wa)) * 6;
+          const H = [S[0] + (px - S[0]) * c + P.wx, py + Math.sin(P.th) * 5 + raise];
+          limb(ctx, S, H, AR.up, AR.fore, true);
+          ctx.translate(H[0], H[1]); ctx.scale(c, 1); ctx.rotate(P.wa); ctx.translate(-px, -py);
+        } else { ctx.translate(P.wx, 0); ctx.translate(px, py + Math.sin(P.th) * 5); ctx.scale(Math.cos(P.th), 1); ctx.rotate(P.wa); ctx.translate(-px, -py); }
+      }
+      if (part === 'shield') { if (AR && AR.ssh) limb(ctx, AR.ssh, [AR.shand[0] + P.sh, AR.shand[1]], AR.up, AR.fore, true); ctx.translate(P.sh, 0); }
     }
     dl(im);
     if (part === 'weapon' && key === 'longbow') {
@@ -360,6 +416,7 @@ class BattleView {
     // arrows
     for (const a of b.arrows) {
       const k = Math.min(1, a.t / a.fl); const pt = k2 => [a.sx + (a.tx - a.sx) * k2, a.sy + (a.ty - a.sy) * k2 - Math.sin(k2 * Math.PI) * 45]; const [x, y] = pt(k), [x2, y2] = pt(Math.min(1, k + 0.02));
+      if (!a.done && k > 0.04) { ctx.save(); ctx.strokeStyle = 'rgba(255,251,232,0.55)'; ctx.lineWidth = a.bolt ? 2.2 : 1.6; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i <= 6; i++) { const [tx, ty] = pt(Math.max(0, k - 0.12 + i * 0.02)); ctx.lineTo(tx, ty); } ctx.stroke(); ctx.restore(); }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a.done ? (a.tx > a.sx ? 0.9 : Math.PI - 0.9) : Math.atan2(y2 - y, x2 - x)); if (a.bolt) this.boltShape(ctx); else this.arrowShape(ctx); ctx.restore();
     }
     for (const j of b.javelins) {
@@ -369,6 +426,7 @@ class BattleView {
     for (const bo of b.boulders) {
       const k = Math.min(1, bo.t / bo.fl); const x = bo.sx + (bo.tx - bo.sx) * k, y = bo.sy + (bo.ty - bo.sy) * k - Math.sin(k * Math.PI) * 150;
       ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(bo.tx, bo.ty, 6 + k * 8, 3 + k * 3, 0, 0, TAU); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.fillStyle = '#e8d6ae'; for (let i = 1; i <= 4; i++) { const k2 = Math.max(0, k - i * 0.05); const x2 = bo.sx + (bo.tx - bo.sx) * k2, y2 = bo.sy + (bo.ty - bo.sy) * k2 - Math.sin(k2 * Math.PI) * 150; ctx.globalAlpha = 0.35 * (1 - i / 5); ctx.beginPath(); ctx.arc(x2, y2, 5 - i * 0.6, 0, TAU); ctx.fill(); } ctx.restore();
       ctx.save(); ctx.translate(x, y); ctx.rotate(k * 7); ctx.fillStyle = '#a39985'; ctx.strokeStyle = OUTC; ctx.lineWidth = 2.2; ctx.beginPath();
       for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, r = 7.5 + (i % 2) * 1.6; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#7f776b'; ctx.beginPath(); ctx.arc(2, 2, 3, 0, TAU); ctx.fill(); ctx.restore();
@@ -385,19 +443,54 @@ class BattleView {
       if (p.k === 'spark') { ctx.globalAlpha = 1 - k; ctx.fillStyle = '#fff3b0'; ctx.fillRect(p.x - 1, p.y - 1, 2.2, 2.2); }
       else if (p.k === 'dust') { ctx.globalAlpha = (1 - k) * 0.7; ctx.fillStyle = '#e8d6ae'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + k), 0, TAU); ctx.fill(); }
       else if (p.k === 'heal') { ctx.globalAlpha = 1 - k; ctx.fillStyle = '#8fe07a'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.2; const y = p.y - k * 16; ctx.beginPath(); ctx.rect(p.x - 1.6, y - 5, 3.2, 10); ctx.rect(p.x - 5, y - 1.6, 10, 3.2); ctx.fill(); ctx.stroke(); }
-      else if (p.k === 'star') { ctx.globalAlpha = 1 - k * k; const r = p.r * (0.6 + k * 0.8); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, rr = i % 2 ? r * 0.38 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.4; ctx.fill(); ctx.stroke(); ctx.restore(); }
+      else if (p.k === 'coin') {
+        const e = 1 - (1 - k) * (1 - k), y = p.y - e * 30 - Math.sin(k * Math.PI) * 8; ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
+        ctx.save(); ctx.translate(p.x + k * 6, y); ctx.scale(Math.max(0.15, Math.abs(Math.cos(k * 9))), 1); ctx.fillStyle = '#f2c84b'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#b58a1c'; ctx.fillRect(-0.8, -2.5, 1.6, 5); ctx.restore();
+      }
+      else if (p.k === 'star') {
+        { const n = p.r > 9 ? 6 : 4; ctx.save(); ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = '#fffbe8'; ctx.lineCap = 'round'; ctx.lineWidth = p.r > 9 ? 2.4 : 1.8;
+          for (let i = 0; i < n; i++) { const a = p.rot + i / n * TAU, r0 = p.r * (0.9 + k * 1.2), r1 = r0 + p.r * 0.9 * (1 - k); ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * r0, p.y + Math.sin(a) * r0 * 0.7); ctx.lineTo(p.x + Math.cos(a) * r1, p.y + Math.sin(a) * r1 * 0.7); ctx.stroke(); } ctx.restore(); } ctx.globalAlpha = 1 - k * k; const r = p.r * (0.6 + k * 0.8); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, rr = i % 2 ? r * 0.38 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.4; ctx.fill(); ctx.stroke(); ctx.restore(); }
     }
     ctx.globalAlpha = 1; ctx.font = "800 16px 'Alegreya SC', serif"; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = OUTC; ctx.lineJoin = 'round';
     for (const tx of b.texts) { ctx.globalAlpha = 1 - tx.t; ctx.strokeText(tx.s, tx.x, tx.y - tx.t * 18); ctx.fillStyle = '#f2c84b'; ctx.fillText(tx.s, tx.x, tx.y - tx.t * 18); }
     ctx.globalAlpha = 1;
   }
+  // Rank banners: a pennant at rank 2, a bigger gold-fringed banner at rank 3, both waving.
+  drawBanner(ctx, tw, t, s) {
+    const b = artBox[WARBANDS[tw.wb].bld]; if (!b) return;
+    const col = (root.DATA.TIERS[WARBANDS[tw.wb].tier] || {}).col || '#b8342c', r3 = tw.rank >= 3;
+    const x = tw.x + (b.x + b.w * 0.16) * s, y0 = tw.y + 8 + (b.y + b.h * 0.3) * s, hgt = r3 ? 34 : 26, L = r3 ? 20 : 15, Hh = r3 ? 12 : 8;
+    const ph = t * 4 + tw.id * 1.7;
+    ctx.save(); ctx.lineCap = 'round';
+    ctx.strokeStyle = OUTC; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 - hgt); ctx.stroke();
+    ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = 1.6; ctx.stroke();
+    const top = y0 - hgt + 2, N = 8, pts = [];
+    for (let i = 0; i <= N; i++) { const f = i / N; pts.push([x + f * L, top + Math.sin(ph - f * 3) * 2.2 * f]); }
+    ctx.beginPath(); ctx.moveTo(x, top); for (const [px, py] of pts) ctx.lineTo(px, py);
+    if (r3) { for (let i = N; i >= 0; i--) { const [px, py] = pts.at(i); ctx.lineTo(px, py + Hh - (i === N ? 0 : 0)); } }
+    else { const [ex, ey] = pts.at(-1); ctx.lineTo(ex, ey + Hh * 0.5); const [mx, my] = pts.at(0); ctx.lineTo(mx, my + Hh); }
+    ctx.closePath(); ctx.fillStyle = col; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.fill(); ctx.stroke();
+    if (r3) { ctx.strokeStyle = '#f2c84b'; ctx.lineWidth = 1.6; ctx.beginPath(); for (let i = 0; i <= N; i++) { const [px, py] = pts.at(i); ctx.lineTo(px, py + Hh - 1.5); } ctx.stroke(); }
+    ctx.fillStyle = '#f2c84b'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y0 - hgt - 1, 2.4, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
   boltShape(ctx) { ctx.lineCap = 'round'; ctx.strokeStyle = OUTC; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(4, 0); ctx.stroke(); ctx.fillStyle = '#9aa3ab'; ctx.beginPath(); ctx.moveTo(3, -2.8); ctx.lineTo(8, 0); ctx.lineTo(3, 2.8); ctx.fill(); }
   arrowShape(ctx) { ctx.lineCap = 'round'; ctx.strokeStyle = OUTC; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(4, 0); ctx.stroke(); ctx.fillStyle = '#dfe5ea'; ctx.beginPath(); ctx.moveTo(4, -2.2); ctx.lineTo(8, 0); ctx.lineTo(4, 2.2); ctx.fill(); }
   drawTower(ctx, tw, t, ui) {
     const W2 = WARBANDS[tw.wb]; const age = t - tw.built; const pop = age < 0.35 ? 0.75 + 0.25 * Math.sin(age / 0.35 * Math.PI / 2) + 0.08 * Math.sin(age / 0.35 * Math.PI) : 1;
-    let s = 0.66 * pop;
+    const up = tw.upAt !== undefined ? t - tw.upAt : 9;
+    let s = 0.66 * pop * (up < 0.4 ? 1 + 0.09 * Math.sin(up / 0.4 * Math.PI) * (1 - up / 0.4) * 2 : 1);
+    // build and upgrade: a dust ring kicks out from the base
+    const kick = Math.min(age, up);
+    if (kick < 0.6) {
+      const k = kick / 0.6; ctx.save(); ctx.globalAlpha = (1 - k) * 0.75; ctx.fillStyle = '#e8d6ae';
+      for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.3, r = 26 + k * 30; ctx.beginPath(); ctx.arc(tw.x + Math.cos(a) * r, tw.y + 10 + Math.sin(a) * r * 0.35, (5 + (i % 3) * 2) * (1 - k * 0.5), 0, TAU); ctx.fill(); }
+      if (up < age) { ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#f2c84b'; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(tw.x, tw.y + 10, 30 + k * 34, 10 + k * 12, 0, 0, TAU); ctx.stroke(); }
+      ctx.restore();
+    }
     if (tw.kind === 'siege' && tw.throwT !== undefined && t - tw.throwT < 0.3) s *= 1 + 0.05 * Math.sin((t - tw.throwT) / 0.3 * Math.PI);
     drawArt(ctx, W2.bld, tw.x, tw.y + 8, s, this.brs * 0.7);
+    if (tw.rank >= 2) this.drawBanner(ctx, tw, t, s);
     const nsk = Object.keys(tw.skills || {}).length;
     for (let i = 0; i < nsk; i++) { // veteran skills: small red shields beside the stars
       const x = tw.x + (i ? 1 : -1) * (tw.rank * 7 + 10), y = tw.y + 20;
@@ -433,9 +526,9 @@ function portrait(canvas, type, opt = {}) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
     ctx.translate(cw / 2, ch * 0.9); ctx.scale(z, z);
-    drawUnit(ctx, u, time, rs, {noBar: true});
+    drawUnit(ctx, u, time, rs, {noBar: true, arms: opt.arms});
   };
 }
 
-root.RENDER = {BattleView, drawUnit, drawArt, artImage, unitLayers, measureArt, ready, portrait, W, H};
+root.RENDER = {ARMS, BattleView, drawUnit, drawArt, artImage, unitLayers, measureArt, ready, portrait, W, H};
 })(this);
