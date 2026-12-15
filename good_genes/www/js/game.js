@@ -173,16 +173,20 @@ let S;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  // Typed reads, so a damaged or hand-edited save falls back instead of breaking the game.
+  num(k, d) { const v = Number(store.get(k, d)); return Number.isFinite(v) && v >= 0 ? Math.floor(v) : d; },
+  list(k) { const v = store.get(k, []); return Array.isArray(v) ? v : []; },
 };
-let codex = new Set(store.get('gg-codex', []));
-Genes.setUnlocked(store.get('gg-genes', START_GENES));
+const savedGenes = () => [...new Set([...START_GENES, ...store.list('gg-genes').filter((k) => G[k])])];
+let codex = new Set(store.list('gg-codex').filter((k) => typeof k === 'string'));
+Genes.setUnlocked(savedGenes());
 const CODEX_TOTAL = 6 * 2 * 4 * 2 * 2 * 5;
 
 // Daily season: everyone gets the same founders and first families, with the 3 starting genes plus one featured gene.
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const dailySeed = (date) => +date.replace(/-/g, '') * 7919 % 2147483647;
 const dailyGenes = (date) => [...START_GENES, ['E', 'D', 'S', 'N'][dailySeed(date) % 4]];
-const restoreGenes = () => Genes.setUnlocked(store.get('gg-genes', START_GENES));
+const restoreGenes = () => Genes.setUnlocked(savedGenes());
 function newRun(seed, daily) {
   atHome = false;
   usedNames = new Set(); uid = 0; oddsCache.clear(); previewCache.clear();
@@ -193,7 +197,7 @@ function newRun(seed, daily) {
   const draft = [];
   for (let i = 0; i < 5; i++) draft.push(makePup(randomFounderGenes(), { founder: true, color: FAMILY_COLORS[i] }));
   // A Hall of Fame champion from an earlier season can join the draft as a sixth choice.
-  const hof = daily ? [] : store.get('gg-hof', []);
+  const hof = daily ? [] : store.list('gg-hof').filter((h) => h && typeof h.name === 'string' && h.g && typeof h.g === 'object');
   if (hof.length) {
     const h = pick(hof), base = randomFounderGenes(), g = {};
     for (const gene of GENES) g[gene.k] = h.g[gene.k] ? h.g[gene.k].slice() : base[gene.k];
@@ -228,6 +232,9 @@ function loadRun() {
   try {
     if (d.S.daily) Genes.setUnlocked(d.S.daily.genes); else restoreGenes();
     const by = new Map(d.pups.map((o) => [o.id, Object.assign({}, o, { tested: new Set(o.tested) })]));
+    // Genes added in a later version are filled in as two hidden copies, so old saves keep working.
+    for (const p of by.values()) for (const gene of GENES) if (!Array.isArray(p.g[gene.k]) || p.g[gene.k].length !== 2) p.g[gene.k] = [gene.rec, gene.rec];
+    if (!Array.isArray(d.S.kennel) || (!d.S.draft && !d.S.kennel.length && !d.S.over)) throw new Error('empty save');
     for (const p of by.values()) { p.parents = p.parents ? p.parents.map((id) => by.get(id)) : null; p.ph = phen(p.g); }
     const get = (id) => by.get(id);
     S = Object.assign({}, d.S, {
@@ -396,8 +403,8 @@ function sendOff(p, who) {
 const byId = (id) => S.kennel.find((p) => p.id === id) || (S.litter && S.litter.pups.find((p) => p.id === id));
 
 function addHof(p) {
-  const hof = store.get('gg-hof', []).filter((h) => h.name !== p.name);
-  hof.unshift({ name: p.name, g: p.g, season: store.get('gg-seasons', 0) + 1 });
+  const hof = store.list('gg-hof').filter((h) => h && typeof h.name === 'string' && h.g && typeof h.g === 'object').filter((h) => h.name !== p.name);
+  hof.unshift({ name: p.name, g: p.g, season: store.num('gg-seasons', 0) + 1 });
   store.set('gg-hof', hof.slice(0, 12));
 }
 function place(pupId, reqId) {
@@ -480,16 +487,16 @@ function finishSeason(why) {
   snd(why ? 'sad' : 'fanfare');
   store.set('gg-tut', true);
   if (S.daily) { store.set('gg-daily', { date: S.daily.date, earned: S.earned }); restoreGenes(); }
-  store.set('gg-seasons', store.get('gg-seasons', 0) + 1);
+  store.set('gg-seasons', store.num('gg-seasons', 0) + 1);
   S.banked = S.coins;
-  store.set('gg-bank', store.get('gg-bank', 0) + S.coins);
-  const best = store.get('gg-best', 0);
+  store.set('gg-bank', store.num('gg-bank', 0) + S.coins);
+  const best = store.num('gg-best', 0);
   S.prevBest = best;
   if (S.earned > best) store.set('gg-best', S.earned);
   render();
 }
 function buyGz() {
-  const next = GZ[gzLevel + 1], bank = store.get('gg-bank', 0);
+  const next = GZ[gzLevel + 1], bank = store.num('gg-bank', 0);
   if (!next || bank < next.cost) return;
   store.set('gg-bank', bank - next.cost);
   gzLevel++; store.set('gg-gz', gzLevel);
@@ -497,7 +504,7 @@ function buyGz() {
   render();
 }
 function buyLab(i) {
-  const item = LAB[i], bank = store.get('gg-bank', 0);
+  const item = LAB[i], bank = store.num('gg-bank', 0);
   if (!item || bank < item.cost || item.genes.every(on)) return;
   store.set('gg-bank', bank - item.cost);
   item.genes.forEach((k) => unlocked.add(k));
@@ -650,9 +657,9 @@ function hofPup(h, i) {
   return { id: 'hof' + i, name: h.name, g, hash: [...h.name].reduce((x, c) => x * 31 + c.charCodeAt(0), 7) >>> 0, ph: phen(g), founder: true, color: '#ffd04a' };
 }
 function homeView() {
-  const bank = store.get('gg-bank', 0), best = store.get('gg-best', 0), seasons = store.get('gg-seasons', 0);
+  const bank = store.num('gg-bank', 0), best = store.num('gg-best', 0), seasons = store.num('gg-seasons', 0);
   const nextLab = LAB.findIndex((it) => !it.genes.every(on));
-  const hof = store.get('gg-hof', []);
+  const hof = store.list('gg-hof').filter((h) => h && typeof h.name === 'string' && h.g && typeof h.g === 'object');
   return `<section class="home"><h1>Your kennel</h1>
     <dl><div><dt>Bank</dt><dd>${coin}${bank}</dd></div><div><dt>Best season</dt><dd>${best}</dd></div><div><dt>Seasons</dt><dd>${seasons}</dd></div><div><dt>Coat Codex</dt><dd><button class="linkish" data-act="codex">${codex.size}/${CODEX_TOTAL}</button></dd></div></dl>
     <div class="home-go"><button class="go" data-act="again">Start a season</button>${(() => { const d = store.get('gg-daily', null); return d && d.date === today() ? `<p class="daily-done">Today's daily: ${coin}${d.earned}. A new one comes tomorrow.</p>` : '<button class="daily-btn" data-act="daily">Play today\'s daily season</button>'; })()}</div>
@@ -780,7 +787,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('pointerdown', (e) => { if (e.target.closest('#sendoff')) $('#sendoff').hidden = true; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sheetClose(); });
-gzLevel = Math.min(store.get('gg-gz', 0), GZ.length - 1);
-if (!loadRun()) { if (store.get('gg-seasons', 0) > 0) { atHome = true; render(); } else newRun(); }
+gzLevel = Math.min(store.num('gg-gz', 0), GZ.length - 1);
+if (!loadRun()) { if (store.num('gg-seasons', 0) > 0) { atHome = true; render(); } else newRun(); }
 if (Sfx && !Sfx.isOn()) { const b = $('[data-act=snd]'); if (b) { b.classList.add('off'); b.setAttribute('aria-pressed', 'false'); } }
 }
