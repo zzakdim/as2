@@ -6,7 +6,7 @@ const {Battle} = root.ENGINE;
 const R = root.RENDER, S = root.SOUND;
 const $ = id => document.getElementById(id);
 const app = $('app');
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 
 // ------------------------------------------------------------ native bridge + save
 const bridge = root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.muster;
@@ -443,6 +443,8 @@ function startBattle(i) {
   if (battle.hero) { $('hero-lv').textContent = battle.hero.lv; requestAnimationFrame(() => hudAnims.push(R.portrait($('hero-cv'), battle.hero.type, {zoom: 1.25}))); }
   $('h-lives').parentElement.classList.toggle('iron', iron);
   hintStep = !save.hints.tutorial && i === 0 ? 'build' : null;
+  slowmo = 0; routLog.length = 0; routAt = -9; $('vignette').classList.remove('on');
+  setTimeout(() => { if (battle && mode === 'battle' && battle.wave === 0) banner(LEVELS[i].name, `Battle ${i + 1} · ` + (iron ? 'Iron: one life' : DIFF[save.diff].name), '', 2400); }, 250);
   updateHud(true);
 }
 function closeRing() { ui.sel = null; ui.pick = null; ui.rally = false; $('ring').hidden = true; $('tip').hidden = true; }
@@ -657,11 +659,11 @@ function handleEvents() {
       case 'build': S.play('build'); haptic('medium'); break;
       case 'upgrade': S.play('upgrade'); haptic('medium'); break;
       case 'sell': S.play('sell'); break;
-      case 'wave': S.play('wave'); break;
+      case 'wave': S.play('wave'); waveBanner(ev.n); break;
       case 'hit': S.play('hit'); break;
       case 'heavy': S.play('heavy'); break;
       case 'arrow': S.play('arrow'); break;
-      case 'kill': S.play('kill'); if (ev.big) { S.play('coin'); } break;
+      case 'kill': S.play('kill'); if (ev.big) { S.play('coin'); } noteKill(ev); break;
       case 'leak': S.play('leak'); haptic('warning'); view.shake = Math.max(view.shake, 4); break;
       case 'slam': S.play('slam'); view.shake = Math.max(view.shake, ev.big === 2 ? 9 : 5); haptic('light'); break;
       case 'volley': S.play('volley'); view.shake = Math.max(view.shake, 3); break;
@@ -673,9 +675,44 @@ function handleEvents() {
       case 'boulder': S.play('slam'); view.shake = Math.max(view.shake, 3); break;
       case 'summon': S.play('summon'); break;
       case 'newfoe': if (!save.seen.includes(ev.type)) { save.seen.push(ev.type); persist(); showFoeCard(ev.type); } break;
-      case 'win': case 'lose': setTimeout(() => endBattle(ev.k), 1200); break;
+      case 'win': if (ev.k === 'win') victoryMoment(); setTimeout(() => endBattle('win'), 2000); break;
+      case 'lose': setTimeout(() => endBattle('lose'), 1200); break;
     }
   }
+}
+
+// big ribbons: battle title, each wave (with what is coming), the boss, victory
+function banner(title, sub, kind, ms) {
+  const b = $('banner'); $('bn-title').textContent = title; $('bn-sub').textContent = sub || '';
+  b.className = kind || ''; b.hidden = false; void b.offsetWidth; b.classList.add('in');
+  clearTimeout(banner.h); banner.h = setTimeout(() => { b.hidden = true; }, ms || (kind === 'boss' ? 3200 : 2200));
+}
+function waveBanner(n) {
+  const L = LEVELS[levelIdx], groups = L.waves[n - 1] || []; const count = {};
+  for (const [type, k] of groups) count[type] = (count[type] || 0) + k;
+  const boss = Object.keys(count).find(t => ENEMIES[t].big === 2);
+  if (boss) {
+    banner(ENEMIES[boss].name + ' approaches!', 'Hold the gate. Everything you have.', 'boss');
+    $('vignette').classList.add('on'); setTimeout(() => $('vignette').classList.remove('on'), 3400);
+    S.play('slam'); view.shake = Math.max(view.shake, 8); haptic('warning'); return;
+  }
+  const last = n === battle.waves; const big = Object.keys(count).filter(t => ENEMIES[t].big);
+  const sub = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t, k]) => `${k} ${plural(ENEMIES[t].name, k)}`).join(' · ');
+  banner(last ? 'Final wave!' : `Wave ${n} of ${battle.waves}`, sub + (big.length && !last ? ' · something big' : ''), last ? 'gold' : '');
+}
+const plural = (s, k) => k === 1 ? s.toLowerCase() : s.toLowerCase().replace(/^the /, '').replace(/(man)$/, 'men').replace(/([^s])$/, '$1s');
+// a rout: five or more kills in two seconds earns a shout on the field
+const routLog = []; let routAt = -9;
+function noteKill(ev) {
+  const t = battle.t; routLog.push(t); while (routLog.length && routLog[0] < t - 2) routLog.shift();
+  if (routLog.length >= 5 && t - routAt > 4 && ev.x != null) { routAt = t; battle.texts.push({x: ev.x, y: ev.y - 60, s: 'Rout! ×' + routLog.length, t: -0.4, big: 1}); S.play('herolv'); haptic('light'); }
+}
+// victory: a beat of slow motion and a shower of gold before the results
+let slowmo = 0;
+function victoryMoment() {
+  slowmo = 1.1; banner(battle.iron ? 'Iron victory!' : 'Victory!', LEVELS[levelIdx].name + ' holds', 'gold', 2000);
+  for (let i = 0; i < 26; i++) { const tw = battle.towers[i % Math.max(1, battle.towers.length)]; const x = tw ? tw.x : 640, y = tw ? tw.y - 30 : 360;
+    battle.parts.push({k: 'coin', x: x + (Math.random() - 0.5) * 70, y: y - Math.random() * 40, life: 0.9 + Math.random() * 0.6, t: -Math.random() * 0.5}); }
 }
 
 // a card the first time a foe shows up, telling the player how to beat it
@@ -873,7 +910,8 @@ function frame(now) {
     if (demo.result) startDemo();
     demo.lives = 20; view.draw({});
   } else if ((mode === 'battle' || mode === 'result') && battle) {
-    if (!paused) battle.step(dt * speed);
+    if (slowmo > 0) slowmo -= dt;
+    if (!paused) battle.step(dt * speed * (slowmo > 0 ? 0.3 : 1));
     handleEvents(); view.draw(ui); updateHud(); updateWaveButtons(); updateHints(dt);
     for (const a of hudAnims) a(dt, now / 1000);
   }

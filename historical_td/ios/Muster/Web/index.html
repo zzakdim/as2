@@ -160,6 +160,24 @@ button.danger{border-image-source:var(--plaque-red)}
 .draw .what{font:12px 'Alegreya Sans';font-weight:800;margin-top:2px}
 .draw.new{border-image-source:var(--plaque-on)}
 @keyframes flip{from{transform:rotateY(90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* wave, boss and victory ribbons: big moments the player (and a screenshot) can read at a glance */
+#banner{position:absolute;left:0;right:0;top:calc(22% + var(--sat));display:flex;justify-content:center;pointer-events:none;z-index:28}
+#banner .bn-rib{position:relative;min-width:300px;padding:8px 54px 12px;text-align:center;color:#fff4d6;background:linear-gradient(#a3352a,#7d241c);
+ border:4px solid #2b1b14;border-radius:6px;box-shadow:0 5px 0 #2b1b14,inset 0 2px 0 rgba(255,255,255,.25)}
+#banner .bn-rib::before,#banner .bn-rib::after{content:'';position:absolute;top:10px;width:34px;height:100%;background:#6a1d16;border:4px solid #2b1b14;z-index:-1}
+#banner .bn-rib::before{left:-26px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
+#banner .bn-rib::after{right:-26px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+#banner b{display:block;font-family:'Grenze Gotisch',serif;font-size:34px;line-height:1;letter-spacing:.5px;text-shadow:0 3px 0 #2b1b14}
+#banner span{display:block;font-size:14px;font-weight:700;opacity:.92;margin-top:3px}
+#banner.gold .bn-rib{background:linear-gradient(#e7b93f,#b98622);color:#2b1b14}#banner.gold b{text-shadow:0 2px 0 #fff1b8}
+#banner.gold .bn-rib::before,#banner.gold .bn-rib::after{background:#8f6516}
+#banner.boss .bn-rib{background:linear-gradient(#3b2333,#1f1220)}#banner.boss b{color:#ff9d6e;font-size:40px}
+#banner.in .bn-rib{animation:bn-in 2.2s cubic-bezier(.2,1.4,.4,1) both}
+#banner.boss.in .bn-rib{animation:bn-in 3.2s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes bn-in{0%{transform:scale(.3) rotate(-4deg);opacity:0}12%{transform:scale(1.08) rotate(1deg);opacity:1}20%{transform:scale(1) rotate(0)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96) translateY(-10px)}}
+#vignette{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(120,10,0,.55));transition:opacity .6s}
+#vignette.on{opacity:1}
+@media (max-width:760px){#banner b{font-size:26px}#banner.boss b{font-size:30px}#banner .bn-rib{min-width:220px;padding:6px 40px 9px}}
 #toast{position:absolute;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);border:3px solid transparent;border-image:var(--plaque-dark) 22 fill / 22px stretch;color:var(--chip);padding:6px 16px 10px;z-index:30;font-size:15px}
 #rotate{position:fixed;inset:0;background:var(--wood) 0 0/400px 160px;color:var(--chip);display:grid;place-items:center;font:26px var(--fl);z-index:99}
 @media (prefers-reduced-motion:reduce){.wavebtn .disc,.power.ready,.chest,#hint{animation:none}}
@@ -387,6 +405,7 @@ button.danger{border-image-source:var(--plaque-red)}
 <body>
 <div id="app">
   <canvas id="cv" aria-label="Battlefield"></canvas>
+  <div id="vignette"></div>
 
   <div id="hud" hidden>
     <div class="chips">
@@ -531,6 +550,7 @@ button.danger{border-image-source:var(--plaque-red)}
   </div>
 
   <div id="toast" hidden></div>
+  <div id="banner" hidden><div class="bn-rib"><b id="bn-title"></b><span id="bn-sub"></span></div></div>
 </div>
 <div id="rotate" hidden><div>Turn your phone sideways</div></div>
 
@@ -1534,7 +1554,7 @@ class Battle {
       if (h && h.state !== 'dying' && h.state !== 'dead' && (kr === h || Math.hypot(h.x - u.x, h.y - u.y) < 150)) this.heroXp(ENEMIES[u.type].gold);
       this.gold += g; this.kills++;
       this.texts.push({x: u.x, y: u.y - 34 * ENEMIES[u.type].sc / 0.3, s: '+' + g, t: 0});
-      this.events.push({k: 'kill', big: ENEMIES[u.type].big || 0});
+      this.events.push({k: 'kill', big: ENEMIES[u.type].big || 0, x: u.x, y: u.y});
       for (const b of u.blockers) if (b.target === u) b.target = null;
       u.blockers = [];
     } else {
@@ -2051,9 +2071,9 @@ function scatterDecor(L, paths) {
 // Each unit gets its own rhythm so a squad never breathes in lockstep.
 const seedOf = u => u.seed ?? (u.seed = ((u.id || 0) * 2654435761 % 1000) / 1000 * TAU + (u.cyc || 0));
 function pose(u, t) {
-  const P = {legL: [0, 0], legR: [0, 0], bob: 0, lean: 0, wa: 0, wx: 0, bx: 0, sx: 1, sy: 1, sh: 0, spin: 0, th: 0, tw: 1, pull: 0};
+  const P = {legL: [0, 0], legR: [0, 0], bob: 0, lean: 0, wa: 0, wx: 0, bx: 0, sx: 1, sy: 1, sh: 0, spin: 0, th: 0, tw: 1, pull: 0, hx: 0, hy: 0, shy: 0};
   const ph0 = seedOf(u), big = u.side === 1 && ENEMIES[u.type] && ENEMIES[u.type].big;
-  if (u.fly) { const s = Math.sin(u.ph); P.legL = [0, s * 12]; P.legR = [0, -s * 9]; P.bob = s * 5; P.lean = -0.06 + s * 0.05; return P; }
+  if (u.fly) { const s = Math.sin(u.ph), s2 = Math.sin(u.ph - 0.8); P.legL = [0, s * 12]; P.legR = [0, -s * 9]; P.bob = s * 5; P.lean = -0.06 + s * 0.05; P.hy = -s2 * 3; P.shy = s2 * 2; return P; }
   if (u.state === 'walk' || u.state === 'move') {
     // stride: legs swing, the body dips and squashes as each foot lands, the torso rocks, the weapon bounces
     const s = Math.sin(u.ph), plant = Math.abs(Math.cos(u.ph));
@@ -2061,54 +2081,45 @@ function pose(u, t) {
     P.legL = [s * stride, -Math.max(0, s) * stride]; P.legR = [-s * stride, -Math.max(0, -s) * stride];
     P.bob = -plant * (big ? 3 : 4.5); P.sy = 1 - (1 - plant) * (big ? 0.07 : 0.045); P.sx = 1 + (1 - plant) * (big ? 0.05 : 0.03);
     P.lean = s * (big ? 0.035 : 0.055) - 0.03; P.wa = s * 0.1 - 0.04;
+    // floating hands pump against the stride and lag the body a little
+    const lag = Math.sin(u.ph - 0.6), lagc = Math.abs(Math.cos(u.ph - 0.6));
+    P.hx = -lag * (big ? 2.5 : 4); P.hy = -(1 - lagc) * 2.2 + 1; P.sh = lag * (big ? 2 : 3); P.shy = -(1 - lagc) * 1.6 + 0.8;
   } else if (u.state === 'fight' && !u.atk) {
     // ready stance between blows: crouched, weight forward, weapon up, a quick bounce
     const b = Math.sin(t * 5.5 + ph0);
     P.legL = [-4, 0]; P.legR = [5, 0]; P.bob = 1.5 + b * 1.1; P.sy = 0.965 + b * 0.012; P.sx = 1.02; P.lean = -0.06; P.wa = -0.22 + Math.sin(t * 2.1 + ph0) * 0.05;
+    // guard up: the hands hover out of step with the bounce and feint now and then
+    const hb = Math.sin(t * 5.5 + ph0 - 1.3), fe = Math.max(0, Math.sin(t * 1.7 + ph0 * 2)) ** 6;
+    P.hx = -2 - fe * 5 + Math.sin(t * 3.1 + ph0) * 1.2; P.hy = -2 + hb * 1.8; P.sh = -3 + Math.sin(t * 2.6 + ph0 + 2) * 1.2; P.shy = -1.5 + hb * 1.2;
   } else {
     // idle: breathing, a slow weight shift, the weapon resting and swaying, now and then a look around
     const br = Math.sin(t * 2.2 + ph0), sh = Math.sin(t * 0.7 + ph0 * 1.7);
     P.bob = br * 0.9; P.sy = 1 + br * 0.028; P.sx = 1 - br * 0.016; P.bx = sh * 1.4; P.lean = sh * 0.025;
     P.legL = [sh > 0 ? 1.2 : 0, 0]; P.legR = [sh < 0 ? -1.2 : 0, 0];
     P.wa = 0.06 + Math.sin(t * 1.3 + ph0 * 0.6) * 0.06;
+    // hands drift on their own, a beat behind the breath, in small loops
+    P.hx = Math.sin(t * 1.1 + ph0) * 1.3; P.hy = Math.sin(t * 2.2 + ph0 - 1) * 1.6 + Math.cos(t * 1.1 + ph0) * 0.6;
+    P.sh = Math.sin(t * 0.9 + ph0 + 2) * 1; P.shy = Math.sin(t * 2.2 + ph0 - 1.6) * 1.2;
     const lk = ((t + ph0 * 3) % 7.5) / 7.5; if (lk > 0.9) { const q = Math.sin((lk - 0.9) / 0.1 * Math.PI); P.tw = 1 - q * 0.12; P.bx += q * 1.5; }
   }
   if (u.atk) {
     const A = ATK[u.atk.kind], k = Math.min(1, u.atk.t);
     for (const key of ['wa', 'wx', 'lean', 'bx', 'sy', 'sh', 'spin', 'th', 'tw', 'pull']) { const v = track(A[key], k); if (v !== null) P[key] = v; }
-    P.sx = (1 + (1 - P.sy) * 0.7) * P.tw; const lunge = P.bx; P.legL = [lunge * 0.55 - 3, lunge < -4 ? -1.5 : 0]; P.legR = [4 - lunge * 0.15, 0];
+    P.sx = (1 + (1 - P.sy) * 0.7) * P.tw; const lunge = P.bx;
+    // the weapon hand winds up back and high, snaps out past the body on the hit, then shudders to rest;
+    // the off hand tucks in on the wind-up and flings back on the blow (a counterweight)
+    if (!A.shot) {
+      const hit = A.hits[0], wind = k < hit ? Math.sin(Math.min(1, k / hit) * Math.PI / 2) ** 2 : 0;
+      const d = k - hit, snap = d >= 0 ? Math.exp(-d * 7) : 0, wob = d >= 0 ? Math.sin(d * 34) * Math.exp(-d * 9) : 0;
+      P.hx += wind * 5 - snap * 7 + wob * 2.5; P.hy += -wind * 6 + snap * 3 - wob * 1.5;
+      if (!A.sh) { P.sh += wind * 3 + snap * 4; P.shy += -wind * 2 + snap * 1.5; }
+    } else { P.hy += -Math.sin(Math.min(1, k / 0.6) * Math.PI) * 1.5; } P.legL = [lunge * 0.55 - 3, lunge < -4 ? -1.5 : 0]; P.legR = [4 - lunge * 0.15, 0];
   }
   if (u.charge && u.charge.phase === 'run') { P.wa = -1.45; P.lean = -0.08; }
-  if (u.hurt > 0) { const h = u.hurt / 0.28, e = h * h * (3 - 2 * h); P.lean += 0.26 * e - 0.05 * Math.sin(h * Math.PI); P.sy *= 1 - 0.14 * e; P.sx *= 1 + 0.12 * e; P.bx += 7 * e; P.wa += 0.25 * e; }
+  if (u.hurt > 0) { const h = u.hurt / 0.28, e = h * h * (3 - 2 * h); P.lean += 0.26 * e - 0.05 * Math.sin(h * Math.PI); P.sy *= 1 - 0.14 * e; P.sx *= 1 + 0.12 * e; P.bx += 7 * e; P.wa += 0.25 * e; P.hx += 5 * e; P.hy -= 4 * e; P.sh -= 3 * e; P.shy -= 3 * e; }
   return P;
 }
 const WBASE = -Math.PI / 2;
-// ARMS TRIAL: arms drawn as two-bone limbs from the shoulder to the fist (the weapon's grip), so a swing
-// moves the arm instead of floating the weapon. Only units listed here get arms, and only when asked.
-const SKIN = '#d6a06c';
-const ARMS = {
-  norman: {sh: [15, -47], up: '#a4adb5', fore: '#a4adb5', ssh: [-13, -47], shand: [-30, -44]},
-  huscarl: {sh: [16, -46], up: '#2f5d7a', fore: '#e8b88e', ssh: [-14, -46], shand: [-27, -32]},
-  jarl: {sh: [16, -46], up: '#8d2f26', fore: '#e8b88e', ssh: [-14, -46], shand: [-27, -32]},
-  landsknecht: {sh: [20, -44], up: '#e6b845', fore: '#24345c'},
-  privateer: {sh: [15, -46], up: '#f3ead2', fore: '#f3ead2'},
-  peasant: {sh: [14, -44], up: '#a88d5c', fore: SKIN},
-  legionary: {sh: [16, -48], up: '#b8342c', fore: SKIN},
-  centurion: {sh: [16, -48], up: '#b8342c', fore: SKIN},
-  samurai: {sh: [15, -48], up: '#2f3e5e', fore: '#2f3e5e'},
-  manatarms: {sh: [16, -50], up: '#d3dae0', fore: '#9aa6b0'}
-};
-function limb(ctx, S, H, up, fore, bendDown) {
-  const dx = H[0] - S[0], dy = H[1] - S[1], d = Math.max(1, Math.hypot(dx, dy));
-  const L = Math.max(15, d * 0.56); // each bone; the arm stays a little bent
-  const a = Math.atan2(dy, dx), k = Math.min(1, d / (2 * L)), off = Math.acos(k) * (bendDown ? 1 : -1);
-  const E = [S[0] + Math.cos(a + off) * L, S[1] + Math.sin(a + off) * L];
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = OUTC; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(S[0], S[1]); ctx.lineTo(E[0], E[1]); ctx.lineTo(H[0], H[1]); ctx.stroke();
-  ctx.strokeStyle = up; ctx.lineWidth = 10.5; ctx.beginPath(); ctx.moveTo(S[0], S[1]); ctx.lineTo(E[0], E[1]); ctx.stroke();
-  ctx.strokeStyle = fore; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(E[0], E[1]); ctx.lineTo(H[0], H[1]); ctx.stroke();
-  ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(E[0] + 2, E[1] + 1); ctx.lineTo(H[0] + 2, H[1] + 1); ctx.stroke();
-}
 function smear(ctx, u, P, A, pivot) {
   if (!A.smear) return; const k = u.atk.t; const [px, py] = pivot;
   for (const S of A.smear) {
@@ -2159,18 +2170,11 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
     if (part === 'legL' || part === 'legR') { const o = P[part]; ctx.translate(o[0], o[1]); }
     else {
       ctx.translate(P.bx, P.bob); ctx.rotate(P.lean);
-      const AR = opt.arms && ARMS[key];
       if (part === 'weapon') {
         const [px, py] = pivot;
-        if (AR) {
-          // the fist orbits the shoulder: a horizontal swing carries it across the body and back
-          const S = AR.sh, c = Math.cos(P.th), raise = Math.sin(Math.min(0, P.wa)) * 6;
-          const H = [S[0] + (px - S[0]) * c + P.wx, py + Math.sin(P.th) * 5 + raise];
-          limb(ctx, S, H, AR.up, AR.fore, true);
-          ctx.translate(H[0], H[1]); ctx.scale(c, 1); ctx.rotate(P.wa); ctx.translate(-px, -py);
-        } else { ctx.translate(P.wx, 0); ctx.translate(px, py + Math.sin(P.th) * 5); ctx.scale(Math.cos(P.th), 1); ctx.rotate(P.wa); ctx.translate(-px, -py); }
+        ctx.translate(P.wx + P.hx, P.hy); ctx.translate(px, py + Math.sin(P.th) * 5); ctx.scale(Math.cos(P.th), 1); ctx.rotate(P.wa); ctx.translate(-px, -py);
       }
-      if (part === 'shield') { if (AR && AR.ssh) limb(ctx, AR.ssh, [AR.shand[0] + P.sh, AR.shand[1]], AR.up, AR.fore, true); ctx.translate(P.sh, 0); }
+      if (part === 'shield') ctx.translate(P.sh, P.shy);
     }
     dl(im);
     if (part === 'weapon' && key === 'longbow') {
@@ -2300,7 +2304,7 @@ class BattleView {
     }
     // particles
     for (const p of b.parts) {
-      const k = p.t / p.life;
+      if (p.t < 0) continue; const k = p.t / p.life;
       if (p.k === 'spark') { ctx.globalAlpha = 1 - k; ctx.fillStyle = '#fff3b0'; ctx.fillRect(p.x - 1, p.y - 1, 2.2, 2.2); }
       else if (p.k === 'dust') { ctx.globalAlpha = (1 - k) * 0.7; ctx.fillStyle = '#e8d6ae'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + k), 0, TAU); ctx.fill(); }
       else if (p.k === 'heal') { ctx.globalAlpha = 1 - k; ctx.fillStyle = '#8fe07a'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.2; const y = p.y - k * 16; ctx.beginPath(); ctx.rect(p.x - 1.6, y - 5, 3.2, 10); ctx.rect(p.x - 5, y - 1.6, 10, 3.2); ctx.fill(); ctx.stroke(); }
@@ -2313,7 +2317,15 @@ class BattleView {
           for (let i = 0; i < n; i++) { const a = p.rot + i / n * TAU, r0 = p.r * (0.9 + k * 1.2), r1 = r0 + p.r * 0.9 * (1 - k); ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * r0, p.y + Math.sin(a) * r0 * 0.7); ctx.lineTo(p.x + Math.cos(a) * r1, p.y + Math.sin(a) * r1 * 0.7); ctx.stroke(); } ctx.restore(); } ctx.globalAlpha = 1 - k * k; const r = p.r * (0.6 + k * 0.8); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, rr = i % 2 ? r * 0.38 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.4; ctx.fill(); ctx.stroke(); ctx.restore(); }
     }
     ctx.globalAlpha = 1; ctx.font = "800 16px 'Alegreya SC', serif"; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = OUTC; ctx.lineJoin = 'round';
-    for (const tx of b.texts) { ctx.globalAlpha = 1 - tx.t; ctx.strokeText(tx.s, tx.x, tx.y - tx.t * 18); ctx.fillStyle = '#f2c84b'; ctx.fillText(tx.s, tx.x, tx.y - tx.t * 18); }
+    for (const tx of b.texts) {
+      if (tx.big) { // a shout: pops in big, wobbles, rises
+        const a = tx.t + 0.4, pop = a < 0.15 ? 0.4 + a / 0.15 * 0.85 : 1.25 - Math.min(0.25, (a - 0.15) * 1.2);
+        ctx.save(); ctx.globalAlpha = Math.min(1, 1.6 - a * 1.1); ctx.translate(tx.x, tx.y - a * 14); ctx.rotate(Math.sin(a * 18) * 0.05 * Math.max(0, 1 - a * 2)); ctx.scale(pop, pop);
+        ctx.font = "800 26px 'Alegreya SC', serif"; ctx.lineWidth = 6; ctx.strokeText(tx.s, 0, 0); ctx.fillStyle = '#ffd34d'; ctx.fillText(tx.s, 0, 0); ctx.restore(); continue;
+      }
+      ctx.globalAlpha = Math.max(0, Math.min(1, 1 - tx.t)); ctx.strokeText(tx.s, tx.x, tx.y - tx.t * 18); ctx.fillStyle = '#f2c84b'; ctx.fillText(tx.s, tx.x, tx.y - tx.t * 18);
+    }
+    ctx.font = "800 16px 'Alegreya SC', serif"; ctx.lineWidth = 3;
     ctx.globalAlpha = 1;
   }
   // Rank banners: a pennant at rank 2, a bigger gold-fringed banner at rank 3, both waving.
@@ -2387,11 +2399,11 @@ function portrait(canvas, type, opt = {}) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
     ctx.translate(cw / 2, ch * 0.9); ctx.scale(z, z);
-    drawUnit(ctx, u, time, rs, {noBar: true, arms: opt.arms});
+    drawUnit(ctx, u, time, rs, {noBar: true});
   };
 }
 
-root.RENDER = {ARMS, BattleView, drawUnit, drawArt, artImage, unitLayers, measureArt, ready, portrait, W, H};
+root.RENDER = {BattleView, drawUnit, drawArt, artImage, unitLayers, measureArt, ready, portrait, W, H};
 })(this);
 
 </script>
@@ -2466,7 +2478,7 @@ const {Battle} = root.ENGINE;
 const R = root.RENDER, S = root.SOUND;
 const $ = id => document.getElementById(id);
 const app = $('app');
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 
 // ------------------------------------------------------------ native bridge + save
 const bridge = root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.muster;
@@ -2903,6 +2915,8 @@ function startBattle(i) {
   if (battle.hero) { $('hero-lv').textContent = battle.hero.lv; requestAnimationFrame(() => hudAnims.push(R.portrait($('hero-cv'), battle.hero.type, {zoom: 1.25}))); }
   $('h-lives').parentElement.classList.toggle('iron', iron);
   hintStep = !save.hints.tutorial && i === 0 ? 'build' : null;
+  slowmo = 0; routLog.length = 0; routAt = -9; $('vignette').classList.remove('on');
+  setTimeout(() => { if (battle && mode === 'battle' && battle.wave === 0) banner(LEVELS[i].name, `Battle ${i + 1} · ` + (iron ? 'Iron: one life' : DIFF[save.diff].name), '', 2400); }, 250);
   updateHud(true);
 }
 function closeRing() { ui.sel = null; ui.pick = null; ui.rally = false; $('ring').hidden = true; $('tip').hidden = true; }
@@ -3117,11 +3131,11 @@ function handleEvents() {
       case 'build': S.play('build'); haptic('medium'); break;
       case 'upgrade': S.play('upgrade'); haptic('medium'); break;
       case 'sell': S.play('sell'); break;
-      case 'wave': S.play('wave'); break;
+      case 'wave': S.play('wave'); waveBanner(ev.n); break;
       case 'hit': S.play('hit'); break;
       case 'heavy': S.play('heavy'); break;
       case 'arrow': S.play('arrow'); break;
-      case 'kill': S.play('kill'); if (ev.big) { S.play('coin'); } break;
+      case 'kill': S.play('kill'); if (ev.big) { S.play('coin'); } noteKill(ev); break;
       case 'leak': S.play('leak'); haptic('warning'); view.shake = Math.max(view.shake, 4); break;
       case 'slam': S.play('slam'); view.shake = Math.max(view.shake, ev.big === 2 ? 9 : 5); haptic('light'); break;
       case 'volley': S.play('volley'); view.shake = Math.max(view.shake, 3); break;
@@ -3133,9 +3147,44 @@ function handleEvents() {
       case 'boulder': S.play('slam'); view.shake = Math.max(view.shake, 3); break;
       case 'summon': S.play('summon'); break;
       case 'newfoe': if (!save.seen.includes(ev.type)) { save.seen.push(ev.type); persist(); showFoeCard(ev.type); } break;
-      case 'win': case 'lose': setTimeout(() => endBattle(ev.k), 1200); break;
+      case 'win': if (ev.k === 'win') victoryMoment(); setTimeout(() => endBattle('win'), 2000); break;
+      case 'lose': setTimeout(() => endBattle('lose'), 1200); break;
     }
   }
+}
+
+// big ribbons: battle title, each wave (with what is coming), the boss, victory
+function banner(title, sub, kind, ms) {
+  const b = $('banner'); $('bn-title').textContent = title; $('bn-sub').textContent = sub || '';
+  b.className = kind || ''; b.hidden = false; void b.offsetWidth; b.classList.add('in');
+  clearTimeout(banner.h); banner.h = setTimeout(() => { b.hidden = true; }, ms || (kind === 'boss' ? 3200 : 2200));
+}
+function waveBanner(n) {
+  const L = LEVELS[levelIdx], groups = L.waves[n - 1] || []; const count = {};
+  for (const [type, k] of groups) count[type] = (count[type] || 0) + k;
+  const boss = Object.keys(count).find(t => ENEMIES[t].big === 2);
+  if (boss) {
+    banner(ENEMIES[boss].name + ' approaches!', 'Hold the gate. Everything you have.', 'boss');
+    $('vignette').classList.add('on'); setTimeout(() => $('vignette').classList.remove('on'), 3400);
+    S.play('slam'); view.shake = Math.max(view.shake, 8); haptic('warning'); return;
+  }
+  const last = n === battle.waves; const big = Object.keys(count).filter(t => ENEMIES[t].big);
+  const sub = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t, k]) => `${k} ${plural(ENEMIES[t].name, k)}`).join(' · ');
+  banner(last ? 'Final wave!' : `Wave ${n} of ${battle.waves}`, sub + (big.length && !last ? ' · something big' : ''), last ? 'gold' : '');
+}
+const plural = (s, k) => k === 1 ? s.toLowerCase() : s.toLowerCase().replace(/^the /, '').replace(/(man)$/, 'men').replace(/([^s])$/, '$1s');
+// a rout: five or more kills in two seconds earns a shout on the field
+const routLog = []; let routAt = -9;
+function noteKill(ev) {
+  const t = battle.t; routLog.push(t); while (routLog.length && routLog[0] < t - 2) routLog.shift();
+  if (routLog.length >= 5 && t - routAt > 4 && ev.x != null) { routAt = t; battle.texts.push({x: ev.x, y: ev.y - 60, s: 'Rout! ×' + routLog.length, t: -0.4, big: 1}); S.play('herolv'); haptic('light'); }
+}
+// victory: a beat of slow motion and a shower of gold before the results
+let slowmo = 0;
+function victoryMoment() {
+  slowmo = 1.1; banner(battle.iron ? 'Iron victory!' : 'Victory!', LEVELS[levelIdx].name + ' holds', 'gold', 2000);
+  for (let i = 0; i < 26; i++) { const tw = battle.towers[i % Math.max(1, battle.towers.length)]; const x = tw ? tw.x : 640, y = tw ? tw.y - 30 : 360;
+    battle.parts.push({k: 'coin', x: x + (Math.random() - 0.5) * 70, y: y - Math.random() * 40, life: 0.9 + Math.random() * 0.6, t: -Math.random() * 0.5}); }
 }
 
 // a card the first time a foe shows up, telling the player how to beat it
@@ -3333,7 +3382,8 @@ function frame(now) {
     if (demo.result) startDemo();
     demo.lives = 20; view.draw({});
   } else if ((mode === 'battle' || mode === 'result') && battle) {
-    if (!paused) battle.step(dt * speed);
+    if (slowmo > 0) slowmo -= dt;
+    if (!paused) battle.step(dt * speed * (slowmo > 0 ? 0.3 : 1));
     handleEvents(); view.draw(ui); updateHud(); updateWaveButtons(); updateHints(dt);
     for (const a of hudAnims) a(dt, now / 1000);
   }

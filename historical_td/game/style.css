@@ -142,6 +142,24 @@ button.danger{border-image-source:var(--plaque-red)}
 .draw .what{font:12px 'Alegreya Sans';font-weight:800;margin-top:2px}
 .draw.new{border-image-source:var(--plaque-on)}
 @keyframes flip{from{transform:rotateY(90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* wave, boss and victory ribbons: big moments the player (and a screenshot) can read at a glance */
+#banner{position:absolute;left:0;right:0;top:calc(22% + var(--sat));display:flex;justify-content:center;pointer-events:none;z-index:28}
+#banner .bn-rib{position:relative;min-width:300px;padding:8px 54px 12px;text-align:center;color:#fff4d6;background:linear-gradient(#a3352a,#7d241c);
+ border:4px solid #2b1b14;border-radius:6px;box-shadow:0 5px 0 #2b1b14,inset 0 2px 0 rgba(255,255,255,.25)}
+#banner .bn-rib::before,#banner .bn-rib::after{content:'';position:absolute;top:10px;width:34px;height:100%;background:#6a1d16;border:4px solid #2b1b14;z-index:-1}
+#banner .bn-rib::before{left:-26px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
+#banner .bn-rib::after{right:-26px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+#banner b{display:block;font-family:'Grenze Gotisch',serif;font-size:34px;line-height:1;letter-spacing:.5px;text-shadow:0 3px 0 #2b1b14}
+#banner span{display:block;font-size:14px;font-weight:700;opacity:.92;margin-top:3px}
+#banner.gold .bn-rib{background:linear-gradient(#e7b93f,#b98622);color:#2b1b14}#banner.gold b{text-shadow:0 2px 0 #fff1b8}
+#banner.gold .bn-rib::before,#banner.gold .bn-rib::after{background:#8f6516}
+#banner.boss .bn-rib{background:linear-gradient(#3b2333,#1f1220)}#banner.boss b{color:#ff9d6e;font-size:40px}
+#banner.in .bn-rib{animation:bn-in 2.2s cubic-bezier(.2,1.4,.4,1) both}
+#banner.boss.in .bn-rib{animation:bn-in 3.2s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes bn-in{0%{transform:scale(.3) rotate(-4deg);opacity:0}12%{transform:scale(1.08) rotate(1deg);opacity:1}20%{transform:scale(1) rotate(0)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96) translateY(-10px)}}
+#vignette{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(120,10,0,.55));transition:opacity .6s}
+#vignette.on{opacity:1}
+@media (max-width:760px){#banner b{font-size:26px}#banner.boss b{font-size:30px}#banner .bn-rib{min-width:220px;padding:6px 40px 9px}}
 #toast{position:absolute;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);border:3px solid transparent;border-image:var(--plaque-dark) 22 fill / 22px stretch;color:var(--chip);padding:6px 16px 10px;z-index:30;font-size:15px}
 #rotate{position:fixed;inset:0;background:var(--wood) 0 0/400px 160px;color:var(--chip);display:grid;place-items:center;font:26px var(--fl);z-index:99}
 @media (prefers-reduced-motion:reduce){.wavebtn .disc,.power.ready,.chest,#hint{animation:none}}

@@ -1,4 +1,4 @@
-# Muster: App Store listing (en-US draft, v0.4)
+# Muster: App Store listing (en-US draft, v0.7)
 
 Goal: show up for people looking for a **free tower defense game** in the classic
 barracks-and-heroes style, without naming other games.
@@ -63,3 +63,15 @@ Plays offline. Made by a tiny indie team.
   has rejected combinations like that before. Ask Lin before trying it.
 - Screenshot captions should lead with the free pitch: "Every level free",
   "15 warbands of history", "Heroes you move", "No energy timers".
+
+## Screenshots (v0.7)
+
+Made by `node tools/store_shots.js` (local server on :8765), 2796x1290 landscape, in
+`store/screenshots/en-US/`. Order sells the free angle first, then the fight, then the collection:
+
+1. Every battle is free: No energy. No timers. Plays offline. (a busy battle with a Rout! shout)
+2. Hold the gate: the Jackal Khan on the field
+3. 15 warbands from history (Samurai card)
+4. Heroes that grow with you
+5. 12 battles across two acts
+6. Stars build your army (War Council)

@@ -271,7 +271,7 @@ class Battle {
       if (h && h.state !== 'dying' && h.state !== 'dead' && (kr === h || Math.hypot(h.x - u.x, h.y - u.y) < 150)) this.heroXp(ENEMIES[u.type].gold);
       this.gold += g; this.kills++;
       this.texts.push({x: u.x, y: u.y - 34 * ENEMIES[u.type].sc / 0.3, s: '+' + g, t: 0});
-      this.events.push({k: 'kill', big: ENEMIES[u.type].big || 0});
+      this.events.push({k: 'kill', big: ENEMIES[u.type].big || 0, x: u.x, y: u.y});
       for (const b of u.blockers) if (b.target === u) b.target = null;
       u.blockers = [];
     } else {

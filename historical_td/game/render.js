@@ -190,9 +190,9 @@ function scatterDecor(L, paths) {
 // Each unit gets its own rhythm so a squad never breathes in lockstep.
 const seedOf = u => u.seed ?? (u.seed = ((u.id || 0) * 2654435761 % 1000) / 1000 * TAU + (u.cyc || 0));
 function pose(u, t) {
-  const P = {legL: [0, 0], legR: [0, 0], bob: 0, lean: 0, wa: 0, wx: 0, bx: 0, sx: 1, sy: 1, sh: 0, spin: 0, th: 0, tw: 1, pull: 0};
+  const P = {legL: [0, 0], legR: [0, 0], bob: 0, lean: 0, wa: 0, wx: 0, bx: 0, sx: 1, sy: 1, sh: 0, spin: 0, th: 0, tw: 1, pull: 0, hx: 0, hy: 0, shy: 0};
   const ph0 = seedOf(u), big = u.side === 1 && ENEMIES[u.type] && ENEMIES[u.type].big;
-  if (u.fly) { const s = Math.sin(u.ph); P.legL = [0, s * 12]; P.legR = [0, -s * 9]; P.bob = s * 5; P.lean = -0.06 + s * 0.05; return P; }
+  if (u.fly) { const s = Math.sin(u.ph), s2 = Math.sin(u.ph - 0.8); P.legL = [0, s * 12]; P.legR = [0, -s * 9]; P.bob = s * 5; P.lean = -0.06 + s * 0.05; P.hy = -s2 * 3; P.shy = s2 * 2; return P; }
   if (u.state === 'walk' || u.state === 'move') {
     // stride: legs swing, the body dips and squashes as each foot lands, the torso rocks, the weapon bounces
     const s = Math.sin(u.ph), plant = Math.abs(Math.cos(u.ph));
@@ -200,54 +200,45 @@ function pose(u, t) {
     P.legL = [s * stride, -Math.max(0, s) * stride]; P.legR = [-s * stride, -Math.max(0, -s) * stride];
     P.bob = -plant * (big ? 3 : 4.5); P.sy = 1 - (1 - plant) * (big ? 0.07 : 0.045); P.sx = 1 + (1 - plant) * (big ? 0.05 : 0.03);
     P.lean = s * (big ? 0.035 : 0.055) - 0.03; P.wa = s * 0.1 - 0.04;
+    // floating hands pump against the stride and lag the body a little
+    const lag = Math.sin(u.ph - 0.6), lagc = Math.abs(Math.cos(u.ph - 0.6));
+    P.hx = -lag * (big ? 2.5 : 4); P.hy = -(1 - lagc) * 2.2 + 1; P.sh = lag * (big ? 2 : 3); P.shy = -(1 - lagc) * 1.6 + 0.8;
   } else if (u.state === 'fight' && !u.atk) {
     // ready stance between blows: crouched, weight forward, weapon up, a quick bounce
     const b = Math.sin(t * 5.5 + ph0);
     P.legL = [-4, 0]; P.legR = [5, 0]; P.bob = 1.5 + b * 1.1; P.sy = 0.965 + b * 0.012; P.sx = 1.02; P.lean = -0.06; P.wa = -0.22 + Math.sin(t * 2.1 + ph0) * 0.05;
+    // guard up: the hands hover out of step with the bounce and feint now and then
+    const hb = Math.sin(t * 5.5 + ph0 - 1.3), fe = Math.max(0, Math.sin(t * 1.7 + ph0 * 2)) ** 6;
+    P.hx = -2 - fe * 5 + Math.sin(t * 3.1 + ph0) * 1.2; P.hy = -2 + hb * 1.8; P.sh = -3 + Math.sin(t * 2.6 + ph0 + 2) * 1.2; P.shy = -1.5 + hb * 1.2;
   } else {
     // idle: breathing, a slow weight shift, the weapon resting and swaying, now and then a look around
     const br = Math.sin(t * 2.2 + ph0), sh = Math.sin(t * 0.7 + ph0 * 1.7);
     P.bob = br * 0.9; P.sy = 1 + br * 0.028; P.sx = 1 - br * 0.016; P.bx = sh * 1.4; P.lean = sh * 0.025;
     P.legL = [sh > 0 ? 1.2 : 0, 0]; P.legR = [sh < 0 ? -1.2 : 0, 0];
     P.wa = 0.06 + Math.sin(t * 1.3 + ph0 * 0.6) * 0.06;
+    // hands drift on their own, a beat behind the breath, in small loops
+    P.hx = Math.sin(t * 1.1 + ph0) * 1.3; P.hy = Math.sin(t * 2.2 + ph0 - 1) * 1.6 + Math.cos(t * 1.1 + ph0) * 0.6;
+    P.sh = Math.sin(t * 0.9 + ph0 + 2) * 1; P.shy = Math.sin(t * 2.2 + ph0 - 1.6) * 1.2;
     const lk = ((t + ph0 * 3) % 7.5) / 7.5; if (lk > 0.9) { const q = Math.sin((lk - 0.9) / 0.1 * Math.PI); P.tw = 1 - q * 0.12; P.bx += q * 1.5; }
   }
   if (u.atk) {
     const A = ATK[u.atk.kind], k = Math.min(1, u.atk.t);
     for (const key of ['wa', 'wx', 'lean', 'bx', 'sy', 'sh', 'spin', 'th', 'tw', 'pull']) { const v = track(A[key], k); if (v !== null) P[key] = v; }
-    P.sx = (1 + (1 - P.sy) * 0.7) * P.tw; const lunge = P.bx; P.legL = [lunge * 0.55 - 3, lunge < -4 ? -1.5 : 0]; P.legR = [4 - lunge * 0.15, 0];
+    P.sx = (1 + (1 - P.sy) * 0.7) * P.tw; const lunge = P.bx;
+    // the weapon hand winds up back and high, snaps out past the body on the hit, then shudders to rest;
+    // the off hand tucks in on the wind-up and flings back on the blow (a counterweight)
+    if (!A.shot) {
+      const hit = A.hits[0], wind = k < hit ? Math.sin(Math.min(1, k / hit) * Math.PI / 2) ** 2 : 0;
+      const d = k - hit, snap = d >= 0 ? Math.exp(-d * 7) : 0, wob = d >= 0 ? Math.sin(d * 34) * Math.exp(-d * 9) : 0;
+      P.hx += wind * 5 - snap * 7 + wob * 2.5; P.hy += -wind * 6 + snap * 3 - wob * 1.5;
+      if (!A.sh) { P.sh += wind * 3 + snap * 4; P.shy += -wind * 2 + snap * 1.5; }
+    } else { P.hy += -Math.sin(Math.min(1, k / 0.6) * Math.PI) * 1.5; } P.legL = [lunge * 0.55 - 3, lunge < -4 ? -1.5 : 0]; P.legR = [4 - lunge * 0.15, 0];
   }
   if (u.charge && u.charge.phase === 'run') { P.wa = -1.45; P.lean = -0.08; }
-  if (u.hurt > 0) { const h = u.hurt / 0.28, e = h * h * (3 - 2 * h); P.lean += 0.26 * e - 0.05 * Math.sin(h * Math.PI); P.sy *= 1 - 0.14 * e; P.sx *= 1 + 0.12 * e; P.bx += 7 * e; P.wa += 0.25 * e; }
+  if (u.hurt > 0) { const h = u.hurt / 0.28, e = h * h * (3 - 2 * h); P.lean += 0.26 * e - 0.05 * Math.sin(h * Math.PI); P.sy *= 1 - 0.14 * e; P.sx *= 1 + 0.12 * e; P.bx += 7 * e; P.wa += 0.25 * e; P.hx += 5 * e; P.hy -= 4 * e; P.sh -= 3 * e; P.shy -= 3 * e; }
   return P;
 }
 const WBASE = -Math.PI / 2;
-// ARMS TRIAL: arms drawn as two-bone limbs from the shoulder to the fist (the weapon's grip), so a swing
-// moves the arm instead of floating the weapon. Only units listed here get arms, and only when asked.
-const SKIN = '#d6a06c';
-const ARMS = {
-  norman: {sh: [15, -47], up: '#a4adb5', fore: '#a4adb5', ssh: [-13, -47], shand: [-30, -44]},
-  huscarl: {sh: [16, -46], up: '#2f5d7a', fore: '#e8b88e', ssh: [-14, -46], shand: [-27, -32]},
-  jarl: {sh: [16, -46], up: '#8d2f26', fore: '#e8b88e', ssh: [-14, -46], shand: [-27, -32]},
-  landsknecht: {sh: [20, -44], up: '#e6b845', fore: '#24345c'},
-  privateer: {sh: [15, -46], up: '#f3ead2', fore: '#f3ead2'},
-  peasant: {sh: [14, -44], up: '#a88d5c', fore: SKIN},
-  legionary: {sh: [16, -48], up: '#b8342c', fore: SKIN},
-  centurion: {sh: [16, -48], up: '#b8342c', fore: SKIN},
-  samurai: {sh: [15, -48], up: '#2f3e5e', fore: '#2f3e5e'},
-  manatarms: {sh: [16, -50], up: '#d3dae0', fore: '#9aa6b0'}
-};
-function limb(ctx, S, H, up, fore, bendDown) {
-  const dx = H[0] - S[0], dy = H[1] - S[1], d = Math.max(1, Math.hypot(dx, dy));
-  const L = Math.max(15, d * 0.56); // each bone; the arm stays a little bent
-  const a = Math.atan2(dy, dx), k = Math.min(1, d / (2 * L)), off = Math.acos(k) * (bendDown ? 1 : -1);
-  const E = [S[0] + Math.cos(a + off) * L, S[1] + Math.sin(a + off) * L];
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = OUTC; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(S[0], S[1]); ctx.lineTo(E[0], E[1]); ctx.lineTo(H[0], H[1]); ctx.stroke();
-  ctx.strokeStyle = up; ctx.lineWidth = 10.5; ctx.beginPath(); ctx.moveTo(S[0], S[1]); ctx.lineTo(E[0], E[1]); ctx.stroke();
-  ctx.strokeStyle = fore; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(E[0], E[1]); ctx.lineTo(H[0], H[1]); ctx.stroke();
-  ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(E[0] + 2, E[1] + 1); ctx.lineTo(H[0] + 2, H[1] + 1); ctx.stroke();
-}
 function smear(ctx, u, P, A, pivot) {
   if (!A.smear) return; const k = u.atk.t; const [px, py] = pivot;
   for (const S of A.smear) {
@@ -298,18 +289,11 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
     if (part === 'legL' || part === 'legR') { const o = P[part]; ctx.translate(o[0], o[1]); }
     else {
       ctx.translate(P.bx, P.bob); ctx.rotate(P.lean);
-      const AR = opt.arms && ARMS[key];
       if (part === 'weapon') {
         const [px, py] = pivot;
-        if (AR) {
-          // the fist orbits the shoulder: a horizontal swing carries it across the body and back
-          const S = AR.sh, c = Math.cos(P.th), raise = Math.sin(Math.min(0, P.wa)) * 6;
-          const H = [S[0] + (px - S[0]) * c + P.wx, py + Math.sin(P.th) * 5 + raise];
-          limb(ctx, S, H, AR.up, AR.fore, true);
-          ctx.translate(H[0], H[1]); ctx.scale(c, 1); ctx.rotate(P.wa); ctx.translate(-px, -py);
-        } else { ctx.translate(P.wx, 0); ctx.translate(px, py + Math.sin(P.th) * 5); ctx.scale(Math.cos(P.th), 1); ctx.rotate(P.wa); ctx.translate(-px, -py); }
+        ctx.translate(P.wx + P.hx, P.hy); ctx.translate(px, py + Math.sin(P.th) * 5); ctx.scale(Math.cos(P.th), 1); ctx.rotate(P.wa); ctx.translate(-px, -py);
       }
-      if (part === 'shield') { if (AR && AR.ssh) limb(ctx, AR.ssh, [AR.shand[0] + P.sh, AR.shand[1]], AR.up, AR.fore, true); ctx.translate(P.sh, 0); }
+      if (part === 'shield') ctx.translate(P.sh, P.shy);
     }
     dl(im);
     if (part === 'weapon' && key === 'longbow') {
@@ -439,7 +423,7 @@ class BattleView {
     }
     // particles
     for (const p of b.parts) {
-      const k = p.t / p.life;
+      if (p.t < 0) continue; const k = p.t / p.life;
       if (p.k === 'spark') { ctx.globalAlpha = 1 - k; ctx.fillStyle = '#fff3b0'; ctx.fillRect(p.x - 1, p.y - 1, 2.2, 2.2); }
       else if (p.k === 'dust') { ctx.globalAlpha = (1 - k) * 0.7; ctx.fillStyle = '#e8d6ae'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + k), 0, TAU); ctx.fill(); }
       else if (p.k === 'heal') { ctx.globalAlpha = 1 - k; ctx.fillStyle = '#8fe07a'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.2; const y = p.y - k * 16; ctx.beginPath(); ctx.rect(p.x - 1.6, y - 5, 3.2, 10); ctx.rect(p.x - 5, y - 1.6, 10, 3.2); ctx.fill(); ctx.stroke(); }
@@ -452,7 +436,15 @@ class BattleView {
           for (let i = 0; i < n; i++) { const a = p.rot + i / n * TAU, r0 = p.r * (0.9 + k * 1.2), r1 = r0 + p.r * 0.9 * (1 - k); ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * r0, p.y + Math.sin(a) * r0 * 0.7); ctx.lineTo(p.x + Math.cos(a) * r1, p.y + Math.sin(a) * r1 * 0.7); ctx.stroke(); } ctx.restore(); } ctx.globalAlpha = 1 - k * k; const r = p.r * (0.6 + k * 0.8); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, rr = i % 2 ? r * 0.38 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1.4; ctx.fill(); ctx.stroke(); ctx.restore(); }
     }
     ctx.globalAlpha = 1; ctx.font = "800 16px 'Alegreya SC', serif"; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = OUTC; ctx.lineJoin = 'round';
-    for (const tx of b.texts) { ctx.globalAlpha = 1 - tx.t; ctx.strokeText(tx.s, tx.x, tx.y - tx.t * 18); ctx.fillStyle = '#f2c84b'; ctx.fillText(tx.s, tx.x, tx.y - tx.t * 18); }
+    for (const tx of b.texts) {
+      if (tx.big) { // a shout: pops in big, wobbles, rises
+        const a = tx.t + 0.4, pop = a < 0.15 ? 0.4 + a / 0.15 * 0.85 : 1.25 - Math.min(0.25, (a - 0.15) * 1.2);
+        ctx.save(); ctx.globalAlpha = Math.min(1, 1.6 - a * 1.1); ctx.translate(tx.x, tx.y - a * 14); ctx.rotate(Math.sin(a * 18) * 0.05 * Math.max(0, 1 - a * 2)); ctx.scale(pop, pop);
+        ctx.font = "800 26px 'Alegreya SC', serif"; ctx.lineWidth = 6; ctx.strokeText(tx.s, 0, 0); ctx.fillStyle = '#ffd34d'; ctx.fillText(tx.s, 0, 0); ctx.restore(); continue;
+      }
+      ctx.globalAlpha = Math.max(0, Math.min(1, 1 - tx.t)); ctx.strokeText(tx.s, tx.x, tx.y - tx.t * 18); ctx.fillStyle = '#f2c84b'; ctx.fillText(tx.s, tx.x, tx.y - tx.t * 18);
+    }
+    ctx.font = "800 16px 'Alegreya SC', serif"; ctx.lineWidth = 3;
     ctx.globalAlpha = 1;
   }
   // Rank banners: a pennant at rank 2, a bigger gold-fringed banner at rank 3, both waving.
@@ -526,9 +518,9 @@ function portrait(canvas, type, opt = {}) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
     ctx.translate(cw / 2, ch * 0.9); ctx.scale(z, z);
-    drawUnit(ctx, u, time, rs, {noBar: true, arms: opt.arms});
+    drawUnit(ctx, u, time, rs, {noBar: true});
   };
 }
 
-root.RENDER = {ARMS, BattleView, drawUnit, drawArt, artImage, unitLayers, measureArt, ready, portrait, W, H};
+root.RENDER = {BattleView, drawUnit, drawArt, artImage, unitLayers, measureArt, ready, portrait, W, H};
 })(this);
