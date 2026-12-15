@@ -167,6 +167,10 @@ h2 small{color:var(--muted);font-size:14px}
 .cx .art{height:62px}.cx .art svg{width:100%;height:100%}
 .cx small{font-size:10px;color:var(--muted);font-weight:700}.cx em{font-style:normal;font:700 12px var(--display);color:var(--gold)}
 .cx.unseen .art{filter:brightness(0);opacity:.35}.cx.unseen em{color:var(--muted)}
+
+.daily-btn{border:2px solid var(--gold);background:#3a2f5e;color:var(--gold);border-radius:999px;padding:8px 16px;font:600 15px var(--display);cursor:pointer}
+.daily-on,.daily-done{background:#3a2f5e;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;color:var(--gold)}
+.share{display:block;margin:0 auto 10px;border:2px solid var(--sky);background:none;color:var(--sky);border-radius:999px;padding:8px 18px;font:600 15px var(--display);cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .al.sm{width:20px;height:24px;font-size:13px;margin-right:1px;border-radius:6px}
 .pairs{display:inline-flex;margin-right:5px}
