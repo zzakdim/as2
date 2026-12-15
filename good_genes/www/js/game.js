@@ -532,7 +532,7 @@ function draw() {
   $('#hud').innerHTML = S && !S.draft ? `<span><small class="wk">Week&nbsp;</small><b>${Math.min(S.week, WEEKS)}</b>/${WEEKS}</span><span class="h">${coin}<b>${S.coins}</b></span><span title="Genalyzer scans">${helix}<b>${S.kits}</b></span>` : '';
   if (S.draft) {
     app.innerHTML = `<section class="intro"><h1>Pick 3 founders</h1>
-      <p>You can only see their looks. Their hidden genes show up in their puppies, or in a Genalyzer scan. Some founders even carry genes nobody has discovered yet.</p></section>
+      <p><button class="linkish cx-open" data-act="codex">Coat Codex: ${codex.size}/${CODEX_TOTAL} looks</button></p><p>You can only see their looks. Their hidden genes show up in their puppies, or in a Genalyzer scan. Some founders even carry genes nobody has discovered yet.</p></section>
       <div class="grid">${S.draft.map((p) => `<div class="pup${S.draftSel.includes(p.id) ? ' sel' : ''}"><button class="pick" data-act="draft" data-id="${p.id}" aria-pressed="${S.draftSel.includes(p.id)}"><div class="art">${art(p)}</div><b>${esc(p.name)}</b><small>${traitList(p).join(' · ')}</small></button><button class="info" data-act="info" data-id="${p.id}" aria-label="Genes of ${esc(p.name)}">${helix}</button></div>`).join('')}</div>
       <div class="bar"><button class="go" data-act="start" ${S.draftSel.length === 3 ? '' : 'disabled'}>${S.draftSel.length === 3 ? 'Open the kennel' : `Pick ${3 - S.draftSel.length} more`}</button></div>`;
     return;
@@ -585,7 +585,7 @@ function endView() {
     <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('')}</div>
     <p class="big">${coin}<b>${S.earned}</b> coins earned</p>
     ${S.best ? `<div class="champ"><div class="art">${art(S.best)}</div><p><b>${esc(S.best.name)}</b> won Best in Show</p></div>` : '<p>No pup won Best in Show this time.</p>'}
-    <dl><div><dt>Puppies matched</dt><dd>${S.placed}</dd></div><div><dt>New looks found</dt><dd>${S.newLooks}</dd></div><div><dt>Mutations</dt><dd>${S.mutations}</dd></div><div><dt>Kennel rep</dt><dd>${'★'.repeat(repLevel())}</dd></div><div><dt>Coat Codex</dt><dd>${codex.size}/${CODEX_TOTAL}</dd></div><div><dt>Best season</dt><dd>${Math.max(S.prevBest, S.earned)}</dd></div></dl>
+    <dl><div><dt>Puppies matched</dt><dd>${S.placed}</dd></div><div><dt>New looks found</dt><dd>${S.newLooks}</dd></div><div><dt>Mutations</dt><dd>${S.mutations}</dd></div><div><dt>Kennel rep</dt><dd>${'★'.repeat(repLevel())}</dd></div><div><dt>Coat Codex</dt><dd><button class="linkish" data-act="codex">${codex.size}/${CODEX_TOTAL}</button></dd></div><div><dt>Best season</dt><dd>${Math.max(S.prevBest, S.earned)}</dd></div></dl>
     <section class="lab"><h2>Gene Lab <small>${coin}${bank} banked</small></h2>
       <p class="fine">Coins left after bills go to the bank. Unlock genes for more looks, pickier families and bigger fees.</p>
       ${LAB.map((it, i) => { const got = it.genes.every(on); return `<div class="labrow${got ? ' got' : ''}"><div><b>${it.name}</b><span>${it.text}</span></div>${got ? '<em>Unlocked</em>' : `<button data-act="lab" data-id="${i}" ${i === nextLab && bank >= it.cost ? '' : 'disabled'}>${coin}${it.cost}</button>`}</div>`; }).join('')}
@@ -599,6 +599,27 @@ function endView() {
 
 // Gene sheet
 let sheetFor = null;
+
+// Coat Codex: every coat color at every fur length, found or still a silhouette, with how many variants of it you've seen.
+const BAND_NAMES = ['Sleek', 'Short', 'Fluffy', 'Huge mane'], BAND_FUR = [1, 4, 7, 10];
+function openCodex() {
+  sheetFor = null;
+  const coats = Object.keys(COATS);
+  const per = CODEX_TOTAL / (coats.length * 4);
+  const rows = coats.map((c, ci) => `<div class="cx-row"><b class="cx-name">${COATS[c].label}</b>${[0, 1, 2, 3].map((band) => {
+    const n = [...codex].filter((k) => { const a = k.split('|'); return a[0] === c && a[2] === String(band); }).length;
+    const ph = { coat: c, spotted: false, fur: BAND_FUR[band], furBand: band, floppy: band % 2 === 1, blue: false, size: 2, sparkle: false, wild: false };
+    const pup = { id: `cx${ci}${band}`, name: '', hash: 1 + ci * 4 + band, ph };
+    return `<div class="cx${n ? '' : ' unseen'}"><div class="art">${art(pup)}</div><small>${BAND_NAMES[band]}</small><em>${n ? `${n}/${per}` : '?'}</em></div>`;
+  }).join('')}</div>`).join('');
+  $('#sheet').dataset.pup = 'codex';
+  $('#sheet').innerHTML = `<div class="sheet-card codex" role="dialog" aria-modal="true" aria-label="Coat Codex">
+    <button class="x" data-act="close" aria-label="Close">×</button>
+    <h2>Coat Codex <small>${codex.size}/${CODEX_TOTAL} looks</small></h2>
+    <p class="fine">Every new look a litter brings is saved here for good. The number counts the variants found: spots, ears, eyes and size. Unlock genes in the Gene Lab to reach more.</p>
+    <div class="cx-grid">${rows}</div></div>`;
+  $('#sheet').hidden = false;
+}
 function openSheet(id) {
   const p = byId(id) || (S.draft || []).find((x) => x.id === id);
   if (!p) return;
@@ -674,6 +695,7 @@ document.addEventListener('click', (e) => {
     case 'again': newRun(); break;
     case 'tutoff': store.set('gg-tut', true); render(); break;
     case 'snd': if (Sfx) { Sfx.setOn(!Sfx.isOn()); Sfx.unlock(); el.classList.toggle('off', !Sfx.isOn()); el.setAttribute('aria-pressed', Sfx.isOn()); snd('pick'); } break;
+    case 'codex': openCodex(); break;
     case 'how': $('#how').hidden = !$('#how').hidden; break;
     case 'lab': buyLab(+id); break;
     case 'gz': buyGz(); break;
