@@ -786,7 +786,7 @@ document.addEventListener('click', (e) => {
     case 'again': newRun(); break;
     case 'gohome': atHome = true; render(); window.scrollTo({ top: 0 }); break;
     case 'tutoff': store.set('gg-tut', true); render(); break;
-    case 'snd': if (Sfx) { Sfx.setOn(!Sfx.isOn()); Sfx.unlock(); el.classList.toggle('off', !Sfx.isOn()); el.setAttribute('aria-pressed', Sfx.isOn()); snd('pick'); } break;
+    case 'snd': if (Sfx) { Sfx.setOn(!Sfx.isOn()); Sfx.unlock(); el.classList.toggle('off', !Sfx.isOn()); el.setAttribute('aria-pressed', Sfx.isOn()); snd('pick'); if (Native) Native.backup(); } break;
     case 'codex': openCodex(); break;
     case 'daily': newRun(null, true); break;
     case 'share': share(); break;
