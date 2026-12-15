@@ -113,3 +113,20 @@ test('graded odds add up across the five fur pairs', () => {
   // Fur and coat color are separate genes, so their odds multiply.
   assert.equal(exactOdds(geno({ ...het, B: 'Bb' }), geno({ ...het, B: 'Bb' }), ['fur9', 'chocolate']), (11 / 1024) * 0.25);
 });
+
+test('range and either-or wishes', () => {
+  const f = (n) => { const o = {}; Genes.FUR.forEach((k, i) => { const c = Math.max(0, Math.min(2, n - i * 2)); o[k] = 'F'.repeat(c) + 'f'.repeat(2 - c); }); return o; };
+  const ok = (id, g) => wishOk({ wishes: [id] }, pup(geno(g)));
+  assert.equal(ok('fur4-7', f(3)), false);
+  assert.equal(ok('fur4-7', f(4)), true);
+  assert.equal(ok('fur4-7', f(7)), true);
+  assert.equal(ok('fur4-7', f(8)), false);
+  assert.equal(ok('fur=5', f(5)), true);
+  assert.equal(ok('fur=5', f(6)), false);
+  assert.equal(ok('black|chocolate', { B: 'bb' }), true);
+  // Ff x Ff on all five pairs: fur 5 exactly is C(10,5)/1024.
+  const het = {}; Genes.FUR.forEach((k) => { het[k] = 'Ff'; });
+  assert.equal(exactOdds(geno(het), geno(het), ['fur=5']), 252 / 1024);
+  // Bb x Bb: black or chocolate is certain.
+  assert.equal(exactOdds(geno({ B: 'Bb' }), geno({ B: 'Bb' }), ['black|chocolate']), 1);
+});

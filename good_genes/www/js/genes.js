@@ -97,6 +97,15 @@
     { id: 'blueeyes', text: 'Blue eyes', d: 3, grp: 'eyes', t: (p) => p.blue, need: ['n'] },
     { id: 'tiny', text: 'Tiny', d: 2, grp: 'size', t: (p) => p.size <= 1, need: ['z'] },
     { id: 'big', text: 'Big', d: 2, grp: 'size', t: (p) => p.size >= 3 },
+    // Range wishes: a window, an exact value, or either of two colors. kind: 'range' marks them for Range seekers.
+    ...[[2, 4], [3, 6], [4, 7], [5, 8], [6, 9]].map(([a, b]) => ({ id: `fur${a}-${b}`, text: `Fur ${a} to ${b}`, d: 2, grp: 'coat', kind: 'range', t: (p) => p.fur >= a && p.fur <= b })),
+    ...[3, 5, 7].map((n) => ({ id: 'fur=' + n, text: `Fur exactly ${n}`, d: 3, grp: 'coat', kind: 'range', t: (p) => p.fur === n })),
+    { id: 'black|chocolate', text: 'Black or chocolate', d: 1, coat: 1, kind: 'range', t: (p) => p.coat === 'black' || p.coat === 'chocolate' },
+    { id: 'red|cream', text: 'Red or cream', d: 2, coat: 1, kind: 'range', t: (p) => p.coat === 'red' || p.coat === 'cream', need: ['e'] },
+    { id: 'blue|lilac', text: 'Blue or lilac', d: 2, coat: 1, kind: 'range', t: (p) => p.coat === 'blue' || p.coat === 'lilac', need: ['d'] },
+    { id: 'solid', text: 'No spots', d: 1, grp: 'spots', t: (p) => !p.spotted },
+    { id: 'small-med', text: 'Small to medium', d: 1, grp: 'size', kind: 'range', t: (p) => p.size >= 1 && p.size <= 2 },
+    { id: 'med-large', text: 'Medium to large', d: 1, grp: 'size', kind: 'range', t: (p) => p.size >= 2 && p.size <= 3 },
   ];
   const W = Object.fromEntries(WISHES.map((w) => [w.id, w]));
   // Gene wishes need proof: the pup's copies of that gene must be known (papers or a DNA test).

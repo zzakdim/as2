@@ -124,7 +124,7 @@ function newRun(seed) {
 // ------------------------------------------------------------------ save and resume
 // Pups point at their parents, so a save lists every pup once by id and rebuilds the links on load.
 const SAVE_KEY = 'gg-run', SAVE_VERSION = 1;
-const PUP_FIELDS = ['id', 'name', 'g', 'litters', 'gen', 'founder', 'color', 'quirk', 'mutation', 'deep', 'hash', 'newLook', 'surprise'];
+const PUP_FIELDS = ['id', 'name', 'g', 'litters', 'gen', 'founder', 'color', 'quirk', 'mutation', 'deep', 'hash', 'newLook', 'surprise', 'shown'];
 function saveRun() {
   if (!S || S.over) { store.set(SAVE_KEY, null); return; }
   const all = new Map();
@@ -173,28 +173,48 @@ const poolAlleles = () => { const s = new Set(); for (const p of S.kennel) for (
 // Kennel reputation: every match raises it, and pickier families at higher levels pay more.
 const REP_AT = [0, 3, 7, 12, 18], REP_PAY = [1, 1.25, 1.5, 2, 2.5];
 const repLevel = () => REP_AT.filter((x) => S.rep >= x).length;
-const CLASH = { 'c-b': ['chocolate', 'lilac'], 'c-n': ['blueeyes'], 'c-s': ['spotted'], 'p-u': ['floppy'], 'p-e': ['red', 'cream'] };
+const CLASH = { 'c-b': ['chocolate', 'lilac'], 'c-n': ['blueeyes'], 'c-s': ['spotted'], 'p-u': ['floppy'], 'p-e': ['red', 'cream', 'red|cream'] };
 const clash = (a, b) => (CLASH[a.id] || []).includes(b.id) || (CLASH[b.id] || []).includes(a.id);
+// Families come in types with their own habits, so no two boards look alike.
+const TYPES = {
+  easy: { label: 'Easygoing', note: 'Happy with one thing. Waits a long time.', pay: 0.8, left: 4 },
+  standard: { label: null, pay: 1, left: 3 },
+  picky: { label: 'Picky', note: 'Wants a lot, pays a lot, won\'t wait long.', pay: 1.35, left: 2 },
+  furfan: { label: 'Fur fan', note: 'Pays double for fur above the minimum.', pay: 1, left: 3, gradeMult: 2 },
+  ranger: { label: 'Flexible', note: 'Happy with a range.', pay: 1, left: 3 },
+  collector: { label: 'Collector', note: 'Wants genes proven by a scan, and pays for it.', pay: 1.4, left: 3 },
+};
 function makeRequest(hard) {
   const pool = poolAlleles(), L = repLevel();
   const ok = WISHES.filter((w) => (w.need || []).every((a) => pool.has(a) && on(ALLELE_GENE[a])) && (w.rep || 1) <= L && (w.coat || geneUse(w.id).every(on)));
-  const n = hard ? 4 : S.week <= 2 && L === 1 ? 1 + rnd(2) : [2, 2, 2 + rnd(2), 3, 3 + rnd(2)][L - 1];
+  const special = ok.filter((w) => w.gene || w.grp === 'wild');
+  const furMins = ok.filter((w) => w.min >= 6);
+  const ranges = ok.filter((w) => w.kind === 'range');
+  const types = hard ? ['standard'] : ['easy', 'standard', 'standard', ...(furMins.length ? ['furfan'] : []), ...(ranges.length ? ['ranger'] : []),
+    ...(S.week > 2 || L >= 2 ? ['picky'] : []), ...(L >= 2 && special.length ? ['collector', 'collector'] : [])];
+  const type = pick(types), T = TYPES[type];
+  let n = hard ? 4 : S.week <= 2 && L === 1 ? 1 + rnd(2) : [2, 2, 2 + rnd(2), 3, 3 + rnd(2)][L - 1];
+  if (type === 'easy') n = 1;
+  if (type === 'picky') n = Math.min(4, n + 1);
+  if (type === 'furfan' || type === 'ranger') n = 1 + rnd(2);
   const chosen = [];
-  // From level 2, about half the families want a gene proven by DNA, or a wild quirk.
-  const special = !hard && L >= 2 && rand() < 0.55 ? pick(ok.filter((w) => w.gene || w.grp === 'wild')) : null;
-  if (special) chosen.push(special);
+  const fits = (w) => !chosen.some((c) => c === w || (c.coat && w.coat) || (c.grp && c.grp === w.grp) || clash(c, w));
+  if (type === 'collector') chosen.push(pick(special));
+  if (type === 'furfan') chosen.push(pick(furMins));
+  if (type === 'ranger') chosen.push(pick(ranges));
   for (const w of shuffle(ok)) {
-    if (chosen.length >= n) break;
-    if (w.gene || w.grp === 'wild') continue;
-    if (chosen.some((c) => (c.coat && w.coat) || (c.grp && c.grp === w.grp) || clash(c, w))) continue;
-    if (hard && !chosen.length && !(w.coat && w.d >= 2)) continue;
+    if (chosen.length >= n + (type === 'collector' ? 1 : 0)) break;
+    if (w.gene || w.grp === 'wild' || !fits(w)) continue;
+    if (hard && !chosen.length && !(w.coat && w.d >= 2 && w.kind !== 'range')) continue;
+    if (type !== 'ranger' && w.kind === 'range' && rand() < 0.5) continue;
     chosen.push(w);
   }
   if (!chosen.length) chosen.push(W.black);
   const d = chosen.reduce((s, w) => s + w.d, 0);
-  const reward = Math.round((2 + d * 3) * (1 + 0.25 * (chosen.length - 1)) * REP_PAY[L - 1]);
+  const reward = Math.round((2 + d * 3) * (1 + 0.25 * (chosen.length - 1)) * REP_PAY[L - 1] * T.pay);
   const taken = new Set(S.requests.map((r) => r.who));
-  return { id: 'r' + (++uid), who: pick(FAMILIES.filter((f) => !taken.has(f))), wishes: chosen.map((w) => w.id), reward: hard ? BIS_REWARD : reward, left: 3 + (S.perks.patient ? 2 : 0) };
+  return { id: 'r' + (++uid), who: pick(FAMILIES.filter((f) => !taken.has(f))), type, wishes: chosen.map((w) => w.id), reward: hard ? BIS_REWARD : reward,
+    left: T.left + (S.perks.patient ? 2 : 0), gradeMult: T.gradeMult || 1 };
 }
 function refillRequests() { while (S.requests.length < 3) S.requests.push(makeRequest(false)); }
 
@@ -282,7 +302,7 @@ function removePup(p, why) {
   render();
 }
 // What a family pays for this pup: its price, plus extra fur points, the wild bonus and the Matchmaker perk.
-const fee = (r, p) => r.reward + Math.round(gradeBonus(r, p) * REP_PAY[repLevel() - 1]) + (S.perks.match ? 3 : 0) + (p.quirk ? 3 : 0);
+const fee = (r, p) => r.reward + Math.round(gradeBonus(r, p) * (r.gradeMult || 1) * REP_PAY[repLevel() - 1]) + (S.perks.match ? 3 : 0) + (p.quirk ? 3 : 0);
 // The five fur gene pairs count as one gene for the Genalyzer.
 const scanGroups = () => ACTIVE().filter((g) => !g.grade || g.k === 'F1').map((g) => (g.grade ? FUR : [g.k]));
 function test(pupId) {
@@ -364,7 +384,7 @@ function takePerk(id) {
 const heart = '<svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.2 0 3.6 1.3 5.4 3.3 1.8-2 3.2-3.3 5.4-3.3 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
 const coin = '<svg class="hi coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd04a" stroke="#c99a12" stroke-width="2"/><g fill="#b57f0a"><ellipse cx="12" cy="14.5" rx="3.6" ry="3"/><circle cx="8" cy="10.3" r="1.6"/><circle cx="10.6" cy="8" r="1.6"/><circle cx="13.4" cy="8" r="1.6"/><circle cx="16" cy="10.3" r="1.6"/></g></svg>';
 const helix = '<svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 5h7M8.5 19h7M10 9.5h4M10 14.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-const chip = (id, met) => { const w = W[id]; const dot = w.coat ? `<i style="background:${COATS[id].fur}"></i>` : w.gene ? helix : w.grp === 'wild' ? '<b class="sq">~</b>' : ''; return `<span class="wish${met === true ? ' met' : met === false ? ' miss' : ''}">${dot}${w.text}</span>`; };
+const chip = (id, met) => { const w = W[id]; const dot = w.coat ? (COATS[id] ? `<i style="background:${COATS[id].fur}"></i>` : `<i style="background:linear-gradient(135deg,${id.split('|').map((c) => COATS[c].fur).join(' 50%,')} 50%)"></i>`) : w.gene ? helix : w.grp === 'wild' ? '<b class="sq">~</b>' : ''; return `<span class="wish${met === true ? ' met' : met === false ? ' miss' : ''}">${dot}${w.text}</span>`; };
 
 function reqCard(r, isBis) {
   const sel = S.sel.map(byId).filter(Boolean);
@@ -375,8 +395,9 @@ function reqCard(r, isBis) {
   }
   return `<article class="req${isBis ? ' bis' : ''}">
     <header><h3>${esc(r.who)}</h3><span class="rw">${coin}${r.reward}</span></header>
+    ${r.type && TYPES[r.type].label ? `<p class="type t-${r.type}"><b>${TYPES[r.type].label}</b> ${TYPES[r.type].note}</p>` : ''}
     <div class="wishes">${r.wishes.map((id) => chip(id)).join('')}</div>
-    ${o}${r.wishes.some((id) => W[id].min) ? `<div class="odds">Pays ${coin}${Genes.GRADE_BONUS} more for every fur point above</div>` : ''}<footer>${isBis ? (S.bisDone ? 'Won!' : 'Enter any time before week 10 ends') : `Waits ${r.left} more week${r.left === 1 ? '' : 's'}`}</footer>
+    ${o}${r.wishes.some((id) => W[id].min) ? `<div class="odds">Pays ${coin}${Genes.GRADE_BONUS * (r.gradeMult || 1)} more for every fur point above</div>` : ''}<footer>${isBis ? (S.bisDone ? 'Won!' : 'Enter any time before week 10 ends') : `Waits ${r.left} more week${r.left === 1 ? '' : 's'}`}</footer>
   </article>`;
 }
 function pupCard(p, opts) {
@@ -388,7 +409,7 @@ function pupCard(p, opts) {
   if (p.newLook) tags.push('<em class="tag new">New look</em>');
   if (p.mutation) tags.push(`<em class="tag mut">${esc(p.mutation)}</em>`);
   const matches = S.requests.filter((r) => wishOk(r, p)).length + (!S.bisDone && wishOk(S.bis, p) ? 1 : 0);
-  return `<div class="pup${sel ? ' sel' : ''}${o.litter ? ' born' : ''}" style="--i:${o.i || 0}">
+  return `<div class="pup${sel ? ' sel' : ''}${o.litter && !p.shown ? ' born' : ''}" style="--i:${o.i || 0}">
     <button class="pick" data-act="${o.litter ? 'info' : 'select'}" data-id="${p.id}" aria-pressed="${sel}">
       <div class="art">${art(p)}</div>
       <b>${esc(p.name)}</b>
@@ -418,7 +439,7 @@ function draw() {
       <div class="perks">${S.perkOffer.map((p) => `<button class="perk" data-act="perk" data-id="${p.id}"><b>${p.name}</b><span>${p.text}</span></button>`).join('')}</div>`;
     return;
   }
-  if (S.litter) { app.innerHTML = litterView(); return; }
+  if (S.litter) { app.innerHTML = litterView(); S.litter.pups.forEach((p) => { p.shown = true; }); if (S.litter.found) S.litter.foundShown = true; return; }
   const sel = S.sel.map(byId).filter(Boolean);
   const rel = sel.length === 2 && related(sel[0], sel[1]);
   app.innerHTML = `
@@ -436,7 +457,7 @@ function litterView() {
   const L = S.litter, left = L.pups.filter((p) => !L.done[p.id]);
   const full = S.kennel.length >= kennelCap();
   return `<section class="intro"><h1>${L.pups.length} puppies!</h1><p>${esc(L.parents[0].name)} and ${esc(L.parents[1].name)} had a litter. Give each puppy a home, or keep it as a future parent.</p>
-    ${L.found ? `<div class="found"><b>New gene discovered: ${esc(L.found.name)}!</b><span>${esc(L.found.pup.name)} got two hidden copies from its parents, and now the gene shows. Every pup carrying two copies shows it too, and families can ask for it. It stays unlocked for future seasons.</span></div>` : ''}</section>
+    ${L.found ? `<div class="found${L.foundShown ? ' still' : ''}"><b>New gene discovered: ${esc(L.found.name)}!</b><span>${esc(L.found.pup.name)} got two hidden copies from its parents, and now the gene shows. Every pup carrying two copies shows it too, and families can ask for it. It stays unlocked for future seasons.</span></div>` : ''}</section>
     <div class="litter">${L.pups.map((p, i) => {
       const d = L.done[p.id];
       const all = [...(S.bisDone ? [] : [Object.assign({ isBis: true }, S.bis)]), ...S.requests];
@@ -500,7 +521,9 @@ function openSheet(id) {
   const all = S.draft ? [] : [...(S.bisDone ? [] : [Object.assign({ isBis: true }, S.bis)]), ...S.requests];
   const fits = all.filter((r) => wishOk(r, p)), proof = all.filter((r) => needsProof(r, p));
   const inKennel = S.kennel.includes(p);
-  $('#sheet').innerHTML = `<div class="sheet-card" role="dialog" aria-modal="true" aria-label="${esc(p.name)}'s genes">
+  const same = !$('#sheet').hidden && $('#sheet').dataset.pup === String(p.id);
+  $('#sheet').dataset.pup = p.id;
+  $('#sheet').innerHTML = `<div class="sheet-card${same ? ' still' : ''}" role="dialog" aria-modal="true" aria-label="${esc(p.name)}'s genes">
     <button class="x" data-act="close" aria-label="Close">×</button>
     <div class="sheet-top"><div class="art">${art(p)}</div><div><h2>${esc(p.name)}</h2><p>${traitList(p).join(' · ')}</p>
     <p class="fine">${p.founder ? 'Founder. Its hidden genes are a mystery until you scan it or see its puppies.' : `Puppy of ${esc(p.parents[0].name)} and ${esc(p.parents[1].name)}.`}</p></div></div>
