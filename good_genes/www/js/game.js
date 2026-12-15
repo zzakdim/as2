@@ -801,6 +801,7 @@ document.addEventListener('pointerdown', (e) => { if (e.target.closest('#sendoff
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sheetClose(); });
 gzLevel = Math.min(store.num('gg-gz', 0), GZ.length - 1);
 $('#how').insertAdjacentHTML('beforeend', `<p class="fine">Version ${APP_VERSION}</p>`);
+if (Native && Native.native) document.querySelectorAll('#how .dev').forEach((e) => e.remove()); // no testing buttons in the app
 if (!loadRun()) { if (store.num('gg-seasons', 0) > 0) { atHome = true; render(); } else newRun(); }
 if (Sfx && !Sfx.isOn()) { const b = $('[data-act=snd]'); if (b) { b.classList.add('off'); b.setAttribute('aria-pressed', 'false'); } }
 }
