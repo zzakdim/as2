@@ -177,13 +177,23 @@ function newRun(seed) {
   S = { week: 1, coins: 0, earned: 0, rep: 0, kennel: [], requests: [], perks: {}, kits: 3, discovered: null, sel: [], litter: null, bis: null, bisDone: false, log: [], placed: 0, mutations: 0, newLooks: 0, best: null };
   const draft = [];
   for (let i = 0; i < 5; i++) draft.push(makePup(randomFounderGenes(), { founder: true, color: FAMILY_COLORS[i] }));
+  // A Hall of Fame champion from an earlier season can join the draft as a sixth choice.
+  const hof = store.get('gg-hof', []);
+  if (hof.length) {
+    const h = pick(hof), base = randomFounderGenes(), g = {};
+    for (const gene of GENES) g[gene.k] = h.g[gene.k] ? h.g[gene.k].slice() : base[gene.k];
+    usedNames.add(h.name);
+    const p = makePup(g, { founder: true, champion: true, color: '#ffd04a' });
+    p.name = h.name; p.hash = [...p.name].reduce((x, c) => x * 31 + c.charCodeAt(0), 7) >>> 0;
+    draft.push(p);
+  }
   S.draft = draft; S.draftSel = [];
   render();
 }
 // ------------------------------------------------------------------ save and resume
 // Pups point at their parents, so a save lists every pup once by id and rebuilds the links on load.
 const SAVE_KEY = 'gg-run', SAVE_VERSION = 1;
-const PUP_FIELDS = ['id', 'name', 'g', 'litters', 'gen', 'founder', 'color', 'quirk', 'mutation', 'deep', 'hash', 'newLook', 'surprise', 'shown'];
+const PUP_FIELDS = ['id', 'name', 'g', 'litters', 'gen', 'founder', 'color', 'quirk', 'mutation', 'deep', 'hash', 'newLook', 'surprise', 'shown', 'champion'];
 function saveRun() {
   if (!S || S.over) { store.set(SAVE_KEY, null); return; }
   const all = new Map();
@@ -369,6 +379,11 @@ function sendOff(p, who) {
 }
 const byId = (id) => S.kennel.find((p) => p.id === id) || (S.litter && S.litter.pups.find((p) => p.id === id));
 
+function addHof(p) {
+  const hof = store.get('gg-hof', []).filter((h) => h.name !== p.name);
+  hof.unshift({ name: p.name, g: p.g, season: store.get('gg-seasons', 0) + 1 });
+  store.set('gg-hof', hof.slice(0, 12));
+}
 function place(pupId, reqId) {
   const p = byId(pupId), r = reqId === 'bis' ? S.bis : S.requests.find((x) => x.id === reqId);
   if (!p || !r || !wishOk(r, p)) return;
@@ -378,7 +393,7 @@ function place(pupId, reqId) {
   S.placed++;
   S.rep += reqId === 'bis' ? 3 : 1;
   if (repLevel() > before) { const msg = `Kennel reputation up! Pickier families now pay x${REP_PAY[repLevel() - 1]}.`; setTimeout(() => { toast(msg); snd('sparkle'); }, 1400); }
-  if (reqId === 'bis') { S.bisDone = true; S.best = p; sendOff(p, 'Best in Show'); snd('fanfare'); burst(`${p.name} wins Best in Show! +${r.reward + bonus} coins`); }
+  if (reqId === 'bis') { S.bisDone = true; S.best = p; addHof(p); sendOff(p, 'Best in Show'); snd('fanfare'); burst(`${p.name} wins Best in Show! +${r.reward + bonus} coins`); }
   else { S.requests = S.requests.filter((x) => x !== r); sendOff(p, r.who); snd('coin'); snd('woof', 0.15); burst(`${p.name} joins ${r.who}! Adoption fee +${r.reward + bonus}`); }
   removePup(p, 'placed');
   sheetClose();
@@ -448,6 +463,7 @@ function finishSeason(why) {
   S.over = true; S.why = why;
   snd(why ? 'sad' : 'fanfare');
   store.set('gg-tut', true);
+  store.set('gg-seasons', store.get('gg-seasons', 0) + 1);
   S.banked = S.coins;
   store.set('gg-bank', store.get('gg-bank', 0) + S.coins);
   const best = store.get('gg-best', 0);
@@ -508,6 +524,7 @@ function pupCard(p, opts) {
   const o = opts || {};
   const sel = S.sel.includes(p.id);
   const tags = [];
+  if (p.champion) tags.push('<em class="tag champ">Hall of Fame</em>');
   if (p.tested.size) tags.push(`<em class="tag dna">${ACTIVE().every((g) => p.tested.has(g.k)) ? 'Fully scanned' : 'Scanned'}</em>`);
   if (p.surprise && p.surprise.length && o.litter) tags.push(`<em class="tag sur">Surprise: ${esc(p.surprise.join(', ').toLowerCase())}!</em>`);
   if (p.newLook) tags.push('<em class="tag new">New look</em>');
@@ -533,7 +550,7 @@ function draw() {
   if (S.draft) {
     app.innerHTML = `<section class="intro"><h1>Pick 3 founders</h1>
       <p><button class="linkish cx-open" data-act="codex">Coat Codex: ${codex.size}/${CODEX_TOTAL} looks</button></p><p>You can only see their looks. Their hidden genes show up in their puppies, or in a Genalyzer scan. Some founders even carry genes nobody has discovered yet.</p></section>
-      <div class="grid">${S.draft.map((p) => `<div class="pup${S.draftSel.includes(p.id) ? ' sel' : ''}"><button class="pick" data-act="draft" data-id="${p.id}" aria-pressed="${S.draftSel.includes(p.id)}"><div class="art">${art(p)}</div><b>${esc(p.name)}</b><small>${traitList(p).join(' · ')}</small></button><button class="info" data-act="info" data-id="${p.id}" aria-label="Genes of ${esc(p.name)}">${helix}</button></div>`).join('')}</div>
+      <div class="grid">${S.draft.map((p) => `<div class="pup${S.draftSel.includes(p.id) ? ' sel' : ''}"><button class="pick" data-act="draft" data-id="${p.id}" aria-pressed="${S.draftSel.includes(p.id)}"><div class="art">${art(p)}</div><b>${esc(p.name)}</b><small>${traitList(p).join(' · ')}</small>${p.champion ? '<span class="tags"><em class="tag champ">Hall of Fame</em></span>' : ''}</button><button class="info" data-act="info" data-id="${p.id}" aria-label="Genes of ${esc(p.name)}">${helix}</button></div>`).join('')}</div>
       <div class="bar"><button class="go" data-act="start" ${S.draftSel.length === 3 ? '' : 'disabled'}>${S.draftSel.length === 3 ? 'Open the kennel' : `Pick ${3 - S.draftSel.length} more`}</button></div>`;
     return;
   }
