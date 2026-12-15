@@ -129,8 +129,12 @@ function odds(a, b, wishes) {
   let r;
   if (fullyKnown(a) && fullyKnown(b)) r = { p: exactOdds(a.g, b.g, wishes), exact: true };
   else {
+    // Guesses use their own generator, so looking at odds never changes what the season rolls next.
+    const gr = window.GG.Rng.create([...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 5));
+    Genes.setRng(() => gr.next());
     let s = 0; const n = 40;
     for (let i = 0; i < n; i++) s += exactOdds(guessGenes(a), guessGenes(b), wishes);
+    Genes.setRng(rand);
     r = { p: s / n, exact: false };
   }
   oddsCache.set(key, r);
@@ -171,14 +175,21 @@ let codex = new Set(store.get('gg-codex', []));
 Genes.setUnlocked(store.get('gg-genes', START_GENES));
 const CODEX_TOTAL = 6 * 2 * 4 * 2 * 2 * 5;
 
-function newRun(seed) {
-  usedNames = new Set(); uid = 0; oddsCache.clear();
+// Daily season: everyone gets the same founders and first families, with the 3 starting genes plus one featured gene.
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dailySeed = (date) => +date.replace(/-/g, '') * 7919 % 2147483647;
+const dailyGenes = (date) => [...START_GENES, ['E', 'D', 'S', 'N'][dailySeed(date) % 4]];
+const restoreGenes = () => Genes.setUnlocked(store.get('gg-genes', START_GENES));
+function newRun(seed, daily) {
+  usedNames = new Set(); uid = 0; oddsCache.clear(); previewCache.clear();
+  const date = daily ? today() : null;
+  if (daily) { Genes.setUnlocked(dailyGenes(date)); seed = dailySeed(date); } else restoreGenes();
   R = window.GG.Rng.create(seed != null ? seed : Math.floor(Math.random() * 2 ** 31));
-  S = { week: 1, coins: 0, earned: 0, rep: 0, kennel: [], requests: [], perks: {}, kits: 3, discovered: null, sel: [], litter: null, bis: null, bisDone: false, log: [], placed: 0, mutations: 0, newLooks: 0, best: null };
+  S = { week: 1, coins: 0, earned: 0, rep: 0, kennel: [], requests: [], perks: {}, kits: 3, discovered: null, sel: [], litter: null, bis: null, bisDone: false, log: [], placed: 0, mutations: 0, newLooks: 0, best: null, daily: daily ? { date, genes: dailyGenes(date) } : null };
   const draft = [];
   for (let i = 0; i < 5; i++) draft.push(makePup(randomFounderGenes(), { founder: true, color: FAMILY_COLORS[i] }));
   // A Hall of Fame champion from an earlier season can join the draft as a sixth choice.
-  const hof = store.get('gg-hof', []);
+  const hof = daily ? [] : store.get('gg-hof', []);
   if (hof.length) {
     const h = pick(hof), base = randomFounderGenes(), g = {};
     for (const gene of GENES) g[gene.k] = h.g[gene.k] ? h.g[gene.k].slice() : base[gene.k];
@@ -211,6 +222,7 @@ function loadRun() {
   const d = store.get(SAVE_KEY, null);
   if (!d || d.v !== SAVE_VERSION) return false;
   try {
+    if (d.S.daily) Genes.setUnlocked(d.S.daily.genes); else restoreGenes();
     const by = new Map(d.pups.map((o) => [o.id, Object.assign({}, o, { tested: new Set(o.tested) })]));
     for (const p of by.values()) { p.parents = p.parents ? p.parents.map((id) => by.get(id)) : null; p.ph = phen(p.g); }
     const get = (id) => by.get(id);
@@ -235,7 +247,7 @@ const GZ = [
   { genes: 99, scans: 3, deep: true, cost: 160, text: 'Deep scan: spots undiscovered genes a pup carries, and they turn up twice as often.' },
 ];
 let gzLevel = 0;
-const gz = () => GZ[gzLevel];
+const gz = () => GZ[S && S.daily ? 1 : gzLevel];
 const kitsPerWeek = () => gz().scans + (S.perks.dna ? 2 : 0);
 const poolAlleles = () => { const s = new Set(); for (const p of S.kennel) for (const k in p.g) p.g[k].forEach((a) => s.add(a)); return s; };
 
@@ -313,7 +325,7 @@ function doBreed() {
   a.litters++; b.litters++;
   // The surprise gene: a puppy with two hidden copies of a locked gene can reveal it, once per season.
   let found = null;
-  const cand = S.discovered ? null : pups.find((p) => hiddenShow(p.g));
+  const cand = S.discovered || S.daily ? null : pups.find((p) => hiddenShow(p.g));
   if (cand && rand() < (gz().deep ? 0.18 : 0.06)) found = { k: hiddenShow(cand.g), pup: cand };
   if (found) {
     const item = LAB.find((it) => it.genes.includes(found.k));
@@ -463,6 +475,7 @@ function finishSeason(why) {
   S.over = true; S.why = why;
   snd(why ? 'sad' : 'fanfare');
   store.set('gg-tut', true);
+  if (S.daily) { store.set('gg-daily', { date: S.daily.date, earned: S.earned }); restoreGenes(); }
   store.set('gg-seasons', store.get('gg-seasons', 0) + 1);
   S.banked = S.coins;
   store.set('gg-bank', store.get('gg-bank', 0) + S.coins);
@@ -549,7 +562,7 @@ function draw() {
   $('#hud').innerHTML = S && !S.draft ? `<span><small class="wk">Week&nbsp;</small><b>${Math.min(S.week, WEEKS)}</b>/${WEEKS}</span><span class="h">${coin}<b>${S.coins}</b></span><span title="Genalyzer scans">${helix}<b>${S.kits}</b></span>` : '';
   if (S.draft) {
     app.innerHTML = `<section class="intro"><h1>Pick 3 founders</h1>
-      <p><button class="linkish cx-open" data-act="codex">Coat Codex: ${codex.size}/${CODEX_TOTAL} looks</button></p><p>You can only see their looks. Their hidden genes show up in their puppies, or in a Genalyzer scan. Some founders even carry genes nobody has discovered yet.</p></section>
+      ${dailyLine()}<p><button class="linkish cx-open" data-act="codex">Coat Codex: ${codex.size}/${CODEX_TOTAL} looks</button></p><p>You can only see their looks. Their hidden genes show up in their puppies, or in a Genalyzer scan. Some founders even carry genes nobody has discovered yet.</p></section>
       <div class="grid">${S.draft.map((p) => `<div class="pup${S.draftSel.includes(p.id) ? ' sel' : ''}"><button class="pick" data-act="draft" data-id="${p.id}" aria-pressed="${S.draftSel.includes(p.id)}"><div class="art">${art(p)}</div><b>${esc(p.name)}</b><small>${traitList(p).join(' · ')}</small>${p.champion ? '<span class="tags"><em class="tag champ">Hall of Fame</em></span>' : ''}</button><button class="info" data-act="info" data-id="${p.id}" aria-label="Genes of ${esc(p.name)}">${helix}</button></div>`).join('')}</div>
       <div class="bar"><button class="go" data-act="start" ${S.draftSel.length === 3 ? '' : 'disabled'}>${S.draftSel.length === 3 ? 'Open the kennel' : `Pick ${3 - S.draftSel.length} more`}</button></div>`;
     return;
@@ -593,6 +606,24 @@ function litterView() {
     }).join('')}</div>
     <div class="bar"><button class="go" data-act="next" ${left.length ? 'disabled' : ''}>${left.length ? `${left.length} ${left.length === 1 ? 'puppy still needs' : 'puppies still need'} a plan` : S.week >= WEEKS ? 'Finish the season' : 'Next week'}</button></div>`;
 }
+const FEATURED = { E: 'Red', D: 'Dilute', S: 'Spots', N: 'Blue eyes' };
+const niceDate = (d) => new Date(d + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+function dailyLine() {
+  if (S.daily) return `<p class="daily-on">Daily season, ${niceDate(S.daily.date)}. Same founders and families for everyone today. Featured gene: ${FEATURED[S.daily.genes[S.daily.genes.length - 1]]}.</p>`;
+  const d = store.get('gg-daily', null);
+  if (d && d.date === today()) return `<p class="daily-done">Today's daily season: ${coin}${d.earned}. A new one comes tomorrow.</p>`;
+  return `<p><button class="daily-btn" data-act="daily">Play today's daily season</button></p>`;
+}
+function shareText() {
+  const stars = STAR_AT.filter((x) => S.earned >= x).length;
+  return `Good Genes daily ${niceDate(S.daily.date)}: ${S.earned} coins ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}, ${S.placed} puppies matched${S.best ? `, ${S.best.name} won Best in Show` : ''}`;
+}
+function share() {
+  const t = shareText();
+  if (navigator.share) navigator.share({ text: t }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Copied! Paste it to a friend.'), () => toast(t));
+  else toast(t);
+}
 function endView() {
   const stars = STAR_AT.filter((x) => S.earned >= x).length;
   const bank = store.get('gg-bank', 0);
@@ -611,7 +642,7 @@ function endView() {
       <p class="fine">Now: ${gz().genes >= 99 ? 'reads every gene' : `reads ${gz().genes} genes per scan`}, ${gz().scans} scans a week${gz().deep ? ', deep scan' : ''}.</p>
       ${GZ.slice(1).map((it, i) => { const lv = i + 1, got = gzLevel >= lv; return `<div class="labrow${got ? ' got' : ''}"><div><b>Level ${lv + 1}</b><span>${it.text}</span></div>${got ? '<em>Installed</em>' : `<button data-act="gz" ${lv === gzLevel + 1 && bank >= it.cost ? '' : 'disabled'}>${coin}${it.cost}</button>`}</div>`; }).join('')}
     </section>
-    <button class="go" data-act="again">New season</button></section>`;
+    ${S.daily ? '<button class="share" data-act="share">Share my daily score</button>' : ''}<button class="go" data-act="again">New season</button></section>`;
 }
 
 // Gene sheet
@@ -713,6 +744,8 @@ document.addEventListener('click', (e) => {
     case 'tutoff': store.set('gg-tut', true); render(); break;
     case 'snd': if (Sfx) { Sfx.setOn(!Sfx.isOn()); Sfx.unlock(); el.classList.toggle('off', !Sfx.isOn()); el.setAttribute('aria-pressed', Sfx.isOn()); snd('pick'); } break;
     case 'codex': openCodex(); break;
+    case 'daily': newRun(null, true); break;
+    case 'share': share(); break;
     case 'how': $('#how').hidden = !$('#how').hidden; break;
     case 'lab': buyLab(+id); break;
     case 'gz': buyGz(); break;
