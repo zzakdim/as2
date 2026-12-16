@@ -60,6 +60,8 @@ function usePower(g, b) {
   Powers.use(b.power, g, best.r, best.c);
 }
 
+let last = null; // the most recent game, for tools that want more than the score (eventsim.mjs)
+export const lastGame = () => last;
 export function play(level, kind, seed) {
   const b = BUDDIES[kind];
   const g = Core.createGame(seed, { start: level.start, helpers: level.helpers, squirrels: level.squirrels, blower: level.blower, scoreBonus: b.bonus, assist: process.env.ASSIST ? Number(process.env.ASSIST) : undefined }); // ASSIST=0.8 to measure the piece help; tuning runs without it
@@ -73,5 +75,6 @@ export function play(level, kind, seed) {
     }
     Core.placePiece(g, m.t, m.r, m.c);
   }
+  last = g;
   return { score: g.score, moves, freed: !!(g.crate && g.crate.freed), dug: g.bonesDug, chased: g.squirrelsChased };
 }

@@ -259,7 +259,7 @@ p.count-done { display: block; }
 @keyframes countPunch { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
 /* Home: fireflies drift over the yard, a shooting star crosses now and then, the buddy looks around and loves a boop. */
 .home-life { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
-.home > :not(.home-life):not(.boop-heart) { position: relative; z-index: 1; }
+.home > :not(.home-life):not(.home-snow):not(.boop-heart) { position: relative; z-index: 1; }
 .home-life i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #f6ffa8; box-shadow: 0 0 8px 3px #e8ff7a88; opacity: 0; animation: firefly 9s ease-in-out infinite; }
 .home-life i:nth-child(1) { left: 12%; top: 72%; animation-delay: -1s; }
 .home-life i:nth-child(2) { left: 78%; top: 66%; animation-delay: -4s; animation-duration: 11s; }
@@ -758,6 +758,12 @@ p.count-done { display: block; }
 }
 @media (max-height: 700px) {
   .logo-pup { font-size: 48px; } .logo-blast { font-size: 58px; }
+  /* Room for the event card on short phones: a smaller logo and buddy, a slimmer card. */
+  .home:has(#event-card:not([hidden])) .logo-pup { font-size: 38px; }
+  .home:has(#event-card:not([hidden])) .logo-blast { font-size: 46px; }
+  .home:has(#event-card:not([hidden])) .buddy-stage { height: min(30vw, 104px); }
+  .home:has(#event-card:not([hidden])) .home-actions { gap: 8px; }
+  .home:has(#event-card:not([hidden])) .buddy-caption :is(span, br) { display: none; }
   .buddy-stage { width: auto; height: min(40vw, 150px); }
   .score { font-size: 32px; }
   .tray { min-height: 104px; }
@@ -1188,3 +1194,81 @@ body:has(#modal:not([hidden])) .coach:not(.over-sheet), body:has(#modal:not([hid
 .sheet.welcome .wb-pup { width: 128px; height: 128px; margin: 4px auto 8px; }
 .sheet.welcome .wb-pup svg { width: 100%; height: 100%; }
 .sheet.welcome .go-sub { margin: 6px 8px 16px; }
+
+/* ---------- events (Winter Pups): snow on home, the event card, the reward track */
+.flake { width: 1em; height: 1em; vertical-align: -.14em; color: #bfe6ff; flex: none; }
+.home-snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; display: none; }
+.home.winter .home-snow { display: block; }
+.home.winter .home-life i { display: none; } /* no fireflies in the snow */
+.home-snow i { position: absolute; top: -14px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #fff 45%, #ffffff00 72%); opacity: .9; animation: snowfall 12s linear infinite; }
+.home-snow i:nth-child(3n) { width: 7px; height: 7px; opacity: .65; animation-duration: 15s; }
+.home-snow i:nth-child(4n) { width: 13px; height: 13px; animation-duration: 10s; }
+.home-snow i:nth-child(1) { left: 4%; animation-delay: -1s; } .home-snow i:nth-child(2) { left: 11%; animation-delay: -7s; }
+ .home-snow i:nth-child(3) { left: 18%; animation-delay: -3s; } .home-snow i:nth-child(4) { left: 25%; animation-delay: -9.5s; }
+ .home-snow i:nth-child(5) { left: 32%; animation-delay: -5s; } .home-snow i:nth-child(6) { left: 39%; animation-delay: -2s; }
+ .home-snow i:nth-child(7) { left: 46%; animation-delay: -8s; } .home-snow i:nth-child(8) { left: 53%; animation-delay: -4s; }
+ .home-snow i:nth-child(9) { left: 60%; animation-delay: -10s; } .home-snow i:nth-child(10) { left: 67%; animation-delay: -6s; }
+ .home-snow i:nth-child(11) { left: 74%; animation-delay: -1.5s; } .home-snow i:nth-child(12) { left: 81%; animation-delay: -8.5s; }
+ .home-snow i:nth-child(13) { left: 88%; animation-delay: -3.5s; } .home-snow i:nth-child(14) { left: 95%; animation-delay: -11s; }
+ .home-snow i:nth-child(15) { left: 8%; animation-delay: -12s; } .home-snow i:nth-child(16) { left: 71%; animation-delay: -13s; }
+ .home-snow i:nth-child(17) { left: 15%; animation-delay: -4.5s; } .home-snow i:nth-child(18) { left: 29%; animation-delay: -6.5s; }
+ .home-snow i:nth-child(19) { left: 43%; animation-delay: -0.5s; } .home-snow i:nth-child(20) { left: 57%; animation-delay: -9s; }
+ .home-snow i:nth-child(21) { left: 64%; animation-delay: -2.5s; } .home-snow i:nth-child(22) { left: 78%; animation-delay: -12.5s; }
+ .home-snow i:nth-child(23) { left: 92%; animation-delay: -5.5s; } .home-snow i:nth-child(24) { left: 36%; animation-delay: -10.5s; }
+
+@keyframes snowfall {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(14px, 25vh); }
+  50% { transform: translate(-6px, 50vh); }
+  75% { transform: translate(12px, 75vh); }
+  100% { transform: translate(-4px, 104vh); }
+}
+/* A snowdrift along the bottom of the home screen. */
+.home.winter::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -30px; height: 90px; pointer-events: none; z-index: 0;
+  background: radial-gradient(60% 70% at 20% 100%, #e9f4ff 60%, transparent 62%), radial-gradient(55% 60% at 78% 100%, #dcecff 60%, transparent 62%); opacity: .16; }
+
+.event-card {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; border: 0; cursor: pointer; text-align: left;
+  padding: 8px 14px 8px 8px; border-radius: 20px; color: var(--ink); font: inherit;
+  background: linear-gradient(135deg, #3a5bb8, #2b3c8f); box-shadow: 0 5px 0 #182457, inset 0 0 0 2px #9cc9ff55;
+}
+.event-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #182457, inset 0 0 0 2px #9cc9ff55; }
+.event-card .ev-pup { width: 56px; height: 56px; flex: none; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #bfe6ff55, transparent 70%); }
+.event-card .ev-pup svg { width: 100%; height: 100%; display: block; }
+.event-card .ev-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.event-card .ev-name { font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.05; }
+.event-card small { color: #d4e6ff; font-size: 12px; font-weight: 700; line-height: 1.2; }
+.event-card .ev-count { display: flex; align-items: center; gap: 4px; }
+.ev-bar { display: block; height: 8px; border-radius: 99px; background: #14204f; overflow: hidden; }
+.ev-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #bfe6ff, #ffffff); }
+.event-card .badge { top: -9px; right: -4px; background: #ffffff; color: #1f3a8a; }
+.event-card.ready .badge { background: var(--legend); color: #2a1630; }
+
+.event-sheet .ev-hero { width: 150px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #bfe6ff44, transparent 70%); }
+.event-sheet .ev-hero svg { width: 100%; height: 100%; }
+.ev-total { margin: 0; display: flex; align-items: center; gap: 6px; font-family: var(--display); font-size: 22px; color: #dff1ff; }
+.ev-total b { font-variant-numeric: tabular-nums; }
+.ev-track { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; max-height: 38vh; min-height: 136px; flex: 1 0 136px; overflow-y: auto; }
+.ev-track li { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 12px; background: var(--well); font-weight: 700; font-size: 14px; }
+.ev-track li.pup { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--legend) 55%, transparent); }
+.ev-track li.ready { background: #34489c; }
+.ev-track li.done { opacity: .55; }
+.ev-track .ev-at { display: flex; align-items: center; gap: 3px; width: 54px; flex: none; color: #cfe8ff; font-variant-numeric: tabular-nums; }
+.ev-track .ev-prize { flex: 1; min-width: 0; }
+.ev-track .btn.small { min-height: 32px; padding: 4px 12px; font-size: 15px; }
+.ev-tick { color: var(--common); font-size: 18px; }
+.go-flakes { margin: 0; display: flex; align-items: center; gap: 6px; font-family: var(--display); font-weight: 700; font-size: 20px; color: #dff1ff; }
+.go-flakes .flake { width: 22px; height: 22px; }
+.card.event .card-art { filter: saturate(.85); }
+.card.event .card-power { display: flex; align-items: center; justify-content: center; gap: 3px; color: #cfe8ff; }
+@media (prefers-reduced-motion: reduce) { .home-snow i { animation: none; top: auto; } .home-snow { display: none !important; } }
+
+.ev-only { margin: 0; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; background: #2f4aa0; color: #dff1ff; font-size: 12px; font-weight: 800; }
+@media (max-height: 700px) {
+  .event-card { padding: 5px 12px 5px 6px; gap: 8px; }
+  .event-card .ev-pup { width: 42px; height: 42px; }
+  .event-card .ev-name { font-size: 16px; }
+  .event-sheet .ev-hero { width: 88px; }
+  .event-sheet .go-sub { font-size: 13px; }
+  .event-sheet .ev-total { font-size: 18px; }
+}

@@ -23,12 +23,12 @@ test('every pup renders an svg in both art styles', () => {
   }
 });
 
-test('commons and rares are all different breeds; epics and legendaries dress up one of them', () => {
+test('commons and rares are all different breeds; epics and legendaries dress up one of them (event pups may be new breeds)', () => {
   const base = Pups.ROSTER.filter((p) => p.rarity === 'common' || p.rarity === 'rare');
   assert.strictEqual(new Set(base.map((p) => p.breed)).size, base.length);
   const baseBreeds = new Set(base.map((p) => p.breed));
   for (const p of Pups.ROSTER.filter((x) => x.rarity === 'epic' || x.rarity === 'legendary')) {
-    assert.ok(baseBreeds.has(p.breed), `${p.id} is a ${p.breed}`);
+    assert.ok(p.limited || baseBreeds.has(p.breed), `${p.id} is a ${p.breed}`);
     assert.ok(p.look.acc && p.look.acc !== 'bandana', `${p.id} wears something`);
   }
 });
