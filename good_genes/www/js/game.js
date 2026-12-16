@@ -528,6 +528,17 @@ function finishSeason(why) {
   S.prevBest = best;
   if (S.earned > best) store.set('gg-best', S.earned);
   render();
+  maybeAskForRating(!why && (S.bisDone || STAR_AT.filter((x) => S.earned >= x).length >= 2));
+}
+// Apple's rating sheet after a happy season, once the end screen has had its moment (rules in native.js).
+function maybeAskForRating(happy) {
+  if (!Native || !Native.native || !Native.ratingDue) return;
+  const now = Date.now(), asks = store.get('gg-rate', null);
+  if (!Native.ratingDue(asks, store.num('gg-seasons', 0), happy, now)) return;
+  const run = S;
+  store.set('gg-rate', { count: ((asks && Number(asks.count)) || 0) + 1, last: now });
+  track('rating_ask', {});
+  setTimeout(() => { if (S === run && S.over && !atHome) Native.requestReview(); }, 1800);
 }
 function buyGz() {
   const next = GZ[gzLevel + 1], bank = store.num('gg-bank', 0);
