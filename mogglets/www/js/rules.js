@@ -1,4 +1,4 @@
-// Moglings rules shared by the game and the balance bot: leagues, gear, prices and how a mog-off is judged.
+// Mogglets rules shared by the game and the balance bot: leagues, gear, prices and how a mog-off is judged.
 (function (root) {
   'use strict';
   const Genes = root.MG ? root.MG.Genes : require('./genes.js');
@@ -23,12 +23,26 @@
     { id: 'f', name: 'Stacy bracket', short: 'Women only', w: 0.35 },
     { id: 'open', name: 'Open mog-off', short: 'Anyone, it\'s ambiguous', w: 0.3 },
   ];
-  // Care items, used from a mogling's card. They unlock with their look.
+  // Care items, used from a mogglet's card. They unlock with their look.
   const CARE = [
     { id: 'cut', name: 'Cut', look: 'weight', cost: 5, drop: 2, text: 'Bodyfat down 2. It creeps back up over the days.' },
     { id: 'glow', name: 'Glass skin routine', look: 'skin', cost: 6, days: 5, text: 'Skin maxed out for 5 days. Bye, acne arc.' },
   ];
   const CARE_BY = Object.fromEntries(CARE.map((g) => [g.id, g]));
+  // Gigs: instead of pairing or a mog-off, a mogglet can spend the day on one gig.
+  // 'up' gigs change one look for good (cap = most it can go up), but it is acquired, so eggs never inherit it.
+  // botch: chance it goes wrong and the look drops 1 instead. 'pay' gigs earn aura.
+  const GIGS = [
+    { id: 'gym', kind: 'up', name: 'Gym', look: 'clav', cost: 3, cap: 2, botch: 0, burn: 1, text: '+1 Clavs (up to +2). Burns 1 bodyfat. Do women want max clavs? No. Read the ★.' },
+    { id: 'smash', kind: 'up', name: 'Bonesmashing', look: 'jaw', cost: 0, cap: 2, botch: 0.3, text: 'Hammer to the jaw. +1 Jaw (up to +2), but 3 in 10 go wrong: -1.' },
+    { id: 'cantho', kind: 'up', name: 'Canthoplasty', look: 'eyes', cost: 12, cap: 1, botch: 0.15, text: '+1 canthal tilt, once. 15% botch rate. Past the ★ it\'s alien eyes.' },
+    { id: 'turkey', kind: 'up', name: 'Hair transplant in Turkey', look: 'hairline', cost: 10, cap: 2, botch: 0, text: '+1 Hairline (up to +2). Norwood reversal arc.' },
+    { id: 'wage', kind: 'pay', name: 'Wagecage shift', pay: 2, text: 'Anyone can do it. 2 aura. The cage is the cage.' },
+    { id: 'buxx', kind: 'pay', name: 'Collect betabuxx', min: 5, text: 'Simps pay for the face. Aura = PSL minus 3, rounded down. Needs 5+ PSL.' },
+  ];
+  const GIGS_BY = Object.fromEntries(GIGS.map((g) => [g.id, g]));
+  const buxxPay = (psl) => (psl >= 5 ? Math.floor(psl) - 3 : 0);
+
   // Bodyfat creeps up by 1 on this share of days.
   const WEIGHT_CREEP = 0.25;
   const NEST = { start: 8, max: 14, step: 2, cost: 20 };
@@ -48,7 +62,7 @@
     return { rounds, me, them, win: me > them || (me === them && mine.aura && !theirs.aura) };
   }
 
-  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;

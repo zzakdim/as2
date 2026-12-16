@@ -1,5 +1,5 @@
-// Moglings genetics: the Good Genes engine (two copies per gene, one from each parent, additive graded traits,
-// rare mutations) re-skinned for egg-laying moglings and their looks grades.
+// Mogglets genetics: the Good Genes engine (two copies per gene, one from each parent, additive graded traits,
+// rare mutations) re-skinned for egg-laying mogglets and their looks grades.
 // Pure logic with no DOM. Random numbers come from setRng (seeded per run).
 (function (root) {
   'use strict';
@@ -129,7 +129,7 @@
   // PSL: the average of the looks being judged (all of them unless a list is given).
   const mogScore = (ph, looks) => { const ls = looks || ALL; return finalScore(ls.reduce((n, id) => n + lookUnits(ph, id), 0), ph.aura, ls.length); };
 
-  // A random genotype. good: how good the genes lean (0.5 is an average mogling). For each look the odds of a
+  // A random genotype. good: how good the genes lean (0.5 is an average mogglet). For each look the odds of a
   // big-letter copy move from a coin flip toward that sex's best: the top for 'more', the optimum for sweet spots.
   function randomGenes(good, auraChance, sex) {
     const g = {};

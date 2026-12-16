@@ -1,8 +1,8 @@
 {
-  "name": "moglings",
-  "version": "0.4.0",
+  "name": "mogglets",
+  "version": "0.5.0",
   "private": true,
-  "description": "Jokey looksmaxxing parody: breed big-headed moglings, hatch eggs, win mog-offs. Gene engine from Good Genes.",
+  "description": "Jokey looksmaxxing parody: breed big-headed mogglets, hatch eggs, win mog-offs. Gene engine from Good Genes.",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "serve": "npx --yes http-server www -p 8080 -c-1",

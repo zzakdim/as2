@@ -50,7 +50,7 @@ test('PSL runs from chud to gigachad', () => {
   for (const sex of ['m', 'f']) assert.equal(mogScore(phen(best(sex))), 10, sex);
   assert.equal(tierOf(10).name, 'Gigachad');
   assert.equal(Genes.tierName(tierOf(10), 'f'), 'Gigastacy');
-  // Halo adds 0.8 and turns the mogling gold.
+  // Halo adds 0.8 and turns the mogglet gold.
   const plain = mogScore(phen(geno())), halo = phen(geno({ A: '-*' }));
   assert.equal(halo.color, 'gold'); assert.equal(Math.round((mogScore(halo) - plain) * 10) / 10, 0.8);
 });
@@ -147,4 +147,15 @@ test('judges double the focus, gear adds a point and fraud zeroes a look', () =>
   assert.equal(caught.win, false);
   assert.equal(caught.rounds.find((x) => x.cat.id === 'height').a, 0);
   assert.equal(catScore(mine, 'jaw', { jaw: 1 }), 3.75);
+});
+
+test('gigs: upgrade gigs target real looks, betabuxx pays by PSL', () => {
+  for (const g of Rules.GIGS) {
+    if (g.kind === 'up') { assert.ok(Genes.LOOK[g.look], g.id); assert.ok(g.cap >= 1 && g.botch >= 0 && g.botch < 0.5); }
+    else assert.ok(g.pay || g.min);
+  }
+  assert.equal(Rules.buxxPay(4.9), 0);
+  assert.equal(Rules.buxxPay(5.0), 2);
+  assert.equal(Rules.buxxPay(8.7), 5);
+  assert.ok(Rules.buxxPay(5) >= Rules.GIGS_BY.wage.pay, 'betabuxx never pays less than the wagecage once you qualify');
 });

@@ -1,11 +1,11 @@
-// Moglings renderer: a mogling's looks (from Genes.phen) as an SVG string. Stylized people in made-up skin colors,
+// Mogglets renderer: a mogglet's looks (from Genes.phen) as an SVG string. Stylized people in made-up skin colors,
 // with small pointed ears. Every graded trait is visible: jaw, clavicle span, eye tilt, height, hair. Gear draws on top.
 (function (root) {
   'use strict';
   const f = (n) => Math.round(n * 10) / 10;
 
   // opts: { gear: { shades, pads, lifts, mew }, mood: 'smug' | 'mogged' | 'win', title }
-  function mogling(ph, opts) {
+  function mogglet(ph, opts) {
     const o = opts || {}, gear = o.gear || {}, mood = o.mood || 'smug', fem = ph.sex === 'f';
     const C = root.MG.Genes.COLORS[ph.color];
     const cx = 70, ground = 174;
@@ -148,5 +148,5 @@
   }
 
   root.MG = root.MG || {};
-  root.MG.Draw = { mogling, egg, star };
+  root.MG.Draw = { mogglet, egg, star };
 })(typeof window !== 'undefined' ? window : globalThis);

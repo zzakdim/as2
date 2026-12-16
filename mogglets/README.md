@@ -1,14 +1,14 @@
-# Moglings (working title)
+# Mogglets (working title)
 
-A jokey looksmaxxing parody. Breed egg-laying moglings, hatch their eggs, and send them to mog-offs where judges grade
+A jokey looksmaxxing parody. Breed egg-laying mogglets, hatch their eggs, and send them to mog-offs where judges grade
 them on jaw, clavicles, canthal tilt, height and hair, from Chud to Gigachad (men) and Sub5 to Gigastacy (women).
 
-Audience: general (teens and adults), not the Kids category. Tone rules: moglings are stylized made-up people in fantasy
+Audience: general (teens and adults), not the Kids category. Tone rules: mogglets are stylized made-up people in fantasy
 skin colors with small pointed ears, never real faces or real people, and nothing about weight or real body types.
 
-## How it plays (prototype v0.4)
+## How it plays (prototype v0.5)
 
-- Breed a ♂ and a ♀ (eggs need one of each; related moglings can't pair). Eggs hatch overnight.
+- Breed a ♂ and a ♀ (eggs need one of each; related mogglets can't pair). Eggs hatch overnight.
 - 13 looks, all additive genes (the Good Genes fur model): jaw, clavs, height, hair, canthal tilt, skin, eye spacing
   (IPD), bodyfat, gonial angle, hairline, midface, lips, frame.
 - Discovery: the Basement judges jaw, clavs, height and hair. Promotions unlock tilt + skin, then IPD + bodyfat,
@@ -22,20 +22,24 @@ skin colors with small pointed ears, never real faces or real people, and nothin
 - Each day's mog-off is a Chad bracket (men), Stacy bracket (women) or open (anyone vs anyone). One round per judged
   look ("JAWMOGGED"...), the judges' focus counts double. Leagues: Basement, Gym, Campus, City, Mog Summit, then the
   Gigamog boss.
+- Gigs (a mogglet's whole day instead of pairing or a mog-off): Gym (+1 clavs, up to +2, burns 1 bodyfat, 3 aura),
+  Bonesmashing (+1 jaw up to +2, free, 30% botch = -1), Canthoplasty (+1 tilt once, 12 aura, 15% botch), Hair
+  transplant in Turkey (+1 hairline up to +2, 10 aura). Gains are acquired (`m.up`), never inherited. Money: Wagecage
+  shift (2 aura), Collect betabuxx (PSL minus 3, needs 5+).
 - Gear: mewing (+1 jaw, natural), pads/shades/lifts (+1, caught as fraud 1 in 5, caught look scores zero).
 
 ## Files
 
 - `www/js/genes.js`: genetics and scoring (pure, seeded). Engine adapted from `good_genes/www/js/genes.js`.
 - `www/js/rules.js`: leagues, gear, prices and the mog-off judge, shared with the balance bot.
-- `www/js/draw.js`: SVG mogling and egg renderer. Every graded trait is visible.
+- `www/js/draw.js`: SVG mogglet and egg renderer. Every graded trait is visible.
 - `www/js/game.js`: UI and run state (localStorage `mg-run`, best day `mg-best`). `?seed=N` starts a fixed run.
 - `www/js/rng.js`, `www/js/sfx.js`, `www/fonts/`: copied from Good Genes (fonts are self-hosted).
 
 ```bash
 npm test                 # genetics, odds and judging
 npm run balance -- 40    # greedy bot: days to beat the Gigamog over 40 seeds
-npm run build:preview    # dist/moglings.html, the single-file web preview
+npm run build:preview    # dist/mogglets.html, the single-file web preview
 ```
 
-Balance (bot, 40 seeds, 2026-12-16, v0.4): every run beats the Gigamog, median day 20 (range 10-33). Numbers are first guesses.
+Balance (bot, 40 seeds, 2026-12-16, v0.5, gigs on): every run beats the Gigamog, median day 22 (range 10-39). Numbers are first guesses.

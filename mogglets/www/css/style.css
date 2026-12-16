@@ -190,3 +190,9 @@ h3{font:600 16px var(--display);margin:0}
 .bracket.m{box-shadow:inset 3px 0 var(--sky)}.bracket.f{box-shadow:inset 3px 0 var(--accent)}.bracket.open{box-shadow:inset 3px 0 var(--gold)}
 .gd{color:var(--accent);font-size:10px;margin-left:3px}
 .opt{font-style:normal;color:var(--gold);font-size:11px}
+.gh{margin:10px 0 4px;font-size:15px}.gh small{font-weight:600;color:var(--muted);font-size:11px;margin-left:4px}
+.gigs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gig{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;background:var(--well);color:inherit;border:1px solid transparent;border-radius:10px;padding:6px 8px;font:inherit;cursor:pointer}
+.gig b{font-size:12.5px}.gig small{font-size:10.5px;font-weight:800;color:var(--gold)}.gig span{font-size:10.5px;color:var(--muted);line-height:1.25}
+.gig.pay small{color:#7ee0a0}
+.gig:disabled{opacity:.45;cursor:default}
