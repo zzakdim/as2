@@ -2,7 +2,7 @@
   "_comment": "Every Muster release setting in one place. `npm run apply` (also run by `npm run ship`) writes these into ios/project.yml, the StoreKit test file, the store text and the privacy/support pages. Values marked TODO must be replaced before the first ship; the ship stops while any are left.",
   "appName": "Muster",
   "bundleId": "com.bonepile.muster",
-  "ascAppId": "TODO: App Store Connect app ID (numbers, from the app page URL)",
+  "ascAppId": "6847948499",
   "teamId": "35NS844KDQ",
   "xcodeproj": "ios/Muster.xcodeproj",
   "projectYml": "ios/project.yml",
