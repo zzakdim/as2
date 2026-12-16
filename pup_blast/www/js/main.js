@@ -2,12 +2,14 @@
 (function () {
   'use strict';
 
-  const { Core, Pups, Powers, Gacha, State, Ads, Audio, PullFX, PowerFX, Levels, Store, Leaderboards, Analytics, Art } = window.PB;
+  const { Core, Pups, Powers, Gacha, State, Event, Ads, Audio, PullFX, PowerFX, Levels, Store, Leaderboards, Analytics, Art } = window.PB;
   const ECON = Gacha.ECONOMY;
   const { sfx, haptic, hapticTick, hapticDrag, rumble, hapticNotify, hapticPattern } = Audio;
   const $ = (sel) => document.querySelector(sel);
 
   const BONE_SVG = '<svg class="bone" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" fill="currentColor"/></svg>';
+
+  const FLAKE_SVG = '<svg class="flake" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.2 4.2 12 6.6l2.8-2.4M9.2 19.8 12 17.4l2.8 2.4M4.6 10.6l3.5-.9-.9-3.4M19.4 13.4l-3.5.9.9 3.4M4.6 13.4l3.5.9-.9 3.4M19.4 10.6l-3.5-.9.9-3.4"/></g></svg>';
 
   function safeStorage() {
     try { const s = window.localStorage; s.getItem('x'); return s; } catch (e) { return null; }
@@ -80,7 +82,7 @@
   devUnlockAll();
 
   // Anonymous play statistics (TelemetryDeck). Browser previews and developer mode count as test data.
-  const APP_VERSION = '1.7'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
+  const APP_VERSION = '1.8'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
   const analytics = Analytics.create({
     version: APP_VERSION,
     testMode: () => !native || dev(),
@@ -317,9 +319,9 @@
     $('#home-buddy-caption').innerHTML = `<b>${pup.name}</b> ${stars(pup.rarity)}<br><span><b class="perk">${powerOf(pup).name}</b> · ${n} ${chargeWord(n, pup)} per game</span><br><span class="bond-line">♥ <span>${bondText(pup.id)}</span></span>`;
     $('#home-best').textContent = state.best.toLocaleString();
     const nextLvl = nextLevel();
-    $('#play-sub').textContent = nextLvl ? `${Levels.WORLDS.find((w) => w.id === nextLvl.world).name} ${nextLvl.n}` : 'All levels cleared';
-    const owned = Object.keys(state.pups).length;
-    $('#kennel-count').textContent = `${owned}/${Pups.ROSTER.length}`;
+    $('#play-sub').innerHTML = nextLvl ? `<span>${Levels.WORLDS.find((w) => w.id === nextLvl.world).name}</span> <span>${nextLvl.n}</span>` : 'All levels cleared'; // two pieces, so the world name gets translated
+    $('#kennel-count').textContent = `${Object.keys(state.pups).length}/${kennelRoster().length}`;
+    renderEventCard();
     const badge = $('#gacha-badge');
     if (state.tokens.dig + state.tokens.epic > 0) { badge.hidden = false; badge.textContent = `Free ${verb().toLowerCase()}`; }
     else if (state.weekly.pullsLeft > 0) { badge.hidden = false; badge.textContent = `Weekly ${verb().toLowerCase()}!`; }
@@ -1141,6 +1143,8 @@
     const lvl = run.lvl;
     const isBest = !lvl && g.score > state.best;
     const bones = runBones();
+    if (run.eventAtEnd === undefined) run.eventAtEnd = evLive(); // snowflakes go by when the game ended, not when it's collected
+    const evEnd = run.eventAtEnd;
     const got = lvl ? Levels.starsForScore(lvl, g.score) : 0;
     const t = lvl ? Levels.starsFor(lvl) : null;
     const nextMilestone = !lvl && MILESTONES.find(([m]) => !state.endless.milestones.includes(m) && g.score < m);
@@ -1155,6 +1159,7 @@
     const sheet = openModal(`
       ${head}
       ${bones > 0 ? `<p class="go-bones">${BONE_SVG}<span>+${bones.toLocaleString()}</span> ${bones === 1 ? 'bone' : 'bones'}</p>` : ''}
+      ${evEnd && g.linesCleared > 0 ? `<p class="go-flakes">${FLAKE_SVG}<span>+${g.linesCleared * evEnd.perLine}</span> ${evEnd.perLine * g.linesCleared === 1 ? 'snowflake' : 'snowflakes'}</p>` : ''}
       <div class="stack">
         ${run.revived || run.perfect || !state.tutorial.done ? '' : '<button type="button" class="btn ad" data-act="revive"><span class="ad-chip">AD</span>Keep playing</button>'}
         ${run.doubled || bones <= 0 || !state.tutorial.done ? '' : `<button type="button" class="btn ad alt" data-act="double"><span class="ad-chip">AD</span>Double to ${(bones * 2).toLocaleString()} bones</button>`}
@@ -1183,7 +1188,7 @@
         act.disabled = false;
         if (ok && run === thisRun && !run.revived) {
           state.ads.rewardedToday++;
-          run.revived = true; run.over = false; run.stuckWithPower = false; run.gaveUp = false;
+          run.revived = true; run.over = false; run.stuckWithPower = false; run.gaveUp = false; run.eventAtEnd = undefined;
           clearAim(); run.targeting = false;
           Core.revive(run.game);
           closeModal();
@@ -1273,8 +1278,9 @@
     const summary = lvl ? recordLevel(lvl, g.score) : null;
     const milestones = lvl ? [] : payMilestones(g.score);
     const bondNotes = gainBond(run.pup, g.score);
+    const evNotes = earnFlakes(g.linesCleared, run.eventAtEnd === undefined ? evLive() : run.eventAtEnd); // a quit run has no result sheet
     submitScores(lvl, g.score);
-    if (summary) summary.rewards.push(...bondNotes);
+    if (summary) summary.rewards.push(...bondNotes, ...evNotes);
     track('run_end', { _value: g.score, score: g.score, bones, revived: run.revived, doubled: run.doubled, level: lvl ? lvl.id : 'endless', stars: summary ? summary.got : null,
       newStars: summary ? Math.max(0, summary.got - (summary.prevStars || 0)) : null, seconds: Math.round((Date.now() - (run.startedAt || Date.now())) / 1000), buddy: run.pup.id, powersLeft: run.charges,
       end: run.quit ? 'quit' : summary && summary.got > 0 ? 'cleared' : 'board_full', lines: g.linesCleared, placements: g.placements, treats: g.treatsCollected, attempt: lvl && state.attempts ? state.attempts[lvl.id] : null });
@@ -1288,7 +1294,7 @@
       await ads.interstitial();
     }
     if (lvl) { showLevelResult(lvl, g.score, bones, summary, gift); return; }
-    const notes = [...milestones.map(([m, b]) => `Milestone ${m.toLocaleString()}! +${b} bones`), ...bondNotes.filter((x) => x.includes('Bond '))];
+    const notes = [...milestones.map(([m, b]) => `Milestone ${m.toLocaleString()}! +${b} bones`), ...bondNotes.filter((x) => x.includes('Bond ')), ...evNotes.filter((x) => !x.startsWith('+'))];
     notes.forEach((x, k) => setTimeout(() => toast(x), 300 + k * 2700));
     if (next === 'again') startRun(); else show('home');
   }
@@ -1953,9 +1959,17 @@
   function renderKennel() {
     renderBones();
     const owned = Object.keys(state.pups).length;
-    $('#kennel-progress').textContent = `${owned} of ${Pups.ROSTER.length} pups found`;
-    $('#kennel-grid').innerHTML = Pups.ROSTER.map((p) => {
+    const list = kennelRoster();
+    $('#kennel-progress').textContent = `${owned} of ${list.length} pups found`;
+    $('#kennel-grid').innerHTML = list.map((p) => {
       const o = state.pups[p.id];
+      if (!o && p.limited) {
+        // An event pup isn't a mystery: it's the prize, so it shows in full with the event's name.
+        const ev = Event.EVENTS.find((x) => x.id === p.limited);
+        return `<button type="button" class="card locked event r-${p.rarity}" data-id="${p.id}">
+          <div class="card-art">${Pups.renderPup(p, { plain: true })}</div>
+          <p class="card-name">${p.name}</p><p class="card-meta">${stars(p.rarity)}</p><p class="card-power">${FLAKE_SVG} ${ev ? ev.name : ''}</p></button>`;
+      }
       if (!o) {
         return `<button type="button" class="card locked r-${p.rarity}" data-id="${p.id}">
           <div class="card-art">${Pups.renderPup(p, { silhouette: true })}</div>
@@ -1972,6 +1986,7 @@
     if (!card) return;
     const pup = Pups.BY_ID[card.dataset.id];
     const o = state.pups[pup.id];
+    if (!o && pup.limited) { openEvent(); return; }
     if (!o) {
       openModal(`<p class="eyebrow">${Pups.RARITY[pup.rarity].label} pup</p>
         <div class="detail-art locked">${Pups.renderPup(pup, { silhouette: true })}</div>
@@ -1988,7 +2003,7 @@
     const isBuddy = state.buddy === pup.id;
     const n = Pups.chargesFor(pup, o.level);
     const left = Pups.copiesToNext(o.level, pup.rarity) - o.dupes;
-    const need = o.level >= Pups.MAX_LEVEL ? 'Max level' : `Find ${pup.name} ${left} more ${left === 1 ? 'time' : 'times'} for level ${o.level + 1} (${n + 1} ${chargeWord(n + 1, pup)})`;
+    const need = o.level >= Pups.MAX_LEVEL ? 'Max level' : pup.limited ? `${left} more from ${(Event.EVENTS.find((x) => x.id === pup.limited) || {}).name} for level ${o.level + 1}` : `Find ${pup.name} ${left} more ${left === 1 ? 'time' : 'times'} for level ${o.level + 1} (${n + 1} ${chargeWord(n + 1, pup)})`;
     openModal(`<p class="eyebrow">${pup.breed}</p>
       <div class="detail-art r-${pup.rarity}">${Pups.renderPup(pup)}</div>
       <p class="detail-name">${pup.name} ${stars(pup.rarity)}</p>
@@ -2136,6 +2151,126 @@
     hideShopNudge();
     if (b.dataset.act === 'shop') { Audio.unlock(); sfx.tap(); track('shop_nudge_tap', {}); openShop(); }
   });
+
+  // ---- Events (event.js): Winter Pups and later ones. Clearing lines earns snowflakes, snowflakes fill a
+  // reward track on the home screen's event card, and the track's big prize is a limited pup.
+  function kennelRoster() { return Pups.ROSTER.filter((p) => Event.pupVisible(p, state, Date.now(), evForce())); }
+  // Previews: dev builds use the DEV panel's choice; a browser build also takes ?event=soon|live|claim.
+  const EVENT_URL = !native ? (/[?&]event=(soon|live|claim)\b/.exec(location.search) || [])[1] || null : null;
+  function evForce() { return dev() ? state.settings.devEvent || EVENT_URL : EVENT_URL; }
+  function evNow() { return Event.current(Date.now(), evForce()); }
+  function evLive() { const c = evNow(); return c && c.phase === 'live' ? c.ev : null; }
+  function evSub(ev, phase) {
+    const d = Event.daysLeft(ev, Date.now());
+    if (phase === 'soon') return d <= 1 ? 'Starts tomorrow' : `Starts in ${d} days`;
+    if (phase === 'claim') return 'Event over. Claim your rewards!';
+    return d <= 1 ? 'Last day!' : `${d} days left`;
+  }
+  function prizeText(ev, step, k) {
+    const pup = Pups.BY_ID[ev.pup];
+    const firstPup = ev.track.findIndex((x) => x.pup) === k;
+    const parts = [];
+    if (step.pup) parts.push(firstPup ? `${pup.name} joins your pack` : `Another ${pup.name} (level up)`);
+    if (step.bones) parts.push(`${step.bones} bones`);
+    if (step.dig) parts.push(`Free ${verb().toLowerCase()}`);
+    if (step.epic) parts.push(`Epic ${verb().toLowerCase()}`);
+    return parts.join(' + ');
+  }
+  function renderEventCard() {
+    const el = $('#event-card'), c = evNow();
+    $('#screen-home').classList.toggle('winter', !!c && c.phase !== 'claim');
+    const ready = c ? Event.claimable(state, c.ev).length : 0;
+    if (!c || (c.phase === 'claim' && !ready)) { el.hidden = true; return; }
+    const { ev, phase } = c, pup = Pups.BY_ID[ev.pup], pts = Event.record(state, ev).pts;
+    const pupAt = ev.track.find((x) => x.pup).at;
+    const next = Event.nextStep(state, ev);
+    const goal = !state.pups[pup.id] && pts < pupAt ? pupAt : next ? next.at : ev.track[ev.track.length - 1].at;
+    const fill = Math.min(100, Math.round((pts / goal) * 100));
+    const line = phase === 'soon' ? `Win ${pup.name}, a Legendary pup` : state.pups[pup.id] || pts >= pupAt ? `${pts} / ${goal}` : `${pts} / ${goal} to ${pup.name}`;
+    el.hidden = false;
+    el.className = 'event-card' + (ready ? ' ready' : '') + (state.tips['event:' + ev.id] ? '' : ' fresh');
+    el.innerHTML = `<span class="ev-pup">${Pups.renderPup(pup, { plain: true })}</span>
+      <span class="ev-text"><span class="ev-name">${ev.name}</span><small>${evSub(ev, phase)}</small>
+      ${phase === 'soon' ? `<small class="ev-count">${line}</small>` : `<span class="ev-bar"><i style="width:${fill}%"></i></span><small class="ev-count">${FLAKE_SVG}<span>${line}</span></small>`}</span>
+      ${ready ? '<span class="badge">Claim!</span>' : state.tips['event:' + ev.id] ? '' : '<span class="badge">New!</span>'}`;
+  }
+  $('#event-card').addEventListener('click', () => { Audio.unlock(); openEvent(); });
+
+  // Snowflakes for a finished run. Returns lines for the result sheet (a "+N" line, then a "reward ready" note).
+  // `ev` is the event that was live when the game ended (run.eventAtEnd), so a result sheet left open
+  // across the start or end still pays the way it showed.
+  function earnFlakes(lines, ev) {
+    if (!ev) return [];
+    const before = Event.claimable(state, ev).length;
+    const n = Event.earn(state, ev, lines, Date.now(), 'live');
+    if (!n) return [];
+    track('event_points', { event: ev.id, _value: n, total: Event.record(state, ev).pts });
+    const out = [`+${n} ${n === 1 ? 'snowflake' : 'snowflakes'}`];
+    if (Event.claimable(state, ev).length > before) out.push(`${ev.name}: a reward is ready to claim!`);
+    return out;
+  }
+
+  function openEvent() {
+    const c = evNow();
+    if (!c) return;
+    const { ev, phase } = c, pup = Pups.BY_ID[ev.pup], rec = Event.record(state, ev);
+    if (!state.tips['event:' + ev.id]) { state.tips['event:' + ev.id] = true; save(); track('event_open', { event: ev.id, first: true }); }
+    const ready = Event.claimable(state, ev);
+    const pw = powerOf(pup);
+    const steps = ev.track.map((st, k) => {
+      const cls = rec.claimed.includes(k) ? 'done' : ready.includes(k) ? 'ready' : '';
+      const right = rec.claimed.includes(k) ? '<span class="ev-tick" aria-label="Claimed">✓</span>'
+        : ready.includes(k) ? `<button type="button" class="btn small" data-claim="${k}">Claim</button>` : '';
+      return `<li class="${cls}${st.pup ? ' pup' : ''}"><span class="ev-at">${FLAKE_SVG}${st.at}</span><span class="ev-prize">${prizeText(ev, st, k)}</span>${right}</li>`;
+    }).join('');
+    const sheet = openModal(`<p class="eyebrow"><span>${ev.name}</span> · <span>${evSub(ev, phase)}</span></p>
+      <div class="ev-hero r-${pup.rarity}">${Pups.renderPup(pup)}</div>
+      <p class="detail-name">${pup.name} ${stars(pup.rarity)}</p>
+      <p class="ev-only">${FLAKE_SVG}<span>Only in ${ev.name}</span></p>
+      <p class="go-sub"><b>${pw.name}</b><br>${pw.desc}</p>
+      ${phase === 'soon' ? '' : `<p class="ev-total">${FLAKE_SVG}<b>${rec.pts}</b> ${rec.pts === 1 ? 'snowflake' : 'snowflakes'}</p>`}
+      <p class="fine">${phase === 'claim' ? 'The snow has melted. Rewards you reached can still be claimed for a few days.' : 'Every line you clear, in Adventure or Endless, is one snowflake.'}</p>
+      <ol class="ev-track">${steps}</ol>
+      <div class="stack">${phase === 'live' ? '<button type="button" class="btn" data-act="play">Play</button>' : ''}<button type="button" class="btn ghost" data-act="close">Close</button></div>`, { cls: 'event-sheet' });
+    sheet.onclick = (e) => {
+      const b = e.target.closest('[data-claim]');
+      if (b) { claimStep(ev, +b.dataset.claim, b); return; }
+      const a = e.target.closest('[data-act]');
+      if (!a) return;
+      closeModal(); renderHome();
+      if (a.dataset.act === 'play') { const n = nextLevel(); if (n) { mapWorld = n.world; show('worlds'); } else startRun(); }
+    };
+  }
+
+  function claimStep(ev, k, btn) {
+    btn.disabled = true;
+    const got = Event.claim(state, ev, k, (p) => Gacha.grant(state, p), Date.now(), evForce());
+    if (!got) { openEvent(); return; }
+    save(); renderBones();
+    track('event_claim', { event: ev.id, step: k, at: got.step.at, pup: !!got.pupResult });
+    Audio.unlock(); sfx.coin(); haptic('MEDIUM');
+    if (!got.pupResult) {
+      const li = btn.closest('li');
+      if (li) PullFX.burst(li, '#bfe6ff', 12, 60);
+      setTimeout(openEvent, 650);
+      return;
+    }
+    // The pup gets the full reveal, like a dig.
+    const r = got.pupResult;
+    if (r.isNew || (r.leveledUp && r.level >= Pups.MAX_LEVEL)) markHappy();
+    const sheet = openModal('', { cls: 'reveal' });
+    hapticNotify('SUCCESS');
+    PullFX.showResult(sheet, r, Object.assign({}, fxCtx, {
+      actions: () => `${state.buddy !== r.pup.id ? '<button type="button" class="btn" data-act="buddy">Make buddy</button>' : ''}
+        <button type="button" class="btn ghost" data-act="done">Nice!</button>`,
+    }));
+    sheet.onclick = (e) => {
+      const a = e.target.closest('[data-act]');
+      if (!a) return;
+      if (a.dataset.act === 'buddy') { state.buddy = r.pup.id; save(); sfx.woof(); toast(`${r.pup.name} is your buddy now`); }
+      openEvent();
+    };
+  }
 
   // ---- Daily treats: a 7-day calendar on the home screen. Today's reward waits (State.rollDaily) until
   // the player taps Claim; a reward left unclaimed is paid out the next day anyway.
@@ -2633,6 +2768,8 @@
         <button type="button" class="btn ghost small" data-dev="levels">Reset level progress</button>
         <button type="button" class="btn ghost small" data-dev="perfect">Watch 3-star finish</button>
         <button type="button" class="btn ghost small" data-dev="daily">Next daily treat</button>
+        <button type="button" class="btn ghost small" data-dev="event">Event: ${s.devEvent || 'real dates'}</button>
+        <button type="button" class="btn ghost small" data-dev="flakes">+50 snowflakes</button>
       </div>
       <p class="eyebrow">Pull a specific rarity</p>
       <div class="dev-grid four">
@@ -2679,6 +2816,8 @@
         save(); closeModal(); openDev(); return;
       }
       // Plays the 3-star celebration on the current board (or a fresh Endless one) without ending the run.
+      if (act === 'event') { const k = ['', 'soon', 'live', 'claim']; s.devEvent = k[(k.indexOf(s.devEvent || '') + 1) % k.length]; if (!s.devEvent) delete s.devEvent; save(); refreshAll(); closeModal(); openDev(); return; }
+      if (act === 'flakes') { const c = Event.current(Date.now(), 'live'); Event.record(state, c.ev).pts += 50; msg = '+50 snowflakes'; }
       if (act === 'daily') { state.daily.date = ''; State.rollDaily(state, Date.now()); save(); closeModal(); run = null; show('home'); return; }
       if (act === 'perfect') {
         closeModal();

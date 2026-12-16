@@ -182,8 +182,9 @@
     guardian: { tier: 4, name: 'Guardian', desc: 'Saves your run when you get stuck', passive: true, apply: (g) => Core.revive(g) },
     bigbang: { tier: 4, name: 'Big Bang', desc: 'Clear the entire board', can: filled, apply: (g) => clear(g, all(() => true)) },
 
+    // Flurry's, the Winter Pups event pup (event.js).
+    avalanche: { tier: 4, name: 'Avalanche', desc: 'Drop every block to the bottom, then clear full lines', can: filled, apply: (g) => compact(g, true) },
     // ---- reserved for future pups (DLC / events). Built and tested, not on anyone yet.
-    avalanche: { tier: 4, reserved: true, name: 'Avalanche', desc: 'Drop every block to the bottom, then clear full lines', can: filled, apply: (g) => compact(g, true) },
     herd: { tier: 4, reserved: true, name: 'Herd', desc: 'Push every block to the left, then clear full lines', can: filled, apply: (g) => compact(g, false) },
     hopscotch: { tier: 4, reserved: true, name: 'Hopscotch', desc: 'Clear every other square, like a checkerboard', can: hasIn(() => all((r, c) => (r + c) % 2 === 0)), apply: (g) => clear(g, all((r, c) => (r + c) % 2 === 0)) },
     trim: { tier: 3, reserved: true, name: 'Trim', desc: 'Clear the outer edge of the board', can: hasIn(() => all((r, c) => r === 0 || c === 0 || r === N - 1 || c === N - 1)), apply: (g) => clear(g, all((r, c) => r === 0 || c === 0 || r === N - 1 || c === N - 1)) },

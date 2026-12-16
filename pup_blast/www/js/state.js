@@ -66,6 +66,7 @@
       shop: { starter: false, paid: [] }, // starter pack bought; paid: recent App Store transaction ids already granted
       tips: {}, // one-time tips already shown, by name
       notify: { on: false, asked: 0, hour: null }, // reminders (reminders.js): on, when the soft ask was shown, usual play hour
+      events: {}, // event id -> { pts, claimed: [track step indexes] } (event.js)
     };
   }
 
@@ -77,6 +78,7 @@
     const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
     const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
     for (const k of ['pity', 'daily', 'weekly', 'ads', 'settings', 'stats', 'tutorial', 'levels', 'gifts', 'sweeps', 'tokens', 'endless', 'boards', 'shop', 'review', 'tips', 'notify', 'attempts']) out[k] = Object.assign(freshState()[k], obj(raw[k]));
+    out.events = obj(raw.events);
     out.bones = Math.max(0, num(out.bones, STARTING_BONES));
     out.best = Math.max(0, num(out.best, 0));
     if (!Array.isArray(out.endless.milestones)) out.endless.milestones = [];

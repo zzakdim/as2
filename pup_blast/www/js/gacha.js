@@ -45,7 +45,7 @@
   // Applies one pull to `state` (mutates collection, pity, bones refund). Returns what was won.
   function pull(state, rng, opts) {
     const rarity = (opts && opts.rarity) || rollRarity(rng, state.pity, opts && opts.minRarity);
-    const pool = Pups.ROSTER.filter((p) => p.rarity === rarity);
+    const pool = Pups.ROSTER.filter((p) => p.rarity === rarity && !p.limited); // event pups never come from a dig
     const pup = pool[Math.floor(rng() * pool.length)];
 
     state.pity.sinceEpic = rarity === 'epic' || rarity === 'legendary' ? 0 : state.pity.sinceEpic + 1;

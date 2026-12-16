@@ -38,6 +38,8 @@
     bernese: { name: 'Bernese', fur: '#2a2630', rust: '#c46a2f', light: '#ffffff', ears: 'drop', muzzle: 'long', tail: 'plume', size: 1.06, marks: ['blaze', 'tricolor', 'chest'], eyes: 'puppy', mouth: 'pant' },
     // Akita: broad red head, cream urajiro mask, small thick ears tipped forward, curled tail.
     akita: { name: 'Akita', fur: '#e0a058', light: '#fdf6ec', ears: 'scrunch', muzzle: 'long', tail: 'curl', marks: ['urajiro', 'brows', 'chest'], eyes: 'almond', mouth: 'pant' },
+    // Saint Bernard: rust coat, white blaze, chest and muzzle, dark mask around the eyes. The mountain rescue dog.
+    stbernard: { name: 'Saint Bernard', fur: '#b8642f', dark: '#5a2f1a', light: '#ffffff', ears: 'drop', earColor: '#8a4521', muzzle: 'long', tail: 'plume', size: 1.06, marks: ['blaze', 'mask', 'chest'], eyes: 'puppy', mouth: 'pant' },
     shihtzu: { name: 'Shih Tzu', fur: '#f4e6d2', dark: '#b07c4c', light: '#fffaf3', ears: 'hair', earColor: '#b07c4c', muzzle: 'short', tail: 'plume', marks: ['topknot'], eyes: 'sparkle', mouth: 'small' },
   };
 
@@ -84,8 +86,12 @@
     P('sunny', 'Sunny', 'golden', 'legendary', 'guardian', { acc: 'crown', fur: '#f6ad2a', light: '#ffe6a0', mane: true, eyes: 'sparkle', mouth: 'grin', aura: true, tilt: -4 }),
     // Midnight-indigo samoyed full of stars (Marshmallow is the white one).
     P('cosmo', 'Cosmo', 'samoyed', 'legendary', 'bigbang', { acc: 'halo', fur: '#5a55c4', light: '#c7c2ff', aura: true, stars: true, eyes: 'sparkle', mouth: 'small', tilt: 5 }),
+
+    // Limited pups: only from an event (event.js), never from the Pup-a-Matic. `limited` names the event.
+    // Flurry: a Saint Bernard in a knit hat and scarf, the winter 2026 event pup.
+    P('flurry', 'Flurry', 'stbernard', 'legendary', 'avalanche', { acc: 'beanie', scarf: '#3f8fe0', aura: true, eyes: 'sparkle', mouth: 'pant', tilt: -6, limited: 'winter2026' }),
   ];
-  ROSTER.forEach((p) => { p.breed = p.breedName; delete p.breedName; });
+  ROSTER.forEach((p) => { p.breed = p.breedName; delete p.breedName; if (p.look.limited) p.limited = p.look.limited; });
   const BY_ID = Object.fromEntries(ROSTER.map((p) => [p.id, p]));
 
   const STARTER_ID = 'mochi';
@@ -168,6 +174,7 @@
     if (m.includes('doge')) s += `<path d="M42 22 C51 17 69 17 78 22 C73 31 66 35 60 35 C54 35 47 31 42 22 Z" fill="${shade(l.fur, -0.14)}" opacity=".55"/>` +
       `<path d="M27 54 C32 47 40 46 47 50 C51 47 55 45.5 60 45.5 C65 45.5 69 47 73 50 C80 46 88 47 93 54 C92 63 80 72 60 72 C40 72 28 63 27 54 Z" fill="${l.light}"/>` +
       `<ellipse cx="44.5" cy="34" rx="3.8" ry="2.6" transform="rotate(-18 44.5 34)" fill="${l.light}"/><ellipse cx="75.5" cy="34" rx="3.8" ry="2.6" transform="rotate(18 75.5 34)" fill="${l.light}"/>`;
+    if (m.includes('mask')) s += `<ellipse cx="44" cy="43" rx="9" ry="8" fill="${l.dark}" opacity=".55"/><ellipse cx="76" cy="43" rx="9" ry="8" fill="${l.dark}" opacity=".55"/>`;
     if (m.includes('blaze')) s += `<path d="M60 20 C56 28 54 38 52 50 L68 50 C66 38 64 28 60 20 Z" fill="${l.light}"/>`;
     if (m.includes('urajiro')) s += `<path d="M33 52 C37 46 49 46 60 50 C71 46 83 46 87 52 C88 62 77 70 60 70 C43 70 32 62 33 52 Z" fill="${l.light}"/>`;
     if (m.includes('brows')) s += `<ellipse cx="46" cy="34.5" rx="3.6" ry="2.3" fill="${l.light}"/><ellipse cx="74" cy="34.5" rx="3.6" ry="2.3" fill="${l.light}"/>`;
@@ -300,12 +307,25 @@
         `<path d="M57 11 l1.3 2.7 3 .4-2.2 2 .5 3-2.6-1.5-2.6 1.5.5-3-2.2-2 3-.4z" fill="#ffe680"/><circle cx="66" cy="15" r="1.3" fill="#ffe680"/><circle cx="51" cy="13" r="1" fill="#ffe680"/>`;
       case 'headphones': return `<g stroke="#8a2140" stroke-width="1.4"><path d="M27 48 C25 10 95 10 93 48" stroke="#ff5f7e" stroke-width="6" fill="none"/><rect x="19" y="40" width="13" height="20" rx="6" fill="#ff5f7e"/><rect x="88" y="40" width="13" height="20" rx="6" fill="#ff5f7e"/></g>`;
       case 'crown': return `<g stroke="#c58a0a" stroke-width="1.6" stroke-linejoin="round"><path d="M40 26 L42 8 L51 18 L60 3 L69 18 L78 8 L80 26 Z" fill="#ffd04a"/><path d="M40 26 h40 v5 h-40 Z" fill="#f2b42a"/></g><circle cx="60" cy="16" r="3" fill="#ff5f7e"/><circle cx="48" cy="21" r="1.8" fill="#62bdff"/><circle cx="72" cy="21" r="1.8" fill="#62bdff"/>`;
+      case 'beanie': return `<g stroke="#8a1f2e" stroke-width="1.6" stroke-linejoin="round"><path d="M35 27 C35 9 85 9 85 27 Z" fill="#e8473c"/>` +
+        `<path d="M32 24 C46 19 74 19 88 24 L88 31 C74 26 46 26 32 31 Z" fill="#fbf4ea"/></g>` +
+        `<path d="M46 14 C49 18 50 21 50 24 M60 11 V22 M74 14 C71 18 70 21 70 24" stroke="#b8303a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
+        `<path d="M38 26.5 v3 M44 25 v3 M50 24 v3 M56 23.5 v3 M62 23.5 v3 M68 24 v3 M74 25 v3 M80 26 v3" stroke="#d8cdbd" stroke-width="1.4" stroke-linecap="round"/>` +
+        `<circle cx="60" cy="7" r="6.5" fill="#ffffff" stroke="#c9bfae" stroke-width="1.4"/><circle cx="58" cy="5" r="2" fill="#fff" opacity=".9"/>`;
       case 'halo': return `<ellipse cx="60" cy="8" rx="20" ry="5" fill="none" stroke="#ffe680" stroke-width="4"/>`;
       default: return '';
     }
   }
 
   function bandanaSvg(l, color) {
+    if (l.scarf) {
+      // A knit scarf: a band around the neck with stripes, one end hanging down the chest.
+      const c = l.scarf, e = shade(c, -0.4), w = '#ffffff';
+      return `<g stroke="${e}" stroke-width="1.6" stroke-linejoin="round"><path d="M66 70 L74 70 L76 92 L67 93 Z" fill="${c}"/>` +
+        `<path d="M36 64 C46 72 74 72 84 64 L86 71 C74 80 46 80 34 71 Z" fill="${c}"/></g>` +
+        `<path d="M44 70 v6 M52 72 v6 M60 73 v6 M68 72 v6 M76 70 v6" stroke="${w}" stroke-width="2" opacity=".75" stroke-linecap="round"/>` +
+        `<path d="M67 84 L76 83.5" stroke="${w}" stroke-width="2.2" opacity=".75"/><path d="M68 93 v3 M71 93 v3 M74 92.5 v3" stroke="${e}" stroke-width="1.4" stroke-linecap="round"/>`;
+    }
     if (l.acc !== 'bandana') return '';
     color = l.bandana || color;
     if (l.bandana2) {
@@ -413,7 +433,7 @@
 
   // Signature items: each Epic and Legendary pup's accessory. Finding the pup unlocks its item, and any pup you've
   // reached Bond WEAR_BOND with can wear one. Purely cosmetic. The Legendary glow stays with its owner.
-  const COSMETIC_NAMES = { shades: 'Shades', captain: "Captain's hat", tiara: 'Tiara', wizard: 'Wizard hat', headphones: 'Headphones', crown: 'Crown', halo: 'Halo' };
+  const COSMETIC_NAMES = { shades: 'Shades', captain: "Captain's hat", tiara: 'Tiara', wizard: 'Wizard hat', headphones: 'Headphones', crown: 'Crown', halo: 'Halo', beanie: 'Snow hat' };
   const COSMETICS = ROSTER.filter((p) => (p.rarity === 'epic' || p.rarity === 'legendary') && COSMETIC_NAMES[p.look.acc])
     .map((p) => ({ id: p.look.acc, name: COSMETIC_NAMES[p.look.acc], from: p.id }));
   const RENAME_BOND = 2; // bond level that lets you rename a pup

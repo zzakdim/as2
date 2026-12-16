@@ -64,7 +64,13 @@ Targeted powers work in two taps: the first shows which blocks will clear, and t
 
 **Balance.** `node tools/powersim.mjs` plays the same 300 Endless games once per power (the bot uses the power whenever it's stuck) and prints how many extra moves each power is worth. After the December 2026 pass every rare lands at +82 to +97 moves and the epics at +96 to +112 (Do-Over scores lower only because the bot repeats the move it undid). Re-run it after changing a power.
 
-**Reserved for future pups (DLC, events).** These are built and tested but not on anyone yet: Avalanche (gravity, then clear lines, which is very strong), Herd (push left, then clear lines), Hopscotch (checkerboard, 32 blocks), Trim (outer edge, 28) and Bass Drop (the middle 4×4, 16; retired from DJ Woofles because Cannonball beat it outright).
+**Reserved for future pups (DLC, events).** These are built and tested but not on anyone yet: Herd (push left, then clear lines), Hopscotch (checkerboard, 32 blocks), Trim (outer edge, 28) and Bass Drop (the middle 4×4, 16; retired from DJ Woofles because Cannonball beat it outright).
+
+### Events
+
+`www/js/event.js` runs limited-time events, one at a time, on local calendar dates. While an event is live, every line cleared in any mode earns a snowflake, and snowflakes fill a reward track (bones, free digs, an Epic dig, and the event pup). The home screen gets snow and an event card; tapping it opens the track, where each reward is claimed by hand. The card appears 7 days before the start as a teaser, and rewards already reached can be claimed for 7 days after the end. Nothing in an event is sold.
+
+**Winter Pups (Dec 30 2026 to Jan 18 2027).** The prize is **Flurry**, a Saint Bernard in a knit hat and scarf, Legendary, with **Avalanche** (drop every block to the bottom, then clear full lines). She is the first limited pup: `limited: 'winter2026'` keeps her out of the Pup-a-Matic, and the Kennel only lists her while the event is on or once she's yours. Her hat joins the signature items. The track has her at 250 snowflakes and three more copies up to 1,500, which is about 12 and 72 runs for the greedy test bot (`node tools/eventsim.mjs`). In dev builds the DEV panel can force each phase (soon, live, claim) and add snowflakes.
 
 Odds: Common 62%, Rare 27%, Epic 9%, Legendary 2%. Pity: Epic or better every 10 pulls, Legendary every 60. A bone pull costs 100 bones and a 10-pull costs 900. Odds are shown on the gacha screen and in settings, which App Store guideline 3.1.1 requires for loot boxes.
 

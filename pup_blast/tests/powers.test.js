@@ -26,7 +26,7 @@ test('power strength matches rarity, and reserved powers stay off the roster', (
     assert.ok(!pw.reserved, `${p.name} uses reserved ${pw.name}`);
   }
   const reserved = Object.keys(Powers.POWERS).filter((id) => Powers.POWERS[id].reserved);
-  assert.deepStrictEqual(reserved.sort(), ['avalanche', 'bassdrop', 'herd', 'hopscotch', 'trim']);
+  assert.deepStrictEqual(reserved.sort(), ['bassdrop', 'herd', 'hopscotch', 'trim']);
 });
 
 test('piece-swap powers hand you a guaranteed shape', () => {
