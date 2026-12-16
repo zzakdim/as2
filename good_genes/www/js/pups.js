@@ -237,7 +237,7 @@
       case 'wink': return `<ellipse cx="45" cy="44" rx="3.6" ry="4.3" fill="${ink}"/>${shine(46.4, 42.3, 1.3)}` +
         `<path d="M70 44.5 Q75 40 80 44.5" stroke="${ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
       case 'almond': return pair((x, d) => `<ellipse cx="${x}" cy="44" rx="4.4" ry="3.3" transform="rotate(${-14 * d} ${x} 44)" fill="${ink}"/>${shine(x + 1.4, 42.8, 1.2)}`);
-      case 'puppy': return pair((x) => `<ellipse cx="${x}" cy="44" rx="4.6" ry="5.2" fill="${ink}"/>${shine(x + 1.6, 41.8, 1.8)}${shine(x - 1.6, 46.2, 0.9)}`);
+      case 'puppy': return pair((x) => `<ellipse cx="${x}" cy="44" rx="4.6" ry="5.2" fill="${ink}"/><ellipse cx="${x}" cy="45.8" rx="3.1" ry="2.6" fill="#7a5238" opacity=".6"/>${shine(x + 1.6, 41.8, 1.8)}${shine(x - 1.6, 46.2, 0.9)}`);
       case 'sparkle': return pair((x) => `<ellipse cx="${x}" cy="44" rx="5" ry="5.6" fill="${ink}"/><ellipse cx="${x}" cy="45.5" rx="3.4" ry="3" fill="#5a3f6e" opacity=".55"/>${shine(x + 1.7, 41.6, 2)}${shine(x - 1.8, 46.6, 1)}${shine(x + 2.2, 46, 0.6)}`);
       case 'lashes': return pair((x, d) => `<ellipse cx="${x}" cy="44" rx="4.6" ry="5.2" fill="${ink}"/>${shine(x + 1.6, 41.8, 1.8)}${shine(x - 1.6, 46.2, 0.8)}` +
         `<path d="M${x - 4.5 * d} 40.5 l${-3 * d} -2.4 M${x - 3 * d} 39.2 l${-1.8 * d} -3" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`);
@@ -401,15 +401,22 @@
     const size = l.size || 1;
     const bodyT = l.body === 'long' ? `translate(60 106) scale(${1.16 * size} ${0.9 * size}) translate(-60 -106)` : `translate(60 106) scale(${size}) translate(-60 -106)`;
     const headT = `translate(0 ${(1 - size) * 30 + (l.body === 'long' ? 6 : 0)})${l.tilt ? ` rotate(${l.tilt} 60 66)` : ''}`;
+    // Plush shading (opts.plush or PB.plush): a soft light from the top left and a shade underneath, so pups look rounder.
+    const plush = !o.silhouette && (o.plush || (root.PB && root.PB.plush));
+    const gid = `pbp-${String(pup.id).replace(/[^\w-]/g, '')}`, lightCoat = isLight(l.fur), shadeInk = shade(l.fur, -0.55);
+    const BODY = 'M31 106 C25 80 37 63 60 63 C83 63 95 80 89 106 Q60 113 31 106 Z';
+    const gloss = (d) => (plush ? `<path d="${d}" fill="url(#${gid}-lo)"/><path d="${d}" fill="url(#${gid}-hi)"/>` : '');
     return `<svg viewBox="0 0 120 120" role="img" aria-label="${label}"${silo}>
-      <defs><filter id="pb-wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs>
+      <defs><filter id="pb-wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>${plush ? `
+        <radialGradient id="${gid}-hi" cx=".36" cy=".26" r=".7"><stop offset="0" stop-color="#fff" stop-opacity="${lightCoat ? '.28' : '.4'}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${gid}-lo" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="${shadeInk}" stop-opacity="0"/><stop offset="1" stop-color="${shadeInk}" stop-opacity=".3"/></linearGradient>` : ''}</defs>
       ${aura}<ellipse cx="60" cy="111" rx="33" ry="5" fill="#000" opacity=".22"/>
       <g filter="url(#pb-wob)">
         <g transform="${bodyT}">
           ${tailSvg(l, line)}
           ${l.fluff > 0.3 ? fluffRing(Object.assign({}, l, { fluff: (l.fluff - 0.3) / 0.7 * 0.6 }), L, 60, 90, 25, 18, Math.PI * 1.05, Math.PI * 1.95) : ''}
-          <path d="M31 106 C25 80 37 63 60 63 C83 63 95 80 89 106 Q60 113 31 106 Z" fill="${l.fur}" ${L}/>
-          ${bodyMarks(l)}
+          <path d="${BODY}" fill="${l.fur}" ${L}/>
+          ${bodyMarks(l)}${gloss(BODY)}
           <ellipse cx="45" cy="106" rx="8.5" ry="5.2" fill="${l.fur}" ${L}/><ellipse cx="75" cy="106" rx="8.5" ry="5.2" fill="${l.fur}" ${L}/>
           <path d="M42.5 105 v3 M47.5 105 v3 M72.5 105 v3 M77.5 105 v3" stroke="${line}" stroke-width="1.3" stroke-linecap="round"/>
         </g>
@@ -418,7 +425,7 @@
           ${bandanaSvg(l, rc)}
           ${up ? earsSvg(l, L, inner) : ''}${maneSvg(l, L)}${topknotSvg(l, L)}
           <path d="${headPath(l)}" fill="${l.fur}" ${L}/>
-          ${headMarks(l)}${up ? '' : earsSvg(l, L, inner)}${scrunchieSvg(l)}
+          ${headMarks(l)}${gloss(headPath(l))}${up ? '' : earsSvg(l, L, inner)}${scrunchieSvg(l)}
           ${faceSvg(l, ink)}${accSvg(l, rc)}
         </g>
       </g>${twinkle}</svg>`;
