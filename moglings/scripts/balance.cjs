@@ -12,16 +12,19 @@ function play(seed, maxDays) {
   let id = 1;
   const mk = (g, parents) => ({ id: id++, g, ph: Genes.phen(g), parents, laid: false, fought: false });
   const sc = (m) => Genes.mogScore(m.ph);
-  let nest = [[2.6, 3.6], [3.0, 4.0], [3.6, 4.6], [3.9, 4.9]].map(([lo, hi]) => mk(Genes.genesInBand(lo, hi, 0), null));
+  let nest = [[2.6, 3.6, 'f'], [3.0, 4.0, 'm'], [3.6, 4.6, 'm'], [3.9, 4.9, 'f']].map(([lo, hi, sex]) => mk(Genes.genesInBand(lo, hi, 0, sex), null));
   let aura = START_AURA, league = 0, wins = 0, cap = NEST.start, gearSpent = 0;
-  const rivalOf = () => { const L = LEAGUES[league]; return Genes.phen(Genes.genesInBand(L.band[0], L.band[1], L.boss ? 1 : 0.05)); };
+  const rollFormat = () => { if (LEAGUES[league].boss) return 'open'; let x = r(); for (const f of Rules.FORMATS) if ((x -= f.w) < 0) return f.id; return 'open'; };
+  let format = rollFormat();
+  const rivalOf = () => { const L = LEAGUES[league]; const sex = format === 'open' ? (r() < 0.5 ? 'm' : 'f') : format; return Genes.phen(Genes.genesInBand(L.band[0], L.band[1], L.boss ? 1 : 0.05, sex)); };
   let rival = rivalOf(), focus = pick(Genes.CATS).id;
+  const eligible = (m) => format === 'open' || m.ph.sex === format;
   const related = (a, b) => (a.parents && a.parents.includes(b.id)) || (b.parents && b.parents.includes(a.id)) || !!(a.parents && b.parents && a.parents.some((p) => b.parents.includes(p)));
   const leagueDay = [];
   for (let day = 1; day <= maxDays; day++) {
     // Fight: anyone who wins outright, then try mewing on the closest loss.
     for (const m of nest.slice().sort((a, b) => sc(b) - sc(a))) {
-      if (m.fought) continue;
+      if (m.fought || !eligible(m)) continue;
       let res = Rules.judge(m.ph, rival, focus, null, null);
       if (!res.win) {
         // Try the cheapest set of gear that would win, then roll for fraud like the game does.
@@ -45,35 +48,40 @@ function play(seed, maxDays) {
         leagueDay.push(day);
         if (LEAGUES[league].boss) return { day, leagueDay, aura, gearSpent };
         league++; wins = 0;
+        if (LEAGUES[league].boss) format = 'open';
       }
       rival = rivalOf();
     }
     // Losers still show up for the participation aura.
     nest.filter((m) => !m.fought).forEach((m) => { m.fought = true; aura += LOSS_AURA; });
     if (cap < NEST.max && aura >= NEST.cost + 10) { aura -= NEST.cost; cap += NEST.step; }
-    // Breed: best unrelated pairs first; release the worst to make room for eggs.
+    // Breed: best unrelated ♀/♂ pairs first; keep both sexes; release the worst to make room for eggs.
     nest.sort((a, b) => sc(b) - sc(a));
     const pairs = [];
     const free = nest.slice();
     while (free.length >= 2 && pairs.length < 3) {
       const a = free.shift();
-      const bi = free.findIndex((b) => !related(a, b));
+      const bi = free.findIndex((b) => b.ph.sex !== a.ph.sex && !related(a, b));
       if (bi < 0) continue;
       pairs.push([a, free.splice(bi, 1)[0]]);
     }
     const eggs = [];
     for (const [a, b] of pairs) {
       while (cap - nest.length - eggs.length < 2 && nest.length > 4) {
-        const worst = nest.filter((m) => !pairs.flat().includes(m)).pop();
+        const spare = nest.filter((m) => !pairs.flat().includes(m));
+        const keep = (m) => nest.filter((x) => x.ph.sex === m.ph.sex).length > 2;
+        const worst = spare.filter(keep).pop();
         if (!worst) break;
         nest = nest.filter((m) => m !== worst);
       }
       const n = Math.min(cap - nest.length - eggs.length, 2 + (r() < 0.35 ? 1 : 0));
-      for (let i = 0; i < n; i++) eggs.push({ g: Genes.inherit(a.g, b.g).g, parents: [a.id, b.id] });
+      const [mom, dad] = a.ph.sex === 'f' ? [a, b] : [b, a];
+      for (let i = 0; i < n; i++) eggs.push({ g: Genes.inherit(mom.g, dad.g).g, parents: [mom.id, dad.id] });
     }
     nest.push(...eggs.map((e) => mk(e.g, e.parents)));
     nest.forEach((m) => { m.laid = false; m.fought = false; });
     focus = pick(Genes.CATS).id;
+    format = rollFormat(); rival = rivalOf();
   }
   return { day: null, leagueDay, aura, gearSpent };
 }

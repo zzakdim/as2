@@ -14,9 +14,15 @@
     { id: 'mew', name: 'Mewing guide', cat: 'jaw', cost: 5, fraud: 0, text: '+1 Jaw for one mog-off. 100% natural, never fraud.' },
     { id: 'pads', name: 'Shoulder pads', cat: 'clav', cost: 6, fraud: 0.2, text: '+1 Clavs for one mog-off. Caught 1 time in 5.' },
     { id: 'shades', name: 'Hunter shades', cat: 'eyes', cost: 6, fraud: 0.2, text: '+1 Eyes for one mog-off. Caught 1 time in 5.' },
-    { id: 'lifts', name: 'Lifts', cat: 'height', cost: 6, fraud: 0.2, text: '+1 Height for one mog-off. Caught 1 time in 5.' },
+    { id: 'lifts', name: 'Lifts', cat: 'height', cost: 6, fraud: 0.2, text: '+1 Height for one mog-off (heels count). Caught 1 time in 5.' },
   ];
   const GEAR_BY = Object.fromEntries(GEAR.map((g) => [g.id, g]));
+  // Each day's mog-off is a men's bracket, a women's bracket or open (anyone, either sex). The Gigamog is always open.
+  const FORMATS = [
+    { id: 'm', name: 'Chad bracket', short: 'Men only', w: 0.35 },
+    { id: 'f', name: 'Stacy bracket', short: 'Women only', w: 0.35 },
+    { id: 'open', name: 'Open mog-off', short: 'Anyone, it\'s ambiguous', w: 0.3 },
+  ];
   const NEST = { start: 8, max: 14, step: 2, cost: 20 };
   const SWAB_COST = 3, START_AURA = 10, LOSS_AURA = 1;
 
@@ -33,7 +39,7 @@
     return { rounds, me, them, win: me > them || (me === them && mine.aura && !theirs.aura) };
   }
 
-  const Rules = { LEAGUES, GEAR, GEAR_BY, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;

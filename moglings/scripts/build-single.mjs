@@ -12,7 +12,7 @@ let html = readFileSync(join(www, 'index.html'), 'utf8');
 const inlineFonts = (css) => css.replace(/url\(\.\.\/fonts\/([^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(join(www, 'fonts', f)).toString('base64')})`);
 html = html.replace(/<link rel="stylesheet" href="(css\/[^"]+)">/g, (_, p) => `<style>\n${inlineFonts(readFileSync(join(www, p), 'utf8'))}</style>`);
 html = html.replace(/<script src="(js\/[^"]+)"><\/script>/g, (_, p) => `<script>\n${readFileSync(join(www, p), 'utf8').replace(/<\/script/g, '<\\/script')}</script>`);
-const search = 'A playable build of Moglings, a jokey looksmaxxing parody breeding game. Breed big-headed goblin bean creatures, hatch eggs, and grade them from Chud to Gigamog in mog-offs on jaw, clavicles, canthal tilt, height and hair.';
+const search = 'A playable build of Moglings, a jokey looksmaxxing parody breeding game. Pair male and female moglings, hatch eggs, and grade them from Chud to Gigachad and Sub5 to Gigastacy in mog-offs on jaw, clavicles, canthal tilt, height and hair.';
 html = html.replace('</title>', `</title>\n<meta name="claude:search" content="${search}">`);
 
 mkdirSync(join(root, 'dist'), { recursive: true });

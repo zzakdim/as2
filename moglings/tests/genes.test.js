@@ -10,7 +10,7 @@ const { GENES, phen, mogScore, tierOf, eggOdds, inherit, genesInBand, catScore }
 function geno(over) {
   const g = {};
   for (const gene of GENES) g[gene.k] = gene.rare ? ['-', '-'] : [gene.rec, gene.rec];
-  g.R = ['R', 'R']; g.M = ['M', 'M'];
+  g.R = ['R', 'R']; g.M = ['M', 'M']; g.S = ['X', 'Y'];
   for (const [k, v] of Object.entries(over || {})) g[k] = [...v];
   return g;
 }
@@ -26,7 +26,8 @@ test('graded looks count big-letter copies', () => {
 test('hair gets better the more it hides: swoop, curtains or mullet, then the flow', () => {
   assert.equal(phen(geno()).hairName, 'Swoop');
   assert.equal(phen(geno({ R: 'rr' })).hairName, 'Curtains');
-  assert.equal(phen(geno({ M: 'mm' })).hairName, 'Swoop mullet');
+  assert.equal(phen(geno({ M: 'mm' })).hairName, 'Mullet');
+  assert.equal(phen(geno({ M: 'mm', S: 'XX' })).hairName, 'Wolf cut');
   const flow = phen(geno({ R: 'rr', M: 'mm' }));
   assert.equal(flow.hairName, 'Flow'); assert.equal(flow.hair, 3);
 });
@@ -36,21 +37,40 @@ test('MOG score runs from chud to gigamog', () => {
   assert.equal(tierOf(0).name, 'Chud');
   const maxed = geno({ ...all(Genes.JAW, 'JJ'), ...all(Genes.CLAV, 'CC'), ...all(Genes.HEIGHT, 'HH'), ...all(Genes.TILT, 'TT'), R: 'rr', M: 'mm' });
   assert.equal(mogScore(phen(maxed)), 10);
-  assert.equal(tierOf(10).name, 'Gigamog');
+  assert.equal(tierOf(10).name, 'Gigachad');
   assert.equal(tierOf(5).name, 'MTN');
   // Aura adds 0.8 and turns the mogling gold.
   const aura = phen(geno({ A: '-*' }));
   assert.equal(aura.color, 'gold'); assert.equal(mogScore(aura), 0.8);
 });
 
-test('egg odds match thousands of real eggs', () => {
-  const a = genesInBand(4, 5), b = genesInBand(6, 7);
+test('egg odds match thousands of real eggs, mutations included', () => {
+  const a = genesInBand(4, 5, 0, 'f'), b = genesInBand(6, 7, 0, 'm');
   const N = 40000;
   for (const min of [5, 6]) {
     let hit = 0;
-    for (let i = 0; i < N; i++) if (mogScore(phen(inherit(a, b, 0).g)) >= min) hit++;
+    for (let i = 0; i < N; i++) if (mogScore(phen(inherit(a, b).g)) >= min) hit++;
     assert.ok(Math.abs(hit / N - eggOdds(a, b, min)) < 0.01, `min ${min}: ${hit / N} vs ${eggOdds(a, b, min)}`);
   }
+});
+
+test('a glitch or a halo can lift an egg past parents whose genes cannot', () => {
+  const flat = geno();
+  const p = eggOdds(flat, flat, 0.1);
+  let hit = 0; const N = 40000;
+  for (let i = 0; i < N; i++) if (mogScore(phen(inherit(flat, flat).g)) >= 0.1) hit++;
+  assert.ok(p > 0.04 && p < 0.06, String(p));
+  assert.ok(Math.abs(hit / N - p) < 0.005);
+});
+
+test('mothers pass an X and fathers an X or a Y', () => {
+  const mom = geno({ S: 'XX' }), dad = geno();
+  assert.equal(phen(mom).sex, 'f'); assert.equal(phen(dad).sex, 'm');
+  let males = 0;
+  for (let i = 0; i < 4000; i++) if (phen(inherit(mom, dad).g).sex === 'm') males++;
+  assert.ok(Math.abs(males / 4000 - 0.5) < 0.04);
+  assert.equal(Genes.tierName(tierOf(8.5), 'f'), 'Stacy');
+  assert.equal(Genes.tierName(tierOf(8.5), 'm'), 'Chad');
 });
 
 test('two mid parents can hatch something better than both', () => {

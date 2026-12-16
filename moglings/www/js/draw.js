@@ -1,87 +1,109 @@
-// Moglings renderer: a mogling's looks (from Genes.phen) as an SVG string. Big head, stubby body, made-up colors.
-// Every graded trait is visible: jaw width, clavicle span, eye tilt, height, hair. Gear draws on top.
+// Moglings renderer: a mogling's looks (from Genes.phen) as an SVG string. Stylized people in made-up skin colors,
+// with small pointed ears. Every graded trait is visible: jaw, clavicle span, eye tilt, height, hair. Gear draws on top.
 (function (root) {
   'use strict';
   const f = (n) => Math.round(n * 10) / 10;
 
-  // opts: { gear: { shades, pads, lifts, mew }, mood: 'smug' | 'mogged' | 'win', id }
+  // opts: { gear: { shades, pads, lifts, mew }, mood: 'smug' | 'mogged' | 'win', title }
   function mogling(ph, opts) {
-    const o = opts || {}, gear = o.gear || {}, mood = o.mood || 'smug';
+    const o = opts || {}, gear = o.gear || {}, mood = o.mood || 'smug', fem = ph.sex === 'f';
     const C = root.MG.Genes.COLORS[ph.color];
-    const cx = 70, ground = 172;
-    const legH = 9 + (gear.lifts ? 7 : 0);
-    const torsoH = 22 + ph.height * 5;
+    const cx = 70, ground = 174;
+    const legH = 26 + ph.height * 1.5 + (gear.lifts ? 6 : 0);
+    const torsoH = 34 + ph.height * 3;
     const bottom = ground - legH, top = bottom - torsoH;
-    const sw = 14 + ph.clav * 4.5 + (gear.pads ? 6 : 0);
-    const R = 34, cy = top - 28, chinY = cy + 31 + ph.jaw * 0.9;
-    const jw = 5 + Math.min(8, ph.jaw + (gear.mew ? 1 : 0)) * 3.6;
-    const tilt = (ph.eyes - 2) * 9;
-    const out = [];
-    const hair = C.hair;
+    const sw = (fem ? 12 + ph.clav * 2.8 : 15 + ph.clav * 3.6) + (gear.pads ? 5 : 0);
+    const waist = fem ? 11 : 13;
+    const R = 25, cy = top - 7 - 25;
+    const jaw = Math.min(8, ph.jaw + (gear.mew ? 1 : 0));
+    const jw = (4 + jaw * 2.3) * (fem ? 0.85 : 1);
+    const chinY = cy + 26 + jaw * (fem ? 0.2 : 0.5);
+    const tilt = (ph.eyes - 2) * (fem ? 10 : 8);
+    const hair = C.hair, out = [];
+    const sad = mood === 'mogged';
 
-    // Aura: soft glow and sparkles behind everything.
     if (ph.aura) {
-      out.push(`<circle cx="${cx}" cy="${cy + 20}" r="66" fill="#ffd04a" opacity=".12"/><circle cx="${cx}" cy="${cy + 20}" r="52" fill="#ffd04a" opacity=".14"/>`);
-      [[18, cy - 20, 6], [124, cy + 4, 5], [22, cy + 60, 4], [118, cy + 70, 6]].forEach(([x, y, s]) => out.push(star(x, y, s, '#fff3c4')));
+      out.push(`<circle cx="${cx}" cy="${cy + 30}" r="64" fill="#ffd04a" opacity=".1"/><circle cx="${cx}" cy="${cy + 30}" r="48" fill="#ffd04a" opacity=".12"/>`);
+      out.push(`<ellipse cx="${cx}" cy="${cy - R - 12}" rx="16" ry="4" fill="none" stroke="#ffe680" stroke-width="3"/>`);
+      [[20, cy, 5], [122, cy + 14, 4], [24, cy + 70, 4], [118, cy + 80, 5]].forEach(([x, y, s]) => out.push(star(x, y, s, '#fff3c4')));
     }
-    out.push(`<ellipse cx="${cx}" cy="${ground + 2}" rx="${f(18 + sw * 0.4)}" ry="4" fill="#000" opacity=".25"/>`);
+    out.push(`<ellipse cx="${cx}" cy="${ground + 1}" rx="${f(16 + sw * 0.3)}" ry="3.5" fill="#000" opacity=".25"/>`);
 
-    // Mullet hangs behind the head, down the back of the neck.
-    if (ph.mullet) out.push(`<path d="M${cx - 30} ${cy + 6} Q${cx - 34} ${top + 18} ${cx - 20} ${top + 22} L${cx + 20} ${top + 22} Q${cx + 34} ${top + 18} ${cx + 30} ${cy + 6} Z" fill="${hair}"/>`);
+    // Long hair hangs behind the body: every woman's style, and the men's mullet.
+    if (fem) {
+      const len = ph.hair === 3 ? 44 : ph.mullet ? 22 : 30;
+      const wide = ph.hair === 3 ? 30 : ph.mullet ? 27 : 25;
+      const ragged = ph.mullet ? ` L${cx - wide + 8} ${top + len - 6} L${cx - wide + 12} ${top + len + 2}` : '';
+      const ragged2 = ph.mullet ? ` L${cx + wide - 8} ${top + len - 6}` : '';
+      out.push(`<path d="M${cx - wide} ${cy - 4} Q${cx - wide - 4} ${top + len * 0.6} ${cx - wide + 2} ${top + len}${ragged} L${cx + wide - 12} ${top + len + (ph.mullet ? 2 : 0)}${ragged2} L${cx + wide - 2} ${top + len} Q${cx + wide + 4} ${top + len * 0.6} ${cx + wide} ${cy - 4} Z" fill="${hair}"/>`);
+    } else if (ph.mullet) out.push(`<path d="M${cx - 21} ${cy} Q${cx - 24} ${top + 6} ${cx - 16} ${top + 10} L${cx - 10} ${top + 4} L${cx + 10} ${top + 4} L${cx + 16} ${top + 10} Q${cx + 24} ${top + 6} ${cx + 21} ${cy} Z" fill="${hair}"/>`);
 
-    // Legs and feet (lifts are chunky platform soles).
+    // Legs in shorts, shoes (lifts are chunky soles).
     for (const s of [-1, 1]) {
-      const x = cx + s * 8;
-      out.push(`<rect x="${x - 4}" y="${bottom - 2}" width="8" height="${legH - (gear.lifts ? 5 : 0)}" rx="4" fill="${C.shade}"/>`);
-      if (gear.lifts) out.push(`<rect x="${x - 8 + s * 2}" y="${ground - 9}" width="16" height="9" rx="3" fill="#2b2b3a"/><rect x="${x - 8 + s * 2}" y="${ground - 9}" width="16" height="3" rx="1.5" fill="#ff8fab"/>`);
-      else out.push(`<ellipse cx="${x + s * 2}" cy="${ground - 2}" rx="7" ry="4" fill="${C.shade}"/>`);
+      const x = cx + s * 7;
+      out.push(`<rect x="${x - 4.5}" y="${bottom}" width="9" height="${f(legH - (gear.lifts ? 9 : 4))}" rx="4" fill="${C.skin}"/>`);
+      if (gear.lifts) out.push(`<rect x="${x - 7 + s * 2}" y="${ground - 10}" width="14" height="10" rx="3" fill="#2b2b3a"/><rect x="${x - 7 + s * 2}" y="${ground - 10}" width="14" height="3" rx="1.5" fill="#ff8fab"/>`);
+      else out.push(`<path d="M${x - 5 + s} ${ground - 5} Q${x + s * 2} ${ground - 9} ${x + 6 + s * 3} ${ground - 3} L${x + 6 + s * 3} ${ground} L${x - 5 + s} ${ground} Z" fill="#2b2b3a"/>`);
     }
+    out.push(`<path d="M${cx - waist - 1} ${bottom - 4} L${cx + waist + 1} ${bottom - 4} L${cx + waist + 2} ${bottom + 12} L${cx + 1} ${bottom + 12} L${cx} ${bottom + 6} L${cx - 1} ${bottom + 12} L${cx - waist - 2} ${bottom + 12} Z" fill="${fem ? '#4a3d7a' : '#33305a'}"/>`);
     // Arms hang from the shoulders, so wide clavs push them out.
-    for (const s of [-1, 1]) out.push(`<path d="M${f(cx + s * (sw - 3))} ${top + 5} Q${f(cx + s * (sw + 3))} ${f(top + torsoH * 0.35)} ${f(cx + s * (sw + 1))} ${f(top + torsoH * 0.7)}" stroke="${C.skin}" stroke-width="7" stroke-linecap="round" fill="none"/>`);
-    // Torso in a gym tank. Shoulders get their width from the clavicles.
-    out.push(`<path d="M${f(cx - sw)} ${top + 7} Q${f(cx - sw)} ${top} ${f(cx - sw + 7)} ${top} L${f(cx + sw - 7)} ${top} Q${f(cx + sw)} ${top} ${f(cx + sw)} ${top + 7} L${cx + 13} ${bottom} L${cx - 13} ${bottom} Z" fill="${C.skin}"/>`);
-    out.push(`<path d="M${f(cx - Math.min(sw, 16) + 2)} ${top + 4} L${f(cx - 11)} ${bottom} L${cx + 11} ${bottom} L${f(cx + Math.min(sw, 16) - 2)} ${top + 4} Q${cx} ${top + 16} ${f(cx - Math.min(sw, 16) + 2)} ${top + 4} Z" fill="#f4f0ff"/>`);
-    if (gear.pads) for (const s of [-1, 1]) out.push(`<ellipse cx="${f(cx + s * (sw - 6))}" cy="${top + 3}" rx="10" ry="6" fill="#ff8fab" stroke="#c94f74" stroke-width="1.5"/>`);
-    // Clavicle lines: the whole point.
-    if (ph.clav >= 2) for (const s of [-1, 1]) out.push(`<path d="M${cx + s * 4} ${top + 4} Q${f(cx + s * (sw * 0.5))} ${top + 1} ${f(cx + s * (sw - 4))} ${top + 4}" stroke="${C.shade}" stroke-width="${ph.clav >= 5 ? 2.2 : 1.4}" fill="none" stroke-linecap="round"/>`);
-
-    // Goblin ears say "not a person".
-    for (const s of [-1, 1]) out.push(`<path d="M${cx + s * (R - 4)} ${cy - 2} L${cx + s * (R + 12)} ${cy - 10} L${cx + s * (R - 2)} ${cy + 14} Z" fill="${C.skin}" stroke="${C.shade}" stroke-width="1.5" stroke-linejoin="round"/>`);
-    // The head: round dome on top, cheeks that narrow into a pointy chin or square off into a brick.
-    const c0 = Math.max(0, jw - 7);
-    out.push(`<path d="M${cx - R} ${cy} A${R} ${R} 0 0 1 ${cx + R} ${cy} C${cx + R} ${cy + 18} ${f(cx + jw + 4)} ${cy + 26} ${f(cx + jw)} ${cy + 31} Q${f(cx + jw)} ${chinY} ${f(cx + c0)} ${chinY} L${f(cx - c0)} ${chinY} Q${f(cx - jw)} ${chinY} ${f(cx - jw)} ${cy + 31} C${f(cx - jw - 4)} ${cy + 26} ${cx - R} ${cy + 18} ${cx - R} ${cy} Z" fill="${C.skin}" stroke="${C.shade}" stroke-width="2"/>`);
-    // Jaw definition for the chiseled.
-    if (ph.jaw >= 5) for (const s of [-1, 1]) out.push(`<path d="M${f(cx + s * (jw + 2))} ${cy + 22} L${f(cx + s * jw)} ${cy + 31}" stroke="${C.shade}" stroke-width="2" stroke-linecap="round"/>`);
-    if (ph.jaw >= 7) out.push(`<path d="M${cx - 3} ${chinY - 4} L${cx} ${chinY - 1} L${cx + 3} ${chinY - 4}" stroke="${C.shade}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`);
-    out.push(`<ellipse cx="${cx - 20}" cy="${cy + 14}" rx="6" ry="3.5" fill="#ff6b9a" opacity=".35"/><ellipse cx="${cx + 20}" cy="${cy + 14}" rx="6" ry="3.5" fill="#ff6b9a" opacity=".35"/>`);
-
-    // Eyes: tilt follows the Eyes grade (hunter = outer corners up, hooded). Prey eyes are big and round.
-    const ery = f(7 - ph.eyes * 0.9), sad = mood === 'mogged';
     for (const s of [-1, 1]) {
-      const ex = cx + s * 13, ey = cy + 2, rot = sad ? s * 12 : -s * tilt;
-      out.push(`<g transform="rotate(${f(rot)} ${ex} ${ey})"><ellipse cx="${ex}" cy="${ey}" rx="8" ry="${ery}" fill="#fff"/><ellipse cx="${ex + s * 0.5}" cy="${ey + 0.5}" rx="3.4" ry="${f(Math.min(3.4, ery - 0.4))}" fill="#1d1530"/><circle cx="${ex + s * 0.5 + 1.3}" cy="${ey - 0.8}" r="1.1" fill="#fff"/></g>`);
-      // Brows sit low and flat on hunters, high and worried on prey.
-      const by = cy - 8 - (4 - ph.eyes) * 1.6 - (sad ? 3 : 0);
-      const inner = sad ? by - 3 : by + (ph.eyes >= 3 ? 2 : -1);
-      out.push(`<path d="M${cx + s * 5} ${f(inner)} L${cx + s * 21} ${f(by - (ph.eyes >= 3 ? 1 : 2))}" stroke="${hair}" stroke-width="${ph.eyes >= 3 ? 4 : 3}" stroke-linecap="round"/>`);
+      const sx = cx + s * (sw - 3), hx = cx + s * (sw + 1), hy = bottom + 4;
+      out.push(`<path d="M${f(sx)} ${top + 4} Q${f(cx + s * (sw + 4))} ${f(top + torsoH * 0.45)} ${f(hx)} ${f(hy)}" stroke="${C.skin}" stroke-width="${fem ? 6 : 7}" stroke-linecap="round" fill="none"/><circle cx="${f(hx)}" cy="${f(hy + 1)}" r="${fem ? 3.6 : 4.2}" fill="${C.skin}"/>`);
     }
-    if (gear.shades) out.push(`<path d="M${cx - 23} ${cy - 4} L${cx - 3} ${cy - 4} L${cx - 5} ${cy + 7} Q${cx - 13} ${cy + 10} ${cx - 21} ${cy + 6} Z M${cx + 23} ${cy - 4} L${cx + 3} ${cy - 4} L${cx + 5} ${cy + 7} Q${cx + 13} ${cy + 10} ${cx + 21} ${cy + 6} Z" fill="#14101f"/><path d="M${cx - 3} ${cy - 3} L${cx + 3} ${cy - 3}" stroke="#14101f" stroke-width="2.5"/><path d="M${cx - 19} ${cy - 2} L${cx - 13} ${cy - 2}" stroke="#fff" stroke-width="1.5" opacity=".6"/>`);
-    // Nose and mouth.
-    out.push(`<path d="M${cx - 1} ${cy + 10} Q${cx + 3} ${cy + 14} ${cx - 1} ${cy + 16}" stroke="${C.shade}" stroke-width="2" fill="none" stroke-linecap="round"/>`);
-    const my = Math.min(chinY - 7, cy + 23);
-    if (sad) out.push(`<path d="M${cx - 7} ${my + 3} Q${cx} ${my - 3} ${cx + 7} ${my + 3}" stroke="#3a1d2b" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M${cx + 28} ${cy - 14} q3 6 0 8 q-3 -2 0 -8" fill="#8fd4ff"/>`);
-    else if (gear.mew) out.push(`<path d="M${cx - 6} ${my} L${cx + 6} ${my}" stroke="#3a1d2b" stroke-width="2.4" stroke-linecap="round"/>`);
-    else if (mood === 'win') out.push(`<path d="M${cx - 8} ${my - 1} Q${cx} ${my + 7} ${cx + 8} ${my - 2}" stroke="#3a1d2b" stroke-width="2.4" fill="#fff" stroke-linecap="round"/>`);
-    else out.push(`<path d="M${cx - 6} ${my + 1} Q${cx + 1} ${my + 4} ${cx + 8} ${my - 2}" stroke="#3a1d2b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`);
+    // Torso: shoulders get their width from the clavicles, then a tank top.
+    out.push(`<path d="M${f(cx - sw)} ${top + 6} Q${f(cx - sw)} ${top} ${f(cx - sw + 6)} ${top} L${f(cx + sw - 6)} ${top} Q${f(cx + sw)} ${top} ${f(cx + sw)} ${top + 6} L${cx + waist} ${bottom} L${cx - waist} ${bottom} Z" fill="${C.skin}"/>`);
+    const strap = Math.min(sw - 4, fem ? 10 : 12);
+    out.push(`<path d="M${f(cx - strap)} ${top + 2} L${f(cx - strap + 3)} ${top + 2} Q${cx} ${top + (fem ? 14 : 12)} ${f(cx + strap - 3)} ${top + 2} L${f(cx + strap)} ${top + 2} Q${f(cx + strap + 2)} ${f(top + torsoH * 0.35)} ${cx + waist} ${bottom} L${cx - waist} ${bottom} Q${f(cx - strap - 2)} ${f(top + torsoH * 0.35)} ${f(cx - strap)} ${top + 2} Z" fill="${fem ? '#ffd9e8' : '#f4f0ff'}"/>`);
+    if (gear.pads) for (const s of [-1, 1]) out.push(`<ellipse cx="${f(cx + s * (sw - 5))}" cy="${top + 3}" rx="8" ry="5" fill="#ff8fab" stroke="#c94f74" stroke-width="1.5"/>`);
+    // Clavicle lines: the whole point.
+    if (ph.clav >= 2) for (const s of [-1, 1]) out.push(`<path d="M${cx + s * 3} ${top + 3} Q${f(cx + s * (sw * 0.5))} ${top} ${f(cx + s * (sw - 3))} ${top + 3}" stroke="${C.shade}" stroke-width="${ph.clav >= 5 ? 1.9 : 1.2}" fill="none" stroke-linecap="round"/>`);
+    // Neck.
+    out.push(`<rect x="${cx - (fem ? 6 : 8)}" y="${cy + 14}" width="${fem ? 12 : 16}" height="${top - cy - 12}" rx="4" fill="${C.skin}"/><path d="M${cx - 6} ${top - 2} Q${cx} ${top + 1} ${cx + 6} ${top - 2}" stroke="${C.shade}" stroke-width="1.2" fill="none" opacity=".6"/>`);
 
-    // Hair on top: swoop (one big wave) or curtains (middle part hanging down both sides).
+    // Small pointed ears: the one tell that these aren't people.
+    for (const s of [-1, 1]) out.push(`<path d="M${cx + s * (R - 3)} ${cy - 2} Q${cx + s * (R + 7)} ${cy - 9} ${cx + s * (R + 5)} ${cy + 2} Q${cx + s * (R + 3)} ${cy + 10} ${cx + s * (R - 2)} ${cy + 10} Z" fill="${C.skin}" stroke="${C.shade}" stroke-width="1.2"/>`);
+    // Head: rounded skull, cheeks that taper to a small chin or square off into a jaw.
+    const c0 = Math.max(0, jw - 6);
+    out.push(`<path d="M${cx - R} ${cy} A${R} ${R + 2} 0 0 1 ${cx + R} ${cy} C${cx + R} ${cy + 12} ${f(cx + jw + 3)} ${f(chinY - 9)} ${f(cx + jw)} ${f(chinY - 5)} Q${f(cx + jw)} ${f(chinY)} ${f(cx + c0)} ${f(chinY)} L${f(cx - c0)} ${f(chinY)} Q${f(cx - jw)} ${f(chinY)} ${f(cx - jw)} ${f(chinY - 5)} C${f(cx - jw - 3)} ${f(chinY - 9)} ${cx - R} ${cy + 12} ${cx - R} ${cy} Z" fill="${C.skin}" stroke="${C.shade}" stroke-width="1.6"/>`);
+    if (!fem && ph.jaw >= 5) for (const s of [-1, 1]) out.push(`<path d="M${f(cx + s * (jw + 2))} ${f(chinY - 13)} L${f(cx + s * jw)} ${f(chinY - 5)}" stroke="${C.shade}" stroke-width="1.6" stroke-linecap="round"/>`);
+    if (!fem && ph.jaw >= 7) out.push(`<path d="M${cx - 2.5} ${f(chinY - 3)} L${cx} ${f(chinY - 1)} L${cx + 2.5} ${f(chinY - 3)}" stroke="${C.shade}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`);
+    if (fem && ph.jaw >= 4) for (const s of [-1, 1]) out.push(`<path d="M${cx + s * 19} ${cy + 6} Q${cx + s * 15} ${cy + 12} ${cx + s * 10} ${cy + 13}" stroke="#fff" stroke-width="${ph.jaw >= 6 ? 2.4 : 1.6}" opacity=".45" fill="none" stroke-linecap="round"/>`);
+    out.push(`<ellipse cx="${cx - 13}" cy="${cy + 11}" rx="4.5" ry="2.6" fill="#ff6b9a" opacity="${fem ? 0.4 : 0.25}"/><ellipse cx="${cx + 13}" cy="${cy + 11}" rx="4.5" ry="2.6" fill="#ff6b9a" opacity="${fem ? 0.4 : 0.25}"/>`);
+
+    // Eyes: tilt follows the Eyes grade (hunter/fox = outer corners up, hooded). Prey/doe eyes are big and round.
+    const ery = f(Math.max(2.2, 5 - ph.eyes * 0.7 + (fem ? 0.4 : 0)));
+    for (const s of [-1, 1]) {
+      const ex = cx + s * 9.5, ey = cy + 3, rot = sad ? s * 10 : -s * tilt;
+      const lash = fem ? `<path d="M${ex + s * 5.5} ${ey - 0.5} l${s * 2.6} -2.4" stroke="#1d1530" stroke-width="1.6" stroke-linecap="round"/>` : '';
+      out.push(`<g transform="rotate(${f(rot)} ${ex} ${ey})"><ellipse cx="${ex}" cy="${ey}" rx="5.6" ry="${ery}" fill="#fff"/><ellipse cx="${ex + s * 0.4}" cy="${ey + 0.3}" rx="2.6" ry="${f(Math.min(2.6, ery - 0.3))}" fill="#1d1530"/><circle cx="${ex + s * 0.4 + 1}" cy="${ey - 0.6}" r=".8" fill="#fff"/><path d="M${ex - 5.8} ${ey} Q${ex} ${f(ey - ery * 1.25)} ${ex + 5.8} ${ey}" stroke="#1d1530" stroke-width="${fem ? 1.6 : 1.1}" fill="none"/>${lash}</g>`);
+      const by = cy - 4 - (4 - ph.eyes) * 1.2 - (sad ? 2 : 0);
+      const inner = sad ? by - 2 : by + (ph.eyes >= 3 ? 1.5 : -0.5);
+      out.push(`<path d="M${cx + s * 4} ${f(inner)} Q${cx + s * 10} ${f(by - (fem ? 2.5 : 1.5))} ${cx + s * 15} ${f(by - (ph.eyes >= 3 ? 1.5 : 0))}" stroke="${hair}" stroke-width="${fem ? 1.8 : ph.eyes >= 3 ? 3 : 2.4}" stroke-linecap="round" fill="none"/>`);
+    }
+    if (gear.shades) out.push(`<path d="M${cx - 17} ${cy - 1} L${cx - 2} ${cy - 1} L${cx - 3.5} ${cy + 6} Q${cx - 9} ${cy + 9} ${cx - 15} ${cy + 5} Z M${cx + 17} ${cy - 1} L${cx + 2} ${cy - 1} L${cx + 3.5} ${cy + 6} Q${cx + 9} ${cy + 9} ${cx + 15} ${cy + 5} Z" fill="#14101f"/><path d="M${cx - 2} ${cy} L${cx + 2} ${cy}" stroke="#14101f" stroke-width="2"/><path d="M${cx - 14} ${cy + 1} L${cx - 9} ${cy + 1}" stroke="#fff" stroke-width="1.2" opacity=".6"/>`);
+    // Nose and mouth.
+    out.push(`<path d="M${cx - 0.5} ${cy + 8} Q${cx + 2.5} ${cy + 12} ${cx - 1} ${cy + 13}" stroke="${C.shade}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`);
+    const my = Math.min(chinY - 6, cy + 18);
+    if (sad) out.push(`<path d="M${cx - 5} ${my + 2} Q${cx} ${my - 2} ${cx + 5} ${my + 2}" stroke="#3a1d2b" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M${cx + 20} ${cy - 12} q2.4 5 0 6.4 q-2.4 -1.4 0 -6.4" fill="#8fd4ff"/>`);
+    else if (fem) out.push(`<path d="M${cx - 4.5} ${my} Q${cx - 2} ${my - 1.6} ${cx} ${my - 0.6} Q${cx + 2} ${my - 1.6} ${cx + 4.5} ${my} Q${cx} ${my + (mood === 'win' ? 4 : 2.8)} ${cx - 4.5} ${my} Z" fill="#d9577a"/>`);
+    else if (gear.mew) out.push(`<path d="M${cx - 4.5} ${my} L${cx + 4.5} ${my}" stroke="#3a1d2b" stroke-width="1.8" stroke-linecap="round"/>`);
+    else if (mood === 'win') out.push(`<path d="M${cx - 6} ${my - 1} Q${cx} ${my + 5} ${cx + 6} ${my - 1.5}" stroke="#3a1d2b" stroke-width="1.8" fill="#fff" stroke-linecap="round"/>`);
+    else out.push(`<path d="M${cx - 4.5} ${my + 0.5} Q${cx + 1} ${my + 3} ${cx + 6} ${my - 1.5}" stroke="#3a1d2b" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+
+    // Hair on top. Swoop: one wave. Curtains: middle part. Women's styles frame the face.
+    const T = cy - R - 3;
     if (ph.curtains) {
-      out.push(`<path d="M${cx - R - 2} ${cy + 4} C${cx - R - 4} ${cy - 40} ${cx + R + 4} ${cy - 40} ${cx + R + 2} ${cy + 4} Q${cx + 24} ${cy - 18} ${cx + 2} ${cy - 22} L${cx} ${cy - 16} L${cx - 2} ${cy - 22} Q${cx - 24} ${cy - 18} ${cx - R - 2} ${cy + 4} Z" fill="${hair}"/>`);
-      out.push(`<path d="M${cx - 2} ${cy - 22} Q${cx - 18} ${cy - 10} ${cx - 26} ${cy + 2} M${cx + 2} ${cy - 22} Q${cx + 18} ${cy - 10} ${cx + 26} ${cy + 2}" stroke="#fff" stroke-width="1.5" opacity=".2" fill="none"/>`);
+      const side = cy + (fem ? 14 : 4);
+      out.push(`<path d="M${cx - R - 2} ${side} C${cx - R - 4} ${T - 6} ${cx + R + 4} ${T - 6} ${cx + R + 2} ${side} Q${cx + 18} ${cy - 10} ${cx + 1.5} ${cy - 16} L${cx} ${cy - 11} L${cx - 1.5} ${cy - 16} Q${cx - 18} ${cy - 10} ${cx - R - 2} ${side} Z" fill="${hair}"/>`);
+      out.push(`<path d="M${cx - 1.5} ${cy - 16} Q${cx - 13} ${cy - 8} ${cx - 19} ${cy + 2} M${cx + 1.5} ${cy - 16} Q${cx + 13} ${cy - 8} ${cx + 19} ${cy + 2}" stroke="#fff" stroke-width="1.2" opacity=".2" fill="none"/>`);
+    } else if (fem) {
+      out.push(`<path d="M${cx - R - 2} ${cy + 16} C${cx - R - 4} ${T - 8} ${cx + R + 4} ${T - 8} ${cx + R + 2} ${cy + 16} C${cx + R} ${cy} ${cx + 10} ${cy - 12} ${cx - 8} ${cy - 13} Q${cx - 18} ${cy - 10} ${cx - R + 2} ${cy + 2} Z" fill="${hair}"/>`);
+      out.push(`<path d="M${cx - 14} ${T + 4} Q${cx + 4} ${T - 2} ${cx + 18} ${T + 8}" stroke="#fff" stroke-width="1.5" opacity=".2" fill="none"/>`);
     } else {
-      out.push(`<path d="M${cx - R - 1} ${cy + 2} C${cx - R - 2} ${cy - 30} ${cx - 10} ${cy - 46} ${cx + 16} ${cy - 44} C${cx + 34} ${cy - 43} ${cx + 44} ${cy - 30} ${cx + 30} ${cy - 22} C${cx + 34} ${cy - 30} ${cx + 18} ${cy - 30} ${cx + 8} ${cy - 22} C${cx - 4} ${cy - 14} ${cx - 22} ${cy - 18} ${cx - R - 1} ${cy + 2} Z" fill="${hair}"/>`);
-      out.push(`<path d="M${cx - 18} ${cy - 30} Q${cx + 4} ${cy - 42} ${cx + 28} ${cy - 34}" stroke="#fff" stroke-width="2" opacity=".2" fill="none"/>`);
-      out.push(`<path d="M${cx + R} ${cy} C${cx + R + 2} ${cy - 16} ${cx + R - 4} ${cy - 26} ${cx + 24} ${cy - 30}" stroke="${hair}" stroke-width="6" fill="none" stroke-linecap="round"/>`);
+      out.push(`<path d="M${cx - R - 1} ${cy + 2} C${cx - R - 2} ${T + 2} ${cx - 8} ${T - 8} ${cx + 12} ${T - 7} C${cx + 26} ${T - 6} ${cx + 32} ${T + 4} ${cx + 22} ${T + 10} C${cx + 24} ${T + 4} ${cx + 12} ${T + 4} ${cx + 6} ${T + 10} C${cx - 4} ${T + 16} ${cx - 16} ${T + 14} ${cx - R - 1} ${cy + 2} Z" fill="${hair}"/>`);
+      out.push(`<path d="M${cx + R} ${cy} C${cx + R + 1} ${cy - 12} ${cx + R - 3} ${T + 6} ${cx + 18} ${T + 4}" stroke="${hair}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
+      out.push(`<path d="M${cx - 12} ${T + 2} Q${cx + 4} ${T - 6} ${cx + 20} ${T}" stroke="#fff" stroke-width="1.6" opacity=".2" fill="none"/>`);
     }
     const title = o.title ? `<title>${o.title}</title>` : '';
     return `<svg class="mog" viewBox="0 0 140 180" role="img"${o.title ? '' : ' aria-hidden="true"'}>${title}${out.join('')}</svg>`;
