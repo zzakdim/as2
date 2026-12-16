@@ -1,0 +1,5 @@
+Muster is a single-player tower defense game. No account or login, plays offline.
+How to play: tap a sign by the road to build a barracks, then tap the horn to call the first wave. Tap a barracks to rank it up. Tap the hero medallion, then the road, to move the hero.
+Ads: none before battle 3. After that, an ad break can show between battles at most every 3 battles and never twice within 3 minutes. Never during a battle. Optional rewarded ads give a bonus war chest draw, +100 starting gold or a revive (+5 lives).
+In-app purchase: Remove Ads (non-consumable, Settings > Remove Ads) turns off the ad breaks and makes those bonuses free. Restore purchases is in Settings.
+War chests (unlocking warbands) are earned by winning battles only; they cannot be bought.

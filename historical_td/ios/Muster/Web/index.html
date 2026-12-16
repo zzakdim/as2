@@ -178,6 +178,7 @@ button.danger{border-image-source:var(--plaque-red)}
 #vignette{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(120,10,0,.55));transition:opacity .6s}
 #vignette.on{opacity:1}
 @media (max-width:760px){#banner b{font-size:26px}#banner.boss b{font-size:30px}#banner .bn-rib{min-width:220px;padding:6px 40px 9px}}
+#m-settings .links{margin:6px 0 2px;font-size:15px;text-align:center}#m-settings .links a{color:inherit;font-weight:700}
 #toast{position:absolute;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);border:3px solid transparent;border-image:var(--plaque-dark) 22 fill / 22px stretch;color:var(--chip);padding:6px 16px 10px;z-index:30;font-size:15px}
 #rotate{position:fixed;inset:0;background:var(--wood) 0 0/400px 160px;color:var(--chip);display:grid;place-items:center;font:26px var(--fl);z-index:99}
 @media (prefers-reduced-motion:reduce){.wavebtn .disc,.power.ready,.chest,#hint{animation:none}}
@@ -529,6 +530,8 @@ button.danger{border-image-source:var(--plaque-red)}
       <label class="toggle"><input type="checkbox" id="t-haptics" checked> Vibration</label>
       <button id="b-noads" class="big">Remove Ads</button>
       <button id="b-restore">Restore purchases</button>
+      <button id="b-adprivacy" hidden>Ad privacy choices</button>
+      <p class="links"><a href="#" id="l-privacy">Privacy policy</a> · <a href="#" id="l-support">Support</a></p>
       <button id="b-reset" class="danger">Reset progress</button>
       <p class="small" id="set-ver"></p>
     </div>
@@ -3064,6 +3067,7 @@ root.MusterNative = {
   adResult: (id, earned) => { const f = adWait[id]; delete adWait[id]; if (f) f(!!earned); },
   entitlements: owned => { const had = !!save.noads; save.noads = (owned || []).includes('noads'); if (had !== save.noads) persist(); refreshShop(); },
   price: (name, price) => { if (name === 'noads') { noAdsPrice = price; refreshShop(); } },
+  privacyOptions: required => { $('b-adprivacy').hidden = !required; },
   purchaseResult: (product, ok, message) => { if (ok) { save.noads = true; persist(); toast('Ads removed. Thank you!'); track('purchase_done'); } else if (message) toast(message); refreshShop(); }
 };
 
@@ -3242,6 +3246,10 @@ function refreshShop() {
   for (const el of document.querySelectorAll('.adtag')) el.hidden = noAds();
 }
 $('b-noads').addEventListener('click', () => { S.play('tap'); buyNoAds(); });
+// privacy and support pages (the app passes its own links; these are the defaults)
+const LINKS = Object.assign({privacy: 'https://zzakdim.github.io/muster/privacy.html', support: 'https://zzakdim.github.io/muster/support.html'}, Object.fromEntries(Object.entries(window.__MUSTER_LINKS__ || {}).filter(([, v]) => v)));
+for (const k of ['privacy', 'support']) $('l-' + k).addEventListener('click', e => { e.preventDefault(); S.play('tap'); if (bridge) native({type: 'openURL', url: LINKS[k]}); else window.open(LINKS[k], '_blank'); });
+$('b-adprivacy').addEventListener('click', () => { S.play('tap'); native({type: 'privacyChoices'}); });
 $('b-restore').addEventListener('click', () => { S.play('tap'); if (bridge) native({type: 'restore'}); else toast('Nothing to restore in the test build'); });
 
 // ------------------------------------------------------------ results and war chests

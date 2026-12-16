@@ -1,0 +1,50 @@
+{
+  "_comment": "Every Muster release setting in one place. `npm run apply` (also run by `npm run ship`) writes these into ios/project.yml, the StoreKit test file, the store text and the privacy/support pages. Values marked TODO must be replaced before the first ship; the ship stops while any are left.",
+  "appName": "Muster",
+  "bundleId": "com.bonepile.muster",
+  "ascAppId": "TODO: App Store Connect app ID (numbers, from the app page URL)",
+  "teamId": "35NS844KDQ",
+  "xcodeproj": "ios/Muster.xcodeproj",
+  "projectYml": "ios/project.yml",
+  "scheme": "Muster",
+  "outputName": "Muster",
+  "minBuildNumber": 1,
+  "links": {
+    "privacy": "https://zzakdim.github.io/muster/privacy.html",
+    "support": "https://zzakdim.github.io/muster/support.html",
+    "marketing": "https://zzakdim.github.io/muster/",
+    "supportEmail": "pupblastsupport@gmail.com"
+  },
+  "copyright": "2026 Eric F Wu",
+  "ship": {
+    "test": "node tests/sim.test.js",
+    "prepare": []
+  },
+  "ios": {
+    "iphoneOnly": true,
+    "ads": {
+      "enabled": true,
+      "admobAppId": "TODO: AdMob app ID for Muster (ca-app-pub-...~...)",
+      "rewardedAdUnitId": "TODO: AdMob rewarded unit (ca-app-pub-.../...)",
+      "interstitialAdUnitId": "TODO: AdMob interstitial unit (ca-app-pub-.../...)",
+      "skadnetworkFile": "ios/skadnetwork-ids.txt"
+    }
+  },
+  "iaps": {
+    "reviewNote": "Remove Ads (non-consumable) turns off the ad break that can play between battles (only from battle 3, at most every 3 battles and never twice within 3 minutes). It also makes the optional bonuses free (extra war chest draw, +100 starting gold, revive); without it, those offer an optional rewarded ad. The offer is in Settings > Remove Ads; Restore purchases is in Settings.",
+    "screenshot": "store/iap/remove-ads.png",
+    "products": [
+      {
+        "key": "noads",
+        "id": "com.bonepile.muster.noads",
+        "ref": "Remove Ads",
+        "type": "NON_CONSUMABLE",
+        "price": "4.99",
+        "familySharable": true,
+        "names": {
+          "en-US": ["Remove Ads", "No ad breaks, free bonuses"]
+        }
+      }
+    ]
+  }
+}

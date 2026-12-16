@@ -1,0 +1,17 @@
+{
+  "name": "muster",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Muster: historical tower defense. Web game in game/, native iOS shell in ios/ (XcodeGen).",
+  "scripts": {
+    "test": "node tests/sim.test.js",
+    "apply": "node scripts/ship/apply-config.mjs",
+    "check": "node scripts/ship/apply-config.mjs --check",
+    "key": "node scripts/ship/asc-key.mjs",
+    "iaps": "node scripts/ship/make-iaps.mjs",
+    "bump": "node scripts/ship/bump-version.mjs",
+    "ship": "bash scripts/ship/ship.sh",
+    "screenshots": "fastlane screenshots",
+    "xcode": "node scripts/ship/apply-config.mjs; python3 ios/build_web.py && cd ios && xcodegen generate && open Muster.xcodeproj"
+  }
+}

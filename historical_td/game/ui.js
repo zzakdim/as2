@@ -592,6 +592,7 @@ root.MusterNative = {
   adResult: (id, earned) => { const f = adWait[id]; delete adWait[id]; if (f) f(!!earned); },
   entitlements: owned => { const had = !!save.noads; save.noads = (owned || []).includes('noads'); if (had !== save.noads) persist(); refreshShop(); },
   price: (name, price) => { if (name === 'noads') { noAdsPrice = price; refreshShop(); } },
+  privacyOptions: required => { $('b-adprivacy').hidden = !required; },
   purchaseResult: (product, ok, message) => { if (ok) { save.noads = true; persist(); toast('Ads removed. Thank you!'); track('purchase_done'); } else if (message) toast(message); refreshShop(); }
 };
 
@@ -770,6 +771,10 @@ function refreshShop() {
   for (const el of document.querySelectorAll('.adtag')) el.hidden = noAds();
 }
 $('b-noads').addEventListener('click', () => { S.play('tap'); buyNoAds(); });
+// privacy and support pages (the app passes its own links; these are the defaults)
+const LINKS = Object.assign({privacy: 'https://zzakdim.github.io/muster/privacy.html', support: 'https://zzakdim.github.io/muster/support.html'}, Object.fromEntries(Object.entries(window.__MUSTER_LINKS__ || {}).filter(([, v]) => v)));
+for (const k of ['privacy', 'support']) $('l-' + k).addEventListener('click', e => { e.preventDefault(); S.play('tap'); if (bridge) native({type: 'openURL', url: LINKS[k]}); else window.open(LINKS[k], '_blank'); });
+$('b-adprivacy').addEventListener('click', () => { S.play('tap'); native({type: 'privacyChoices'}); });
 $('b-restore').addEventListener('click', () => { S.play('tap'); if (bridge) native({type: 'restore'}); else toast('Nothing to restore in the test build'); });
 
 // ------------------------------------------------------------ results and war chests

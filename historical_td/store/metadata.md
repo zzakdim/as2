@@ -75,3 +75,17 @@ Made by `node tools/store_shots.js` (local server on :8765), 2796x1290 landscape
 4. Heroes that grow with you
 5. 12 battles across two acts
 6. Stars build your army (War Council)
+
+## App Privacy ("nutrition label")
+Assumes AdMob on, no analytics service (Analytics.swift only logs to the Xcode console).
+- **Data used to track you:** none (no ATT prompt).
+- **Data linked to you:** none.
+- **Data collected by Google AdMob:** copy what Google's current App Store data disclosure for the Mobile Ads SDK
+  lists (typically Identifiers › Device ID, Usage Data › Advertising Data, Diagnostics; third-party advertising and analytics).
+
+## Age rating questionnaire
+Cartoon or fantasy violence: **Infrequent/Mild** (tiny cartoon soldiers fight monsters, no blood). Everything else **None**;
+no web access; no user-generated content; in-app purchases: Yes; ads: Yes; no paid random items (war chests are earned only).
+Expected rating **9+**. Not the Kids category (it forbids AdMob).
+
+Remove Ads review screenshot: `store/iap/remove-ads.png` (Settings, 2868 × 1320).
