@@ -13,11 +13,18 @@
     const torsoH = 34 + ph.height * 3;
     const bottom = ground - legH, top = bottom - torsoH;
     const sw = (fem ? 12 + ph.clav * 2.8 : 15 + ph.clav * 3.6) + (gear.pads ? 5 : 0);
-    const waist = fem ? 11 : 13;
+    // Looks that may be missing on old data default to the middle.
+    const v = (k, d) => (ph[k] == null ? d : ph[k]);
+    const wt = v('weight', 1), gon = v('gonial', 2), mid = v('midface', 2), lips = v('lips', 2), hl = v('hairline', 4), skin = v('skin', 4), frame = v('frame', 2);
+    // Frame narrows the waist under the shoulders; bodyfat widens it.
+    const waist = (fem ? 13 - frame : 16 - frame * 1.5) + Math.max(0, wt - 1) * 2;
     const R = 25, cy = top - 7 - 25;
     const jaw = Math.min(8, ph.jaw + (gear.mew ? 1 : 0));
-    const jw = (4 + jaw * 2.3) * (fem ? 0.85 : 1);
-    const chinY = cy + 26 + jaw * (fem ? 0.2 : 0.5);
+    const puff = Math.max(0, wt - 2);
+    const jw = Math.min(R - 1, (4 + jaw * 2.3) * (fem ? 0.85 : 1) + puff * 2.2);
+    // A long midface pushes nose, mouth and chin down (horse face).
+    const mf = (4 - mid) * 1.6;
+    const chinY = cy + 26 + jaw * (fem ? 0.2 : 0.5) + mf;
     const tilt = (ph.eyes - 2.5) * (fem ? 6 : 5);
     const eyeX = 6.5 + ph.ipd * 1.3;
     const hair = C.hair, out = [];
@@ -65,8 +72,14 @@
     // Small pointed ears: the one tell that these aren't people.
     for (const s of [-1, 1]) out.push(`<path d="M${cx + s * (R - 3)} ${cy - 2} Q${cx + s * (R + 7)} ${cy - 9} ${cx + s * (R + 5)} ${cy + 2} Q${cx + s * (R + 3)} ${cy + 10} ${cx + s * (R - 2)} ${cy + 10} Z" fill="${C.skin}" stroke="${C.shade}" stroke-width="1.2"/>`);
     // Head: rounded skull, cheeks that taper to a small chin or square off into a jaw.
-    const c0 = Math.max(0, jw - 6);
-    out.push(`<path d="M${cx - R} ${cy} A${R} ${R + 2} 0 0 1 ${cx + R} ${cy} C${cx + R} ${cy + 12} ${f(cx + jw + 3)} ${f(chinY - 9)} ${f(cx + jw)} ${f(chinY - 5)} Q${f(cx + jw)} ${f(chinY)} ${f(cx + c0)} ${f(chinY)} L${f(cx - c0)} ${f(chinY)} Q${f(cx - jw)} ${f(chinY)} ${f(cx - jw)} ${f(chinY - 5)} C${f(cx - jw - 3)} ${f(chinY - 9)} ${cx - R} ${cy + 12} ${cx - R} ${cy} Z" fill="${C.skin}" stroke="${C.shade}" stroke-width="1.6"/>`);
+    // Gonial angle: a Lego jaw turns a square corner low down; a melted jaw slopes from high on the cheek.
+    const c0 = Math.max(0, jw - 6 - gon * 1.5), cornerY = chinY - 2 - gon * 2.8, kx = jw - gon * 1.2;
+    out.push(`<path d="M${cx - R} ${cy} A${R} ${R + 2} 0 0 1 ${cx + R} ${cy} C${cx + R} ${cy + 12} ${f(cx + jw + 3)} ${f(cornerY - 5)} ${f(cx + jw)} ${f(cornerY)} Q${f(cx + kx)} ${f(chinY)} ${f(cx + c0)} ${f(chinY)} L${f(cx - c0)} ${f(chinY)} Q${f(cx - kx)} ${f(chinY)} ${f(cx - jw)} ${f(cornerY)} C${f(cx - jw - 3)} ${f(cornerY - 5)} ${cx - R} ${cy + 12} ${cx - R} ${cy} Z" fill="${C.skin}" stroke="${C.shade}" stroke-width="1.6"/>`);
+    if (wt >= 5) out.push(`<path d="M${cx - 8} ${f(chinY + 2.5)} Q${cx} ${f(chinY + 6)} ${cx + 8} ${f(chinY + 2.5)}" stroke="${C.shade}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`);
+    if (wt === 0) for (const s of [-1, 1]) out.push(`<path d="M${cx + s * 15} ${cy + 9} Q${cx + s * 13} ${cy + 15} ${cx + s * 14} ${cy + 20}" stroke="${C.shade}" stroke-width="1.2" fill="none" opacity=".7"/>`);
+    // Acne: a few spots for every step short of glass skin.
+    [[-14, 13], [13, 15], [-6, -10], [16, 7], [-17, 6], [3, 24], [-10, 19], [9, -7]].slice(0, (4 - skin) * 2)
+      .forEach(([x, y]) => out.push(`<circle cx="${cx + x}" cy="${f(cy + y + (y > 15 ? mf : 0))}" r="1.3" fill="#e0405f" opacity=".75"/>`));
     if (!fem && ph.jaw >= 5) for (const s of [-1, 1]) out.push(`<path d="M${f(cx + s * (jw + 2))} ${f(chinY - 13)} L${f(cx + s * jw)} ${f(chinY - 5)}" stroke="${C.shade}" stroke-width="1.6" stroke-linecap="round"/>`);
     if (!fem && ph.jaw >= 7) out.push(`<path d="M${cx - 2.5} ${f(chinY - 3)} L${cx} ${f(chinY - 1)} L${cx + 2.5} ${f(chinY - 3)}" stroke="${C.shade}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`);
     if (fem && ph.jaw >= 4) for (const s of [-1, 1]) out.push(`<path d="M${cx + s * 19} ${cy + 6} Q${cx + s * 15} ${cy + 12} ${cx + s * 10} ${cy + 13}" stroke="#fff" stroke-width="${ph.jaw >= 6 ? 2.4 : 1.6}" opacity=".45" fill="none" stroke-linecap="round"/>`);
@@ -84,13 +97,17 @@
     }
     if (gear.shades) out.push(`<path d="M${cx - 17} ${cy - 1} L${cx - 2} ${cy - 1} L${cx - 3.5} ${cy + 6} Q${cx - 9} ${cy + 9} ${cx - 15} ${cy + 5} Z M${cx + 17} ${cy - 1} L${cx + 2} ${cy - 1} L${cx + 3.5} ${cy + 6} Q${cx + 9} ${cy + 9} ${cx + 15} ${cy + 5} Z" fill="#14101f"/><path d="M${cx - 2} ${cy} L${cx + 2} ${cy}" stroke="#14101f" stroke-width="2"/><path d="M${cx - 14} ${cy + 1} L${cx - 9} ${cy + 1}" stroke="#fff" stroke-width="1.2" opacity=".6"/>`);
     // Nose and mouth.
-    out.push(`<path d="M${cx - 0.5} ${cy + 8} Q${cx + 2.5} ${cy + 12} ${cx - 1} ${cy + 13}" stroke="${C.shade}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`);
-    const my = Math.min(chinY - 6, cy + 18);
+    const ny = cy + 8 + mf * 0.6;
+    out.push(`<path d="M${cx - 0.5} ${f(ny)} Q${cx + 2.5} ${f(ny + 4)} ${cx - 1} ${f(ny + 5)}" stroke="${C.shade}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`);
+    const my = f(Math.min(chinY - 6, cy + 18 + mf));
+    // Lips: thin to full. On him past "just enough" it reads as filler.
+    const lw = 1.2 + lips * 0.45, lh = 1.4 + lips * 0.8;
     if (sad) out.push(`<path d="M${cx - 5} ${my + 2} Q${cx} ${my - 2} ${cx + 5} ${my + 2}" stroke="#3a1d2b" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M${cx + 20} ${cy - 12} q2.4 5 0 6.4 q-2.4 -1.4 0 -6.4" fill="#8fd4ff"/>`);
-    else if (fem) out.push(`<path d="M${cx - 4.5} ${my} Q${cx - 2} ${my - 1.6} ${cx} ${my - 0.6} Q${cx + 2} ${my - 1.6} ${cx + 4.5} ${my} Q${cx} ${my + (mood === 'win' ? 4 : 2.8)} ${cx - 4.5} ${my} Z" fill="#d9577a"/>`);
-    else if (gear.mew) out.push(`<path d="M${cx - 4.5} ${my} L${cx + 4.5} ${my}" stroke="#3a1d2b" stroke-width="1.8" stroke-linecap="round"/>`);
+    else if (fem) out.push(`<path d="M${cx - 4.5} ${my} Q${cx - 2} ${f(my - lh * 0.6)} ${cx} ${f(my - lh * 0.25)} Q${cx + 2} ${f(my - lh * 0.6)} ${cx + 4.5} ${my} Q${cx} ${f(my + lh + (mood === 'win' ? 1.2 : 0))} ${cx - 4.5} ${my} Z" fill="#d9577a"/>`);
+    else if (lips >= 3) out.push(`<path d="M${cx - 4.5} ${my} Q${cx} ${f(my - lh * 0.5)} ${cx + 4.5} ${my} Q${cx} ${f(my + lh * 0.8)} ${cx - 4.5} ${my} Z" fill="#c96a86"/>`);
+    else if (gear.mew) out.push(`<path d="M${cx - 4.5} ${my} L${cx + 4.5} ${my}" stroke="#3a1d2b" stroke-width="${f(lw)}" stroke-linecap="round"/>`);
     else if (mood === 'win') out.push(`<path d="M${cx - 6} ${my - 1} Q${cx} ${my + 5} ${cx + 6} ${my - 1.5}" stroke="#3a1d2b" stroke-width="1.8" fill="#fff" stroke-linecap="round"/>`);
-    else out.push(`<path d="M${cx - 4.5} ${my + 0.5} Q${cx + 1} ${my + 3} ${cx + 6} ${my - 1.5}" stroke="#3a1d2b" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+    else out.push(`<path d="M${cx - 4.5} ${my + 0.5} Q${cx + 1} ${my + 3} ${cx + 6} ${my - 1.5}" stroke="#3a1d2b" stroke-width="${f(lw)}" fill="none" stroke-linecap="round"/>`);
 
     // Hair on top. Swoop: one wave. Curtains: middle part. Women's styles frame the face.
     const T = cy - R - 3;
@@ -105,6 +122,13 @@
       out.push(`<path d="M${cx - R - 1} ${cy + 2} C${cx - R - 2} ${T + 2} ${cx - 8} ${T - 8} ${cx + 12} ${T - 7} C${cx + 26} ${T - 6} ${cx + 32} ${T + 4} ${cx + 22} ${T + 10} C${cx + 24} ${T + 4} ${cx + 12} ${T + 4} ${cx + 6} ${T + 10} C${cx - 4} ${T + 16} ${cx - 16} ${T + 14} ${cx - R - 1} ${cy + 2} Z" fill="${hair}"/>`);
       out.push(`<path d="M${cx + R} ${cy} C${cx + R + 1} ${cy - 12} ${cx + R - 3} ${T + 6} ${cx + 18} ${T + 4}" stroke="${hair}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
       out.push(`<path d="M${cx - 12} ${T + 2} Q${cx + 4} ${T - 6} ${cx + 20} ${T}" stroke="#fff" stroke-width="1.6" opacity=".2" fill="none"/>`);
+    }
+    // Hairline: a receding hairline bares the forehead (Norwood for him, fivehead for her).
+    const rec = 4 - hl;
+    if (rec > 0) {
+      const ry = rec * (fem ? 1.8 : 2.6), rx = rec * (fem ? 2.6 : 3.4) + (fem ? 2 : 3);
+      out.push(`<ellipse cx="${fem ? cx - 2 : cx + 3}" cy="${f(T + 5 + ry * 0.4)}" rx="${f(rx)}" ry="${f(ry + 3)}" fill="${C.skin}"/>`);
+      if (!fem && rec >= 3) out.push(`<path d="M${cx - 6} ${f(T + 3)} Q${cx + 3} ${f(T - 1)} ${cx + 12} ${f(T + 3)}" stroke="#fff" stroke-width="1.5" opacity=".3" fill="none"/>`);
     }
     const title = o.title ? `<title>${o.title}</title>` : '';
     return `<svg class="mog" viewBox="0 0 140 180" role="img"${o.title ? '' : ' aria-hidden="true"'}>${title}${out.join('')}</svg>`;

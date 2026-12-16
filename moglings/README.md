@@ -6,21 +6,23 @@ them on jaw, clavicles, canthal tilt, height and hair, from Chud to Gigachad (me
 Audience: general (teens and adults), not the Kids category. Tone rules: moglings are stylized made-up people in fantasy
 skin colors with small pointed ears, never real faces or real people, and nothing about weight or real body types.
 
-## How it plays (prototype v0.3)
+## How it plays (prototype v0.4)
 
-- Start with two ♂ and two ♀. Tap a ♂ and a ♀ to lay a clutch of 2-3 eggs (each egg 50/50 boy or girl, XY genes);
-  eggs hatch when you end the day. Each mogling pairs once a day and can mog off once a day. Close family won't pair.
-- Looks are additive genes, the same model as Good Genes' fur. More-is-better: Jaw/Cheekbones (4 gene pairs, 0-8),
-  Clavs/Collarbones (3, 0-6). Sweet spots (best in the middle, a point off per step either way): Height (3, 0-6;
-  optimum 5 men, 3 women), Canthal tilt (3, 0-6; optimum 4 men, 5 women), Eye spacing/IPD (3, 0-6; optimum 3).
-  Hair is two recessives: curtains (curtain bangs), mullet (wolf cut), both = the Flow. Rare halo effect: gold, +0.8.
-- PSL score = average of the six looks on a 0-10 scale. Men: Chud, LTN, MTN, HTN, Chadlite, Chad, Gigachad.
-  Women: Sub5, LTB, MTB, HTB, Stacylite, Stacy, Gigastacy. Only a ♂ and a ♀ can lay eggs (Lin, 2026-12-16).
-- Each day's mog-off is a Chad bracket (men), Stacy bracket (women) or open (anyone vs anyone). Six rounds, one per
-  look ("JAWMOGGED", "IPDMOGGED"...), the judges' focus counts double. Leagues: Basement, Gym, Campus, City,
-  Mog Summit, then the Gigamog boss (always open). Wins pay aura; a loss pays 1.
-- Shop: one-use gear (mewing +1 Jaw never fraud; pads, shades, lifts +1 but caught 1 time in 5), bigger nest.
-  Gene swabs (3 aura) show a mogling's genes; swab both parents to see exact egg odds (mutations included).
+- Breed a ♂ and a ♀ (eggs need one of each; related moglings can't pair). Eggs hatch overnight.
+- 13 looks, all additive genes (the Good Genes fur model): jaw, clavs, height, hair, canthal tilt, skin, eye spacing
+  (IPD), bodyfat, gonial angle, hairline, midface, lips, frame.
+- Discovery: the Basement judges jaw, clavs, height and hair. Promotions unlock tilt + skin, then IPD + bodyfat,
+  then gonial + hairline, then midface + lips + frame. Judges score only discovered looks.
+- Rules per sex: "more is better" or a sweet spot (lose a point per step away). Sex-antagonistic looks: jaw, clavs and
+  frame max out for men but have a mid sweet spot for women; lips max for women, mid for men; bodyfat, gonial,
+  height and tilt have different sweet spots per sex.
+- Bodyfat creeps up 0.25 a day; a cut (5 coins) drops it 2. Glass skin routine (6 coins) sets skin to max for 5 days.
+- PSL score = average of the judged looks on 0-10, +0.8 for the rare halo mutation. Men: Chud, LTN, MTN, HTN,
+  Chadlite, Chad, Gigachad. Women: Sub5, LTB, MTB, HTB, Stacylite, Stacy, Gigastacy.
+- Each day's mog-off is a Chad bracket (men), Stacy bracket (women) or open (anyone vs anyone). One round per judged
+  look ("JAWMOGGED"...), the judges' focus counts double. Leagues: Basement, Gym, Campus, City, Mog Summit, then the
+  Gigamog boss.
+- Gear: mewing (+1 jaw, natural), pads/shades/lifts (+1, caught as fraud 1 in 5, caught look scores zero).
 
 ## Files
 
@@ -36,4 +38,4 @@ npm run balance -- 40    # greedy bot: days to beat the Gigamog over 40 seeds
 npm run build:preview    # dist/moglings.html, the single-file web preview
 ```
 
-Balance (bot, 60 seeds, 2026-12-16, v0.3): every run beats the Gigamog, median day 15 (range 9-27). Numbers are first guesses.
+Balance (bot, 40 seeds, 2026-12-16, v0.4): every run beats the Gigamog, median day 20 (range 10-33). Numbers are first guesses.

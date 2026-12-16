@@ -33,17 +33,47 @@ test('hair gets better the more it hides: swoop, curtains or mullet, then the fl
   assert.equal(flow.hairName, 'Flow'); assert.equal(flow.hair, 3);
 });
 
-test('MOG score runs from chud to gigamog', () => {
-  assert.equal(mogScore(phen(geno())), 0);
+// The best genotype for one sex: every look at its top or its sweet spot, the Flow, no halo.
+function best(sex) {
+  const g = geno({ R: 'rr', M: 'mm', S: sex === 'f' ? 'XX' : 'XY' });
+  for (const c of Genes.LOOKS) {
+    if (!c.key) continue;
+    let want = Genes.optOf(c, sex) ?? c.n * 2;
+    for (const k of Genes.LOCI[c.id]) { const d = Math.min(2, want); want -= d; g[k] = [d >= 1 ? c.key : c.key.toLowerCase(), d >= 2 ? c.key : c.key.toLowerCase()]; }
+  }
+  return g;
+}
+
+test('PSL runs from chud to gigachad', () => {
+  assert.equal(mogScore(phen(geno({ ...all(Genes.LOCI.height, 'HH') }))) < 5, true);
   assert.equal(tierOf(0).name, 'Chud');
-  // Sweet-spot looks max out at their optimum: a 5/6 height, a 4/6 tilt and a 3/6 eye spacing for men.
-  const maxed = geno({ ...all(Genes.JAW, 'JJ'), ...all(Genes.CLAV, 'CC'), H1: 'HH', H2: 'HH', H3: 'Hh', T1: 'TT', T2: 'TT', I1: 'II', I2: 'Ii', R: 'rr', M: 'mm' });
-  assert.equal(mogScore(phen(maxed)), 10);
+  for (const sex of ['m', 'f']) assert.equal(mogScore(phen(best(sex))), 10, sex);
   assert.equal(tierOf(10).name, 'Gigachad');
-  assert.equal(tierOf(5).name, 'MTN');
-  // Aura adds 0.8 and turns the mogling gold.
-  const aura = phen(geno({ A: '-*' }));
-  assert.equal(aura.color, 'gold'); assert.equal(mogScore(aura), 0.8);
+  assert.equal(Genes.tierName(tierOf(10), 'f'), 'Gigastacy');
+  // Halo adds 0.8 and turns the mogling gold.
+  const plain = mogScore(phen(geno())), halo = phen(geno({ A: '-*' }));
+  assert.equal(halo.color, 'gold'); assert.equal(Math.round((mogScore(halo) - plain) * 10) / 10, 0.8);
+});
+
+test('some looks pull the sexes apart: his brick jaw is her man jaw', () => {
+  const brick = { ...phen(geno()), jaw: 8 };
+  assert.equal(Genes.catScore({ ...brick, sex: 'm' }, 'jaw'), 10);
+  assert.ok(Genes.catScore({ ...brick, sex: 'f' }, 'jaw') < 2);
+  const full = { ...phen(geno()), lips: 4 };
+  assert.equal(Genes.catScore({ ...full, sex: 'f' }, 'lips'), 10);
+  assert.ok(Genes.catScore({ ...full, sex: 'm' }, 'lips') === 0);
+  // So the best father and the best mother are different genes.
+  assert.ok(mogScore(phen({ ...best('m'), S: ['X', 'X'] })) < 9);
+});
+
+test('looks are discovered league by league', () => {
+  assert.deepEqual(Genes.looksAt(0), ['jaw', 'clav', 'height', 'hair']);
+  assert.equal(Genes.looksAt(4).length, 13);
+  assert.deepEqual(new Set(Genes.looksAt(5)), new Set(Genes.ALL));
+  // A hidden look doesn't count yet.
+  const p = phen(best('m'));
+  assert.equal(mogScore({ ...p, lips: 4 }, Genes.looksAt(0)), 10);
+  assert.ok(mogScore({ ...p, lips: 4 }) < 10);
 });
 
 test('sweet-spot looks are worst at both ends and best in the middle', () => {
@@ -60,7 +90,7 @@ test('sweet-spot looks are worst at both ends and best in the middle', () => {
 });
 
 test('egg odds match thousands of real eggs, mutations included', () => {
-  const a = genesInBand(4, 5, 0, 'f'), b = genesInBand(6, 7, 0, 'm');
+  const a = genesInBand(4.5, 5.5, 0, 'f'), b = genesInBand(6, 7, 0, 'm');
   const N = 40000;
   for (const min of [5, 6]) {
     let hit = 0;
@@ -71,10 +101,11 @@ test('egg odds match thousands of real eggs, mutations included', () => {
 
 test('a glitch or a halo can lift an egg past parents whose genes cannot', () => {
   const flat = geno();
-  const p = eggOdds(flat, flat, 0.1);
+  // Judged on skin alone: only a halo or a skin glitch can lift an all-acne egg.
+  const p = eggOdds(flat, flat, 0.1, ['skin']);
   let hit = 0; const N = 40000;
-  for (let i = 0; i < N; i++) if (mogScore(phen(inherit(flat, flat).g)) >= 0.1) hit++;
-  assert.ok(p > 0.04 && p < 0.06, String(p));
+  for (let i = 0; i < N; i++) if (mogScore(phen(inherit(flat, flat).g), ['skin']) >= 0.1) hit++;
+  assert.ok(p > 0.01 && p < 0.025, String(p));
   assert.ok(Math.abs(hit / N - p) < 0.005);
 });
 
@@ -89,9 +120,9 @@ test('mothers pass an X and fathers an X or a Y', () => {
 });
 
 test('two mid parents can hatch something better than both', () => {
-  const het = geno({ ...all(Genes.JAW, 'Jj'), ...all(Genes.CLAV, 'Cc'), ...all(Genes.HEIGHT, 'Hh'), ...all(Genes.TILT, 'Tt'), R: 'Rr', M: 'Mm' });
-  const s = mogScore(phen(het));
-  assert.ok(eggOdds(het, het, s + 1) > 0.05);
+  const het = geno({ ...all(Genes.LOCI.jaw, 'Jj'), ...all(Genes.LOCI.clav, 'Cc'), ...all(Genes.LOCI.height, 'Hh'), ...all(Genes.LOCI.eyes, 'Tt'), R: 'Rr', M: 'Mm' });
+  const first = Genes.looksAt(0), s = mogScore(phen(het), first);
+  assert.ok(eggOdds(het, het, s + 1, first) > 0.05);
 });
 
 test('rivals and starters land inside their score band', () => {

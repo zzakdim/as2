@@ -11,13 +11,14 @@ function play(seed, maxDays) {
   const pick = (a) => a[Math.floor(r() * a.length)];
   let id = 1;
   const mk = (g, parents) => ({ id: id++, g, ph: Genes.phen(g), parents, laid: false, fought: false });
-  const sc = (m) => Genes.mogScore(m.ph);
-  let nest = [[3.4, 4.2, 'f'], [3.8, 4.6, 'm'], [4.4, 5.2, 'm'], [4.6, 5.4, 'f']].map(([lo, hi, sex]) => mk(Genes.genesInBand(lo, hi, 0, sex), null));
+  const looks = () => Genes.looksAt(league);
+  const sc = (m) => Genes.mogScore(m.ph, looks());
+  let nest = [[3.4, 4.2, 'f'], [3.8, 4.6, 'm'], [4.4, 5.2, 'm'], [4.6, 5.4, 'f']].map(([lo, hi, sex]) => mk(Genes.genesInBand(lo, hi, 0, sex, Genes.looksAt(0)), null));
   let aura = START_AURA, league = 0, wins = 0, cap = NEST.start, gearSpent = 0;
   const rollFormat = () => { if (LEAGUES[league].boss) return 'open'; let x = r(); for (const f of Rules.FORMATS) if ((x -= f.w) < 0) return f.id; return 'open'; };
   let format = rollFormat();
-  const rivalOf = () => { const L = LEAGUES[league]; const sex = format === 'open' ? (r() < 0.5 ? 'm' : 'f') : format; return Genes.phen(Genes.genesInBand(L.band[0], L.band[1], L.boss ? 1 : 0.05, sex)); };
-  let rival = rivalOf(), focus = pick(Genes.CATS).id;
+  const rivalOf = () => { const L = LEAGUES[league]; const sex = format === 'open' ? (r() < 0.5 ? 'm' : 'f') : format; return Genes.phen(Genes.genesInBand(L.band[0], L.band[1], L.boss ? 1 : 0.05, sex, looks())); };
+  let rival = rivalOf(), focus = pick(looks());
   const eligible = (m) => format === 'open' || m.ph.sex === format;
   const related = (a, b) => (a.parents && a.parents.includes(b.id)) || (b.parents && b.parents.includes(a.id)) || !!(a.parents && b.parents && a.parents.some((p) => b.parents.includes(p)));
   const leagueDay = [];
@@ -25,19 +26,19 @@ function play(seed, maxDays) {
     // Fight: anyone who wins outright, then try mewing on the closest loss.
     for (const m of nest.slice().sort((a, b) => sc(b) - sc(a))) {
       if (m.fought || !eligible(m)) continue;
-      let res = Rules.judge(m.ph, rival, focus, null, null);
+      let res = Rules.judge(m.ph, rival, focus, null, null, looks());
       if (!res.win) {
         // Try the cheapest set of gear that would win, then roll for fraud like the game does.
-        const sets = [['mew'], ['pads'], ['shades'], ['lifts'], ['mew', 'pads'], ['mew', 'shades'], ['mew', 'lifts'], ['mew', 'pads', 'shades', 'lifts']];
+        const sets = [['mew'], ['pads'], ['shades'], ['lifts'], ['mew', 'pads'], ['mew', 'shades'], ['mew', 'lifts'], ['mew', 'pads', 'shades', 'lifts']].filter((set) => set.every((g) => looks().includes(GEAR_BY[g].cat)));
         for (const set of sets) {
           const cost = set.reduce((n, g) => n + GEAR_BY[g].cost, 0);
           if (aura < cost) continue;
           const bonus = Object.fromEntries(set.map((g) => [GEAR_BY[g].cat, 1]));
-          if (!Rules.judge(m.ph, rival, focus, bonus, null).win) continue;
+          if (!Rules.judge(m.ph, rival, focus, bonus, null, looks()).win) continue;
           aura -= cost; gearSpent += cost;
           const caught = {};
           set.forEach((g) => { if (r() < GEAR_BY[g].fraud) caught[GEAR_BY[g].cat] = g; });
-          res = Rules.judge(m.ph, rival, focus, bonus, caught);
+          res = Rules.judge(m.ph, rival, focus, bonus, caught, looks());
           if (!res.win) { m.fought = true; aura += LOSS_AURA; }
           break;
         }
@@ -79,8 +80,14 @@ function play(seed, maxDays) {
       for (let i = 0; i < n; i++) eggs.push({ g: Genes.inherit(mom.g, dad.g).g, parents: [mom.id, dad.id] });
     }
     nest.push(...eggs.map((e) => mk(e.g, e.parents)));
-    nest.forEach((m) => { m.laid = false; m.fought = false; });
-    focus = pick(Genes.CATS).id;
+    nest.forEach((m) => {
+      m.laid = false; m.fought = false;
+      // Bodyfat creeps like the game; once judged, the bot cuts anyone past their sweet spot.
+      if (r() < Rules.WEIGHT_CREEP && m.ph.weight < 6) m.ph = { ...m.ph, weight: m.ph.weight + 1 };
+      const o = Genes.optOf(Genes.LOOK.weight, m.ph.sex);
+      if (looks().includes('weight') && m.ph.weight > o + 1 && aura >= Rules.CARE_BY.cut.cost + 6) { aura -= Rules.CARE_BY.cut.cost; m.ph = { ...m.ph, weight: Math.max(0, m.ph.weight - 2) }; }
+    });
+    focus = pick(looks());
     format = rollFormat(); rival = rivalOf();
   }
   return { day: null, leagueDay, aura, gearSpent };
