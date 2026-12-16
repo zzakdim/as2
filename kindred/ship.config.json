@@ -2,7 +2,7 @@
   "_comment": "Every Kindred release setting in one place. `npm run apply` (also run by `npm run ship`) writes these into ios/project.yml, the StoreKit test file, the store text and the privacy/support pages. Values marked TODO must be replaced before the first ship; the ship stops while any are left.",
   "appName": "Kindred",
   "bundleId": "com.bonepile.kindred",
-  "ascAppId": "TODO: App Store Connect app ID (numbers, from the app page URL)",
+  "ascAppId": "6847948185",
   "teamId": "35NS844KDQ",
   "xcodeproj": "ios/Kindred.xcodeproj",
   "projectYml": "ios/project.yml",
