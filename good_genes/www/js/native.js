@@ -47,6 +47,22 @@
     return null;
   }
 
+  // Apple's own "Enjoying Good Genes?" rating sheet (@capacitor-community/in-app-review). iOS decides whether it
+  // really appears (at most 3 times a year, never in TestFlight). No reward is ever tied to rating.
+  function requestReview() {
+    if (plugins.InAppReview) plugins.InAppReview.requestReview().catch(() => {});
+  }
+
+  // When to ask: only after a happy season (Best in Show won, or 2+ stars, and not ended early), once the
+  // player has finished 3+ seasons; at most 3 asks ever, 60+ days apart. iOS adds its own 3-a-year cap.
+  const RATING = { MIN_SEASONS: 3, MAX_ASKS: 3, GAP_DAYS: 60 };
+  function ratingDue(asks, seasons, happy, now) {
+    const a = asks && typeof asks === 'object' ? asks : {};
+    const count = Number(a.count) || 0, last = Number(a.last) || 0;
+    return !!happy && seasons >= RATING.MIN_SEASONS && count < RATING.MAX_ASKS && now - last >= RATING.GAP_DAYS * 86400000;
+  }
+
   root.GG = root.GG || {};
-  root.GG.Native = { native, backup, impact, notify, pattern, share, setHaptics: (on) => { hapticsOn = on; } };
+  root.GG.Native = { native, backup, impact, notify, pattern, share, requestReview, RATING, ratingDue, setHaptics: (on) => { hapticsOn = on; } };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.GG.Native;
 })(typeof window !== 'undefined' ? window : globalThis);
