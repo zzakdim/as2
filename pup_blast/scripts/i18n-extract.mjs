@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SKIP_FILES = new Set(['i18n.js', 'analytics.js', 'tuning.js']); // no player-facing text
+const SKIP_FILES = new Set(['i18n.js', 'analytics.js', 'home-analytics.js', 'tuning.js']); // no player-facing text
 const out = new Set();
 
 // String and template literals, with nesting inside ${ } handled.

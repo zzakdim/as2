@@ -1,0 +1,14 @@
+{
+  "name": "game-stats",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute game-stats --remote --file=schema.sql",
+    "db:init:local": "wrangler d1 execute game-stats --local --file=schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

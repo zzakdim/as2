@@ -189,6 +189,13 @@ const store = {
   list(k) { const v = store.get(k, []); return Array.isArray(v) ? v : []; },
 };
 const savedGenes = () => [...new Set([...START_GENES, ...store.list('gg-genes').filter((k) => G[k])])];
+// Anonymous play statistics to our own analytics Worker (home-analytics.js, as2/analytics). Browser previews count as test data.
+const Stats = window.HomeAnalytics ? window.HomeAnalytics.create({
+  app: 'goodgenes', version: APP_VERSION, testMode: () => !(Native && Native.native),
+  onResume: () => track('app_open', { resumed: true }),
+  context: () => ({ seasons: store.num('gg-seasons', 0), genes: unlocked.size, gz: gzLevel }),
+}) : null;
+function track(event, params) { try { if (Stats) Stats.track(event, params || {}); } catch (e) { /* never break the game */ } }
 let codex = new Set(store.list('gg-codex').filter((k) => typeof k === 'string'));
 Genes.setUnlocked(savedGenes());
 const CODEX_TOTAL = 6 * 2 * 4 * 2 * 2 * 5;
@@ -229,6 +236,7 @@ function newRun(seed, daily) {
     draft.push(p);
   }
   S.draft = draft; S.draftSel = [];
+  track('season_start', { daily: !!daily, champion: !!hof.length, yard: !!yard.length });
   render();
 }
 // ------------------------------------------------------------------ save and resume
@@ -339,6 +347,7 @@ function startRun() {
   refillRequests();
   render();
   if (store.get('gg-tut', false)) toast('Pick two pups, then tap Breed.');
+  track('draft_done', { daily: !!S.daily });
 }
 
 // ------------------------------------------------------------------ actions
@@ -356,6 +365,7 @@ function doBreed() {
   const pups = [];
   for (let i = 0; i < n; i++) pups.push(breed(a, b));
   a.litters++; b.litters++;
+  track('breed', { week: S.week, pups: n });
   // The surprise gene: a puppy with two hidden copies of a locked gene can reveal it, once per season.
   let found = null;
   const cand = S.discovered || S.daily ? null : pups.find((p) => hiddenShow(p.g));
@@ -440,6 +450,7 @@ function place(pupId, reqId) {
   if (repLevel() > before) { const msg = `Kennel reputation up! Pickier families now pay x${REP_PAY[repLevel() - 1]}.`; setTimeout(() => { if (S && !S.over && !atHome) { toast(msg); snd('sparkle'); } }, 1400); }
   if (reqId === 'bis') { S.bisDone = true; S.best = p; addHof(p); sendOff(p, 'Best in Show'); snd('fanfare'); burst(`${p.name} wins Best in Show! +${r.reward + bonus} coins`); }
   else { S.requests = S.requests.filter((x) => x !== r); sendOff(p, r.who); snd('coin'); snd('woof', 0.15); burst(`${p.name} joins ${r.who}! Adoption fee +${r.reward + bonus}`); }
+  track('pup_placed', { week: S.week, bis: reqId === 'bis', quirk: !!p.quirk, _value: r.reward + bonus });
   removePup(p, 'placed');
   sheetClose();
 }
@@ -506,6 +517,7 @@ function endWeek() {
 }
 function finishSeason(why) {
   S.over = true; S.why = why;
+  track('season_end', { week: S.week, early: !!why, daily: !!S.daily, placed: S.placed, bis: !!S.bisDone, _value: S.earned });
   snd(why ? 'sad' : 'fanfare');
   store.set('gg-tut', true);
   if (S.daily) { store.set('gg-daily', { date: S.daily.date, earned: S.earned }); restoreGenes(); }
@@ -866,6 +878,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sheetClose
 gzLevel = Math.min(store.num('gg-gz', 0), GZ.length - 1);
 $('#how').insertAdjacentHTML('beforeend', `<p class="fine">Version ${APP_VERSION}</p>`);
 if (Native && Native.native) document.querySelectorAll('#how .dev').forEach((e) => e.remove()); // no testing buttons in the app
+track('app_open', { firstBoot: !store.num('gg-seasons', 0) && !store.get(SAVE_KEY, null) });
 if (!loadRun()) { if (store.num('gg-seasons', 0) > 0) { atHome = true; render(); } else newRun(); }
 if (Sfx && !Sfx.isOn()) { const b = $('[data-act=snd]'); if (b) { b.classList.add('off'); b.setAttribute('aria-pressed', 'false'); } }
 }

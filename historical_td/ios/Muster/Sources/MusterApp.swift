@@ -24,6 +24,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // .ambient: respects the silent switch and lets the player's own music keep playing.
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
+        // Anonymous play statistics to our own analytics Worker (HomeAnalyticsSink, as2/analytics), once it is set up.
+        if HomeAnalyticsSink.isEnabled {
+            #if DEBUG
+            Analytics.shared.sink = FanOutSink(sinks: [ConsoleAnalytics(), HomeAnalyticsSink(app: "muster")])
+            #else
+            Analytics.shared.sink = HomeAnalyticsSink(app: "muster")
+            #endif
+        }
         Analytics.shared.log("app_launch", [:])
         return true
     }

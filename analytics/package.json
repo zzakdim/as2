@@ -1,0 +1,9 @@
+{
+  "name": "game-analytics",
+  "private": true,
+  "description": "In-house anonymous game analytics: Cloudflare Worker + D1 (worker/), game clients (client/).",
+  "scripts": {
+    "test": "node --no-warnings --test test/*.test.*",
+    "sync": "node tools/sync.js"
+  }
+}

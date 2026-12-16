@@ -29,9 +29,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
         // Ads start from GameViewController once the consent flow has run (Consent.swift).
+        // Events go to TelemetryDeck and to our own analytics Worker (HomeAnalyticsSink, as2/analytics),
+        // each only when it is set up. Our Worker reuses TelemetryDeck's install record for the start day.
+        var sinks: [AnalyticsSink] = []
         if !Self.telemetryDeckAppID.isEmpty {
-            Analytics.shared.sink = TelemetryDeckSink(appID: Self.telemetryDeckAppID, namespace: "MagicBoba")
+            sinks.append(TelemetryDeckSink(appID: Self.telemetryDeckAppID, namespace: "MagicBoba"))
         }
+        if HomeAnalyticsSink.isEnabled {
+            sinks.append(HomeAnalyticsSink(app: "magicboba", reuseInstallKey: "magicboba.telemetry.install"))
+        }
+        if sinks.count == 1 { Analytics.shared.sink = sinks[0] } else if sinks.count > 1 { Analytics.shared.sink = FanOutSink(sinks: sinks) }
         Analytics.shared.log("app_launch", [:])
         return true
     }

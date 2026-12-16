@@ -95,6 +95,11 @@
   function create(opts) {
     const o = opts || {};
     const { rec, isNew } = install();
+    // The same events also go to our own analytics Worker (home-analytics.js, as2/analytics), reusing this
+    // install's ID and start day. Its own session handling, queue and test mode; TelemetryDeck-only signals stay here.
+    const home = root.HomeAnalytics ? root.HomeAnalytics.create({
+      app: 'pupblast', version: o.version, testMode: o.testMode, context: o.context, install: { id: rec.id, since: rec.since },
+    }) : null;
     let sessionID = rand();
     countSession(rec);
     const fixed = deviceInfo(o.version, o.build);
@@ -124,6 +129,7 @@
 
     // params._value (a number) goes out as floatValue, which TelemetryDeck charts can sum or average.
     function track(type, params) {
+      if (home && !type.startsWith('TelemetryDeck.')) { try { home.track(type, params); } catch (e) { /* never break the game */ } }
       const payload = {};
       const add = (k, v) => { if (v !== null && v !== undefined && typeof v !== 'object') payload[k] = String(v); };
       Object.entries(fixed).forEach(([k, v]) => add(k, v));

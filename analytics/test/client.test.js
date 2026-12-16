@@ -1,0 +1,87 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..', '..');
+const TARGETS = require('../tools/targets.json');
+const HomeAnalytics = require('../client/home-analytics.js');
+
+test("every game's copy matches the client source (run `node analytics/tools/sync.js`)", () => {
+  for (const [file, dirs] of Object.entries(TARGETS)) {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'client', file), 'utf8');
+    for (const dir of dirs) assert.equal(fs.readFileSync(path.join(root, dir, file), 'utf8'), src, `${dir}/${file}`);
+  }
+});
+
+test('both clients point at the same endpoint', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'client', 'home-analytics.js'), 'utf8').match(/const ENDPOINT = '([^']*)'/)[1];
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'client', 'HomeAnalyticsSink.swift'), 'utf8').match(/static let endpoint = "([^"]*)"/)[1];
+  assert.equal(js, sw);
+});
+
+function memStore() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), _m: m };
+}
+
+test('with no endpoint nothing is kept or sent', async () => {
+  let calls = 0;
+  const a = HomeAnalytics.create({ app: 'pupblast', endpoint: '', storage: memStore(), fetch: async () => { calls++; return { ok: true }; } });
+  a.track('level_win', { level: 3 });
+  await a.flush();
+  assert.equal(calls, 0);
+  assert.equal(a._queue().length, 0);
+  assert.equal(a.enabled, false);
+});
+
+test('events go out in batches, anonymous, with test data kept apart', async () => {
+  const sent = [];
+  const storage = memStore();
+  const a = HomeAnalytics.create({
+    app: 'pupblast', version: '1.7', endpoint: 'https://stats.test/e', storage,
+    install: { id: 'old-install-id', since: Date.parse('2026-11-30T10:00:00Z') },
+    context: () => ({ levelsCleared: 4, ignored: { deep: 1 } }),
+    fetch: async (url, init) => { sent.push({ url, body: JSON.parse(init.body) }); return { ok: true, status: 200 }; },
+  });
+  let test = false;
+  a.track('level_win', { level: 3, stars: 2, _value: 150 });
+  test = true;
+  const b = HomeAnalytics.create({ app: 'pupblast', endpoint: 'https://stats.test/e', storage: memStore(), testMode: () => test, fetch: async (u, i) => { sent.push({ url: u, body: JSON.parse(i.body) }); return { ok: true }; } });
+  b.track('app_open', {});
+  await a.flush();
+  await b.flush();
+  assert.equal(sent.length, 2);
+  const [real, fake] = sent.map((s) => s.body);
+  assert.match(real.user, /^[0-9a-f]{64}$/);
+  assert.notEqual(real.user, 'old-install-id');
+  assert.equal(real.first, '2026-11-30');
+  assert.equal(real.ctx.test, false);
+  assert.equal(real.events[0].type, 'level_win');
+  assert.equal(real.events[0].n, 150);
+  assert.deepEqual(Object.keys(real.events[0].p).sort(), ['daysSinceInstall', 'level', 'levelsCleared', 'stars']);
+  assert.equal(fake.ctx.test, true);
+  assert.equal(a._queue().length, 0);
+  // The install record is kept, so the next launch has the same anonymous user.
+  const again = HomeAnalytics.create({ app: 'pupblast', endpoint: 'https://stats.test/e', storage, fetch: async (u, i) => { sent.push({ body: JSON.parse(i.body) }); return { ok: true }; } });
+  again.track('app_open', {});
+  await again.flush();
+  assert.equal(sent[2].body.user, real.user);
+});
+
+test('offline events wait; refused ones are dropped', async () => {
+  let mode = 'offline';
+  const a = HomeAnalytics.create({
+    app: 'molepatch', endpoint: 'https://stats.test/e', storage: memStore(),
+    fetch: async () => { if (mode === 'offline') throw new Error('offline'); return { ok: false, status: mode === '500' ? 500 : 400 }; },
+  });
+  a.track('a', {});
+  await a.flush();
+  assert.equal(a._queue().length, 1);
+  mode = '500';
+  await a.flush();
+  assert.equal(a._queue().length, 1);
+  mode = '400';
+  await a.flush();
+  assert.equal(a._queue().length, 0);
+});

@@ -1,0 +1,88 @@
+# In-house game analytics
+
+Anonymous gameplay events from every game go to our own Cloudflare Worker (`worker/`), which stores them in
+D1 (Cloudflare's SQLite) and serves a dashboard. Free tier, no third-party SDK, data we own.
+App Store Connect Analytics stays the source for downloads and store conversion; this covers what players do
+in the game: daily players, retention, level funnels, any event split by any of its fields.
+
+```
+games ──POST /e──▶ game-stats Worker ──▶ D1 (events table)
+                        │
+you ──GET /──────────▶ dashboard (asks for DASHBOARD_KEY) ──GET /api/*──▶ D1
+```
+
+## What is collected (kid-safe)
+
+- Only the events the games already log for TelemetryDeck (`level_start`, `level_win`, `app_open`, …) and
+  their fields, plus app version, platform, OS version, device model, and the phone's language and region *setting*.
+- The install ID is random and SHA-256 hashed with the game's name before it leaves the phone. It can't be
+  linked to a person, the advertising ID or another game.
+- The Worker stores no IP address and no location; request bodies are never logged.
+- Debug builds and browser previews are marked as test data and kept out of the dashboard by default.
+- Events older than 400 days are deleted daily (`KEEP_DAYS` in `wrangler.toml`).
+
+App Privacy answers don't change: this is the same "Usage Data / Product Interaction, not linked to you, not
+used for tracking" already declared for TelemetryDeck. The privacy pages on zzakdim.github.io should name
+Cloudflare as a second processor before the endpoint goes live (wording below).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `worker/src/index.js` | Worker: `POST /e` ingest, `GET /` dashboard, `GET /api/*` queries, daily clean-up |
+| `worker/src/ingest.js` | Validates and trims a batch (pure, tested) |
+| `worker/src/queries.js` | Dashboard SQL: daily players, retention cohorts, event types, breakdowns |
+| `worker/src/dashboard.html` | The dashboard page (no data in it; asks for the key) |
+| `worker/schema.sql` | D1 table and indexes |
+| `client/home-analytics.js` | JS client (Pup Blast, Mole Patch, Good Genes) |
+| `client/HomeAnalyticsSink.swift` | Swift client (Magic Boba, Kindred, Muster) + `FanOutSink` |
+| `tools/sync.js` | Copies the clients into the games; `--endpoint URL` sets the ingest URL everywhere |
+
+How the games use it: Pup Blast and Mole Patch's `analytics.js` create a `HomeAnalytics` next to TelemetryDeck
+and forward every event (reusing the install's start day). Good Genes calls it directly (`track()` in
+`game.js`). Magic Boba and Kindred send to both through `FanOutSink`; Muster only to ours.
+**While `ENDPOINT` is empty (as committed), nothing is stored or sent**, so this is safe to ship before setup.
+
+## One-time setup (needs a Cloudflare account)
+
+1. Sign up at dash.cloudflare.com (free plan, no card needed).
+2. On the Mac, in `as2/analytics/worker`:
+   ```bash
+   npm install
+   npx wrangler login                      # opens the browser to approve
+   npx wrangler d1 create game-stats       # copy the database_id it prints into wrangler.toml
+   npm run db:init                         # creates the table in the remote database
+   npx wrangler secret put DASHBOARD_KEY   # paste a long random string (openssl rand -hex 24)
+   npm run deploy                          # prints https://game-stats.<account>.workers.dev
+   ```
+3. Point the games at it and commit:
+   ```bash
+   node analytics/tools/sync.js --endpoint https://game-stats.<account>.workers.dev/e
+   cd analytics && npm test
+   ```
+4. Update the privacy pages, then ship each game's next update as usual. Open
+   `https://game-stats.<account>.workers.dev/` and enter the key to see the dashboard.
+
+## Free-tier budget
+
+Workers free: 100,000 requests a day (a request is one batch of up to 100 events).
+D1 free: 100,000 rows written a day; each event writes 1 row + 2 index entries, so about 33,000 events a day,
+roughly 300 to 600 daily players. 5 GB storage, 5 million rows read a day. Past that, the Workers paid plan is
+$5 a month, or the Worker can be changed to keep daily rollups instead of raw events.
+
+## Local testing
+
+```bash
+cd analytics && npm test                  # ingest + SQL (Node's built-in SQLite) + client tests + copy check
+cd worker && npm install
+echo DASHBOARD_KEY=localtestkey > .dev.vars
+npm run db:init:local && npx wrangler dev # http://localhost:8787, key: localtestkey
+```
+
+## Privacy page wording (add under the TelemetryDeck section)
+
+> **Our own gameplay statistics (Cloudflare).** The game also sends the same anonymous gameplay statistics
+> to our own server, run on Cloudflare Workers. They carry a random install number that is scrambled
+> (hashed) on your device, the app version, the device model and system version, and the language and region
+> set on the phone. No names, emails, advertising IDs, IP addresses or locations are stored, the data is
+> never sold or used for advertising, and it is deleted after about 13 months.
