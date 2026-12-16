@@ -12,7 +12,7 @@ function play(seed, maxDays) {
   let id = 1;
   const mk = (g, parents) => ({ id: id++, g, ph: Genes.phen(g), parents, laid: false, fought: false });
   const sc = (m) => Genes.mogScore(m.ph);
-  let nest = [[2.6, 3.6, 'f'], [3.0, 4.0, 'm'], [3.6, 4.6, 'm'], [3.9, 4.9, 'f']].map(([lo, hi, sex]) => mk(Genes.genesInBand(lo, hi, 0, sex), null));
+  let nest = [[3.4, 4.2, 'f'], [3.8, 4.6, 'm'], [4.4, 5.2, 'm'], [4.6, 5.4, 'f']].map(([lo, hi, sex]) => mk(Genes.genesInBand(lo, hi, 0, sex), null));
   let aura = START_AURA, league = 0, wins = 0, cap = NEST.start, gearSpent = 0;
   const rollFormat = () => { if (LEAGUES[league].boss) return 'open'; let x = r(); for (const f of Rules.FORMATS) if ((x -= f.w) < 0) return f.id; return 'open'; };
   let format = rollFormat();

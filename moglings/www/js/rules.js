@@ -3,18 +3,18 @@
   'use strict';
   const Genes = root.MG ? root.MG.Genes : require('./genes.js');
   const LEAGUES = [
-    { name: 'Basement League', band: [3.0, 4.3], need: 2, prize: 6 },
-    { name: 'Gym League', band: [4.6, 5.5], need: 2, prize: 9 },
-    { name: 'Campus League', band: [5.6, 6.6], need: 3, prize: 12 },
-    { name: 'City League', band: [6.7, 7.6], need: 3, prize: 16 },
-    { name: 'Mog Summit', band: [7.7, 8.6], need: 3, prize: 20 },
+    { name: 'Basement League', band: [4.2, 5.0], need: 2, prize: 6 },
+    { name: 'Gym League', band: [5.1, 5.9], need: 2, prize: 9 },
+    { name: 'Campus League', band: [6.0, 6.8], need: 3, prize: 12 },
+    { name: 'City League', band: [6.9, 7.7], need: 3, prize: 16 },
+    { name: 'Mog Summit', band: [7.8, 8.6], need: 3, prize: 20 },
     { name: 'The Gigamog', band: [8.9, 9.2], need: 1, prize: 50, boss: true },
   ];
   const GEAR = [
     { id: 'mew', name: 'Mewing guide', cat: 'jaw', cost: 5, fraud: 0, text: '+1 Jaw for one mog-off. 100% natural, never fraud.' },
     { id: 'pads', name: 'Shoulder pads', cat: 'clav', cost: 6, fraud: 0.2, text: '+1 Clavs for one mog-off. Caught 1 time in 5.' },
-    { id: 'shades', name: 'Hunter shades', cat: 'eyes', cost: 6, fraud: 0.2, text: '+1 Eyes for one mog-off. Caught 1 time in 5.' },
-    { id: 'lifts', name: 'Lifts', cat: 'height', cost: 6, fraud: 0.2, text: '+1 Height for one mog-off (heels count). Caught 1 time in 5.' },
+    { id: 'shades', name: 'Hunter shades', cat: 'eyes', cost: 6, fraud: 0.2, text: '+1 canthal tilt for one mog-off. Past the sweet spot it\'s alien eyes. Caught 1 time in 5.' },
+    { id: 'lifts', name: 'Lifts', cat: 'height', cost: 6, fraud: 0.2, text: '+1 Height for one mog-off (heels count). Giraffes, don\'t. Caught 1 time in 5.' },
   ];
   const GEAR_BY = Object.fromEntries(GEAR.map((g) => [g.id, g]));
   // Each day's mog-off is a men's bracket, a women's bracket or open (anyone, either sex). The Gigamog is always open.
@@ -26,7 +26,7 @@
   const NEST = { start: 8, max: 14, step: 2, cost: 20 };
   const SWAB_COST = 3, START_AURA = 10, LOSS_AURA = 1;
 
-  // Five rounds, one per look. The judges' focus counts double. bonus: raw points from gear; caught: looks zeroed for fraud.
+  // One round per look. The judges' focus counts double. bonus: raw points from gear; caught: looks zeroed for fraud.
   function judge(mine, theirs, focus, bonus, caught) {
     const rounds = Genes.CATS.map((c) => {
       const a = caught && caught[c.id] ? 0 : Genes.catScore(mine, c.id, bonus), b = Genes.catScore(theirs, c.id);

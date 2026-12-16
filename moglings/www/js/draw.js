@@ -18,7 +18,8 @@
     const jaw = Math.min(8, ph.jaw + (gear.mew ? 1 : 0));
     const jw = (4 + jaw * 2.3) * (fem ? 0.85 : 1);
     const chinY = cy + 26 + jaw * (fem ? 0.2 : 0.5);
-    const tilt = (ph.eyes - 2) * (fem ? 10 : 8);
+    const tilt = (ph.eyes - 2.5) * (fem ? 6 : 5);
+    const eyeX = 6.5 + ph.ipd * 1.3;
     const hair = C.hair, out = [];
     const sad = mood === 'mogged';
 
@@ -72,14 +73,14 @@
     out.push(`<ellipse cx="${cx - 13}" cy="${cy + 11}" rx="4.5" ry="2.6" fill="#ff6b9a" opacity="${fem ? 0.4 : 0.25}"/><ellipse cx="${cx + 13}" cy="${cy + 11}" rx="4.5" ry="2.6" fill="#ff6b9a" opacity="${fem ? 0.4 : 0.25}"/>`);
 
     // Eyes: tilt follows the Eyes grade (hunter/fox = outer corners up, hooded). Prey/doe eyes are big and round.
-    const ery = f(Math.max(2.2, 5 - ph.eyes * 0.7 + (fem ? 0.4 : 0)));
+    const ery = f(Math.max(2, 5.2 - ph.eyes * 0.5 + (fem ? 0.4 : 0)));
     for (const s of [-1, 1]) {
-      const ex = cx + s * 9.5, ey = cy + 3, rot = sad ? s * 10 : -s * tilt;
+      const ex = cx + s * eyeX, ey = cy + 3, rot = sad ? s * 10 : -s * tilt;
       const lash = fem ? `<path d="M${ex + s * 5.5} ${ey - 0.5} l${s * 2.6} -2.4" stroke="#1d1530" stroke-width="1.6" stroke-linecap="round"/>` : '';
       out.push(`<g transform="rotate(${f(rot)} ${ex} ${ey})"><ellipse cx="${ex}" cy="${ey}" rx="5.6" ry="${ery}" fill="#fff"/><ellipse cx="${ex + s * 0.4}" cy="${ey + 0.3}" rx="2.6" ry="${f(Math.min(2.6, ery - 0.3))}" fill="#1d1530"/><circle cx="${ex + s * 0.4 + 1}" cy="${ey - 0.6}" r=".8" fill="#fff"/><path d="M${ex - 5.8} ${ey} Q${ex} ${f(ey - ery * 1.25)} ${ex + 5.8} ${ey}" stroke="#1d1530" stroke-width="${fem ? 1.6 : 1.1}" fill="none"/>${lash}</g>`);
-      const by = cy - 4 - (4 - ph.eyes) * 1.2 - (sad ? 2 : 0);
-      const inner = sad ? by - 2 : by + (ph.eyes >= 3 ? 1.5 : -0.5);
-      out.push(`<path d="M${cx + s * 4} ${f(inner)} Q${cx + s * 10} ${f(by - (fem ? 2.5 : 1.5))} ${cx + s * 15} ${f(by - (ph.eyes >= 3 ? 1.5 : 0))}" stroke="${hair}" stroke-width="${fem ? 1.8 : ph.eyes >= 3 ? 3 : 2.4}" stroke-linecap="round" fill="none"/>`);
+      const by = cy - 4 - (6 - ph.eyes) * 0.8 - (sad ? 2 : 0);
+      const inner = sad ? by - 2 : by + (ph.eyes >= 4 ? 1.5 : -0.5);
+      out.push(`<path d="M${f(cx + s * (eyeX - 5.5))} ${f(inner)} Q${f(cx + s * (eyeX + 0.5))} ${f(by - (fem ? 2.5 : 1.5))} ${f(cx + s * (eyeX + 5.5))} ${f(by - (ph.eyes >= 4 ? 1.5 : 0))}" stroke="${hair}" stroke-width="${fem ? 1.8 : ph.eyes >= 4 ? 3 : 2.4}" stroke-linecap="round" fill="none"/>`);
     }
     if (gear.shades) out.push(`<path d="M${cx - 17} ${cy - 1} L${cx - 2} ${cy - 1} L${cx - 3.5} ${cy + 6} Q${cx - 9} ${cy + 9} ${cx - 15} ${cy + 5} Z M${cx + 17} ${cy - 1} L${cx + 2} ${cy - 1} L${cx + 3.5} ${cy + 6} Q${cx + 9} ${cy + 9} ${cx + 15} ${cy + 5} Z" fill="#14101f"/><path d="M${cx - 2} ${cy} L${cx + 2} ${cy}" stroke="#14101f" stroke-width="2"/><path d="M${cx - 14} ${cy + 1} L${cx - 9} ${cy + 1}" stroke="#fff" stroke-width="1.2" opacity=".6"/>`);
     // Nose and mouth.

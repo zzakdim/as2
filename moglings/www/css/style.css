@@ -120,7 +120,7 @@ h3{font:600 16px var(--display);margin:0}
 .mhead h2{margin:0 0 2px}.mhead p{margin:2px 0}
 .bigs{font:700 20px var(--display);vertical-align:-2px;margin-left:4px}
 .quip{color:var(--muted);font-style:italic;margin:2px 0 6px;font-size:14px}
-.stat{display:grid;grid-template-columns:86px 1fr 34px;gap:0 8px;align-items:center;margin:3px 0;font-size:13px;font-weight:700}
+.stat{display:grid;grid-template-columns:86px 1fr 44px;gap:0 8px;align-items:center;margin:3px 0;font-size:13px;font-weight:700}
 .stat small{grid-column:2/4;color:var(--muted);font-weight:600;font-size:12px;margin-top:-2px}
 .stat small:empty{display:none}
 .meter{height:10px;background:var(--well);border-radius:999px;overflow:hidden}
@@ -188,3 +188,5 @@ h3{font:600 16px var(--display);margin:0}
 .bracket{margin:0 0 6px;font-size:13px;color:var(--muted);text-align:center;background:var(--panel);border-radius:10px;padding:5px 8px}
 .bracket b{color:var(--ink)}
 .bracket.m{box-shadow:inset 3px 0 var(--sky)}.bracket.f{box-shadow:inset 3px 0 var(--accent)}.bracket.open{box-shadow:inset 3px 0 var(--gold)}
+.gd{color:var(--accent);font-size:10px;margin-left:3px}
+.opt{font-style:normal;color:var(--gold);font-size:11px}

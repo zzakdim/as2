@@ -67,7 +67,7 @@
     rng = Rng.create(seed);
     Genes.setRng(r);
     // Four starters, two of each: a couple of low tiers and a couple of mids.
-    [[2.6, 3.6, 'f'], [3.0, 4.0, 'm'], [3.6, 4.6, 'm'], [3.9, 4.9, 'f']].forEach(([lo, hi, sex]) => addMog(Genes.genesInBand(lo, hi, 0, sex), null));
+    [[3.4, 4.2, 'f'], [3.8, 4.6, 'm'], [4.4, 5.2, 'm'], [4.6, 5.4, 'f']].forEach(([lo, hi, sex]) => addMog(Genes.genesInBand(lo, hi, 0, sex), null));
     newDay();
     save();
   }
@@ -171,7 +171,7 @@
     Sfx.coin(); save(); render();
   }
 
-  // One mog-off: five rounds, the judges' focus counts double. Gear adds a raw point; fraud zeroes that round.
+  // One mog-off: six rounds, the judges' focus counts double. Gear adds a raw point; fraud zeroes that round.
   function mogOff(m) {
     if (!eligible(m)) return toast(`${fmtOf().name} today: ${fmtOf().short.toLowerCase()}.`);
     const L = LEAGUES[S.league];
@@ -278,7 +278,8 @@
     const fs = f ? sexOf(f) : rp.sex;
     const ladder = LEAGUES.map((x, i) => `<li class="${i < S.league ? 'done' : i === S.league ? 'now' : ''}">${x.name.replace(' League', '')}</li>`).join('');
     const gear = GEAR.map((g) => `<button class="gear${equipped.has(g.id) ? ' on' : ''}" data-act="equip" data-id="${g.id}"${S.gear[g.id] ? '' : ' disabled'} aria-pressed="${equipped.has(g.id)}"><b>${g.name}</b><small>+1 ${catName(CAT[g.cat], fs)} · ${S.gear[g.id]}</small></button>`).join('');
-    const vs = f ? CATS.map((c) => `<tr class="${c.id === S.focus ? 'fx' : ''}"><th>${catName(c, fs)}${c.id === S.focus ? ' ×2' : ''}</th><td>${fmt(Genes.catScore(ph(f), c.id))}</td><td class="vsb">vs</td><td>?</td></tr>`).join('') : '';
+    const gb = {}; for (const id of equipped) if (S.gear[id]) gb[GEAR_BY[id].cat] = 1;
+    const vs = f ? CATS.map((c) => `<tr class="${c.id === S.focus ? 'fx' : ''}"><th>${catName(c, fs)}${c.id === S.focus ? ' ×2' : ''}</th><td>${fmt(Genes.catScore(ph(f), c.id, gb))}${gb[c.id] ? '<small class="gd">gear</small>' : ''}</td><td class="vsb">vs</td><td>?</td></tr>`).join('') : '';
     const empty = S.nest.some((m) => !m.fought) ? `No one rested fits the ${fmtOf().name}. End the day for a new bracket.` : 'Everyone has mogged today. End the day to rest.';
     const left = L.need - S.wins;
     app.innerHTML = `<ol class="ladder">${ladder}</ol>
@@ -317,7 +318,7 @@
 
   function showMog(m) {
     const p = ph(m), s = score(m), sx = p.sex;
-    const bars = CATS.map((c) => { const v = Genes.catScore(p, c.id); return `<div class="stat"><span>${catName(c, sx)}</span><div class="meter"><i style="width:${v * 10}%"></i></div><b>${p[c.id]}/${c.max}</b><small>${v >= 7.5 ? catWord(c, sx, 'high') : v <= 2.5 ? catWord(c, sx, 'low') : ''}</small></div>`; }).join('');
+    const bars = CATS.map((c) => { const v = Genes.catScore(p, c.id); return `<div class="stat"><span>${catName(c, sx)}</span><div class="meter"><i style="width:${v * 10}%"></i></div><b>${c.opt ? `${p[c.id]} <i class="opt">★${c.opt[sx]}</i>` : `${p[c.id]}/${c.max}`}</b><small>${(() => { const w = Genes.catSpot(c, p[c.id], sx); return w ? catWord(c, sx, w) : ''; })()}</small></div>`; }).join('');
     const genes = m.swab ? `<div class="genes">${Genes.GENES.filter((g) => !g.sex).map((g) => `<span title="${g.domW} / ${g.recW}"><small>${g.name}</small>${m.g[g.k].join('')}</span>`).join('')}</div>` : `<p class="row"><button class="ghost" data-act="swab" data-id="${m.id}"${S.aura < SWAB_COST ? ' disabled' : ''}>Gene swab · ${SWAB_COST} aura</button></p>`;
     const parents = m.parents ? m.parents.map((id) => (byId(id) || { name: 'someone who touched grass' }).name).join(' and ') : 'a founder';
     openSheet(`<button class="x" data-act="close" aria-label="Close">×</button><div class="mhead"><div class="hero">${Draw.mogling(p, { title: m.name })}</div><div><h2>${mark(sx)} ${m.name}</h2><p>${tierBadge(s, sx)} <b class="bigs">${fmt(s)}</b> PSL</p><p class="quip">${TIER_LINE[sx][tierOf(s).id]}</p></div></div>
@@ -331,11 +332,11 @@
       const m = born[i], p = ph(m), s = score(m), t = tierOf(s);
       const pa = m.parents.map((id) => byId(id)).filter(Boolean);
       const beat = pa.length && s > Math.max(...pa.map(score));
-      openSheet(`<p class="c sm">Egg ${i + 1} of ${born.length} · it's a ${p.sex === 'm' ? 'boy ♂' : 'girl ♀'}</p><div class="hatch"><div class="shell">${Draw.egg(m.colors[0], m.colors[1], 2)}</div><div class="baby">${Draw.mogling(p, { mood: s >= 6.8 ? 'win' : 'smug', title: m.name })}</div><div class="stamp" style="--t:${t.color}">${tierName(t, p.sex)}</div></div>
+      openSheet(`<p class="c sm">Egg ${i + 1} of ${born.length} · it's a ${p.sex === 'm' ? 'boy ♂' : 'girl ♀'}</p><div class="hatch"><div class="shell">${Draw.egg(m.colors[0], m.colors[1], 2)}</div><div class="baby">${Draw.mogling(p, { mood: s >= 7.2 ? 'win' : 'smug', title: m.name })}</div><div class="stamp" style="--t:${t.color}">${tierName(t, p.sex)}</div></div>
         <h2 class="c">${m.name}</h2><p class="c"><b class="bigs">${fmt(s)}</b> PSL${beat ? ' <span class="up">mogs both parents</span>' : ''}</p><p class="c quip">${TIER_LINE[p.sex][t.id]}</p>${m.mutation ? `<p class="c gold">${m.mutation}!</p>` : ''}
         <p class="row"><button class="go" data-act="hatchnext">${i + 1 < born.length ? 'Next egg' : 'Nice'}</button></p>`);
       Sfx.crack(0); Sfx.crack(0.25);
-      if (t.min >= 6.8 || p.aura) Sfx.sparkle(0.6); else Sfx.pick();
+      if (t.min >= 7.2 || p.aura) Sfx.sparkle(0.6); else Sfx.pick();
     };
     hatchNext = () => { i += 1; if (i < born.length) step(); else { closeSheet(); toast(dayLine()); } };
     step();

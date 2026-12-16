@@ -6,17 +6,18 @@ them on jaw, clavicles, canthal tilt, height and hair, from Chud to Gigachad (me
 Audience: general (teens and adults), not the Kids category. Tone rules: moglings are stylized made-up people in fantasy
 skin colors with small pointed ears, never real faces or real people, and nothing about weight or real body types.
 
-## How it plays (prototype v0.2)
+## How it plays (prototype v0.3)
 
 - Start with two ♂ and two ♀. Tap a ♂ and a ♀ to lay a clutch of 2-3 eggs (each egg 50/50 boy or girl, XY genes);
   eggs hatch when you end the day. Each mogling pairs once a day and can mog off once a day. Close family won't pair.
-- Graded looks are additive genes, the same model as Good Genes' fur: Jaw/Cheekbones (4 gene pairs, 0-8),
-  Clavs/Collarbones (3, 0-6), Height (3, 0-6), Eyes: hunter/fox tilt (2, 0-4). Hair is two recessives:
-  curtains (curtain bangs), mullet (wolf cut), both = the Flow. Rare halo effect mutation: gold, halo, +0.8.
-- PSL score = average of the five looks on a 0-10 scale. Men: Chud, LTN, MTN, HTN, Chadlite, Chad, Gigachad.
-  Women: Sub5, LTB, MTB, HTB, Stacylite, Stacy, Gigastacy.
-- Each day's mog-off is a Chad bracket (men), Stacy bracket (women) or open (anyone vs anyone). Five rounds, one per
-  look ("JAWMOGGED", "FRAMEMOGGED"...), the judges' focus counts double. Leagues: Basement, Gym, Campus, City,
+- Looks are additive genes, the same model as Good Genes' fur. More-is-better: Jaw/Cheekbones (4 gene pairs, 0-8),
+  Clavs/Collarbones (3, 0-6). Sweet spots (best in the middle, a point off per step either way): Height (3, 0-6;
+  optimum 5 men, 3 women), Canthal tilt (3, 0-6; optimum 4 men, 5 women), Eye spacing/IPD (3, 0-6; optimum 3).
+  Hair is two recessives: curtains (curtain bangs), mullet (wolf cut), both = the Flow. Rare halo effect: gold, +0.8.
+- PSL score = average of the six looks on a 0-10 scale. Men: Chud, LTN, MTN, HTN, Chadlite, Chad, Gigachad.
+  Women: Sub5, LTB, MTB, HTB, Stacylite, Stacy, Gigastacy. Only a ♂ and a ♀ can lay eggs (Lin, 2026-12-16).
+- Each day's mog-off is a Chad bracket (men), Stacy bracket (women) or open (anyone vs anyone). Six rounds, one per
+  look ("JAWMOGGED", "IPDMOGGED"...), the judges' focus counts double. Leagues: Basement, Gym, Campus, City,
   Mog Summit, then the Gigamog boss (always open). Wins pay aura; a loss pays 1.
 - Shop: one-use gear (mewing +1 Jaw never fraud; pads, shades, lifts +1 but caught 1 time in 5), bigger nest.
   Gene swabs (3 aura) show a mogling's genes; swab both parents to see exact egg odds (mutations included).
@@ -35,4 +36,4 @@ npm run balance -- 40    # greedy bot: days to beat the Gigamog over 40 seeds
 npm run build:preview    # dist/moglings.html, the single-file web preview
 ```
 
-Balance (bot, 60 seeds, 2026-12-16, v0.2): every run beats the Gigamog, median day 15 (range 8-35). Numbers are first guesses.
+Balance (bot, 60 seeds, 2026-12-16, v0.3): every run beats the Gigamog, median day 15 (range 9-27). Numbers are first guesses.

@@ -4,6 +4,7 @@ const Rng = require('../www/js/rng.js');
 const Genes = require('../www/js/genes.js');
 const Rules = require('../www/js/rules.js');
 
+const CAT_H = Genes.CAT.height;
 const { GENES, phen, mogScore, tierOf, eggOdds, inherit, genesInBand, catScore } = Genes;
 
 // A plain genotype: every gene two small-letter copies (the lowest looks). Overrides set single genes, e.g. { J1: 'JJ' }.
@@ -35,13 +36,27 @@ test('hair gets better the more it hides: swoop, curtains or mullet, then the fl
 test('MOG score runs from chud to gigamog', () => {
   assert.equal(mogScore(phen(geno())), 0);
   assert.equal(tierOf(0).name, 'Chud');
-  const maxed = geno({ ...all(Genes.JAW, 'JJ'), ...all(Genes.CLAV, 'CC'), ...all(Genes.HEIGHT, 'HH'), ...all(Genes.TILT, 'TT'), R: 'rr', M: 'mm' });
+  // Sweet-spot looks max out at their optimum: a 5/6 height, a 4/6 tilt and a 3/6 eye spacing for men.
+  const maxed = geno({ ...all(Genes.JAW, 'JJ'), ...all(Genes.CLAV, 'CC'), H1: 'HH', H2: 'HH', H3: 'Hh', T1: 'TT', T2: 'TT', I1: 'II', I2: 'Ii', R: 'rr', M: 'mm' });
   assert.equal(mogScore(phen(maxed)), 10);
   assert.equal(tierOf(10).name, 'Gigachad');
   assert.equal(tierOf(5).name, 'MTN');
   // Aura adds 0.8 and turns the mogling gold.
   const aura = phen(geno({ A: '-*' }));
   assert.equal(aura.color, 'gold'); assert.equal(mogScore(aura), 0.8);
+});
+
+test('sweet-spot looks are worst at both ends and best in the middle', () => {
+  const h = (n, sex) => Genes.catScore({ ...phen(geno()), height: n, sex }, 'height');
+  assert.equal(h(5, 'm'), 10); assert.equal(h(0, 'm'), 0);
+  assert.ok(h(6, 'm') < 10 && h(4, 'm') < 10);
+  assert.equal(h(3, 'f'), 10); assert.ok(h(6, 'f') < h(3, 'f') && h(0, 'f') < h(3, 'f'));
+  const tilt = (n) => Genes.catScore({ ...phen(geno()), eyes: n, sex: 'm' }, 'eyes');
+  assert.ok(tilt(6) < tilt(4) && tilt(0) < tilt(4));
+  // Lifts on a giraffe make it worse.
+  const giraffe = { ...phen(geno()), height: 5, sex: 'm' };
+  assert.ok(Genes.catScore(giraffe, 'height', { height: 1 }) < Genes.catScore(giraffe, 'height'));
+  assert.equal(Genes.catSpot(CAT_H, 6, 'm'), 'high'); assert.equal(Genes.catSpot(CAT_H, 5, 'm'), 'best'); assert.equal(Genes.catSpot(CAT_H, 1, 'm'), 'low');
 });
 
 test('egg odds match thousands of real eggs, mutations included', () => {
