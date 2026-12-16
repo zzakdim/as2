@@ -13,7 +13,7 @@
   'use strict';
 
   // The Worker's ingest URL, e.g. https://game-stats.<account>.workers.dev/e (see as2/analytics/README.md).
-  const ENDPOINT = '';
+  const ENDPOINT = 'https://game-stats.bonepile-games.workers.dev/e';
   const FLUSH_MS = 8000;
   const MAX_QUEUE = 300;
   const BATCH = 50;

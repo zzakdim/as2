@@ -43,7 +43,17 @@ and forward every event (reusing the install's start day). Good Genes calls it d
 `game.js`). Magic Boba and Kindred send to both through `FanOutSink`; Muster only to ours.
 **While `ENDPOINT` is empty (as committed), nothing is stored or sent**, so this is safe to ship before setup.
 
-## One-time setup (needs a Cloudflare account)
+## Live setup (done 2026-12-16)
+
+- Worker `game-stats` on Lin's Cloudflare account: https://game-stats.bonepile-games.workers.dev/ (dashboard), `/e` (ingest).
+  The account's workers.dev name was changed from the email-based default to `bonepile-games`.
+- D1 database `game-stats` (id in `wrangler.toml`), daily clean-up cron 04:17 UTC.
+- The dashboard key (`DASHBOARD_KEY` secret) was given to Lin in the project thread; it is not in the repo.
+- Deployed through the Cloudflare connector (API upload of the four files in `worker/src`). To redeploy from a
+  computer instead: `npx wrangler login && npm run deploy` in `worker/` (keep the secret; wrangler doesn't touch it).
+- The clients' endpoint is set, so each game sends events from its next build on.
+
+## Setting it up again from scratch (needs a Cloudflare account)
 
 1. Sign up at dash.cloudflare.com (free plan, no card needed).
 2. On the Mac, in `as2/analytics/worker`:

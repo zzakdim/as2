@@ -16,7 +16,7 @@ import UIKit
 /// Events arrive on the main thread (WKScriptMessageHandler, AppDelegate) and everything here runs there.
 final class HomeAnalyticsSink: AnalyticsSink {
     /// The Worker's ingest URL, e.g. https://game-stats.<account>.workers.dev/e (see as2/analytics/README.md).
-    static let endpoint = ""
+    static let endpoint = "https://game-stats.bonepile-games.workers.dev/e"
 
     static var isEnabled: Bool { !endpoint.isEmpty }
 
