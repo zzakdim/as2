@@ -34,12 +34,8 @@ bundled in `Muster/Web/fonts`, so the app works offline.
 
 **Debugging the game inside the app:** in a Debug build, Safari ▸ Develop ▸ (your device) ▸ Muster.
 
-## Still to do before the App Store
+## Shipping
 
-- [ ] App icon: `Muster/Assets.xcassets/AppIcon.appiconset/AppIcon.png` (1024×1024) is a placeholder render
-- [ ] Final name and bundle ID (`com.bonepile.muster` is a working title)
-- [ ] AdMob app + rewarded and interstitial units; put the IDs in `project.yml`; add the SKAdNetwork list
-- [ ] Create Remove Ads ($4.99, Non-Consumable) in App Store Connect
-- [ ] App Privacy questionnaire that matches AdMob
-- [ ] Privacy and support pages on zzakdim.github.io
-- [ ] Screenshots: 6.9" iPhone, landscape
+See `../SHIPPING.md` (`npm run xcode`, `npm run ship`). Left for the first release: AdMob app and ad units and the
+App Store Connect app ID in `../ship.config.json`, Remove Ads in App Store Connect (`npm run iaps`), App Privacy answers,
+and the pages in `../site/` copied to zzakdim.github.io/muster/.

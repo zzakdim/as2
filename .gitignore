@@ -20,3 +20,13 @@ kindred/fastlane/README.md
 kindred/fastlane/screenshots/
 kindred/ios/output/
 kindred/node_modules/
+# Muster: XcodeGen output, App Store Connect API key (never commit it) and build output
+historical_td/ios/Muster.xcodeproj/
+historical_td/ios/Muster/Info.plist
+historical_td/fastlane/asc_api_key.json
+historical_td/fastlane/*.p8
+historical_td/fastlane/report.xml
+historical_td/fastlane/README.md
+historical_td/fastlane/screenshots/
+historical_td/ios/output/
+historical_td/node_modules/

@@ -36,8 +36,12 @@ final class GameViewController: UIViewController {
         #else
         let build = "release"
         #endif
+        let links = Self.jsonString([
+            "privacy": Bundle.main.object(forInfoDictionaryKey: "MusterPrivacyURL") as? String ?? "",
+            "support": Bundle.main.object(forInfoDictionaryKey: "MusterSupportURL") as? String ?? "",
+        ])
         let boot = "window.__MUSTER_SAVE__ = \(saves.loadJSON() ?? "null"); window.__MUSTER_VERSION__ = '\(Bundle.main.appVersion)'; "
-            + "window.__MUSTER_BUILD__ = '\(build)';"
+            + "window.__MUSTER_BUILD__ = '\(build)'; window.__MUSTER_LINKS__ = \(links);"
         content.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         let config = WKWebViewConfiguration()
@@ -88,8 +92,9 @@ final class GameViewController: UIViewController {
         store.onEntitlements = { [weak self] owned in self?.callGame("window.MusterNative && MusterNative.entitlements(\(Self.jsonString(owned)))") }
         store.start()
         // Consent first (EEA), then the ads SDK; ads are never requested before consent is settled.
-        Consent.gather(from: self) { canRequestAds in
+        Consent.gather(from: self) { [weak self] canRequestAds in
             if canRequestAds { Ads.shared.start(); Ads.interstitial.start() }
+            self?.callGame("window.MusterNative && MusterNative.privacyOptions && MusterNative.privacyOptions(\(Consent.privacyOptionsRequired))")
         }
     }
 
@@ -127,6 +132,7 @@ final class GameViewController: UIViewController {
             Task { await Store.shared.loadProducts(); await Store.shared.refreshEntitlements() }
             // Another device may have saved since this one last ran: let the game merge it in.
             if let json = saves.cloudJSON() { callGame("window.MusterNative && MusterNative.cloudSave(\(json))") }
+            callGame("window.MusterNative && MusterNative.privacyOptions && MusterNative.privacyOptions(\(Consent.privacyOptionsRequired))")
         case "showRewardedAd":
             let id = (body["id"] as? NSNumber)?.intValue ?? 0
             Ads.shared.showRewarded(from: self) { [weak self] outcome in

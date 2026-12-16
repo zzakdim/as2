@@ -182,7 +182,7 @@ function scatterDecor(L, paths) {
   }
   // the city gate where the road leaves
   const exit = paths[0].pts.find(q => q[0] < 70 && q[0] > 0) || paths[0].pts[paths[0].pts.length - 1];
-  out.push({x: 46, y: exit[1] - 52, k: 'gate', s: 0.62});
+  out.push({x: 118, y: exit[1] - 52, k: 'gate', s: 0.62}); // clear of the phone's camera cutout
   return out;
 }
 
@@ -330,7 +330,9 @@ class BattleView {
   resize(w, h, dpr) {
     this.dpr = dpr; this.cw = w; this.ch = h;
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr); this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
-    this.K = Math.min(w / W, h / H); this.ox = (w - W * this.K) / 2; this.oy = (h - H * this.K) / 2;
+    // fit the field; if filling the screen instead only crops a sliver, fill it (no thin strips at the edges)
+    const fit = Math.min(w / W, h / H), fill = Math.max(w / W, h / H);
+    this.K = fill / fit < 1.06 ? fill : fit; this.ox = (w - W * this.K) / 2; this.oy = (h - H * this.K) / 2;
     this.rs = Math.max(0.5, Math.min(2.2, Math.round(this.K * dpr * 0.42 * 1.25 * 4) / 4));
     this.brs = Math.max(0.5, Math.min(2.5, Math.round(this.K * dpr * 0.8 * 4) / 4));
     if (this.battle) this.makeBg();

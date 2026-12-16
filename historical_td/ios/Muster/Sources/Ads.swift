@@ -150,7 +150,11 @@ final class AdMobRewardedProvider: NSObject, RewardedAdProvider, FullScreenConte
     /// Google's public test unit. Put your real unit ID in Info.plist under `MusterRewardedAdUnitID`.
     static let testUnitID = "ca-app-pub-3940256099942544/1712485313"
     static var unitIDFromInfoPlist: String {
-        (Bundle.main.object(forInfoDictionaryKey: "MusterRewardedAdUnitID") as? String).flatMap { $0.isEmpty ? nil : $0 } ?? testUnitID
+        #if DEBUG
+        return testUnitID   // Xcode runs show Google's test ads: tapping your own live ads breaks AdMob policy
+        #else
+        return (Bundle.main.object(forInfoDictionaryKey: "MusterRewardedAdUnitID") as? String).flatMap { $0.isEmpty ? nil : $0 } ?? testUnitID
+        #endif
     }
 
     private let adUnitID: String
@@ -208,7 +212,11 @@ final class AdMobRewardedProvider: NSObject, RewardedAdProvider, FullScreenConte
 final class AdMobInterstitialProvider: NSObject, InterstitialAdProvider, FullScreenContentDelegate {
     static let testUnitID = "ca-app-pub-3940256099942544/4411468910"
     static var unitIDFromInfoPlist: String {
-        (Bundle.main.object(forInfoDictionaryKey: "MusterInterstitialAdUnitID") as? String).flatMap { $0.isEmpty ? nil : $0 } ?? testUnitID
+        #if DEBUG
+        return testUnitID   // Xcode runs show Google's test ads: tapping your own live ads breaks AdMob policy
+        #else
+        return (Bundle.main.object(forInfoDictionaryKey: "MusterInterstitialAdUnitID") as? String).flatMap { $0.isEmpty ? nil : $0 } ?? testUnitID
+        #endif
     }
 
     private let adUnitID: String

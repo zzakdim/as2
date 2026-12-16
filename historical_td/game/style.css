@@ -160,6 +160,7 @@ button.danger{border-image-source:var(--plaque-red)}
 #vignette{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(120,10,0,.55));transition:opacity .6s}
 #vignette.on{opacity:1}
 @media (max-width:760px){#banner b{font-size:26px}#banner.boss b{font-size:30px}#banner .bn-rib{min-width:220px;padding:6px 40px 9px}}
+#m-settings .links{margin:6px 0 2px;font-size:15px;text-align:center}#m-settings .links a{color:inherit;font-weight:700}
 #toast{position:absolute;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);border:3px solid transparent;border-image:var(--plaque-dark) 22 fill / 22px stretch;color:var(--chip);padding:6px 16px 10px;z-index:30;font-size:15px}
 #rotate{position:fixed;inset:0;background:var(--wood) 0 0/400px 160px;color:var(--chip);display:grid;place-items:center;font:26px var(--fl);z-index:99}
 @media (prefers-reduced-motion:reduce){.wavebtn .disc,.power.ready,.chest,#hint{animation:none}}
@@ -381,3 +382,8 @@ button.danger{border-image-source:var(--plaque-red)}
   .map-next{left:calc(18% - 10px)}
 }
 .detail .skill i{top:auto;bottom:2px}.detail .skill{padding-right:22px}
+/* small landscape phones: keep the battle setup readable (blurb visible, labels on one line) */
+.panel.muster .blurb{flex-shrink:0;line-height:1.3;min-height:1.3em;padding-bottom:1px}
+.hp{white-space:nowrap;font-size:10.5px;letter-spacing:-.2px}
+.row.go button.big{white-space:nowrap}
+@media (max-height:430px){.row.go button.big{font-size:22px;padding:0 10px 4px}}
