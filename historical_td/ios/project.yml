@@ -50,10 +50,10 @@ targets:
         MusterPrivacyURL: https://zzakdim.github.io/muster/privacy.html
         MusterSupportURL: https://zzakdim.github.io/muster/support.html
         # Google Mobile Ads app ID: Google's public TEST ID until you create the AdMob app.
-        GADApplicationIdentifier: ca-app-pub-3940256099942544~1458002511
+        GADApplicationIdentifier: ca-app-pub-6694593592282571~9468275298
         # Ad units (empty = Google's test units): rewarded bonuses, and the ad break between battles.
-        MusterRewardedAdUnitID: ""
-        MusterInterstitialAdUnitID: ""
+        MusterRewardedAdUnitID: "ca-app-pub-6694593592282571/6702511152"
+        MusterInterstitialAdUnitID: "ca-app-pub-6694593592282571/3390127115"
         # Ad attribution: Google's SKAdNetwork list, from ../ios/skadnetwork-ids.txt (npm run apply writes it).
         SKAdNetworkItems:
           - SKAdNetworkIdentifier: cstr6suwn9.skadnetwork

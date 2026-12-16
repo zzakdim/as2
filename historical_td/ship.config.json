@@ -24,9 +24,9 @@
     "iphoneOnly": true,
     "ads": {
       "enabled": true,
-      "admobAppId": "TODO: AdMob app ID for Muster (ca-app-pub-...~...)",
-      "rewardedAdUnitId": "TODO: AdMob rewarded unit (ca-app-pub-.../...)",
-      "interstitialAdUnitId": "TODO: AdMob interstitial unit (ca-app-pub-.../...)",
+      "admobAppId": "ca-app-pub-6694593592282571~9468275298",
+      "rewardedAdUnitId": "ca-app-pub-6694593592282571/6702511152",
+      "interstitialAdUnitId": "ca-app-pub-6694593592282571/3390127115",
       "skadnetworkFile": "ios/skadnetwork-ids.txt"
     }
   },
@@ -42,7 +42,10 @@
         "price": "4.99",
         "familySharable": true,
         "names": {
-          "en-US": ["Remove Ads", "No ad breaks, free bonuses"]
+          "en-US": [
+            "Remove Ads",
+            "No ad breaks, free bonuses"
+          ]
         }
       }
     ]
