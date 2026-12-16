@@ -2,7 +2,7 @@
   "_comment": "Good Genes shipping settings (shipping-kit). ascAppId is filled in once the app exists in App Store Connect.",
   "appName": "Good Genes",
   "bundleId": "com.bonepile.goodgenes",
-  "ascAppId": "",
+  "ascAppId": "6847947858",
   "xcodeproj": "ios/App/App.xcodeproj",
   "scheme": "App",
   "outputName": "GoodGenes",
