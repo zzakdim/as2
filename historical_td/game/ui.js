@@ -97,8 +97,8 @@ $('b-play').addEventListener('click', () => { S.unlock(); S.play('tap'); showMap
 
 // ------------------------------------------------------------ campaign map
 // Act I runs east along the south; Act II turns back west across the frozen north.
-const NODES = [[185, 432], [350, 352], [565, 432], [745, 350], [930, 430], [1110, 352],
-  [1160, 214], [990, 124], [820, 214], [650, 148], [500, 226], [270, 186]];
+const NODES = [[185, 412], [350, 340], [565, 408], [745, 336], [930, 386], [1110, 340],
+  [1160, 206], [990, 120], [820, 206], [650, 144], [500, 220], [310, 190]];
 function unlockedLevel(i) { return i === 0 || (save.stars[LEVELS[i - 1].id] || 0) > 0; }
 function starPath(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
 // The campaign map: an inked chart on parchment. Drawn once, seeded, then nodes go on top.

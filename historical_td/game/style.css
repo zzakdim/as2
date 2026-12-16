@@ -382,3 +382,8 @@ button.danger{border-image-source:var(--plaque-red)}
   .map-next{left:calc(18% - 10px)}
 }
 .detail .skill i{top:auto;bottom:2px}.detail .skill{padding-right:22px}
+/* small landscape phones: keep the battle setup readable (blurb visible, labels on one line) */
+.panel.muster .blurb{flex-shrink:0;line-height:1.3;min-height:1.3em;padding-bottom:1px}
+.hp{white-space:nowrap;font-size:10.5px;letter-spacing:-.2px}
+.row.go button.big{white-space:nowrap}
+@media (max-height:430px){.row.go button.big{font-size:22px;padding:0 10px 4px}}
