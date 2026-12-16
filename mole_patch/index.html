@@ -97,6 +97,15 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .home .btn.daily .streak { font-weight: 800; }
 .progress { color: var(--muted); font-weight: 800; font-size: .9rem; font-variant-numeric: tabular-nums; margin: 0; }
 .progress:not(:empty) { background: var(--panel); border-radius: 999px; padding: 4px 12px; } /* stays readable where it meets the fence */
+.rankline { margin: 0; font-weight: 800; font-size: .95rem; color: var(--ink); }
+.home .rankline { background: var(--panel); border-radius: 999px; padding: 4px 12px; margin-top: -10px; }
+.card .rankline { margin: -4px 0 4px; }
+.rankline.pop { animation: rankpop .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes rankpop { from { transform: scale(.85); opacity: 0; } }
+.invite { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border: 2px solid var(--line); border-radius: 999px; color: var(--ink);
+  font: inherit; font-weight: 800; font-size: .95rem; padding: 7px 16px; min-height: 40px; cursor: pointer; }
+.invite svg { width: 18px; height: 18px; }
+.invite:active { transform: scale(.96); }
 
 /* ---- level select ---- */
 .levels { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
@@ -335,10 +344,12 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   .card { padding: 14px 18px; gap: 7px; }
   .overlay.many .card > svg { display: none; } /* three buttons: drop the mole so the card fits */
   .home { gap: 12px; }
+  .home .rankline { margin-top: -6px; }
   .home .stack { gap: 8px; }
   .home .btn { padding-block: 8px; }
   .card svg { width: 60px; height: 60px; }
 }
+@media (max-height: 600px) { .home-art { width: min(62vw, 230px, 22vh); } .home { gap: 10px; } .home .tag { font-size: .85rem; } }
 @media (max-width: 380px) { .rules div { font-size: .76rem; } .board { gap: 3px; } header h1 { font-size: 1.45rem; } .tool { font-size: .72rem; } }
 /* tablets: same layout, scaled up so the board fills the screen */
 @media (min-width: 760px) and (min-height: 900px) {
@@ -488,6 +499,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     <button class="btn ghost" id="openLevels" type="button">Choose a level</button>
   </div>
   <div class="progress" id="progress"></div>
+  <p class="rankline" id="homeRank" hidden></p>
+  <button class="invite" id="invite" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>Invite a friend</button>
 </section>
 
 <section class="levels" id="levels" hidden>
@@ -564,6 +577,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
         <div class="kept" id="ovKept" hidden></div>
         <span class="newbest" id="ovBest" hidden>New best</span>
         <p id="ovText"></p>
+        <p class="rankline" id="ovRank" hidden></p>
         <div class="btns" id="ovBtns"></div>
       </div>
     </div>
@@ -707,18 +721,67 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   function dailyShareText(key) {
     const r = progress.daily[key], n = dailyBoard(key).n, streak = key === dayKey() ? dailyStreak() : 0;
     return `Mole Patch Daily · ${dayLabel(key)}\n🌱 ${n}×${n} in ${fmtTime(r.secs)} ${"❤️".repeat(r.lives)}${"🤍".repeat(LIVES - r.lives)}` +
-      (streak > 1 ? `\n🔥 ${streak}-day streak` : "") + `\n${APP_URL}`;
+      (streak > 1 ? `\n🔥 ${streak}-day streak` : "") + (rankFor(`daily:${key}`)?.top ? `\n🏅 Top ${rankFor(`daily:${key}`).top}% today` : "") + `\n${APP_URL}`;
+  }
+  // The home screen's "Invite a friend": the App Store link, with today's Daily Patch time as a challenge once it's solved.
+  function inviteText() {
+    const today = progress.daily[dayKey()];
+    return today
+      ? `I found all the moles in today's Mole Patch Daily in ${fmtTime(today.secs)} 🌱 Can you beat me?\n${APP_URL}`
+      : `Try Mole Patch, a cozy logic puzzle: work out where the moles hide in the garden beds, no guessing 🌱 There's a new Daily Patch every day.\n${APP_URL}`;
   }
   // The phone's share sheet in the app (Capacitor Share), the Web Share API in a browser, else copy to the clipboard.
-  async function shareText(text) {
+  async function shareText(text, kind = "daily") {
     const P = Native.plugins;
-    track("share_open", { kind: "daily" });
+    track("share_open", { kind });
     try {
-      if (Native.isNative && P.Share) { const r = await P.Share.share({ text, dialogTitle: "Share your result" }); track("share_done", { kind: "daily", activity: r?.activityType || "" }); return; }
-      if (navigator.share) { await navigator.share({ text }); track("share_done", { kind: "daily", activity: "web" }); return; }
-    } catch (e) { if (e?.name === "AbortError" || /cancel/i.test(e?.message || "")) { track("share_cancel", { kind: "daily" }); return; } }
-    try { await navigator.clipboard.writeText(text); say("Result copied. Paste it anywhere to share."); }
-    catch { say("Sharing isn't available here."); }
+      if (Native.isNative && P.Share) { const r = await P.Share.share({ text, dialogTitle: kind === "invite" ? "Invite a friend" : "Share your result" }); track("share_done", { kind, activity: r?.activityType || "" }); return; }
+      if (navigator.share) { await navigator.share({ text }); track("share_done", { kind, activity: "web" }); return; }
+    } catch (e) { if (e?.name === "AbortError" || /cancel/i.test(e?.message || "")) { track("share_cancel", { kind }); return; } }
+    const done = kind === "invite" ? "Invite copied. Paste it to a friend." : "Result copied. Paste it anywhere to share.";
+    const note = msg => { if (view === "game") return say(msg); const b = $("invite"), label = b.lastChild; label.textContent = msg; clearTimeout(note.t); note.t = setTimeout(() => { label.textContent = "Invite a friend"; }, 2600); };
+    try { await navigator.clipboard.writeText(text); note(kind === "invite" ? "Invite copied, paste it to a friend" : done); }
+    catch { note("Sharing isn't available here"); }
+  }
+
+  // ---------- private ranking: "You're in the top 12% of players!" ----------
+  // Each score goes to our own analytics Worker (as2/analytics, POST /rank) under the anonymous install hash, and only
+  // this player's standing comes back: no names, no list of other players. Boards: "levels" (levels cleared) and
+  // "daily:<day>" (today's Daily Patch time). Until the Worker is live, or with too few players on a board, there is
+  // no ranking and the cards fall back to the player's own records. The last answer is kept so home shows it offline.
+  const rankFor = board => progress.ranks?.[board] || null;
+  function rankText(r, daily) {
+    if (!r || r.top == null) return "";
+    if (r.top <= 50) return `You're in the top ${r.top}% of ${daily ? "today's players" : "players"}!`;
+    if (r.beat >= 5) return daily ? `Faster than ${r.beat}% of today's players` : `You've cleared more levels than ${r.beat}% of players`;
+    return "";
+  }
+  async function submitRank(board, score) {
+    if (!analytics?.rank || !analytics.rankEnabled) return null;
+    const r = await analytics.rank(board, score);
+    if (!r) return null;
+    progress.ranks = progress.ranks || {};
+    progress.ranks[board] = { ...r, at: Date.now() };
+    for (const k of Object.keys(progress.ranks).filter(k => k.startsWith("daily:")).sort().slice(0, -7)) delete progress.ranks[k]; // keep a week
+    saveProgress();
+    if (r.top != null) track("rank_seen", { board: board.split(":")[0], top: r.top, players: r.players });
+    return r;
+  }
+  const levelsCleared = () => Object.keys(progress.best).filter(l => +l > 0 && cleared(+l)).length;
+  function refreshLevelRank(force) {
+    const n = levelsCleared(), last = rankFor("levels");
+    if (!n || (!force && last && Date.now() - last.at < 12 * 3600e3)) return;
+    submitRank("levels", n).then(r => { if (r && view === "home") renderHome(); });
+  }
+  // Fallback while there's no ranking: the player's own record on boards of the same size.
+  function dailyRecordText(key) {
+    const r = progress.daily[key], n = dailyBoard(key).n;
+    const others = Object.keys(progress.daily).filter(k => k !== key && dailyBoard(k).n === n).map(k => progress.daily[k].secs);
+    return others.length && r.secs < Math.min(...others) ? `Your fastest ${n}×${n} Daily Patch yet!` : "";
+  }
+  function showRankLine(el, text) {
+    el.textContent = text; el.hidden = !text;
+    if (text) replay(el, "pop");
   }
 
   // ---------- daily reminders (iOS local notifications): one a day at the player's usual hour, skipping solved days ----------
@@ -1014,6 +1077,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     const before = progress.best[S.level] || 0, improved = before > 0 && S.lives > before;
     track("level_win", { ...runStats(), _value: S.elapsed, firstClear: before === 0, improved });
     progress.best[S.level] = Math.max(before, S.lives); saveProgress(); countWinForAds();
+    if (before === 0) refreshLevelRank(true);
     const wave = calm.matches ? 0 : 380 + S.n * 60;
     if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
       const c = m.parentElement; m.style.setProperty("--wd", `${+c.dataset.y * 60}ms`); m.classList.add("cheer");
@@ -1039,6 +1103,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     progress.remindHour = Math.min(20, Math.max(8, new Date().getHours())); saveProgress(); Remind.sync();
     const offerRemind = Native.isNative && !!Native.plugins.LocalNotifications && !settings.remind && !progress.remindAsked;
     track("daily_win", { ...runStats(), _value: used, day: key, today: key === dayKey(), firstSolve: !prev, improved, streak: dailyStreak() });
+    // the best time of the day goes to the ranking; the card shows it as soon as the answer comes back
+    const ranked = submitRank(`daily:${key}`, progress.daily[key].secs);
     const wave = calm.matches ? 0 : 380 + S.n * 60;
     if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
       const c = m.parentElement; m.style.setProperty("--wd", `${+c.dataset.y * 60}ms`); m.classList.add("cheer");
@@ -1051,9 +1117,10 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
         [["Share", () => shareText(dailyShareText(key)), false, true],
          ...(offerRemind ? [["Remind me", askRemind, true, true]] : []),
          ["Home", afterAd(game, () => showView("home")), true]],
-        { kept: S.lives, best: improved });
+        { kept: S.lives, best: improved, rank: rankText(rankFor(`daily:${key}`), true) || dailyRecordText(key) });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
+      ranked.then(r => { const t = rankText(r, true); if (t && S === game && !$("overlay").hidden) showRankLine($("ovRank"), t); });
     }, wave);
   }
   // the soft ask, from the first Daily Patch win card; iOS asks for permission only if the player says yes here
@@ -1079,6 +1146,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     kept.innerHTML = kept.hidden ? "" : Array.from({ length: LIVES }, (_, i) =>
       `<svg class="${i < extra.kept ? "" : "off"}" style="--hd:${.15 + i * .14}s" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
     kept.setAttribute("aria-label", `${extra.kept} of ${LIVES} hearts kept`);
+    $("ovRank").textContent = extra.rank || ""; $("ovRank").hidden = !extra.rank;
     const box = $("ovBtns"); box.innerHTML = "";
     btns.forEach(([label, fn, ghost, keep]) => { // keep: the card stays up (Share)
       const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (ghost ? " ghost" : "");
@@ -1341,6 +1409,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   $("openLevels").onclick = () => { Sfx.play("ui"); showView("levels"); };
   $("play").onclick = () => { showView("game"); newGame(nextLevel()); };
   $("daily").onclick = () => { showView("game"); newGame(dayKey()); };
+  $("invite").onclick = () => { Sfx.play("ui"); shareText(inviteText(), "invite"); };
   // a new day can start while the app sits in the background
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) Remind.sync(); // plan reminders from the latest state
@@ -1383,13 +1452,13 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     const ver = ($("appVersion").textContent.match(/[\d.]+/) || [""])[0];
     analytics = window.MP.Analytics.create({
       version: ver || "web", testMode: () => !Native.isNative,
-      onResume: () => track("app_open", { resumed: true }),
+      onResume: () => { track("app_open", { resumed: true }); refreshLevelRank(); },
       // sent with every signal, so any event can be split by how far along the player is
       context: () => ({ levelsCleared: Object.keys(progress.best).filter(l => progress.best[l] > 0).length, nextLevel: nextLevel(),
         dailies: Object.keys(progress.daily).length, dailyStreak: dailyStreak(), look: settings.classic ? "classic" : "garden" }),
     });
   } catch { }
-  setTimeout(() => track("app_open", { firstBoot }), 0); // once the helpers below exist, so it carries the context
+  setTimeout(() => { track("app_open", { firstBoot }); refreshLevelRank(); }, 0); // once the helpers below exist, so it carries the context
   const cleared = l => (progress.best[l] || 0) > 0;
   const unlocked = l => l <= 1 || cleared(l - 1);
   const isFirstGame = () => S?.level === 1 && !cleared(1); // first-time help on Level 1
@@ -1415,6 +1484,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     const n = nextLevel(), done = Object.keys(progress.best).filter(l => +l > 0 && cleared(+l)).length;
     $("playSub").textContent = `Level ${n} · ${levelInfo(n).world.name}`;
     $("progress").textContent = done ? `${done} of ${LAST_LEVEL} levels cleared` : "";
+    const rt = done ? rankText(rankFor("levels"), false) : "", line = rt ? `🏅 ${rt}` : "";
+    if (line !== $("homeRank").textContent) showRankLine($("homeRank"), line);
     const today = progress.daily[dayKey()], streak = dailyStreak();
     $("daily").classList.toggle("done", !!today);
     $("daily").hidden = !cleared(2); // after two levels teach the rules
