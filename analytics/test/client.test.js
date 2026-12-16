@@ -85,3 +85,22 @@ test('offline events wait; refused ones are dropped', async () => {
   await a.flush();
   assert.equal(a._queue().length, 0);
 });
+
+test('rank sends one anonymous score and returns only the standing', async () => {
+  const sent = [];
+  const r = HomeAnalytics.create({
+    app: 'molepatch', endpoint: 'https://stats.test/e', storage: memStore(), install: { id: 'install-1', since: Date.now() },
+    fetch: async (url, init) => { sent.push({ url, body: JSON.parse(init.body) }); return { ok: true, json: async () => ({ players: 120, top: 7, beat: 92 }) }; },
+  });
+  assert.deepEqual(await r.rank('daily:2026-12-16', 143), { players: 120, top: 7, beat: 92 });
+  assert.equal(sent[0].url, 'https://stats.test/rank');
+  assert.deepEqual(Object.keys(sent[0].body).sort(), ['app', 'board', 'score', 'test', 'user']);
+  assert.match(sent[0].body.user, /^[0-9a-f]{64}$/);
+
+  const off = HomeAnalytics.create({ app: 'molepatch', endpoint: '', storage: memStore(), fetch: async () => { throw new Error('no'); } });
+  assert.equal(await off.rank('levels', 3), null);
+  const down = HomeAnalytics.create({ app: 'molepatch', endpoint: 'https://stats.test/e', storage: memStore(), fetch: async () => { throw new Error('offline'); } });
+  assert.equal(await down.rank('levels', 3), null);
+  const refused = HomeAnalytics.create({ app: 'molepatch', endpoint: 'https://stats.test/e', storage: memStore(), fetch: async () => ({ ok: false, status: 400 }) });
+  assert.equal(await refused.rank('levels', 3), null);
+});

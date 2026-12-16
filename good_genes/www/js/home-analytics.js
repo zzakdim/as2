@@ -132,7 +132,33 @@
       hiddenAt = 0;
     });
     if (queue.length) schedule();
-    return { track, flush, enabled: !!endpoint, _queue: () => queue };
+
+    // Private ranking: sends one score for a board (e.g. 'daily:2026-12-16', 'levels') with the same anonymous
+    // install hash, and resolves to where it stands, { players, top, beat } (top: "top 12%"; null while the
+    // board has too few players), or null when there is no endpoint, no network or the Worker says no.
+    // Nobody else's score ever comes back. See as2/analytics/worker/src/rank.js.
+    async function rank(board, score) {
+      if (!endpoint || !app || !doFetch) return null;
+      let test = false;
+      try { test = !!(o.testMode && o.testMode()); } catch (err) { /* treat as real */ }
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const stop = ctl ? setTimeout(() => ctl.abort(), 8000) : null;
+      try {
+        const res = await doFetch(endpoint.replace(/\/e$/, '/rank'), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
+          body: JSON.stringify({ app, user: await user, board, score, test }),
+        });
+        if (!res.ok) return null;
+        const r = await res.json();
+        return r && typeof r.players === 'number' ? { players: r.players, top: r.top ?? null, beat: r.beat ?? null } : null;
+      } catch (e) {
+        return null; // offline or timed out: the game keeps what it showed before
+      } finally {
+        if (stop) clearTimeout(stop);
+      }
+    }
+
+    return { track, flush, rank, enabled: !!endpoint, _queue: () => queue };
   }
 
   root.HomeAnalytics = { create };

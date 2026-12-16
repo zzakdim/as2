@@ -8,6 +8,7 @@ in the game: daily players, retention, level funnels, any event split by any of 
 ```
 games ──POST /e──▶ game-stats Worker ──▶ D1 (events table)
                         │
+games ──POST /rank──▶ game-stats Worker ──▶ D1 (scores table) ──▶ "top 12%" back to that player only
 you ──GET /──────────▶ dashboard (asks for DASHBOARD_KEY) ──GET /api/*──▶ D1
 ```
 
@@ -31,6 +32,7 @@ Cloudflare as a second processor before the endpoint goes live (wording below).
 |---|---|
 | `worker/src/index.js` | Worker: `POST /e` ingest, `GET /` dashboard, `GET /api/*` queries, daily clean-up |
 | `worker/src/ingest.js` | Validates and trims a batch (pure, tested) |
+| `worker/src/rank.js` | Private rankings: boards per game, score checks, "top X%" (pure checks + SQL, tested) |
 | `worker/src/queries.js` | Dashboard SQL: daily players, retention cohorts, event types, breakdowns |
 | `worker/src/dashboard.html` | The dashboard page (no data in it; asks for the key) |
 | `worker/schema.sql` | D1 table and indexes |
@@ -42,6 +44,17 @@ How the games use it: Pup Blast and Mole Patch's `analytics.js` create a `HomeAn
 and forward every event (reusing the install's start day). Good Genes calls it directly (`track()` in
 `game.js`). Magic Boba and Kindred send to both through `FanOutSink`; Muster only to ours.
 **While `ENDPOINT` is empty (as committed), nothing is stored or sent**, so this is safe to ship before setup.
+
+## Private rankings ("You're in the top 12% of players!")
+
+`POST /rank` takes one score for a board and answers only where it stands: `{ players, top, beat }`. Nobody can
+read a list of players or anyone else's score, so there is no public leaderboard. Each install keeps one row per
+board at its best score (same anonymous install hash as the events). `top` stays `null` until a board has 10
+players. Boards are declared per game in `rank.js` (`BOARDS`); today only Mole Patch: `levels` (levels cleared,
+refreshed at most every 12 hours) and `daily:<day>` (Daily Patch solve time, accepted only for today ±1 day,
+deleted after 45 days). The JS client's `rank(board, score)` resolves `null` while the endpoint is empty, so the
+game falls back to the player's own records until the Worker is live. Nothing to set up beyond the steps below:
+`npm run db:init` creates the `scores` table too (run it again on a database made before rankings existed).
 
 ## One-time setup (needs a Cloudflare account)
 

@@ -24,3 +24,17 @@ CREATE TABLE IF NOT EXISTS events (
 -- Two indexes only: each one adds a row write per event on D1's free tier.
 CREATE INDEX IF NOT EXISTS events_app_day ON events (app, day, type);
 CREATE INDEX IF NOT EXISTS events_app_user ON events (app, user, day);
+
+-- Private rankings ("You're in the top 12% of players!"): each install's best score per board, so a game
+-- can tell a player where they stand without ever showing anyone else's name or score.
+-- `user` is the same anonymous install hash as above. One row per install and board, kept at its best.
+CREATE TABLE IF NOT EXISTS scores (
+  app TEXT NOT NULL,          -- game slug
+  board TEXT NOT NULL,        -- e.g. daily:2026-12-16 (one Daily Patch) or levels (levels cleared)
+  user TEXT NOT NULL,         -- anonymous install hash
+  score REAL NOT NULL,        -- the install's best (lower or higher is better per board, see src/rank.js)
+  day TEXT NOT NULL,          -- UTC day of the last update, for clean-up
+  test INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (app, board, user)
+);
+CREATE INDEX IF NOT EXISTS scores_rank ON scores (app, board, test, score);

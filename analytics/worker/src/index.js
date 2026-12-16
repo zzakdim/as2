@@ -3,6 +3,7 @@
 //
 //   POST /e            a batch of events from a game (see src/ingest.js); open to the games, no key
 //   GET  /             the dashboard page (holds no data itself)
+//   POST /rank         one score for a private ranking; answers only "top X%" (see src/rank.js)
 //   GET  /api/...      the dashboard's queries; need the DASHBOARD_KEY secret as a Bearer token
 //
 // Privacy: nothing identifying is stored. No IP address, no location from the IP, no ad ID; the install
@@ -10,6 +11,7 @@
 
 import { normalize, COLUMNS, LIMITS, dayOf } from './ingest.js';
 import * as Q from './queries.js';
+import * as R from './rank.js';
 import dashboard from './dashboard.html';
 
 const CORS = {
@@ -44,6 +46,17 @@ async function ingest(request, env) {
   const stmt = env.DB.prepare(sql);
   await env.DB.batch(rows.map((r) => stmt.bind(...COLUMNS.map((c) => r[c]))));
   return json({ ok: true, stored: rows.length }, 200, CORS);
+}
+
+async function rank(request, env) {
+  const text = await request.text();
+  if (text.length > 2048) return json({ error: 'too large' }, 413, CORS);
+  let body;
+  try { body = JSON.parse(text); } catch (e) { return json({ error: 'bad json' }, 400, CORS); }
+  const now = Date.now();
+  const s = R.checkScore(body, appsOf(env), now);
+  if (s.error) return json({ error: s.error }, 400, CORS);
+  return json(await R.submit(env.DB, s, now), 200, CORS);
 }
 
 async function api(url, request, env) {
@@ -87,6 +100,11 @@ export default {
       if (request.method === 'POST') return ingest(request, env);
       return json({ error: 'method' }, 405, CORS);
     }
+    if (url.pathname === '/rank') {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+      if (request.method === 'POST') return rank(request, env);
+      return json({ error: 'method' }, 405, CORS);
+    }
     if (url.pathname.startsWith('/api/') && request.method === 'GET') return api(url, request, env);
     if (url.pathname === '/' && request.method === 'GET') {
       return new Response(dashboard, {
@@ -101,9 +119,10 @@ export default {
     return new Response('Not found', { status: 404 });
   },
 
-  // Daily: drop events older than KEEP_DAYS so the database stays small.
+  // Daily: drop events older than KEEP_DAYS, and old Daily boards' scores, so the database stays small.
   async scheduled(event, env) {
     const keep = Math.max(parseInt(env.KEEP_DAYS || '400', 10) || 400, 30);
     await env.DB.prepare('DELETE FROM events WHERE day < ?1').bind(dayOf(Date.now() - keep * 86400000)).run();
+    await env.DB.prepare(R.cleanupSql()).bind(R.cleanupDay(Date.now())).run();
   },
 };

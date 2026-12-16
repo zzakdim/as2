@@ -175,7 +175,9 @@
     // Send what's waiting when the app goes to the background.
     if (root.document) root.document.addEventListener('visibilitychange', () => { if (root.document.visibilityState === 'hidden') flush(true); });
     if (queue.length) schedule();
-    return { track, flush, installedAt: rec.since, installId: rec.id };
+    // Private "top X%" ranking through our own Worker (home-analytics.js); null until that is live.
+    const rank = (board, score) => (home && home.rank ? home.rank(board, score).catch(() => null) : Promise.resolve(null));
+    return { track, flush, rank, rankEnabled: !!(home && home.enabled), installedAt: rec.since, installId: rec.id };
   }
 
   root.MP = root.MP || {};
