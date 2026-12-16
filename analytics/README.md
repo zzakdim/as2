@@ -52,11 +52,21 @@ read a list of players or anyone else's score, so there is no public leaderboard
 board at its best score (same anonymous install hash as the events). `top` stays `null` until a board has 10
 players. Boards are declared per game in `rank.js` (`BOARDS`); today only Mole Patch: `levels` (levels cleared,
 refreshed at most every 12 hours) and `daily:<day>` (Daily Patch solve time, accepted only for today ±1 day,
-deleted after 45 days). The JS client's `rank(board, score)` resolves `null` while the endpoint is empty, so the
-game falls back to the player's own records until the Worker is live. Nothing to set up beyond the steps below:
+deleted after 45 days). The JS client's `rank(board, score)` resolves `null` while the endpoint is empty or the
+Worker can't answer, so the game falls back to the player's own records. Nothing to set up beyond the steps below:
 `npm run db:init` creates the `scores` table too (run it again on a database made before rankings existed).
 
-## One-time setup (needs a Cloudflare account)
+## Live setup (done 2026-12-16)
+
+- Worker `game-stats` on Lin's Cloudflare account: https://game-stats.bonepile-games.workers.dev/ (dashboard), `/e` (ingest).
+  The account's workers.dev name was changed from the email-based default to `bonepile-games`.
+- D1 database `game-stats` (id in `wrangler.toml`), daily clean-up cron 04:17 UTC.
+- The dashboard key (`DASHBOARD_KEY` secret) was given to Lin in the project thread; it is not in the repo.
+- Deployed through the Cloudflare connector (API upload of the files in `worker/src`, `rank.js` included). To redeploy from a
+  computer instead: `npx wrangler login && npm run deploy` in `worker/` (keep the secret; wrangler doesn't touch it).
+- The clients' endpoint is set, so each game sends events from its next build on.
+
+## Setting it up again from scratch (needs a Cloudflare account)
 
 1. Sign up at dash.cloudflare.com (free plan, no card needed).
 2. On the Mac, in `as2/analytics/worker`:

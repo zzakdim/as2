@@ -8,11 +8,11 @@ compatibility_date = "2025-12-01"
 APPS = "pupblast,molepatch,magicboba,kindred,muster,goodgenes"
 KEEP_DAYS = "400"
 
-# Filled in by `npx wrangler d1 create game-stats` (see README).
+# Created 2026-12-16 (see README).
 [[d1_databases]]
 binding = "DB"
 database_name = "game-stats"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "c19f3a81-b755-458d-8569-b29bc1a1c896"
 
 # Daily clean-up of events older than KEEP_DAYS.
 [triggers]

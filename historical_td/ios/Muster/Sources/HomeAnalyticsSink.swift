@@ -16,7 +16,7 @@ import UIKit
 /// Events arrive on the main thread (WKScriptMessageHandler, AppDelegate) and everything here runs there.
 final class HomeAnalyticsSink: AnalyticsSink {
     /// The Worker's ingest URL, e.g. https://game-stats.<account>.workers.dev/e (see as2/analytics/README.md).
-    static let endpoint = ""
+    static let endpoint = "https://game-stats.bonepile-games.workers.dev/e"
 
     static var isEnabled: Bool { !endpoint.isEmpty }
 
@@ -55,7 +55,8 @@ final class HomeAnalyticsSink: AnalyticsSink {
 
         var rec = defaults.dictionary(forKey: installKey) ?? [:]
         if (rec["id"] as? String) == nil {
-            let old = reuseInstallKey.flatMap { defaults.dictionary(forKey: $0) } ?? [:]
+            let store = defaults // a closure can't capture self until every property is set
+            let old = reuseInstallKey.flatMap { store.dictionary(forKey: $0) } ?? [:]
             rec = [
                 "id": (old["id"] as? String) ?? UUID().uuidString,
                 "since": (old["since"] as? Double) ?? Date().timeIntervalSince1970,
