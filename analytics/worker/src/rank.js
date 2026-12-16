@@ -51,14 +51,14 @@ export async function submit(db, s, now) {
   const keep = s.rule.lower ? 'MIN' : 'MAX';
   await db.prepare(
     `INSERT INTO scores (app, board, user, score, day, test) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-     ON CONFLICT (app, board, user) DO UPDATE SET score = ${keep}(score, excluded.score), day = excluded.day, test = excluded.test`,
+     ON CONFLICT (app, board, test, user) DO UPDATE SET score = ${keep}(score, excluded.score), day = excluded.day`,
   ).bind(s.app, s.board, s.user, s.score, dayOf(now), s.test).run();
   const better = s.rule.lower ? '<' : '>';
   const { results } = await db.prepare(
     `SELECT COUNT(*) AS players,
             SUM(CASE WHEN score ${better} me.best THEN 1 ELSE 0 END) AS ahead,
             SUM(CASE WHEN score = me.best THEN 1 ELSE 0 END) AS tied
-       FROM scores, (SELECT score AS best FROM scores WHERE app = ?1 AND board = ?2 AND user = ?3) AS me
+       FROM scores, (SELECT score AS best FROM scores WHERE app = ?1 AND board = ?2 AND test = ?4 AND user = ?3) AS me
       WHERE app = ?1 AND board = ?2 AND test = ?4`,
   ).bind(s.app, s.board, s.user, s.test).all();
   return standing(results[0] || {});

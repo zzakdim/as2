@@ -45,6 +45,10 @@ test('daily times: faster is better, each install keeps its best, test data apar
   assert.deepEqual(await send(20, 105), { players: 20, top: 5, beat: 95 }); // the test score isn't counted
   const rows = db.raw.prepare("SELECT COUNT(*) AS n FROM scores WHERE user = ?").get(U(20));
   assert.equal(rows.n, 1);
+  // the same install in test mode gets its own row and doesn't touch the real one
+  await send(20, 60, { test: true });
+  assert.deepEqual(await send(20, 105), { players: 20, top: 5, beat: 95 });
+  assert.equal(db.raw.prepare("SELECT score FROM scores WHERE user = ? AND test = 0").get(U(20)).score, 105);
 });
 
 test('levels cleared: more is better; a small board gives no ranking yet', async () => {

@@ -35,6 +35,6 @@ CREATE TABLE IF NOT EXISTS scores (
   score REAL NOT NULL,        -- the install's best (lower or higher is better per board, see src/rank.js)
   day TEXT NOT NULL,          -- UTC day of the last update, for clean-up
   test INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (app, board, user)
+  PRIMARY KEY (app, board, test, user)  -- test and real scores never mix
 );
 CREATE INDEX IF NOT EXISTS scores_rank ON scores (app, board, test, score);
