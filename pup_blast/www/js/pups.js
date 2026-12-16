@@ -311,7 +311,7 @@
         `<path d="M32 24 C46 19 74 19 88 24 L88 31 C74 26 46 26 32 31 Z" fill="#fbf4ea"/></g>` +
         `<path d="M46 14 C49 18 50 21 50 24 M60 11 V22 M74 14 C71 18 70 21 70 24" stroke="#b8303a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
         `<path d="M38 26.5 v3 M44 25 v3 M50 24 v3 M56 23.5 v3 M62 23.5 v3 M68 24 v3 M74 25 v3 M80 26 v3" stroke="#d8cdbd" stroke-width="1.4" stroke-linecap="round"/>` +
-        `<circle cx="60" cy="7" r="6.5" fill="#ffffff" stroke="#c9bfae" stroke-width="1.4"/><circle cx="58" cy="5" r="2" fill="#fff" opacity=".9"/>`;
+        `<circle cx="60" cy="10" r="5.8" fill="#ffffff" stroke="#c9bfae" stroke-width="1.4"/><circle cx="58.2" cy="8.2" r="1.8" fill="#fff" opacity=".9"/>`;
       case 'halo': return `<ellipse cx="60" cy="8" rx="20" ry="5" fill="none" stroke="#ffe680" stroke-width="4"/>`;
       default: return '';
     }
