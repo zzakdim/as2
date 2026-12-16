@@ -82,7 +82,7 @@
   devUnlockAll();
 
   // Anonymous play statistics (TelemetryDeck). Browser previews and developer mode count as test data.
-  const APP_VERSION = '1.7'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
+  const APP_VERSION = '1.8'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
   const analytics = Analytics.create({
     version: APP_VERSION,
     testMode: () => !native || dev(),
@@ -319,7 +319,7 @@
     $('#home-buddy-caption').innerHTML = `<b>${pup.name}</b> ${stars(pup.rarity)}<br><span><b class="perk">${powerOf(pup).name}</b> · ${n} ${chargeWord(n, pup)} per game</span><br><span class="bond-line">♥ <span>${bondText(pup.id)}</span></span>`;
     $('#home-best').textContent = state.best.toLocaleString();
     const nextLvl = nextLevel();
-    $('#play-sub').textContent = nextLvl ? `${Levels.WORLDS.find((w) => w.id === nextLvl.world).name} ${nextLvl.n}` : 'All levels cleared';
+    $('#play-sub').innerHTML = nextLvl ? `<span>${Levels.WORLDS.find((w) => w.id === nextLvl.world).name}</span> <span>${nextLvl.n}</span>` : 'All levels cleared'; // two pieces, so the world name gets translated
     $('#kennel-count').textContent = `${Object.keys(state.pups).length}/${kennelRoster().length}`;
     renderEventCard();
     const badge = $('#gacha-badge');
@@ -1143,6 +1143,8 @@
     const lvl = run.lvl;
     const isBest = !lvl && g.score > state.best;
     const bones = runBones();
+    if (run.eventAtEnd === undefined) run.eventAtEnd = evLive(); // snowflakes go by when the game ended, not when it's collected
+    const evEnd = run.eventAtEnd;
     const got = lvl ? Levels.starsForScore(lvl, g.score) : 0;
     const t = lvl ? Levels.starsFor(lvl) : null;
     const nextMilestone = !lvl && MILESTONES.find(([m]) => !state.endless.milestones.includes(m) && g.score < m);
@@ -1157,7 +1159,7 @@
     const sheet = openModal(`
       ${head}
       ${bones > 0 ? `<p class="go-bones">${BONE_SVG}<span>+${bones.toLocaleString()}</span> ${bones === 1 ? 'bone' : 'bones'}</p>` : ''}
-      ${evLive() && g.linesCleared > 0 ? `<p class="go-flakes">${FLAKE_SVG}<span>+${g.linesCleared * evLive().perLine}</span> ${evLive().perLine * g.linesCleared === 1 ? 'snowflake' : 'snowflakes'}</p>` : ''}
+      ${evEnd && g.linesCleared > 0 ? `<p class="go-flakes">${FLAKE_SVG}<span>+${g.linesCleared * evEnd.perLine}</span> ${evEnd.perLine * g.linesCleared === 1 ? 'snowflake' : 'snowflakes'}</p>` : ''}
       <div class="stack">
         ${run.revived || run.perfect || !state.tutorial.done ? '' : '<button type="button" class="btn ad" data-act="revive"><span class="ad-chip">AD</span>Keep playing</button>'}
         ${run.doubled || bones <= 0 || !state.tutorial.done ? '' : `<button type="button" class="btn ad alt" data-act="double"><span class="ad-chip">AD</span>Double to ${(bones * 2).toLocaleString()} bones</button>`}
@@ -1186,7 +1188,7 @@
         act.disabled = false;
         if (ok && run === thisRun && !run.revived) {
           state.ads.rewardedToday++;
-          run.revived = true; run.over = false; run.stuckWithPower = false; run.gaveUp = false;
+          run.revived = true; run.over = false; run.stuckWithPower = false; run.gaveUp = false; run.eventAtEnd = undefined;
           clearAim(); run.targeting = false;
           Core.revive(run.game);
           closeModal();
@@ -1276,7 +1278,7 @@
     const summary = lvl ? recordLevel(lvl, g.score) : null;
     const milestones = lvl ? [] : payMilestones(g.score);
     const bondNotes = gainBond(run.pup, g.score);
-    const evNotes = earnFlakes(g.linesCleared);
+    const evNotes = earnFlakes(g.linesCleared, run.eventAtEnd === undefined ? evLive() : run.eventAtEnd); // a quit run has no result sheet
     submitScores(lvl, g.score);
     if (summary) summary.rewards.push(...bondNotes, ...evNotes);
     track('run_end', { _value: g.score, score: g.score, bones, revived: run.revived, doubled: run.doubled, level: lvl ? lvl.id : 'endless', stars: summary ? summary.got : null,
@@ -2195,11 +2197,12 @@
   $('#event-card').addEventListener('click', () => { Audio.unlock(); openEvent(); });
 
   // Snowflakes for a finished run. Returns lines for the result sheet (a "+N" line, then a "reward ready" note).
-  function earnFlakes(lines) {
-    const ev = evLive();
+  // `ev` is the event that was live when the game ended (run.eventAtEnd), so a result sheet left open
+  // across the start or end still pays the way it showed.
+  function earnFlakes(lines, ev) {
     if (!ev) return [];
     const before = Event.claimable(state, ev).length;
-    const n = Event.earn(state, ev, lines, Date.now(), evForce());
+    const n = Event.earn(state, ev, lines, Date.now(), 'live');
     if (!n) return [];
     track('event_points', { event: ev.id, _value: n, total: Event.record(state, ev).pts });
     const out = [`+${n} ${n === 1 ? 'snowflake' : 'snowflakes'}`];
