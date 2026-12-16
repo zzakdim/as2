@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moglings</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top"><p class="logo">Mog<span>lings</span></p><div id="hud"></div><button class="help snd" data-act="snd" aria-label="Sound" aria-pressed="true">♪</button><button class="help" data-act="how" aria-label="How it works">?</button></header>
+<main>
+  <div id="how" hidden>
+    <p><b>Moglings are made-up goblin bean creatures.</b> They lay eggs, they have huge heads, and they take looks rankings far too seriously. None of this is about real people.</p>
+    <p><b>Lay eggs:</b> tap two moglings, then Lay eggs. Every mogling has two copies of each gene and each egg gets one random copy from each parent. Eggs hatch when you end the day. Each mogling lays once a day, and close family won't pair.</p>
+    <p><b>Graded looks:</b> Jaw, Clavs, Eyes (canthal tilt) and Height each come from several gene pairs, and every big-letter copy adds a point, so two mid parents can hatch something better than both. Hair is rarer the better it gets: curtains and mullets hide, and the Flow needs both.</p>
+    <p><b>MOG score</b> is the average of the five looks, out of 10. Tiers go Chud, LTN, MTN, HTN, Chadlite, Chad and Gigamog. A rare aura mutation adds a golden glow and 0.8.</p>
+    <p><b>Mog-offs:</b> each mogling can face the league's rival once a day. Judges compare all five looks, and the judges' focus of the day counts double. Win the league's rounds to climb from the Basement to the Mog Summit, then beat the Gigamog.</p>
+    <p><b>Gear</b> adds a point for one mog-off. Mewing is natural. Pads, shades and lifts get caught as fraud 1 time in 5, and a caught look scores zero.</p>
+    <p><b>Gene swabs</b> show a mogling's real genes. Swab both parents to see the odds for their eggs.</p>
+    <p class="fine">Prototype: balance numbers are first guesses.</p>
+  </div>
+  <div id="app"></div>
+</main>
+<div id="bar"></div>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/rng.js"></script>
+<script src="js/genes.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

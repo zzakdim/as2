@@ -1,0 +1,84 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Rng = require('../www/js/rng.js');
+const Genes = require('../www/js/genes.js');
+const Rules = require('../www/js/rules.js');
+
+const { GENES, phen, mogScore, tierOf, eggOdds, inherit, genesInBand, catScore } = Genes;
+
+// A plain genotype: every gene two small-letter copies (the lowest looks). Overrides set single genes, e.g. { J1: 'JJ' }.
+function geno(over) {
+  const g = {};
+  for (const gene of GENES) g[gene.k] = gene.rare ? ['-', '-'] : [gene.rec, gene.rec];
+  g.R = ['R', 'R']; g.M = ['M', 'M'];
+  for (const [k, v] of Object.entries(over || {})) g[k] = [...v];
+  return g;
+}
+const all = (keys, v) => Object.fromEntries(keys.map((k) => [k, v]));
+function seeded(seed) { const r = Rng.create(seed); Genes.setRng(() => r.next()); }
+test.beforeEach(() => seeded(7));
+
+test('graded looks count big-letter copies', () => {
+  const p = phen(geno({ J1: 'JJ', J2: 'Jj', C1: 'Cc', T1: 'TT', T2: 'TT' }));
+  assert.equal(p.jaw, 3); assert.equal(p.clav, 1); assert.equal(p.height, 0); assert.equal(p.eyes, 4);
+});
+
+test('hair gets better the more it hides: swoop, curtains or mullet, then the flow', () => {
+  assert.equal(phen(geno()).hairName, 'Swoop');
+  assert.equal(phen(geno({ R: 'rr' })).hairName, 'Curtains');
+  assert.equal(phen(geno({ M: 'mm' })).hairName, 'Swoop mullet');
+  const flow = phen(geno({ R: 'rr', M: 'mm' }));
+  assert.equal(flow.hairName, 'Flow'); assert.equal(flow.hair, 3);
+});
+
+test('MOG score runs from chud to gigamog', () => {
+  assert.equal(mogScore(phen(geno())), 0);
+  assert.equal(tierOf(0).name, 'Chud');
+  const maxed = geno({ ...all(Genes.JAW, 'JJ'), ...all(Genes.CLAV, 'CC'), ...all(Genes.HEIGHT, 'HH'), ...all(Genes.TILT, 'TT'), R: 'rr', M: 'mm' });
+  assert.equal(mogScore(phen(maxed)), 10);
+  assert.equal(tierOf(10).name, 'Gigamog');
+  assert.equal(tierOf(5).name, 'MTN');
+  // Aura adds 0.8 and turns the mogling gold.
+  const aura = phen(geno({ A: '-*' }));
+  assert.equal(aura.color, 'gold'); assert.equal(mogScore(aura), 0.8);
+});
+
+test('egg odds match thousands of real eggs', () => {
+  const a = genesInBand(4, 5), b = genesInBand(6, 7);
+  const N = 40000;
+  for (const min of [5, 6]) {
+    let hit = 0;
+    for (let i = 0; i < N; i++) if (mogScore(phen(inherit(a, b, 0).g)) >= min) hit++;
+    assert.ok(Math.abs(hit / N - eggOdds(a, b, min)) < 0.01, `min ${min}: ${hit / N} vs ${eggOdds(a, b, min)}`);
+  }
+});
+
+test('two mid parents can hatch something better than both', () => {
+  const het = geno({ ...all(Genes.JAW, 'Jj'), ...all(Genes.CLAV, 'Cc'), ...all(Genes.HEIGHT, 'Hh'), ...all(Genes.TILT, 'Tt'), R: 'Rr', M: 'Mm' });
+  const s = mogScore(phen(het));
+  assert.ok(eggOdds(het, het, s + 1) > 0.05);
+});
+
+test('rivals and starters land inside their score band', () => {
+  for (const L of Rules.LEAGUES) {
+    const s = mogScore(phen(genesInBand(L.band[0], L.band[1], L.boss ? 1 : 0)));
+    assert.ok(s >= L.band[0] && s <= L.band[1], `${L.name}: ${s}`);
+  }
+});
+
+test('the same seed gives the same eggs', () => {
+  const run = () => { seeded(99); const a = genesInBand(4, 5), b = genesInBand(4, 5); return JSON.stringify(inherit(a, b).g); };
+  assert.equal(run(), run());
+});
+
+test('judges double the focus, gear adds a point and fraud zeroes a look', () => {
+  const mine = phen(geno({ J1: 'JJ' })); // jaw 2, nothing else
+  const theirs = phen(geno({ C1: 'CC' })); // clav 2, nothing else
+  assert.equal(Rules.judge(mine, theirs, 'eyes').win, false); // 1 to 1: the rival defends
+  assert.equal(Rules.judge(mine, theirs, 'jaw').win, true); // 2 to 1
+  assert.equal(Rules.judge(mine, theirs, 'eyes', { height: 1 }).win, true); // lifts: 2 to 1
+  const caught = Rules.judge(mine, theirs, 'eyes', { height: 1 }, { height: 'lifts' });
+  assert.equal(caught.win, false);
+  assert.equal(caught.rounds.find((x) => x.cat.id === 'height').a, 0);
+  assert.equal(catScore(mine, 'jaw', { jaw: 1 }), 3.75);
+});
