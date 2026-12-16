@@ -55,7 +55,8 @@ final class HomeAnalyticsSink: AnalyticsSink {
 
         var rec = defaults.dictionary(forKey: installKey) ?? [:]
         if (rec["id"] as? String) == nil {
-            let old = reuseInstallKey.flatMap { defaults.dictionary(forKey: $0) } ?? [:]
+            let store = defaults // a closure can't capture self until every property is set
+            let old = reuseInstallKey.flatMap { store.dictionary(forKey: $0) } ?? [:]
             rec = [
                 "id": (old["id"] as? String) ?? UUID().uuidString,
                 "since": (old["since"] as? Double) ?? Date().timeIntervalSince1970,
