@@ -1,6 +1,7 @@
 {
 'use strict';
 const Pups = window.PB.Pups;
+window.PB.plush = true; // soft shading on every pup
 const Genes = window.GG.Genes;
 const { GENES, G, FUR, gradeBonus, START_GENES, LAB, COATS, SIZES, QUIRKS, WISHES, W, ALLELE_GENE, unlocked, on, ACTIVE, phen, hiddenShow, lookKey, proven, wishOk, needsProof,
   knowledge, fullyKnown, guessGenes, exactOdds, geneUse, randomFounderGenes, inherit } = Genes;
@@ -216,13 +217,24 @@ function newRun(seed, daily) {
     p.name = h.name; p.hash = [...p.name].reduce((x, c) => x * 31 + c.charCodeAt(0), 7) >>> 0;
     draft.push(p);
   }
+  // One dog from your kennel yard can come along too.
+  const yard = daily ? [] : yardList().filter((h) => !usedNames.has(h.name));
+  if (yard.length) {
+    const h = pick(yard), base = randomFounderGenes(), g = {};
+    for (const gene of GENES) g[gene.k] = h.g[gene.k] ? h.g[gene.k].slice() : base[gene.k];
+    usedNames.add(h.name);
+    const p = makePup(g, { founder: true, fromYard: true, color: '#5fd98a' });
+    p.name = h.name; p.hash = [...p.name].reduce((x, c) => x * 31 + c.charCodeAt(0), 7) >>> 0;
+    if (h.quirk) p.quirk = h.quirk;
+    draft.push(p);
+  }
   S.draft = draft; S.draftSel = [];
   render();
 }
 // ------------------------------------------------------------------ save and resume
 // Pups point at their parents, so a save lists every pup once by id and rebuilds the links on load.
 const SAVE_KEY = 'gg-run', SAVE_VERSION = 1;
-const PUP_FIELDS = ['id', 'name', 'g', 'litters', 'gen', 'founder', 'color', 'quirk', 'mutation', 'deep', 'hash', 'newLook', 'surprise', 'shown', 'champion'];
+const PUP_FIELDS = ['id', 'name', 'g', 'litters', 'gen', 'founder', 'color', 'quirk', 'mutation', 'deep', 'hash', 'newLook', 'surprise', 'shown', 'champion', 'fromYard'];
 function saveRun() {
   if (!S || S.over) { store.set(SAVE_KEY, null); return; }
   const all = new Map();
@@ -425,7 +437,7 @@ function place(pupId, reqId) {
   earn(r.reward + bonus);
   S.placed++;
   S.rep += reqId === 'bis' ? 3 : 1;
-  if (repLevel() > before) { const msg = `Kennel reputation up! Pickier families now pay x${REP_PAY[repLevel() - 1]}.`; setTimeout(() => { toast(msg); snd('sparkle'); }, 1400); }
+  if (repLevel() > before) { const msg = `Kennel reputation up! Pickier families now pay x${REP_PAY[repLevel() - 1]}.`; setTimeout(() => { if (S && !S.over && !atHome) { toast(msg); snd('sparkle'); } }, 1400); }
   if (reqId === 'bis') { S.bisDone = true; S.best = p; addHof(p); sendOff(p, 'Best in Show'); snd('fanfare'); burst(`${p.name} wins Best in Show! +${r.reward + bonus} coins`); }
   else { S.requests = S.requests.filter((x) => x !== r); sendOff(p, r.who); snd('coin'); snd('woof', 0.15); burst(`${p.name} joins ${r.who}! Adoption fee +${r.reward + bonus}`); }
   removePup(p, 'placed');
@@ -560,6 +572,7 @@ function pupCard(p, opts) {
   const sel = S.sel.includes(p.id);
   const tags = [];
   if (p.champion) tags.push('<em class="tag champ">Hall of Fame</em>');
+  if (p.fromYard) tags.push('<em class="tag yardt">From your yard</em>');
   if (p.tested.size) tags.push(`<em class="tag dna">${ACTIVE().every((g) => p.tested.has(g.k)) ? 'Fully scanned' : 'Scanned'}</em>`);
   if (p.surprise && p.surprise.length && o.litter) tags.push(`<em class="tag sur">Surprise: ${esc(p.surprise.join(', ').toLowerCase())}!</em>`);
   if (p.newLook) tags.push('<em class="tag new">New look</em>');
@@ -586,7 +599,7 @@ function draw() {
   if (S.draft) {
     app.innerHTML = `<section class="intro"><h1>Pick 3 founders</h1>
       ${dailyLine()}<p><button class="linkish cx-open" data-act="codex">Coat Codex: ${codex.size}/${CODEX_TOTAL} looks</button></p><p>You can only see their looks. Their hidden genes show up in their puppies, or in a Genalyzer scan. Some founders even carry genes nobody has discovered yet.</p></section>
-      <div class="grid">${S.draft.map((p) => `<div class="pup${S.draftSel.includes(p.id) ? ' sel' : ''}"><button class="pick" data-act="draft" data-id="${p.id}" aria-pressed="${S.draftSel.includes(p.id)}"><div class="art">${art(p)}</div><b>${esc(p.name)}</b><small>${traitList(p).join(' · ')}</small>${p.champion ? '<span class="tags"><em class="tag champ">Hall of Fame</em></span>' : ''}</button><button class="info" data-act="info" data-id="${p.id}" aria-label="Genes of ${esc(p.name)}">${helix}</button></div>`).join('')}</div>
+      <div class="grid">${S.draft.map((p) => `<div class="pup${S.draftSel.includes(p.id) ? ' sel' : ''}"><button class="pick" data-act="draft" data-id="${p.id}" aria-pressed="${S.draftSel.includes(p.id)}"><div class="art">${art(p)}</div><b>${esc(p.name)}</b><small>${traitList(p).join(' · ')}</small>${p.champion ? '<span class="tags"><em class="tag champ">Hall of Fame</em></span>' : p.fromYard ? '<span class="tags"><em class="tag yardt">From your yard</em></span>' : ''}</button><button class="info" data-act="info" data-id="${p.id}" aria-label="Genes of ${esc(p.name)}">${helix}</button></div>`).join('')}</div>
       <div class="bar"><button class="go" data-act="start" ${S.draftSel.length === 3 ? '' : 'disabled'}>${S.draftSel.length === 3 ? 'Open the kennel' : `Pick ${3 - S.draftSel.length} more`}</button></div>`;
     return;
   }
@@ -657,6 +670,13 @@ function endView() {
     <p class="big">${coin}<b>${S.earned}</b> coins earned</p>
     ${S.best ? `<div class="champ"><div class="art">${art(S.best)}</div><p><b>${esc(S.best.name)}</b> won Best in Show</p></div>` : '<p>No pup won Best in Show this time.</p>'}
     <dl><div><dt>Puppies matched</dt><dd>${S.placed}</dd></div><div><dt>New looks found</dt><dd>${S.newLooks}</dd></div><div><dt>Mutations</dt><dd>${S.mutations}</dd></div><div><dt>Kennel rep</dt><dd>${'★'.repeat(repLevel())}</dd></div><div><dt>Coat Codex</dt><dd><button class="linkish" data-act="codex">${codex.size}/${CODEX_TOTAL}</button></dd></div><div><dt>Best season</dt><dd>${Math.max(S.prevBest, S.earned)}</dd></div></dl>
+    ${(() => {
+      const cands = [...(S.best && !S.kennel.includes(S.best) ? [S.best] : []), ...S.kennel];
+      if (!cands.length) return '';
+      if (S.yardKept) { const k = cands.find((p) => p.id === S.yardKept); return `<p class="kept">${k ? esc(k.name) : 'Your pup'} lives in your kennel yard now.</p>`; }
+      return `<section class="keep"><h2>Keep one in your kennel yard</h2><p class="fine">Pick a favourite to live in your yard between seasons.</p>
+        <div class="keep-row">${cands.map((p) => `<button class="keepc" data-act="yardkeep" data-id="${p.id}"><div class="art">${art(p)}</div><b>${esc(p.name)}</b><small>${traitList(p).slice(0, 2).join(' · ')}</small></button>`).join('')}</div></section>`;
+    })()}
     <p class="fine">${coin}${S.banked} coins went to your bank. Spend them on genes and Genalyzer upgrades at home.</p>
     ${S.daily ? '<button class="share" data-act="share">Share my daily score</button>' : ''}<button class="go" data-act="gohome">Continue</button></section>`;
 }
@@ -668,12 +688,54 @@ function hofPup(h, i) {
   for (const gene of GENES) g[gene.k] = h.g[gene.k] || [gene.rec, gene.rec];
   return { id: 'hof' + i, name: h.name, g, hash: [...h.name].reduce((x, c) => x * 31 + c.charCodeAt(0), 7) >>> 0, ph: phen(g), founder: true, color: '#ffd04a' };
 }
+// Kennel yard: up to 8 favourite dogs kept between seasons, drawn playing in a backyard on the home screen.
+const YARD_MAX = 8;
+const yardList = () => store.list('gg-yard').filter((h) => h && typeof h.name === 'string' && h.g && typeof h.g === 'object');
+function yardPup(h, i) { const p = hofPup(h, i); p.id = 'yd' + i; p.founder = false; p.quirk = h.quirk || null; return p; }
+function keepInYard(id) {
+  const p = byId(id) || (S.best && S.best.id === id ? S.best : null);
+  if (!p || S.yardKept) return;
+  const yard = yardList().filter((h) => h.name !== p.name);
+  yard.push({ name: p.name, g: p.g, quirk: p.quirk || null, season: store.num('gg-seasons', 0) });
+  const gone = yard.length > YARD_MAX ? yard.shift() : null;
+  store.set('gg-yard', yard);
+  S.yardKept = p.id;
+  snd('sparkle');
+  toast(`${p.name} moved into your kennel yard!${gone ? ` ${gone.name} retired to the sunny farm to make room.` : ''}`);
+  render();
+}
+function yardView() {
+  const yard = yardList();
+  const spots = [[14, 62], [38, 70], [62, 64], [86, 71], [26, 40], [50, 44], [74, 39], [94, 46]];
+  const dogs = yard.map((h, i) => {
+    const [x, y] = spots[i], p = yardPup(h, i), back = y < 55;
+    return `<button class="ydog${back ? ' back' : ''}" style="left:${x}%;top:${y}%;--d:${(i * 0.37) % 2.2}s" data-act="yardinfo" data-id="${i}" aria-label="${esc(h.name)}"><div class="art">${art(p)}</div><span>${esc(h.name)}</span></button>`;
+  }).join('');
+  return `<section class="yard-wrap"><h2>Kennel yard <small>${yard.length}/${YARD_MAX} dogs</small></h2>
+    <div class="yard" role="group" aria-label="Kennel yard">
+      <svg class="yard-bg" viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="ysky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb7a8"/><stop offset=".55" stop-color="#ffd9a0"/><stop offset="1" stop-color="#fff0c8"/></linearGradient>
+        <linearGradient id="ygrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd46b"/><stop offset="1" stop-color="#5fae4a"/></linearGradient></defs>
+        <rect width="400" height="240" fill="url(#ysky)"/>
+        <circle cx="330" cy="46" r="22" fill="#fff6d6" opacity=".9"/>
+        <ellipse cx="80" cy="40" rx="34" ry="10" fill="#fff" opacity=".7"/><ellipse cx="102" cy="34" rx="20" ry="9" fill="#fff" opacity=".7"/>
+        <path d="M0 96 Q100 80 200 92 T400 88 V240 H0Z" fill="#a7dc86"/>
+        <g fill="#f3e2c4" stroke="#c9a77a" stroke-width="2">${Array.from({ length: 17 }, (_, i) => `<path d="M${i * 25 + 4} 108 v-30 l8 -8 l8 8 v30z"/>`).join('')}<rect x="0" y="84" width="400" height="6"/><rect x="0" y="100" width="400" height="6"/></g>
+        <path d="M0 112 Q120 100 240 110 T400 106 V240 H0Z" fill="url(#ygrass)"/>
+        <g transform="translate(300 96)"><path d="M0 50 V20 L35 -6 L70 20 V50Z" fill="#e8734a" stroke="#a94a2c" stroke-width="3" stroke-linejoin="round"/><path d="M-6 22 L35 -12 L76 22" fill="none" stroke="#7a3a24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 50 V32 a13 13 0 0 1 26 0 V50Z" fill="#4a2a20"/><circle cx="35" cy="10" r="5" fill="#ffd04a"/></g>
+        <g fill="#ff8fab">${[[40, 200], [120, 226], [210, 214], [360, 222], [300, 190]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/><circle cx="${x + 7}" cy="${y + 2}" r="3" fill="#ffd04a"/>`).join('')}</g>
+        <ellipse cx="170" cy="200" rx="22" ry="5" fill="#4f9a3d" opacity=".6"/><circle cx="170" cy="194" r="8" fill="#ff5f7e"/><path d="M163 194 h14" stroke="#fff" stroke-width="2"/>
+      </svg>
+      ${dogs || '<p class="yard-empty">Your yard is empty. At the end of each season you can keep one favourite pup here for good.</p>'}
+    </div></section>`;
+}
 function homeView() {
   const bank = store.num('gg-bank', 0), best = store.num('gg-best', 0), seasons = store.num('gg-seasons', 0);
   const nextLab = LAB.findIndex((it) => !it.genes.every(on));
   const hof = store.list('gg-hof').filter((h) => h && typeof h.name === 'string' && h.g && typeof h.g === 'object');
   return `<section class="home"><h1>Your kennel</h1>
     <dl><div><dt>Bank</dt><dd>${coin}${bank}</dd></div><div><dt>Best season</dt><dd>${best}</dd></div><div><dt>Seasons</dt><dd>${seasons}</dd></div><div><dt>Coat Codex</dt><dd><button class="linkish" data-act="codex">${codex.size}/${CODEX_TOTAL}</button></dd></div></dl>
+    ${yardView()}
     <div class="home-go"><button class="go" data-act="again">Start a season</button>${(() => { const d = store.get('gg-daily', null); return d && d.date === today() ? `<p class="daily-done">Today's daily: ${coin}${d.earned}. A new one comes tomorrow.</p>` : '<button class="daily-btn" data-act="daily">Play today\'s daily season</button>'; })()}</div>
     <section class="lab"><h2>Gene Lab <small>${coin}${bank} banked</small></h2>
       <p class="fine">Coins left after bills go to the bank. Unlock genes for more looks, pickier families and bigger fees.</p>
@@ -788,6 +850,8 @@ document.addEventListener('click', (e) => {
     case 'tutoff': store.set('gg-tut', true); render(); break;
     case 'snd': if (Sfx) { Sfx.setOn(!Sfx.isOn()); Sfx.unlock(); el.classList.toggle('off', !Sfx.isOn()); el.setAttribute('aria-pressed', Sfx.isOn()); snd('pick'); if (Native) Native.backup(); } break;
     case 'codex': openCodex(); break;
+    case 'yardkeep': keepInYard(id); break;
+    case 'yardinfo': { const h = yardList()[+id]; if (h) { const p = yardPup(h, +id); snd('woof'); toast(`${h.name}: ${traitList(p).join(', ')}${p.quirk ? `, ${QUIRKS.find((q) => q.id === p.quirk).name}` : ''}`); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); } break; }
     case 'daily': newRun(null, true); break;
     case 'share': share(); break;
     case 'how': $('#how').hidden = !$('#how').hidden; break;
