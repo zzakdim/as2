@@ -8,7 +8,7 @@ answers you type into App Store Connect by hand.
 - **Languages:** English (US, UK, Australia, Canada). The words are English only.
 
 ## App Privacy ("nutrition label")
-Assumes AdMob on. If the TelemetryDeck app ID is filled in, also declare Usage Data › Product Interaction (analytics, not linked, not tracking).
+Assumes AdMob on. Builds since 2026-12-16 send anonymous gameplay events (own Worker + TelemetryDeck if its ID is set): declare Usage Data › Product Interaction and Identifiers › Device ID (hashed random install ID), purpose Analytics, not linked to the user, not used for tracking.
 - **Data used to track you:** none (no ATT prompt).
 - **Data linked to you:** none.
 - **Data collected by Google AdMob:** copy what Google's current App Store data disclosure for the Mobile Ads SDK
