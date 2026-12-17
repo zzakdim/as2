@@ -177,7 +177,9 @@
     if (queue.length) schedule();
     // Private "top X%" ranking through our own Worker (home-analytics.js); null until that is live.
     const rank = (board, score) => (home && home.rank ? home.rank(board, score).catch(() => null) : Promise.resolve(null));
-    return { track, flush, rank, rankEnabled: !!(home && home.enabled), installedAt: rec.since, installId: rec.id };
+    // Invite codes for the Snowy Mole reward (home-analytics.js); null until the Worker has them.
+    const invite = (action, extra) => (home && home.invite ? home.invite(action, extra).catch(() => null) : Promise.resolve(null));
+    return { track, flush, rank, invite, rankEnabled: !!(home && home.enabled), installedAt: rec.since, installId: rec.id };
   }
 
   root.MP = root.MP || {};

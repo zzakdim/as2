@@ -56,6 +56,14 @@ deleted after 45 days). The JS client's `rank(board, score)` resolves `null` whi
 Worker can't answer, so the game falls back to the player's own records. Nothing to set up beyond the steps below:
 `npm run db:init` creates the `scores` table too (run it again on a database made before rankings existed).
 
+## Invite codes (Mole Patch's Snowy Mole)
+
+`POST /invite/code`, `/invite/status` and `/invite/redeem` (`worker/src/invite.js`, tables `invite_codes` and
+`invite_redeems`). Each install can get one 6-character code (no 0/O/1/I/L). A friend types it in the game's
+Settings; the game redeems it once the friend has cleared Level 1, and the inviter sees `friends > 0` on their next
+open. Both then unlock the Snowy Mole skin. A player can redeem one code, never their own. Only install hashes are
+stored. While the routes aren't deployed (status answers 404) the game hides all of it. Games allowed: `INVITE_APPS`.
+
 ## Live setup (done 2026-12-16)
 
 - Worker `game-stats` on Lin's Cloudflare account: https://game-stats.bonepile-games.workers.dev/ (dashboard), `/e` (ingest).

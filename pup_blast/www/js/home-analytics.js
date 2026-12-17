@@ -158,7 +158,29 @@
       }
     }
 
-    return { track, flush, rank, enabled: !!endpoint, _queue: () => queue };
+    // Invite codes (as2/analytics/worker/src/invite.js): action 'code' (this install's code, made on first ask),
+    // 'status' ({ code, friends }) or 'redeem' (extra: { code }). Resolves the Worker's answer, { error } when it
+    // refuses (e.g. 'unknown code'), or null when there is no endpoint or no network.
+    async function invite(action, extra) {
+      if (!endpoint || !app || !doFetch) return null;
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const stop = ctl ? setTimeout(() => ctl.abort(), 8000) : null;
+      try {
+        const res = await doFetch(endpoint.replace(/\/e$/, `/invite/${action}`), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
+          body: JSON.stringify({ ...(extra || {}), app, user: await user }),
+        });
+        if (res.status >= 500 || res.status === 404) return null; // not deployed yet, or a server problem
+        const r = await res.json();
+        return r && typeof r === 'object' ? r : null;
+      } catch (e) {
+        return null;
+      } finally {
+        if (stop) clearTimeout(stop);
+      }
+    }
+
+    return { track, flush, rank, invite, enabled: !!endpoint, _queue: () => queue };
   }
 
   root.HomeAnalytics = { create };

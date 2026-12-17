@@ -321,6 +321,28 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .howto summary { font-weight: 800; cursor: pointer; }
 .howto p { margin: 8px 0 0; color: var(--muted); font-weight: 600; font-size: .9rem; line-height: 1.45; }
 .danger { color: var(--bad) !important; border-color: color-mix(in srgb, var(--bad) 40%, transparent) !important; margin-top: 10px; }
+/* Snowy Mole: the invite reward (a skin over the same #mole symbol, switched by CSS variables) */
+.skin-snow, .snowpic { --mole-snow: inline; --mole-fur: #f3f0ea; --mole-belly: #eaf3fb; --mole-edge: #a9bccf; --mole-whisker: #7a8ea3; }
+.snowbox { padding: 10px 2px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.snowbox .switch { border: 0; padding: 0; }
+.snowlock { display: flex; gap: 12px; align-items: center; }
+.snowlock .snowpic { width: 64px; height: 64px; flex: none; }
+.snowlock b { font-weight: 800; }
+.snowlock small, .codemsg { display: block; color: var(--muted); font-weight: 600; font-size: .85rem; line-height: 1.35; }
+.mycode { margin-top: 4px; font-weight: 800; font-size: .9rem; }
+.mycode b { font-family: ui-monospace, Menlo, monospace; letter-spacing: .12em; font-size: 1.05rem; background: var(--bg); border-radius: 8px; padding: 2px 8px; }
+.coderow { display: flex; gap: 8px; }
+.coderow input { flex: 1; min-width: 0; font: inherit; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 8px 12px;
+  border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
+.coderow input::placeholder { letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--muted); }
+.coderow .btn { padding: 8px 16px; min-width: 0; }
+.codemsg { margin: 0; }
+.codemsg:empty { display: none; }
+.gift { align-items: center; padding: 22px 20px 18px; text-align: center; }
+.gift b { font-family: var(--display); font-size: 1.5rem; }
+.gift .snowpic { width: 120px; height: 120px; animation: giftin .7s cubic-bezier(.2, 1.6, .4, 1); }
+.gift p { margin: 0; color: var(--muted); font-weight: 600; text-align: center; }
+@keyframes giftin { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
 .fine { text-align: center; color: var(--muted); font-size: .75rem; margin: 6px 0 0; }
 
 .home { position: relative; }
@@ -464,17 +486,34 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   <defs>
     <symbol id="mole" viewBox="0 0 100 100">
       <ellipse cx="50" cy="86" rx="44" ry="13" fill="var(--soil-dark)"/>
-      <path d="M18 88 C18 40 30 22 50 22 C70 22 82 40 82 88 Z" fill="#6b4a3a"/>
-      <path d="M30 88 C30 58 38 46 50 46 C62 46 70 58 70 88 Z" fill="#9a735c"/>
+      <path d="M18 88 C18 40 30 22 50 22 C70 22 82 40 82 88 Z" style="fill: var(--mole-fur, #6b4a3a); stroke: var(--mole-edge, none)" stroke-width="1.6"/>
+      <path d="M30 88 C30 58 38 46 50 46 C62 46 70 58 70 88 Z" style="fill: var(--mole-belly, #9a735c)"/>
+      <g style="display: var(--mole-snow, none)">
+        <path d="M24 46 q-3 -6 2 -9 M76 46 q3 -6 -2 -9" stroke="#c9d8e8" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="31" cy="53" r="4.5" fill="#ff9fb4" opacity=".55"/><circle cx="69" cy="53" r="4.5" fill="#ff9fb4" opacity=".55"/>
+      </g>
       <g style="transform-box: fill-box; transform-origin: center; transform: scaleY(var(--blink, 1))">
         <circle cx="39" cy="44" r="4" fill="#1d130c"/><circle cx="61" cy="44" r="4" fill="#1d130c"/>
         <circle cx="40.3" cy="42.6" r="1.3" fill="#fff"/><circle cx="62.3" cy="42.6" r="1.3" fill="#fff"/>
       </g>
       <ellipse cx="50" cy="55" rx="9" ry="6.5" fill="#f08aa0"/>
       <ellipse cx="47.5" cy="53.5" rx="2.6" ry="1.6" fill="#fff" opacity=".7"/>
-      <path d="M38 60 h-14 M38 63 l-13 4 M62 60 h14 M62 63 l13 4" stroke="#2b1d14" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M38 60 h-14 M38 63 l-13 4 M62 60 h14 M62 63 l13 4" style="stroke: var(--mole-whisker, #2b1d14)" stroke-width="1.6" stroke-linecap="round"/>
+      <g style="display: var(--mole-snow, none)">
+        <path d="M27 69 q23 9 46 0 l1 7 q-24 9 -48 0 Z" fill="#e94b5b" stroke="#b3283a" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M33 71.5 l0 6 M41 73 l0 6.5 M59 73 l0 6.5 M67 71.5 l0 6" stroke="#fff3f3" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
+      </g>
       <path d="M22 78 q-6 -8 2 -12 q8 -2 10 8 Z" fill="#f2b6a6"/><path d="M78 78 q6 -8 -2 -12 q-8 -2 -10 8 Z" fill="#f2b6a6"/>
+      <g style="display: var(--mole-snow, none)">
+        <path d="M30 31 C31 13 69 13 70 31 Z" fill="#5aa9e6" stroke="#2f6f9f" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M38 17 l2 6 M50 14 v7 M62 17 l-2 6" stroke="#9fd0f5" stroke-width="2" stroke-linecap="round"/>
+        <rect x="27" y="28" width="46" height="9" rx="4.5" fill="#fffaf0" stroke="#2f6f9f" stroke-width="1.3"/>
+        <path d="M32 32.5 h36" stroke="#d9e8f5" stroke-width="2" stroke-dasharray="2 2.5"/>
+        <circle cx="50" cy="11" r="6.5" fill="#fffaf0" stroke="#2f6f9f" stroke-width="1.3"/>
+        <circle cx="48" cy="9" r="2" fill="#fff"/>
+      </g>
       <path d="M8 88 q10 -12 22 -4 q8 -8 20 -2 q12 -6 20 2 q12 -8 22 4 Z" fill="var(--soil)"/>
+      <path d="M10 87 q10 -11 21 -4 q8 -7 19 -2 q12 -5 20 2 q11 -7 20 4 q-3 2 -8 0 q-6 -4 -12 0 q-8 -5 -20 -1 q-10 -4 -19 1 q-7 -5 -14 0 q-4 2 -7 0 Z" fill="#fbfdff" style="display: var(--mole-snow, none)"/>
     </symbol>
     <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.1 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3 1.8-1.9 3.3-3 5.4-3 3.6 0 5.7 3.6 4.2 7.1C19.5 16.4 12 21 12 21z" fill="var(--heart)"/></symbol>
   </defs>
@@ -525,6 +564,15 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   </div>
 </div>
 
+<div class="admodal" id="gift" hidden role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+  <div class="adcard gift">
+    <svg class="snowpic" viewBox="0 0 100 100" aria-hidden="true"><use href="#mole"/></svg>
+    <b id="giftTitle">Snowy Mole unlocked!</b>
+    <p id="giftText"></p>
+    <button class="btn" id="giftOk" type="button">So cozy!</button>
+  </div>
+</div>
+
 <div class="sheet" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="sheet-card">
     <div class="sheet-head"><h2 id="setTitle">Settings</h2>
@@ -534,6 +582,16 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     <label class="switch"><span>Timer<small>Race the clock on every level</small></span><input type="checkbox" id="sTimer"><i></i></label>
     <label class="switch" id="rowRemind" hidden><span>Daily reminder<small>A nudge when a new Daily Patch is ready</small></span><input type="checkbox" id="sRemind"><i></i></label>
     <label class="switch"><span>Classic look<small>The original flat colors</small></span><input type="checkbox" id="sClassic"><i></i></label>
+    <div class="snowbox" id="snowBox" hidden>
+      <label class="switch" id="rowSnow" hidden><span>Snowy Mole ❄️<small>A cozy winter look for every mole</small></span><input type="checkbox" id="sSnow"><i></i></label>
+      <div class="snowlock" id="snowLock">
+        <svg class="snowpic" viewBox="0 0 100 100" aria-hidden="true"><use href="#mole"/></svg>
+        <div><b>Snowy Mole ❄️</b><small>Invite a friend. When they enter your code and clear Level 1, you both get it.</small>
+          <div class="mycode" id="myCodeRow" hidden>Your code <b id="myCode"></b></div></div>
+      </div>
+      <form class="coderow" id="codeForm" autocomplete="off"><input id="codeIn" maxlength="9" placeholder="Got a friend's code?" autocapitalize="characters" spellcheck="false" aria-label="Friend's invite code"><button class="btn ghost" type="submit">Use</button></form>
+      <p class="codemsg" id="codeMsg" aria-live="polite"></p>
+    </div>
     <label class="switch"><span>Bed labels<small>A letter on every square, for color-blind play</small></span><input type="checkbox" id="sLabels"><i></i></label>
     <details class="howto"><summary>How to play</summary>
       <p>Every colored bed, row and column hides exactly one mole, and moles never touch, not even diagonally.</p>
@@ -725,10 +783,11 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   }
   // The home screen's "Invite a friend": the App Store link, with today's Daily Patch time as a challenge once it's solved.
   function inviteText() {
-    const today = progress.daily[dayKey()];
-    return today
-      ? `I found all the moles in today's Mole Patch Daily in ${fmtTime(today.secs)} 🌱 Can you beat me?\n${APP_URL}`
-      : `Try Mole Patch, a cozy logic puzzle: work out where the moles hide in the garden beds, no guessing 🌱 There's a new Daily Patch every day.\n${APP_URL}`;
+    const today = progress.daily[dayKey()], code = Gift.state().code;
+    return (today
+      ? `I found all the moles in today's Mole Patch Daily in ${fmtTime(today.secs)} 🌱 Can you beat me?`
+      : `Try Mole Patch, a cozy logic puzzle: work out where the moles hide in the garden beds, no guessing 🌱 There's a new Daily Patch every day.`) +
+      (code ? `\n❄️ Enter my code ${code} in Settings and we both get the Snowy Mole!` : "") + `\n${APP_URL}`;
   }
   // The phone's share sheet in the app (Capacitor Share), the Web Share API in a browser, else copy to the clipboard.
   async function shareText(text, kind = "daily") {
@@ -783,6 +842,64 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     el.textContent = text; el.hidden = !text;
     if (text) replay(el, "pop");
   }
+
+  // ---------- Snowy Mole: a two-sided invite reward ----------
+  // Every install can get a short invite code from our analytics Worker (as2/analytics, /invite/*). A friend types it
+  // into Settings; once they've cleared Level 1, the code is redeemed and both players get the Snowy Mole skin (the
+  // inviter on their next app open). Only anonymous install hashes go to the Worker. Until the Worker answers
+  // /invite/status, all of this stays hidden and the invite is a plain App Store link.
+  const Gift = (() => {
+    const st = () => (progress.invite = progress.invite && typeof progress.invite === "object" ? progress.invite : {});
+    const call = (action, extra) => analytics?.invite ? analytics.invite(action, extra) : Promise.resolve(null);
+    const live = () => !!st().live;
+    const unlocked = () => !!progress.snowy;
+    const apply = () => document.documentElement.classList.toggle("skin-snow", unlocked() && settings.snow !== false);
+    function unlock(via) {
+      if (unlocked()) return;
+      progress.snowy = true; settings.snow = true; saveProgress(); apply(); if (S) render();
+      track("skin_unlocked", { skin: "snow", via });
+      $("giftText").textContent = via === "friend" ? "Thanks for joining your friend! You both get a cozy Snowy Mole. Switch looks any time in Settings."
+        : `A friend joined with your code${st().friends > 1 ? ` (that's ${st().friends} now)` : ""}! You both get a cozy Snowy Mole. Switch looks any time in Settings.`;
+      setTimeout(() => { $("gift").hidden = false; Sfx.play("win"); Native.haptic("success"); $("giftOk").focus(); }, via === "friend" ? 1600 : 300);
+    }
+    async function refresh() {
+      const r = await call("status");
+      if (!r || r.error) return;
+      const s = st(); s.live = true; if (r.code) s.code = r.code;
+      if (typeof r.friends === "number" && r.friends > (s.friends || 0)) s.friends = r.friends;
+      saveProgress();
+      if (s.friends > 0) unlock("inviter");
+      if (s.pending && cleared(1)) redeem(s.pending);
+    }
+    async function myCode() {
+      if (st().code) return st().code;
+      const r = await call("code");
+      if (r && r.code) { const s = st(); s.code = r.code; s.live = true; saveProgress(); }
+      return st().code || null;
+    }
+    const clean = raw => String(raw || "").toUpperCase().replace(/[\s-]/g, "");
+    async function redeem(code) {
+      const s = st();
+      const r = await call("redeem", { code });
+      if (!r) { s.pending = code; saveProgress(); return "offline"; }
+      track("invite_redeem", { result: r.error || "ok" });
+      if (r.error === "already redeemed" || r.ok) { s.redeemed = true; delete s.pending; saveProgress(); }
+      else { delete s.pending; saveProgress(); }
+      if (r.ok) unlock("friend");
+      return r.error || "ok";
+    }
+    // the friend's side: the code waits until Level 1 is cleared, so the reward goes to players who actually play
+    async function enter(raw) {
+      const code = clean(raw), s = st();
+      if (!/^[A-Z2-9]{6}$/.test(code)) return "That code should be 6 letters and numbers.";
+      if (code === s.code) return "That's your own code. Send it to a friend!";
+      if (!cleared(1)) { s.pending = code; saveProgress(); track("invite_redeem", { result: "pending" }); return "Saved! Clear Level 1 and the Snowy Mole is yours (and your friend's)."; }
+      const r = await redeem(code);
+      return { ok: "", offline: "Couldn't reach the garden. We'll try again next time you open the game.", "unknown code": "That code doesn't match anyone. Check the letters?",
+        "own code": "That's your own code. Send it to a friend!", "already redeemed": "You've already used a friend's code." }[r] ?? "Something went wrong. Try again later.";
+    }
+    return { state: st, live, unlocked, apply, refresh, myCode, enter, redeem };
+  })();
 
   // ---------- daily reminders (iOS local notifications): one a day at the player's usual hour, skipping solved days ----------
   const Remind = {
@@ -1078,6 +1195,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     track("level_win", { ...runStats(), _value: S.elapsed, firstClear: before === 0, improved });
     progress.best[S.level] = Math.max(before, S.lives); saveProgress(); countWinForAds();
     if (before === 0) refreshLevelRank(true);
+    if (before === 0 && Gift.state().pending) Gift.redeem(Gift.state().pending);
     const wave = calm.matches ? 0 : 380 + S.n * 60;
     if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
       const c = m.parentElement; m.style.setProperty("--wd", `${+c.dataset.y * 60}ms`); m.classList.add("cheer");
@@ -1409,7 +1527,12 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   $("openLevels").onclick = () => { Sfx.play("ui"); showView("levels"); };
   $("play").onclick = () => { showView("game"); newGame(nextLevel()); };
   $("daily").onclick = () => { showView("game"); newGame(dayKey()); };
-  $("invite").onclick = () => { Sfx.play("ui"); shareText(inviteText(), "invite"); };
+  $("invite").onclick = async () => {
+    Sfx.play("ui");
+    // the app's share sheet doesn't need the tap to be fresh, so it can wait a moment for this player's code
+    if (Native.isNative && Gift.live() && !Gift.state().code) await Gift.myCode();
+    shareText(inviteText(), "invite");
+  };
   // a new day can start while the app sits in the background
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) Remind.sync(); // plan reminders from the latest state
@@ -1423,12 +1546,13 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   if (!progress.best || typeof progress.best !== "object") progress.best = {}; // a damaged save can't stop the game
   if (!progress.daily || typeof progress.daily !== "object" || Array.isArray(progress.daily)) progress.daily = {}; // { "2026-12-14": { lives, secs } }
   if (!progress.settings || typeof progress.settings !== "object") delete progress.settings;
-  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, classic: false, remind: false }, progress.settings);
+  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, classic: false, remind: false, snow: true }, progress.settings);
   progress.settings = settings;
   const garden = () => !settings.classic;
   document.documentElement.classList.toggle("garden", garden());
   Sfx.setEnabled(() => settings.sound);
   Native.allow = () => settings.haptics;
+  if (progress.snowy && settings.snow !== false) document.documentElement.classList.add("skin-snow");
   function saveProgress() { const json = JSON.stringify(progress); try { localStorage.setItem(KEY, json); } catch { } Native.save(KEY, json); }
   // in the app, merge native storage (the durable copy) into whatever the web view still has
   Native.load(KEY).then(json => {
@@ -1440,8 +1564,11 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       for (const k in days) { const a = progress.daily[k], b = days[k]; if (b && b.lives > 0 && (!a || b.lives > a.lives || (b.lives === a.lives && b.secs < a.secs))) progress.daily[k] = b; }
       Object.assign(settings, data.settings || {});
       if (data.lastAd > (progress.lastAd || 0)) progress.lastAd = data.lastAd;
+      if (data.snowy) progress.snowy = true;
+      if (data.invite && typeof data.invite === "object") progress.invite = Object.assign({}, data.invite, progress.invite || {});
     } catch { return; }
     document.documentElement.classList.toggle("garden", garden()); // a restored Classic look applies right away
+    document.documentElement.classList.toggle("skin-snow", !!progress.snowy && settings.snow !== false);
     if (S) requestAnimationFrame(drawBedLines);
     if (S) render();
     if (view === "home") renderHome(); else if (view === "levels") renderLevels();
@@ -1452,13 +1579,13 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     const ver = ($("appVersion").textContent.match(/[\d.]+/) || [""])[0];
     analytics = window.MP.Analytics.create({
       version: ver || "web", testMode: () => !Native.isNative,
-      onResume: () => { track("app_open", { resumed: true }); refreshLevelRank(); },
+      onResume: () => { track("app_open", { resumed: true }); refreshLevelRank(); Gift.refresh(); },
       // sent with every signal, so any event can be split by how far along the player is
       context: () => ({ levelsCleared: Object.keys(progress.best).filter(l => progress.best[l] > 0).length, nextLevel: nextLevel(),
         dailies: Object.keys(progress.daily).length, dailyStreak: dailyStreak(), look: settings.classic ? "classic" : "garden" }),
     });
   } catch { }
-  setTimeout(() => { track("app_open", { firstBoot }); refreshLevelRank(); }, 0); // once the helpers below exist, so it carries the context
+  setTimeout(() => { track("app_open", { firstBoot }); refreshLevelRank(); Gift.refresh(); }, 0); // once the helpers below exist, so it carries the context
   const cleared = l => (progress.best[l] || 0) > 0;
   const unlocked = l => l <= 1 || cleared(l - 1);
   const isFirstGame = () => S?.level === 1 && !cleared(1); // first-time help on Level 1
@@ -1523,9 +1650,31 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     for (const [id, key] of Object.entries(SWITCHES)) $(id).checked = settings[key];
     $("rowHaptics").hidden = !Native.isNative;
     $("rowRemind").hidden = !Remind.plugin(); $("sRemind").checked = settings.remind;
+    renderGift();
     disarmReset();
     $("settings").hidden = false; Sfx.play("ui"); $("setClose").focus();
   }
+  function renderGift() {
+    const g = Gift.state(), have = Gift.unlocked();
+    $("snowBox").hidden = !have && !Gift.live();
+    $("rowSnow").hidden = !have; $("sSnow").checked = have && settings.snow !== false;
+    $("snowLock").hidden = have;
+    $("codeForm").hidden = have || !!g.redeemed;
+    $("myCodeRow").hidden = !g.code; $("myCode").textContent = g.code || "";
+    if (!have && Gift.live() && !g.code) Gift.myCode().then(c => { if (c) { $("myCodeRow").hidden = false; $("myCode").textContent = c; } });
+    $("codeMsg").textContent = !have && g.pending ? "Code saved. Clear Level 1 to get your Snowy Mole." : "";
+  }
+  $("codeForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = await Gift.enter($("codeIn").value);
+    $("codeMsg").textContent = msg; if (!msg || /Saved/.test(msg)) $("codeIn").value = "";
+    renderGift(); if (msg) $("codeMsg").textContent = msg;
+  });
+  $("sSnow").addEventListener("change", () => {
+    settings.snow = $("sSnow").checked; saveProgress(); Gift.apply(); Sfx.play("toggle"); if (S) render();
+    track("setting_change", { setting: "snow", on: settings.snow });
+  });
+  $("giftOk").onclick = () => { $("gift").hidden = true; Sfx.play("ui"); if (!$("settings").hidden) renderGift(); };
   function closeSettings() { $("settings").hidden = true; disarmReset(); }
   function disarmReset() { clearTimeout(resetArmed); resetArmed = null; $("sReset").textContent = "Reset progress"; }
   ["gearHome", "gearLevels", "gearGame"].forEach(id => $(id).onclick = openSettings);

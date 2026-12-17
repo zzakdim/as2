@@ -4,6 +4,7 @@
 //   POST /e            a batch of events from a game (see src/ingest.js); open to the games, no key
 //   GET  /             the dashboard page (holds no data itself)
 //   POST /rank         one score for a private ranking; answers only "top X%" (see src/rank.js)
+//   POST /invite/code|status|redeem   invite codes for two-sided referral rewards (see src/invite.js)
 //   GET  /api/...      the dashboard's queries; need the DASHBOARD_KEY secret as a Bearer token
 //
 // Privacy: nothing identifying is stored. No IP address, no location from the IP, no ad ID; the install
@@ -12,6 +13,7 @@
 import { normalize, COLUMNS, LIMITS, dayOf } from './ingest.js';
 import * as Q from './queries.js';
 import * as R from './rank.js';
+import * as I from './invite.js';
 import dashboard from './dashboard.html';
 
 const CORS = {
@@ -59,6 +61,20 @@ async function rank(request, env) {
   return json(await R.submit(env.DB, s, now), 200, CORS);
 }
 
+async function invite(request, env, action) {
+  const text = await request.text();
+  if (text.length > 2048) return json({ error: 'too large' }, 413, CORS);
+  let body;
+  try { body = JSON.parse(text); } catch (e) { return json({ error: 'bad json' }, 400, CORS); }
+  const s = I.checkInvite(body, appsOf(env), action);
+  if (s.error) return json({ error: s.error }, 400, CORS);
+  const now = Date.now();
+  if (action === 'code') return json(await I.makeCode(env.DB, s, now), 200, CORS);
+  if (action === 'status') return json(await I.status(env.DB, s), 200, CORS);
+  const r = await I.redeem(env.DB, s, now);
+  return json(r, r.error ? 400 : 200, CORS);
+}
+
 async function api(url, request, env) {
   const auth = request.headers.get('Authorization') || '';
   if (!env.DASHBOARD_KEY || !sameKey(auth.replace(/^Bearer\s+/i, ''), env.DASHBOARD_KEY)) return json({ error: 'key' }, 401);
@@ -103,6 +119,12 @@ export default {
     if (url.pathname === '/rank') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
       if (request.method === 'POST') return rank(request, env);
+      return json({ error: 'method' }, 405, CORS);
+    }
+    const inv = url.pathname.match(/^\/invite\/(code|status|redeem)$/);
+    if (inv) {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+      if (request.method === 'POST') return invite(request, env, inv[1]);
       return json({ error: 'method' }, 405, CORS);
     }
     if (url.pathname.startsWith('/api/') && request.method === 'GET') return api(url, request, env);

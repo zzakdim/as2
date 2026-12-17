@@ -38,3 +38,22 @@ CREATE TABLE IF NOT EXISTS scores (
   PRIMARY KEY (app, board, test, user)  -- test and real scores never mix
 );
 CREATE INDEX IF NOT EXISTS scores_rank ON scores (app, board, test, score);
+
+-- Invite codes ("use my code, we both get the Snowy Mole"). One short random code per install; a new player can
+-- redeem one code, once. Only anonymous install hashes, never who invited whom by name.
+CREATE TABLE IF NOT EXISTS invite_codes (
+  app TEXT NOT NULL,
+  code TEXT NOT NULL,         -- 6 characters, no look-alikes (no 0/O, 1/I/L)
+  user TEXT NOT NULL,         -- the inviter's anonymous install hash
+  day TEXT NOT NULL,
+  PRIMARY KEY (app, code),
+  UNIQUE (app, user)
+);
+CREATE TABLE IF NOT EXISTS invite_redeems (
+  app TEXT NOT NULL,
+  user TEXT NOT NULL,         -- the new player's anonymous install hash
+  code TEXT NOT NULL,
+  day TEXT NOT NULL,
+  PRIMARY KEY (app, user)
+);
+CREATE INDEX IF NOT EXISTS invite_redeems_code ON invite_redeems (app, code);
