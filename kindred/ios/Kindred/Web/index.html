@@ -1424,7 +1424,8 @@ const Game = {
     const T = $('table');
     const W = T.clientWidth, H = T.clientHeight;
     const pad = 8, gap = 6, nCol = this.level.cols.length;
-    const cw = Math.min(104, Math.floor((W - 2 * pad - (nCol - 1) * gap) / nCol));
+    // The last limit keeps room in the dock for undo, hint, three fanned cards and the deck on small phones.
+    const cw = Math.min(104, Math.floor((W - 2 * pad - (nCol - 1) * gap) / nCol), Math.floor((W - 2 * pad - gap - 36 - 114) / 2));
     const ch = Math.round(cw * 1.28);
     const x0 = Math.round((W - (nCol * cw + (nCol - 1) * gap)) / 2);
     const dockH = ch + 8;
@@ -1515,7 +1516,9 @@ const Game = {
       T.appendChild(s);
     });
     // dock: undo, hint | waste, deck
-    const deckX = d.W - d.x0 - d.cw;
+    // Three-pile levels are narrow: the dock uses the full width there, or the drawn cards would cover Hint.
+    const dockX = this.level.cols.length < 4 ? Math.min(d.x0, d.pad) : d.x0;
+    const deckX = d.W - dockX - d.cw;
     const deck = document.createElement('div');
     deck.className = 'deckbtn' + (st.deck.length ? '' : st.waste.length > 1 ? ' empty' : ' none');
     Object.assign(deck.style, { left: deckX + 'px', top: d.dockY + 'px', width: d.cw + 'px', height: d.ch + 'px' });
@@ -1529,11 +1532,11 @@ const Game = {
       { id: 'hint', label: 'Hint', svg: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>', on: true, fn: () => this.hint(), ad: this.helpCostsAd() },
     ];
     const fanLeft = deckX - d.gap - d.cw - 2 * 18;
-    const tw = Math.max(48, Math.min(64, Math.floor((fanLeft - d.x0 - 22) / 2)));
+    const tw = Math.max(48, Math.min(64, Math.floor((fanLeft - dockX - 22) / 2)));
     tools.forEach((t, k) => {
       const b = document.createElement('button');
       b.className = 'tool'; b.disabled = !t.on;
-      Object.assign(b.style, { left: d.x0 + k * (tw + 10) + 'px', top: d.dockY + (d.ch - tw - 14) / 2 + 'px', width: tw + 'px', height: tw + 14 + 'px' });
+      Object.assign(b.style, { left: dockX + k * (tw + 10) + 'px', top: d.dockY + (d.ch - tw - 14) / 2 + 'px', width: tw + 'px', height: tw + 14 + 'px' });
       b.innerHTML = `<svg viewBox="0 0 24 24">${t.svg}</svg>${t.label}${t.ad ? '<span class="ad">AD</span>' : ''}`;
       b.addEventListener('click', t.fn);
       T.appendChild(b);
