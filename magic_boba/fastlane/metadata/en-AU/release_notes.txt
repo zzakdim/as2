@@ -1,5 +1,1 @@
-What's new in Magic Boba:
-
-• Share your Daily Brew result with friends: moves, medal and streak, no spoilers
-• A fresh App Store page, now in 50 languages
-• Hints no longer freeze on big boards, plus small fixes and polish
+Small fixes and improvements behind the scenes.
