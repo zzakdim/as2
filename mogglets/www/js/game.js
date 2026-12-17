@@ -5,10 +5,10 @@
   const { Genes, Draw, Rng, Sfx, Rules } = window.MG;
   const { LOOK, ALL, TIERS, tierOf, tierName, catName, catWord, phen, mogScore, optOf } = Genes;
   const CAT = LOOK;
-  const { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, NEST, SWAB_COST, START_AURA, LOSS_AURA } = Rules;
+  const { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, NEST, SWAB_COST, START_AURA, LOSS_AURA } = Rules;
   const $ = (s) => document.querySelector(s);
   const app = $('#app'), bar = $('#bar'), sheet = $('#sheet'), hud = $('#hud');
-  const SAVE = 'mg-run', BEST = 'mg-best', VERSION = 3;
+  const SAVE = 'mg-run', BEST = 'mg-best', VERSION = 4;
 
   const TIER_LINE = {
     m: {
@@ -107,7 +107,7 @@
   function load() {
     try {
       const raw = JSON.parse(localStorage.getItem(SAVE));
-      if (raw && raw.v === VERSION && Array.isArray(raw.nest)) {
+      if (raw && (raw.v === VERSION || raw.v === 3) && Array.isArray(raw.nest)) {
         S = raw; rng = Rng.create(S.seed); rng.setState(S.rng); Genes.setRng(r);
         return true;
       }
@@ -122,7 +122,8 @@
   };
   const room = () => S.cap - S.nest.length - S.eggs.length;
   const eligible = (m) => S.format === 'open' || sexOf(m) === S.format;
-  const pairProblem = (a, b) => (sexOf(a) === sexOf(b) ? 'takes a ♂ and a ♀' : a.laid || b.laid ? 'one of them already paired today' : a.gig || b.gig ? 'one of them is busy on a gig today' : related(a, b) ? 'too related. Even mogglets have standards' : room() <= 0 ? 'nest is full (tap i on someone to send them to touch grass)' : '');
+  // Hypergamy: a ♂ can lay eggs with any number of ♀ in a day; each ♀ lays once a day.
+  const pairProblem = (a, b) => (sexOf(a) === sexOf(b) ? 'takes a ♂ and a ♀' : (sexOf(a) === 'f' ? a : b).laid ? 'she already laid today' : a.gig || b.gig ? 'one of them is busy on a gig today' : related(a, b) ? 'too related. Even mogglets have standards' : room() <= 0 ? 'nest is full (tap i on someone to send them to touch grass)' : '');
 
   // ------------------------------------------------------------------ actions
   function layEggs() {
@@ -136,7 +137,7 @@
       const { g, mutation } = Genes.inherit(mom.g, dad.g);
       S.eggs.push({ g, parents: [mom.id, dad.id], colors: [ph(mom).color, ph(dad).color], mutation });
     }
-    mom.laid = dad.laid = true;
+    mom.laid = true; dad.sired = (dad.sired || 0) + 1;
     S.record.eggs += n;
     sel = [];
     Sfx.lay(n);
@@ -149,7 +150,7 @@
     S.eggs = [];
     const born = eggs.map((e) => Object.assign(addMog(e.g, e.parents), { mutation: e.mutation, colors: e.colors }));
     S.nest.forEach((m) => {
-      m.laid = false; m.fought = false; m.gig = null;
+      m.laid = false; m.fought = false; m.gig = null; m.sired = 0; m.target = null;
       if (r() < WEIGHT_CREEP && ph(m).weight < LOOK.weight.max) m.bulk = (m.bulk || 0) + 1;
     });
     S.day += 1;
@@ -211,11 +212,52 @@
       if (!known(g.look)) return 'judges don\'t care about that look yet';
       if (((m.up || {})[g.look] || 0) >= g.cap) return 'maxed out';
       if (S.aura < g.cost) return `costs ${g.cost} aura`;
-    } else if (g.min && score(m) < g.min) return `needs ${g.min}+ PSL`;
+    } else if (g.kind === 'pickup') { if (room() <= 0) return 'nest is full'; }
+    else if (g.min && score(m) < g.min) return `needs ${g.min}+ PSL`;
     return '';
   };
+  // Pick-ups: strangers are capped by the league you've reached, so spamming pick-ups in the Basement can't land a Gigachad.
+  // The stranger is rolled once per mogglet per day (kept on m.target), so closing and reopening can't reroll.
+  function pickupTarget(m) {
+    if (!m.target) {
+      const mine = score(m), sex = sexOf(m) === 'm' ? 'f' : 'm';
+      const [lo, hi] = Rules.pickupBand(mine, S.won ? LEAGUES.length - 1 : S.league);
+      m.target = { g: Genes.genesInBand(lo, hi, 0.02, sex, looks()), name: name(sex) };
+      save();
+    }
+    return m.target;
+  }
+  const PICKUP_WIN = ['Rizz confirmed.', 'Unspoken rizz.', 'Mogged into a yes.', 'The halo effect is real.'];
+  const PICKUP_FAIL = ['Got curved.', 'Left on read.', 'Friendzoned on sight.', 'Mogged by the bouncer.'];
+  function showPickup(m) {
+    const t = pickupTarget(m), tp = phen(t.g), ts = mogScore(tp, looks()), ms = score(m);
+    const ch = pickupChance(ms, ts), why = gigProblem(m, GIGS_BY.pickup);
+    const gap = ms - ts;
+    const line = gap >= 1 ? 'You mog them. Easy mode.' : gap > -0.2 ? 'Same league. Coin flip.' : 'Out of your league. Hypergamy says good luck.';
+    openSheet(`<button class="x" data-act="close" aria-label="Close">×</button><h2>Shoot your shot</h2>
+      <section class="arena"><div class="side">${Draw.mogglet(ph(m), { title: m.name })}<p><b>${mark(sexOf(m))} ${m.name}</b><br>${tierBadge(ms, sexOf(m))} ${fmt(ms)}</p></div><div class="vs">♥</div><div class="side">${Draw.mogglet(tp, { title: t.name })}<p><b>${mark(tp.sex)} ${t.name}</b><br>${tierBadge(ts, tp.sex)} ${fmt(ts)}</p></div></section>
+      <p class="hint">${line} Odds: <b class="gold">${Math.round(ch * 100)}%</b>. If it works, ${t.name} moves into your nest. Either way it takes ${m.name}'s day.</p>
+      <p class="row"><button class="ghost" data-act="info" data-id="${m.id}">Back</button><button class="go" data-act="shoot" data-id="${m.id}"${why ? ' disabled' : ''}>${why ? why[0].toUpperCase() + why.slice(1) : 'Shoot your shot'}</button></p>`);
+  }
+  function shoot(m) {
+    const why = gigProblem(m, GIGS_BY.pickup);
+    if (why) return toast(`${m.name}: ${why}.`);
+    const t = pickupTarget(m), ts = mogScore(phen(t.g), looks());
+    const ok = r() < pickupChance(score(m), ts);
+    m.gig = 'pickup'; m.target = null;
+    if (ok) {
+      const nm = addMog(t.g, null); nm.name = t.name; nm.from = m.id;
+      S.record.pickups = (S.record.pickups || 0) + 1;
+      Sfx.fanfare(0); toast(`${pick(PICKUP_WIN)} ${t.name} moved into the nest.`);
+      save(); render(); showMog(nm);
+    } else {
+      Sfx.sad(0); toast(`${pick(PICKUP_FAIL)} ${m.name} goes home alone.`);
+      save(); render(); closeSheet();
+    }
+  }
   function doGig(m, id) {
     const g = GIGS_BY[id];
+    if (g.kind === 'pickup') return showPickup(m);
     const why = gigProblem(m, g);
     if (why) return toast(`${m.name}: ${why}.`);
     m.gig = id;
@@ -301,7 +343,7 @@
   }
   function mogCard(m) {
     const s = score(m), p = ph(m);
-    const chips = [m.laid ? '<em>paired</em>' : '', m.fought ? '<em>mogged</em>' : '', m.gig ? `<em>${GIGS_BY[m.gig].kind === 'up' ? 'maxxing' : 'working'}</em>` : '', p.aura ? '<em class="gold">halo</em>' : '', m.wins ? `<em>${m.wins}W</em>` : ''].join('');
+    const chips = [m.laid ? '<em>laid</em>' : '', m.sired ? `<em>${m.sired > 1 ? `${m.sired} ♀` : 'sired'}</em>` : '', m.fought ? '<em>mogged</em>' : '', m.gig ? `<em>${({ up: 'maxxing', pickup: 'out' })[GIGS_BY[m.gig].kind] || 'working'}</em>` : '', p.aura ? '<em class="gold">halo</em>' : '', m.wins ? `<em>${m.wins}W</em>` : ''].join('');
     const on = sel.includes(m.id);
     return `<div class="card${on ? ' on' : ''}${m.fought || m.gig ? ' tired' : ''}"><button class="pick" data-act="sel" data-id="${m.id}" aria-pressed="${on}">${Draw.mogglet(p, { title: m.name })}<span class="nm">${mark(p.sex)} ${m.name}</span><span class="sc">${tierBadge(s, p.sex)} <b>${fmt(s)}</b></span><span class="chips">${chips}</span></button><button class="info" data-act="info" data-id="${m.id}" aria-label="About ${m.name}">i</button></div>`;
   }
@@ -397,13 +439,14 @@
     const status = [m.glow >= S.day ? `glass skin for ${m.glow - S.day + 1} more day${m.glow > S.day ? 's' : ''}` : '', known('weight') && (m.bulk || 0) < 0 ? 'in a cut' : ''].filter(Boolean).join(' · ');
     const genes = m.swab ? `<div class="genes">${Genes.GENES.filter((g) => !g.sex && (!g.look || known(g.look))).map((g) => `<span title="${g.domW} / ${g.recW}"><small>${g.name}</small>${m.g[g.k].join('')}</span>`).join('')}</div>` : `<p class="row"><button class="ghost" data-act="swab" data-id="${m.id}"${S.aura < SWAB_COST ? ' disabled' : ''}>Gene swab · ${SWAB_COST} aura</button></p>`;
     const ups = Object.entries(m.up || {}).filter(([, v]) => v).map(([id, v]) => `${v > 0 ? '+' : ''}${v} ${catName(LOOK[id], sx)}`).join(', ');
-    const gigs = GIGS.filter((g) => g.kind === 'pay' || known(g.look)).map((g) => {
-      const why = gigProblem(m, g);
-      const tag = g.kind === 'up' ? (g.cost ? `${g.cost} aura` : 'free') : g.id === 'buxx' ? `+${buxxPay(s)} aura` : `+${g.pay} aura`;
+    const gigs = GIGS.filter((g) => g.kind !== 'up' || known(g.look)).map((g) => {
+      // A full nest still lets you look at the stranger; the pick-up sheet says why you can't shoot.
+      const why = g.kind === 'pickup' && room() <= 0 && !m.gig && !m.laid && !m.fought ? '' : gigProblem(m, g);
+      const tag = g.kind === 'pickup' ? 'free · new mogglet' : g.kind === 'up' ? (g.cost ? `${g.cost} aura` : 'free') : g.id === 'buxx' ? `+${buxxPay(s)} aura` : `+${g.pay} aura`;
       return `<button class="gig ${g.kind}" data-act="gig" data-gig="${g.id}" data-id="${m.id}"${why ? ` disabled title="${why}"` : ''}><b>${g.name}</b><small>${tag}${why && !m.gig && !m.laid && !m.fought ? ` · ${why}` : ''}</small><span>${g.text}</span></button>`;
     }).join('');
     const gigHead = m.gig ? `Busy today: ${busyWith(m)}` : m.laid || m.fought ? 'Already busy today' : 'Send on a gig instead of a mog-off or pairing';
-    const parents = m.parents ? m.parents.map((id) => (byId(id) || { name: 'someone who touched grass' }).name).join(' and ') : 'a founder';
+    const parents = m.from ? `a pick-up by ${(byId(m.from) || { name: 'a legend' }).name}` : m.parents ? m.parents.map((id) => (byId(id) || { name: 'someone who touched grass' }).name).join(' and ') : 'a founder';
     openSheet(`<button class="x" data-act="close" aria-label="Close">×</button><div class="mhead"><div class="hero">${Draw.mogglet(p, { title: m.name })}</div><div><h2>${mark(sx)} ${m.name}</h2><p>${tierBadge(s, sx)} <b class="bigs">${fmt(s)}</b> PSL</p><p class="quip">${TIER_LINE[sx][tierOf(s).id]}</p></div></div>
       ${bars}${hidden ? `<p class="hint">${hidden} more looks are hidden. Climb leagues to discover them.</p>` : ''}${careBtns ? `<p class="row care">${careBtns}</p>` : ''}${status ? `<p class="hint gold">${status}</p>` : ''}<h3 class="gh">Gigs <small>${gigHead}</small></h3><div class="gigs">${gigs}</div>${ups ? `<p class="hint gold">Changes: ${ups} (not passed to eggs)</p>` : ''}<p class="hint">${Genes.COLORS[p.color].label} · ${p.hairName}${p.aura ? ' · halo effect' : ''} · gen ${m.gen} · from ${parents}</p>${genes}
       <p class="row"><button class="ghost danger" data-act="release" data-id="${m.id}">Send to touch grass</button></p>`);
@@ -484,6 +527,7 @@
       case 'swab': swab(byId(id)); break;
       case 'care': useCare(byId(id), b.dataset.care); break;
       case 'gig': doGig(byId(id), b.dataset.gig); break;
+      case 'shoot': shoot(byId(id)); break;
       case 'release': release(byId(id)); break;
       case 'hatchnext': hatchNext(); break;
       case 'restart': closeSheet(); sel = []; tab = 'nest'; newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); render(); break;

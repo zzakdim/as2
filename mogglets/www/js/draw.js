@@ -1,4 +1,4 @@
-// Mogglets renderer: a mogglet's looks (from Genes.phen) as an SVG string. Stylized people in made-up skin colors,
+// Mogglets renderer: a mogglet's looks (from Genes.phen) as an SVG string. Stylized people in realistic-ish skin tones (never judged),
 // with small pointed ears. Every graded trait is visible: jaw, clavicle span, eye tilt, height, hair. Gear draws on top.
 (function (root) {
   'use strict';
@@ -111,36 +111,53 @@
 
     // Hair on top. Swoop: one wave. Curtains: middle part. Women's styles frame the face.
     const T = cy - R - 3;
+    // A cubic from y=side to y=side with both controls at y=c peaks at 0.25*side + 0.75*c. Solve for c so every
+    // hair cap reaches above the crown (the head's top is cy - R - 2); too-low controls left a strip of bald scalp.
+    const capC = (side) => f((T - 3 - 0.25 * side) / 0.75);
+    const hairStart = out.length;
     if (ph.curtains) {
       const side = cy + (fem ? 14 : 4);
-      out.push(`<path d="M${cx - R - 2} ${side} C${cx - R - 4} ${T - 6} ${cx + R + 4} ${T - 6} ${cx + R + 2} ${side} Q${cx + 18} ${cy - 10} ${cx + 1.5} ${cy - 16} L${cx} ${cy - 11} L${cx - 1.5} ${cy - 16} Q${cx - 18} ${cy - 10} ${cx - R - 2} ${side} Z" fill="${hair}"/>`);
+      out.push(`<path d="M${cx - R - 2} ${side} C${cx - R - 4} ${capC(side)} ${cx + R + 4} ${capC(side)} ${cx + R + 2} ${side} Q${cx + 18} ${cy - 10} ${cx + 1.5} ${cy - 16} L${cx} ${cy - 11} L${cx - 1.5} ${cy - 16} Q${cx - 18} ${cy - 10} ${cx - R - 2} ${side} Z" fill="${hair}"/>`);
       out.push(`<path d="M${cx - 1.5} ${cy - 16} Q${cx - 13} ${cy - 8} ${cx - 19} ${cy + 2} M${cx + 1.5} ${cy - 16} Q${cx + 13} ${cy - 8} ${cx + 19} ${cy + 2}" stroke="#fff" stroke-width="1.2" opacity=".2" fill="none"/>`);
     } else if (fem) {
-      out.push(`<path d="M${cx - R - 2} ${cy + 16} C${cx - R - 4} ${T - 8} ${cx + R + 4} ${T - 8} ${cx + R + 2} ${cy + 16} C${cx + R} ${cy} ${cx + 10} ${cy - 12} ${cx - 8} ${cy - 13} Q${cx - 18} ${cy - 10} ${cx - R + 2} ${cy + 2} Z" fill="${hair}"/>`);
+      out.push(`<path d="M${cx - R - 2} ${cy + 16} C${cx - R - 4} ${capC(cy + 16)} ${cx + R + 4} ${capC(cy + 16)} ${cx + R + 2} ${cy + 16} C${cx + R} ${cy} ${cx + 10} ${cy - 12} ${cx - 8} ${cy - 13} Q${cx - 18} ${cy - 10} ${cx - R + 2} ${cy + 2} Z" fill="${hair}"/>`);
       out.push(`<path d="M${cx - 14} ${T + 4} Q${cx + 4} ${T - 2} ${cx + 18} ${T + 8}" stroke="#fff" stroke-width="1.5" opacity=".2" fill="none"/>`);
+    } else if (hl < 4) {
+      // A receding swoop: the wave is gone and the cap's front edge climbs with recession, leaving hair at the sides;
+      // the Norwood mask then clears the crown.
+      out.push(`<path d="M${cx - R - 1} ${cy + 4} C${cx - R - 3} ${capC(cy + 4)} ${cx + R + 3} ${capC(cy + 4)} ${cx + R + 1} ${cy + 4} Q${cx} ${f(2 * (T + 8 - (4 - hl) * 2) - (cy + 4))} ${cx - R - 1} ${cy + 4} Z" fill="${hair}"/>`);
     } else {
       out.push(`<path d="M${cx - R - 1} ${cy + 2} C${cx - R - 2} ${T + 2} ${cx - 8} ${T - 8} ${cx + 12} ${T - 7} C${cx + 26} ${T - 6} ${cx + 32} ${T + 4} ${cx + 22} ${T + 10} C${cx + 24} ${T + 4} ${cx + 12} ${T + 4} ${cx + 6} ${T + 10} C${cx - 4} ${T + 16} ${cx - 16} ${T + 14} ${cx - R - 1} ${cy + 2} Z" fill="${hair}"/>`);
       out.push(`<path d="M${cx + R} ${cy} C${cx + R + 1} ${cy - 12} ${cx + R - 3} ${T + 6} ${cx + 18} ${T + 4}" stroke="${hair}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
       out.push(`<path d="M${cx - 12} ${T + 2} Q${cx + 4} ${T - 6} ${cx + 20} ${T}" stroke="#fff" stroke-width="1.6" opacity=".2" fill="none"/>`);
     }
     // Hairline: a receding hairline bares the forehead (Norwood for him, fivehead for her).
+    // It's cut out of the hair with a mask, so the scalp shows through and nothing pokes out above the head.
     const rec = 4 - hl;
     if (rec > 0) {
       const ry = rec * (fem ? 1.8 : 2.6), rx = rec * (fem ? 2.6 : 3.4) + (fem ? 2 : 3);
-      out.push(`<ellipse cx="${fem ? cx - 2 : cx + 3}" cy="${f(T + 5 + ry * 0.4)}" rx="${f(rx)}" ry="${f(ry + 3)}" fill="${C.skin}"/>`);
-      if (!fem && rec >= 3) out.push(`<path d="M${cx - 6} ${f(T + 3)} Q${cx + 3} ${f(T - 1)} ${cx + 12} ${f(T + 3)}" stroke="#fff" stroke-width="1.5" opacity=".3" fill="none"/>`);
+      const id = `mgbald${++uid}`;
+      const hairParts = out.splice(hairStart);
+      // Him: Norwood eats in from the crown and temples, so the cut runs from the forehead up through the top.
+      // Her: a fivehead, so the fringe lifts off the forehead and the hair stays on top.
+      const cut = fem
+        ? `<ellipse cx="${cx}" cy="${f(T + 15)}" rx="${f(6 + rec * 3)}" ry="${f(3 + rec * 3)}" fill="#000"/>`
+        : `<ellipse cx="${cx + 3}" cy="${f(T - 3 + ry)}" rx="${f(rx)}" ry="${f(ry + 3)}" fill="#000"/><rect width="140" height="${f(T + 1)}" fill="#000"/><rect x="${f(cx + 3 - rx)}" y="0" width="${f(rx * 2)}" height="${f(T - 3 + ry)}" fill="#000"/>`;
+      out.push(`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="180"><rect width="140" height="180" fill="#fff"/>${cut}</mask><g mask="url(#${id})">${hairParts.join('')}</g>`);
+      if (!fem && rec >= 3) out.push(`<path d="M${cx - 6} ${f(T + 7)} Q${cx + 3} ${f(T + 3)} ${cx + 12} ${f(T + 7)}" stroke="#fff" stroke-width="1.5" opacity=".3" fill="none"/>`);
     }
     const title = o.title ? `<title>${o.title}</title>` : '';
     return `<svg class="mog" viewBox="0 0 140 180" role="img"${o.title ? '' : ' aria-hidden="true"'}>${title}${out.join('')}</svg>`;
   }
 
+  let uid = 0;
   function star(x, y, s, fill) {
     return `<path d="M${x} ${y - s} L${f(x + s * 0.3)} ${f(y - s * 0.3)} L${x + s} ${y} L${f(x + s * 0.3)} ${f(y + s * 0.3)} L${x} ${y + s} L${f(x - s * 0.3)} ${f(y + s * 0.3)} L${x - s} ${y} L${f(x - s * 0.3)} ${f(y - s * 0.3)} Z" fill="${fill}"/>`;
   }
 
   // An egg in the parents' two colors, speckled. crack: 0 to 2 for the hatching wobble.
   function egg(colorA, colorB, crack) {
-    const A = root.MG.Genes.COLORS[colorA], B = root.MG.Genes.COLORS[colorB];
+    const K = root.MG.Genes.COLORS, A = K[colorA] || K.t2, B = K[colorB] || K.t2;
     const spots = [[52, 92, 6], [84, 78, 5], [66, 120, 7], [90, 112, 4], [48, 128, 4], [74, 60, 4]]
       .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${B.skin}"/>`).join('');
     const cracks = crack ? `<path d="M48 96 L58 102 L54 108 L66 112 L62 118${crack > 1 ? ' L74 120 L70 128 L84 126' : ''}" stroke="#2b1d3a" stroke-width="2.5" fill="none" stroke-linejoin="round"/>` : '';
