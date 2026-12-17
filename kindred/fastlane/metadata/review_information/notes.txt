@@ -1,4 +1,15 @@
-Kindred is a single-player word-category card game. No account or login.
-How to play: tap a category card to open it in a tray at the top, then tap words that belong to it. Tap the deck (bottom right) for more cards.
-Ads: none before level 10. After that, an interstitial can show after the win screen at most every 3 levels and never twice within 3 minutes. Hints and an extra tray offer an optional rewarded ad after level 10.
-In-app purchase: Remove Ads (non-consumable, Settings > Remove Ads) turns off the between-level ads and makes hints and extra trays free. Restore purchases is in Settings.
+1. SCREEN RECORDING: a recording made on a physical iPhone (latest iOS) is attached to our reply in App Review. It starts at app launch and shows the tutorial, a full level, the win screen, the daily puzzle, Settings and the Remove Ads purchase screen.
+
+2. PURPOSE AND AUDIENCE: Kindred is a single-player word puzzle played like solitaire. Every card is a word or a category; players open a category card and sort the matching words onto it. It is for adults and teens who like calm word and card puzzles (for example, older players who enjoy solitaire and crosswords); the large type and "Extra large words" setting help players with weaker eyesight. Value: a relaxing brain exercise with no timers, no move limits and free undo; 80 levels and a daily puzzle.
+
+3. HOW TO ACCESS THE FEATURES: No account, login or sample files. Launch the app; on first launch it opens level 1 with on-screen tips. Tap a category card, then tap an empty tray to place it; tap a word, then its tray. Tap the deck (bottom right) for more cards. Hint and Undo are at the bottom left. Home (top left) shows Play, Daily puzzle (unlocks after level 5) and Trips & postcards. Settings (gear icon): sound, vibration, extra large words, Remove Ads, Restore purchases, ad privacy choices.
+
+4. EXTERNAL SERVICES: Google AdMob (ads, with Google's UMP consent form in the EEA/UK/Switzerland); Apple StoreKit (in-app purchase); Apple iCloud key-value storage (syncs progress); our own anonymous gameplay statistics endpoint (Cloudflare Worker; no personal data). No login, payment processor or AI service is used.
+
+5. REGIONS: The app works the same in every region. Words are English only. The only regional difference is that players in the EEA, UK and Switzerland see Google's ad consent form first.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL: Not applicable. All words, art and sounds are our own.
+
+7. IN-APP PURCHASE: "Remove Ads" ($4.99, non-consumable, Settings > Remove Ads). It turns off the ads between levels and makes hints and extra trays free. Restore purchases is in Settings.
+
+ADS: none before level 10. After that, an interstitial can show after the win screen at most every 3 levels and never twice within 3 minutes. Hint and extra tray offer an optional rewarded ad after level 10.
