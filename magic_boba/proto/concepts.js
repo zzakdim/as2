@@ -12,6 +12,7 @@ const CONCEPTS = {
   cracked: (l) => (l.uses || []).some((u) => u >= 0),
   fog: (l) => !!l.fog,
   'fat jar': (l) => (l.kind || []).includes('pairs'),
+  'one-way jar': (l) => (l.kind || []).includes('oneway'),
 };
 // After its debut, a mechanic may go at most `window` levels without appearing (and must be in the last stretch too).
 function coverage(levels, window = 8) {

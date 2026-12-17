@@ -139,7 +139,8 @@ const O = (id, title, note, orders, target, extra = {}) => ({ id, title, note, k
 // and the frustration cap all rise smoothly with the level number.
 const FLAV = ['T', 'M', 'G', 'S', 'B', 'R', 'L', 'K', 'W'];
 const cols = (n) => FLAV.slice(0, n);
-const LEVEL_COUNT = 160;
+const LEVEL_COUNT = 200;
+const CURVE = 160;   // the difficulty curve was drawn over levels 1-160; 161+ (1.3) stay at its top so 1-160 never change
 
 // Debut order. `orders: false` = can't go on a customer level (locks and cracks are about finishing cups).
 const MECHANICS = [
@@ -154,9 +155,10 @@ const MECHANICS = [
   { id: 'cracked', at: 56, tutorial: 'cracked', title: 'Cracked Cup', note: 'The cracked cup only takes a few more pours, and you will need every one.', orders: false, clashes: ['soda'] },   // soda + a cracked cup jams casual play (>90% stuck even at 6 flavours),
   { id: 'fog', at: 64, tutorial: 'fog', title: 'Into the Fog', note: 'Lower layers hide in the fog until you uncover them.' },
   { id: 'fat', at: 72, tutorial: 'fat', title: 'Fat Jar', note: 'The fat jar only takes and gives two layers at a time. Careless pours can sink you.', orders: false, lessonTier: 'normal', clashes: ['tall', 'soda'] },   // tall: two kinds of extra room; soda: careless fat-jar pours never lose
+  { id: 'oneway', at: 161, tutorial: 'oneway', title: 'One-Way Jar', note: 'Whatever goes into the one-way jar stays there. Fill it with one flavour.', orders: false, lessonTier: 'normal', lessonFlavours: 5, clashes: ['tall', 'soda', 'fat'] },   // 1.3: like the fat jar, a careless pour can sink you
 ];
 const PRACTICE = 3;                                                        // levels after a debut that reuse it
-const flavoursAt = (N) => Math.min(9, Math.round(3 + 6 * Math.sqrt((N - 1) / (LEVEL_COUNT - 1))));   // 3 → 9, fast early, gentle late
+const flavoursAt = (N) => Math.min(9, Math.round(3 + 6 * Math.sqrt((Math.min(N, CURVE) - 1) / (CURVE - 1))));   // 3 → 9, fast early, gentle late
 const stackAt = (N) => (N < 12 ? 0 : N < 32 ? 1 : N < 80 ? 2 : 3);       // older mechanics mixed into a level
 const tierAt = (N) => (N <= 5 ? 'easy' : N <= 50 ? 'normal' : N <= 120 ? 'tough' : 'hard');
 const trapAt = (N) => (N <= 10 ? 0 : Math.min(30, Math.round(N * 0.21)));
@@ -179,11 +181,17 @@ const NAMES = ['Warm Up', 'Gentle Start', 'Busy Counter', 'Tight Shelf', 'Big Sh
   'Clock Tower', 'Bell Tower', 'Cobblestones', 'Market Day', 'Fair Lights', 'Carousel', 'Kite Day', 'Picnic Blanket',
   'Hammock', 'Stargazer', 'Meteor Shower', 'Polar Lights', 'Ice Skates', 'Sleigh Bells', 'Hearth & Home', 'Last Light',
   'Velvet Night', 'Plum Blossom', 'Rice Paper', 'Bamboo Grove', 'Lotus Pond', 'Koi Pond', 'Stone Bridge', 'Misty Valley',
-  'Fern Gully', 'Moss Garden', 'Lilac Lane', 'Bluebell Wood', 'Daisy Chain', 'Marigold', 'Sunflower Row', 'Poppy Field', 'Thistle Down'];
+  'Fern Gully', 'Moss Garden', 'Lilac Lane', 'Bluebell Wood', 'Daisy Chain', 'Marigold', 'Sunflower Row', 'Poppy Field', 'Thistle Down',
+  // levels 161-200 (1.3)
+  'First Frost', 'Mitten Weather', 'Frosted Pane', 'Snow Lantern', 'Icicle Row', 'Chestnut Cart', 'Fog Bell', 'Cedar Smoke',
+  'Quiet Snow', 'Velvet Scarf', 'Tin Star', 'Hollow Pine', 'Winter Plum', 'Ember Glow', 'Frost Fern', 'Starry Sled',
+  'Night Ferry', 'Moon Bridge', 'Gingerbread', 'Snow Owl', 'Silver Birch', 'Pine Cone', 'Lantern Fair', 'Hot Toddy',
+  'Sugar Plum', 'Northern Star', 'Frozen Pond', 'Cozy Quilt', 'Cinder Path', 'Toasted Rice', 'Black Sesame', 'Red Bean',
+  'Taro Moon', 'Sweet Potato', 'Rice Cake', 'Plum Wine', 'Night Bloom', 'Moon Gate', 'Paper Snow', 'Kettle Steam'];
 
 const LIST = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 const WORDS = { customers: 'customers', tall: 'a tall jar', pearls: 'pearls', half: 'a half jar', locked: 'a locked cup', vault: 'a vault',
-  single: 'a single jar', soda: 'soda', cracked: 'a cracked cup', fog: 'fog', fat: 'a fat jar' };
+  single: 'a single jar', soda: 'soda', cracked: 'a cracked cup', fog: 'fog', fat: 'a fat jar', oneway: 'a one-way jar' };
 
 // Customer orders over `n` flavour groups: plain drinks, pearl drinks, soda toppers and the odd layered one.
 function ordersFor(n, mech, N) {
@@ -245,7 +253,7 @@ function campaign() {
     for (const m of mech) last[m] = N;
     const has = (x) => mech.has(x);
     // lessons are gentle: two fewer flavours, two spare cups, no trap floor
-    const flavours = debut ? Math.max(3, n - 2) : mech.has('fat') ? Math.min(6, n - 1)
+    const flavours = debut ? Math.max(3, Math.min(debut.lessonFlavours || 9, n - 2)) : mech.has('fat') || mech.has('oneway') ? Math.min(6, n - 1)
       : mech.has('soda') && (mech.has('tall') || mech.has('half') || mech.has('single')) ? Math.min(8, n) : n;   // soda + long flavours jams 9-flavour shelves   // fat-jar levels are compact puzzle boxes (≤ 6 flavours)
     const spec = {
       tier: debut ? debut.lessonTier || 'easy' : tierAt(N), minTrap: debut ? 0 : trapAt(N), fast: N > 36, tries: N > 36 ? 30 : 60,
@@ -260,10 +268,12 @@ function campaign() {
     if (has('fog')) spec.fog = true;
     // Fat jar (pairs): it's extra room, so one fewer spare cup, and the deal must punish careless use of it.
     if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = 25; spec.casualCap = debut ? 45 : 75; spec.tries = 600; spec.timeLimitMs = 240000; }   // trappy deals are rare: search wide, within 4 minutes
+    // One-way jar: pour in, never out, so whatever lands there must end up a full cup of one flavour.
+    if (has('oneway')) { spec.fat = [{ cap: 4, rule: 'oneway' }]; spec.empty = 1; spec.fatTrap = 25; spec.casualCap = debut ? 45 : 75; spec.tries = 600; spec.timeLimitMs = 240000; }
     if (debut) { spec.tutorial = debut.tutorial; }
     if (N === 1) spec.tutorial = 'basics';
     const extras = [...mech].filter((x) => x !== 'customers').map((x) => WORDS[x]);
-    const title = debut ? debut.title : N === 1 ? 'First Pour' : N === LEVEL_COUNT ? 'Grand Finale' : NAMES[names % NAMES.length] + ['', ' II', ' III', ' IV'][Math.floor(names++ / NAMES.length)];
+    const title = debut ? debut.title : N === 1 ? 'First Pour' : N === CURVE ? 'Grand Finale' : N === LEVEL_COUNT ? 'Encore' : NAMES[names % NAMES.length] + ['', ' II', ' III', ' IV'][Math.floor(names++ / NAMES.length)];
     const note = debut ? debut.note : N === 1 ? 'Tap a cup, then tap where to pour.'
       : has('customers') ? `Customers${extras.length ? ' with ' + LIST(extras) : ''}.` : extras.length ? `${flavours} flavours, ${LIST(extras)}.` : `${flavours} flavours.`;
     if (has('customers')) {
@@ -438,8 +448,13 @@ if (process.argv[2] === '--probe') { // node generate.js --probe 73 [seeds]: why
 // merges their caches and writes the output).
 const shardArg = process.argv.indexOf('--shard');
 const shard = shardArg > 0 ? process.argv[shardArg + 1].split('/').map(Number) : null;
-const only = shard ? [] : process.argv.slice(2);
-const previous = only.length ? require('./levels.json') : [];
+// --from N: keep levels below N exactly as they are in levels.json (shipped levels never change) and
+// generate only from N on. Works with --shard.
+const fromArg = process.argv.indexOf('--from');
+const from = fromArg > 0 ? +process.argv[fromArg + 1] : 0;
+const only = shard ? [] : process.argv.slice(2).filter((a, i, all) => a !== '--from' && all[i - 1] !== '--from');
+const previous = only.length || from ? require('./levels.json') : [];
+const kept = (spec) => from && /^\d+$/.test(spec.id) && +spec.id < from;
 // Cache finished levels by their spec so reruns only redo what changed (levels.cache.json, not shipped).
 const mainCache = path.join(__dirname, 'levels.cache.json');
 const cacheFile = shard ? path.join(__dirname, `levels.cache.shard${shard[0]}.json`) : mainCache;
@@ -454,6 +469,7 @@ try { cache = JSON.parse(fs.readFileSync(mainCache, 'utf8')); } catch {}
 }
 const failed = [], mine = {};
 const build = (spec) => {
+  if (kept(spec)) return shard ? null : previous.find((l) => l.id === spec.id);
   const sig = JSON.stringify(spec);
   if (!only.length && cache[spec.id] && cache[spec.id].sig === sig) { console.log(`${spec.id.padEnd(4)} (cached)`); return cache[spec.id].level; }
   if (only.length && !only.includes(spec.id)) return previous.find((l) => l.id === spec.id);

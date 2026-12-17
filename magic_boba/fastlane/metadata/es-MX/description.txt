@@ -2,7 +2,7 @@ Bienvenido a Magic Boba, una pequeña cafetería acogedora donde las bebidas tie
 
 ¡Sirve, ordena y prepara! Toca un vaso, toca otro y mira cómo fluye el té. Llena cada vaso con un solo sabor o prepara justo la bebida que pidieron tus clientes.
 
-• 160 niveles en un solo camino, cada uno un poco más difícil
+• 200 niveles en un solo camino, cada uno un poco más difícil
 • Ingredientes mágicos: las perlas siempre se hunden y la soda brillante siempre flota
 • Clientes encantadores (una rana que ama el matcha, un fantasma que vive de leche de luna) con sus pedidos favoritos
 • Vertidos satisfactorios con vibración suave y música que acompaña
