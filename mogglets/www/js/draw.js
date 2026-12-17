@@ -1,4 +1,4 @@
-// Mogglets renderer: a mogglet's looks (from Genes.phen) as an SVG string. Stylized people in made-up skin colors,
+// Mogglets renderer: a mogglet's looks (from Genes.phen) as an SVG string. Stylized people in realistic-ish skin tones (never judged),
 // with small pointed ears. Every graded trait is visible: jaw, clavicle span, eye tilt, height, hair. Gear draws on top.
 (function (root) {
   'use strict';
@@ -140,7 +140,7 @@
 
   // An egg in the parents' two colors, speckled. crack: 0 to 2 for the hatching wobble.
   function egg(colorA, colorB, crack) {
-    const A = root.MG.Genes.COLORS[colorA], B = root.MG.Genes.COLORS[colorB];
+    const K = root.MG.Genes.COLORS, A = K[colorA] || K.t2, B = K[colorB] || K.t2;
     const spots = [[52, 92, 6], [84, 78, 5], [66, 120, 7], [90, 112, 4], [48, 128, 4], [74, 60, 4]]
       .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${B.skin}"/>`).join('');
     const cracks = crack ? `<path d="M48 96 L58 102 L54 108 L66 112 L62 118${crack > 1 ? ' L74 120 L70 128 L84 126' : ''}" stroke="#2b1d3a" stroke-width="2.5" fill="none" stroke-linejoin="round"/>` : '';

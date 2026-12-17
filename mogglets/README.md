@@ -3,10 +3,10 @@
 A jokey looksmaxxing parody. Breed egg-laying mogglets, hatch their eggs, and send them to mog-offs where judges grade
 them on jaw, clavicles, canthal tilt, height and hair, from Chud to Gigachad (men) and Sub5 to Gigastacy (women).
 
-Audience: general (teens and adults), not the Kids category. Tone rules: mogglets are stylized made-up people in fantasy
-skin colors with small pointed ears, never real faces or real people, and nothing about weight or real body types.
+Audience: general (teens and adults), not the Kids category. Tone rules: mogglets are stylized made-up people in
+realistic-ish skin tones (5 tones from 2 additive genes, never scored: "everyone can mog") with small pointed ears, never real faces or real people, and nothing about weight or real body types.
 
-## How it plays (prototype v0.5)
+## How it plays (prototype v0.6)
 
 - Breed a ♂ and a ♀ (eggs need one of each; related mogglets can't pair). Eggs hatch overnight.
 - 13 looks, all additive genes (the Good Genes fur model): jaw, clavs, height, hair, canthal tilt, skin, eye spacing

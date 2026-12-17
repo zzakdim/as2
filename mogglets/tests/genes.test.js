@@ -50,9 +50,9 @@ test('PSL runs from chud to gigachad', () => {
   for (const sex of ['m', 'f']) assert.equal(mogScore(phen(best(sex))), 10, sex);
   assert.equal(tierOf(10).name, 'Gigachad');
   assert.equal(Genes.tierName(tierOf(10), 'f'), 'Gigastacy');
-  // Halo adds 0.8 and turns the mogglet gold.
+  // Halo adds 0.8 and keeps the mogglet's own skin tone.
   const plain = mogScore(phen(geno())), halo = phen(geno({ A: '-*' }));
-  assert.equal(halo.color, 'gold'); assert.equal(Math.round((mogScore(halo) - plain) * 10) / 10, 0.8);
+  assert.ok(halo.aura); assert.equal(halo.color, phen(geno()).color); assert.equal(Math.round((mogScore(halo) - plain) * 10) / 10, 0.8);
 });
 
 test('some looks pull the sexes apart: his brick jaw is her man jaw', () => {
@@ -158,4 +158,16 @@ test('gigs: upgrade gigs target real looks, betabuxx pays by PSL', () => {
   assert.equal(Rules.buxxPay(5.0), 2);
   assert.equal(Rules.buxxPay(8.7), 5);
   assert.ok(Rules.buxxPay(5) >= Rules.GIGS_BY.wage.pay, 'betabuxx never pays less than the wagecage once you qualify');
+});
+
+test('skin tone: five tones from the two tone genes, and tone never changes the score', () => {
+  const base = Genes.randomGenes(0.5, 0, "m");
+  const scores = new Set(), tones = new Set();
+  for (const P of [['p', 'p'], ['P', 'p'], ['P', 'P']]) for (const L of [['l', 'l'], ['L', 'l'], ['L', 'L']]) {
+    const ph = phen({ ...base, P, L });
+    tones.add(ph.color); scores.add(mogScore(ph));
+    assert.ok(Genes.COLORS[ph.color], ph.color);
+  }
+  assert.equal(tones.size, 5);
+  assert.equal(scores.size, 1, 'everyone can mog');
 });

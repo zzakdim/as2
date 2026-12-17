@@ -8,7 +8,7 @@
   const { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, NEST, SWAB_COST, START_AURA, LOSS_AURA } = Rules;
   const $ = (s) => document.querySelector(s);
   const app = $('#app'), bar = $('#bar'), sheet = $('#sheet'), hud = $('#hud');
-  const SAVE = 'mg-run', BEST = 'mg-best', VERSION = 3;
+  const SAVE = 'mg-run', BEST = 'mg-best', VERSION = 4;
 
   const TIER_LINE = {
     m: {
@@ -107,7 +107,7 @@
   function load() {
     try {
       const raw = JSON.parse(localStorage.getItem(SAVE));
-      if (raw && raw.v === VERSION && Array.isArray(raw.nest)) {
+      if (raw && (raw.v === VERSION || raw.v === 3) && Array.isArray(raw.nest)) {
         S = raw; rng = Rng.create(S.seed); rng.setState(S.rng); Genes.setRng(r);
         return true;
       }
