@@ -1,3 +1,5 @@
-Novo u Mole Patch:
+Novo u igri Mole Patch:
 
-• Ispravci i mala poboljšanja
+• Pozovite prijatelja jednim dodirom
+• Snježna krtica ❄️: kad se prijatelj pridruži s vašim kodom, oboje dobivate slatku zimsku krticu
+• Pogledajte gdje ste: „Među najboljih ste X % igrača!” Privatno, bez javne ljestvice

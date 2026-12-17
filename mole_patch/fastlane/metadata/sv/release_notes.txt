@@ -1,3 +1,5 @@
 Nytt i Mole Patch:
 
-• Buggfixar och små förbättringar
+• Bjud in en vän med ett tryck
+• Snömullvad ❄️: när en vän går med via din kod får ni båda en mysig vintermullvad
+• Se var du står: ”Du är bland de bästa X % av spelarna!” Privat, utan offentlig topplista

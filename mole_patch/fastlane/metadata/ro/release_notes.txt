@@ -1,3 +1,5 @@
 Noutăți în Mole Patch:
 
-• Remedieri și mici îmbunătățiri
+• Invită un prieten cu o atingere
+• Cârtița de Zăpadă ❄️: când un prieten se alătură cu codul tău, amândoi primiți o cârtiță de iarnă drăgălașă
+• Vezi unde te afli: „Ești în top X% dintre jucători!” În privat, fără clasament public

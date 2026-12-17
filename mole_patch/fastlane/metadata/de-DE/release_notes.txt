@@ -1,3 +1,5 @@
 Neu in Mole Patch:
 
-• Fehlerbehebungen und kleine Verbesserungen
+• Lade Freunde mit einem Tipp ein
+• Schnee-Maulwurf ❄️: Tritt ein Freund mit deinem Code bei, bekommt ihr beide einen kuscheligen Wintermaulwurf
+• Sieh, wo du stehst: „Du gehörst zu den besten X % der Spieler!“ Privat, ohne öffentliche Bestenliste

@@ -1,6 +1,5 @@
 What's new in Mole Patch:
 
-• Daily Patch: a new garden every day, the same for everyone. Small on Monday, big by the weekend. Unlocks after level 2
-• Keep a daily streak going and share your time with friends, spoiler-free
-• Optional daily reminder when a new garden is ready
-• Fits small screens better, and your progress is safer
+• Invite a friend with one tap
+• Snowy Mole ❄️: when a friend joins with your code, you both get a cozy winter mole
+• See where you stand: "You're in the top X% of players!" Private, with no public leaderboard

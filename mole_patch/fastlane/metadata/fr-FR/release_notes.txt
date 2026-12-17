@@ -1,3 +1,5 @@
 Nouveautés de Mole Patch :
 
-• Corrections et petites améliorations
+• Invitez un ami d'un simple toucher
+• Taupe des neiges ❄️ : quand un ami vous rejoint avec votre code, vous recevez tous les deux une taupe d'hiver bien emmitouflée
+• Voyez où vous en êtes : « Vous faites partie des X % meilleurs joueurs ! » En privé, sans classement public
