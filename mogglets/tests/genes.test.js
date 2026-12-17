@@ -1,0 +1,161 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Rng = require('../www/js/rng.js');
+const Genes = require('../www/js/genes.js');
+const Rules = require('../www/js/rules.js');
+
+const CAT_H = Genes.CAT.height;
+const { GENES, phen, mogScore, tierOf, eggOdds, inherit, genesInBand, catScore } = Genes;
+
+// A plain genotype: every gene two small-letter copies (the lowest looks). Overrides set single genes, e.g. { J1: 'JJ' }.
+function geno(over) {
+  const g = {};
+  for (const gene of GENES) g[gene.k] = gene.rare ? ['-', '-'] : [gene.rec, gene.rec];
+  g.R = ['R', 'R']; g.M = ['M', 'M']; g.S = ['X', 'Y'];
+  for (const [k, v] of Object.entries(over || {})) g[k] = [...v];
+  return g;
+}
+const all = (keys, v) => Object.fromEntries(keys.map((k) => [k, v]));
+function seeded(seed) { const r = Rng.create(seed); Genes.setRng(() => r.next()); }
+test.beforeEach(() => seeded(7));
+
+test('graded looks count big-letter copies', () => {
+  const p = phen(geno({ J1: 'JJ', J2: 'Jj', C1: 'Cc', T1: 'TT', T2: 'TT' }));
+  assert.equal(p.jaw, 3); assert.equal(p.clav, 1); assert.equal(p.height, 0); assert.equal(p.eyes, 4);
+});
+
+test('hair gets better the more it hides: swoop, curtains or mullet, then the flow', () => {
+  assert.equal(phen(geno()).hairName, 'Swoop');
+  assert.equal(phen(geno({ R: 'rr' })).hairName, 'Curtains');
+  assert.equal(phen(geno({ M: 'mm' })).hairName, 'Mullet');
+  assert.equal(phen(geno({ M: 'mm', S: 'XX' })).hairName, 'Wolf cut');
+  const flow = phen(geno({ R: 'rr', M: 'mm' }));
+  assert.equal(flow.hairName, 'Flow'); assert.equal(flow.hair, 3);
+});
+
+// The best genotype for one sex: every look at its top or its sweet spot, the Flow, no halo.
+function best(sex) {
+  const g = geno({ R: 'rr', M: 'mm', S: sex === 'f' ? 'XX' : 'XY' });
+  for (const c of Genes.LOOKS) {
+    if (!c.key) continue;
+    let want = Genes.optOf(c, sex) ?? c.n * 2;
+    for (const k of Genes.LOCI[c.id]) { const d = Math.min(2, want); want -= d; g[k] = [d >= 1 ? c.key : c.key.toLowerCase(), d >= 2 ? c.key : c.key.toLowerCase()]; }
+  }
+  return g;
+}
+
+test('PSL runs from chud to gigachad', () => {
+  assert.equal(mogScore(phen(geno({ ...all(Genes.LOCI.height, 'HH') }))) < 5, true);
+  assert.equal(tierOf(0).name, 'Chud');
+  for (const sex of ['m', 'f']) assert.equal(mogScore(phen(best(sex))), 10, sex);
+  assert.equal(tierOf(10).name, 'Gigachad');
+  assert.equal(Genes.tierName(tierOf(10), 'f'), 'Gigastacy');
+  // Halo adds 0.8 and turns the mogglet gold.
+  const plain = mogScore(phen(geno())), halo = phen(geno({ A: '-*' }));
+  assert.equal(halo.color, 'gold'); assert.equal(Math.round((mogScore(halo) - plain) * 10) / 10, 0.8);
+});
+
+test('some looks pull the sexes apart: his brick jaw is her man jaw', () => {
+  const brick = { ...phen(geno()), jaw: 8 };
+  assert.equal(Genes.catScore({ ...brick, sex: 'm' }, 'jaw'), 10);
+  assert.ok(Genes.catScore({ ...brick, sex: 'f' }, 'jaw') < 2);
+  const full = { ...phen(geno()), lips: 4 };
+  assert.equal(Genes.catScore({ ...full, sex: 'f' }, 'lips'), 10);
+  assert.ok(Genes.catScore({ ...full, sex: 'm' }, 'lips') === 0);
+  // So the best father and the best mother are different genes.
+  assert.ok(mogScore(phen({ ...best('m'), S: ['X', 'X'] })) < 9);
+});
+
+test('looks are discovered league by league', () => {
+  assert.deepEqual(Genes.looksAt(0), ['jaw', 'clav', 'height', 'hair']);
+  assert.equal(Genes.looksAt(4).length, 13);
+  assert.deepEqual(new Set(Genes.looksAt(5)), new Set(Genes.ALL));
+  // A hidden look doesn't count yet.
+  const p = phen(best('m'));
+  assert.equal(mogScore({ ...p, lips: 4 }, Genes.looksAt(0)), 10);
+  assert.ok(mogScore({ ...p, lips: 4 }) < 10);
+});
+
+test('sweet-spot looks are worst at both ends and best in the middle', () => {
+  const h = (n, sex) => Genes.catScore({ ...phen(geno()), height: n, sex }, 'height');
+  assert.equal(h(5, 'm'), 10); assert.equal(h(0, 'm'), 0);
+  assert.ok(h(6, 'm') < 10 && h(4, 'm') < 10);
+  assert.equal(h(3, 'f'), 10); assert.ok(h(6, 'f') < h(3, 'f') && h(0, 'f') < h(3, 'f'));
+  const tilt = (n) => Genes.catScore({ ...phen(geno()), eyes: n, sex: 'm' }, 'eyes');
+  assert.ok(tilt(6) < tilt(4) && tilt(0) < tilt(4));
+  // Lifts on a giraffe make it worse.
+  const giraffe = { ...phen(geno()), height: 5, sex: 'm' };
+  assert.ok(Genes.catScore(giraffe, 'height', { height: 1 }) < Genes.catScore(giraffe, 'height'));
+  assert.equal(Genes.catSpot(CAT_H, 6, 'm'), 'high'); assert.equal(Genes.catSpot(CAT_H, 5, 'm'), 'best'); assert.equal(Genes.catSpot(CAT_H, 1, 'm'), 'low');
+});
+
+test('egg odds match thousands of real eggs, mutations included', () => {
+  const a = genesInBand(4.5, 5.5, 0, 'f'), b = genesInBand(6, 7, 0, 'm');
+  const N = 40000;
+  for (const min of [5, 6]) {
+    let hit = 0;
+    for (let i = 0; i < N; i++) if (mogScore(phen(inherit(a, b).g)) >= min) hit++;
+    assert.ok(Math.abs(hit / N - eggOdds(a, b, min)) < 0.01, `min ${min}: ${hit / N} vs ${eggOdds(a, b, min)}`);
+  }
+});
+
+test('a glitch or a halo can lift an egg past parents whose genes cannot', () => {
+  const flat = geno();
+  // Judged on skin alone: only a halo or a skin glitch can lift an all-acne egg.
+  const p = eggOdds(flat, flat, 0.1, ['skin']);
+  let hit = 0; const N = 40000;
+  for (let i = 0; i < N; i++) if (mogScore(phen(inherit(flat, flat).g), ['skin']) >= 0.1) hit++;
+  assert.ok(p > 0.01 && p < 0.025, String(p));
+  assert.ok(Math.abs(hit / N - p) < 0.005);
+});
+
+test('mothers pass an X and fathers an X or a Y', () => {
+  const mom = geno({ S: 'XX' }), dad = geno();
+  assert.equal(phen(mom).sex, 'f'); assert.equal(phen(dad).sex, 'm');
+  let males = 0;
+  for (let i = 0; i < 4000; i++) if (phen(inherit(mom, dad).g).sex === 'm') males++;
+  assert.ok(Math.abs(males / 4000 - 0.5) < 0.04);
+  assert.equal(Genes.tierName(tierOf(8.5), 'f'), 'Stacy');
+  assert.equal(Genes.tierName(tierOf(8.5), 'm'), 'Chad');
+});
+
+test('two mid parents can hatch something better than both', () => {
+  const het = geno({ ...all(Genes.LOCI.jaw, 'Jj'), ...all(Genes.LOCI.clav, 'Cc'), ...all(Genes.LOCI.height, 'Hh'), ...all(Genes.LOCI.eyes, 'Tt'), R: 'Rr', M: 'Mm' });
+  const first = Genes.looksAt(0), s = mogScore(phen(het), first);
+  assert.ok(eggOdds(het, het, s + 1, first) > 0.05);
+});
+
+test('rivals and starters land inside their score band', () => {
+  for (const L of Rules.LEAGUES) {
+    const s = mogScore(phen(genesInBand(L.band[0], L.band[1], L.boss ? 1 : 0)));
+    assert.ok(s >= L.band[0] && s <= L.band[1], `${L.name}: ${s}`);
+  }
+});
+
+test('the same seed gives the same eggs', () => {
+  const run = () => { seeded(99); const a = genesInBand(4, 5), b = genesInBand(4, 5); return JSON.stringify(inherit(a, b).g); };
+  assert.equal(run(), run());
+});
+
+test('judges double the focus, gear adds a point and fraud zeroes a look', () => {
+  const mine = phen(geno({ J1: 'JJ' })); // jaw 2, nothing else
+  const theirs = phen(geno({ C1: 'CC' })); // clav 2, nothing else
+  assert.equal(Rules.judge(mine, theirs, 'eyes').win, false); // 1 to 1: the rival defends
+  assert.equal(Rules.judge(mine, theirs, 'jaw').win, true); // 2 to 1
+  assert.equal(Rules.judge(mine, theirs, 'eyes', { height: 1 }).win, true); // lifts: 2 to 1
+  const caught = Rules.judge(mine, theirs, 'eyes', { height: 1 }, { height: 'lifts' });
+  assert.equal(caught.win, false);
+  assert.equal(caught.rounds.find((x) => x.cat.id === 'height').a, 0);
+  assert.equal(catScore(mine, 'jaw', { jaw: 1 }), 3.75);
+});
+
+test('gigs: upgrade gigs target real looks, betabuxx pays by PSL', () => {
+  for (const g of Rules.GIGS) {
+    if (g.kind === 'up') { assert.ok(Genes.LOOK[g.look], g.id); assert.ok(g.cap >= 1 && g.botch >= 0 && g.botch < 0.5); }
+    else assert.ok(g.pay || g.min);
+  }
+  assert.equal(Rules.buxxPay(4.9), 0);
+  assert.equal(Rules.buxxPay(5.0), 2);
+  assert.equal(Rules.buxxPay(8.7), 5);
+  assert.ok(Rules.buxxPay(5) >= Rules.GIGS_BY.wage.pay, 'betabuxx never pays less than the wagecage once you qualify');
+});
