@@ -103,8 +103,18 @@ final class GameViewController: UIViewController {
         store.onPrice = { [weak self] name, price in self?.callGame("window.BobaNative && BobaNative.price(\(Self.jsonString(name)), \(Self.jsonString(price)))") }
         store.onEntitlements = { [weak self] owned in self?.callGame("window.BobaNative && BobaNative.entitlements(\(Self.jsonString(owned)))") }
         store.start()
-        // Consent first (EEA), then the ads SDK; ads are never requested before consent is settled.
-        Consent.gather(from: self) { [weak self] canRequestAds in
+        startAds()
+    }
+
+    /// Age screen first (asked once, in the game: a neutral "what year were you born?"), then consent
+    /// (EEA), then the ads SDK. Ads are never requested before both are settled; under-13s get
+    /// child-directed, non-personalised ads only.
+    private var adsStarted = false
+    private func startAds() {
+        guard !adsStarted, servicesStarted, let child = AgeGate.isChild else { return }
+        adsStarted = true
+        Ads.configure(child: child)
+        Consent.gather(from: self, child: child) { [weak self] canRequestAds in
             if canRequestAds { Ads.shared.start(); Ads.interstitial.start() }
             self?.callGame("window.BobaNative && BobaNative.privacyOptions && BobaNative.privacyOptions(\(Consent.privacyOptionsRequired))")
         }
@@ -156,6 +166,10 @@ final class GameViewController: UIViewController {
             // Another device may have saved since this one last ran: let the game merge it in.
             if let json = saves.cloudJSON() { callGame("window.BobaNative && BobaNative.cloudSave(\(json))") }
             callGame("window.BobaNative && BobaNative.privacyOptions && BobaNative.privacyOptions(\(Consent.privacyOptionsRequired))")
+            if AgeGate.isChild == nil { callGame("window.BobaNative && BobaNative.askAge && BobaNative.askAge()") }
+        case "age":
+            // The answer to the age screen: only whether the player is under 13 is kept.
+            if AgeGate.isChild == nil, let child = body["child"] as? Bool { AgeGate.isChild = child; startAds() }
         case "purchase":
             let product = body["product"] as? String ?? ""
             Task { [weak self] in

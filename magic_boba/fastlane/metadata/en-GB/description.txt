@@ -2,7 +2,7 @@ Welcome to Magic Boba, a cozy little café where the drinks are alive.
 
 Pour, sort and serve! Tap a cup, tap another, and watch the tea flow. Fill every cup with a single flavour, or build exactly the drink your customers ordered. They'll take it right off your shelf.
 
-• 160 levels on a single path, each a little harder than the last, with more cups as you go
+• 200 levels on a single path, each a little harder than the last, with more cups as you go
 • Magic ingredients: pearls always sink, sparkle soda always floats
 • Charming regulars (a frog who loves matcha, a ghost who lives on moon milk) with favourite orders and the odd surprise
 • Satisfying pours with gentle haptics, and sound and music that play along in key

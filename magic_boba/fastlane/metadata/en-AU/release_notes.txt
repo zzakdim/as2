@@ -1,1 +1,5 @@
-Small fixes and improvements behind the scenes.
+New in Magic Boba:
+
+• Winter Café: 12 cozy winter brews until January 18, with a snowman and a snowy window to win
+• Levels 161 to 200, with a new twist: the one-way jar
+• Small fixes and polish

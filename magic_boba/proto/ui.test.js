@@ -13,14 +13,16 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
   let passed = 0;
   const step = async (name, fn) => { await fn(); passed++; console.log('  ✓', name); };
 
-  async function open({ native = false, save = null } = {}) {
+  // `today` pins the Winter Café calendar (out of season by default, so the other steps don't depend on the date).
+  async function open({ native = false, save = null, today = '2026-11-15' } = {}) {
     const ctx = await browser.newContext({ ...devices['iPhone 13'] });
-    await ctx.addInitScript(({ native, save }) => {
+    await ctx.addInitScript(({ native, save, today }) => {
+      window.__BOBA_TODAY__ = today;
       if (native) {
         window.__native = [];
         window.webkit = { messageHandlers: { boba: { postMessage: (m) => window.__native.push(m) } } };
       }
-    }, { native, save });
+    }, { native, save, today });
     const page = await ctx.newPage();
     page.errors = [];
     page.on('pageerror', (e) => page.errors.push(e.message));
@@ -457,6 +459,75 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     });
     assert.deepStrictEqual(q.errors, []);
     await ctx.close();
+  }
+  // ---------------------------------------------------------------------------------------
+  // 1.3: Winter Café, the neutral age screen, the one-way jar.
+  {
+    const ten = Object.fromEntries(Array.from({ length: 10 }, (_, n) => [String(n + 1), 1]));
+    const allTips = Object.fromEntries(['basics', 'counter', 'pearls', 'soda', 'jars', 'tall', 'locked', 'cracked', 'fog', 'layered', 'vial'].map((k) => [k, true]));
+    let w = await open({ save: { ...owned, current: 2, stars: { 1: 1, 2: 1 } }, today: '2026-12-20' });
+    await step('Winter Café: hidden until level 10 even in season', async () => {
+      assert.ok(!(await w.isVisible('#winterBtn')));
+    });
+    await w.context().close();
+    w = await open({ save: { ...owned, coins: 0, current: 10, wins: 10, stars: ten, tutorials: allTips }, today: '2027-01-17' });
+    await step('Winter Café: card beside the Daily Brew, 12 winter brews, snowman at 6 and snowy window at 12', async () => {
+      assert.ok(await w.isVisible('#winterBtn'));
+      assert.match(await w.textContent('#winterSub'), /^0 of 12 · 2 days left$/);
+      await w.click('#winterBtn'); await w.waitForTimeout(700);
+      assert.match(await w.textContent('#lvlTitle'), /^❄️ Winter Café · 1 of 12$/);
+      for (let k = 1; k <= 12; k++) {
+        assert.strictEqual(await w.evaluate(() => level.step), k);
+        await solveCurrent(w);
+        assert.deepStrictEqual(await w.evaluate(() => Save.get().winter['2026'].length), k);
+        if (k === 6) assert.ok(await w.evaluate(() => Save.get().owned.decor.includes('snowman') && Save.get().placed.includes('snowman')));
+        if (k < 12) { await w.evaluate(() => $('winNext').click()); await w.waitForTimeout(600); }
+      }
+      assert.strictEqual(await w.textContent('#winTitle'), 'Winter Café complete! ❄️');
+      assert.ok(await w.evaluate(() => Save.get().owned.decor.includes('snow') && document.body.classList.contains('d-snow')));
+      await w.evaluate(() => $('winNext').click()); await w.waitForTimeout(600);
+      assert.ok(await w.isVisible('#titleScreen'));
+      assert.match(await w.textContent('#winterSub'), /All 12 brewed/);
+      assert.ok(await w.evaluate(() => Object.keys(Save.get().stars).length === 10), 'winter brews are not campaign levels');
+    });
+    assert.deepStrictEqual(w.errors, []);
+    await w.context().close();
+    w = await open({ save: { ...owned, current: 10, wins: 10, stars: ten, owned: { ...owned.owned, decor: ['snow'] }, placed: ['snow'] }, today: '2027-02-01' });
+    await step('Winter Café: out of season the card is gone, prizes you won stay', async () => {
+      assert.ok(!(await w.isVisible('#winterBtn')));
+      assert.ok(await w.evaluate(() => document.body.classList.contains('d-snow')));
+    });
+    await w.context().close();
+    w = await open({ native: true, save: { ...owned, current: 0 } });
+    await step('age screen: asked when the app says so, no year preselected, only under-13 or not is sent', async () => {
+      await w.evaluate(() => BobaNative.askAge());
+      assert.ok(await w.isVisible('#age'));
+      assert.strictEqual(await w.inputValue('#ageYear'), '');
+      assert.ok(await w.isDisabled('#ageDone'));
+      const y = new Date().getFullYear();
+      await w.selectOption('#ageYear', String(y - 12));
+      await w.click('#ageDone');
+      assert.ok(!(await w.isVisible('#age')));
+      assert.deepStrictEqual(await w.evaluate(() => window.__native.filter((m) => m.type === 'age')), [{ type: 'age', child: true }]);
+      await w.evaluate(() => BobaNative.askAge());
+      await w.selectOption('#ageYear', String(y - 30)); await w.click('#ageDone');
+      assert.deepStrictEqual(await w.evaluate(() => window.__native.filter((m) => m.type === 'age').pop()), { type: 'age', child: false });
+    });
+    await step('one-way jar: you can pour into it but never out', async () => {
+      const i = await w.evaluate(() => LEVELS.findIndex((l) => (l.kind || []).includes('oneway')));
+      assert.ok(i >= 160, 'the one-way jar debuts after level 160');
+      await w.evaluate((i) => { closeScreens(); load(i); }, i);
+      await w.waitForTimeout(900);
+      const j = await w.evaluate(() => state.kind.indexOf('oneway'));
+      assert.ok(await w.evaluate((j) => $('board').children[j].querySelector('.cup').classList.contains('oneway'), j));
+      assert.match(await w.evaluate((j) => $('board').children[j].querySelector('.cup').getAttribute('aria-label'), j), /One-way jar/);
+      const src = await w.evaluate((j) => Boba.legalMoves(state).find(([a, b]) => b === j), j);
+      assert.ok(src, 'something can pour in');
+      await w.evaluate(([a, b]) => { state = Boba.applyMove(state, [a, b]); render(); }, src);
+      assert.ok(!(await w.evaluate((j) => Boba.legalMoves(state).some(([a]) => a === j), j)), 'nothing pours out');
+    });
+    assert.deepStrictEqual(w.errors, []);
+    await w.context().close();
   }
   await browser.close();
   console.log(`${passed} UI checks passed`);

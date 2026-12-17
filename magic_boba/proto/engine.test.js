@@ -185,6 +185,26 @@ t('the Hint fallback (fast search) finds a way on every Daily Brew start, even w
     assert.ok(r.solvable === true && r.path.length > 0, l.date);
   }
 });
+t('Winter Café: 12 brews a season, distinct winter colours, every proven solution still wins', () => {
+  const W = require('./winter.js');
+  assert.strictEqual(W.season('2026-11-30'), null);
+  assert.strictEqual(W.season('2026-12-01'), '2026');
+  assert.strictEqual(W.season('2027-01-18'), '2026');
+  assert.strictEqual(W.season('2027-01-19'), null);
+  assert.strictEqual(W.daysLeft('2027-01-18'), 1);
+  assert.strictEqual(W.daysLeft('2026-12-17'), 33);
+  for (const s of ['2026', '2027', '2028']) {
+    const ls = W.levels(L, s);
+    assert.strictEqual(ls.length, W.COUNT);
+    assert.deepStrictEqual(W.levels(L, s), ls, 'same season, same brews');
+    for (const l of ls) {
+      const liquids = new Set([...l.cups.join(''), ...(l.orders || []).join('')].filter((c) => c !== 'P' && c !== 'F'));
+      for (const c of liquids) assert.ok(W.WINTER.includes(c) && B.FLAVORS[c], `${l.id}: ${c} is a winter flavour`);
+      let st = B.initState(l); for (const m of l.solution) st = B.applyMove(st, m); assert.ok(B.isWon(st), l.id);
+    }
+    for (let k = 1; k < ls.length; k++) assert.ok(+ls[k].baseId > +ls[k - 1].baseId, 'brews climb');
+  }
+});
 t('every mechanic, once introduced, comes back within 8 levels, all the way to the end', () => {
   assert.deepStrictEqual(require('./concepts').coverage(L), []);
 });

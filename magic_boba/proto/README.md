@@ -11,6 +11,7 @@ artifact) and inside the iOS app (`../ios`, a native Swift shell around a web vi
 | `play.html` | The game: title screen, level map, regulars, shop and café décor, settings, tutorial coach, the board, controller/keyboard focus ring, iCloud save merge, and the native bridge |
 | `concepts.js` | Which mechanics a level uses, and the "introduced mechanics keep coming back" coverage check |
 | `daily.js` | Daily Brew: picks and recolours a campaign level from the UTC date (always solvable) |
+| `winter.js` | Winter Café event (1 Dec to 18 Jan, local date): 12 campaign levels a season, recoloured into six winter flavours (always solvable); prizes at 6 and 12 |
 | `endless.js` | Endless mode: the opening shelf, the order queue and the delivery after each drink (always fair) |
 | `playthrough.test.js` | Taps every level's solution through the real UI: `node playthrough.test.js [from] [to]` |
 | `audio.js` / `fx.js` | Synthesized sound, music and rain ambience / particles and floating text |
@@ -34,7 +35,7 @@ then open `http://<your-computer-ip>:8000/play.html` on the phone.
 node magic_boba/proto/generate.js
 ```
 
-The campaign is one continuous curve of 160 levels, built by `campaign()` in `generate.js` (no worlds, no
+The campaign is one continuous curve of 160 levels (161-200, added in 1.3, stay at the top of that curve: `node generate.js --from 161` regenerates only those and keeps 1-160 exactly as shipped), built by `campaign()` in `generate.js` (no worlds, no
 bosses). Each mechanic in `MECHANICS` debuts on a gentle lesson level at its `at` level, is practised on the next
 two levels, and then stays in rotation: each level stacks the mechanics that have waited longest, preferring
 pairings that have been used least, so the mixes keep changing. Flavours (3 → 9), stacked mechanics (0 → 3), the

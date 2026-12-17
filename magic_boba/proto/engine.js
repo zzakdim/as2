@@ -35,6 +35,13 @@
     W: { name: 'Moon Milk', color: '#f8f8ff' },
     P: { name: 'Pearls', color: '#2b1d1d', solid: true },
     F: { name: 'Sparkle Soda', color: '#bdf2ff', floats: true },
+    // Winter Café flavours (winter.js recolours campaign levels into these; they play like any liquid)
+    C: { name: 'Hot Cocoa', color: '#7a4630' },
+    N: { name: 'Peppermint', color: '#ff5f7a' },
+    E: { name: 'Eggnog', color: '#f6e4a6' },
+    U: { name: 'Spiced Plum', color: '#9a5cc8' },
+    Y: { name: 'Frost Mint', color: '#4fd8c4' },
+    Z: { name: 'Snowberry', color: '#6f9dff' },
   };
 
   const isPearl = (c) => c === 'P';
