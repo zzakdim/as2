@@ -6,7 +6,7 @@ Each item here is something that has already bounced or stalled one of our games
 ## Build
 - [ ] Built from `main`, tests pass, version/build bumped.
 - [ ] Xcode on the Mac is signed in (Settings > Accounts shows team 35NS844KDQ). Without it the upload fails with "No Accounts".
-- [ ] The exact build was installed from TestFlight and played on a real iPhone: launch, first level, win, purchase screen. Also each new feature, an ad, and buying and restoring each purchase. No crashes, nothing cut off.
+- [ ] The exact build was installed from TestFlight and played on a real iPhone: launch, first level, win, purchase screen. Also each new feature, buying and restoring each purchase, and an ad (check which level ads start at; Kindred: level 11). No crashes, nothing cut off.
 - [ ] That build has finished processing and is attached to the version.
 
 ## App Review Information (Guideline 2.1 "Information Needed" — Mole Patch Nov 29, Kindred Dec 17)
