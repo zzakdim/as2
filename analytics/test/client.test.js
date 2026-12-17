@@ -104,3 +104,21 @@ test('rank sends one anonymous score and returns only the standing', async () =>
   const refused = HomeAnalytics.create({ app: 'molepatch', endpoint: 'https://stats.test/e', storage: memStore(), fetch: async () => ({ ok: false, status: 400 }) });
   assert.equal(await refused.rank('levels', 3), null);
 });
+
+test('invite calls the right route with the anonymous install hash', async () => {
+  const sent = [];
+  const answers = { '/invite/code': [200, { code: 'K7QX2M', friends: 0 }], '/invite/redeem': [400, { error: 'own code' }], '/invite/status': [404, null] };
+  const a = HomeAnalytics.create({
+    app: 'molepatch', endpoint: 'https://stats.test/e', storage: memStore(),
+    fetch: async (url, init) => {
+      const [status, body] = answers[new URL(url).pathname];
+      sent.push(JSON.parse(init.body));
+      return { ok: status < 300, status, json: async () => body };
+    },
+  });
+  assert.deepEqual(await a.invite('code'), { code: 'K7QX2M', friends: 0 });
+  assert.deepEqual(await a.invite('redeem', { code: 'K7QX2M', user: 'spoofed' }), { error: 'own code' });
+  assert.equal(await a.invite('status'), null); // route not deployed yet
+  assert.match(sent[1].user, /^[0-9a-f]{64}$/);
+  assert.equal(sent[1].code, 'K7QX2M');
+});
