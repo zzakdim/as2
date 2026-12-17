@@ -54,7 +54,7 @@ Magic Boba's release setup, copied for Kindred (which uses Magic Boba's native S
 13. `npm run ship`. It uploads the build and the store text. `npm run screenshots` uploads the five 6.9" screenshots.
 14. TestFlight → add 5–10 testers.
 
-**E. Submit** (first check off every line of `../shipping-kit/BEFORE_SUBMIT.md`)
+**E. Submit** (first check off every line of `../shipping-kit/SUBMISSION_CHECKLIST.md`)
 
 15. Version page: pick the build, paste the review notes from `store/metadata.md` (App Review Information),
     **Add for Review → Submit**. Attach Remove Ads to the version when asked.

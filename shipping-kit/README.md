@@ -111,5 +111,4 @@ approved or in review ("train is closed"), which is the error Pup Blast 1.3 hit.
 - Subscriptions aren't covered by `make-iaps`.
 
 ## App Review notes
-Check off every line of [BEFORE_SUBMIT.md](BEFORE_SUBMIT.md) before any submission.
-Every submission: fill `templates/APP_REVIEW_NOTES_TEMPLATE.txt` into `fastlane/metadata/review_information/notes.txt` and attach a physical-iPhone screen recording. Apple rejects new apps under Guideline 2.1 (Information Needed) without it. Kindred's notes are a filled-in example.
+Before submitting, check every box in `SUBMISSION_CHECKLIST.md`. Every submission: fill `templates/APP_REVIEW_NOTES_TEMPLATE.txt` into `fastlane/metadata/review_information/notes.txt` and attach a physical-iPhone screen recording. Apple rejects new apps under Guideline 2.1 (Information Needed) without it. Kindred's notes are a filled-in example.
