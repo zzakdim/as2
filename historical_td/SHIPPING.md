@@ -54,7 +54,7 @@ Kindred's release setup, copied for Muster (same native Swift shell). Muster is 
 13. `npm run ship`. It uploads the build and the store text. `npm run screenshots` uploads the six 6.9" landscape screenshots (made by `node tools/store_shots.js`).
 14. TestFlight → add 5–10 testers.
 
-**E. Submit**
+**E. Submit** (first check off every line of `../shipping-kit/BEFORE_SUBMIT.md`)
 
 15. Version page: pick the build, paste the review notes from `store/metadata.md` (App Review Information),
     **Add for Review → Submit**. Attach Remove Ads to the version when asked.
