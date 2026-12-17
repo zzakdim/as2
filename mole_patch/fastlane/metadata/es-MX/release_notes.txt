@@ -1,3 +1,5 @@
 Novedades de Mole Patch:
 
-• Correcciones y pequeñas mejoras
+• Invita a un amigo con un toque
+• Topo Nevado ❄️: cuando un amigo se une con tu código, los dos obtienen un topo invernal muy abrigado
+• Descubre tu lugar: "¡Estás en el X % mejor de los jugadores!" En privado, sin tabla de clasificación pública

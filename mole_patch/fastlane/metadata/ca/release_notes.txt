@@ -1,3 +1,5 @@
 Novetats de Mole Patch:
 
-• Correccions i petites millores
+• Convida un amic amb un toc
+• Talp nevat ❄️: quan un amic s'uneix amb el teu codi, tots dos obteniu un talp d'hivern ben abrigat
+• Mira on ets: "Ets al X% millor dels jugadors!" En privat, sense classificació pública

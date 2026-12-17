@@ -1,3 +1,5 @@
 Yang baru di Mole Patch:
 
-• Perbaikan dan penyempurnaan kecil
+• Undang teman dengan sekali ketuk
+• Tikus Tanah Salju ❄️: saat teman bergabung dengan kodemu, kalian berdua mendapat tikus tanah musim dingin yang imut
+• Lihat posisimu: "Kamu termasuk X% pemain teratas!" Pribadi, tanpa papan peringkat publik

@@ -1,3 +1,5 @@
-Apa yang baharu dalam Mole Patch:
+Baharu dalam Mole Patch:
 
-• Pembaikan dan penambahbaikan kecil
+• Jemput rakan dengan satu ketikan
+• Tikus Mondok Salji ❄️: apabila rakan menyertai dengan kod anda, kamu berdua mendapat tikus mondok musim sejuk yang comel
+• Lihat kedudukan anda: "Anda dalam X% pemain teratas!" Secara peribadi, tanpa papan pendahulu awam

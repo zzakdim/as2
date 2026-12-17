@@ -1,3 +1,5 @@
-Novo v Mole Patch:
+Novosti v Mole Patch:
 
-• Popravki in manjše izboljšave
+• Povabite prijatelja z enim dotikom
+• Snežni krt ❄️: ko se prijatelj pridruži z vašo kodo, oba dobita ljubkega zimskega krta
+• Poglejte, kje ste: »Ste med najboljšimi X % igralcev!« Zasebno, brez javne lestvice
