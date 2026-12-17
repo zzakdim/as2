@@ -6,7 +6,7 @@ them on jaw, clavicles, canthal tilt, height and hair, from Chud to Gigachad (me
 Audience: general (teens and adults), not the Kids category. Tone rules: mogglets are stylized made-up people in
 realistic-ish skin tones (5 tones from 2 additive genes, never scored: "everyone can mog") with small pointed ears, never real faces or real people, and nothing about weight or real body types.
 
-## How it plays (prototype v0.6)
+## How it plays (prototype v0.7)
 
 - Breed a ♂ and a ♀ (eggs need one of each; related mogglets can't pair). Eggs hatch overnight.
 - 13 looks, all additive genes (the Good Genes fur model): jaw, clavs, height, hair, canthal tilt, skin, eye spacing
@@ -26,6 +26,10 @@ realistic-ish skin tones (5 tones from 2 additive genes, never scored: "everyone
   Bonesmashing (+1 jaw up to +2, free, 30% botch = -1), Canthoplasty (+1 tilt once, 12 aura, 15% botch), Hair
   transplant in Turkey (+1 hairline up to +2, 10 aura). Gains are acquired (`m.up`), never inherited. Money: Wagecage
   shift (2 aura), Collect betabuxx (PSL minus 3, needs 5+).
+- Hypergamy: each ♀ lays once a day; a ♂ can sire with any number of ♀ the same day.
+- Shoot your shot (a gig): a stranger of the other sex rolls from 1.5 below to 1 above your mogglet's PSL, capped by
+  league (`PICKUP_CAP`: 5.0 Basement ... 9.0 at the Gigamog). Odds = 50% + 20% per PSL you mog them by, 5-95%.
+  Success adds an unrelated founder. One stranger per mogglet per day (no rerolls).
 - Gear: mewing (+1 jaw, natural), pads/shades/lifts (+1, caught as fraud 1 in 5, caught look scores zero).
 
 ## Files
@@ -42,4 +46,4 @@ npm run balance -- 40    # greedy bot: days to beat the Gigamog over 40 seeds
 npm run build:preview    # dist/mogglets.html, the single-file web preview
 ```
 
-Balance (bot, 40 seeds, 2026-12-16, v0.5, gigs on): every run beats the Gigamog, median day 22 (range 10-39). Numbers are first guesses.
+Balance (bot, 40 seeds, 2026-12-17, v0.7, gigs, hypergamy and pick-ups on): every run beats the Gigamog, median day 20 (range 8-53). Numbers are first guesses.

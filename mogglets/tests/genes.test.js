@@ -152,7 +152,7 @@ test('judges double the focus, gear adds a point and fraud zeroes a look', () =>
 test('gigs: upgrade gigs target real looks, betabuxx pays by PSL', () => {
   for (const g of Rules.GIGS) {
     if (g.kind === 'up') { assert.ok(Genes.LOOK[g.look], g.id); assert.ok(g.cap >= 1 && g.botch >= 0 && g.botch < 0.5); }
-    else assert.ok(g.pay || g.min);
+    else if (g.kind === 'pay') assert.ok(g.pay || g.min);
   }
   assert.equal(Rules.buxxPay(4.9), 0);
   assert.equal(Rules.buxxPay(5.0), 2);
@@ -170,4 +170,25 @@ test('skin tone: five tones from the two tone genes, and tone never changes the 
   }
   assert.equal(tones.size, 5);
   assert.equal(scores.size, 1, 'everyone can mog');
+});
+
+test('pick-ups: better odds the more you mog the stranger, never certain', () => {
+  const { pickupChance } = Rules;
+  assert.equal(pickupChance(6, 6), 0.5);
+  assert.ok(pickupChance(7, 5.5) > pickupChance(6, 5.5));
+  assert.ok(pickupChance(5, 6) < 0.5);
+  assert.equal(pickupChance(9, 2), 0.95);
+  assert.equal(pickupChance(2, 9), 0.05);
+});
+
+test('pick-ups are capped by league: no Gigachad strangers in the Basement', () => {
+  const { pickupBand, PICKUP_CAP } = Rules;
+  const [lo, hi] = pickupBand(9.5, 0);
+  assert.equal(hi, PICKUP_CAP[0]); assert.ok(lo < hi);
+  assert.deepEqual(pickupBand(5, 3), [3.5, 6]);
+  Genes.setRng(Rng.create(5).next);
+  for (let i = 0; i < 30; i++) {
+    const [a, b] = pickupBand(9, 0);
+    assert.ok(mogScore(phen(genesInBand(a, b, 0.02, 'f', Genes.looksAt(0))), Genes.looksAt(0)) <= 5.3);
+  }
 });
