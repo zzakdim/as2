@@ -1,4 +1,4 @@
-1. SCREEN RECORDING: a recording made on a physical iPhone (latest iOS) is attached to our reply in App Review. It starts at app launch and shows the tutorial, a full level, the win screen, the daily puzzle, Settings and the Remove Ads purchase screen.
+1. SCREEN RECORDING: a recording made on a physical iPhone (latest iOS) is attached to our reply in App Review. It starts at app launch and shows the on-screen tips, a full level, the win screen, the home screen, Settings and buying Remove Ads.
 
 2. PURPOSE AND AUDIENCE: Kindred is a single-player word puzzle played like solitaire. Every card is a word or a category; players open a category card and sort the matching words onto it. It is for adults and teens who like calm word and card puzzles (for example, older players who enjoy solitaire and crosswords); the large type and "Extra large words" setting help players with weaker eyesight. Value: a relaxing brain exercise with no timers, no move limits and free undo; 80 levels and a daily puzzle.
 
@@ -8,8 +8,8 @@
 
 5. REGIONS: The app works the same in every region. Words are English only. The only regional difference is that players in the EEA, UK and Switzerland see Google's ad consent form first.
 
-6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL: Not applicable. All words, art and sounds are our own.
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL: Not applicable. All words, art and sounds are our own; the fonts (Fraunces and Literata) are open-licensed under the SIL Open Font License.
 
 7. IN-APP PURCHASE: "Remove Ads" ($4.99, non-consumable, Settings > Remove Ads). It turns off the ads between levels and makes hints and extra trays free. Restore purchases is in Settings.
 
-ADS: none before level 10. After that, an interstitial can show after the win screen at most every 3 levels and never twice within 3 minutes. Hint and extra tray offer an optional rewarded ad after level 10.
+ADS: none in levels 1-10. From level 11, an interstitial can show after the win screen at most every 3 levels and never twice within 3 minutes. Hint and extra tray offer an optional rewarded ad from level 11; in levels 1-10 they are free.
