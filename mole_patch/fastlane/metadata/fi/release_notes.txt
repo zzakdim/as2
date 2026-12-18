@@ -1,5 +1,5 @@
 Uutta Mole Patchissa:
 
 • Kutsu kaveri yhdellä napautuksella
-• Lumimyyrä ❄️: kun kaveri liittyy koodillasi, saatte molemmat söpön talvimyyrän
+• Lumimyyrä: kun kaveri liittyy koodillasi, saatte molemmat söpön talvimyyrän
 • Katso sijoituksesi: ”Kuulut parhaaseen X %:iin pelaajista!” Yksityisesti, ilman julkista tulostaulua
