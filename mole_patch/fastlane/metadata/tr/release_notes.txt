@@ -1,5 +1,5 @@
 Mole Patch'te yenilikler:
 
 • Tek dokunuşla arkadaşını davet et
-• Karlı Köstebek ❄️: Bir arkadaşın senin kodunla katıldığında ikiniz de sevimli bir kış köstebeği kazanırsınız
+• Karlı Köstebek: Bir arkadaşın senin kodunla katıldığında ikiniz de sevimli bir kış köstebeği kazanırsınız
 • Yerini gör: "Oyuncuların en iyi %X'i arasındasın!" Gizli, herkese açık sıralama tablosu yok

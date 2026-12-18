@@ -1,5 +1,5 @@
 Novinky v Mole Patch:
 
 • Pozvěte kamaráda jedním klepnutím
-• Zasněžený krtek ❄️: když se kamarád připojí s vaším kódem, oba dostanete útulného zimního krtka
+• Zasněžený krtek: když se kamarád připojí s vaším kódem, oba dostanete útulného zimního krtka
 • Zjistěte, jak si vedete: „Patříte mezi X % nejlepších hráčů!“ Soukromě, bez veřejného žebříčku
