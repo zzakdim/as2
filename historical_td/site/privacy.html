@@ -10,7 +10,7 @@ to your data.</p>
 <h2>What stays with you</h2>
 <p>Your progress (battles won, stars, warbands and hero levels) and settings are saved on your device.
 If you use iCloud, your progress is also kept in your own iCloud account so it follows you to your other devices.
-That copy is stored by Apple under your Apple Account; we can't see it. We don't run servers and we don't have accounts.</p>
+That copy is stored by Apple under your Apple Account; we can't see it. We don't have accounts.</p>
 
 <h2>Apple services</h2>
 <p><b>In-app purchases</b> are handled entirely by Apple; we only learn whether you own Remove Ads.</p>
@@ -27,10 +27,15 @@ other companies' apps (no App Tracking Transparency prompt). See
 <h2>Children</h2>
 <p>Muster is not directed at children under 13, and we do not knowingly collect personal information from them.</p>
 
-<h2>Analytics</h2>
-<p>The game counts gameplay events (for example, which battles people win) on your device. <!-- EDIT: if you
-connect an analytics service, name it here and update the App Privacy answers in App Store Connect. -->
-No analytics service is connected in this version, so these counts never leave your device.</p>
+<h2>Anonymous gameplay statistics</h2>
+<p>To find out which parts of the game are too hard and which features players use, the game sends anonymous
+gameplay statistics (for example, which battles people win) to a small statistics server of our own, which runs on Cloudflare
+Workers. Along with each event it sends the app version, the device model and system version, and the language and
+region set on the phone. It uses a random ID made on your device and scrambled (hashed) before it is sent, so the
+statistics can't be connected to your name, your device's advertising ID, or any other app. Our server does not store
+IP addresses or locations, the statistics are never sold, shared or used for advertising, and they are deleted after
+about 13 months. Cloudflare's privacy policy:
+<a href="https://www.cloudflare.com/privacypolicy/">https://www.cloudflare.com/privacypolicy/</a></p>
 
 <h2>Contact</h2>
 <p>Questions or deletion requests: <a href="mailto:pupblastsupport@gmail.com">pupblastsupport@gmail.com</a></p>
