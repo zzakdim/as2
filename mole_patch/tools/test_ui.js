@@ -1,0 +1,67 @@
+// Plays the built game (www/) in a browser: old saves, the look picker, both looks in light and dark, small phones, and a full
+// 10×10 win from hints. Run: npm run build && node tools/test_ui.js [folder for screenshots]
+const path = require("path"), assert = require("assert"), { chromium } = require("playwright");
+const out = process.argv[2], url = "file://" + path.join(__dirname, "..", "www", "index.html"), KEY = "molepatch.progress.v1";
+const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032, 1376] };
+(async () => {
+  const b = await chromium.launch();
+  const open = async ({ size = "phone", dark = false, cleared = 34, settings, scale = 1 } = {}) => {
+    const ctx = await b.newContext({ viewport: { width: SIZES[size][0], height: SIZES[size][1] }, deviceScaleFactor: scale, colorScheme: dark ? "dark" : "light", reducedMotion: "reduce" });
+    await ctx.route(/^https?:/, r => r.abort()); // nothing reaches the analytics server
+    const p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
+    await p.addInitScript(([KEY, cleared, settings]) => {
+      window.claude = { hot: { snapshot(fn) { window.__state = fn; } } };
+      if (localStorage.getItem(KEY)) return;
+      const best = {}; for (let l = 1; l <= cleared; l++) best[l] = l % 4 === 3 ? 2 : 3;
+      localStorage.setItem(KEY, JSON.stringify(settings ? { best, settings } : { best }));
+    }, [KEY, cleared, settings]);
+    await p.goto(url); await p.waitForTimeout(250); return p;
+  };
+  const shot = async (p, name) => { if (out) { await p.waitForTimeout(250); await p.screenshot({ path: path.join(out, name + ".png") }); } };
+  const isGarden = p => p.evaluate(() => document.documentElement.classList.contains("garden"));
+  const done = async p => { assert.deepStrictEqual(p.errs, []); await p.context().close(); };
+  const jobs = [];
+
+  jobs.push(["saves and look picker", async () => {
+    let p = await open({ settings: { sound: true, classic: false } }); // a 1.2 save, where the planter was the default
+    assert.equal(await isGarden(p), false, "old saves open in Classic");
+    await p.click("#gearHome"); await p.click(".look:has(input[value=garden])");
+    assert.equal(await isGarden(p), true); await p.reload(); await p.waitForTimeout(200);
+    assert.equal(await isGarden(p), true, "the planter is remembered");
+    await done(p);
+  }]);
+  jobs.push(["level 100 leads to 101, a 10×10 win at 150", async () => {
+    const p = await open({ cleared: 149, scale: 2 });
+    assert.match(await p.textContent("#progAll"), /149 of 150/);
+    await p.click("#play"); await p.waitForTimeout(200);
+    assert.equal(await p.locator(".cell").count(), 100); await shot(p, "level150");
+    let slow = 0;
+    for (let i = 0; i < 400 && !(await p.evaluate(() => window.__state().S.over)); i++) {
+      const t = Date.now(); await p.evaluate(() => { window.__state().S.freeHints = 1; document.getElementById("tHint").click(); });
+      slow = Math.max(slow, Date.now() - t);
+      if (/Double-tap/.test(await p.textContent("#status"))) await p.locator(".cell.hint").first().dblclick();
+      if (i === 14) await shot(p, "level150-mid");
+    }
+    await p.locator("#overlay").waitFor({ timeout: 4000 }); await shot(p, "level150-win");
+    assert.equal(await p.evaluate(() => window.__state().S.lives), 3);
+    assert.equal(await p.locator(".pips i.on").count(), 10);
+    assert.ok(slow < 1500, `slowest hint ${slow} ms`); console.log(`  slowest hint ${slow} ms`);
+    await done(p);
+    const q = await open({ cleared: 100 }); assert.match(await q.textContent("#playSub"), /Level 101 · Moonlit Garden/); await done(q);
+  }]);
+  for (const size of Object.keys(SIZES)) for (const look of ["classic", "garden"]) for (const dark of [false, true])
+    jobs.push([`layout ${size} ${look} ${dark ? "dark" : "light"}`, async () => {
+      const p = await open({ size, dark, cleared: 139, settings: { look, timer: size === "se" }, scale: size === "phone" ? 2 : 1 }), id = `${size}-${look}-${dark ? "dark" : "light"}`;
+      const fits = async sel => p.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && r.left >= -1; }, sel);
+      await shot(p, id + "-home"); assert.ok(await fits("#invite"), "home fits");
+      await p.click("#openLevels"); await shot(p, id + "-levels"); await p.click(".tile.next"); await p.waitForTimeout(200);
+      await p.click("#tHint"); await shot(p, id + "-game");
+      for (const s of [".tray", ".board-wrap", ".hud"]) assert.ok(await fits(s), `${s} fits on ${size}`);
+      const cell = await p.evaluate(() => document.querySelector(".cell").getBoundingClientRect().width);
+      if (!dark && look === "classic") console.log(`  ${size}: 10×10 squares are ${cell.toFixed(0)} pt`);
+      await p.click("#gearGame"); await shot(p, id + "-settings"); await done(p);
+    }]);
+  let failed = 0; // four pages at a time
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift());) try { await j[1](); console.log("ok   " + j[0]); } catch (e) { failed++; console.log(`FAIL ${j[0]}: ${e.message.split("\n")[0]}`); } }));
+  await b.close(); process.exit(failed ? 1 : 0);
+})();

@@ -13,7 +13,7 @@ const DEVICES = [
 const CAPTIONS = { // file names set the App Store order; the first three show in search results
   "1_puzzle": "Find the moles<br>hiding in the garden",
   "2_hint": "Hints that explain<br>the logic",
-  "3_levels": "100 gardens,<br>no guessing",
+  "3_levels": "150 gardens,<br>no guessing",
   "4_win": "Calm puzzles,<br>playable offline",
   "5_home": "Rules that fit<br>on one line",
 };
