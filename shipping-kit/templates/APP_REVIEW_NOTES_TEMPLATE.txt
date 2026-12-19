@@ -4,7 +4,7 @@ fastlane/metadata/review_information/notes.txt, max 4000 characters) so review d
 Also, for a new app only (for updates, drop item 1 and renumber): record a screen video ON A PHYSICAL iPHONE (latest iOS) and attach it in the App Review reply /
 note the link; play the exact build from TestFlight on a real phone before submitting.
 
-1. SCREEN RECORDING: recorded on a physical iPhone (latest iOS), starts at app launch, shows <typical flow>, <paid feature / purchase screen>.
+1. SCREEN RECORDING (new apps; for updates say the steps below reach each new feature): recorded on a physical iPhone (latest iOS), starts at app launch, shows <typical flow>, <paid feature / purchase screen>.
 2. PURPOSE AND AUDIENCE: <what the app is>, <who it's for>, <problem it solves / value>.
 3. HOW TO ACCESS THE FEATURES: No account or login needed (or: demo account user/pass). <steps to reach each main feature; anything that unlocks later and how>.
 4. EXTERNAL SERVICES: <Google AdMob (+UMP consent)>, <Apple StoreKit>, <iCloud>, <analytics endpoint, anonymous>. No AI services (or name them).
