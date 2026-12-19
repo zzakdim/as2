@@ -1,1 +1,1 @@
-offline,castle,knight,viking,samurai,roman,army,siege,battle,archer,war,free,fantasy,crusade,kingdom
+offline,free,defence,castle,kingdom,knight,viking,samurai,army,siege,battle,archer,war,roman,wifi
