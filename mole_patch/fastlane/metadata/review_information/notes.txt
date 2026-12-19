@@ -1,4 +1,4 @@
-1. SCREEN RECORDING: A screen recording from a physical iPhone (latest iOS), starting at launch and showing a level, a hint, the Daily Patch, Invite a friend, the invite code field in Settings and the Snowy Mole reward, is attached to this submission.
+1. SCREEN RECORDING: This is an update to a live app; the steps below show how to reach each new feature. We can provide a recording on request.
 
 2. PURPOSE AND AUDIENCE: Mole Patch is a calm logic puzzle for teens and adults. Each garden hides one mole per colored bed, row and column, and moles never touch, so every level can be solved by reasoning, without guessing. 100 levels plus a new Daily Patch every day.
 
