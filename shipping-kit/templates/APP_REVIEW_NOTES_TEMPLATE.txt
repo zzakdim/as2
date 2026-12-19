@@ -1,7 +1,7 @@
 APP REVIEW NOTES TEMPLATE (every new app and every update). Apple's Guideline 2.1 "Information Needed"
 asks for all of this; put it in App Review Information > Notes up front (fastlane:
 fastlane/metadata/review_information/notes.txt, max 4000 characters) so review doesn't bounce.
-Also: record a screen video ON A PHYSICAL iPHONE (latest iOS) and attach it in the App Review reply /
+Also, for a new app only (for updates, drop item 1 and renumber): record a screen video ON A PHYSICAL iPHONE (latest iOS) and attach it in the App Review reply /
 note the link; play the exact build from TestFlight on a real phone before submitting.
 
 1. SCREEN RECORDING: recorded on a physical iPhone (latest iOS), starts at app launch, shows <typical flow>, <paid feature / purchase screen>.

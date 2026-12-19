@@ -1,18 +1,16 @@
-1. SCREEN RECORDING: A screen recording from a physical iPhone (latest iOS), starting at launch and showing a level, a hint, the Daily Patch, Invite a friend, the invite code field in Settings and the Snowy Mole reward, is attached to this submission.
+1. PURPOSE AND AUDIENCE: Mole Patch is a calm logic puzzle for teens and adults. Each garden hides one mole per colored bed, row and column, and moles never touch, so every level can be solved by reasoning, without guessing. 100 levels plus a new Daily Patch every day.
 
-2. PURPOSE AND AUDIENCE: Mole Patch is a calm logic puzzle for teens and adults. Each garden hides one mole per colored bed, row and column, and moles never touch, so every level can be solved by reasoning, without guessing. 100 levels plus a new Daily Patch every day.
-
-3. HOW TO ACCESS THE FEATURES: No account or login. Tap Play; Level 1 shows the controls (tap marks a square empty, double-tap digs for a mole). Hint and Sniff out are in the bottom tray. Daily Patch appears on the home screen after Level 2. New in 1.3:
+2. HOW TO ACCESS THE FEATURES: No account or login. Tap Play; Level 1 shows the controls (tap marks a square empty, double-tap digs for a mole). Hint and Sniff out are in the bottom tray. Daily Patch appears on the home screen after Level 2. New in 1.3:
 - Invite a friend (home screen) opens the iOS share sheet with the App Store link and the player's invite code.
 - Settings > Snowy Mole: shows your code and a field for a friend's code. When a new player enters a friend's code and clears Level 1, both players unlock the Snowy Mole, a cosmetic winter look (no gameplay advantage, nothing to buy). To test: enter any code on one device, or see the locked card with your own code.
 - Private ranking: after clearing levels or the Daily Patch, the game may say "You're in the top X% of players!". Only the player's own standing is shown; there is no public leaderboard and no names. It appears once at least 10 players have played a board, so in review it may not show.
 
-4. EXTERNAL SERVICES: Google AdMob (rewarded and between-level ads, non-personalized, with Google's consent form where required). Anonymous gameplay statistics, the private ranking and invite codes use our own server on Cloudflare Workers, plus TelemetryDeck for statistics; both receive only a hashed random install ID, never names, contacts, the advertising ID or IP addresses. No AI services.
+3. EXTERNAL SERVICES: Google AdMob (rewarded and between-level ads, non-personalized, with Google's consent form where required). Anonymous gameplay statistics, the private ranking and invite codes use our own server on Cloudflare Workers, plus TelemetryDeck for statistics; both receive only a hashed random install ID, never names, contacts, the advertising ID or IP addresses. No AI services.
 
-5. REGIONS: Works the same in every region.
+4. REGIONS: Works the same in every region.
 
-6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL: Not applicable; all art, puzzles and sounds are our own.
+5. REGULATED INDUSTRY / THIRD-PARTY MATERIAL: Not applicable; all art, puzzles and sounds are our own.
 
-7. IN-APP PURCHASE: None.
+6. IN-APP PURCHASE: None.
 
 ADS: The app does not track users. It does not request App Tracking Transparency and does not use the advertising identifier. The first hint in each level is free; more hints play a short rewarded ad, and Sniff out (reveals one mole) plays a longer one. The reward is given only when the ad finishes. Between-level ads start after Level 10, at most every third win and at least 3 minutes apart.

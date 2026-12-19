@@ -11,7 +11,7 @@ Each item here is something that has already bounced or stalled one of our games
 
 ## App Review Information (Guideline 2.1 "Information Needed" — Mole Patch Nov 29, Kindred Dec 17)
 - [ ] Notes answer all 7 questions (use `templates/APP_REVIEW_NOTES_TEMPLATE.txt`): purpose + audience, how to reach every feature, external services, regions, regulated/third-party material, IAP.
-- [ ] Screen recording from a physical iPhone on the latest iOS, starting at launch, showing typical play and the paid feature. Ready to attach.
+- [ ] New apps only (Lin, 2026-12-18; for updates mark n/a and leave the recording line out of the notes): screen recording from a physical iPhone on the latest iOS, starting at launch, showing typical play and the paid feature. Ready to attach.
 - [ ] Contact name, email, phone (+1) filled in. No demo account needed (no login) unless the game has one.
 
 ## Store page
