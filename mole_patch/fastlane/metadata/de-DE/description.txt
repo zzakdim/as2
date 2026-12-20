@@ -8,7 +8,7 @@ Mole Patch ist ein ruhiges Logikrätsel, bei dem du Maulwürfe auf einem bunten 
 Tippe, um ein Feld als leer zu markieren, wische, um eine ganze Reihe zu markieren, und tippe doppelt, um zu graben. Gräbst du an der falschen Stelle, verlierst du ein Herz.
 
 KEIN RATEN
-Jedes Rätsel wird vor der Veröffentlichung von einem Solver geprüft. Den nächsten Zug findest du immer allein mit Logik, bis zur letzten Wiese, wo ein faires 50/50 zur Herausforderung gehört.
+Jedes Rätsel wird vor der Veröffentlichung von einem Solver geprüft. Den nächsten Zug findest du immer allein mit Logik, außer auf der Münzwurf-Wiese, wo ein faires 50/50 zur Herausforderung gehört.
 
 TIPPS, DIE ETWAS BEIBRINGEN
 Festgefahren? Ein Tipp zeigt den nächsten Schritt und erklärt, warum er funktioniert. So lernst du die Tricks, statt nur Antworten zu bekommen.

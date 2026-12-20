@@ -66,6 +66,7 @@ const frame = async (p, d, raw) => {
     const errors = []; p.on("pageerror", e => errors.push(e.message));
     await p.goto("file://" + path.join(root, "www", "index.html"));
     await p.evaluate(() => document.fonts.ready);
+    await p.addStyleTag({ content: ".badge.ad { display: none !important; }" }); // no "AD" badges on the store page
     const raw = {};
     const shot = async name => { await p.waitForTimeout(250); raw[name] = await p.screenshot(); };
     const hint = async () => { await p.locator("#tHint").click(); await p.waitForTimeout(80); return p.locator("#status").textContent(); };

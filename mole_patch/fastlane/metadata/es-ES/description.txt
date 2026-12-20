@@ -8,7 +8,7 @@ Mole Patch es un tranquilo juego de lógica en el que colocas topos en una cuadr
 Toca para marcar una casilla vacía, desliza para marcar una hilera completa y toca dos veces para excavar. Si excavas en el lugar equivocado, pierdes un corazón.
 
 SIN ADIVINAR
-Cada nivel lo revisa un solucionador antes de publicarse. Siempre puedes deducir la siguiente jugada solo con lógica, hasta la pradera final, donde un 50/50 justo es parte del reto.
+Cada nivel lo revisa un solucionador antes de publicarse. Siempre puedes deducir la siguiente jugada solo con lógica, salvo en la pradera del cara o cruz, donde un 50/50 justo es parte del reto.
 
 PISTAS QUE ENSEÑAN
 ¿Te has atascado? Una pista muestra el siguiente paso y explica por qué funciona. Aprendes los trucos en lugar de solo recibir respuestas.

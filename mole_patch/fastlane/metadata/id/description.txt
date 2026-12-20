@@ -8,7 +8,7 @@ Mole Patch adalah teka-teki logika yang santai: tempatkan tikus tanah di grid ke
 Ketuk untuk menandai kotak kosong, geser untuk menandai satu deret, ketuk dua kali untuk menggali. Salah gali, hilang satu hati.
 
 TANPA MENEBAK
-Setiap teka-teki diperiksa oleh solver sebelum dirilis. Langkah berikutnya selalu bisa ditemukan dengan logika, sampai padang terakhir, tempat 50/50 yang adil menjadi bagian dari tantangan.
+Setiap teka-teki diperiksa oleh solver sebelum dirilis. Langkah berikutnya selalu bisa ditemukan dengan logika, kecuali di padang lempar koin, tempat 50/50 yang adil menjadi bagian dari tantangan.
 
 PETUNJUK YANG MENGAJARKAN
 Buntu? Petunjuk menunjukkan langkah berikutnya dan menjelaskan alasannya. Kamu belajar triknya, bukan cuma dapat jawaban.

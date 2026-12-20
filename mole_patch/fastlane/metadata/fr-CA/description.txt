@@ -8,7 +8,7 @@ Mole Patch est un puzzle logique tout en douceur : placez des taupes sur une gri
 Touchez pour marquer une case vide, glissez pour marquer toute une rangée, touchez deux fois pour creuser. Creusez au mauvais endroit et vous perdez un cœur.
 
 AUCUN HASARD
-Chaque puzzle est vérifié par un solveur avant sa sortie. Le coup suivant se trouve toujours par la seule logique, jusqu'à la dernière prairie, où un 50/50 équitable fait partie du défi.
+Chaque puzzle est vérifié par un solveur avant sa sortie. Le coup suivant se trouve toujours par la seule logique, sauf dans la prairie du pile ou face, où un 50/50 équitable fait partie du défi.
 
 DES INDICES QUI ENSEIGNENT
 Bloqué? Un indice montre l'étape suivante et explique pourquoi elle fonctionne. Vous apprenez les astuces au lieu de recevoir les réponses.
