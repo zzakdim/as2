@@ -1,1 +1,1 @@
-100 jardines, cada uno revisado por un solucionador: con lógica siempre hay una siguiente jugada. Las pistas explican el razonamiento, no solo la respuesta.
+150 jardines, cada uno revisado por un solucionador: con lógica siempre hay una siguiente jugada. Las pistas explican el razonamiento, no solo la respuesta.

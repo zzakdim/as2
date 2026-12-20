@@ -12,7 +12,7 @@ Fiecare puzzle e verificat de un rezolvitor: mutarea următoare se găsește mer
 INDICII CARE TE ÎNVAȚĂ
 Un indiciu arată pasul următor și explică de ce funcționează.
 
-• 100 de niveluri în șase grădini
+• 150 de niveluri în nouă grădini
 • Se joacă offline
 • Anulare, ștergere și cronometru opțional
 • Etichete pentru daltoniști, mod luminos și întunecat

@@ -11,7 +11,7 @@ Hvert puslespill er sjekket av en løser: neste trekk kan alltid finnes med logi
 HINT SOM LÆRER DEG NOE
 Et hint viser neste steg og forklarer hvorfor.
 
-• 100 nivåer i seks hager
+• 150 nivåer i ni hager
 • Spill uten nett
 • Angre, tøm og valgfri tidtaker
 • Bedmerker for fargeblinde, lys og mørk modus

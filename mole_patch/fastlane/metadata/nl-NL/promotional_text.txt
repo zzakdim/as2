@@ -1,1 +1,1 @@
-100 tuinpuzzels, elk gecontroleerd door een solver: met logica vind je altijd de volgende zet. Hints leggen de redenering uit, niet alleen het antwoord.
+150 tuinpuzzels, elk gecontroleerd door een solver: met logica vind je altijd de volgende zet. Hints leggen de redenering uit, niet alleen het antwoord.

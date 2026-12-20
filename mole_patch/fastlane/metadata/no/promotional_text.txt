@@ -1,1 +1,1 @@
-100 hagepuslespill, alle sjekket av en løser: med logikk finner du alltid neste trekk. Hint forklarer tankegangen, ikke bare svaret.
+150 hagepuslespill, alle sjekket av en løser: med logikk finner du alltid neste trekk. Hint forklarer tankegangen, ikke bare svaret.

@@ -11,7 +11,7 @@ Varje pussel kontrolleras av en lösare: nästa drag går alltid att hitta med l
 TIPS SOM LÄR UT
 Ett tips visar nästa steg och förklarar varför det fungerar.
 
-• 100 nivåer i sex trädgårdar
+• 150 nivåer i nio trädgårdar
 • Spela offline
 • Ångra, rensa och valfri timer
 • Etiketter för färgblinda, ljust och mörkt läge

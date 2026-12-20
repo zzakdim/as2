@@ -12,7 +12,7 @@ Setiap teka-teki disemak oleh penyelesai: langkah seterusnya sentiasa boleh dite
 PETUNJUK YANG MENGAJAR
 Petunjuk menunjukkan langkah seterusnya dan menerangkan sebabnya.
 
-• 100 tahap dalam enam taman
+• 150 tahap dalam sembilan taman
 • Main di luar talian
 • Buat asal, kosongkan dan pemasa pilihan
 • Label untuk pemain buta warna, mod cerah dan gelap

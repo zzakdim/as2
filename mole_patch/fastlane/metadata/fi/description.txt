@@ -11,7 +11,7 @@ Jokainen pulma on ratkaisijan tarkistama: seuraava siirto löytyy aina pelkäll�
 OPETTAVAT VIHJEET
 Vihje näyttää seuraavan askeleen ja kertoo miksi se toimii.
 
-• 100 tasoa kuudessa puutarhassa
+• 150 tasoa yhdeksässä puutarhassa
 • Pelattavissa ilman verkkoa
 • Kumoa, tyhjennä ja valinnainen ajastin
 • Merkinnät värisokeille, vaalea ja tumma tila

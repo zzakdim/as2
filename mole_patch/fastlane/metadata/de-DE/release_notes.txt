@@ -1,5 +1,7 @@
 Neu in Mole Patch:
 
+• 50 neue Level in drei neuen Gärten, bis 10×10
+• Der ursprüngliche Look ist zurück; der Garten-Look bleibt in den Einstellungen
 • Lade Freunde mit einem Tipp ein
 • Schnee-Maulwurf: Tritt ein Freund mit deinem Code bei, bekommt ihr beide einen kuscheligen Wintermaulwurf
 • Sieh, wo du stehst: „Du gehörst zu den besten X % der Spieler!“ Privat, ohne öffentliche Bestenliste
