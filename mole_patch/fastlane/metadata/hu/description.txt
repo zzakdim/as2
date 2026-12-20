@@ -12,7 +12,7 @@ Minden rejtvényt megoldóprogram ellenőrzött: a következő lépés mindig ki
 TANÍTÓ TIPPEK
 A tipp megmutatja a következő lépést, és elmagyarázza, miért működik.
 
-• 100 pálya hat kertben
+• 150 pálya kilenc kertben
 • Offline is játszható
 • Visszavonás, törlés és opcionális időmérő
 • Címkék színtévesztőknek, világos és sötét mód

@@ -11,7 +11,7 @@ Cada nível é verificado por um solucionador. Encontras sempre a próxima jogad
 DICAS QUE ENSINAM
 Uma dica mostra o passo seguinte e explica porque funciona.
 
-• 100 níveis em seis jardins
+• 150 níveis em nove jardins
 • Joga sem internet
 • Anular, limpar e cronómetro opcional
 • Etiquetas para jogadores daltónicos, modo claro e escuro

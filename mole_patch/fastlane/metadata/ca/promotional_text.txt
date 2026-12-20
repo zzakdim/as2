@@ -1,1 +1,1 @@
-100 jardins, cadascun revisat per un solucionador: amb lògica sempre hi ha una jugada següent. Les pistes expliquen el raonament, no només la resposta.
+150 jardins, cadascun revisat per un solucionador: amb lògica sempre hi ha una jugada següent. Les pistes expliquen el raonament, no només la resposta.

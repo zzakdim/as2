@@ -12,7 +12,7 @@ Każda łamigłówka jest sprawdzona przez solver: kolejny ruch zawsze znajdzies
 PODPOWIEDZI, KTÓRE UCZĄ
 Podpowiedź pokazuje następny krok i wyjaśnia, dlaczego działa.
 
-• 100 poziomów w sześciu ogrodach
+• 150 poziomów w dziewięciu ogrodach
 • Gra offline
 • Cofnij, wyczyść i opcjonalny stoper
 • Oznaczenia dla daltonistów, tryb jasny i ciemny

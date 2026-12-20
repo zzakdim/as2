@@ -13,7 +13,7 @@ Jedes Rätsel wird vor der Veröffentlichung von einem Solver geprüft. Den näc
 TIPPS, DIE ETWAS BEIBRINGEN
 Festgefahren? Ein Tipp zeigt den nächsten Schritt und erklärt, warum er funktioniert. So lernst du die Tricks, statt nur Antworten zu bekommen.
 
-100 LEVEL, SECHS GÄRTEN
+150 LEVEL, NEUN GÄRTEN
 Von gemütlichen Aufwärmgärten bis zu langen Gedankenketten in den Alten Wurzeln.
 
 AUSSERDEM

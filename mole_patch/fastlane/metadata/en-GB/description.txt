@@ -13,13 +13,16 @@ Every puzzle is checked by a solver before it ships. You can always work out the
 HINTS THAT TEACH
 Stuck? A hint shows the next step and explains why it works, like "Bed B fits only in row 4, so the rest of that row is empty." You learn the tricks instead of just getting answers.
 
-100 LEVELS, SIX GARDENS
+150 LEVELS, NINE GARDENS
 • Seedlings: warm-up gardens
 • Vegetable Rows: think about where moles would leave a bed with nowhere to go
 • Orchard: squeeze two beds into two rows
 • Deep Burrows: three-way squeezes
 • Old Roots: long chains of reasoning
 • Coin Toss Meadow: logic runs out once, and you need the hearts to take the chance
+• Moonlit Garden: pure logic again, no coin tosses
+• Tangled Hedge: tougher 9×9 gardens
+• Grand Garden: 10×10 boards, the hardest in the game
 
 ALSO
 • Plays offline

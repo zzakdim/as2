@@ -1,1 +1,1 @@
-100 kerti rejtvény, mindegyiket megoldóprogram ellenőrizte: logikával mindig megvan a következő lépés. A tippek a gondolatmenetet magyarázzák, nem csak a választ.
+150 kerti rejtvény, mindegyiket megoldóprogram ellenőrizte: logikával mindig megvan a következő lépés. A tippek a gondolatmenetet magyarázzák, nem csak a választ.

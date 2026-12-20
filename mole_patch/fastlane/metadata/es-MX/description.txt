@@ -13,7 +13,7 @@ Cada nivel lo revisa un solucionador antes de publicarse. Siempre puedes deducir
 PISTAS QUE ENSEÑAN
 ¿Te atoraste? Una pista muestra el siguiente paso y explica por qué funciona. Aprendes los trucos en lugar de solo recibir respuestas.
 
-100 NIVELES, SEIS JARDINES
+150 NIVELES, NUEVE JARDINES
 Desde jardines de calentamiento hasta largas cadenas de razonamiento.
 
 ADEMÁS

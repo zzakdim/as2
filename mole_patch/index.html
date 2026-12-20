@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
 <style>
-/* Layout: one phone-width column — header, HUD, rule cards, garden board (5×5 to 9×9) with bed outlines, tool tray; settings in a bottom sheet. Garden-plot palette: each region is a different crop bed. */
+/* Layout: one phone-width column — header, HUD, rule cards, garden board (6×6 to 10×10) with bed outlines, tool tray; settings in a bottom sheet. Garden-plot palette: each region is a different crop bed. */
 :root {
   --bg: #eef2e6;
   --panel: #fbfdf6;
@@ -22,9 +22,9 @@
   --edge: rgba(47, 58, 34, .5);
   --glow: #f8fbef;
   --hill1: #cfe3b2; --hill2: #b4d48f;
-  /* nine beds */
+  /* ten beds (the tenth only appears on 10×10 boards) */
   --r0: #a8d672; --r1: #f6c453; --r2: #f39a5b; --r3: #f2a7b8; --r4: #b9a6e0;
-  --r5: #7cc6de; --r6: #6fc3a4; --r7: #d8c89c; --r8: #e88579;
+  --r5: #7cc6de; --r6: #6fc3a4; --r7: #d8c89c; --r8: #e88579; --r9: #dbe3ec;
   --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -35,7 +35,7 @@
     --mark: rgba(30, 18, 8, .7); --shadow: 0 2px 0 rgba(0, 0, 0, .45);
     --soft-shadow: 0 6px 18px -8px rgba(0, 0, 0, .7); --edge: rgba(238, 243, 226, .5); --glow: #222b1a; --hill1: #22301a; --hill2: #2c3d20;
     --r0: #86b556; --r1: #d6a63c; --r2: #d77f44; --r3: #d2899b; --r4: #9886c4;
-    --r5: #5aa7c0; --r6: #4fa486; --r7: #b9a97d; --r8: #c9685d;
+    --r5: #5aa7c0; --r6: #4fa486; --r7: #b9a97d; --r8: #c9685d; --r9: #c3cad1;
     color-scheme: dark;
   }
 }
@@ -45,7 +45,7 @@
   --mark: rgba(30, 18, 8, .7); --shadow: 0 2px 0 rgba(0, 0, 0, .45);
   --soft-shadow: 0 6px 18px -8px rgba(0, 0, 0, .7); --edge: rgba(238, 243, 226, .5); --glow: #222b1a; --hill1: #22301a; --hill2: #2c3d20;
   --r0: #86b556; --r1: #d6a63c; --r2: #d77f44; --r3: #d2899b; --r4: #9886c4;
-  --r5: #5aa7c0; --r6: #4fa486; --r7: #b9a97d; --r8: #c9685d;
+  --r5: #5aa7c0; --r6: #4fa486; --r7: #b9a97d; --r8: #c9685d; --r9: #c3cad1;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -384,7 +384,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
    A real allotment instead of flat swatches: a lawn with mowing stripes, the board as a wooden
    planter, each bed one continuous planted patch (squares inside a bed touch, only a faint furrow
    between them) and timber edging along every bed border. Cards and buttons get the same
-   chunky brown outline, like stickers on a seed packet. "Classic look" in Settings turns it off. */
+   chunky brown outline, like stickers on a seed packet. Off by default since 1.3; Settings > Look > Wooden planter turns it on. */
 :root.garden {
   --bg: #c9e39f; --panel: #fff8e6; --ink: #3a2a18; --muted: #7d6446; --line: #5a3d24;
   --wood: #a5703f; --wood-dark: #5a3d24; --wood-light: #d39d62; --lawn2: #bddb8e;
@@ -392,14 +392,14 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   --shadow: 0 3px 0 var(--wood-dark); --soft-shadow: 0 6px 0 var(--wood-dark);
   --glow: #f4f8d8; --hill1: #a9d06f; --hill2: #8fbf55;
   --r0: #9fd463; --r1: #ffcf4d; --r2: #ff9b52; --r3: #ff9fbd; --r4: #b79bf0;
-  --r5: #6cc8ea; --r6: #4fc69b; --r7: #e8d29a; --r8: #f47a6c;
+  --r5: #6cc8ea; --r6: #4fc69b; --r7: #e8d29a; --r8: #f47a6c; --r9: #e6ebf0;
 }
 :root.garden[data-theme="dark"] {
   --bg: #2c3d22; --panel: #2f2618; --ink: #f6ecd6; --muted: #c9b48f; --line: #120c06;
   --wood: #6e4a2a; --wood-dark: #120c06; --wood-light: #9a6b40; --lawn2: #27371e;
   --glow: #3b4f2c; --hill1: #24331b; --hill2: #1c2915; --mark: #f6ecd6;
   --r0: #7fae4c; --r1: #d9ab38; --r2: #d77d3f; --r3: #d784a0; --r4: #9480c9;
-  --r5: #4ea5c4; --r6: #3ca47e; --r7: #bda772; --r8: #cc6155;
+  --r5: #4ea5c4; --r6: #3ca47e; --r7: #bda772; --r8: #cc6155; --r9: #c3cad1;
 }
 @media (prefers-color-scheme: dark) {
   :root.garden:not([data-theme="light"]) {
@@ -407,7 +407,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     --wood: #6e4a2a; --wood-dark: #120c06; --wood-light: #9a6b40; --lawn2: #27371e;
     --glow: #3b4f2c; --hill1: #24331b; --hill2: #1c2915; --mark: #f6ecd6;
     --r0: #7fae4c; --r1: #d9ab38; --r2: #d77d3f; --r3: #d784a0; --r4: #9480c9;
-    --r5: #4ea5c4; --r6: #3ca47e; --r7: #bda772; --r8: #cc6155;
+    --r5: #4ea5c4; --r6: #3ca47e; --r7: #bda772; --r8: #cc6155; --r9: #c3cad1;
   }
 }
 .garden body {
@@ -480,6 +480,84 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .garden .tile.locked { opacity: .55; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12); border-style: dashed; }
 .garden .tile.next { box-shadow: 0 3px 0 var(--wood-dark), 0 0 0 3px var(--panel), 0 0 0 6px var(--wood-dark); animation: none; }
 .garden .world h2 { color: var(--ink); }
+
+/* ================= 1.3 UI pass (both looks) ================= */
+.sky, .hills { position: fixed; left: 0; right: 0; z-index: -1; pointer-events: none; }
+.sky { top: 0; height: 40vh; }
+.sky .sun { position: absolute; width: 74px; left: -14px; top: calc(env(safe-area-inset-top, 0px) + 34px); fill: #ffd766; }
+.sky .cloud { position: absolute; fill: #fff; opacity: .85; }
+.sky .c1 { width: 92px; right: 12%; top: calc(env(safe-area-inset-top, 0px) + 92px); }
+.sky .c2 { width: 64px; left: 6%; top: calc(env(safe-area-inset-top, 0px) + 190px); opacity: .6; }
+body[data-view="game"] .sky, body[data-view="levels"] .sky { display: none; }
+.hills .flowers { position: absolute; inset: 0; }
+body[data-view="levels"] .hills { height: 12vh; opacity: .6; }
+body[data-view="game"] .hills { height: 17vh; }
+body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, body[data-view="levels"] .hills .fence { display: none; }
+:root:not(.garden) { --bg: #e6f1e4; --glow: #f6fbf4; --line: #cbd8ba; --edge: rgba(47, 58, 34, .68); }
+:root[data-theme="dark"]:not(.garden) { --bg: #171c13; --glow: #222b1a; --line: #364028; --edge: rgba(238, 243, 226, .6); }
+@media (prefers-color-scheme: dark) {
+  :root:not(.garden):not([data-theme="light"]) { --bg: #171c13; --glow: #222b1a; --line: #364028; --edge: rgba(238, 243, 226, .6); }
+  :root:not([data-theme="light"]) .sky .sun { fill: #e9edf2; opacity: .5; }
+  :root:not([data-theme="light"]) .sky .cloud { fill: #3a4630; }
+}
+:root[data-theme="dark"] .sky .sun { fill: #e9edf2; opacity: .5; }
+:root[data-theme="dark"] .sky .cloud { fill: #3a4630; }
+
+.bar { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.progress, .progress:not(:empty) { width: 250px; border-radius: 18px; padding: 10px 14px; border: 2px solid var(--line); text-align: left; display: flex; flex-direction: column; gap: 6px; }
+.progress .prow { display: flex; justify-content: space-between; color: var(--ink); }
+.progress small { font-size: .78rem; }
+
+.rules div { flex-direction: column; justify-content: flex-start; gap: 7px; padding: 10px 8px; font-size: .8rem; line-height: 1.2; }
+.rules { --rule-off: color-mix(in srgb, var(--ink) 17%, var(--panel)); }
+.rules svg { width: 42px; height: 42px; flex: none; }
+.moles-pill { min-width: 0; }
+.pips { display: flex; gap: 4px; flex: 0 1 auto; min-width: 0; }
+.pips i { width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--c) 35%, var(--panel)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, var(--ink)); }
+.pips i.on { background: var(--c); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--c) 60%, #3a2413), 0 0 0 1px color-mix(in srgb, var(--c) 60%, #3a2413); }
+.lft { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.timed .pips { display: none; }
+.big .pips { gap: 3px; } .big .pips i { width: 11px; height: 11px; }
+.big .board { gap: 3px; } .garden .big .board { gap: 0; }
+.big .board-wrap { margin-inline: -9px; padding: 6px; } .big .bedlines { left: 6px; top: 6px; }
+.tool { min-height: 72px; justify-content: center; }
+#tHint { background: color-mix(in srgb, var(--r1) 38%, var(--panel)); }
+#tSniff { background: color-mix(in srgb, var(--r5) 34%, var(--panel)); }
+
+#worlds { display: flex; flex-direction: column; gap: 26px; padding-bottom: 5vh; }
+.total { display: flex; justify-content: space-between; background: var(--panel); border: 2px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); padding: 8px 18px; font-weight: 800; color: var(--muted); }
+.total span { display: flex; align-items: center; gap: 5px; } .total b { color: var(--ink); font-family: var(--display); } .total svg { width: 18px; height: 18px; }
+.whead { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 11px; padding: 11px 13px; border-radius: 18px;
+  background: color-mix(in srgb, var(--wc) 42%, var(--panel)); border: 2px solid color-mix(in srgb, var(--wc) 80%, var(--ink)); }
+.whead .wicon { width: 42px; height: 42px; border-radius: 13px; background: var(--panel); display: grid; place-items: center; font-size: 1.45rem; }
+.whead small { color: var(--ink); opacity: .75; font-weight: 800; font-size: .8rem; }
+.whead .wcount { font-family: var(--display); font-weight: 700; font-size: 1.05rem; }
+.whead .bar { grid-column: 1 / -1; }
+.tile.locked, .garden .tile.locked { opacity: 1; filter: none; background: color-mix(in srgb, var(--wc) 24%, var(--panel)); color: var(--muted); }
+
+.looks { border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 10px 2px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.looks legend { font-weight: 800; padding: 8px 0 0; }
+.look { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px; border-radius: 16px; border: 2.5px solid color-mix(in srgb, var(--ink) 18%, transparent); cursor: pointer; font-size: .9rem; }
+.look input { position: absolute; opacity: 0; }
+.look:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.look:has(input:checked) b::after { content: " ✓"; color: var(--accent); }
+.look:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.lookpic { display: grid; grid-template-columns: repeat(4, 22px); grid-auto-rows: 22px; }
+.lookpic i:nth-child(-n+2), .lookpic i:nth-child(5) { background: #f6c453; } .lookpic i:nth-child(3), .lookpic i:nth-child(4), .lookpic i:nth-child(8) { background: #7cc6de; } .lookpic i:nth-child(6), .lookpic i:nth-child(7) { background: #f2a7b8; }
+.lp-classic { gap: 3px; } .lp-classic i { border-radius: 5px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .1); }
+.lp-garden { border: 4px solid #a5703f; outline: 2px solid #5a3d24; border-radius: 7px; } .lp-garden i { box-shadow: inset 0 0 0 1px #5a3d24; }
+
+@media (min-height: 800px) and (max-width: 759px) { .app { gap: 17px; } }
+@media (max-height: 740px) {
+  .rules div { flex-direction: row; justify-content: center; gap: 6px; padding: 6px 5px; font-size: .72rem; }
+  .rules svg { width: 24px; height: 24px; }
+  .tool { min-height: 0; }
+  .progress, .progress:not(:empty) { padding: 7px 12px; gap: 4px; }
+  .big .rules { display: none; } /* players this far in know the rules; the squares need the room */
+  .big .board-wrap { margin-inline: -9px; width: min(100% + 18px, calc(100vh - 268px)); }
+  .sky { display: none; }
+}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -519,12 +597,14 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   </defs>
 </svg>
 
-<section class="home" id="home">
-  <button class="iconbtn corner" id="gearHome" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
-  <div class="hills" aria-hidden="true"><svg class="fence" viewBox="0 0 400 40" preserveAspectRatio="none" style="position:absolute;left:0;right:0;top:30%;height:20%;width:100%"><g fill="#fff8e6" stroke="#5a3d24" stroke-width="2"><path d="M4 40 V8 l7 -7 l7 7 V40z"/><path d="M30 40 V8 l7 -7 l7 7 V40z"/><path d="M56 40 V8 l7 -7 l7 7 V40z"/><path d="M82 40 V8 l7 -7 l7 7 V40z"/><path d="M108 40 V8 l7 -7 l7 7 V40z"/><path d="M134 40 V8 l7 -7 l7 7 V40z"/><path d="M160 40 V8 l7 -7 l7 7 V40z"/><path d="M186 40 V8 l7 -7 l7 7 V40z"/><path d="M212 40 V8 l7 -7 l7 7 V40z"/><path d="M238 40 V8 l7 -7 l7 7 V40z"/><path d="M264 40 V8 l7 -7 l7 7 V40z"/><path d="M290 40 V8 l7 -7 l7 7 V40z"/><path d="M316 40 V8 l7 -7 l7 7 V40z"/><path d="M342 40 V8 l7 -7 l7 7 V40z"/><path d="M368 40 V8 l7 -7 l7 7 V40z"/><path d="M394 40 V8 l7 -7 l7 7 V40z"/></g><rect x="0" y="14" width="400" height="5" fill="#fff8e6" stroke="#5a3d24" stroke-width="2"/><rect x="0" y="28" width="400" height="5" fill="#fff8e6" stroke="#5a3d24" stroke-width="2"/></svg><svg viewBox="0 0 400 100" preserveAspectRatio="none">
+  <div class="sky" aria-hidden="true"><svg class="sun" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" opacity=".35"/><circle cx="30" cy="30" r="18"/></svg><svg class="cloud c1" viewBox="0 0 90 36"><path d="M16 34a12 12 0 010-24 19 19 0 0135-3 14 14 0 0123 6 11 11 0 011 21z"/></svg><svg class="cloud c2" viewBox="0 0 90 36"><path d="M16 34a12 12 0 010-24 19 19 0 0135-3 14 14 0 0123 6 11 11 0 011 21z"/></svg></div>
+<div class="hills" aria-hidden="true"><svg class="fence" viewBox="0 0 400 40" preserveAspectRatio="none" style="position:absolute;left:0;right:0;top:30%;height:20%;width:100%"><g fill="#fff8e6" stroke="#5a3d24" stroke-width="2"><path d="M4 40 V8 l7 -7 l7 7 V40z"/><path d="M30 40 V8 l7 -7 l7 7 V40z"/><path d="M56 40 V8 l7 -7 l7 7 V40z"/><path d="M82 40 V8 l7 -7 l7 7 V40z"/><path d="M108 40 V8 l7 -7 l7 7 V40z"/><path d="M134 40 V8 l7 -7 l7 7 V40z"/><path d="M160 40 V8 l7 -7 l7 7 V40z"/><path d="M186 40 V8 l7 -7 l7 7 V40z"/><path d="M212 40 V8 l7 -7 l7 7 V40z"/><path d="M238 40 V8 l7 -7 l7 7 V40z"/><path d="M264 40 V8 l7 -7 l7 7 V40z"/><path d="M290 40 V8 l7 -7 l7 7 V40z"/><path d="M316 40 V8 l7 -7 l7 7 V40z"/><path d="M342 40 V8 l7 -7 l7 7 V40z"/><path d="M368 40 V8 l7 -7 l7 7 V40z"/><path d="M394 40 V8 l7 -7 l7 7 V40z"/></g><rect x="0" y="14" width="400" height="5" fill="#fff8e6" stroke="#5a3d24" stroke-width="2"/><rect x="0" y="28" width="400" height="5" fill="#fff8e6" stroke="#5a3d24" stroke-width="2"/></svg><svg viewBox="0 0 400 100" preserveAspectRatio="none">
     <path d="M0 55 C70 20 140 30 210 50 S330 70 400 40 V100 H0Z" fill="var(--hill1)"/>
     <path d="M0 80 C90 55 170 60 250 75 S350 90 400 70 V100 H0Z" fill="var(--hill2)"/>
-  </svg></div>
+  </svg><svg class="flowers" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice"><g transform="translate(26 70) scale(1)"><path d="M0 0v-9" stroke="#4f8a3c" stroke-width="1.6" stroke-linecap="round"/><g fill="var(--r3)"><circle cx="0" cy="-15" r="3"/><circle cx="3.6" cy="-12" r="3"/><circle cx="2.2" cy="-8" r="3"/><circle cx="-2.2" cy="-8" r="3"/><circle cx="-3.6" cy="-12" r="3"/></g><circle cx="0" cy="-11" r="2.2" fill="#fff6d0"/></g><g transform="translate(58 86) scale(1.2)"><path d="M0 0v-9" stroke="#4f8a3c" stroke-width="1.6" stroke-linecap="round"/><g fill="var(--r1)"><circle cx="0" cy="-15" r="3"/><circle cx="3.6" cy="-12" r="3"/><circle cx="2.2" cy="-8" r="3"/><circle cx="-2.2" cy="-8" r="3"/><circle cx="-3.6" cy="-12" r="3"/></g><circle cx="0" cy="-11" r="2.2" fill="#fff6d0"/></g><g transform="translate(120 92) scale(1)"><path d="M0 0v-9" stroke="#4f8a3c" stroke-width="1.6" stroke-linecap="round"/><g fill="var(--r8)"><circle cx="0" cy="-15" r="3"/><circle cx="3.6" cy="-12" r="3"/><circle cx="2.2" cy="-8" r="3"/><circle cx="-2.2" cy="-8" r="3"/><circle cx="-3.6" cy="-12" r="3"/></g><circle cx="0" cy="-11" r="2.2" fill="#fff6d0"/></g><g transform="translate(205 84) scale(1.1)"><path d="M0 0v-9" stroke="#4f8a3c" stroke-width="1.6" stroke-linecap="round"/><g fill="var(--r4)"><circle cx="0" cy="-15" r="3"/><circle cx="3.6" cy="-12" r="3"/><circle cx="2.2" cy="-8" r="3"/><circle cx="-2.2" cy="-8" r="3"/><circle cx="-3.6" cy="-12" r="3"/></g><circle cx="0" cy="-11" r="2.2" fill="#fff6d0"/></g><g transform="translate(286 92) scale(1.2)"><path d="M0 0v-9" stroke="#4f8a3c" stroke-width="1.6" stroke-linecap="round"/><g fill="var(--r3)"><circle cx="0" cy="-15" r="3"/><circle cx="3.6" cy="-12" r="3"/><circle cx="2.2" cy="-8" r="3"/><circle cx="-2.2" cy="-8" r="3"/><circle cx="-3.6" cy="-12" r="3"/></g><circle cx="0" cy="-11" r="2.2" fill="#fff6d0"/></g><g transform="translate(338 76) scale(1)"><path d="M0 0v-9" stroke="#4f8a3c" stroke-width="1.6" stroke-linecap="round"/><g fill="var(--r1)"><circle cx="0" cy="-15" r="3"/><circle cx="3.6" cy="-12" r="3"/><circle cx="2.2" cy="-8" r="3"/><circle cx="-2.2" cy="-8" r="3"/><circle cx="-3.6" cy="-12" r="3"/></g><circle cx="0" cy="-11" r="2.2" fill="#fff6d0"/></g><g transform="translate(374 88) scale(1.2)"><path d="M0 0v-9" stroke="#4f8a3c" stroke-width="1.6" stroke-linecap="round"/><g fill="var(--r5)"><circle cx="0" cy="-15" r="3"/><circle cx="3.6" cy="-12" r="3"/><circle cx="2.2" cy="-8" r="3"/><circle cx="-2.2" cy="-8" r="3"/><circle cx="-3.6" cy="-12" r="3"/></g><circle cx="0" cy="-11" r="2.2" fill="#fff6d0"/></g></svg></div>
+
+<section class="home" id="home">
+  <button class="iconbtn corner" id="gearHome" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
   <div class="home-art" aria-hidden="true">
     <div class="plot"><span style="background:var(--r1)"></span><span style="background:var(--r0)"></span><span style="background:var(--r3)"></span><span style="background:var(--r5)"></span><span style="background:var(--r6)"></span><span style="background:var(--r2)"></span><span style="background:var(--r4)"></span><span style="background:var(--r7)"></span><span style="background:var(--r8)"></span></div>
     <svg viewBox="0 0 100 100"><use href="#mole"/></svg>
@@ -537,7 +617,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     <button class="btn daily" id="daily" type="button" hidden>Daily Patch<small id="dailySub">A new garden every day</small></button>
     <button class="btn ghost" id="openLevels" type="button">Choose a level</button>
   </div>
-  <div class="progress" id="progress"></div>
+  <div class="progress" id="progress" hidden><div class="prow"><span id="progWorld"></span><span id="progHearts"></span></div><div class="bar"><i id="progBar"></i></div><small id="progAll"></small></div>
   <p class="rankline" id="homeRank" hidden></p>
   <button class="invite" id="invite" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>Invite a friend</button>
 </section>
@@ -548,6 +628,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     <h1>Levels</h1>
     <button class="iconbtn" id="gearLevels" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
   </div>
+  <div class="total" id="total"></div>
   <div id="worlds"></div>
 </section>
 
@@ -581,7 +662,10 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     <label class="switch" id="rowHaptics"><span>Vibration</span><input type="checkbox" id="sHaptics"><i></i></label>
     <label class="switch"><span>Timer<small>Race the clock on every level</small></span><input type="checkbox" id="sTimer"><i></i></label>
     <label class="switch" id="rowRemind" hidden><span>Daily reminder<small>A nudge when a new Daily Patch is ready</small></span><input type="checkbox" id="sRemind"><i></i></label>
-    <label class="switch"><span>Classic look<small>The original flat colors</small></span><input type="checkbox" id="sClassic"><i></i></label>
+    <fieldset class="looks"><legend>Look</legend>
+      <label class="look"><input type="radio" name="look" value="classic"><span class="lookpic lp-classic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Classic</b></label>
+      <label class="look"><input type="radio" name="look" value="garden"><span class="lookpic lp-garden" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Wooden planter</b></label>
+    </fieldset>
     <div class="snowbox" id="snowBox" hidden>
       <label class="switch" id="rowSnow" hidden><span>Snowy Mole ❄️<small>A cozy winter look for every mole</small></span><input type="checkbox" id="sSnow"><i></i></label>
       <div class="snowlock" id="snowLock">
@@ -615,14 +699,14 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 
   <section class="hud">
     <div class="pill hearts-pill"><div class="hearts" id="hearts" aria-label="Lives"></div></div>
-    <div class="pill"><svg viewBox="0 0 100 100"><use href="#mole"/></svg>Left <b id="left">9</b></div>
+    <div class="pill moles-pill"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mole"/></svg><span class="pips" id="pips" aria-hidden="true"></span><span class="lft">Left</span> <b id="left">9</b></div>
     <div class="pill" id="timePill" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5" fill="none" stroke="var(--r2)" stroke-width="2.5"/><path d="M12 8.5V13l3 2" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 2.5h6" stroke="var(--r2)" stroke-width="2.5" stroke-linecap="round"/></svg>Time <b id="time">180</b></div>
   </section>
 
   <section class="rules" aria-label="Rules">
-    <div>One mole in every bed</div>
-    <div>One mole per row and column</div>
-    <div>Moles never touch, even diagonally</div>
+    <div><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.0" y="1.0" width="9" height="9" rx="2.2" fill="var(--r1)"/><rect x="11.5" y="1.0" width="9" height="9" rx="2.2" fill="var(--r1)"/><rect x="22.0" y="1.0" width="9" height="9" rx="2.2" fill="var(--r5)"/><rect x="1.0" y="11.5" width="9" height="9" rx="2.2" fill="var(--r1)"/><rect x="11.5" y="11.5" width="9" height="9" rx="2.2" fill="var(--r5)"/><rect x="22.0" y="11.5" width="9" height="9" rx="2.2" fill="var(--r5)"/><rect x="1.0" y="22.0" width="9" height="9" rx="2.2" fill="var(--r3)"/><rect x="11.5" y="22.0" width="9" height="9" rx="2.2" fill="var(--r3)"/><rect x="22.0" y="22.0" width="9" height="9" rx="2.2" fill="var(--r3)"/><circle cx="5.5" cy="16.0" r="3.3" fill="#5d4032"/><circle cx="26.5" cy="5.5" r="3.3" fill="#5d4032"/><circle cx="16.0" cy="26.5" r="3.3" fill="#5d4032"/></svg><span>One mole in every bed</span></div>
+    <div><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.0" y="1.0" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><rect x="11.5" y="1.0" width="9" height="9" rx="2.2" fill="var(--r0)"/><rect x="22.0" y="1.0" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><rect x="1.0" y="11.5" width="9" height="9" rx="2.2" fill="var(--r0)"/><rect x="11.5" y="11.5" width="9" height="9" rx="2.2" fill="var(--r0)"/><rect x="22.0" y="11.5" width="9" height="9" rx="2.2" fill="var(--r0)"/><rect x="1.0" y="22.0" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><rect x="11.5" y="22.0" width="9" height="9" rx="2.2" fill="var(--r0)"/><rect x="22.0" y="22.0" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><circle cx="16.0" cy="16.0" r="3.3" fill="#5d4032"/><path d="M3.2 13.7l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/><path d="M24.2 13.7l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/><path d="M13.7 3.2l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/><path d="M13.7 24.2l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/></svg><span>One per row and column</span></div>
+    <div><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.0" y="1.0" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><rect x="11.5" y="1.0" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><rect x="22.0" y="1.0" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><rect x="1.0" y="11.5" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><rect x="11.5" y="11.5" width="9" height="9" rx="2.2" fill="var(--r0)"/><rect x="22.0" y="11.5" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><rect x="1.0" y="22.0" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><rect x="11.5" y="22.0" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><rect x="22.0" y="22.0" width="9" height="9" rx="2.2" fill="var(--rule-off)"/><circle cx="16.0" cy="16.0" r="3.3" fill="#5d4032"/><path d="M3.2 3.2l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/><path d="M13.7 3.2l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/><path d="M24.2 3.2l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/><path d="M3.2 13.7l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/><path d="M24.2 13.7l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/><path d="M3.2 24.2l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/><path d="M13.7 24.2l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/><path d="M24.2 24.2l4.6 4.6m0 -4.6l-4.6 4.6" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round"/></svg><span>Moles never touch</span></div>
   </section>
 
   <div class="board-wrap">
@@ -667,7 +751,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 <script src="analytics.js"></script>
 <script>
 (() => {
-  const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHI", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10, FREE_HINTS_PER_LEVEL = 1;
+  const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHIJ", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10, FREE_HINTS_PER_LEVEL = 1;
 
   // ---------- native layer (iOS app via Capacitor); every call is a safe no-op in a browser ----------
   const Native = (() => {
@@ -1043,9 +1127,12 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     $("worldName").textContent = `${w.name} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? "one 50/50" : flips + " 50/50s"}` : ""}`;
     const left = n - found(), leftEl = $("left");
     if (leftEl.textContent !== String(left)) { leftEl.textContent = left; if (!rebuild) replay(leftEl, "bump"); }
+    $("pips").innerHTML = Array.from({ length: n }, (_, k) => `<i class="${doneBeds.has(k) ? "on" : ""}" style="--c:var(--r${k})"></i>`).join("");
     $("time").textContent = S.time;
+    $("app").classList.toggle("timed", settings.timer);
     $("timePill").hidden = !settings.timer;
     $("tip").hidden = !isFirstGame();
+    $("app").classList.toggle("big", n > 9);
     const heartsEl = $("hearts");
     if (heartsEl.dataset.lives !== String(S.lives)) {
       const lostNow = !rebuild && +heartsEl.dataset.lives > S.lives;
@@ -1546,9 +1633,12 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   if (!progress.best || typeof progress.best !== "object") progress.best = {}; // a damaged save can't stop the game
   if (!progress.daily || typeof progress.daily !== "object" || Array.isArray(progress.daily)) progress.daily = {}; // { "2026-12-14": { lives, secs } }
   if (!progress.settings || typeof progress.settings !== "object") delete progress.settings;
-  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, classic: false, remind: false, snow: true }, progress.settings);
+  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, look: "classic", remind: false, snow: true }, progress.settings);
   progress.settings = settings;
-  const garden = () => !settings.classic;
+  // Classic is the default look for everyone (1.3); the wooden planter is the alternative. Saves from 1.1 and 1.2 carry an
+  // old "classic" switch that was off by default, so it can't tell who chose the planter: it is dropped.
+  delete settings.classic;
+  const garden = () => settings.look === "garden";
   document.documentElement.classList.toggle("garden", garden());
   Sfx.setEnabled(() => settings.sound);
   Native.allow = () => settings.haptics;
@@ -1562,12 +1652,12 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       for (const l in saved) progress.best[l] = Math.max(progress.best[l] || 0, saved[l]);
       const days = (data.daily && typeof data.daily === "object") ? data.daily : {};
       for (const k in days) { const a = progress.daily[k], b = days[k]; if (b && b.lives > 0 && (!a || b.lives > a.lives || (b.lives === a.lives && b.secs < a.secs))) progress.daily[k] = b; }
-      Object.assign(settings, data.settings || {});
+      Object.assign(settings, data.settings || {}); delete settings.classic;
       if (data.lastAd > (progress.lastAd || 0)) progress.lastAd = data.lastAd;
       if (data.snowy) progress.snowy = true;
       if (data.invite && typeof data.invite === "object") progress.invite = Object.assign({}, data.invite, progress.invite || {});
     } catch { return; }
-    document.documentElement.classList.toggle("garden", garden()); // a restored Classic look applies right away
+    document.documentElement.classList.toggle("garden", garden()); // a restored look applies right away
     document.documentElement.classList.toggle("skin-snow", !!progress.snowy && settings.snow !== false);
     if (S) requestAnimationFrame(drawBedLines);
     if (S) render();
@@ -1582,7 +1672,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       onResume: () => { track("app_open", { resumed: true }); refreshLevelRank(); Gift.refresh(); },
       // sent with every signal, so any event can be split by how far along the player is
       context: () => ({ levelsCleared: Object.keys(progress.best).filter(l => progress.best[l] > 0).length, nextLevel: nextLevel(),
-        dailies: Object.keys(progress.daily).length, dailyStreak: dailyStreak(), look: settings.classic ? "classic" : "garden" }),
+        dailies: Object.keys(progress.daily).length, dailyStreak: dailyStreak(), look: settings.look }),
     });
   } catch { }
   setTimeout(() => { track("app_open", { firstBoot }); refreshLevelRank(); Gift.refresh(); }, 0); // once the helpers below exist, so it carries the context
@@ -1599,7 +1689,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   function showView(v) {
     if (v !== view || !showView.seen) track("screen_view", { screen: v, from: showView.seen ? view : "launch" });
     showView.seen = true;
-    view = v;
+    view = v; document.body.dataset.view = v;
     if (v !== "game") hideOverlay();
     $("home").hidden = v !== "home"; $("levels").hidden = v !== "levels"; $("app").hidden = v !== "game";
     replay($({ home: "home", levels: "levels", game: "app" }[v]), "view-in");
@@ -1610,7 +1700,11 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   function renderHome() {
     const n = nextLevel(), done = Object.keys(progress.best).filter(l => +l > 0 && cleared(+l)).length;
     $("playSub").textContent = `Level ${n} · ${levelInfo(n).world.name}`;
-    $("progress").textContent = done ? `${done} of ${LAST_LEVEL} levels cleared` : "";
+    const w = levelInfo(n).world, inWorld = worldDone(w), size = w.to - w.from + 1;
+    $("progress").hidden = !done;
+    $("progWorld").textContent = `${w.icon} ${w.name}`; $("progHearts").textContent = `${inWorld}/${size}`;
+    $("progBar").style.width = `${inWorld / size * 100}%`;
+    $("progAll").textContent = `${done} of ${LAST_LEVEL} levels cleared`;
     const rt = done ? rankText(rankFor("levels"), false) : "", line = rt ? `🏅 ${rt}` : "";
     if (line !== $("homeRank").textContent) showRankLine($("homeRank"), line);
     const today = progress.daily[dayKey()], streak = dailyStreak();
@@ -1619,6 +1713,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     $("dailySub").innerHTML = today ? `Solved in ${fmtTime(today.secs)} · ${streak > 1 ? `<span class="streak">🔥 ${streak} days</span>` : "back tomorrow"}`
       : streak ? `${dayLabel(dayKey())} · <span class="streak">🔥 ${streak}-day streak</span>` : `${dayLabel(dayKey())} · new every day`;
   }
+  const worldDone = w => { let d = 0; for (let l = w.from; l <= w.to; l++) if (cleared(l)) d++; return d; };
   const heartsRow = lives => `<span class="stars">${[0, 1, 2].map(i => `<svg class="${i < lives ? "" : "off"}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("")}</span>`;
   function tile(level, extra = "") {
     const open = unlocked(level), best = progress.best[level] || 0, isNext = level === nextLevel() && !cleared(level);
@@ -1627,12 +1722,15 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
       ${level}${open ? (best ? heartsRow(best) : "") : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>`}</button>`;
   }
   function renderLevels() {
-    let html = "";
+    let html = "", hearts = 0;
+    for (let l = 1; l <= LAST_LEVEL; l++) hearts += progress.best[l] || 0;
+    $("total").innerHTML = `<span><b>${levelsCleared()}</b> of ${LAST_LEVEL} cleared</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg><b>${hearts}</b> of ${LAST_LEVEL * LIVES}</span>`;
     for (const w of WORLDS) {
+      const d = worldDone(w), size = w.to - w.from + 1;
       const sizes = [...new Set(w.sizes)], range = sizes.length > 1 ? `${sizes[0]}×${sizes[0]} to ${sizes.at(-1)}×${sizes.at(-1)}` : `${sizes[0]}×${sizes[0]}`;
       const tiles = [];
       for (let l = w.from; l <= w.to; l++) tiles.push(tile(l));
-      html += `<div class="world" style="--wc:var(${w.color})"><h2>${w.name} <small>Levels ${w.from}–${w.to} · ${range}</small></h2><p>${w.desc}</p><div class="tiles">${tiles.join("")}</div></div>`;
+      html += `<div class="world" style="--wc:var(${w.color})"><div class="whead"><span class="wicon" aria-hidden="true">${w.icon}</span><div><h2>${w.name}</h2><small>Levels ${w.from}–${w.to} · ${range}</small></div><span class="wcount">${d === size ? "✓ " : ""}${d}/${size}</span><div class="bar"><i style="width:${d / size * 100}%"></i></div></div><p>${w.desc}</p><div class="tiles">${tiles.join("")}</div></div>`;
     }
     $("worlds").innerHTML = html;
     requestAnimationFrame(() => $("worlds").querySelector(".tile.next")?.scrollIntoView({ block: "center" }));
@@ -1644,12 +1742,13 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   });
 
   // ---------- settings sheet ----------
-  const SWITCHES = { sSound: "sound", sHaptics: "haptics", sTimer: "timer", sLabels: "labels", sClassic: "classic" };
+  const SWITCHES = { sSound: "sound", sHaptics: "haptics", sTimer: "timer", sLabels: "labels" };
   let resetArmed = null;
   function openSettings() {
     for (const [id, key] of Object.entries(SWITCHES)) $(id).checked = settings[key];
     $("rowHaptics").hidden = !Native.isNative;
     $("rowRemind").hidden = !Remind.plugin(); $("sRemind").checked = settings.remind;
+    document.querySelectorAll("input[name=look]").forEach(r => r.checked = r.value === settings.look);
     renderGift();
     disarmReset();
     $("settings").hidden = false; Sfx.play("ui"); $("setClose").focus();
@@ -1691,9 +1790,13 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     settings[key] = $(id).checked; saveProgress(); track("setting_change", { setting: key, on: settings[key] });
     if (key === "timer" && settings.timer && S && !S.over) S.time = S.timeMax;
     Sfx.play("toggle"); if (key === "haptics") Native.haptic("tick");
-    if (key === "classic") { document.documentElement.classList.toggle("garden", garden()); if (S) requestAnimationFrame(drawBedLines); }
     if (S) render();
   });
+  document.querySelectorAll("input[name=look]").forEach(r => r.addEventListener("change", () => {
+    settings.look = r.value; saveProgress(); track("setting_change", { setting: "look", on: r.value });
+    document.documentElement.classList.toggle("garden", garden()); Sfx.play("toggle");
+    if (S) { render(); requestAnimationFrame(drawBedLines); }
+  }));
   $("sReset").onclick = () => {
     if (!resetArmed) { $("sReset").textContent = "Tap again to erase all progress"; resetArmed = setTimeout(disarmReset, 4000); return; }
     disarmReset(); track("progress_reset", {}); progress.best = {}; progress.daily = {}; saveProgress(); Sfx.play("undo");

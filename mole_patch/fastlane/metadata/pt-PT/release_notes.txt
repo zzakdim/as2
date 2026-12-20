@@ -1,5 +1,7 @@
 Novidades no Mole Patch:
 
+• 50 níveis novos em três jardins novos, até 10×10
+• O aspeto original está de volta; o aspeto de jardim continua nas Definições
 • Convide um amigo com um toque
 • Toupeira da Neve: quando um amigo se junta com o seu código, ambos recebem uma toupeira de inverno bem agasalhada
 • Veja a sua posição: «Está entre os X% melhores jogadores!» Em privado, sem tabela de classificação pública

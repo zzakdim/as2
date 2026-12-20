@@ -12,7 +12,7 @@ Každý hlavolam je overený riešičom: ďalší ťah vždy nájdeš len logiko
 RADY, KTORÉ UČIA
 Rada ukáže ďalší krok a vysvetlí, prečo funguje.
 
-• 100 úrovní v šiestich záhradách
+• 150 úrovní v deviatich záhradách
 • Hraj offline
 • Späť, vymazať a voliteľný časovač
 • Štítky pre farboslepých, svetlý a tmavý režim

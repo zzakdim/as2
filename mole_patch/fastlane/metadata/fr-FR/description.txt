@@ -13,7 +13,7 @@ Chaque puzzle est vérifié par un solveur avant sa sortie. Le coup suivant se t
 DES INDICES QUI ENSEIGNENT
 Bloqué ? Un indice montre l'étape suivante et explique pourquoi elle fonctionne. Vous apprenez les astuces au lieu de recevoir les réponses.
 
-100 NIVEAUX, SIX JARDINS
+150 NIVEAUX, NEUF JARDINS
 Des jardins d'échauffement aux longues chaînes de déduction.
 
 ET AUSSI

@@ -105,7 +105,7 @@ version must not have release notes.
 |---|---|
 | `index.html` | The whole game UI. Also publishes as the web preview. |
 | `engine.js` | Logic solver, difficulty grading, level generator. |
-| `levels.js` | 100 pre-built levels. Generated: `npm run levels`. |
+| `levels.js` | 150 pre-built levels. Generated: `npm run levels`. |
 | `tools/build_web.js` | Builds `www/` for the app (`npm run build`). |
 | `tools/build_art.js` | Renders the app icon and launch image. |
 | `tools/screenshots.js` | Renders App Store screenshots from the built game. |

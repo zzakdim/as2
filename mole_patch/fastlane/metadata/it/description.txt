@@ -11,7 +11,7 @@ Ogni puzzle è verificato da un risolutore: la mossa successiva si trova sempre 
 AIUTI CHE INSEGNANO
 Un aiuto mostra il passo successivo e spiega perché funziona.
 
-• 100 livelli in sei giardini
+• 150 livelli in nove giardini
 • Si gioca offline
 • Annulla, cancella e timer facoltativo
 • Etichette per daltonici, modalità chiara e scura

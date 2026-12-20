@@ -13,7 +13,7 @@ Setiap teka-teki diperiksa oleh solver sebelum dirilis. Langkah berikutnya selal
 PETUNJUK YANG MENGAJARKAN
 Buntu? Petunjuk menunjukkan langkah berikutnya dan menjelaskan alasannya. Kamu belajar triknya, bukan cuma dapat jawaban.
 
-100 LEVEL, ENAM KEBUN
+150 LEVEL, SEMBILAN KEBUN
 Dari kebun pemanasan hingga rantai penalaran yang panjang.
 
 LAINNYA
