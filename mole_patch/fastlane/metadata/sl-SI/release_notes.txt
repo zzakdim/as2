@@ -1,5 +1,6 @@
 Novosti v Mole Patch:
 
+• 50 novih stopenj v treh novih vrtovih, do 10×10
 • Povabite prijatelja z enim dotikom
 • Snežni krt: ko se prijatelj pridruži z vašo kodo, oba dobita ljubkega zimskega krta
 • Poglejte, kje ste: »Ste med najboljšimi X % igralcev!« Zasebno, brez javne lestvice

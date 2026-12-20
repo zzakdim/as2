@@ -12,7 +12,7 @@ Mọi câu đố đều được bộ giải kiểm tra: nước tiếp theo lu�
 GỢI Ý BIẾT DẠY
 Gợi ý chỉ ra bước tiếp theo và giải thích vì sao đúng.
 
-• 100 màn trong sáu khu vườn
+• 150 màn trong chín khu vườn
 • Chơi offline
 • Hoàn tác, xóa và đồng hồ tùy chọn
 • Nhãn cho người mù màu, chế độ sáng và tối

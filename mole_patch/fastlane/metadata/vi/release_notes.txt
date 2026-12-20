@@ -1,5 +1,6 @@
 Có gì mới trong Mole Patch:
 
+• 50 màn mới trong ba khu vườn mới, tối đa 10×10
 • Mời bạn bè chỉ với một chạm
 • Chuột Chũi Tuyết: khi bạn bè tham gia bằng mã của bạn, cả hai đều nhận được một chú chuột chũi mùa đông dễ thương
 • Xem thứ hạng của bạn: "Bạn nằm trong top X% người chơi!" Riêng tư, không có bảng xếp hạng công khai

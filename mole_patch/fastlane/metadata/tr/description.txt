@@ -12,7 +12,7 @@ Her bulmaca bir çözücüyle kontrol edildi: sonraki hamle her zaman yalnızca 
 ÖĞRETEN İPUÇLARI
 Bir ipucu sonraki adımı gösterir ve neden işe yaradığını açıklar.
 
-• Altı bahçede 100 bölüm
+• Dokuz bahçede 150 bölüm
 • Çevrimdışı oynanır
 • Geri al, temizle ve isteğe bağlı zamanlayıcı
 • Renk körleri için etiketler, açık ve koyu mod

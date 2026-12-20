@@ -11,7 +11,7 @@ Elke puzzel is gecontroleerd door een solver: de volgende zet vind je altijd met
 HINTS DIE IETS LEREN
 Een hint toont de volgende stap en legt uit waarom die klopt.
 
-• 100 levels in zes tuinen
+• 150 levels in negen tuinen
 • Offline te spelen
 • Ongedaan maken, wissen en optionele timer
 • Bedlabels voor kleurenblinde spelers, lichte en donkere modus

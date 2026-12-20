@@ -11,7 +11,7 @@ Hvert puslespil er tjekket af en løser: næste træk kan altid findes med logik
 HINTS DER LÆRER DIG NOGET
 Et hint viser næste skridt og forklarer hvorfor.
 
-• 100 baner i seks haver
+• 150 baner i ni haver
 • Spil offline
 • Fortryd, ryd og valgfri timer
 • Bedmærker til farveblinde, lys og mørk tilstand

@@ -12,7 +12,7 @@ Svaku zagonetku provjerio je rješavač: sljedeći potez uvijek se nađe samo lo
 SAVJETI KOJI UČE
 Savjet pokazuje sljedeći korak i objašnjava zašto vrijedi.
 
-• 100 razina u šest vrtova
+• 150 razina u devet vrtova
 • Igraj offline
 • Poništi, obriši i neobavezni mjerač vremena
 • Oznake za daltoniste, svijetli i tamni način

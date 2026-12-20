@@ -1,5 +1,6 @@
 Nytt i Mole Patch:
 
+• 50 nye nivåer i tre nye hager, opptil 10×10
 • Inviter en venn med ett trykk
 • Snømoldvarp: når en venn blir med via koden din, får dere begge en koselig vintermoldvarp
 • Se hvor du står: «Du er blant de beste X % av spillerne!» Privat, uten offentlig toppliste

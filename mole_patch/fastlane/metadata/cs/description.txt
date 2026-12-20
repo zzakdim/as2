@@ -12,7 +12,7 @@ Každá hádanka je ověřená řešičem: další tah vždy najdeš jen logikou
 NÁPOVĚDY, KTERÉ UČÍ
 Nápověda ukáže další krok a vysvětlí, proč funguje.
 
-• 100 úrovní v šesti zahradách
+• 150 úrovní v devíti zahradách
 • Hraj offline
 • Zpět, vymazat a volitelný časovač
 • Štítky pro barvoslepé, světlý a tmavý režim

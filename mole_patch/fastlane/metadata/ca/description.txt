@@ -12,7 +12,7 @@ Cada nivell el revisa un solucionador: la jugada següent sempre es troba només
 PISTES QUE ENSENYEN
 Una pista mostra el pas següent i explica per què funciona.
 
-• 100 nivells en sis jardins
+• 150 nivells en nou jardins
 • Es juga sense connexió
 • Desfer, esborrar i cronòmetre opcional
 • Etiquetes per a daltònics, mode clar i fosc

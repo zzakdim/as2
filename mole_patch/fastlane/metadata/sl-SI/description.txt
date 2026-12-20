@@ -12,7 +12,7 @@ Vsako uganko je preveril reševalnik: naslednjo potezo vedno najdeš z logiko.
 NAMIGI, KI UČIJO
 Namig pokaže naslednji korak in pojasni, zakaj deluje.
 
-• 100 stopenj v šestih vrtovih
+• 150 stopenj v devetih vrtovih
 • Igraj brez povezave
 • Razveljavi, počisti in izbirna štoparica
 • Oznake za barvno slepe, svetli in temni način

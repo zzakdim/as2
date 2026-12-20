@@ -1,5 +1,6 @@
 Uutta Mole Patchissa:
 
+• 50 uutta tasoa kolmessa uudessa puutarhassa, jopa 10×10
 • Kutsu kaveri yhdellä napautuksella
 • Lumimyyrä: kun kaveri liittyy koodillasi, saatte molemmat söpön talvimyyrän
 • Katso sijoituksesi: ”Kuulut parhaaseen X %:iin pelaajista!” Yksityisesti, ilman julkista tulostaulua

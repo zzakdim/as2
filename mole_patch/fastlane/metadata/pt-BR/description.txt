@@ -8,12 +8,12 @@ Mole Patch é um quebra-cabeça de lógica tranquilo em que você posiciona toup
 Toque para marcar uma casa vazia, arraste para marcar uma fileira inteira e toque duas vezes para cavar. Cavou no lugar errado? Perde um coração.
 
 SEM CHUTE
-Cada fase é conferida por um solucionador antes de sair. Você sempre encontra a próxima jogada só com lógica, até o último campo, onde um 50/50 justo faz parte do desafio.
+Cada fase é conferida por um solucionador antes de sair. Você sempre encontra a próxima jogada só com lógica, exceto no campo do cara ou coroa, onde um 50/50 justo faz parte do desafio.
 
 DICAS QUE ENSINAM
 Travou? Uma dica mostra o próximo passo e explica por que ele funciona. Você aprende os truques em vez de só receber respostas.
 
-100 FASES, SEIS JARDINS
+150 FASES, NOVE JARDINS
 De jardins de aquecimento a longas cadeias de raciocínio.
 
 E MAIS

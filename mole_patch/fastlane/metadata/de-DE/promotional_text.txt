@@ -1,1 +1,1 @@
-100 Gartenrätsel, jedes von einem Solver geprüft: Mit Logik findest du immer den nächsten Zug. Tipps erklären den Gedanken, statt nur die Lösung zu verraten.
+150 Gartenrätsel, jedes von einem Solver geprüft: Mit Logik findest du immer den nächsten Zug. Tipps erklären den Gedanken, statt nur die Lösung zu verraten.
