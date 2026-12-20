@@ -20,9 +20,9 @@ Stuck? A hint shows the next step and explains why it works, like "Bed B fits on
 • Deep Burrows: three-way squeezes
 • Old Roots: long chains of reasoning
 • Coin Toss Meadow: logic runs out once, and you need the hearts to take the chance
-• Moonlit Garden: no more coin tosses, just longer reasoning
-• Tangled Hedge: beds that wind around each other
-• Grand Garden: ten beds, ten moles, the hardest of all
+• Moonlit Garden: pure logic again, no coin tosses
+• Tangled Hedge: tougher 9×9 gardens
+• Grand Garden: 10×10 boards, the hardest in the game
 
 ALSO
 • Plays offline

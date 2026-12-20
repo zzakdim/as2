@@ -1,6 +1,7 @@
 Novinky v Mole Patch:
 
 • 50 nových úrovní v troch nových záhradách, až 10×10
+• Vracia sa pôvodný vzhľad; záhradný vzhľad nájdete v Nastaveniach
 • Pozvite kamaráta jedným ťuknutím
 • Zasnežený krtko: keď sa kamarát pripojí s vaším kódom, obaja dostanete útulného zimného krtka
 • Zistite, ako ste na tom: „Patríte medzi X % najlepších hráčov!“ Súkromne, bez verejného rebríčka

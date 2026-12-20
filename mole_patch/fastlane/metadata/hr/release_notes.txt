@@ -1,6 +1,7 @@
 Novo u igri Mole Patch:
 
 • 50 novih razina u tri nova vrta, do 10×10
+• Vraćen je izvorni izgled; vrtni izgled i dalje je u Postavkama
 • Pozovite prijatelja jednim dodirom
 • Snježna krtica: kad se prijatelj pridruži s vašim kodom, oboje dobivate slatku zimsku krticu
 • Pogledajte gdje ste: „Među najboljih ste X % igrača!” Privatno, bez javne ljestvice

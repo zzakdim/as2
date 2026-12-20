@@ -1,6 +1,7 @@
 Novidades no Mole Patch:
 
 • 50 fases novas em três jardins novos, até 10×10
+• O visual original voltou; o visual de jardim continua nos Ajustes
 • Convide um amigo com um toque
 • Toupeira da Neve: quando um amigo entra com seu código, vocês dois ganham uma toupeira de inverno bem aconchegante
 • Veja sua posição: "Você está entre os X% melhores jogadores!" Em privado, sem ranking público

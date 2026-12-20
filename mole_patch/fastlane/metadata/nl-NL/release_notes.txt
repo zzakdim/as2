@@ -1,6 +1,7 @@
 Nieuw in Mole Patch:
 
 • 50 nieuwe levels in drie nieuwe tuinen, tot 10×10
+• De oorspronkelijke look is terug; de tuinlook staat nog in Instellingen
 • Nodig een vriend uit met één tik
 • Sneeuwmol: als een vriend meedoet met jouw code, krijgen jullie allebei een knusse wintermol
 • Zie waar je staat: ‘Je hoort bij de beste X% van de spelers!’ Privé, zonder openbaar scorebord

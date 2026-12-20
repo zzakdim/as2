@@ -1,6 +1,7 @@
 Yang baru di Mole Patch:
 
 • 50 level baru di tiga kebun baru, hingga 10×10
+• Tampilan asli kembali; tampilan kebun tetap ada di Pengaturan
 • Undang teman dengan sekali ketuk
 • Tikus Tanah Salju: saat teman bergabung dengan kodemu, kalian berdua mendapat tikus tanah musim dingin yang imut
 • Lihat posisimu: "Kamu termasuk X% pemain teratas!" Pribadi, tanpa papan peringkat publik

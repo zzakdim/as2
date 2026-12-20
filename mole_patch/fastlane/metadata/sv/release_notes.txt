@@ -1,6 +1,7 @@
 Nytt i Mole Patch:
 
 • 50 nya nivåer i tre nya trädgårdar, upp till 10×10
+• Det ursprungliga utseendet är tillbaka; trädgårdsutseendet finns kvar i Inställningar
 • Bjud in en vän med ett tryck
 • Snömullvad: när en vän går med via din kod får ni båda en mysig vintermullvad
 • Se var du står: ”Du är bland de bästa X % av spelarna!” Privat, utan offentlig topplista

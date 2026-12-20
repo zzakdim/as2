@@ -1,6 +1,7 @@
 What's new in Mole Patch:
 
 • 50 new levels in three new gardens, up to 10×10
+• The original look is back; the garden look is still in Settings
 • Invite a friend with one tap
 • Snowy Mole: when a friend joins with your code, you both get a cozy winter mole
 • See where you stand: "You're in the top X% of players!" Private, with no public leaderboard

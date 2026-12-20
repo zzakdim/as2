@@ -1,6 +1,7 @@
 Nouveautés de Mole Patch :
 
-• 50 nouveaux niveaux dans trois nouveaux jardins, jusqu'à 10×10
+• 50 nouveaux niveaux dans trois nouveaux jardins, jusqu’à 10×10
+• Le style d’origine est de retour ; le style jardin reste dans les Réglages
 • Invitez un ami d'un simple toucher
 • Taupe des neiges : quand un ami vous rejoint avec votre code, vous recevez tous les deux une taupe d'hiver bien emmitouflée
 • Voyez où vous en êtes : « Vous faites partie des X % meilleurs joueurs ! » En privé, sans classement public

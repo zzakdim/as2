@@ -1,6 +1,7 @@
 Nyt i Mole Patch:
 
 • 50 nye baner i tre nye haver, op til 10×10
+• Det oprindelige udseende er tilbage; haveudseendet findes stadig i Indstillinger
 • Inviter en ven med ét tryk
 • Snemuldvarp: når en ven er med via din kode, får I begge en hyggelig vintermuldvarp
 • Se hvor du står: "Du er blandt de bedste X % af spillerne!" Privat og uden offentlig rangliste
