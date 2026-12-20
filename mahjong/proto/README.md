@@ -14,6 +14,11 @@ pre-construction checks" doc in the project thread.
 
 Win 3 rounds on a step to open the next.
 
+**Intro (from zero).** The first tap on Play opens a 10-screen hands-on intro: what mahjong is, suits,
+"tap the 7 Bamboo", four of every tile, tap a set, tap a pair, set + pair wins, draw one and throw one,
+win. Skip on every screen; "How to play" on the table list replays it. Each of tables 2-5 shows a
+short "New at Table N" card the first time it opens.
+
 | File | What it is |
 |---|---|
 | `engine.js` | Rules for all five steps, deterministic (seeded). Shanten, win check, HK fan scoring. |
@@ -22,7 +27,7 @@ Win 3 rounds on a step to open the next.
 | `tiles.js` | Our own SVG tile faces. |
 | `play.html` | The game: title, step ladder, "finding a table", table, coach tips, result sheet. |
 | `sim.js` | Bot-vs-bot simulation: win rates with and without the assist. `node sim.js 150 123` |
-| `*.test.js` | `engine.test.js`, `room.test.js`, `ui.test.js` (plays every step through the page in Chromium). |
+| `*.test.js` | `engine.test.js`, `room.test.js`, `ui.test.js` (plays every step through the page in Chromium), `intro.test.js` (walks the intro). |
 
 Open `play.html` in a browser. `?dev` unlocks every step and shows the assist knobs with a
 target-win-rate slider. `?fast` makes bots instant (tests). `?server=http://localhost:8787`

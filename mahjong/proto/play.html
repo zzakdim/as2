@@ -178,6 +178,43 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .sheet .ghost { font-family: var(--display); font-weight: 600; font-size: 18px; padding: 12px 22px; border-radius: 30px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px rgba(29,36,51,.25); }
 .sheet .big { font-size: 20px; padding: 12px 30px; }
 
+/* ---------- intro ---------- */
+#intro { display: none; flex-direction: column; align-items: center; padding: calc(12px + var(--st)) calc(18px + var(--sr)) calc(12px + var(--sb)) calc(18px + var(--sl)); }
+#intro.show { display: flex; }
+.itop { width: 100%; display: flex; align-items: center; gap: 10px; }
+.itop .dots { flex: 1; display: flex; gap: 6px; justify-content: center; }
+.itop .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); }
+.itop .dots i.on { background: var(--gold); }
+.skip { background: rgba(0,0,0,.22); border-radius: 20px; padding: 8px 16px; font-weight: 800; font-size: 15px; }
+.lesson { flex: 1; width: min(720px, 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.lesson h2 { font-family: var(--display); font-weight: 600; font-size: 28px; margin: 0; line-height: 1.1; }
+.lesson p { margin: 0; font-size: 17px; line-height: 1.4; max-width: 560px; opacity: .95; }
+.lesson .vis { display: flex; flex-direction: column; gap: 8px; align-items: center; --tw: 40px; }
+.lesson .trow { display: flex; gap: 4px; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+.lesson .trow .lbl { font-weight: 800; font-size: 13px; width: 70px; text-align: right; margin-right: 6px; align-self: center; }
+.lesson .grp { display: flex; gap: 3px; padding: 6px 8px 10px; border-radius: 12px; background: rgba(0,0,0,.16); }
+.lesson .grp small { display: block; }
+.lesson .pick .tile { cursor: pointer; }
+.lesson .pick .tile.sel { transform: translateY(-12px); }
+.lesson .pick .tile.good { box-shadow: 0 0 0 3px #8fe3c7, 0 0 14px #8fe3c7, 0 4px 0 var(--jade); }
+.lesson .pick .tile.bad { animation: shake .35s; }
+@keyframes shake { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+.lesson .say { min-height: 24px; font-weight: 800; color: var(--gold); font-size: 16px; }
+.seatsmini { display: flex; gap: 14px; }
+.seatsmini .av { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--cream); font-size: 20px; }
+.ibot { width: min(720px, 100%); display: flex; justify-content: space-between; align-items: center; }
+.ibot .back { background: transparent; font-weight: 800; font-size: 16px; padding: 10px 6px; opacity: .85; }
+.ibot .big { padding: 12px 34px; font-size: 21px; }
+.ibot .big:disabled { opacity: .35; }
+.howbtn { margin-left: auto; background: rgba(0,0,0,.22); border-radius: 20px; padding: 9px 16px; font-weight: 800; font-size: 15px; }
+.newcard { padding: 14px 22px; }
+.newcard h2 { font-size: 24px; }
+.newcard .eg { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; --tw: 26px; margin: 4px 0 8px; }
+.newcard .big { padding: 10px 34px; font-size: 19px; }
+.newcard .eg .grp { display: flex; gap: 2px; }
+.newcard ul { text-align: left; margin: 0 auto 10px; padding-left: 20px; max-width: 540px; font-weight: 700; font-size: 14.5px; line-height: 1.35; color: #3d4250; }
+.newcard li + li { margin-top: 3px; }
+
 /* ---------- rotate + dev ---------- */
 #rotate { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; padding: 30px; font-weight: 800; font-size: 20px; }
 @media (orientation: portrait) and (pointer: coarse) { body.at-table #rotate { display: flex; } }
@@ -195,8 +232,14 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
   <button class="big" id="playBtn">Play</button>
 </div>
 
+<div id="intro" class="screen feltbg">
+  <div class="itop"><span style="width:70px"></span><div class="dots" id="introDots"></div><button class="skip" id="introSkip">Skip intro</button></div>
+  <div class="lesson" id="lesson"></div>
+  <div class="ibot"><button class="back" id="introBack">‹ Back</button><button class="big" id="introNext">Next</button></div>
+</div>
+
 <div id="ladder" class="screen feltbg">
-  <div class="ltop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><h2>Pick a table</h2></div>
+  <div class="ltop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><h2>Pick a table</h2><button class="howbtn" id="howBtn">How to play</button></div>
   <div class="steps" id="steps"></div>
 </div>
 
@@ -341,6 +384,104 @@ function renderLadder() {
   }
 }
 
+// ---------- intro: mahjong from zero, every screen skippable ----------
+const D = (r) => r - 1, BM = (r) => 8 + r; // dots, bamboo by number
+function row(ks, label) { return `<div class="trow">${label ? `<span class="lbl">${label}</span>` : ''}${ks.map((k) => tileEl(k).outerHTML).join('')}</div>`; }
+function grp(ks) { return `<div class="grp">${ks.map((k) => tileEl(k).outerHTML).join('')}</div>`; }
+const LESSONS = [
+  { h: 'Mahjong is a tile game for four', p: 'Everyone gets a hand of tiles. Take turns swapping tiles until your hand is finished. First to finish wins the round. We\'ll start tiny.',
+    vis: () => `<div class="seatsmini">${['#e2674f', '#5b8fd9', '#6aa86b', '#b07acc'].map((c, i) => `<div class="av" style="background:${c}">${'YABC'[i]}</div>`).join('')}</div>` },
+  { h: 'Tiles come in suits', p: 'Each tile has a number from 1 to 9. <b>Dots</b> are circles, <b>Bamboo</b> are sticks. Just count them. The 1 Bamboo is a little bird. The small number in the corner helps too.',
+    vis: () => row([1, 2, 3, 4, 5, 6, 7, 8, 9].map(D), 'Dots') + row([1, 2, 3, 4, 5, 6, 7, 8, 9].map(BM), 'Bamboo'), small: true },
+  { h: 'Quick check', p: 'Tap the <b>7 Bamboo</b>.', task: 'find', tiles: [D(7), BM(5), BM(7), D(4), BM(9)], answer: BM(7) },
+  { h: 'There are four of every tile', p: 'Four 5 Dots, four 2 Bamboo, and so on. That\'s why matching tiles keep turning up.',
+    vis: () => row([D(5), D(5), D(5), D(5)]) },
+  { h: 'A set is three the same', p: 'Three of the same tile make a <b>set</b>. Tap three tiles that make a set.', task: 'set', tiles: [D(2), BM(4), D(8), BM(4), D(2), BM(4)] },
+  { h: 'A pair is two the same', p: 'Two of the same tile make a <b>pair</b>. Tap a pair.', task: 'pair', tiles: [BM(3), D(6), BM(8), D(6), D(1)] },
+  { h: 'A set and a pair wins', p: 'At Table 1 your hand is just 5 tiles. Make <b>one set and one pair</b> and you win. Real mahjong is the same idea with bigger hands, and we\'ll get there one table at a time.',
+    vis: () => `<div class="trow">${grp([D(3), D(3), D(3)])}${grp([BM(6), BM(6)])}</div><div style="font-weight:800">set + pair = Mahjong!</div>` },
+  { h: 'Your turn: draw one, throw one', p: 'Each turn you draw a tile, then throw one away so you\'re back to the same number. You just drew <b>9 Dots</b>. It matches nothing. Tap it twice to throw it.', task: 'throw', tiles: [D(3), D(3), D(3), BM(6), D(9)], answer: D(9) },
+  { h: 'Then wait for your tile', p: 'Next turn you draw <b>6 Bamboo</b>. Now you have a set and a pair. Tap <b>Mahjong!</b>', task: 'win', tiles: [D(3), D(3), D(3), BM(6), BM(6)] },
+  { h: 'You know enough to play', p: 'At Table 1 you\'ll sit with three other players. The coach makes a good tile to throw glow. Win 3 rounds to open Table 2, which adds one new idea.',
+    vis: () => row([D(3), D(3), D(3), BM(6), BM(6)]) },
+];
+const Intro = {
+  i: 0, done: false, sel: [],
+  open(i = 0) { this.i = i; show('intro'); this.render(); },
+  finish(play) {
+    const sv = Save.get(); sv.introDone = true; Save.put();
+    if (play) findTable(1); else { renderLadder(); show('ladder'); }
+  },
+  render() {
+    const L = LESSONS[this.i];
+    this.done = !L.task; this.sel = [];
+    $('introDots').innerHTML = LESSONS.map((_, j) => `<i class="${j === this.i ? 'on' : ''}"></i>`).join('');
+    const last = this.i === LESSONS.length - 1;
+    let vis = L.vis ? L.vis() : '';
+    if (L.task) vis = `<div class="trow pick" id="pick">${L.tiles.map((k, j) => tileEl(k).outerHTML.replace('class="tile', `data-j="${j}" class="tile`)).join('')}</div>`;
+    if (L.task === 'win') vis += `<button class="act win" id="introWin" style="margin-top:12px">Mahjong!</button>`;
+    $('lesson').innerHTML = `<h2>${L.h}</h2><p>${L.p}</p><div class="vis" style="${L.small ? '--tw:34px' : ''}">${vis}</div><div class="say" id="say"></div>`;
+    $('introBack').style.visibility = this.i ? 'visible' : 'hidden';
+    $('introNext').textContent = last ? 'Sit down at Table 1' : 'Next';
+    $('introNext').disabled = !this.done;
+    $('introSkip').hidden = last;
+    if (L.task) for (const el of $('pick').children) el.addEventListener('click', () => this.tap(+el.dataset.j, el));
+    if (L.task === 'win') $('introWin').addEventListener('click', () => { callAt($('introWin'), 'Mahjong!'); Sound.chime(); this.ok('That\'s a win! 🎉'); });
+  },
+  ok(msg) { $('say').textContent = msg; this.done = true; $('introNext').disabled = false; },
+  tap(j, el) {
+    const L = LESSONS[this.i];
+    if (this.done && L.task !== 'set' && L.task !== 'pair') return;
+    const k = L.tiles[j];
+    const els = [...$('pick').children];
+    if (L.task === 'find') {
+      if (k === L.answer) { el.classList.add('good'); Sound.clack(1.4); this.ok('Yes! Seven sticks.'); }
+      else { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); $('say').textContent = 'Count the sticks. Bamboo are the green sticks.'; }
+      return;
+    }
+    if (L.task === 'throw') {
+      if (k !== L.answer) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); $('say').textContent = 'Keep that one, it\'s part of your set. Throw the 9 Dots.'; return; }
+      if (!el.classList.contains('sel')) { el.classList.add('sel'); Sound.clack(1.6); $('say').textContent = 'Tap it again to throw.'; return; }
+      el.style.visibility = 'hidden'; Sound.clack(1); this.ok('Thrown! Now you need one more 6 Bamboo.');
+      return;
+    }
+    if (L.task === 'win') return;
+    // set / pair: pick tiles, check when enough are up
+    if (this.done) return;
+    const need = L.task === 'set' ? 3 : 2;
+    const i = this.sel.indexOf(j);
+    if (i >= 0) { this.sel.splice(i, 1); el.classList.remove('sel'); } else { this.sel.push(j); el.classList.add('sel'); Sound.clack(1.6); }
+    if (this.sel.length < need) { $('say').textContent = ''; return; }
+    const ks = this.sel.map((x) => L.tiles[x]);
+    if (ks.every((x) => x === ks[0])) { this.sel.forEach((x) => els[x].classList.add('good')); this.ok(L.task === 'set' ? 'A set of three!' : 'A pair!'); }
+    else { $('say').textContent = 'Those aren\'t all the same. Try again.'; this.sel.forEach((x) => els[x].classList.remove('sel')); this.sel = []; }
+  },
+};
+function callAt(el, text) {
+  const r = el.getBoundingClientRect();
+  const c = document.createElement('div'); c.className = 'callout'; c.textContent = text;
+  c.style.left = (r.left + r.width / 2) + 'px'; c.style.top = (r.top - 26) + 'px';
+  document.body.appendChild(c); setTimeout(() => c.remove(), 1200);
+}
+
+// ---------- "what's new" card, the first time each table opens ----------
+const NEW_AT = {
+  2: { h: 'New at Table 2: Runs', eg: [[BM(3), BM(4), BM(5)], [D(7), D(8), D(9)]], li: ['A <b>run</b> is three in a row of the same suit, like 3-4-5 Bamboo.', 'Runs count as sets now, just like three the same.', 'Win with <b>2 sets + a pair</b> (8 tiles).', 'Runs can\'t mix suits, and 8-9-1 doesn\'t wrap around.'] },
+  3: { h: 'New at Table 3: Grab it', eg: [[D(5), D(5)], [D(5)]], li: ['When someone throws a tile that matches <b>your pair</b>, tap <b>Pong</b> to grab it and make a set.', 'Your set goes face up on the table, then you throw a tile.', 'If anyone throws the last tile you need, tap <b>Mahjong!</b> to win right away.', 'Win with <b>3 sets + a pair</b> (11 tiles).'] },
+  4: { h: 'New at Table 4: Full hand', eg: [[27, 28, 29, 30], [31, 32, 33]], li: ['The full hand: <b>4 sets + a pair</b> (14 tiles), now with Characters (萬) too.', '<b>Winds</b> (東 East, 南 South, 西 West, 北 North) and <b>Dragons</b> (red 中, green 發, white frame) only make sets of three the same, never runs.', '<b>Chow</b> grabs a tile for a run, but only from the player on your left.', '<b>Kong</b> is four the same. You get an extra tile to make up for it.'] },
+  5: { h: 'New at Table 5: Hong Kong rules', eg: [[34, 35, 38]], li: ['<b>Flowers</b> are bonus tiles. They\'re set aside for you automatically and you draw a replacement.', 'Winning hands score <b>fan</b> (points). For example: drew it yourself 1, all runs 1, a Dragon set 1, one suit plus honors 3, one suit only 7.', 'You need at least <b>1 fan</b> to win. The result screen shows how you scored.', 'The little corner numbers are gone now. You\'ve got this.'] },
+};
+function maybeNewCard(step, go) {
+  const sv = Save.get(); sv.seen = sv.seen || {};
+  const n = NEW_AT[step];
+  if (!n || sv.seen[step]) return go();
+  const box = $('result');
+  box.className = 'sheet newcard';
+  box.innerHTML = `<h2>${n.h}</h2><div class="eg">${n.eg.map((g) => `<div class="grp">${g.map((k) => tileEl(k).outerHTML).join('')}</div>`).join('')}</div><ul>${n.li.map((x) => `<li>${x}</li>`).join('')}</ul><button class="big" id="newGo">Got it</button>`;
+  $('resultBg').classList.add('show');
+  $('newGo').addEventListener('click', () => { sv.seen[step] = true; Save.put(); $('resultBg').classList.remove('show'); box.className = 'sheet'; go(); });
+}
+
 // ---------- the game ----------
 const Game = {
   step: 1, room: null, view: null, sel: null, timer: null, lastEvent: null, transport: null,
@@ -419,6 +560,7 @@ function findOnline(step) {
 }
 
 function findTable(step) {
+  if (!Q.has('fast') && NEW_AT[step] && !(Save.get().seen || {})[step]) { renderLadder(); show('ladder'); return maybeNewCard(step, () => findTable(step)); }
   if (SERVER) return findOnline(step);
   Game.step = step;
   const sv = Save.get();
@@ -715,11 +857,15 @@ function renderDev(v) {
 
 // ---------- wiring ----------
 [27, 31, 4, 14].forEach((k) => $('fanrow').appendChild(tileEl(k)));
-$('playBtn').addEventListener('click', () => { renderLadder(); show('ladder'); });
+$('playBtn').addEventListener('click', () => { if (!Save.get().introDone && !DEV) Intro.open(0); else { renderLadder(); show('ladder'); } });
+$('howBtn').addEventListener('click', () => Intro.open(0));
+$('introSkip').addEventListener('click', () => Intro.finish(false));
+$('introBack').addEventListener('click', () => { if (Intro.i) { Intro.i--; Intro.render(); } });
+$('introNext').addEventListener('click', () => { if (Intro.i === LESSONS.length - 1) Intro.finish(true); else { Intro.i++; Intro.render(); } });
 $('ladderBack').addEventListener('click', () => show('title'));
 $('tableBack').addEventListener('click', leaveTable);
 addEventListener('resize', render);
-window.__mj = { Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder };
+window.__mj = { Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard };
 </script>
 </body>
 </html>
