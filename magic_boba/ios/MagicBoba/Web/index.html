@@ -2880,7 +2880,7 @@ function balanceRows() {
   }
   // Shrink to fit busy levels, but not below a comfortable tap size: beyond that the shelf scrolls
   // (the buttons stay pinned at the bottom).
-  const MIN_SCALE = 0.62; // cups stay about 50px wide (a comfortable tap) even on a 320pt screen
+  const MIN_SCALE = 0.7; // smallest cup: ~38px wide and 100px+ tall in the default look; below this the shelf scrolls
   if (best.scale < MIN_SCALE) {
     const perRowFit = Math.max(1, Math.floor((W + 22) / (w0 * MIN_SCALE + 22)));
     const rowsFit = Math.ceil(n / perRowFit);
