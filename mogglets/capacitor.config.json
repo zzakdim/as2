@@ -1,0 +1,10 @@
+{
+  "appId": "com.bonepile.mogglets",
+  "appName": "Mogglets",
+  "webDir": "www",
+  "backgroundColor": "#1b1640",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true
+  }
+}
