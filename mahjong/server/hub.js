@@ -39,7 +39,7 @@ class TableHub {
     if (!this.open) { socket.send(JSON.stringify({ t: 'full' })); socket.close(); return null; }
     const pl = {
       token, name: String(hello.name || 'Player').slice(0, 14), color: SEAT_COLORS[this.players.length],
-      socket, seat: this.players.length, goneAt: null, history: Array.isArray(hello.history) ? hello.history.slice(-20).map((x) => (x ? 1 : 0)) : [],
+      socket, seat: this.players.length, goneAt: null, history: Array.isArray(hello.history) ? hello.history.slice(-20).map((x) => (x ? 1 : 0)) : [], first: hello.first === true,
     };
     this.players.push(pl);
     this.emptySince = null;
@@ -91,7 +91,7 @@ class TableHub {
       step: this.step, seed: this.seed, seats, now: this.now,
       turnTimeoutMs: TURN_MS, claimTimeoutMs: CLAIM_MS, nextRoundMs: NEXT_MS,
       // the confidence assist only runs when one real person sits with bots
-      assist: solo ? { seat: 0, target: TARGETS[this.step], history: this.players[0].history } : null,
+      assist: solo ? { seat: 0, target: TARGETS[this.step], history: this.players[0].history, rigFirst: this.players[0].first } : null,
     });
     this.room.on((ev) => this.broadcast(ev));
     this.room.startRound();

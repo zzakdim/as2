@@ -1,4 +1,7 @@
 import UIKit
+#if canImport(GoogleMobileAds)
+import GoogleMobileAds
+#endif
 
 /// How a rewarded ad ended. The game only grants the hint or extra tray for `.earned`.
 enum AdOutcome: String {
@@ -19,7 +22,30 @@ protocol InterstitialAdProvider: AnyObject {
     func showInterstitial(from controller: UIViewController, completion: @escaping (Bool) -> Void)
 }
 
+/// The answer to the game's neutral age screen, kept on this device. Only "under 13 or not" is stored,
+/// never the year. `nil` until the player has answered; ads don't start before that.
+enum AgeGate {
+    private static let key = "muster.ageGate.child"
+    static var isChild: Bool? {
+        get { UserDefaults.standard.object(forKey: key) as? Bool }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
+    }
+}
+
 enum Ads {
+    /// Must run before the ads SDK starts. Everyone gets general-audience (G) ads; under-13s are also
+    /// tagged child-directed and under the age of consent, so Google serves them only family-safe ads.
+    static func configure(child: Bool) {
+        #if canImport(GoogleMobileAds)
+        let config = MobileAds.shared.requestConfiguration
+        config.maxAdContentRating = .general
+        if child {
+            config.tagForChildDirectedTreatment = true
+            config.tagForUnderAgeOfConsent = true
+        }
+        #endif
+    }
+
     /// Uses Google AdMob when its Swift package is added to the project (see ios/README.md);
     /// until then a simulated ad runs, so the whole flow can be tested without an ad account.
     static let shared: RewardedAdProvider = {
@@ -142,6 +168,16 @@ private final class SimulatedAdViewController: UIViewController {
 #if canImport(GoogleMobileAds)
 import GoogleMobileAds
 
+/// The app does not track (no App Tracking Transparency prompt, App Privacy says "not used to track"),
+/// so every ad request asks for non-personalized ads only (npa=1), as Mole Patch does after its 2.1 tracking rejection.
+func nonPersonalizedRequest() -> Request {
+    let request = Request()
+    let extras = Extras()
+    extras.additionalParameters = ["npa": "1"]
+    request.register(extras)
+    return request
+}
+
 /// Rewarded ads through Google Mobile Ads SDK 12.x (the Swift-named API: `MobileAds`, `RewardedAd`,
 /// `Request`, `FullScreenContentDelegate`). If you use SDK 11.x, the same calls carry a `GAD` prefix.
 /// NOT compiled or tested in this repo yet. Build it once with the package added, then test with
@@ -174,7 +210,7 @@ final class AdMobRewardedProvider: NSObject, RewardedAdProvider, FullScreenConte
     }
 
     private func load() {
-        RewardedAd.load(with: adUnitID, request: Request()) { [weak self] ad, error in
+        RewardedAd.load(with: adUnitID, request: nonPersonalizedRequest()) { [weak self] ad, error in
             if let error { print("Rewarded ad failed to load: \(error.localizedDescription)") }
             self?.ad = ad
             ad?.fullScreenContentDelegate = self
@@ -235,7 +271,7 @@ final class AdMobInterstitialProvider: NSObject, InterstitialAdProvider, FullScr
     private func load() {
         guard started, !loading, ad == nil else { return }
         loading = true
-        InterstitialAd.load(with: adUnitID, request: Request()) { [weak self] ad, error in
+        InterstitialAd.load(with: adUnitID, request: nonPersonalizedRequest()) { [weak self] ad, error in
             guard let self else { return }
             self.loading = false
             self.ad = ad

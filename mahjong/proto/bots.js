@@ -17,6 +17,8 @@
   const PRIOR = 3;     // pretend rounds at the target, so the first rounds don't swing wildly
   const GAIN = 3.0;    // how hard the assist reacts to being under/over target
   const BASE = 0.08;   // assist at exactly on-target
+  // A player's very first round is set up for them to win (Lin's call): full help, and no bot takes a win.
+  const RIGGED = { tilt: 1, holdBack: 1, feed: 0.6, luck: 1, skill: 0.55, rig: true };
 
   // history: array of 1 (that player won) / 0, newest last. Returns assist knobs.
   function assistFor(history, target) {
@@ -154,9 +156,10 @@
     if (!acts.length) return null;
     const r = botRng(s, p, 2);
     const helping = assist && assist.seat != null && assist.seat !== p;
+    const rigged = helping && assist.rig;
     if (s.phase === 'turn') {
       if (acts.some((a) => a.type === 'win')) {
-        if (!(helping && roll(r) < assist.holdBack * 0.5)) return { type: 'win' };
+        if (!rigged && !(helping && roll(r) < assist.holdBack * 0.5)) return { type: 'win' };
       }
       const now = handShanten(s, p, MJ.counts(s.hands[p]));
       for (const a of acts.filter((x) => x.type === 'kong')) {
@@ -170,7 +173,7 @@
     }
     // claim
     if (acts.some((a) => a.type === 'win')) {
-      if (helping && s.last.from === assist.seat && roll(r) < assist.holdBack) return { type: 'pass' };
+      if (rigged || (helping && s.last.from === assist.seat && roll(r) < assist.holdBack)) return { type: 'pass' };
       return { type: 'win' };
     }
     const now = handShanten(s, p, MJ.counts(s.hands[p]));
@@ -183,5 +186,5 @@
     return best || { type: 'pass' };
   }
 
-  return { TARGETS, WINDOW, assistFor, decide, rankDiscards, wanted, chooseDiscard, shantenAfterClaim, handShanten, shantenAfterClaim, handShanten, _shape: (b) => { RANK_SHAPE = b; } };
+  return { TARGETS, WINDOW, RIGGED, assistFor, decide, rankDiscards, wanted, chooseDiscard, shantenAfterClaim, handShanten, shantenAfterClaim, handShanten, _shape: (b) => { RANK_SHAPE = b; } };
 });

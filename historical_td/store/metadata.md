@@ -21,14 +21,14 @@ across them ("tower", "defense", "heroes", "td" are already in the name and subt
 
 ### Promotional text (170 max, can change without a new build)
 
-Love classic tower defense? Here the whole campaign is free: 12 battles, 15 warbands, 3 heroes. No energy, no paywalls, plays offline. One purchase removes the ads.
+Love classic tower defense? Here the whole campaign is free: 18 battles, 15 warbands, 4 heroes. No energy, no paywalls, plays offline. One purchase removes the ads.
 
 ### Description
 
 Love classic tower defense but don't want to pay up front? Muster is a free tower defense game in the classic style, with the whole campaign included. Build barracks along the road, rally your warbands, send your hero where the fight is hottest, and hold the city gate.
 
 EVERY LEVEL IS FREE
-• 12 hand-made battles across two acts, from the Old Road to the Ash Gate
+• 18 hand-made battles across three acts, from the Old Road to the Brood Pit
 • No energy, no timers, no paywalled levels
 • Ads only between battles or when you ask for a bonus. Remove Ads is a single purchase
 
@@ -42,28 +42,34 @@ WARBANDS OF HISTORY
 • War chests recruit new warbands and level up the ones you have
 
 HEROES
-• The Marshal, the Yeoman and the Shieldmaiden
+• The Marshal, the Yeoman, the Shieldmaiden and the Chieftain
 • Move them anywhere on the field. They gain levels battle after battle
+• Each hero has a skill of their own: Shield Slam, Deadeye, Whirlwind and the War Horn
 
 STRATEGY THAT GROWS
-• Harpies fly over your soldiers, bronze scarabs shrug off swords, shamans heal the pack, and the Jackal Khan calls raiders to his side
+• Harpies fly over your soldiers, bronze scarabs shrug off swords, dune beetles burrow under the road, and the Jackal Khan and the Brood Mother lead the horde
 • Spend stars at the War Council on lasting upgrades, and take them back any time
 • Casual, Normal and Veteran difficulty, plus an Iron challenge: one life, no mistakes
+
+MORE TO PLAY AFTER THE CAMPAIGN
+• Last Stand: endless waves on any map you have won. How long can you hold?
+• Weekly Orders: a new challenge every week, with the same map, warbands and twists for every player
 • Arrow volleys and the levy call to save a leaking road
 
 Plays offline, no Wi-Fi needed. No account. Made by a tiny indie team.
 
 ## App Privacy ("nutrition label")
-The build has AdMob and our own anonymous stats (ios/Muster/Sources/HomeAnalyticsSink.swift, Cloudflare Worker).
-- **Data used to track you:** none (no ATT prompt).
-- **Data linked to you:** none.
-- **Data not linked to you:**
-  - Usage Data > Product Interaction (our stats: battles started/won, features used) - Analytics.
-  - Identifiers > Device ID (hashed random install ID made on the device; also AdMob's IDFV/ad ID where allowed) - Analytics, Third-Party Advertising.
-  - Usage Data > Advertising Data, Diagnostics, and whatever else Google's current Mobile Ads SDK disclosure lists - Third-Party Advertising / Analytics.
+From Google's Mobile Ads SDK privacy manifest plus our own stats (HomeAnalyticsSink.swift, Cloudflare Worker).
+Build 1 predates the stats; publish these with a build from main that has them.
+- **Data used to track you:** none. No ATT prompt, and every ad request is non-personalized (npa=1, Ads.swift `nonPersonalizedRequest`, from build 3). Build 2, in review on 2026-12-22, still sends ordinary requests; Mole Patch was rejected for this once (see the shipping-kit checklist).
+- **Linked to you:** Coarse Location, Device ID, Product Interaction, Advertising Data - Third-Party Advertising, Developer's Advertising, Analytics.
+- **Not linked:** Crash Data (Analytics), Performance Data, Other Diagnostic Data.
+- Our stats add Product Interaction + Device ID (hashed install ID) for Analytics; already covered above.
 - Matches the live privacy page (zzakdim.github.io/muster/privacy.html, "Anonymous gameplay statistics").
 
-## Age rating questionnaire
+## Age rating questionnaire (as set 2026-12-19)
+Apple computed **9+** (Brazil 10). Cartoon violence and weapons: Infrequent/Mild. Ads: yes. Everything else none.
+
 Cartoon or fantasy violence: **Infrequent/Mild** (tiny cartoon soldiers fight monsters, no blood). Everything else **None**;
 no web access; no user-generated content; in-app purchases: Yes; ads: Yes; no paid random items (war chests are earned only).
 Expected rating **9+**. Not the Kids category (it forbids AdMob).

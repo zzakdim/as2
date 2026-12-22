@@ -1,8 +1,8 @@
 Muster és un tower defense gratuït d'estil clàssic, amb tota la campanya inclosa. Construeix casernes al llarg del camí, reuneix tropes de la història, envia el teu heroi on la lluita és més dura i defensa la porta de la ciutat.
 
-• 12 batalles en dos actes: sense energia, sense temporitzadors, sense nivells de pagament
+• 18 batalles en tres actes: sense energia, sense temporitzadors, sense nivells de pagament
 • 15 tropes: cavallers, samurais, legió romana, víkings, arquers i més
-• 3 herois que pugen de nivell batalla rere batalla
+• 4 herois que pugen de nivell batalla rere batalla
 • Res a comprar: herois i tropes es guanyen jugant, sense gemmes ni pagar per guanyar
 • Anuncis només entre batalles; una sola compra els treu
 • Es juga sense connexió, sense Wi-Fi i sense compte

@@ -621,7 +621,7 @@
   function renderWon() {
     const champ = S.nest.slice().sort((a, b) => score(b) - score(a))[0];
     let best = 0; try { best = +localStorage.getItem(BEST) || 0; } catch (e) { /* ignore */ }
-    app.innerHTML = sexify`<section class="won"><h1>You mogged the Gigamog${S.asc ? ` (Ascension ${S.asc})` : ''}.</h1>${champ ? Draw.mogglet(ph(champ), { mood: 'win', title: champ.name }) : ''}<p>Ascended on day <b>${S.day}</b>${best ? ` (best: day ${best})` : ''}. ${S.record.w} wins, ${S.record.l} losses, ${S.record.eggs} eggs laid. We're so back.</p><p class="row"><button class="ghost" data-act="share">Copy brag</button><button class="ghost" data-act="restart">New run</button></p>
+    app.innerHTML = sexify`<section class="won"><h1>You mogged the Gigamog${S.asc ? ` (Ascension ${S.asc})` : ''}.</h1>${champ ? Draw.mogglet(ph(champ), { mood: 'win', title: champ.name }) : ''}<p>Ascended on day <b>${S.day}</b>${best ? ` (best: day ${best})` : ''}. ${S.record.w} wins, ${S.record.l} losses, ${S.record.eggs} eggs laid. We're so back.</p><p class="row"><button class="ghost" data-act="share">Share</button><button class="ghost" data-act="restart">New run</button></p>
       <h2>Ascend <small>start over, harder</small></h2><p class="hint">Take one champion into a fresh run. It keeps its name, aura farming and gig upgrades. Every rival gets tougher (Ascension ${(S.asc || 0) + 1}).</p>
       <div class="strip">${S.nest.slice().sort((a, b) => score(b) - score(a)).slice(0, 6).map((m) => `<button class="mini" data-act="ascend" data-id="${m.id}">${Draw.mogglet(ph(m))}<span>${mark(sexOf(m))} ${m.name}</span><span>${fmt(score(m))} ✦${farmLevel(m.farm || 0)}</span></button>`).join('')}</div></section>`;
     bar.innerHTML = '';
@@ -696,8 +696,10 @@
   }
   let hatchNext = () => {};
 
+  let lastFight = null;
   function showFight(res) {
     const mp = ph(res.m), rp = phen(res.rival.g), sx = mp.sex;
+    lastFight = res.win ? { mp, rp, res, score: score(res.m), league: LEAGUES[res.league].name } : null;
     const cross = mp.sex !== rp.sex;
     const rows = res.rounds.map((x, i) => {
       const vd = x.caught ? `FRAUD: ${GEAR_BY[x.caught].name.toLowerCase()}` : x.res === 'win' ? x.cat.mog : x.res === 'lose' ? `got ${x.cat.mog.toLowerCase()}` : 'tie';
@@ -708,13 +710,40 @@
     const sub = res.win ? `${res.m.name} mogged ${res.rival.name} ${res.me}-${res.them}${cross ? ' in an ambiguous mog-off' : ''}.` : `${res.m.name} got mogged by ${res.rival.name}, ${res.me}-${res.them}. Cope.`;
     const extra = res.promoted ? `<p class="c up">Promoted to the ${LEAGUES[S.league].name}!</p>${res.unlocked && res.unlocked.length ? `<p class="c gold">New looks discovered: ${res.unlocked.map((c) => catName(c, sx)).join(', ')}. The judges see more now.</p>` : ''}` : '';
     openSheet(`<div class="fight ${res.win ? 'won' : 'lost'}" style="--end:${end}s"><div class="duel"><div class="me">${Draw.mogglet(mp, { title: res.m.name })}<div class="after">${Draw.mogglet(mp, { mood: res.win ? 'win' : 'mogged' })}</div><b>${mark(mp.sex)} ${res.m.name}</b></div><div class="them">${Draw.mogglet(rp, { title: res.rival.name })}<div class="after">${Draw.mogglet(rp, { mood: res.win ? 'mogged' : 'win' })}</div><b>${mark(rp.sex)} ${res.rival.name}</b></div></div>
-      <div class="rounds">${rows}</div><div class="verdict"><h2>${verdict}</h2><p>${sub} +${res.prize} aura.</p>${res.farmUp ? `<p class="c gold">${res.farmUp}</p>` : ''}${res.m.wins === 1 && res.win ? `<p class="c">First win! ${res.m.name} can be renamed now (tap i).</p>` : ''}${extra}<p class="row"><button class="go" data-act="close">${res.champion ? 'Take the crown' : 'Back'}</button></p></div></div>`);
+      <div class="rounds">${rows}</div><div class="verdict"><h2>${verdict}</h2><p>${sub} +${res.prize} aura.</p>${res.farmUp ? `<p class="c gold">${res.farmUp}</p>` : ''}${res.m.wins === 1 && res.win ? `<p class="c">First win! ${res.m.name} can be renamed now (tap i).</p>` : ''}${extra}<p class="row">${res.win ? '<button class="ghost" data-act="sharefight">Share</button>' : ''}<button class="go" data-act="close">${res.champion ? 'Take the crown' : 'Back'}</button></p></div></div>`);
     res.rounds.forEach((x, i) => Sfx.hit(x.caught ? 'lose' : x.res, 0.4 + i * 0.5));
     if (res.win) Sfx.fanfare(end); else { Sfx.boom(end); Sfx.sad(end + 0.3); }
     res.rounds.forEach((x, i) => setTimeout(() => Native.impact(x.res === 'win' ? 'MEDIUM' : 'LIGHT'), (0.4 + i * 0.5) * 1000));
     setTimeout(() => Native.notify(res.win ? 'SUCCESS' : 'ERROR'), end * 1000);
     tab = 'mog'; render();
     sheet.querySelector('.fight').addEventListener('click', (e) => { if (!e.target.closest('button')) sheet.querySelector('.fight').classList.add('skip'); });
+  }
+
+  // Share a picture of the moment. Where there's no share sheet (a desktop browser), show the picture to save instead.
+  async function shareCard(btn, opts, text) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const image = await window.MG.Share.card(opts).catch(() => null);
+    const res = await window.MG.Share.share({ title: 'Mogglets', text, image });
+    btn.disabled = false;
+    if (res.unavailable && image) {
+      const back = sheet.innerHTML;
+      sheet.innerHTML = sexify(`<div class="panel"><img class="card" src="${image}" alt="${escHtml(opts.headline)}"><p class="c sm">Long-press or right-click the picture to save it.</p><p class="row"><button class="go" data-act="cardback">Back</button></p></div>`);
+      sheet.hidden = false;
+      sheet.querySelector('[data-act="cardback"]').onclick = (e) => { e.stopPropagation(); if (back) sheet.innerHTML = back; else closeSheet(); };
+    }
+  }
+
+  // Neutral age screen, asked once in the iPhone app (or with ?age in a browser). Only "under 13 or not" is kept,
+  // for ads later on: no year is suggested, and nothing says what the answer changes.
+  const AGE_KEY = 'mg-age';
+  const ageAnswer = () => { try { return localStorage.getItem(AGE_KEY); } catch (e) { return null; } };
+  window.MG.Age = { isChild: () => (ageAnswer() ? ageAnswer() === 'child' : null) };
+  function askAge() {
+    const y = new Date().getFullYear();
+    const years = Array.from({ length: 101 }, (_, k) => `<option value="${y - k}">${y - k}</option>`).join('');
+    openSheet(`<div class="age"><h2>What year were you born?</h2><p class="c sm">We ask everyone once.</p><select id="ageYear" aria-label="Birth year"><option value="">Year</option>${years}</select><p class="row"><button class="go" data-act="agego" disabled>Continue</button></p></div>`);
+    $('#ageYear').onchange = (e) => { sheet.querySelector('[data-act="agego"]').disabled = !e.target.value; };
   }
 
   function toast(t) {
@@ -775,10 +804,32 @@
       case 'hatchnext': hatchNext(); break;
       case 'restart': closeSheet(); sel = []; tab = 'nest'; newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); render(); break;
       case 'share': {
-        const text = `I mogged the Gigamog on day ${S.day} in Mogglets. ${S.record.w}W ${S.record.l}L. It's over for everyone else.`;
-        const shared = Native.share(text);
-        if (shared) break;
-        (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copied.'), () => toast(text));
+        const champ = S.nest.slice().sort((x, y) => score(y) - score(x))[0];
+        const p = champ && ph(champ), s = champ ? score(champ) : 0;
+        shareCard(b, {
+          hero: champ ? Draw.mogglet(p, { mood: 'win' }) : '',
+          kicker: S.asc ? `Ascension ${S.asc}` : 'Gigamog mogged',
+          kickerColor: '#ffd04a',
+          headline: `${champ ? champ.name : 'We'} mogged the Gigamog`,
+          sub: `Day ${S.day} · ${S.record.w}W ${S.record.l}L${champ ? ` · ${tierName(tierOf(s), p.sex)} ${fmt(s)} PSL` : ''}`,
+        }, `I mogged the Gigamog on day ${S.day} in Mogglets. ${S.record.w}W ${S.record.l}L. It's over for everyone else.`);
+        break;
+      }
+      case 'sharefight': {
+        const f = lastFight; if (!f) break;
+        const t = tierOf(f.score);
+        shareCard(b, {
+          hero: Draw.mogglet(f.mp, { mood: 'win' }), rival: Draw.mogglet(f.rp, { mood: 'mogged' }), stamp: 'MOGGED',
+          kicker: `${tierName(t, f.mp.sex)} · ${fmt(f.score)} PSL`, kickerColor: t.color,
+          headline: `${f.res.m.name} mogged ${f.res.rival.name} ${f.res.me}-${f.res.them}`,
+          sub: f.res.champion ? 'Mogged the Gigamog. Ascended.' : f.league,
+        }, `${f.res.m.name} mogged ${f.res.rival.name} ${f.res.me}-${f.res.them} in Mogglets. It's over for them.`);
+        break;
+      }
+      case 'agego': {
+        const y = +$('#ageYear').value; if (!y) break;
+        try { localStorage.setItem(AGE_KEY, y >= new Date().getFullYear() - 13 ? 'child' : 'ok'); } catch (err) { /* private mode */ }
+        Native.backup(); closeSheet(); render();
         break;
       }
       case 'how': { const h = $('#how'); if (!h.dataset.sx) { h.innerHTML = sexify(h.innerHTML); h.dataset.sx = 1; } h.hidden = !h.hidden; if (!h.hidden) window.scrollTo(0, 0); break; }
@@ -786,7 +837,7 @@
       default: break;
     }
   });
-  sheet.addEventListener('click', (e) => { if (e.target === sheet && !sheet.querySelector('.hatch') && !(rizz && !rizz.done)) { closeSheet(); render(); } });
+  sheet.addEventListener('click', (e) => { if (e.target === sheet && !sheet.querySelector('.hatch, .age') && !(rizz && !rizz.done)) { closeSheet(); render(); } });
 
   // ------------------------------------------------------------------ start
   const params = new URLSearchParams(location.search);
@@ -796,6 +847,7 @@
   const sb = document.querySelector('[data-act="snd"]');
   sb.setAttribute('aria-pressed', String(Sfx.isOn())); sb.classList.toggle('off', !Sfx.isOn());
   render();
+  if (!ageAnswer() && (Native.native || params.has('age'))) askAge();
   // Hooks for tests.
   window.MG.Game = { get state() { return S; }, score, ph, doGig, related, room, eligible };
 })();

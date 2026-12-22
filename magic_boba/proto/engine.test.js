@@ -231,4 +231,10 @@ t('recipe book: 36 café recipes + 6 winter, unique names, every Endless order a
   }
   assert.deepStrictEqual([...ws].sort(), R.WINTER.map((f) => 'classic:' + f).sort(), 'the winter brews fill the winter page');
 });
+t('one-way jar: after the lesson, choosing what goes in the jar matters (only 1-2 flavours win in most levels)', () => {
+  const ow = L.filter((l) => (l.kind || []).includes('oneway') && !l.tutorial);
+  const tight = ow.filter((l) => l.stats.jarFlavoursThatWin <= 2);
+  assert.ok(tight.length >= ow.length - 3, `${tight.length} of ${ow.length} jar levels are a real choice`);
+  for (const l of tight) assert.ok(!l.cups.some((c, i) => !c && l.kind[i] !== 'oneway' && !(l.lock && l.lock[i]) && !(l.uses && l.uses[i] >= 0)), `${l.id}: the jar is the only free spare`);
+});
 console.log(`${n} tests passed`);

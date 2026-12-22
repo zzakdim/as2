@@ -20623,17 +20623,15 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "SSGB",
-      "PGTT",
-      "PMBB",
-      "PMSB",
-      "PTTM",
-      "MSGG",
-      "",
+      "GTBB",
+      "PPTB",
+      "PMSM",
+      "TGBT",
+      "PSMM",
+      "SGGS",
       ""
     ],
     "caps": [
-      4,
       4,
       4,
       4,
@@ -20649,29 +20647,27 @@
       "",
       "",
       "",
-      "",
       "oneway"
     ],
     "uses": [
-      -1,
-      -1,
-      -1,
-      -1,
-      -1,
-      -1,
       5,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
       -1
     ],
     "stats": {
-      "optimal": 16,
+      "optimal": 18,
       "target": 17,
-      "statesSearched": 104,
-      "casualStuckPct": 48,
-      "randomPlayStuckPct": 65,
-      "seed": 504,
-      "carelessFatJarLosesPct": 13,
-      "belowFatBar": true,
-      "cupNeeded": true
+      "statesSearched": 71,
+      "casualStuckPct": 78,
+      "randomPlayStuckPct": 89,
+      "seed": 71,
+      "carelessFatJarLosesPct": 25,
+      "cupNeeded": true,
+      "jarFlavoursThatWin": 2
     },
     "solution": [
       [
@@ -20679,8 +20675,16 @@
         6
       ],
       [
-        2,
+        1,
         6
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        0
       ],
       [
         3,
@@ -20688,54 +20692,54 @@
       ],
       [
         4,
-        2
-      ],
-      [
-        0,
-        7
-      ],
-      [
-        3,
-        0
-      ],
-      [
-        2,
-        3
+        1
       ],
       [
         5,
-        7
-      ],
-      [
-        5,
-        0
+        4
       ],
       [
         3,
         5
       ],
       [
-        2,
+        0,
         3
       ],
       [
-        1,
-        2
-      ],
-      [
-        1,
-        7
+        5,
+        0
       ],
       [
         4,
-        2
+        5
       ],
       [
         1,
-        3
+        4
       ],
       [
-        3,
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        2,
         4
       ]
     ]
@@ -20748,14 +20752,13 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "MTBR",
-      "GSBG",
-      "SSBB",
-      "GTTS",
-      "MTTT",
-      "RRMG",
-      "RM",
-      "",
+      "RRMM",
+      "STSB",
+      "RGGB",
+      "TTBR",
+      "TGTM",
+      "TSSM",
+      "GB",
       "",
       ""
     ],
@@ -20768,11 +20771,9 @@
       4,
       2,
       4,
-      4,
       4
     ],
     "kind": [
-      "",
       "",
       "",
       "",
@@ -20791,74 +20792,28 @@
       0,
       0,
       0,
-      0,
       2,
       0
     ],
     "stats": {
-      "optimal": 20,
+      "optimal": 18,
       "target": 17,
-      "statesSearched": 80,
-      "casualStuckPct": 25,
-      "randomPlayStuckPct": 28,
-      "seed": 176,
-      "carelessFatJarLosesPct": 19,
-      "belowFatBar": true,
-      "casualCapRelaxedTo": 90,
-      "cupNotNeeded": true
+      "statesSearched": 60,
+      "casualStuckPct": 77,
+      "randomPlayStuckPct": 96,
+      "seed": 177,
+      "carelessFatJarLosesPct": 71,
+      "cupNeeded": true,
+      "jarFlavoursThatWin": 1
     },
     "solution": [
       [
         0,
-        7
-      ],
-      [
-        0,
-        9
-      ],
-      [
-        2,
-        9
-      ],
-      [
-        3,
-        2
-      ],
-      [
-        0,
-        3
-      ],
-      [
-        6,
-        0
-      ],
-      [
-        6,
-        7
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        5,
-        0
-      ],
-      [
-        1,
-        6
-      ],
-      [
-        1,
-        9
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        3,
         8
+      ],
+      [
+        3,
+        0
       ],
       [
         1,
@@ -20866,26 +20821,62 @@
       ],
       [
         4,
-        1
-      ],
-      [
-        0,
-        4
+        8
       ],
       [
         5,
-        7
-      ],
-      [
-        6,
-        3
-      ],
-      [
-        1,
         8
       ],
       [
         1,
+        5
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        5,
         6
       ]
     ]
@@ -20898,17 +20889,15 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "STRM",
-      "STBS",
-      "MSBR",
-      "GMGR",
-      "TGBB",
-      "GTRM",
-      "",
+      "MSTG",
+      "RBSM",
+      "SRMT",
+      "BTMR",
+      "GSRB",
+      "GBGT",
       ""
     ],
     "caps": [
-      4,
       4,
       4,
       4,
@@ -20924,16 +20913,14 @@
       "",
       "",
       "",
-      "",
       "oneway"
     ],
     "lock": [
+      0,
+      0,
+      0,
+      0,
       2,
-      0,
-      0,
-      0,
-      0,
-      0,
       0,
       0
     ],
@@ -20941,11 +20928,12 @@
     "stats": {
       "optimal": 19,
       "target": 17,
-      "statesSearched": 54,
-      "casualStuckPct": 68,
-      "randomPlayStuckPct": 77,
-      "seed": 23,
-      "carelessFatJarLosesPct": 25
+      "statesSearched": 34,
+      "casualStuckPct": 73,
+      "randomPlayStuckPct": 87,
+      "seed": 403,
+      "carelessFatJarLosesPct": 40,
+      "jarFlavoursThatWin": 1
     },
     "solution": [
       [
@@ -20953,76 +20941,76 @@
         6
       ],
       [
-        3,
+        1,
+        2
+      ],
+      [
+        5,
         6
       ],
       [
-        2,
-        7
+        0,
+        5
       ],
       [
-        4,
-        7
+        0,
+        6
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        6
       ],
       [
         4,
         3
       ],
       [
-        1,
+        4,
         2
       ],
       [
         1,
-        7
+        4
       ],
       [
         1,
-        4
+        3
       ],
       [
         2,
         1
       ],
       [
-        5,
+        4,
         2
-      ],
-      [
-        5,
-        6
       ],
       [
         5,
         4
       ],
       [
-        3,
+        5,
+        3
+      ],
+      [
+        4,
         5
-      ],
-      [
-        3,
-        2
-      ],
-      [
-        3,
-        5
-      ],
-      [
-        0,
-        2
-      ],
-      [
-        0,
-        6
-      ],
-      [
-        0,
-        4
-      ],
-      [
-        0,
-        1
       ]
     ]
   },
@@ -21376,7 +21364,8 @@
       "carelessFatJarLosesPct": 13,
       "belowFatBar": true,
       "casualCapRelaxedTo": 90,
-      "cupNotNeeded": true
+      "cupNotNeeded": true,
+      "jarChoiceDropped": true
     },
     "solution": [
       [
@@ -21469,14 +21458,13 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "MSTB",
-      "MTMT",
-      "BBBR",
-      "STTM",
-      "SGGG",
-      "RRGS",
+      "TGGR",
+      "MBRG",
+      "SSST",
+      "GMBR",
+      "BTTS",
+      "MTMB",
       "TR",
-      "",
       ""
     ],
     "caps": [
@@ -21487,11 +21475,9 @@
       4,
       4,
       2,
-      4,
       4
     ],
     "kind": [
-      "",
       "",
       "",
       "",
@@ -21503,9 +21489,8 @@
     ],
     "lock": [
       0,
+      0,
       2,
-      0,
-      0,
       0,
       0,
       0,
@@ -21513,13 +21498,14 @@
       0
     ],
     "stats": {
-      "optimal": 17,
+      "optimal": 16,
       "target": 17,
-      "statesSearched": 75,
-      "casualStuckPct": 43,
-      "randomPlayStuckPct": 51,
-      "seed": 368,
-      "carelessFatJarLosesPct": 38
+      "statesSearched": 53,
+      "casualStuckPct": 66,
+      "randomPlayStuckPct": 77,
+      "seed": 367,
+      "carelessFatJarLosesPct": 57,
+      "jarFlavoursThatWin": 1
     },
     "solution": [
       [
@@ -21527,68 +21513,64 @@
         7
       ],
       [
-        2,
-        8
-      ],
-      [
-        6,
-        8
-      ],
-      [
-        0,
-        6
-      ],
-      [
-        5,
+        1,
         0
       ],
       [
-        2,
+        1,
         7
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        2,
+        0
       ],
       [
         4,
         2
       ],
       [
-        0,
+        4,
+        0
+      ],
+      [
+        1,
         4
       ],
       [
-        3,
-        0
-      ],
-      [
         5,
-        2
-      ],
-      [
-        1,
-        3
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        5,
-        8
-      ],
-      [
-        1,
-        5
-      ],
-      [
-        3,
-        5
-      ],
-      [
-        0,
         1
       ],
       [
-        3,
-        4
+        5,
+        6
+      ],
+      [
+        1,
+        5
       ]
     ]
   },
@@ -21726,14 +21708,13 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "RMTG",
-      "MTSS",
-      "MGGB",
-      "RTGR",
-      "MTTS",
-      "BRSB",
+      "MTTG",
+      "GTBG",
+      "RRRT",
+      "BSMS",
+      "SGMR",
+      "TMSB",
       "B",
-      "",
       ""
     ],
     "caps": [
@@ -21744,11 +21725,9 @@
       4,
       4,
       1,
-      4,
       4
     ],
     "kind": [
-      "",
       "",
       "",
       "",
@@ -21761,24 +21740,23 @@
     "uses": [
       -1,
       -1,
-      -1,
-      -1,
-      -1,
-      -1,
-      -1,
       5,
+      -1,
+      -1,
+      -1,
+      -1,
       -1
     ],
     "stats": {
-      "optimal": 20,
+      "optimal": 18,
       "target": 17,
-      "statesSearched": 82,
-      "casualStuckPct": 73,
-      "randomPlayStuckPct": 73,
-      "seed": 322,
-      "carelessFatJarLosesPct": 13,
-      "belowFatBar": true,
-      "cupNeeded": true
+      "statesSearched": 37,
+      "casualStuckPct": 56,
+      "randomPlayStuckPct": 66,
+      "seed": 4,
+      "carelessFatJarLosesPct": 29,
+      "cupNeeded": true,
+      "jarFlavoursThatWin": 2
     },
     "solution": [
       [
@@ -21787,79 +21765,71 @@
       ],
       [
         2,
-        8
+        0
       ],
       [
-        2,
+        4,
+        2
+      ],
+      [
+        1,
         7
       ],
       [
         5,
-        8
+        1
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        5,
+        3
       ],
       [
         4,
         5
       ],
       [
-        0,
+        4,
+        7
+      ],
+      [
+        3,
         4
       ],
       [
-        0,
-        2
-      ],
-      [
-        3,
-        0
-      ],
-      [
-        3,
-        7
+        1,
+        3
       ],
       [
         6,
-        8
+        3
       ],
       [
-        3,
+        1,
         6
       ],
       [
+        1,
+        7
+      ],
+      [
         0,
-        3
-      ],
-      [
-        1,
-        0
+        1
       ],
       [
         5,
         0
       ],
       [
-        5,
-        3
-      ],
-      [
-        5,
-        8
-      ],
-      [
         1,
         5
-      ],
-      [
-        4,
-        5
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        2,
-        4
       ]
     ]
   },
@@ -22131,18 +22101,16 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "MRGB",
-      "RTTS",
-      "BTSM",
-      "MGSS",
-      "MGBR",
-      "TRGB",
-      "",
+      "RMBS",
+      "MMRR",
+      "TMBT",
+      "TSGG",
+      "GGSS",
+      "RBBT",
       "",
       ""
     ],
     "caps": [
-      4,
       4,
       4,
       4,
@@ -22160,107 +22128,89 @@
       "",
       "",
       "",
-      "",
       "oneway"
     ],
     "lock": [
       0,
+      0,
+      0,
+      0,
+      0,
       2,
-      0,
-      0,
-      0,
-      0,
-      0,
       2,
       0
     ],
     "stats": {
-      "optimal": 19,
+      "optimal": 15,
       "target": 17,
-      "statesSearched": 103,
-      "casualStuckPct": 95,
-      "randomPlayStuckPct": 95,
-      "seed": 18,
-      "carelessFatJarLosesPct": 56,
-      "casualCapRelaxedTo": 90,
-      "cupNotNeeded": true
+      "statesSearched": 47,
+      "casualStuckPct": 18,
+      "randomPlayStuckPct": 54,
+      "seed": 297,
+      "carelessFatJarLosesPct": 25,
+      "cupNeeded": true,
+      "jarFlavoursThatWin": 2
     },
     "solution": [
       [
         0,
-        6
+        7
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        7
       ],
       [
         5,
-        6
+        3
       ],
       [
         0,
         5
       ],
       [
-        4,
-        0
-      ],
-      [
-        4,
+        0,
         6
       ],
       [
-        5,
-        4
-      ],
-      [
-        0,
-        5
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        4,
-        8
-      ],
-      [
-        0,
-        4
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        3,
-        0
-      ],
-      [
-        3,
-        8
-      ],
-      [
-        3,
-        4
-      ],
-      [
         1,
         0
       ],
       [
+        2,
+        3
+      ],
+      [
         1,
-        2
+        6
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        6
       ],
       [
         5,
         1
       ],
       [
-        2,
+        0,
         5
       ],
       [
         2,
-        6
+        3
       ]
     ]
   },
@@ -22727,14 +22677,13 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "SRTT",
-      "GBTB",
-      "MBRG",
-      "RGGS",
-      "RTBM",
-      "TSMM",
-      "S",
-      "",
+      "GGRT",
+      "TBTB",
+      "BTST",
+      "SSSR",
+      "GGRM",
+      "RMMM",
+      "B",
       ""
     ],
     "caps": [
@@ -22745,11 +22694,9 @@
       4,
       4,
       1,
-      4,
       4
     ],
     "kind": [
-      "",
       "",
       "",
       "",
@@ -22763,21 +22710,21 @@
       0,
       0,
       0,
+      0,
       2,
-      0,
-      0,
       0,
       0,
       0
     ],
     "stats": {
-      "optimal": 21,
+      "optimal": 15,
       "target": 17,
-      "statesSearched": 76,
-      "casualStuckPct": 68,
-      "randomPlayStuckPct": 70,
-      "seed": 185,
-      "carelessFatJarLosesPct": 25
+      "statesSearched": 39,
+      "casualStuckPct": 63,
+      "randomPlayStuckPct": 85,
+      "seed": 446,
+      "carelessFatJarLosesPct": 33,
+      "jarFlavoursThatWin": 2
     },
     "solution": [
       [
@@ -22785,84 +22732,60 @@
         7
       ],
       [
-        0,
-        8
-      ],
-      [
-        6,
+        3,
         0
       ],
       [
         2,
-        6
-      ],
-      [
-        2,
-        8
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        1,
         7
       ],
       [
         2,
-        1
-      ],
-      [
-        4,
-        2
-      ],
-      [
-        5,
-        2
-      ],
-      [
-        5,
-        0
-      ],
-      [
-        5,
-        7
-      ],
-      [
-        1,
-        5
-      ],
-      [
-        4,
-        5
-      ],
-      [
-        3,
-        0
-      ],
-      [
-        3,
-        1
-      ],
-      [
-        3,
-        8
-      ],
-      [
-        4,
         3
       ],
       [
-        4,
-        8
+        2,
+        7
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        2
       ],
       [
         6,
+        2
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        4,
         1
       ],
       [
-        3,
-        6
+        5,
+        1
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        0,
+        4
       ]
     ]
   },
@@ -23129,18 +23052,16 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "TBMB",
-      "MTTG",
-      "BRRB",
-      "GRSG",
-      "SGMM",
-      "RTSS",
-      "",
+      "TMGB",
+      "BBTR",
+      "GTGS",
+      "MMMS",
+      "BTSR",
+      "SRRG",
       "",
       ""
     ],
     "caps": [
-      4,
       4,
       4,
       4,
@@ -23158,11 +23079,9 @@
       "",
       "",
       "",
-      "",
       "oneway"
     ],
     "lock": [
-      0,
       0,
       0,
       0,
@@ -23174,60 +23093,48 @@
     ],
     "fog": true,
     "stats": {
-      "optimal": 17,
+      "optimal": 16,
       "target": 17,
-      "statesSearched": 61,
-      "casualStuckPct": 45,
-      "randomPlayStuckPct": 44,
-      "seed": 96,
-      "carelessFatJarLosesPct": 31,
-      "casualCapRelaxedTo": 90,
-      "cupNotNeeded": true
+      "statesSearched": 50,
+      "casualStuckPct": 73,
+      "randomPlayStuckPct": 84,
+      "seed": 134,
+      "carelessFatJarLosesPct": 63,
+      "cupNeeded": true,
+      "jarFlavoursThatWin": 1
     },
     "solution": [
       [
         1,
-        6
+        7
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
       ],
       [
         1,
-        8
-      ],
-      [
-        4,
-        1
-      ],
-      [
-        4,
-        6
-      ],
-      [
-        5,
         4
-      ],
-      [
-        5,
-        8
-      ],
-      [
-        3,
-        6
-      ],
-      [
-        3,
-        4
-      ],
-      [
-        3,
-        5
-      ],
-      [
-        3,
-        6
-      ],
-      [
-        0,
-        3
       ],
       [
         0,
@@ -23235,23 +23142,31 @@
       ],
       [
         0,
-        3
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        2,
-        5
+        6
       ],
       [
         0,
-        8
+        3
+      ],
+      [
+        4,
+        0
       ],
       [
         2,
-        3
+        6
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        6
       ]
     ]
   },
@@ -23841,17 +23756,15 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "MGSG",
-      "PTSS",
-      "PBBB",
-      "TBMG",
-      "PPGS",
-      "MTTM",
-      "",
+      "PSMB",
+      "BGSS",
+      "PPTB",
+      "TTMT",
+      "GGBS",
+      "PMGM",
       ""
     ],
     "caps": [
-      4,
       4,
       4,
       4,
@@ -23867,27 +23780,26 @@
       "",
       "",
       "",
-      "",
       "oneway"
     ],
     "lock": [
       0,
       0,
-      0,
-      0,
       2,
+      0,
       0,
       0,
       0
     ],
     "stats": {
-      "optimal": 16,
+      "optimal": 17,
       "target": 17,
-      "statesSearched": 102,
-      "casualStuckPct": 63,
-      "randomPlayStuckPct": 63,
-      "seed": 56,
-      "carelessFatJarLosesPct": 25
+      "statesSearched": 43,
+      "casualStuckPct": 59,
+      "randomPlayStuckPct": 78,
+      "seed": 111,
+      "carelessFatJarLosesPct": 40,
+      "jarFlavoursThatWin": 1
     },
     "solution": [
       [
@@ -23895,8 +23807,36 @@
         6
       ],
       [
-        2,
-        7
+        4,
+        6
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        6
       ],
       [
         2,
@@ -23907,52 +23847,28 @@
         2
       ],
       [
-        0,
-        2
-      ],
-      [
-        0,
-        6
-      ],
-      [
-        0,
-        2
-      ],
-      [
         3,
         0
       ],
       [
-        3,
-        7
-      ],
-      [
-        1,
+        2,
         3
       ],
       [
-        5,
+        2,
         0
       ],
       [
+        0,
+        2
+      ],
+      [
         5,
-        3
-      ],
-      [
-        4,
-        6
-      ],
-      [
-        4,
         2
       ],
       [
         0,
         5
-      ],
-      [
-        1,
-        4
       ]
     ]
   },
@@ -24107,14 +24023,13 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "RRRT",
-      "BGGS",
-      "SGMT",
-      "MMSS",
-      "MGTT",
-      "BRBB",
+      "BSTB",
+      "MBMS",
+      "SRGR",
+      "BTRT",
+      "RGGT",
+      "GMSM",
       "TT",
-      "",
       ""
     ],
     "caps": [
@@ -24125,11 +24040,9 @@
       4,
       4,
       2,
-      4,
       4
     ],
     "kind": [
-      "",
       "",
       "",
       "",
@@ -24141,42 +24054,51 @@
     ],
     "fog": true,
     "stats": {
-      "optimal": 14,
+      "optimal": 18,
       "target": 17,
-      "statesSearched": 64,
-      "casualStuckPct": 18,
-      "randomPlayStuckPct": 23,
-      "seed": 385,
-      "carelessFatJarLosesPct": 25
+      "statesSearched": 45,
+      "casualStuckPct": 65,
+      "randomPlayStuckPct": 90,
+      "seed": 85,
+      "carelessFatJarLosesPct": 71,
+      "jarFlavoursThatWin": 1
     },
     "solution": [
-      [
-        0,
-        7
-      ],
-      [
-        2,
-        7
-      ],
       [
         4,
         7
       ],
       [
-        1,
-        8
-      ],
-      [
-        1,
-        4
-      ],
-      [
         3,
-        8
+        7
       ],
       [
         2,
         3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        1,
+        0
       ],
       [
         5,
@@ -24191,20 +24113,28 @@
         5
       ],
       [
-        2,
+        1,
+        3
+      ],
+      [
+        5,
         1
       ],
       [
         4,
-        1
+        5
       ],
       [
         2,
-        8
+        4
       ],
       [
-        3,
-        4
+        0,
+        2
+      ],
+      [
+        0,
+        3
       ]
     ]
   },
@@ -24493,17 +24423,15 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "BGTS",
-      "SGTB",
-      "SBRG",
-      "MMRR",
-      "TMMT",
-      "RGSB",
-      "",
+      "TMMM",
+      "SRBG",
+      "SBBS",
+      "GRTT",
+      "RRTM",
+      "BGSG",
       ""
     ],
     "caps": [
-      4,
       4,
       4,
       4,
@@ -24519,17 +24447,15 @@
       "",
       "",
       "",
-      "",
       "oneway"
     ],
     "uses": [
       -1,
       -1,
-      -1,
-      -1,
-      -1,
-      -1,
       5,
+      -1,
+      -1,
+      -1,
       -1
     ],
     "lock": [
@@ -24539,18 +24465,18 @@
       0,
       0,
       0,
-      0,
       0
     ],
     "stats": {
-      "optimal": 18,
+      "optimal": 14,
       "target": 17,
-      "statesSearched": 52,
-      "casualStuckPct": 64,
-      "randomPlayStuckPct": 78,
-      "seed": 8,
-      "carelessFatJarLosesPct": 25,
-      "cupNeeded": true
+      "statesSearched": 26,
+      "casualStuckPct": 68,
+      "randomPlayStuckPct": 82,
+      "seed": 106,
+      "carelessFatJarLosesPct": 100,
+      "cupNeeded": true,
+      "jarFlavoursThatWin": 1
     },
     "solution": [
       [
@@ -24559,71 +24485,55 @@
       ],
       [
         3,
-        7
+        0
+      ],
+      [
+        4,
+        6
       ],
       [
         4,
         0
       ],
       [
-        4,
+        3,
+        4
+      ],
+      [
+        1,
         3
       ],
       [
-        0,
-        4
+        5,
+        3
       ],
       [
         2,
-        0
-      ],
-      [
-        2,
-        7
-      ],
-      [
-        5,
-        2
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        0,
         5
       ],
       [
-        2,
-        0
-      ],
-      [
-        2,
-        6
-      ],
-      [
-        5,
-        2
-      ],
-      [
-        5,
-        7
-      ],
-      [
         1,
-        0
+        2
       ],
       [
         1,
         4
       ],
       [
-        1,
-        2
+        5,
+        1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        2,
+        5
       ],
       [
         1,
-        6
+        2
       ]
     ]
   },
@@ -24839,7 +24749,8 @@
       "randomPlayStuckPct": 19,
       "seed": 5,
       "carelessFatJarLosesPct": 13,
-      "belowFatBar": true
+      "belowFatBar": true,
+      "jarChoiceDropped": true
     },
     "solution": [
       [
@@ -25189,14 +25100,13 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "STRS",
-      "RGTR",
-      "MTBS",
-      "RBGS",
-      "MGTM",
-      "TGTB",
-      "BM",
-      "",
+      "RTTS",
+      "SRRT",
+      "BBMS",
+      "MRBM",
+      "TGGS",
+      "GMBG",
+      "TT",
       ""
     ],
     "caps": [
@@ -25207,11 +25117,9 @@
       4,
       4,
       2,
-      4,
       4
     ],
     "kind": [
-      "",
       "",
       "",
       "",
@@ -25225,132 +25133,87 @@
       -1,
       -1,
       -1,
-      -1,
-      -1,
-      -1,
-      -1,
       5,
+      -1,
+      -1,
+      -1,
       -1
     ],
     "stats": {
-      "optimal": 27,
+      "optimal": 16,
       "target": 17,
-      "statesSearched": 129,
-      "casualStuckPct": 73,
-      "randomPlayStuckPct": 84,
-      "seed": 169,
-      "carelessFatJarLosesPct": 19,
-      "belowFatBar": true,
-      "cupNeeded": true
+      "statesSearched": 45,
+      "casualStuckPct": 68,
+      "randomPlayStuckPct": 83,
+      "seed": 208,
+      "carelessFatJarLosesPct": 44,
+      "cupNeeded": true,
+      "jarFlavoursThatWin": 2
     },
     "solution": [
       [
+        0,
+        7
+      ],
+      [
+        1,
+        0
+      ],
+      [
         2,
         7
       ],
       [
-        3,
+        4,
         7
+      ],
+      [
+        3,
+        2
       ],
       [
         5,
-        2
-      ],
-      [
-        0,
-        7
-      ],
-      [
-        0,
-        8
-      ],
-      [
-        0,
-        5
-      ],
-      [
-        1,
-        8
-      ],
-      [
-        0,
-        7
-      ],
-      [
-        1,
-        0
-      ],
-      [
-        1,
-        3
-      ],
-      [
-        5,
-        0
-      ],
-      [
-        3,
-        5
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        6,
-        2
-      ],
-      [
-        4,
-        2
-      ],
-      [
-        1,
-        8
-      ],
-      [
-        3,
-        1
-      ],
-      [
-        3,
-        8
-      ],
-      [
-        4,
-        3
-      ],
-      [
-        6,
-        1
-      ],
-      [
-        4,
-        6
-      ],
-      [
-        2,
         4
       ],
       [
-        5,
-        2
-      ],
-      [
         3,
         5
       ],
       [
-        6,
+        1,
+        3
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        5,
         2
       ],
       [
         5,
-        6
+        1
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        3
       ]
     ]
   },
@@ -25493,17 +25356,15 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "BGTS",
-      "SGBT",
-      "MTGS",
-      "PPGM",
-      "PMBS",
-      "PBTM",
-      "",
+      "PPSG",
+      "MGMT",
+      "PSSG",
+      "PMTB",
+      "SBTM",
+      "BBTG",
       ""
     ],
     "caps": [
-      4,
       4,
       4,
       4,
@@ -25519,19 +25380,18 @@
       "",
       "",
       "",
-      "",
       "oneway"
     ],
     "fog": true,
     "stats": {
-      "optimal": 20,
+      "optimal": 18,
       "target": 17,
-      "statesSearched": 113,
-      "casualStuckPct": 38,
-      "randomPlayStuckPct": 47,
-      "seed": 27,
-      "carelessFatJarLosesPct": 13,
-      "belowFatBar": true
+      "statesSearched": 81,
+      "casualStuckPct": 67,
+      "randomPlayStuckPct": 82,
+      "seed": 17,
+      "carelessFatJarLosesPct": 43,
+      "jarFlavoursThatWin": 2
     },
     "solution": [
       [
@@ -25539,71 +25399,27 @@
         6
       ],
       [
-        1,
-        0
-      ],
-      [
         2,
         6
-      ],
-      [
-        4,
-        6
-      ],
-      [
-        1,
-        4
-      ],
-      [
-        1,
-        2
       ],
       [
         0,
-        7
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        2,
-        7
-      ],
-      [
-        3,
         2
       ],
       [
         5,
-        2
+        6
       ],
       [
-        5,
-        7
-      ],
-      [
-        4,
+        1,
         5
       ],
       [
         4,
-        2
-      ],
-      [
-        1,
-        6
-      ],
-      [
-        0,
         1
       ],
       [
         3,
-        1
-      ],
-      [
-        5,
         0
       ],
       [
@@ -25611,8 +25427,44 @@
         4
       ],
       [
+        1,
+        3
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        5,
+        3
+      ],
+      [
         4,
         5
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        2
       ]
     ]
   },
@@ -25878,17 +25730,15 @@
     "mode": "sort",
     "cap": 4,
     "cups": [
-      "RTBT",
-      "MMSS",
-      "RTGR",
-      "BMGG",
-      "SBTM",
-      "GRSB",
-      "",
+      "GRRT",
+      "BMBS",
+      "MBSS",
+      "TMRS",
+      "RGGB",
+      "TMTG",
       ""
     ],
     "caps": [
-      4,
       4,
       4,
       4,
@@ -25904,11 +25754,9 @@
       "",
       "",
       "",
-      "",
       "oneway"
     ],
     "uses": [
-      -1,
       -1,
       -1,
       -1,
@@ -25919,14 +25767,15 @@
     ],
     "fog": true,
     "stats": {
-      "optimal": 18,
+      "optimal": 17,
       "target": 17,
-      "statesSearched": 87,
-      "casualStuckPct": 53,
-      "randomPlayStuckPct": 61,
-      "seed": 165,
-      "carelessFatJarLosesPct": 25,
-      "cupNeeded": true
+      "statesSearched": 41,
+      "casualStuckPct": 73,
+      "randomPlayStuckPct": 91,
+      "seed": 13,
+      "carelessFatJarLosesPct": 63,
+      "cupNeeded": true,
+      "jarFlavoursThatWin": 1
     },
     "solution": [
       [
@@ -25934,72 +25783,68 @@
         6
       ],
       [
+        2,
+        6
+      ],
+      [
+        3,
+        6
+      ],
+      [
         4,
         1
       ],
       [
-        0,
+        5,
         4
       ],
       [
-        5,
-        0
-      ],
-      [
-        5,
-        6
-      ],
-      [
         0,
-        7
-      ],
-      [
-        4,
-        0
-      ],
-      [
-        4,
-        7
-      ],
-      [
-        2,
-        5
-      ],
-      [
-        4,
-        6
-      ],
-      [
-        0,
-        4
-      ],
-      [
-        5,
-        0
-      ],
-      [
-        2,
-        5
-      ],
-      [
-        2,
-        4
-      ],
-      [
-        3,
         5
       ],
       [
         3,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
         1
       ],
       [
-        0,
+        3,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        5,
         2
       ],
       [
         3,
-        7
+        5
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        3,
+        4
       ]
     ]
   }

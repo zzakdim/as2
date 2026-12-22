@@ -92,6 +92,10 @@
       [a, b].map((x, i) => { const o = i ? 1 : -1; return `<ellipse cx="${x}" cy="${y + 0.4}" rx="2.6" ry="3.4" fill="${K}" stroke="none"/>` + dot(x + 0.8, y - 1, 0.9, '#fbf3e0') +
         ln(`M${x - 3},${y - 3.2} Q${x},${y - 4.6} ${x + 3},${y - 3.2} M${x + 3.4 * o},${y - 3} l${2.4 * o},-1.6`, 1.6); }).join('') +
       ln(`M${a - 4.5},${y - 7.5} Q${a},${y - 9.5} ${a + 4},${y - 8}`, 2) + ln(`M${b + 4.5},${y - 7.5} Q${b},${y - 9.5} ${b - 4},${y - 8}`, 2),
+    // Chieftain: fierce and steady. Narrowed eyes under low, straight brows.
+    chieftain: (a, b, y) =>
+      [a, b].map(x => `<ellipse cx="${x}" cy="${y + 1}" rx="2.8" ry="2.6" fill="${K}" stroke="none"/>` + dot(x + 0.8, y, 0.8, '#fbf3e0')).join('') +
+      ln(`M${a - 5},${y - 4.5} L${a + 4},${y - 3}`, 2.6) + ln(`M${b + 5},${y - 4.5} L${b - 4},${y - 3}`, 2.6),
   };
 
   // Skin per warband, [fill, shade]. The old art used one tone for all of Europe.

@@ -229,3 +229,5 @@ h3{font:600 16.5px var(--display);margin:0}
 .dx b{font-size:12px}.dx small{color:var(--muted);font-size:10px}
 .dx .sw{display:block;width:22px;height:22px;border-radius:50%;border:2px solid #fff3}
 .sxi{display:inline-block;width:.82em;height:.82em;vertical-align:-.06em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.panel img.card{display:block;width:100%;max-width:360px;margin:0 auto 8px;border-radius:14px}
+.age{text-align:center;padding:10px 0}.age select{font:600 18px var(--display);padding:8px 14px;border-radius:12px;background:var(--well);color:var(--ink);border:0;margin:8px 0}

@@ -71,7 +71,8 @@
       this.knobs = null;
       const a = this.o.assist;
       if (a && this.humanSeats().length === 1) {
-        this.knobs = Object.assign(B.assistFor(a.history || [], a.target), { seat: a.seat });
+        const first = a.rigFirst && !(a.history || []).length; // the player's very first round ever
+        this.knobs = Object.assign(first ? { ...B.RIGGED } : B.assistFor(a.history || [], a.target), { seat: a.seat });
         this.s.assist = { seat: a.seat, luck: this.knobs.luck };
       }
       this.log = [];

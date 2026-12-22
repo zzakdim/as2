@@ -606,6 +606,47 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     assert.deepStrictEqual(r.errors, []);
     await r.context().close();
   }
+  // ---------------------------------------------------------------------------------------
+  // Regular storylines and boba:// links.
+  {
+    const q = await open({ save: { ...owned, coins: 100, current: 12, stars: Object.fromEntries(Array.from({ length: 12 }, (_, n) => [String(n + 1), 2])), tutorials: allTips, regulars: { Frog: 19, Fox: 64 }, notesSeen: { Frog: 3, Fox: 6 } }, today: '2026-12-20' });
+    await step('storylines: after the gift, chapters arrive with visits, a badge says so, the last pays a thank-you', async () => {
+      const before = await q.evaluate(() => Save.get().coins);
+      await q.evaluate(() => { visit(REGULARS.find((r) => r.name === 'Frog')); visit(REGULARS.find((r) => r.name === 'Fox')); });
+      assert.deepStrictEqual(await q.evaluate(() => [chaptersOf(REGULARS[0]), chaptersOf(REGULARS[3])]), [1, 4]);
+      assert.strictEqual(await q.evaluate(() => Save.get().coins) - before, 100, 'the last chapter pays 100');
+      assert.strictEqual(await q.textContent('#guestTabBadge'), '2', 'one new chapter each');
+      await q.click('#guestBtn'); await q.waitForTimeout(300);
+      const frog = q.locator('.guest', { hasText: 'Frog' });
+      assert.match(await frog.locator('.story h4').textContent(), /Frog's story · 1 \/ 4/);
+      assert.match(await frog.locator('.story li.fresh').textContent(), /^Chapter 1/);
+      assert.match(await frog.locator('.story li.locked').textContent(), /10 more visits for the next chapter/);
+      assert.match(await q.locator('.guest', { hasText: 'Fox' }).locator('.story h4').textContent(), /complete/);
+      assert.strictEqual(await q.locator('.guest .story').count(), 2, 'only regulars who gave their gift have a story');
+      assert.ok(await q.isHidden('#guestTabBadge'), 'read once seen');
+      assert.strictEqual(await q.evaluate(() => Save.get().notesSeen.Fox), 7);
+    });
+    await step('boba:// links open the Winter Café, the Daily Brew, the book; unknown ones do nothing', async () => {
+      await q.evaluate(() => BobaNative.openLink('winter')); await q.waitForTimeout(900);
+      assert.match(await q.evaluate(() => String(level.id)), /^winter-/);
+      await q.evaluate(() => BobaNative.openLink('recipes')); await q.waitForTimeout(400);
+      assert.ok(await q.isVisible('#recipePane'));
+      await q.evaluate(() => BobaNative.openLink('daily')); await q.waitForTimeout(900);
+      assert.match(await q.textContent('#lvlTitle'), /Daily Brew/);
+      const id = await q.evaluate(() => level.id);
+      await q.evaluate(() => BobaNative.openLink('nope')); await q.waitForTimeout(300);
+      assert.strictEqual(await q.evaluate(() => level.id), id);
+    });
+    assert.deepStrictEqual(q.errors, []);
+    await q.context().close();
+    const z = await open({ save: { ...owned, tutorials: allTips }, today: '2026-08-01' });
+    await step('boba://winter out of season: back to the café with a note', async () => {
+      await z.evaluate(() => BobaNative.openLink('winter')); await z.waitForTimeout(500);
+      assert.ok(await z.isVisible('#titleScreen'));
+      assert.match(await z.locator('.toast').last().textContent(), /closed for now/);
+    });
+    await z.context().close();
+  }
   await browser.close();
   console.log(`${passed} UI checks passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

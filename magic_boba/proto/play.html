@@ -384,6 +384,10 @@
   .guest .hearts { color: #ff8fb1; letter-spacing: 2px; font-size: 15px; }
   .guest .hearts i { color: var(--muted); opacity: .4; font-style: normal; }
   .guest ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .guest .story { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--panel-edge); }
+  .guest .story h4 { margin: 0 0 2px; font: 700 14px var(--font-display); color: var(--fav); }
+  .guest .story li b { display: block; font: 700 11px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .guest .story li.fresh { box-shadow: 0 0 0 2px color-mix(in srgb, var(--fav) 60%, transparent); }
   .guest li { background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: 12px; padding: 6px 10px; font-size: 14px; }
   .guest li.locked { color: var(--muted); font-style: italic; }
   .guest .gift { font-size: 13px; color: var(--gold); }
@@ -861,16 +865,40 @@ const REGULARS = [
     'I hopped all the way from the meadow. I\'ll hop home slowly.',
     'I picked you a clover. Four leaves. I counted twice.'] },
 ];
+// After the third heart, each regular's story goes on: four chapters, some of them crossing into another
+// regular's (Frog and the Witch, Fox and Bunny). The last chapter comes with a thank-you of coins.
+const STORIES = {
+  Frog: ["The Witch asked if I'd sit in her cauldron for a potion. I said no. Then she bought me a matcha. Now we're friends?", "Turns out the potion was for my cough. I'm fine now. She won't stop calling me 'her patient'.", "I'm teaching the Witch to sit still. She's teaching me to read. Neither of us is very good.", "We read our first book together today, out loud, at your corner table. It was about a frog. She cried at the end."],
+  Witch: ["A frog walked into my cauldron yesterday. Well, no. I asked. He said no. I respect that.", "My charm on your door caught a little storm cloud last night. It's in a jar now. Please don't open the jar.", "I've started brewing my potions with your taro. They come out kinder. Is that normal?", "I'm opening a tiny potion stall next to the café. Only good-luck potions. Frog is my first customer."],
+  Dragon: ["The egg I gave you wobbled. Have you noticed it wobbling? It's fine. Eggs wobble.", "It cracked a little. I may have cried a small flame. Nobody saw. The curtains are fine.", "It hatched! A very small dragon. She only drinks mango, and only from your cups.", "Her name is Sunny. She guards the tip jar now. Please don't try to take the tip jar."],
+  Fox: ["The rabbits found my secret patch. All of it. I'm not upset. I am a little upset.", "Bunny says she didn't know it was secret. She brought me a clover to say sorry. I'm thinking about it.", "We've agreed to share the patch. Mondays mine, Tuesdays hers. Nobody knows what happens on Wednesdays.", "Bunny and I planted a second patch, together this time. Your strawberry milk will have the best berries in the woods."],
+  Ghost: ["Your little moon flickered last night. I think it misses the sky. Moons are like that.", "I took it up to the roof to visit the big moon. They talked for hours. I didn't understand a word.", "The big moon asked me to keep an eye on the little one. I've never been asked to look after anything before.", "I'm not haunting anywhere anymore. I'm just staying. There's a difference, and it's this café."],
+  Owl: ["I'm writing a book about tea. The feather is for the last page. I haven't written the first page yet.", "Chapter one is about you. You pour the way a good sentence ends: just right, and nothing spilled.", "Cat read my draft and said 'too many words'. Cat has never read a book. I'm told Cat is right.", "It's finished! Fifty pages, one for each night I spent here. The library put it on a real shelf."],
+  Cat: ["Your shop cat brought me a sock today. I don't know what it means. I've decided it means respect.", "We've started napping at the same time. By accident. We're both very embarrassed.", "I watched over the café while you were closed last night. A moth tried to get in. It didn't.", "I suppose I'm your second shop cat now. Don't make it a whole thing. Black tea, please."],
+  Mushroom: ["The sprouts are growing! One of them has a tiny leaf. I named it after you.", "They're getting tall. Please keep them out of direct sunlight. And loud music. And worry.", "One sprout turned out to be a little mushroom. I'm a great-uncle now. I need to sit down.", "The whole window corner is green now. It's the coziest corner in the woods. We all come here to grow."],
+  Bunny: ["I found a strawberry patch in the woods! A fox yelled at me. I think it was his patch.", "I gave him my second-luckiest clover to say sorry. He sniffed it for a very long time.", "Fox and I share the patch now. He hums when he picks berries. Don't tell him I told you.", "Our new patch is growing! Fox says I'm a good hopper and a bad gardener. Both are true. Sparkle soda, please!"],
+};
+REGULARS.forEach((r) => (r.story = STORIES[r.name]));
 // Friendship: every visit (a served order, or the regular who tips after a level) counts. Each
 // heart reveals one of their notes; the third brings a gift for the café.
 const HEARTS = [3, 8, 15];
 const heartsOf = (r) => HEARTS.filter((n) => (Save.get().regulars[r.name] || 0) >= n).length;
+const STORY_AT = [20, 30, 45, 65], STORY_GIFT = 100; // visits for each chapter; coins with the last one
+const chaptersOf = (r) => STORY_AT.filter((n) => (Save.get().regulars[r.name] || 0) >= n).length;
+const unlockedOf = (r) => heartsOf(r) + chaptersOf(r); // notes + chapters you can read
 function visit(r) {
   if (!r) return;
-  const sv = Save.get(), was = heartsOf(r);
+  const sv = Save.get(), was = heartsOf(r), wasCh = chaptersOf(r);
   sv.regulars[r.name] = (sv.regulars[r.name] || 0) + 1;
-  const now = heartsOf(r);
+  const now = heartsOf(r), ch = chaptersOf(r);
+  if (ch > wasCh && ch === STORY_AT.length) sv.coins += STORY_GIFT;
   Save.write();
+  if (ch > wasCh) {
+    syncCoins(); syncBookBadges();
+    track('story_chapter', { who: r.name, chapter: ch });
+    setTimeout(() => toast(ch === STORY_AT.length ? `${r.emoji} ${r.name}'s story is complete! They left you a thank-you: +${STORY_GIFT} 🪙` : `📖 ${r.emoji} ${r.name}'s story goes on: chapter ${ch}. Read it in the Book.`, 3200), 600);
+    return;
+  }
   if (now === was) return;
   setTimeout(() => {
     toast(`${r.emoji} ${r.name} feels more at home ${'♥'.repeat(now)}`, 2600);
@@ -1989,7 +2017,7 @@ const Save = (() => {
     }
     if (Array.isArray(raw.placed)) d.placed = [...new Set(raw.placed.filter((x) => d.owned.decor.includes(x)))];
     if (isObj(raw.regulars)) for (const r of REGULARS) if (raw.regulars[r.name]) d.regulars[r.name] = nat(raw.regulars[r.name]);
-    if (isObj(raw.notesSeen)) for (const r of REGULARS) if (raw.notesSeen[r.name]) d.notesSeen[r.name] = Math.min(3, nat(raw.notesSeen[r.name]));
+    if (isObj(raw.notesSeen)) for (const r of REGULARS) if (raw.notesSeen[r.name]) d.notesSeen[r.name] = Math.min(3 + STORY_AT.length, nat(raw.notesSeen[r.name]));
     const days = (o) => (isObj(o) ? Object.keys(o).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-800) : []);
     for (const k of days(raw.daily)) d.daily[k] = true;
     for (const k of days(raw.dailyBest)) { const v = raw.dailyBest[k]; if (isObj(v) && nat(v.m) > 0 && nat(v.o) > 0) d.dailyBest[k] = { m: nat(v.m), o: nat(v.o) }; }
@@ -2098,6 +2126,26 @@ window.BobaNative = {
     toast('Synced with your other devices ☁️');
   },
   pad(button) { Pad.press(button); }, // game controller (Controller.swift)
+  // boba:// links (Links.swift), e.g. from the Winter Café In-App Event card on the App Store.
+  // Opens that part of the game when it can, and says why when it can't; unknown paths do nothing.
+  openLink(path) {
+    const go = { winter: 1, daily: 1, endless: 1, book: 1, recipes: 1, regulars: 1 };
+    if (!go[path]) return;
+    if (busy) { setTimeout(() => BobaNative.openLink(path), 700); return; } // finish the pour first
+    track('link', { path });
+    $('win').classList.remove('show'); hideCoach();
+    const title = () => { closeScreens(); showScreen('titleScreen'); };
+    if (path === 'winter') {
+      if (winterOpen()) { closeScreens(); load(nextWinter()); }
+      else { title(); toast(BobaWinter.season() ? '❄️ The Winter Café opens after level 10.' : '❄️ The Winter Café is closed for now. It comes back every December.', 3200); }
+    } else if (path === 'daily') {
+      if (dailyOpen()) { closeScreens(); load(DAILY); } else { title(); toast('☕ The Daily Brew opens after level 10.', 3000); }
+    } else if (path === 'endless') {
+      title(); $('endlessBtn').onclick();
+    } else {
+      screenStack = ['titleScreen']; bookTab = path === 'recipes' ? 'recipes' : 'guests'; showScreen('guestScreen');
+    }
+  },
   // Neutral age screen, asked once before any ad (the app sends this until it has an answer).
   // No year is suggested and no hint is given about what an answer changes; only under-13 or not is sent.
   askAge() {
@@ -2449,16 +2497,24 @@ function renderRecipes() {
 const newestRecipes = (n) => Object.keys(Save.get().recipes).slice(-n);
 function syncBookBadges() {
   const sv = Save.get();
-  const notes = REGULARS.reduce((n, r) => n + Math.max(0, heartsOf(r) - (sv.notesSeen[r.name] || 0)), 0);
+  const notes = REGULARS.reduce((n, r) => n + Math.max(0, unlockedOf(r) - (sv.notesSeen[r.name] || 0)), 0);
   const recipes = Math.max(0, Object.keys(sv.recipes).length - sv.recipesSeen);
   $('guestTabBadge').hidden = !notes; $('guestTabBadge').textContent = notes;
   $('recipeTabBadge').hidden = !recipes; $('recipeTabBadge').textContent = recipes;
   $('guestBadge').hidden = !(notes + recipes); $('guestBadge').textContent = notes + recipes;
 }
 
+// A regular's story, under their notes once they've given their gift: chapters so far, then a hint for the next.
+function storyHtml(r, visits, seen) {
+  const ch = chaptersOf(r), next = STORY_AT[ch];
+  const items = r.story.slice(0, ch).map((t, n) => `<li class="${3 + n >= seen ? 'fresh' : ''}"><b>Chapter ${n + 1}</b> “${t}”</li>`);
+  if (next) items.push(`<li class="locked">${next - visits} more visit${next - visits > 1 ? 's' : ''} for ${ch ? 'the next chapter' : 'chapter 1'}</li>`);
+  return `<div class="story"><h4>${ch === STORY_AT.length ? `📖 ${r.name}'s story · complete` : `📖 ${r.name}'s story · ${ch} / ${STORY_AT.length}`}</h4><ul>${items.join('')}</ul></div>`;
+}
 function renderGuests() {
   const sv = Save.get();
-  for (const r of REGULARS) sv.notesSeen[r.name] = heartsOf(r);
+  const seenBefore = { ...sv.notesSeen };
+  for (const r of REGULARS) sv.notesSeen[r.name] = unlockedOf(r);
   Save.write();
   let met = 0;
   $('guestList').innerHTML = REGULARS.map((r) => {
@@ -2470,7 +2526,7 @@ function renderGuests() {
       <div class="gface" aria-hidden="true">${r.emoji}</div>
       <h3>${visits ? r.name : '???'} <small>${visits ? 'loves ' + fav.name : ''}</small></h3>
       <div><span class="hearts" aria-label="${h} of 3 hearts">${'♥'.repeat(h)}<i>${'♥'.repeat(3 - h)}</i></span>
-        ${h === 3 ? `<span class="gift"> · gave you ${r.gift.icon} ${r.gift.name}</span>` : ''}<ul>${notes}</ul></div>
+        ${h === 3 ? `<span class="gift"> · gave you ${r.gift.icon} ${r.gift.name}</span>` : ''}<ul>${notes}</ul>${h === 3 ? storyHtml(r, visits, seenBefore[r.name] || 0) : ''}</div>
     </div>`;
   }).join('');
   $('guestTotal').textContent = `${met} / ${REGULARS.length} met`;

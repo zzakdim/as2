@@ -30,3 +30,4 @@ historical_td/fastlane/README.md
 historical_td/fastlane/screenshots/
 historical_td/ios/output/
 historical_td/node_modules/
+__pycache__/

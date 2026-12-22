@@ -1,8 +1,8 @@
 A Muster ingyenes, klasszikus stílusú tower defense játék, benne a teljes hadjárattal. Építs kaszárnyákat az út mentén, gyűjts harcoscsapatokat a történelemből, küldd a hősödet oda, ahol a legnagyobb a harc, és tartsd meg a városkaput.
 
-• 12 csata két felvonásban: nincs energia, nincs időzítő, nincs fizetős pálya
+• 18 csata három felvonásban: nincs energia, nincs időzítő, nincs fizetős pálya
 • 15 harcoscsapat: lovagok, szamurájok, római légió, vikingek, íjászok és mások
-• 3 hős, akik csatáról csatára erősödnek
+• 4 hős, akik csatáról csatára erősödnek
 • Nincs mit megvenni: a hősöket és csapatokat játékkal szerzed, drágakövek és pay-to-win nélkül
 • Reklám csak a csaták között; egyetlen vásárlás eltünteti
 • Offline is megy, Wi-Fi és fiók nélkül

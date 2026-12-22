@@ -324,6 +324,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 #ageYear { font: inherit; font-size: 18px; padding: 8px 14px; border-radius: 12px; border: 2px solid rgba(29,36,51,.2); background: #fff; color: var(--ink); }
 .sheet .fine { font-size: 12.5px; color: #6b7080; margin: 10px 0 0; }
 .revbtn { display: block; margin: 0 auto 10px; background: rgba(29,36,51,.08); color: var(--ink); border-radius: 20px; padding: 7px 16px; font-weight: 800; font-size: 14.5px; }
+@media (max-height: 400px) { .sheet { padding: 12px 18px; } .sheet h2 { font-size: 24px; } .sheet .sub { margin-bottom: 6px; } .winhand { --tw: 28px; margin-bottom: 6px; } .fanlist { grid-template-columns: auto auto auto auto; font-size: 13px; margin-bottom: 4px; } .scores { margin: 4px 0 8px; } .prog { margin-bottom: 8px; font-size: 14px; } .revbtn { margin-bottom: 8px; padding: 5px 14px; } .sheet .big, .sheet .ghost { padding-top: 9px; padding-bottom: 9px; } }
 .review .rv { text-align: left; border-top: 1px solid rgba(29,36,51,.12); padding: 10px 0 4px; }
 .review .rv h3 { margin: 0 0 6px; font-family: var(--display); font-weight: 600; font-size: 18px; }
 .review .rv p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; }
@@ -342,6 +343,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .fsteps .ghost { font-size: 15px; padding: 8px 14px; }
 .fjoin { display: flex; gap: 8px; margin-top: 6px; }
 .fjoin input { flex: 1; min-width: 0; font: 800 22px var(--display); letter-spacing: 4px; text-transform: uppercase; padding: 8px 14px; border-radius: 14px; border: 2px solid rgba(29,36,51,.25); background: #fff; color: var(--ink); }
+.fjoin input#nameIn { letter-spacing: .5px; text-transform: none; font-size: 20px; }
 .fjoin .big { font-size: 18px; padding: 10px 24px; }
 #fClose { margin-top: 6px; font-size: 16px; padding: 9px 22px; }
 
@@ -383,7 +385,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 
 <div id="home" class="screen feltbg">
   <div class="mtop"><button class="round-btn" id="homeBack" aria-label="Back">‹</button><div class="mark" data-no-i18n>Mahjong <span>Night</span></div>
-    <div class="chips"><button class="howbtn" id="learnBtn">Learning tables</button><button class="howbtn" id="gcBtn" hidden aria-label="Game Center">🏆</button><button class="howbtn" id="shopBtn">Shop</button><button class="howbtn" id="homeSet" aria-label="Settings">⚙︎</button></div></div>
+    <div class="chips"><button class="howbtn" id="learnBtn">Learning tables</button><button class="howbtn" id="shopBtn">Shop</button><button class="howbtn" id="homeSet" aria-label="Settings">⚙︎</button></div></div>
   <div class="hk">
     <div class="hkmain">
       <div class="eg" id="hkEg"></div>
@@ -666,7 +668,7 @@ function settingsSheet() {
     <div class="srow"><span>Your name<small>Shown to other players at your table</small></span><input type="text" id="setName" maxlength="14" autocomplete="off" spellcheck="false" value="${escapeHTML(sv.name === 'You' ? '' : sv.name)}" placeholder="You"></div>
     <div class="srow"><span>Language</span><select id="setLang" style="font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid #d9cfb4;background:#fffdf6;max-width:46%"><option value="auto" data-no-i18n>${MJI18N.t('Automatic')}</option>${Object.entries(MJI18N.LANGS).map(([c, n]) => `<option value="${c}" data-no-i18n ${sv.lang === c ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     ${tog('sound', 'Sound')}
-    ${tog('hints', 'Tips', 'The coach, and a glowing tile to throw at the first two tables')}
+    ${tog('hints', 'Tips', 'The coach, and a glowing tile to throw at the learning tables')}
     ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile (not at Hong Kong)')}
     ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`) + '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>' : ''}
     <div class="srow" id="adPrivRow" hidden><span>Ad privacy choices</span><button class="ghost" id="adPriv" style="font-size:15px;padding:7px 14px">Change</button></div>
@@ -711,7 +713,6 @@ function renderHome() {
   const dr = (sv.drills || {})[Daily.key()], dn = dr ? dr.answers.filter(Boolean).length : 0;
   $('hkDrillsT').textContent = dn >= Drills.N ? 'Done for today' : `${Drills.N - dn} puzzle${Drills.N - dn > 1 ? 's' : ''} today`;
   $('hkDrills').classList.toggle('fresh', dn < Drills.N);
-  $('gcBtn').hidden = !GameCenter.available();
 }
 function handsSheet() {
   const sv = Save.get();
@@ -914,7 +915,7 @@ function localTransport(step, seats, opt = {}) {
   const room = new MJRoom.Room({
     step, seed: opt.seed != null ? opt.seed : (Date.now() ^ (Math.random() * 1e9)) | 0, seats,
     // the Daily Deal is the same fair table for everyone: no win-rate help
-    assist: opt.fair ? undefined : { seat: 0, target: target(step), history: sv.history[step] },
+    assist: opt.fair ? undefined : { seat: 0, target: target(step), history: sv.history[step], rigFirst: !Object.values(sv.history).some((h) => h && h.length) },
     botMs: Q.has('fast') ? [20, 40] : DEV ? [150, 300] : [650, 1150],
   });
   return {
@@ -956,7 +957,7 @@ function onlineTransport(step, target, cb) {
   function connect() {
     ws = new WebSocket(url());
     const opened = setTimeout(() => { if (!gotAny && ws.readyState !== 1) { closed = true; ws.close(); cb.onFail('timeout'); } }, 6000);
-    ws.onopen = () => { tries = 0; ws.send(JSON.stringify({ t: 'hello', token: myToken(), name: sv.name || 'You', color: '#e2674f', history: sv.history[step] || [] })); };
+    ws.onopen = () => { tries = 0; ws.send(JSON.stringify({ t: 'hello', token: myToken(), name: sv.name || 'You', color: '#e2674f', history: sv.history[step] || [], first: !Object.values(sv.history).some((h) => h && h.length) })); };
     ws.onmessage = (e) => {
       clearTimeout(opened);
       gotAny = true;
@@ -1097,6 +1098,41 @@ function ageSheet(done) {
     if (done) done();
   });
 }
+
+// First launch: the player picks the name the table calls them (instead of "You").
+const BAD_NAME = /fuck|shit|cunt|nigg|fag|bitch|whore|slut|rape|nazi|hitler/i;
+function nameSheet(done) {
+  const box = $('result');
+  box.className = 'sheet newcard';
+  const st = { rng: (Date.now() ^ Math.floor(Math.random() * 1e9)) | 0 };
+  const suggest = () => MJRoom.makeName(st).slice(0, 14);
+  box.innerHTML = `<h2>Welcome to Mahjong Night 🀄</h2><p class="sub">What should the table call you?</p>
+    <div class="fjoin"><input id="nameIn" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your name"><button class="ghost" id="nameRoll" aria-label="Suggest a name">🎲</button></div>
+    <p class="fine" id="nameSay">Other players at your table see this. You can change it in Settings.</p>
+    <div class="row2" style="margin-top:10px"><button class="big" id="nameDone">Let's play</button></div>`;
+  $('resultBg').classList.add('show');
+  const inp = $('nameIn');
+  inp.value = suggest();
+  $('nameRoll').addEventListener('click', () => { inp.value = suggest(); $('nameSay').textContent = MJI18N.t('Other players at your table see this. You can change it in Settings.'); });
+  const go = () => {
+    const n = inp.value.trim().replace(/\s+/g, ' ').slice(0, 14);
+    if (n.length < 2 || n.toLowerCase() === 'you') { $('nameSay').textContent = MJI18N.t('Pick a name with at least 2 letters.'); inp.focus(); return; }
+    if (BAD_NAME.test(n.replace(/[^a-z]/gi, ''))) { $('nameSay').textContent = MJI18N.t('Try a different name.'); inp.focus(); return; }
+    const sv = Save.get(); sv.name = n; sv.named = true; Save.put();
+    Stats.track('name_set', {});
+    $('resultBg').classList.remove('show'); box.className = 'sheet';
+    if (done) done();
+  };
+  $('nameDone').addEventListener('click', go);
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+}
+// Ask once. Automated tests skip it unless the address has ?askname.
+const askName = (done) => {
+  const sv = Save.get();
+  if (sv.named || (sv.name && sv.name !== 'You')) { if (!sv.named) { sv.named = true; Save.put(); } return done && done(); }
+  if (navigator.webdriver && !/[?&]askname/.test(location.search)) return done && done();
+  nameSheet(done);
+};
 
 function friendsSheet() {
   const sv = Save.get();
@@ -1323,7 +1359,7 @@ function renderHand(v) {
   const ordered = hand.map((k) => ({ k, drawn: false })).concat(drawnK != null ? [{ k: drawnK, drawn: true }] : []);
   const canDiscard = myTurnToDiscard(v);
   box.classList.toggle('wait', !canDiscard);
-  const tip = canDiscard && Save.get().hints && Game.step <= 3 ? bestDiscard(v) : null;
+  const tip = canDiscard && Save.get().hints && Game.step < LAST ? bestDiscard(v) : null; // every learning table; Hong Kong is the real game
   let tipShown = false;
   ordered.forEach((t, i) => {
     const el = tileEl(t.k, (t.drawn ? 'drawn ' : '') + (Game.sel === i ? 'sel ' : ''));
@@ -1351,7 +1387,7 @@ function bestDiscard(v) {
   return MJBots.rankDiscards(s, v.you)[0].k;
 }
 function fakeState(v) {
-  return { step: v.step, hands: [0, 1, 2, 3].map((p) => (p === v.you ? v.hand : [])), melds: v.melds, discards: v.discards, flowers: v.flowers };
+  return { step: v.step, dealer: v.dealer, roundWind: v.roundWind, hands: [0, 1, 2, 3].map((p) => (p === v.you ? v.hand : [])), melds: v.melds, discards: v.discards, flowers: v.flowers };
 }
 
 function renderActions(v) {
@@ -1403,7 +1439,7 @@ function coachText(v) {
     const cfg = MJ.STEPS[step];
     const c = MJ.counts(v.hand);
     const n = cfg.sets - v.melds[v.you].length;
-    if (step <= 3) {
+    if (step < LAST) {
       const tip = bestDiscard(v);
       c[tip]--;
       const sh = MJ.shanten(c, n, cfg.runs, false);
@@ -1416,6 +1452,12 @@ function coachText(v) {
   }
   if (v.phase === 'turn' && v.turn !== v.you) {
     const w = v.hand.length % 3 === 1 ? waitsFor(v) : [];
+    if (w.length && MJ.STEPS[step].scoring) {
+      // Hong Kong needs 1 fan: a win on someone's discard can score 0 fan, while self-drawn always scores 1.
+      const st = fakeState(v);
+      const ron = w.filter((k) => { const x = MJ.evaluateWin(st, v.you, k, { selfDraw: false }); return x && !x.tooCheap; });
+      if (!ron.length) return `<span>Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:</span> ${tilesHTML(w.slice(0, 6))}`;
+    }
     if (w.length) return `Ready! You win with ${tilesHTML(w.slice(0, 6))}`;
   }
   return '';
@@ -1535,38 +1577,6 @@ function reviewSheet(back) {
   $('reviewDone').addEventListener('click', back);
 }
 
-// ---------- Game Center (iOS app only): achievements for each table and hand, a Daily Deal board ----------
-// IDs are listed in store/gamecenter.json, which is what gets set up in App Store Connect.
-const GC_PREFIX = 'mahjongnight.';
-const handSlug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-const GameCenter = {
-  plugin() { return MJNative.isNative && window.Capacitor && Capacitor.Plugins ? Capacitor.Plugins.GameCenter || null : null; },
-  available() { return !!this.plugin(); },
-  ready() {
-    const P = this.plugin(); if (!P) return Promise.resolve(false);
-    // a "not signed in" answer isn't kept: the player may sign in from the Settings app and come back
-    return this._r || (this._r = P.signIn().then((r) => !!(r && r.authenticated), () => false).then((ok) => { if (!ok) this._r = null; return ok; }));
-  },
-  // Achievements are remembered on this phone first, then sent whenever Game Center is signed in.
-  achieve(id) {
-    const sv = Save.get(); sv.ach = sv.ach || {};
-    if (sv.ach[id]) return; sv.ach[id] = 1; Save.put();
-    Stats.track('achievement', { id });
-    this.sync();
-  },
-  async sync() {
-    if (!(await this.ready())) return;
-    const sv = Save.get(); sv.achSent = sv.achSent || {};
-    for (const id of Object.keys(sv.ach || {})) {
-      if (sv.achSent[id]) continue;
-      try { await this.plugin().reportAchievement({ id: GC_PREFIX + id, percent: 100 }); sv.achSent[id] = 1; } catch (e) { /* try again next launch */ }
-    }
-    Save.put();
-  },
-  async daily(score) { if (!score || !(await this.ready())) return; try { await this.plugin().submitScore({ leaderboardId: GC_PREFIX + 'daily', score }); } catch (e) { /* offline */ } },
-  async open(what) { if (!(await this.ready())) { toast('Sign in to Game Center in the Settings app to see this.'); return; } this.plugin().show({ what, leaderboardId: what === 'leaderboards' ? GC_PREFIX + 'daily' : undefined }).catch(() => {}); },
-};
-
 // ---------- throw drills: 3 quick "which tile would you throw?" puzzles a day ----------
 // Each one is a real Hong Kong hand, played by bots up to a turn where one throw is clearly best
 // by the coach's own ranking (the same one behind the glowing tile and the hand review).
@@ -1638,7 +1648,6 @@ const Drills = {
     Save.put();
     Sound.clack(1); MJNative.haptic(res === 'good' ? 'MEDIUM' : 'LIGHT');
     Stats.track('drill_answer', { n: this.i + 1, res });
-    if (rec.answers.filter(Boolean).length === list.length && rec.answers.every((a) => a.res === 'good')) GameCenter.achieve('drills_perfect');
     this.render();
   },
   explain(d, a) {
@@ -1664,7 +1673,7 @@ const Drills = {
 const DAILY0 = Date.UTC(2026, 11, 22);
 const DAILY_LINK = 'https://mahjong-night-tables.bonepile-games.workers.dev';
 const Daily = {
-  // days run on UTC, like the Game Center daily board, so everyone everywhere gets the same deal number and seed
+  // days run on UTC, so everyone everywhere gets the same deal number and seed
   key(d = new Date()) { return d.toISOString().slice(0, 10); },
   no(d = new Date()) { return Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - DAILY0) / 864e5) + 1; },
   seed(key) { let h = 2166136261; for (const ch of 'mj-daily:' + key) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h | 0; },
@@ -1699,10 +1708,6 @@ const Daily = {
       items: r.winner === v.you ? (r.items || []).map((x) => x[0]) : [], turns: v.discards[v.you].length + 1, by: r.winner !== null && r.winner !== v.you ? v.players[r.winner].name : null });
     Save.put();
     Stats.track('daily_end', { no: this.no(), won: rec.won, fan: rec.fan, turns: rec.turns });
-    GameCenter.daily(this.score(rec));
-    GameCenter.achieve('daily_first');
-    if (this.streak(sv) >= 7) GameCenter.achieve('daily_streak7');
-    if (rec.won) GameCenter.achieve('daily_win');
     return rec;
   },
   line(rec) {
@@ -1758,7 +1763,7 @@ function showResult(v) {
   if (Game.transport && Game.transport.online) (sv.history[step] = sv.history[step] || []).push(r.winner === v.you ? 1 : 0);
   const hist = sv.history[step];
   if (hist && hist.length > 20) hist.splice(0, hist.length - 20); // trimmed in place: the local table holds this array
-  let prog = '';
+  let prog = '', opened = 0;
   Stats.track('round_end', { table: tableNo(step), won: r.winner === v.you, draw: r.winner === null, fan: r.winner === v.you ? r.fan || 0 : undefined, round: sv.played[step], _value: r.winner === v.you ? 1 : 0 });
   let streakUp = false;
   if (r.winner === v.you) {
@@ -1766,13 +1771,11 @@ function showResult(v) {
     if (r.fan) sv.bestFan = Math.max(sv.bestFan || 0, Math.min(13, r.fan));
     streakUp = bumpStreak(sv);
     MJNative.askForRating(sv, totalWins(sv));
-    GameCenter.achieve('table' + tableNo(step));
-    if (MJ.STEPS[step].scoring) for (const [n] of r.items || []) if (HANDS.some((h) => h[0] === handKey(n))) GameCenter.achieve('hand_' + handSlug(handKey(n)));
     if (MJ.STEPS[step].scoring) { const got = collectHands(sv, r.items); if (got.length) setTimeout(() => toast(`New hand collected: ${got.join(', ')}! See them all on the Hong Kong screen.`), 1200); }
     confetti();
     const nl = lookUnlockedBy(totalWins(sv) - 1, totalWins(sv));
     if (nl) toast(`New table look unlocked: ${nl.name}. Try it in the Shop.`);
-    if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; Stats.track('table_open', { table: tableNo(step + 1) }); prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; }
+    if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; Stats.track('table_open', { table: tableNo(step + 1) }); prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; opened = step + 1; }
   }
   if (!prog && step < LAST && !(sv.wins[step] >= WINS_TO_UNLOCK)) prog = 'Win a round here to open the next table.';
   Save.put();
@@ -1796,6 +1799,8 @@ function showResult(v) {
   const drec = Game.daily ? Daily.finish(v) : null;
   if (drec) html += `<div class="prog">📅 Daily Deal #${Daily.no()}: ${Daily.line(drec)}. A new deal in ${Daily.untilNext()}.</div>`;
   html += drec ? `<div class="row2"><button class="ghost" id="resLeave">Done</button><button class="big" id="resShare">Share</button></div>`
+    // a table just opened (solo): the main button takes you there, so new players don't keep replaying this one
+    : opened && $('friendBox').hidden ? `<div class="row2"><button class="ghost" id="resNext">Stay here</button><button class="big" id="resGo">Play Table ${tableNo(opened)}</button></div>`
     : `<div class="row2"><button class="ghost" id="resLeave">Leave table</button><button class="big" id="resNext">Next round</button></div>`;
   box.innerHTML = html;
   const fillWinHand = () => {
@@ -1813,7 +1818,8 @@ function showResult(v) {
   const wire = () => {
     if ($('resNext')) $('resNext').addEventListener('click', thenAd(() => Game.transport.act({ type: 'next' })));
     if ($('resShare')) $('resShare').addEventListener('click', () => shareText(Daily.shareText(drec), 'daily'));
-    $('resLeave').addEventListener('click', thenAd(leaveTable));
+    if ($('resLeave')) $('resLeave').addEventListener('click', thenAd(leaveTable));
+    if ($('resGo')) $('resGo').addEventListener('click', thenAd(() => { leaveTable(); findTable(opened); }));
     $('resReview').addEventListener('click', () => reviewSheet(() => { box.className = 'sheet'; box.innerHTML = html; fillWinHand(); wire(); }));
   };
   wire();
@@ -1945,16 +1951,16 @@ Stats.track('app_open');
   if (!MJNative.isNative) return;
   if (await MJNative.SaveMirror.restore(Save.key)) { Save.d = null; if (Save.get().dev && !DEV) { location.reload(); return; } applyLook(); }
   MJNative.Store.init(() => { const sv = Save.get(); if (!sv.noAds) { sv.noAds = true; Save.put(); Stats.track('remove_ads'); } });
+  await new Promise((r) => askName(r)); // a name first, then (once) the age question before ads
   if (Save.get().child == null && MJNative.Ads.available()) ageSheet(() => MJNative.Ads.start(Save.get()));
   else MJNative.Ads.start(Save.get());
-  GameCenter.sync();
   const L = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Links;
   if (L) {
     const take = () => L.take().then((r) => { const c = inviteCode(r && r.url); if (c) offerJoin(c); }).catch(() => {});
     take(); L.addListener('open', take);
   }
 })();
-if (!MJNative.isNative && inviteCode(location.search)) setTimeout(() => offerJoin(inviteCode(location.search)), 400);
+if (!MJNative.isNative) askName(() => { if (inviteCode(location.search)) setTimeout(() => offerJoin(inviteCode(location.search)), 400); });
 applyLook();
 $('tipsBtn').addEventListener('click', () => { const sv = Save.get(); sv.hints = !sv.hints; Save.put(); renderLadder(); });
 $('playBtn').addEventListener('click', () => { if (!Save.get().introDone && !DEV) Intro.open(0); else goMenu(); });
@@ -1981,12 +1987,10 @@ $('hkDaily').addEventListener('click', dailySheet);
 $('hkDrills').addEventListener('click', () => Drills.open());
 $('drBack').addEventListener('click', () => goMenu());
 $('drNext').addEventListener('click', () => Drills.next());
-$('gcBtn').addEventListener('click', () => GameCenter.open('dashboard'));
-document.addEventListener('visibilitychange', () => { if (!document.hidden && GameCenter.available()) GameCenter.sync(); });
 $('tableBack').addEventListener('click', leaveTable);
 $('rulesBtn').addEventListener('click', rulesSheet);
 addEventListener('resize', () => { applyScale(); render(); });
-window.__mj = { ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, GameCenter, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
+window.__mj = { coachText, ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, nameSheet, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
 </script>
 </body>
 </html>
