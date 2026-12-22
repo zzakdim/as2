@@ -1960,7 +1960,11 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       try { NP.addListener("transactionUpdated", t => { if (t?.productIdentifier === PRODUCT && !t.revocationDate) { grant("update"); finish(t); } }); } catch { }
       try { const { transactions } = await NP.getUnfinishedTransactions(); for (const t of transactions || []) if (t.productIdentifier === PRODUCT) { grant("unfinished"); await finish(t); } } catch { }
       try { const { products } = await NP.getProducts({ productIdentifiers: [PRODUCT], productType: "inapp" }); const p = (products || [])[0]; if (p?.priceString) price = p.priceString; } catch { }
-      try { if (await owns()) grant("restore-auto"); } catch { }
+      // reconcile the saved flag with StoreKit: a refund or revocation takes it away; a failed check keeps it
+      try {
+        if (await owns()) grant("restore-auto");
+        else if (progress.noAds) { progress.noAds = false; saveProgress(); track("remove_ads_revoked", {}); if (S) render(); render_(); }
+      } catch { }
     }
     const confirmStandIn = () => new Promise(resolve => { // browser only
       const ok = window.confirm(`Remove Ads for ${FALLBACK_PRICE}? (Test purchase: StoreKit handles this in the iOS app.)`); resolve(ok);
