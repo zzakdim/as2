@@ -56,7 +56,7 @@ Plays offline, no Wi-Fi needed. No account. Made by a tiny indie team.
 ## App Privacy ("nutrition label")
 From Google's Mobile Ads SDK privacy manifest plus our own stats (HomeAnalyticsSink.swift, Cloudflare Worker).
 Build 1 predates the stats; publish these with a build from main that has them.
-- **Data used to track you:** none (no ATT prompt; Google's manifest marks Device ID as tracking, we answer No as in the other games).
+- **Data used to track you:** none. No ATT prompt, and every ad request is non-personalized (npa=1, Ads.swift `nonPersonalizedRequest`, from build 3). Build 2, in review on 2026-12-22, still sends ordinary requests; Mole Patch was rejected for this once (see the shipping-kit checklist).
 - **Linked to you:** Coarse Location, Device ID, Product Interaction, Advertising Data - Third-Party Advertising, Developer's Advertising, Analytics.
 - **Not linked:** Crash Data (Analytics), Performance Data, Other Diagnostic Data.
 - Our stats add Product Interaction + Device ID (hashed install ID) for Analytics; already covered above.
