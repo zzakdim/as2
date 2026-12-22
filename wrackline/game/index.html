@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Wrackline</title>
+<meta name="claude:search" content="Wrackline is a playable pixel-art beach battle game. Two sandcastles send crabs, eels, urchins and pelicans up one strip of sand while the tide rolls in, sweeps creatures home and leaves shells to spend. Tap cards to send creatures, raise a breakwater, and grow the castle. A one-lane strategy or tug-of-war game for phones.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body data-mode="title">
+<main id="app">
+  <header id="top">
+    <div class="side you"><div class="who"><b>You</b><span id="hn0">620</span></div><div class="hp"><i id="hp0"></i></div></div>
+    <div id="tide"><i id="tideF"></i><span id="tideI"></span><b id="tideN">22</b><small id="tideL">Tide</small></div>
+    <div class="side foe"><div class="who"><span id="hn1">620</span><b id="foe">Rival</b></div><div class="hp"><i id="hp1"></i></div></div>
+  </header>
+  <div id="stage"><canvas id="sea" role="img" aria-label="The beach between two sandcastles"></canvas>
+    <button id="pauseB" class="chip" aria-label="Pause"><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path d="M1 1h2v6H1zM5 1h2v6H5z"/></svg></button>
+    <button id="speedB" class="chip">1x</button>
+    <div id="bubble" role="status"></div>
+  </div>
+  <footer id="dock">
+    <div class="row">
+      <div id="purse"><span id="shellI"></span><div><b id="shells">55</b><small id="rate">+4.3/s</small></div></div>
+      <button id="growB"><i id="grF"></i><span>Grow castle</span><b id="grN">Shell Fort</b><span class="cost" id="grK">80</span></button>
+      <button id="wallB" aria-label="Breakwater, 45 shells. Shelters the creatures behind it from the tide."><em></em><b>Breakwater</b><span class="cost">45</span></button>
+    </div>
+    <div id="hand"></div>
+  </footer>
+
+  <section id="title" class="veil">
+    <h1 id="logo" aria-label="Wrackline"></h1>
+    <p class="lead">Two sandcastles, one beach. The tide sweeps small creatures home and leaves shells behind.</p>
+    <div class="panel"><h2>Choose a rival</h2><div id="rivals"></div>
+      <div class="two"><button class="btn snd">Sound on</button><button class="btn" id="help">Show tips again</button></div></div>
+  </section>
+  <section id="grow" class="veil" hidden><div class="panel"><h2 id="grT">Raise your castle</h2><p>One new creature joins you for this match. Your castle gets tougher too.</p><div id="grC"></div><button class="btn" id="later">Not yet</button></div></section>
+  <section id="pause" class="veil" hidden><div class="panel"><h2>Paused</h2><button class="btn main" id="resume">Keep playing</button><div class="two"><button class="btn snd">Sound on</button><button class="btn" id="restart">Start over</button></div><button class="btn" id="quit">Leave match</button></div></section>
+  <section id="over" class="veil" hidden><div class="panel"><h2 id="ovT">The beach is yours</h2><p id="ovP"></p><div id="ovS"></div><button class="btn main" id="again">Play again</button><button class="btn" id="home">Choose a rival</button></div></section>
+</main>
+<script src="sim.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="view.js"></script><script src="main.js"></script>
+</body></html>

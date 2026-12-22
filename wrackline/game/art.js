@@ -1,0 +1,248 @@
+/* Wrackline pixel art, drawn by code. Every shape gets a 1 px plum outline and four
+   light-to-dark tones lit from the top left, after the studio's pixel style guide. */
+(function (root) {
+'use strict';
+const INK = '#2a1a2e';
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const u32 = h => { const c = hex(h); return (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0; };
+/* dark, base, light, glint */
+const R = {
+  coral: ['#b23245', '#ee5f55', '#ff9476', '#ffd0a8'],
+  teal:  ['#1c6476', '#2ea2a4', '#66d6c0', '#c4f7dc'],
+  sand:  ['#b98a4e', '#e0b66c', '#f4d791', '#fff0bf'],
+  shell: ['#b08a92', '#ead2c4', '#fff1de', '#ffffff'],
+  rock:  ['#5b5470', '#8b86a0', '#b9b5c8', '#e4e2ec'],
+  plum:  ['#3f2550', '#6a3f86', '#9a68b8', '#d3a4e6'],
+  wood:  ['#6b4430', '#a06c46', '#c99a69', '#ecca98'],
+  gold:  ['#c9781c', '#ffb02e', '#ffe27a', '#ffffff'],
+  brown: ['#6e4a3c', '#a57a5c', '#cfa886', '#eed6b8'],
+  pearl: ['#a98fc0', '#d9c8ea', '#f6eefc', '#ffffff'],
+  weed:  ['#2f5b3a', '#4f8f4a', '#86bd5c', '#c4e288'],
+  water: ['#3696c0', '#5cc2ea', '#94dcf6', '#ffffff']
+};
+const TEAM = ['coral', 'teal'];
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+function sheet(w, h) {
+  const buf = new Uint32Array(w * h), ink = u32(INK);
+  const put = (x, y, c) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < w && y < h) buf[y * w + x] = c; };
+  /* f(x,y) gives null outside, or a brightness from -1 to 1 */
+  function shape(f, ramp, o) {
+    o = o || {};
+    const cols = (R[ramp] || [ramp, ramp, ramp, ramp]).map(u32), hit = [];
+    const inside = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const b = f(x + 0.5, y + 0.5); if (b === null) continue;
+      const v = b + (BAYER[(y & 3) * 4 + (x & 3)] / 15 - 0.5) * (o.grain === undefined ? 0.16 : o.grain);
+      inside[y * w + x] = 1; hit.push(x, y, v < -0.28 ? 0 : v < 0.38 ? 1 : v < 0.86 ? 2 : 3);
+    }
+    if (o.line !== false) for (let i = 0; i < hit.length; i += 3) {
+      const x = hit[i], y = hit[i + 1];
+      if (!inside[y * w + x - 1]) put(x - 1, y, ink); if (!inside[y * w + x + 1]) put(x + 1, y, ink);
+      if (!inside[(y - 1) * w + x]) put(x, y - 1, ink); if (!inside[(y + 1) * w + x]) put(x, y + 1, ink);
+    }
+    for (let i = 0; i < hit.length; i += 3) put(hit[i], hit[i + 1], cols[hit[i + 2]]);
+  }
+  const lit = (nx, ny) => { const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)); return nx * -0.5 + ny * -0.62 + nz * 0.6; };
+  const S = {
+    w, h, buf, put: (x, y, c) => put(x, y, u32(c)),
+    ell(cx, cy, rx, ry, ramp, o) {
+      const a = (o && o.a) || 0, ca = Math.cos(a), sa = Math.sin(a);
+      shape((x, y) => { const dx = x - cx, dy = y - cy, p = (dx * ca + dy * sa) / rx, q = (-dx * sa + dy * ca) / ry;
+        return p * p + q * q > 1 ? null : lit(p * ca - q * sa, p * sa + q * ca); }, ramp, o);
+    },
+    cap(x1, y1, x2, y2, r1, r2, ramp, o) {
+      const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy || 1;
+      shape((x, y) => { const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / L)), r = r1 + (r2 - r1) * t;
+        const px = (x - x1 - dx * t) / r, py = (y - y1 - dy * t) / r; return px * px + py * py > 1 ? null : lit(px, py); }, ramp, o);
+    },
+    poly(pts, ramp, o) {
+      let y0 = 1e9, y1 = -1e9; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+      let x0 = 1e9, x1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
+      shape((x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j];
+        if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; }
+        return c ? 0.95 - ((x - x0) / (x1 - x0 || 1)) * 0.9 - ((y - y0) / (y1 - y0 || 1)) * 0.6 : null; }, ramp, o);
+    },
+    box(x, y, bw, bh, ramp, o) { shape((px, py) => px < x || py < y || px >= x + bw || py >= y + bh ? null
+      : px < x + 1.5 || py < y + 1.5 ? 0.6 : px > x + bw - 2 || py > y + bh - 2 ? -0.6 : 0.1, ramp, o); },
+    /* upright cylinder, for towers */
+    tube(x, y, bw, bh, ramp, o) { shape((px, py) => { if (px < x || py < y || px >= x + bw || py >= y + bh) return null;
+      const n = (px - x) / bw * 2 - 1; return 0.55 - Math.abs(n + 0.35) * 0.95 + (py < y + 1.2 ? 0.4 : 0); }, ramp, Object.assign({ grain: 0.5 }, o)); },
+    rect(x, y, bw, bh, c) { const v = u32(c); for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) put(x + i, y + j, v); },
+    eye(x, y, big) { // white with a dark pupil and a shine
+      if (big) { S.rect(x - 1, y - 1, 3, 4, INK); S.put(x - 1, y - 1, '#ffffff'); } else { S.rect(x, y, 2, 3, INK); S.put(x, y, '#ffffff'); }
+    },
+    canvas(flip, tint) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h);
+      const d = new Uint32Array(im.data.buffer);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = buf[y * w + (flip ? w - 1 - x : x)]; d[y * w + x] = v && tint ? (v === ink ? v : tint) : v; }
+      g.putImageData(im, 0, 0); return c;
+    }
+  };
+  return S;
+}
+
+/* Frames: 0-3 walk, 4 wind-up, 5 strike. Sprites face right; feet sit near the bottom edge. */
+const DRAW = {
+  nipper(S, team, f) {
+    const up = f === 4 ? -3 : f === 5 ? -5 : 0, sq = f < 4 && f % 2 ? 1 : 0, cx = 13, cy = 12 + sq;
+    for (let i = 0; i < 3; i++) { const l = ((f + i) % 2) && f < 4 ? -1 : 0;
+      S.cap(cx - 4, cy + 1, cx - 9 + i * 1.8, cy + 4 + i * 0.7 + l, 0.7, 0.7, team); S.cap(cx + 4, cy + 1, cx + 9 - i * 1.8, cy + 4 + i * 0.7 + (l ? 0 : -1), 0.7, 0.7, team); }
+    for (const d of [-1, 1]) {
+      S.cap(cx + d * 5, cy - 1, cx + d * 9, cy - 3 + up * 0.6, 1, 1, team);
+      S.ell(cx + d * 9.5, cy - 5 + up, 2.9, 3.2, team); S.rect(cx + d * 9.5 - (d > 0 ? 1 : 0), cy - 9 + up, 1, 4, INK);
+    }
+    S.ell(cx, cy, 6.6, 4.6, team);
+    for (const d of [-1, 1]) { S.cap(cx + d * 2.5, cy - 4, cx + d * 2.5, cy - 6, 1.6, 1.9, 'shell'); S.rect(cx + d * 2.5 - 0.5, cy - 7, 2, 3, INK); S.put(cx + d * 2.5 - 0.5, cy - 7, '#ffffff'); }
+    S.rect(cx - 2, cy + 1, 4, 1, INK); S.put(cx - 5, cy + 1, '#ffb7b0'); S.put(cx + 4, cy + 1, '#ffb7b0');
+  },
+  squirt(S, team, f) {
+    const sq = [0, 1, 0, -1, 2, -2][f], cx = 9, base = 20;
+    S.ell(cx, base - 2, 6, 2.4, 'rock');
+    S.cap(cx, base - 5, cx, base - 11 + sq, 5.4 + sq * 0.25, 3.6, team);
+    S.cap(cx + 1, base - 11 + sq, cx + 5, base - 15 + sq, 2.4, 2.6, team); S.ell(cx + 6, base - 16.4 + sq, 1.8, 1.2, INK, { line: false });
+    S.cap(cx - 3, base - 10 + sq, cx - 5.5, base - 11.5 + sq, 1.6, 1.8, team); S.rect(cx - 7, base - 13 + sq, 2, 2, INK);
+    S.eye(cx - 3, base - 8 + sq); S.eye(cx + 2, base - 8 + sq); S.put(cx, base - 5 + sq, INK); S.put(cx - 5, base - 5 + sq, '#ffc2d4'); S.put(cx + 4, base - 5 + sq, '#ffc2d4');
+  },
+  limpet(S, team, f) {
+    const l = f === 5 ? 3 : f === 4 ? -1 : 0, w = f < 4 ? [0, 1, 0, 1][f] : 0, cx = 14, by = 21;
+    S.ell(cx + 1 + l, by - 2, 9.5 + w * 0.5, 2.8, 'brown');
+    S.eye(cx + 6 + l, by - 4); S.eye(cx + 9 + l, by - 4);
+    const pts = [[cx - 11 + l, by - 4], [cx - 9 + l, by - 8], [cx - 4 + l, by - 15 + w], [cx + l, by - 17 + w], [cx + 3 + l, by - 15 + w], [cx + 9 + l, by - 8], [cx + 11 + l, by - 5], [cx + 6 + l, by - 6], [cx + 2 + l, by - 4], [cx - 3 + l, by - 5.5], [cx - 7 + l, by - 3.5]];
+    S.poly(pts, team);
+    for (const k of [-7, -2, 3, 7]) for (let i = 0; i < 9; i++) { const t = i / 9; if (i % 3 !== 2) S.put(cx + l + k * (1 - t * 0.95), by - 6 - t * 9 + w, R[team][0]); }
+    S.ell(cx + l, by - 16 + w, 2, 1.4, 'shell', { line: false });
+  },
+  runner(S, team, f) {
+    const cx = 12, cy = 9 + (f % 2 && f < 4 ? 1 : 0), st = f < 4 ? [[-3, 3], [0, 0], [3, -3], [0, 0]][f] : [2, -2], pk = f === 5 ? 3 : f === 4 ? -1 : 0;
+    S.cap(cx - 1, cy + 4, cx - 1 + st[0], 20, 0.6, 0.6, INK, { line: false }); S.cap(cx + 1, cy + 4, cx + 1 + st[1], 20, 0.6, 0.6, INK, { line: false });
+    S.poly([[cx - 11, cy - 1], [cx - 4, cy - 3], [cx - 4, cy + 3]], 'brown');
+    S.ell(cx, cy, 7, 5, 'shell'); S.ell(cx - 2, cy - 1, 5, 3, 'brown', { a: 0.2 });
+    S.cap(cx + 9 + pk, cy - 4 + (pk > 0 ? 2 : 0), cx + 15 + pk, cy - 3 + (pk > 0 ? 3 : 0), 0.8, 0.6, INK, { line: false });
+    S.ell(cx + 6 + pk, cy - 5 + (pk > 0 ? 1 : 0), 3.6, 3.4, 'shell'); S.rect(cx + 7 + pk, cy - 6 + (pk > 0 ? 1 : 0), 2, 2, INK); S.put(cx + 7 + pk, cy - 6 + (pk > 0 ? 1 : 0), '#ffffff');
+    S.cap(cx + 2 + pk * 0.5, cy - 2, cx + 7 + pk * 0.5, cy, 1.3, 1.3, team); S.cap(cx + 2, cy - 1, cx - 2, cy + 1 + f % 2, 1.2, 0.8, team);
+  },
+  urchin(S, team, f) {
+    const cx = 13, cy = 13, a0 = f * 0.2, k = f === 5 ? 3 : f === 4 ? -2 : 0;
+    for (let i = 0; i < 13; i++) { const a = a0 + i / 13 * Math.PI * 2, L = 10.5 + (i % 2) + k * 0.7; S.cap(cx + Math.cos(a) * 5, cy + Math.sin(a) * 5, cx + Math.cos(a) * L, cy + Math.sin(a) * L * 0.95, 1.7, 0.4, team); }
+    S.ell(cx, cy, 7, 6.6, 'plum'); S.eye(cx - 3, cy - 2); S.eye(cx + 2, cy - 2);
+    S.rect(cx - 2, cy + 3, 4, 1, INK); S.put(cx - 4, cy - 4, INK); S.put(cx - 3, cy - 3, INK); S.put(cx + 4, cy - 4, INK); S.put(cx + 3, cy - 3, INK);
+  },
+  eel(S, team, f) {
+    const n = 9, ph = f < 4 ? f * Math.PI / 2 : 0, lunge = f === 5 ? 4 : f === 4 ? -2 : 0;
+    const at = i => [4 + i * 1.95 + lunge * i / n, 15 - i * 0.45 + Math.sin(i * 0.95 - ph) * 2.2 * (1 - i / 13)];
+    for (let i = 1; i < n - 1; i++) { const p = at(i); S.poly([[p[0] - 2, p[1] - 2], [p[0], p[1] - 6], [p[0] + 2, p[1] - 2]], 'gold'); }
+    for (let i = 0; i < n; i++) { const p = at(i), q = at(i + 1); S.cap(p[0], p[1], q[0], q[1], 1.1 + i * 0.27, 1.3 + i * 0.27, team, { line: true }); }
+    for (let i = 0; i < n - 1; i++) { const p = at(i), q = at(i + 1); S.cap(p[0], p[1], q[0], q[1], 0.9 + i * 0.25, 1.1 + i * 0.25, team, { line: false }); if (i % 2) S.put(p[0], p[1] - 1, R[team][3]); }
+    const h = at(n); S.ell(h[0], h[1] - 1, 4.8, 4, team); S.eye(h[0] + 1, h[1] - 4);
+    if (f > 3) { S.poly([[h[0] + 1, h[1]], [h[0] + 7, h[1] - 2], [h[0] + 6, h[1] + 3]], INK, { line: false }); S.put(h[0] + 4, h[1] - 1, '#ffffff'); S.put(h[0] + 4, h[1] + 1, '#ffffff'); }
+    else S.rect(h[0] + 1, h[1] + 1, 4, 1, INK);
+  },
+  oldclaw(S, team, f) {
+    const cx = 20, cy = 20, b = f < 4 && f % 2 ? 1 : 0, up = f === 4 ? -2 : f === 5 ? -6 : 0;
+    for (let i = 3; i >= 0; i--) S.ell(cx, cy + 5 + i * 2.6, 6 - i * 0.9, 2.6, team);
+    for (const d of [-1, 0, 1]) S.ell(cx + d * 4, cy + 15, 2.6, 1.9, team, { a: d * 0.5 });
+    for (let i = 0; i < 4; i++) for (const d of [-1, 1]) S.cap(cx + d * 5, cy + i * 1.6, cx + d * 11, cy + 2 + i * 2.4 + ((i + f + (d > 0 ? 1 : 0)) % 2 && f < 4 ? -1 : 0), 1, 0.7, team);
+    for (const d of [-1, 1]) { const u = up + (d > 0 && f < 4 ? b : 0);
+      S.cap(cx + d * 5, cy - 3, cx + d * 12, cy - 6 + u * 0.5, 1.9, 2, team);
+      S.ell(cx + d * 13, cy - 11 + u, d > 0 ? 5.4 : 4.6, d > 0 ? 6.8 : 5.8, team, { a: d * 0.25 });
+      S.poly([[cx + d * 13 - 1, cy - 11 + u], [cx + d * 12 - 1.6, cy - 19 + u], [cx + d * 12 + 1.8, cy - 19 + u]], INK, { line: false });
+      S.cap(cx + d * 2, cy - 9, cx + d * 6, cy - 17 + b, 0.5, 0.5, R[team][0], { line: false });
+    }
+    S.ell(cx, cy, 7.2, 8, team); S.ell(cx, cy + 3, 4.6, 3.4, 'rock', { line: false });
+    for (const [x, y] of [[-4, 3], [3, 5], [0, 1], [2, -2]]) { S.rect(cx + x, cy + y, 2, 2, R.shell[2]); S.put(cx + x + 1, cy + y + 1, R.shell[0]); }
+    for (const d of [-1, 1]) { S.ell(cx + d * 3.5, cy - 7, 2.2, 2.4, 'shell'); S.rect(cx + d * 3.5 - (d > 0 ? 1 : 0), cy - 7, 2, 2, INK); S.cap(cx + d * 1.5, cy - 10, cx + d * 6, cy - 11.5, 0.7, 0.7, INK, { line: false }); }
+    S.cap(cx - 3, cy - 3.5, cx + 3, cy - 3.5, 1.1, 1.1, 'shell');
+  },
+  pelican(S, team, f) {
+    const flap = f < 4 ? [-7, -2, 5, 0][f] : f === 4 ? -8 : 4, cx = 15, cy = 15, open = f === 5;
+    S.poly([[cx - 3, cy - 1], [cx + 5, cy - 1], [cx - 5, cy - 3 + flap * 1.2], [cx - 9, cy - 1 + flap]], 'rock');
+    S.poly([[cx - 13, cy - 1], [cx - 5, cy - 3], [cx - 5, cy + 3]], 'shell');
+    S.ell(cx, cy, 8.4, 5.2, 'shell'); S.cap(cx + 6, cy - 2, cx + 9, cy - 8, 2.4, 2.2, 'shell');
+    S.poly([[cx + 10, cy - 8], [cx + 21, cy - 5 + (open ? 3 : 0)], [cx + 15, cy + 2 + (open ? 3 : 0)], [cx + 10, cy - 4]], 'gold');
+    S.poly([[cx + 9, cy - 10], [cx + 22, cy - 7 - (open ? 2 : 0)], [cx + 10, cy - 7]], 'gold');
+    S.ell(cx + 9, cy - 10, 3.6, 3.4, 'shell'); S.eye(cx + 9, cy - 11);
+    S.cap(cx + 6, cy - 13, cx + 11, cy - 13, 1.5, 1.3, team); S.rect(cx + 6, cy - 15, 3, 1, R[team][2]);
+    S.poly([[cx - 5, cy - 2], [cx + 5, cy - 2], [cx + 1, cy + 1 + flap * 1.5], [cx - 8, cy + flap * 1.5]], 'shell');
+    S.poly([[cx - 6, cy + flap], [cx + 1, cy + flap], [cx + 1, cy + 1 + flap * 1.5], [cx - 8, cy + flap * 1.5]], team, { line: false });
+  },
+  breakwater(S, team) {
+    for (let i = 0; i < 6; i++) S.cap(7 + i * 10, 20, 10 + i * 10, 6 + (i * 7) % 4, 2.3, 1.9, 'wood');
+    S.cap(4, 13, 62, 11, 2.7, 2.4, 'wood'); S.cap(5, 18, 61, 18, 2.6, 2.8, 'wood');
+    for (const x of [14, 34, 52]) { S.rect(x, 9, 3, 11, R.shell[1]); S.rect(x, 9, 1, 11, R.shell[3]); S.rect(x + 3, 9, 1, 11, INK); }
+    for (const [x, y] of [[8, 15], [25, 19], [44, 15], [57, 19]]) { S.ell(x, y, 2, 1.8, 'shell'); S.put(x, y, INK); }
+    S.cap(33, 8, 33, 1, 0.6, 0.6, INK, { line: false }); S.poly([[34, 1], [42, 3], [34, 6]], team);
+  }
+};
+const SIZE = { nipper: [27, 20], squirt: [19, 22], limpet: [29, 23], runner: [31, 22], urchin: [27, 26], eel: [30, 21], oldclaw: [42, 38], pelican: [40, 30], breakwater: [66, 24] };
+const cache = new Map();
+function sprite(type, side, f, flip, white) {
+  const key = type + side + f + (flip ? 'l' : 'r') + (white ? 'w' : '');
+  let c = cache.get(key);
+  if (!c) { const S = sheet(...SIZE[type]); DRAW[type](S, TEAM[side], f); c = S.canvas(flip, white ? u32('#fff6e0') : 0); cache.set(key, c); }
+  return c;
+}
+
+/* Castles: front view, 110 x 62, sand towers that gain wings with each growth. */
+function castle(side, tier, hurtLevel) {
+  const key = 'castle' + side + tier + hurtLevel; if (cache.has(key)) return cache.get(key);
+  const S = sheet(112, 66), T = TEAM[side], G = 60;
+  const flag = (x, y) => { S.rect(x, y - 8, 1, 9, INK); S.poly([[x + 1, y - 8], [x + 8, y - 6], [x + 1, y - 3]], T); };
+  const tower = (x, w, h, flagged) => {
+    S.tube(x, G - h, w, h, 'sand');
+    S.tube(x - 1, G - h - 2, w + 2, 4, 'sand');
+    for (let i = 0; i < w + 2; i += 4) S.box(x - 1 + i, G - h - 5, 2, 3, 'sand');
+    for (let y = G - h + 6; y < G - 3; y += 5) for (let i = (y % 2) * 3 + 2; i < w - 2; i += 6) S.rect(x + i, y, 3, 1, R.sand[0]);
+    if (flagged) flag(x + (w >> 1), G - h - 5);
+  };
+  const win = (x, y) => { S.rect(x, y, 3, 5, INK); S.rect(x + 1, y - 1, 1, 1, INK); };
+  S.ell(56, G, 26 + tier * 9, 5, 'sand', { grain: 0.5 });
+  if (tier >= 2) { for (let i = 0; i < 9; i++) { const x = 9 + i * 12 - (i > 4 ? 2 : 0); S.cap(x, G + 1, x + (i % 2), G - 13 - (i * 5) % 4, 2.6, 2, 'wood'); } S.cap(6, G - 6, 106, G - 6, 1.5, 1.5, 'wood'); }
+  if (tier >= 2) { tower(12, 14, 25, true); tower(86, 14, 25, true); win(17, G - 17); win(92, G - 17); }
+  if (tier >= 1) { tower(27, 15, 27 + tier * 2); tower(70, 15, 27 + tier * 2); win(33, G - 20 - tier); win(76, G - 20 - tier); S.ell(34.5, G - 9, 3.4, 3.2, 'shell'); S.ell(77.5, G - 9, 3.4, 3.2, 'shell'); S.rect(34, G - 11, 1, 5, R.shell[0]); S.rect(77, G - 11, 1, 5, R.shell[0]); }
+  const h = 27 + tier * 5;
+  tower(43, 26, h, tier < 3);
+  if (tier >= 3) { S.ell(56, G - h - 7, 8.5, 8, 'pearl'); S.cap(47, G - h - 2, 65, G - h - 2, 1.6, 1.6, T); S.rect(52, G - h - 12, 2, 2, '#ffffff'); }
+  win(49, G - h + 9); win(60, G - h + 9);
+  S.ell(56, G - 6, 6.5, 8, T); S.ell(56, G - 5, 4.6, 6.4, INK, { line: false }); S.rect(48, G - 1, 17, 4, R.sand[1]); S.rect(48, G - 1, 17, 1, R.sand[2]);
+  if (hurtLevel) for (let k = 0; k < hurtLevel * 4; k++) { // cracks and slumped sand
+    const half = [10, 26, 40, 40][tier]; let x = 56 - half + (k * 37) % (half * 2), y = G - 24 + (k * 11) % 12; for (let i = 0; i < 7; i++) { S.put(x, y, INK); y++; x += ((k + i) * 7 % 3) - 1; if (i % 3 === 0) S.put(x + 1, y, R.sand[0]); }
+  }
+  const c = S.canvas(); cache.set(key, c); return c;
+}
+
+function bit(name) {
+  if (cache.has(name)) return cache.get(name);
+  const S = sheet(11, 11);
+  if (name === 'shell0') { S.poly([[5.5, 9], [1, 4], [3, 1.4], [8, 1.4], [10, 4]], 'coral'); S.rect(5, 3, 1, 5, R.coral[3]); S.put(3, 4, R.coral[3]); S.put(7, 4, R.coral[3]); }
+  if (name === 'shell1') { S.cap(3, 8, 8, 3, 2.4, 1, 'gold'); S.put(4, 6, R.gold[0]); S.put(6, 6, R.gold[0]); S.put(6, 4, R.gold[0]); }
+  if (name === 'shell2') { S.ell(5.5, 5.5, 3.8, 3.4, 'pearl'); S.put(5, 5, R.pearl[0]); S.put(6, 6, R.pearl[0]); S.put(6, 4, R.pearl[0]); }
+  if (name === 'pearl') { S.ell(5.5, 5.5, 4.2, 4.2, 'pearl'); S.rect(3, 3, 2, 2, '#ffffff'); }
+  if (name === 'pebble') { S.ell(5.5, 5.5, 3.2, 2.8, 'rock'); }
+  if (name === 'drop') { S.ell(5.5, 5.5, 2, 2, 'water'); }
+  const c = S.canvas(); cache.set(name, c); return c;
+}
+
+/* Banded gold logo from hand-set 5x7 letters. */
+const GLYPH = { W: '1000110001100011010110101110111000 1'.replace(' ', ''), R: '11110100011000111110101001001010001', A: '01110100011000111111100011000110001', C: '01111100001000010000100001000001111',
+  K: '10001100101010011000101001001010001', L: '10000100001000010000100001000011111', I: '11111001000010000100001000010011111', N: '10001110011010110011100011000110001', E: '11111100001000011110100001000011111' };
+function logo(word) {
+  const k = 3, n = word.length, S = sheet(n * 6 * k + 6, 7 * k + 8), on = (ci, x, y) => x >= 0 && y >= 0 && x < 5 && y < 7 && GLYPH[word[ci]][y * 5 + x] === '1';
+  const each = fn => { for (let c = 0; c < n; c++) for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) if (on(c, x, y)) fn(2 + (c * 6 + x) * k, 2 + y * k + (c % 2), y); };
+  each((x, y) => S.rect(x - 1, y - 1, k + 2, k + 5, INK));
+  each((x, y) => S.rect(x, y + k, k, 2, R.coral[0]));
+  each((x, y, r) => { S.rect(x, y, k, k, r < 2 ? '#fffbe6' : r < 5 ? '#ffe27a' : '#ffb02e'); if (r === 2 || r === 5) for (let i = 0; i < k; i++) if ((x + i) % 2) S.put(x + i, y, r === 2 ? '#fffbe6' : '#ffe27a'); });
+  return S.canvas();
+}
+/* Solid eight-tooth gear, a real gear and not a sun. */
+function icon(name, size) {
+  const S = sheet(15, 15);
+  if (name === 'wave') { for (let i = 0; i < 2; i++) for (let x = 1; x < 14; x++) { const y = 5 + i * 5 + Math.round(Math.sin(x * 0.95) * 1.4); S.rect(x, y, 1, 3, R.water[i ? 0 : 1]); S.put(x, y, '#ffffff'); } }
+  if (name === 'crown') { S.poly([[2, 12], [2, 4], [5.5, 7.5], [7.5, 2.5], [9.5, 7.5], [13, 4], [13, 12]], 'gold'); }
+  if (name === 'pause') { S.rect(4, 3, 3, 9, INK); S.rect(9, 3, 3, 9, INK); }
+  if (name === 'castle') { S.box(3, 6, 9, 7, 'sand'); S.box(2, 3, 3, 4, 'sand'); S.box(6, 3, 3, 4, 'sand'); S.box(10, 3, 3, 4, 'sand'); S.rect(6, 9, 3, 4, INK); }
+  return S.canvas();
+}
+
+root.Art = { INK, R, TEAM, SIZE, BAYER, sprite, castle, bit, logo, icon, u32, hex };
+})(window);
