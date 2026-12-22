@@ -22,10 +22,9 @@
     "usesNonExemptEncryption": false,
     "statusBar": "light",
     "launchBackground": "#17544a",
-    "gameCenter": true,
+    "gameCenter": false,
     "swiftFiles": [
       "native/ios/ReviewPlugin.swift",
-      "native/ios/GameCenterPlugin.swift",
       "native/ios/LinksPlugin.swift",
       "native/ios/AppViewController.swift"
     ],

@@ -12,7 +12,6 @@
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
 		BC8019E6C6D767CBF91029B8 /* LinksPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3345432A5BAAAB7C0C2FB850 /* LinksPlugin.swift */; };
-		AD5D9366EDAC9ACD8DC4B7D4 /* GameCenterPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DEE5CEDA43010E61CB0328 /* GameCenterPlugin.swift */; };
 		8C53C7C9E170521A7F016489 /* AppViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C340FD409FC7E3EF713F86D /* AppViewController.swift */; };
 		680CD0A58AC8662ADD3625BA /* ReviewPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F738C4623CBB62EB31BC969F /* ReviewPlugin.swift */; };
 		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
@@ -30,7 +29,6 @@
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A61A337D4CE227436892769A /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		3345432A5BAAAB7C0C2FB850 /* LinksPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinksPlugin.swift; sourceTree = "<group>"; };
-		69DEE5CEDA43010E61CB0328 /* GameCenterPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterPlugin.swift; sourceTree = "<group>"; };
 		2C340FD409FC7E3EF713F86D /* AppViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewController.swift; sourceTree = "<group>"; };
 		F738C4623CBB62EB31BC969F /* ReviewPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPlugin.swift; sourceTree = "<group>"; };
 		E8A973F5AC92DEE5E654733D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -80,7 +78,6 @@
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				A61A337D4CE227436892769A /* App.entitlements */,
 				3345432A5BAAAB7C0C2FB850 /* LinksPlugin.swift */,
-				69DEE5CEDA43010E61CB0328 /* GameCenterPlugin.swift */,
 				2C340FD409FC7E3EF713F86D /* AppViewController.swift */,
 				F738C4623CBB62EB31BC969F /* ReviewPlugin.swift */,
 				E8A973F5AC92DEE5E654733D /* PrivacyInfo.xcprivacy */,
@@ -187,7 +184,6 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				BC8019E6C6D767CBF91029B8 /* LinksPlugin.swift in Sources */,
-				AD5D9366EDAC9ACD8DC4B7D4 /* GameCenterPlugin.swift in Sources */,
 				8C53C7C9E170521A7F016489 /* AppViewController.swift in Sources */,
 				680CD0A58AC8662ADD3625BA /* ReviewPlugin.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
