@@ -1,4 +1,7 @@
 import UIKit
+#if canImport(GoogleMobileAds)
+import GoogleMobileAds
+#endif
 
 /// How a rewarded ad ended. The game only grants the hint or extra tray for `.earned`.
 enum AdOutcome: String {
@@ -19,7 +22,31 @@ protocol InterstitialAdProvider: AnyObject {
     func showInterstitial(from controller: UIViewController, completion: @escaping (Bool) -> Void)
 }
 
+/// The answer to the game's neutral age screen, kept on this device. Only "under 13 or not" is stored,
+/// never the year. `nil` until the player has answered; ads don't start before that.
+enum AgeGate {
+    private static let key = "kindred.ageGate.child"
+    static var isChild: Bool? {
+        get { UserDefaults.standard.object(forKey: key) as? Bool }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
+    }
+}
+
 enum Ads {
+    /// Must run before the ads SDK starts. Everyone gets general-audience (G) ads; under-13s are also
+    /// tagged child-directed and under the age of consent, so Google serves them only non-personalised,
+    /// family-safe ads.
+    static func configure(child: Bool) {
+        #if canImport(GoogleMobileAds)
+        let config = MobileAds.shared.requestConfiguration
+        config.maxAdContentRating = .general
+        if child {
+            config.tagForChildDirectedTreatment = true
+            config.tagForUnderAgeOfConsent = true
+        }
+        #endif
+    }
+
     /// Uses Google AdMob when its Swift package is added to the project (see ios/README.md);
     /// until then a simulated ad runs, so the whole flow can be tested without an ad account.
     static let shared: RewardedAdProvider = {

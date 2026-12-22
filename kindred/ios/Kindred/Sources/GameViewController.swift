@@ -95,8 +95,18 @@ final class GameViewController: UIViewController {
         store.onPrice = { [weak self] name, price in self?.callGame("window.KindredNative && KindredNative.price(\(Self.jsonString(name)), \(Self.jsonString(price)))") }
         store.onEntitlements = { [weak self] owned in self?.callGame("window.KindredNative && KindredNative.entitlements(\(Self.jsonString(owned)))") }
         store.start()
-        // Consent first (EEA), then the ads SDK; ads are never requested before consent is settled.
-        Consent.gather(from: self) { [weak self] canRequestAds in
+        startAds()
+    }
+
+    /// Age screen first (asked once, in the game: a neutral "what year were you born?"), then consent
+    /// (EEA), then the ads SDK. Ads are never requested before both are settled; under-13s get
+    /// child-directed, non-personalised ads only.
+    private var adsStarted = false
+    private func startAds() {
+        guard !adsStarted, servicesStarted, let child = AgeGate.isChild else { return }
+        adsStarted = true
+        Ads.configure(child: child)
+        Consent.gather(from: self, child: child) { [weak self] canRequestAds in
             if canRequestAds { Ads.shared.start(); Ads.interstitial.start() }
             self?.callGame("window.KindredNative && KindredNative.privacyOptions && KindredNative.privacyOptions(\(Consent.privacyOptionsRequired))")
         }
@@ -144,6 +154,10 @@ final class GameViewController: UIViewController {
             // Another device may have saved since this one last ran: let the game merge it in.
             if let json = saves.cloudJSON() { callGame("window.KindredNative && KindredNative.cloudSave(\(json))") }
             callGame("window.KindredNative && KindredNative.privacyOptions && KindredNative.privacyOptions(\(Consent.privacyOptionsRequired))")
+            if AgeGate.isChild == nil { callGame("window.KindredNative && KindredNative.askAge && KindredNative.askAge()") }
+        case "age":
+            // The answer to the age screen: only whether the player is under 13 is kept.
+            if AgeGate.isChild == nil, let child = body["child"] as? Bool { AgeGate.isChild = child; startAds() }
         case "purchase":
             let product = body["product"] as? String ?? ""
             Task { [weak self] in
@@ -165,6 +179,12 @@ final class GameViewController: UIViewController {
             sheet.popoverPresentationController?.sourceView = view
             sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 120, width: 1, height: 1)
             present(sheet, animated: true)
+        case "reminderPermission":
+            Reminders.requestPermission { [weak self] granted in
+                self?.callGame("window.KindredNative && KindredNative.reminderPermission(\(granted))")
+            }
+        case "reminders":
+            Reminders.schedule(body["items"] as? [[String: Any]] ?? [])
         case "openURL":
             if let text = body["url"] as? String, let url = URL(string: text), url.scheme == "https" { UIApplication.shared.open(url) }
         default:

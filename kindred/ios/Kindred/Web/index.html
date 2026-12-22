@@ -63,6 +63,9 @@ button { font-family: inherit; color: inherit; }
 @keyframes postmark { to { transform: rotate(-12deg) scale(1); opacity: .92; } }
 #winTitle { animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 360px); }
+.pair .btn { min-width: 0; width: 100%; padding: 0 8px; }
+.pair .sub { min-height: 2.6em; }
 .fan { flex: none; } /* never squeezed: a squeezed fan spills its cards over the Play button */
 @media (max-height: 600px) { /* iPhone SE with Display Zoom and other short screens */
   .wordmark { font-size: 52px; }
@@ -160,6 +163,7 @@ button { font-family: inherit; color: inherit; }
 /* ---------- sheets ---------- */
 .sheet-bg { position: fixed; inset: 0; background: rgba(35,34,43,.45); z-index: 900; display: none; align-items: flex-end; justify-content: center; }
 .sheet-bg.show { display: flex; }
+#ageYear { font: inherit; font-size: 20px; padding: 8px 14px; min-width: 9em; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper, #fffaf0); color: inherit; }
 .sheet { width: 100%; max-width: 520px; background: var(--paper); border-radius: 20px 20px 0 0; padding: 20px 20px calc(24px + var(--safe-bot)); border-top: 2px solid var(--line); text-align: center; max-height: 92vh; overflow-y: auto; }
 .sheet h3 { font-family: var(--display); font-size: calc(26px * var(--fs)); margin: 4px 0 8px; }
 .sheet p { font-size: calc(17px * var(--fs)); color: var(--ink2); margin: 0 0 16px; line-height: 1.35; }
@@ -210,8 +214,10 @@ button { font-family: inherit; color: inherit; }
   <div class="stack">
     <button class="btn" id="playBtn">Play</button>
     <div class="sub" id="playSub"></div>
-    <button class="btn ghost small" id="dailyBtn">Daily puzzle</button>
-    <div class="sub" id="dailySub"></div>
+    <div class="pair">
+      <div><button class="btn ghost small" id="dailyBtn">Daily puzzle</button><div class="sub" id="dailySub"></div></div>
+      <div><button class="btn ghost small" id="weeklyBtn">Weekly trip</button><div class="sub" id="weeklySub"></div></div>
+    </div>
     <button class="btn ghost small" id="tripsBtn">Trips &amp; postcards</button>
   </div>
   <button class="icon" id="titleSettings" style="position:absolute; top:calc(10px + var(--safe-top)); right:12px" aria-label="Settings">
@@ -246,7 +252,7 @@ button { font-family: inherit; color: inherit; }
   <div class="stampline" id="stampLine"></div>
   <div class="learned" id="learned"></div>
   <div class="tricky" id="tricky"></div>
-  <div class="stack"><button class="btn" id="nextBtn">Next level</button><button class="btn ghost small" id="shareBtn" hidden>Share result</button><button class="btn ghost small" id="winHome">Home</button></div>
+  <div class="stack"><button class="btn" id="nextBtn">Next level</button><button class="btn ghost small" id="shareBtn" hidden>Share result</button><button class="btn ghost small" id="remindBtn" hidden>Remind me each day</button><button class="btn ghost small" id="winHome">Home</button></div>
 </div></div>
 
 <div class="sheet-bg" id="stuckBg"><div class="sheet">
@@ -264,6 +270,7 @@ button { font-family: inherit; color: inherit; }
   <div class="row">Sound <button class="switch" data-set="sound" aria-label="Sound"></button></div>
   <div class="row">Vibration <button class="switch" data-set="haptics" aria-label="Vibration"></button></div>
   <div class="row">Extra large words <button class="switch" data-set="xl" aria-label="Extra large words"></button></div>
+  <div class="row" id="remindRow"><span>Daily puzzle reminder<br><small style="color:var(--ink2); font-size:14px" id="remindSub">One note a day, only if you haven't played it yet.</small></span> <button class="switch" data-set="remind" aria-label="Daily puzzle reminder"></button></div>
   <div class="row" id="noadsRow"><span>Remove Ads<br><small style="color:var(--ink2); font-size:14px">No ads between levels. Hints and extra trays become free.</small></span> <button class="btn small" id="buyNoads">$4.99</button></div>
   <div class="stack" style="margin-top:14px">
     <button class="btn ghost small" id="restoreBtn">Restore purchases</button>
@@ -271,6 +278,14 @@ button { font-family: inherit; color: inherit; }
     <button class="btn small" id="setClose">Done</button>
   </div>
   <div class="links"><a href="#" data-link="privacy">Privacy</a><a href="#" data-link="support">Help &amp; contact</a><span id="ver" style="color:var(--ink2)"></span></div>
+</div></div>
+
+<div class="sheet-bg" id="ageBg" style="z-index:950" role="dialog" aria-modal="true" aria-labelledby="ageTitle"><div class="sheet">
+  <h3 id="ageTitle">A quick question</h3>
+  <p>What year were you born?</p>
+  <select id="ageYear" aria-label="Year you were born"><option value="" selected disabled>Year</option></select>
+  <div class="stack" style="margin-top:14px"><button class="btn" id="ageDone" disabled>Continue</button></div>
+  <p style="color:var(--ink2); font-size:14px; margin-top:10px">We ask once, so the ads in the game suit you. Your answer stays on this device.</p>
 </div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1131,6 +1146,181 @@ window.KINDRED_PACK = {"chapters":[{"id":"seaside","name":"Seaside Town","levels
 
 </script>
 <script>
+// Weekly trip: a themed mini-trip of 3 levels that changes every Monday (local time), the same for
+// everyone that week. Themes rotate, and each week deals different categories and words from its
+// theme, so a theme comes back fresh. Built in the browser like the daily puzzle, solver-checked.
+(function (root) {
+  const E = root.WordEngine || require('./engine');
+  const G = root.LevelGen || require('./levelgen');
+  const D = root.Daily || require('./daily');
+
+  const c = (id, name, words, extra = {}) => ({ id, name, words, ...extra });
+  const THEMES = [
+    { id: 'sports', name: 'Sports Day', cats: [
+      c('ballgames', 'Ball Games', ['football', 'tennis', 'cricket', 'rugby', 'golf', 'volleyball', 'basketball', 'baseball', 'netball', 'handball']),
+      c('trackfield', 'Track & Field', ['sprint', 'hurdles', 'long jump', 'high jump', 'pole vault', 'javelin', 'discus', 'shot put', 'relay', 'marathon']),
+      c('pool', 'At the Pool', ['lane rope', 'goggles', 'swim cap', 'diving board', 'kickboard', 'armbands', 'lifeguard', 'deep end', 'flip-flops', 'locker']),
+      c('sportsgear', 'Sports Gear', ['racket', 'bat', 'helmet', 'shin pads', 'whistle', 'stopwatch', 'mouthguard', 'gloves', 'cleats', 'net']),
+      c('martial', 'Martial Arts', ['karate', 'judo', 'taekwondo', 'kung fu', 'aikido', 'jujitsu', 'kendo', 'sumo', 'capoeira', 'kickboxing'], { hard: true }),
+      c('wintersports', 'Winter Sports', ['skiing', 'curling', 'luge', 'bobsleigh', 'biathlon', 'snowboarding', 'ice hockey', 'figure skating', 'ski jump', 'skeleton']),
+      c('scorewords', 'Scoring Words', ['goal', 'try', 'ace', 'birdie', 'touchdown', 'home run', 'strike', 'love', 'deuce', 'wicket'], { hard: true }),
+      c('sidelines', 'On the Sidelines', ['coach', 'referee', 'umpire', 'mascot', 'cheerleader', 'substitute', 'physio', 'linesman', 'scoreboard', 'water bottle']),
+    ] },
+    { id: 'pizza', name: 'Pizza Night', cats: [
+      c('toppings', 'Pizza Toppings', ['pepperoni', 'mushroom', 'olive', 'anchovy', 'pineapple', 'ham', 'onion', 'jalapeño', 'sweetcorn', 'artichoke'], { clash: ['seasonings'] }),
+      c('pasta', 'Pasta Shapes', ['spaghetti', 'penne', 'fusilli', 'farfalle', 'rigatoni', 'linguine', 'macaroni', 'orzo', 'tagliatelle', 'ravioli']),
+      c('cheeses', 'Italian Cheeses', ['mozzarella', 'parmesan', 'ricotta', 'gorgonzola', 'mascarpone', 'pecorino', 'provolone', 'burrata', 'fontina', 'taleggio'], { hard: true }),
+      c('dolci', 'Italian Desserts', ['tiramisu', 'gelato', 'cannoli', 'panna cotta', 'biscotti', 'affogato', 'zabaglione', 'panettone', 'cassata', 'semifreddo']),
+      c('seasonings', 'Herbs & Seasonings', ['oregano', 'basil', 'garlic', 'rosemary', 'thyme', 'chili flakes', 'black pepper', 'sea salt', 'sage', 'parsley']),
+      c('italycities', 'Italian Cities', ['Rome', 'Venice', 'Florence', 'Milan', 'Naples', 'Turin', 'Bologna', 'Verona', 'Pisa', 'Genoa']),
+      c('pizzeria', 'In the Pizzeria', ['wood oven', 'pizza peel', 'dough ball', 'crust', 'slice', 'menu', 'pizza box', 'delivery', 'cutter wheel', 'apron']),
+      c('coffee', 'Coffee Drinks', ['espresso', 'cappuccino', 'latte', 'macchiato', 'mocha', 'americano', 'ristretto', 'cortado', 'flat white', 'lungo'], { hard: true }),
+    ] },
+    { id: 'movies', name: 'Movie Night', cats: [
+      c('genres', 'Film Genres', ['comedy', 'horror', 'western', 'thriller', 'musical', 'romance', 'documentary', 'sci-fi', 'fantasy', 'animation']),
+      c('cinema', 'At the Cinema', ['ticket', 'usher', 'trailer', 'screen', 'aisle seat', '3D glasses', 'credits', 'intermission', 'projector', 'box office']),
+      c('moviesnacks', 'Movie Snacks', ['popcorn', 'nachos', 'hot dog', 'pick and mix', 'soda', 'pretzel', 'licorice', 'chocolate', 'slushie', 'gummy bears']),
+      c('filmjobs', 'Film Jobs', ['director', 'producer', 'editor', 'stunt double', 'extra', 'screenwriter', 'camera operator', 'makeup artist', 'composer', 'casting agent']),
+      c('filmwords', 'Film Words', ['close-up', 'sequel', 'prequel', 'remake', 'cameo', 'plot twist', 'flashback', 'montage', 'blockbuster', 'cliffhanger'], { hard: true }),
+      c('monsters', 'Monsters', ['vampire', 'werewolf', 'zombie', 'mummy', 'ghost', 'alien', 'kraken', 'yeti', 'banshee', 'goblin']),
+      c('powers', 'Superpowers', ['flight', 'invisibility', 'telepathy', 'super strength', 'x-ray vision', 'teleporting', 'shape-shifting', 'time travel', 'super speed', 'healing']),
+      c('directors', 'Film Directors', ['Hitchcock', 'Spielberg', 'Kubrick', 'Scorsese', 'Tarantino', 'Kurosawa', 'Fellini', 'Coppola', 'Nolan', 'Bergman'], { hard: true }),
+    ] },
+    { id: 'roadtrip', name: 'Road Trip', cats: [
+      c('carparts', 'Car Parts', ['steering wheel', 'brake', 'clutch', 'wiper', 'headlight', 'bumper', 'mirror', 'seatbelt', 'horn', 'trunk']),
+      c('roadsigns', 'Road Signs', ['stop', 'yield', 'detour', 'one way', 'no entry', 'speed limit', 'roundabout', 'dead end', 'school zone', 'merge']),
+      c('cargames', 'Car Games', ['I spy', 'twenty questions', 'would you rather', 'punch buggy', 'alphabet game', 'license plates', 'rock paper scissors', 'sing-along', 'story chain', 'odd one out']),
+      c('diner', 'Motel & Diner', ['milkshake', 'jukebox', 'booth', 'waffle', 'neon sign', 'vacancy', 'room key', 'ice machine', 'pancakes', 'tip jar']),
+      c('states', 'US States', ['Texas', 'Ohio', 'Utah', 'Nevada', 'Oregon', 'Maine', 'Alaska', 'Idaho', 'Vermont', 'Kansas']),
+      c('landmarks', 'American Landmarks', ['Grand Canyon', 'Niagara Falls', 'Mount Rushmore', 'Golden Gate Bridge', 'Yellowstone', 'Statue of Liberty', 'Hoover Dam', 'Space Needle', 'the Alamo', 'Gateway Arch'], { hard: true }),
+      c('packing', 'Packing List', ['sunglasses', 'road map', 'phone charger', 'travel pillow', 'snacks', 'water bottle', 'blanket', 'playlist', 'sunscreen', 'first aid kit']),
+      c('vehicles', 'Kinds of Vehicle', ['camper van', 'convertible', 'pickup truck', 'minivan', 'motorbike', 'hatchback', 'limousine', 'sedan', 'tractor', 'tow truck']),
+    ] },
+    { id: 'rainyday', name: 'Rainy Day In', cats: [
+      c('boardgames', 'Board Games', ['chess', 'checkers', 'backgammon', 'dominoes', 'mahjong', 'go', 'ludo', 'snakes and ladders', 'mancala', "nine men's morris"]),
+      c('cardgames', 'Card Games', ['snap', 'rummy', 'poker', 'bridge', 'solitaire', 'go fish', 'war', 'whist', 'blackjack', 'old maid']),
+      c('crafts', 'Craft Supplies', ['glue', 'glitter', 'scissors', 'felt', 'pipe cleaner', 'googly eyes', 'ribbon', 'yarn', 'sequins', 'stickers']),
+      c('rainwords', 'Rainy Words', ['drizzle', 'downpour', 'puddle', 'umbrella', 'raincoat', 'rain boots', 'thunder', 'mist', 'rainbow', 'gutter']),
+      c('bakes', 'Things to Bake', ['cookies', 'brownies', 'banana bread', 'scones', 'cupcakes', 'flapjacks', 'muffins', 'shortbread', 'cinnamon rolls', 'apple pie']),
+      c('puzzles', 'Puzzles', ['jigsaw', 'crossword', 'sudoku', 'word search', 'riddle', 'maze', 'rebus', 'anagram', 'logic grid', 'tangram']),
+      c('blanket', 'Blanket Fort', ['pillow', 'duvet', 'fairy lights', 'cushion', 'flashlight', 'sleeping bag', 'beanbag', 'throw', 'hot water bottle', 'slippers']),
+      c('authors', 'Classic Authors', ['Austen', 'Dickens', 'Tolstoy', 'Brontë', 'Twain', 'Orwell', 'Hemingway', 'Woolf', 'Steinbeck', 'Tolkien'], { hard: true }),
+    ] },
+    { id: 'camping', name: 'Camping Weekend', cats: [
+      c('campgear', 'Campsite Gear', ['tent', 'lantern', 'camp stove', 'cooler', 'tent pegs', 'hammock', 'compass', 'pocketknife', 'mallet', 'groundsheet']),
+      c('trees', 'Trees', ['oak', 'pine', 'birch', 'maple', 'willow', 'cedar', 'ash', 'spruce', 'elm', 'beech']),
+      c('woodland', 'Woodland Animals', ['deer', 'fox', 'badger', 'squirrel', 'owl', 'hedgehog', 'raccoon', 'chipmunk', 'moose', 'beaver']),
+      c('campfood', 'Campfire Food', ["s'mores", 'marshmallows', 'hot dogs', 'baked beans', 'foil potatoes', 'corn on the cob', 'chili', 'bannock', 'kebabs', 'pancakes']),
+      c('knots', 'Knots', ['reef knot', 'bowline', 'clove hitch', 'sheet bend', 'figure eight', 'sheepshank', 'half hitch', 'slipknot', 'granny knot', 'timber hitch'], { hard: true }),
+      c('nightsky', 'Night Sky', ['Big Dipper', 'Orion', 'North Star', 'Milky Way', 'full moon', 'shooting star', 'Venus', 'crescent', 'constellation', 'aurora']),
+      c('trail', 'On the Trail', ['trailhead', 'switchback', 'summit', 'ridge', 'waterfall', 'creek', 'meadow', 'canyon', 'boulder', 'signpost']),
+      c('bugs', 'Bugs', ['mosquito', 'ant', 'beetle', 'firefly', 'moth', 'dragonfly', 'tick', 'ladybug', 'cricket', 'grasshopper']),
+    ] },
+    { id: 'wedding', name: 'Wedding Season', cats: [
+      c('weddingparty', 'Wedding Party', ['bride', 'groom', 'best man', 'bridesmaid', 'ring bearer', 'flower girl', 'usher', 'officiant', 'guest', 'photographer']),
+      c('weddingthings', 'Wedding Things', ['veil', 'bouquet', 'wedding rings', 'wedding cake', 'confetti', 'garter', 'tiara', 'vows', 'first dance', 'toast']),
+      c('anniversaries', 'Anniversary Gifts', ['paper', 'cotton', 'leather', 'tin', 'crystal', 'china', 'silver', 'pearl', 'ruby', 'gold'], { hard: true, clash: ['gems'] }),
+      c('weddingflowers', 'Flowers', ['rose', 'peony', 'lily', 'tulip', 'orchid', 'daisy', 'carnation', 'freesia', 'hydrangea', 'gardenia']),
+      c('dances', 'Dances', ['waltz', 'tango', 'foxtrot', 'salsa', 'cha-cha', 'swing', 'conga', 'rumba', 'polka', 'quickstep']),
+      c('honeymoon', 'Honeymoon Spots', ['Paris', 'Bali', 'Maldives', 'Santorini', 'Hawaii', 'Venice', 'Fiji', 'Seychelles', 'Tahiti', 'Amalfi']),
+      c('dress', 'Dress Words', ['lace', 'satin', 'silk', 'tulle', 'chiffon', 'sequin', 'train', 'bodice', 'corset', 'hem']),
+      c('gems', 'Gemstones', ['diamond', 'sapphire', 'emerald', 'opal', 'amethyst', 'topaz', 'garnet', 'turquoise', 'aquamarine', 'jade']),
+    ] },
+    { id: 'world', name: 'Around the World', cats: [
+      c('capitals', 'Capital Cities', ['Tokyo', 'Cairo', 'Lima', 'Oslo', 'Nairobi', 'Ottawa', 'Canberra', 'Madrid', 'Hanoi', 'Dublin'], { hard: true }),
+      c('currencies', 'Currencies', ['dollar', 'euro', 'yen', 'pound', 'rupee', 'peso', 'franc', 'krona', 'rand', 'won'], { hard: true }),
+      c('languages', 'Languages', ['Spanish', 'Swahili', 'Hindi', 'Mandarin', 'Portuguese', 'Arabic', 'Japanese', 'Tagalog', 'Welsh', 'Greek']),
+      c('greetings', 'Greetings', ['hello', 'bonjour', 'hola', 'ciao', 'namaste', 'konnichiwa', 'jambo', 'aloha', "g'day", 'salaam']),
+      c('dishes', 'World Dishes', ['sushi', 'paella', 'tacos', 'curry', 'pho', 'goulash', 'kimchi', 'pierogi', 'couscous', 'falafel']),
+      c('rivers', 'Great Rivers', ['Nile', 'Amazon', 'Danube', 'Ganges', 'Thames', 'Yangtze', 'Mississippi', 'Rhine', 'Volga', 'Mekong'], { hard: true }),
+      c('wonders', 'Wonders', ['Taj Mahal', 'Great Wall', 'Machu Picchu', 'Petra', 'Colosseum', 'Stonehenge', 'Acropolis', 'Angkor Wat', 'Eiffel Tower', 'Chichen Itza']),
+      c('travel', 'Travel Things', ['passport', 'boarding pass', 'suitcase', 'visa', 'jet lag', 'customs', 'layover', 'souvenir', 'phrasebook', 'plug adapter']),
+    ] },
+    { id: 'gardenparty', name: 'Garden Party', cats: [
+      c('lawngames', 'Lawn Games', ['croquet', 'boules', 'cornhole', 'ring toss', 'sack race', 'egg and spoon', 'badminton', 'frisbee', 'tug of war', 'horseshoes']),
+      c('sandwiches', 'Sandwiches', ['cucumber', 'egg salad', 'BLT', 'club', 'coronation chicken', 'ham and mustard', 'smoked salmon', 'cheese and pickle', 'PB&J', 'Reuben']),
+      c('summerdrinks', 'Summer Drinks', ['lemonade', 'iced tea', 'punch', 'elderflower cordial', 'sangria', 'spritzer', 'smoothie', 'mojito', 'root beer float', 'cold brew']),
+      c('gardenbirds', 'Garden Birds', ['robin', 'blackbird', 'wren', 'sparrow', 'blue tit', 'finch', 'thrush', 'starling', 'magpie', 'woodpecker']),
+      c('gardentools', 'Garden Tools', ['rake', 'spade', 'hoe', 'trowel', 'shears', 'watering can', 'wheelbarrow', 'hose', 'pruners', 'lawnmower']),
+      c('partythings', 'Party Things', ['bunting', 'gazebo', 'picnic blanket', 'string lights', 'paper plates', 'cool box', 'parasol', 'deck chair', 'napkins', 'balloons']),
+      c('berries', 'Berries', ['strawberry', 'raspberry', 'blueberry', 'blackberry', 'gooseberry', 'cranberry', 'elderberry', 'mulberry', 'redcurrant', 'boysenberry']),
+      c('cottageflowers', 'Cottage Flowers', ['foxglove', 'hollyhock', 'lupin', 'delphinium', 'sweet pea', 'lavender', 'cosmos', 'snapdragon', 'larkspur', 'phlox'], { hard: true }),
+    ] },
+    { id: 'festival', name: 'Music Festival', cats: [
+      c('instruments', 'Instruments', ['guitar', 'drums', 'bass', 'keyboard', 'violin', 'saxophone', 'trumpet', 'banjo', 'harmonica', 'ukulele']),
+      c('musicgenres', 'Music Genres', ['rock', 'jazz', 'reggae', 'hip hop', 'country', 'punk', 'disco', 'folk', 'techno', 'blues']),
+      c('festkit', 'Festival Kit', ['wristband', 'poncho', 'rain boots', 'face glitter', 'flag', 'earplugs', 'power bank', 'bucket hat', 'camp chair', 'sunscreen']),
+      c('onstage', 'On Stage', ['microphone', 'amplifier', 'setlist', 'spotlight', 'encore', 'roadie', 'soundcheck', 'headliner', 'backstage', 'fog machine']),
+      c('musicwords', 'Music Words', ['tempo', 'chorus', 'verse', 'bridge', 'riff', 'harmony', 'melody', 'octave', 'crescendo', 'falsetto'], { hard: true }),
+      c('dancemoves', 'Dance Moves', ['moonwalk', 'the robot', 'the twist', 'the floss', 'the worm', 'shuffle', 'running man', 'the sprinkler', 'the dab', 'headbang']),
+      c('festfood', 'Festival Food', ['burrito', 'noodles', 'churros', 'falafel wrap', 'pizza slice', 'fries', 'doughnut', 'crepes', 'bao', 'corn dog']),
+      c('composers', 'Composers', ['Mozart', 'Bach', 'Beethoven', 'Chopin', 'Vivaldi', 'Handel', 'Haydn', 'Brahms', 'Verdi', 'Puccini'], { hard: true }),
+    ] },
+    { id: 'school', name: 'Back to School', cats: [
+      c('subjects', 'School Subjects', ['math', 'history', 'science', 'art', 'music', 'geography', 'English', 'biology', 'chemistry', 'PE']),
+      c('pencilcase', 'Pencil Case', ['pencil', 'eraser', 'ruler', 'sharpener', 'highlighter', 'pen', 'glue stick', 'protractor', 'compass', 'calculator']),
+      c('schoolplaces', 'Around School', ['classroom', 'library', 'gym', 'cafeteria', 'playground', 'hall', 'office', 'lab', 'locker room', 'staff room']),
+      c('schoolpeople', 'School People', ['teacher', 'principal', 'janitor', 'nurse', 'coach', 'librarian', 'counselor', 'student', 'substitute', 'crossing guard']),
+      c('shapes', 'Shapes', ['circle', 'square', 'triangle', 'hexagon', 'oval', 'pentagon', 'rhombus', 'octagon', 'trapezoid', 'star']),
+      c('grammar', 'Grammar Words', ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction', 'syllable', 'comma', 'apostrophe'], { hard: true }),
+      c('solarsystem', 'Solar System', ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Neptune', 'Sun', 'Moon', 'asteroid', 'comet']),
+      c('lunchbox', 'Lunchbox', ['sandwich', 'apple', 'juice box', 'crackers', 'yogurt', 'carrot sticks', 'granola bar', 'cheese stick', 'grapes', 'cookie']),
+    ] },
+    { id: 'petshow', name: 'Pet Show', cats: [
+      c('dogbreeds', 'Dog Breeds', ['poodle', 'beagle', 'labrador', 'dachshund', 'collie', 'pug', 'corgi', 'husky', 'terrier', 'boxer']),
+      c('catbreeds', 'Cat Breeds', ['Siamese', 'Persian', 'Maine Coon', 'Sphynx', 'Bengal', 'Ragdoll', 'Burmese', 'Manx', 'Abyssinian', 'Russian Blue'], { hard: true }),
+      c('petsupplies', 'Pet Supplies', ['leash', 'collar', 'kibble', 'litter box', 'scratching post', 'chew toy', 'fish bowl', 'hamster wheel', 'pet bed', 'grooming brush']),
+      c('smallpets', 'Small Pets', ['hamster', 'gerbil', 'guinea pig', 'ferret', 'mouse', 'chinchilla', 'rat', 'hedgehog', 'degu', 'sugar glider']),
+      c('petnames', 'Pet Names', ['Max', 'Bella', 'Luna', 'Charlie', 'Daisy', 'Milo', 'Coco', 'Buddy', 'Rocky', 'Lola']),
+      c('tricks', 'Tricks', ['sit', 'stay', 'roll over', 'fetch', 'shake paws', 'play dead', 'beg', 'spin', 'high five', 'heel']),
+      c('farm', 'Farm Animals', ['cow', 'sheep', 'goat', 'pig', 'horse', 'donkey', 'chicken', 'duck', 'llama', 'alpaca']),
+      c('petbirds', 'Pet Birds', ['parrot', 'budgie', 'canary', 'cockatiel', 'lovebird', 'zebra finch', 'cockatoo', 'macaw', 'parakeet', 'myna'], { hard: true }),
+    ] },
+  ];
+  // clashes go both ways
+  for (const t of THEMES) for (const k of t.cats) for (const o of k.clash || []) {
+    const other = t.cats.find((x) => x.id === o);
+    if (other && !(other.clash || []).includes(k.id)) other.clash = [...(other.clash || []), k.id];
+  }
+
+  // the Monday that starts the week holding `d`, as a day key; weeks count from a fixed Monday
+  const weekKey = (d = new Date()) => D.dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)));
+  const weekNumber = (key) => Math.round((D.dayNumber(key) - D.dayNumber('2026-12-28')) / 7);
+  const themeFor = (key) => { const w = weekNumber(key); return THEMES[((w % THEMES.length) + THEMES.length) % THEMES.length]; };
+  // three steps up: a warm-up, a middle and a harder finish (mid-campaign rules, like the daily)
+  const STEPS = [[12, 20], [21, 25], [32, 30]];
+  const LEVELS = STEPS.length;
+
+  const cache = {};
+  function level(key = weekKey(), i = 0) {
+    const id = key + '#' + i;
+    if (cache[id]) return cache[id];
+    const t = themeFor(key), w = weekNumber(key);
+    const rng = E.rngFrom((w + 1000) * 2246822519);
+    const used = {};
+    // the earlier steps of this week take their categories first, so the three levels differ
+    let out = null;
+    for (let s = 0; s <= i; s++) {
+      const [si, n] = STEPS[s];
+      const sp = G.spec(si, 60);
+      for (let attempt = 0; attempt < 6 && !out; attempt++) {
+        const chosen = G.pickWords(G.pickCats(t, sp.cats, used, rng, n), sp.sizes, rng, n);
+        if (s < i) break; // only the categories matter for the earlier steps
+        const best = G.bestDeal(chosen, sp, (w + 1000) * 1000 + s * 100 + attempt * 20, 20, 40000);
+        if (best) out = { n: 'weekly', weekly: key, step: i, theme: t.id, themeName: t.name, ...best.lvl };
+      }
+    }
+    return (cache[id] = out);
+  }
+
+  const ready = (key, i) => !!cache[key + '#' + i];
+  const api = { THEMES, LEVELS, weekKey, weekNumber, themeFor, level, ready };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Weekly = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 // Trip postcards: an ink drawing per chapter, built from 10 pieces. Each level won draws one piece.
 // Postcards.svg(chapterId, done[10], newIndex (the piece to animate, or -1), locked) -> SVG string (viewBox 300 x 200).
 (function (root) {
@@ -1376,7 +1566,7 @@ const isDev = () => /[?&]dev\b/.test(location.search);
 // before the page loads and stores every update; in a browser it lives in localStorage.
 const SAVE_KEY = 'kindred.save.v1';
 const Save = (() => {
-  const fresh = () => ({ v: 1, unlocked: 1, done: {}, sinceAd: 0, lastAd: 0, noads: false, hintsUsed: 0, settings: { sound: true, haptics: true, xl: false }, seen: {} });
+  const fresh = () => ({ v: 1, unlocked: 1, done: {}, sinceAd: 0, lastAd: 0, noads: false, hintsUsed: 0, settings: { sound: true, haptics: true, xl: false, remind: false, remindHour: 18 }, seen: {} });
   let data = null;
   return {
     get() {
@@ -1390,6 +1580,7 @@ const Save = (() => {
       data.seen = obj(data.seen) || {};
       data.done = obj(data.done) || {};
       if (data.daily !== undefined && !obj(data.daily)) data.daily = {};
+      if (data.weekly !== undefined && !obj(data.weekly)) data.weekly = {};
       data.unlocked = Math.max(1, Number.isFinite(+data.unlocked) ? Math.floor(+data.unlocked) : 1);
       return data;
     },
@@ -1408,6 +1599,8 @@ const Save = (() => {
       for (const k of Object.keys(other.done || {})) mine.done[k] = true;
       mine.daily = mine.daily || {};
       for (const [k, v] of Object.entries(other.daily || {})) mine.daily[k] = Math.max(v, mine.daily[k] ?? -1);
+      mine.weekly = mine.weekly || {};
+      for (const [k, v] of Object.entries(other.weekly || {})) if (Array.isArray(v)) mine.weekly[k] = Array.from({ length: Weekly.LEVELS }, (_, i) => (v[i] == null && (mine.weekly[k] || [])[i] == null ? null : Math.max(v[i] ?? -1, (mine.weekly[k] || [])[i] ?? -1)));
       if (JSON.stringify(mine) === before) return false;
       this.write();
       return true;
@@ -1434,7 +1627,7 @@ const Native = {
 window.KindredNative = {
   adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason }); },
   pause() { Sound.pause(); },
-  resume() { Sound.resume(); },
+  resume() { Sound.resume(); Reminder.sync(); },
   entitlements(owned) { const sv = Save.get(); const had = sv.noads; sv.noads = owned.includes('noads'); if (had !== sv.noads) { Save.write(); if (Game.level) Game.render(); } syncSettings(); },
   purchaseResult(product, ok, message) {
     if (ok && product === 'noads') { Save.get().noads = true; Save.write(); toast('Ads removed. Thank you!'); if (Game.level) Game.render(); }
@@ -1442,6 +1635,26 @@ window.KindredNative = {
     syncSettings(); track(ok ? 'purchase_done' : 'purchase_failed', { product });
   },
   price(product, text) { if (product === 'noads') { window.__KINDRED_PRICE__ = text; syncSettings(); } },
+  // Neutral age screen, asked once before any ad (the app sends this until it has an answer).
+  // No year is suggested and no hint is given about what an answer changes; only under-13 or not is sent.
+  askAge() {
+    const sel = $('ageYear');
+    if (sel.options.length < 2) for (let y = new Date().getFullYear(), k = y - 100; y >= k; y--) sel.add(new Option(String(y), String(y)));
+    sel.onchange = () => { $('ageDone').disabled = !sel.value; };
+    $('ageDone').onclick = () => {
+      if (!sel.value) return;
+      const child = +sel.value >= new Date().getFullYear() - 13; // could still be 12: counts as under 13
+      Native.post('age', { child });
+      sheet('ageBg', false);
+      track('age_gate', {});
+    };
+    sheet('ageBg', true);
+  },
+  // answer to the notification permission prompt
+  reminderPermission(granted) {
+    if (granted) { const sv = Save.get(); toast(`We'll remind you around ${fmtHour(sv.settings.remindHour)}.`); Reminder.sync(); }
+    else { Save.get().settings.remind = false; Save.write(); syncSettings(); toast('Notifications are off for Kindred. You can allow them in iPhone Settings.'); }
+  },
   privacyOptions(required) { $('adPrivacyBtn').hidden = !required; },
   cloudSave(raw) { if (Save.merge(raw)) { toast('Synced with your other devices'); if ($('title').classList.contains('show')) renderTitle(); } },
 };
@@ -1512,9 +1725,20 @@ const Game = {
     show('game');
     this.layout(); this.render(true); this.coach();
     const sv0 = Save.get();
-    track('level_start', { level: lv.daily ? 'daily' : n, day: lv.daily, replay: lv.daily ? (sv0.daily || {})[lv.daily] != null : !!sv0.done[n] });
+    track('level_start', { level: lv.daily ? 'daily' : lv.weekly ? 'weekly' : n, day: lv.daily || lv.weekly, step: lv.weekly ? lv.step + 1 : undefined, replay: lv.daily ? (sv0.daily || {})[lv.daily] != null : lv.weekly ? ((sv0.weekly || {})[lv.weekly] || [])[lv.step] != null : !!sv0.done[n] });
   },
   isDaily() { return !!(this.level && this.level.daily); },
+  isWeekly() { return !!(this.level && this.level.weekly); },
+  // the first level of this week's trip not yet stamped (null once all three are)
+  weeklyStep(sv = Save.get(), key = Weekly.weekKey()) { const got = (sv.weekly || {})[key] || []; for (let i = 0; i < Weekly.LEVELS; i++) if (got[i] == null) return i; return null; },
+  async startWeekly(step = this.weeklyStep()) {
+    const key = Weekly.weekKey();
+    if (step == null) return toast(`All ${Weekly.LEVELS} stamped! A new trip comes on Monday.`);
+    if (!Weekly.ready(key, step)) { toast('Dealing the cards…'); await new Promise((r) => setTimeout(r, 60)); }
+    const lv = Weekly.level(key, step);
+    if (!lv) return toast('No weekly trip right now. Try again later.');
+    return this.start(lv);
+  },
   startDaily() {
     const lv = Daily.level();
     if (!lv) return toast('No daily puzzle today. Try again later.');
@@ -1525,6 +1749,7 @@ const Game = {
     const n = this.level.n;
     const sl = this.slips ? ` · ${this.slips} slip${this.slips > 1 ? 's' : ''}` : '';
     if (this.isDaily()) { $('lvTitle').innerHTML = `Daily puzzle<small>${prettyDay(this.level.daily)} · ${this.level.cats.length} categories${sl}</small>`; return; }
+    if (this.isWeekly()) { $('lvTitle').innerHTML = `${this.level.themeName}<small>Weekly trip · ${this.level.step + 1} of ${Weekly.LEVELS} · ${this.level.cats.length} categories${sl}</small>`; return; }
     const ch = chapterOf(n);
     $('lvTitle').innerHTML = `${ch.name}<small>Level ${n} · ${this.level.cats.length} categories${sl}</small>`;
   },
@@ -1696,7 +1921,7 @@ const Game = {
   },
 
   // ads (rewarded help, between-level ads) only once the player has won level ADS_FROM_LEVEL
-  adsOn() { return this.isDaily() ? Save.get().unlocked > ADS_FROM_LEVEL : this.level && this.level.n > ADS_FROM_LEVEL; },
+  adsOn() { return this.isDaily() || this.isWeekly() ? Save.get().unlocked > ADS_FROM_LEVEL : this.level && this.level.n > ADS_FROM_LEVEL; },
   helpCostsAd() { return this.level && this.adsOn() && !freeHelp(); },
 
   // ---- input ----
@@ -1867,7 +2092,7 @@ const Game = {
     Sound.play('undo'); haptic('select');
     this.render();
   },
-  restart() { if (this.isDaily()) this.startDaily(); else this.start(this.level.n); },
+  restart() { if (this.isDaily()) this.startDaily(); else if (this.isWeekly()) this.start(this.level); else this.start(this.level.n); },
 
   // ---- help ----
   async hint() {
@@ -1970,6 +2195,7 @@ const Game = {
   // ---- win ----
   async win() {
     if (this.isDaily()) return this.winDaily();
+    if (this.isWeekly()) return this.winWeekly();
     const n = this.level.n, sv = Save.get();
     const firstTime = !sv.done[n];
     const tier = this.slips === 0 ? 2 : this.slips <= 2 ? 1 : 0; // gold, silver, plain
@@ -1994,7 +2220,7 @@ const Game = {
     const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
     $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
-    $('shareBtn').hidden = true;
+    $('shareBtn').hidden = true; $('remindBtn').hidden = true;
     $('nextBtn').textContent = n >= PACK.levels.length ? 'Back to trips' : got === 10 && firstTime && idx === 9 ? 'Next trip' : 'Next level';
     if (n === 6 && !sv.reviewAsked) { sv.reviewAsked = true; Save.write(); Native.post('requestReview'); }
     sheet('winBg', true);
@@ -2018,11 +2244,47 @@ const Game = {
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
     $('nextBtn').textContent = 'Continue the trips';
     $('shareBtn').hidden = false; this.shareText = dailyShareText(sv, key, tier, this.slips, k);
+    $('remindBtn').hidden = !!(sv.settings.remind || sv.seen.remindOffer); if (!sv.seen.remindOffer) { sv.seen.remindOffer = 1; Save.write(); }
+    Reminder.sync();
+    sheet('winBg', true);
+  },
+  winWeekly() {
+    const sv = Save.get(), key = this.level.weekly, step = this.level.step;
+    const tier = this.slips === 0 ? 2 : this.slips <= 2 ? 1 : 0;
+    sv.weekly = sv.weekly || {};
+    const got = sv.weekly[key] = Array.from({ length: Weekly.LEVELS }, (_, i) => (sv.weekly[key] || [])[i] ?? null);
+    const first = got[step] == null;
+    got[step] = Math.max(tier, got[step] ?? -1);
+    const all = got.every((t) => t != null);
+    if (sv.unlocked > ADS_FROM_LEVEL) sv.sinceAd = (sv.sinceAd || 0) + 1;
+    Save.write();
+    track('level_win', { level: 'weekly', day: key, step: step + 1, theme: this.level.theme, slips: this.slips, hints: this.hints, rewinds: this.rewinds, stamp: ['plain', 'silver', 'gold'][tier],
+      secs: Math.round((Date.now() - this.t0) / 1000), _value: Math.round((Date.now() - this.t0) / 1000) });
+    if (all && first) track('weekly_done', { day: key, theme: this.level.theme });
+    Sound.play('win'); haptic('win');
+    $('winTitle').textContent = all ? `${this.level.themeName}: trip done!` : `${this.level.themeName}: ${got.filter((t) => t != null).length} of ${Weekly.LEVELS}`; replay($('winTitle'));
+    const trips = Object.values(sv.weekly).filter((a) => Array.isArray(a) && a.every((t) => t != null)).length;
+    $('winCard').innerHTML = `<div class="dweek" style="grid-template-columns:repeat(${Weekly.LEVELS},1fr)">${got.map((t, i) => `<div class="dday${i === step ? ' today' : ''}"><span>Level ${i + 1}</span><i class="tier ${t == null ? 'none' : 't' + t}"></i></div>`).join('')}</div><div class="cap"><b>${all ? `${trips} weekly trip${trips === 1 ? '' : 's'} stamped` : 'New theme every Monday'}</b><span>${all ? 'New theme Monday' : `${Weekly.LEVELS - got.filter((t) => t != null).length} to go`}</span></div>`;
+    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}`, 'Gold stamp · no slips!'][tier];
+    const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
+    $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
+    $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
+    $('shareBtn').hidden = true; $('remindBtn').hidden = true;
+    this.nextWeekly = this.weeklyStep(sv, key);
+    $('nextBtn').textContent = this.nextWeekly != null ? 'Next weekly level' : 'Continue the trips';
     sheet('winBg', true);
   },
   async next() {
     sheet('winBg', false);
-    const sv = Save.get(), wasDaily = this.isDaily(), n = wasDaily ? Math.min(sv.unlocked, PACK.levels.length) - 1 : this.level.n;
+    if (this.isWeekly() && this.nextWeekly != null && this.level.weekly === Weekly.weekKey()) {
+      const sv = Save.get();
+      if (this.adsOn() && !sv.noads && sv.sinceAd >= AD_EVERY && Date.now() - (sv.lastAd || 0) >= AD_GAP_MS) {
+        const r = await Native.interstitial('between_levels');
+        if (r.ok) { sv.sinceAd = 0; sv.lastAd = Date.now(); Save.write(); }
+      }
+      return this.startWeekly(this.nextWeekly);
+    }
+    const sv = Save.get(), wasDaily = this.isDaily() || this.isWeekly(), n = wasDaily ? Math.min(sv.unlocked, PACK.levels.length) - 1 : this.level.n;
     if (this.adsOn() && !sv.noads && sv.sinceAd >= AD_EVERY && Date.now() - (sv.lastAd || 0) >= AD_GAP_MS) {
       const r = await Native.interstitial('between_levels');
       if (r.ok) { sv.sinceAd = 0; sv.lastAd = Date.now(); Save.write(); }
@@ -2052,6 +2314,37 @@ function shareResult(text) {
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard'), () => toast(text));
   else toast(text);
 }
+// ==== daily reminder ===========================================================================
+// Opt-in only (offered once on the daily win sheet, and in Settings). The game hands the app the
+// next 7 days of one-off notes at the player's chosen hour, skipping a day whose puzzle is already
+// solved, so the text can mention the streak and a solved day never nags. Re-sent on every launch,
+// resume and daily win.
+const Reminder = {
+  plan(sv, now = new Date()) {
+    if (!sv.settings.remind) return [];
+    const hour = Math.max(0, Math.min(23, Math.floor(+sv.settings.remindHour) || 18));
+    const daily = sv.daily || {}, out = [];
+    let k = Daily.streak(Object.keys(daily), Daily.dayKey(now));
+    for (let i = 0; i < 7; i++) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, hour, 0, 0);
+      const key = Daily.dayKey(at);
+      if (at <= now || daily[key] != null) continue;
+      // the streak still alive on that morning if every day before it gets solved
+      const run = i === 0 ? k : Daily.streak([...Object.keys(daily), ...Array.from({ length: i }, (_, j) => Daily.dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + j)))], Daily.dayKey(new Date(at.getFullYear(), at.getMonth(), at.getDate() - 1)));
+      const body = run >= 2 ? `Keep your ${run}-day streak going. Today's puzzle is waiting.` : "Today's daily puzzle is ready. A few minutes, one stamp.";
+      out.push({ at: Math.floor(at.getTime() / 1000), title: 'Kindred', body });
+    }
+    return out;
+  },
+  sync() { Native.post('reminders', { items: this.plan(Save.get()) }); },
+  // turn on: ask the system once (app), remember the hour the player is here now
+  enable() {
+    const sv = Save.get(); sv.settings.remind = true; sv.settings.remindHour = new Date().getHours(); Save.write(); syncSettings();
+    track('reminder_on', { hour: sv.settings.remindHour });
+    if (Native.has) Native.post('reminderPermission'); else { toast(`(test) reminder at ${sv.settings.remindHour}:00`); this.sync(); }
+  },
+  disable() { const sv = Save.get(); sv.settings.remind = false; Save.write(); syncSettings(); this.sync(); track('reminder_off', {}); },
+};
 function dailyCard(sv, k) {
   const today = new Date();
   const cells = [];
@@ -2073,7 +2366,13 @@ function renderTitle() {
   const dailyOpen = sv.unlocked > DAILY_FROM || isDev();
   $('dailyBtn').disabled = !dailyOpen;
   if (!dailyOpen) $('dailySub').textContent = `Unlocks after level ${DAILY_FROM}`;
-  else $('dailySub').textContent = dd != null ? `Solved today${k >= 2 ? ` · ${k}-day streak` : ''}. New one tomorrow.` : k >= 1 ? `Keep your ${k}-day streak going` : `${prettyDay(dk)}`;
+  else $('dailySub').textContent = dd != null ? `Solved${k >= 2 ? ` · ${k}-day streak` : ' today'}` : k >= 1 ? `Keep your ${k}-day streak` : `${prettyDay(dk)}`;
+  $('weeklyBtn').disabled = !dailyOpen;
+  if (!dailyOpen) $('weeklySub').textContent = `Unlocks after level ${DAILY_FROM}`;
+  else {
+    const wk = Weekly.weekKey(), step = Game.weeklyStep(sv, wk), th = Weekly.themeFor(wk);
+    $('weeklySub').textContent = step == null ? `${th.name}: done! New trip Monday` : `${th.name} · ${step} of ${Weekly.LEVELS}`;
+  }
   $('playSub').textContent = allDone ? 'Every trip finished. More on the way!' : `${chapterOf(n).name} · Level ${n}`;
   const fan = $('fan');
   if (!fan.childElementCount) {
@@ -2105,8 +2404,10 @@ function renderTrips() {
   });
   list.querySelectorAll('.lv').forEach((b) => b.addEventListener('click', () => Game.start(+b.dataset.n)));
 }
+const fmtHour = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? 'AM' : 'PM'}`;
 function syncSettings() {
   const sv = Save.get();
+  $('remindSub').textContent = sv.settings.remind ? `Around ${fmtHour(sv.settings.remindHour)}, only if you haven't played it yet.` : "One note a day, only if you haven't played it yet.";
   document.querySelectorAll('[data-set]').forEach((b) => { const on = !!sv.settings[b.dataset.set]; b.classList.toggle('on', on); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); });
   document.body.classList.toggle('xl', !!sv.settings.xl);
   $('noadsRow').hidden = sv.noads;
@@ -2115,11 +2416,14 @@ function syncSettings() {
 }
 
 document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => {
-  const sv = Save.get(); sv.settings[b.dataset.set] = !sv.settings[b.dataset.set]; Save.write(); syncSettings();
+  const sv = Save.get();
+  if (b.dataset.set === 'remind') return sv.settings.remind ? Reminder.disable() : Reminder.enable();
+  sv.settings[b.dataset.set] = !sv.settings[b.dataset.set]; Save.write(); syncSettings();
   if (b.dataset.set === 'xl' && Game.level) { for (const el of Game.els.values()) el.remove(); Game.els.clear(); Game.layout(); Game.render(true); }
 }));
 $('playBtn').addEventListener('click', () => { Sound.unlock(); const sv = Save.get(); Game.start(Math.min(sv.unlocked, PACK.levels.length)); });
 $('dailyBtn').addEventListener('click', () => { Sound.unlock(); Game.startDaily(); });
+$('weeklyBtn').addEventListener('click', () => { Sound.unlock(); Game.startWeekly(); });
 $('tripsBtn').addEventListener('click', () => { Sound.unlock(); renderTrips(); show('trips'); });
 document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { renderTitle(); show('title'); }));
 $('homeBtn').addEventListener('click', () => { Game.level = null; renderTitle(); show('title'); });
@@ -2138,6 +2442,7 @@ document.querySelectorAll('[data-link]').forEach((a) => a.addEventListener('clic
 }));
 $('nextBtn').addEventListener('click', () => Game.next());
 $('table').addEventListener('pointerdown', (e) => { if (e.target === $('table')) Game.deselect(); });
+$('remindBtn').addEventListener('click', () => { $('remindBtn').hidden = true; Reminder.enable(); });
 $('shareBtn').addEventListener('click', () => shareResult(Game.shareText || ''));
 $('winHome').addEventListener('click', () => { sheet('winBg', false); Game.level = null; renderTitle(); show('title'); });
 $('stuckUndo').addEventListener('click', () => { sheet('stuckBg', false); Game.rewind(); });
@@ -2156,6 +2461,7 @@ show('title');
 // First launch: straight into level 1 (the coach explains the rest), so a new player is playing within a second.
 if (!navigator.webdriver && !Object.keys(Save.get().done || {}).length && !Object.keys(Save.get().daily || {}).length) Game.start(1);
 Native.post('ready');
+Reminder.sync();
 track('app_open');
 // test hooks
 window.__kindred = { Game, Save, E, PACK };
