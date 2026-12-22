@@ -81,11 +81,17 @@
     P('merlin', 'Merlin', 'shiba', 'epic', 'clairvoyance', { acc: 'wizard', fur: '#3d3540', light: '#f1dcbc', eyes: 'sleepy', mouth: 'smug', beard: true, tilt: -5 }),
     // Red husky with brown eyes closed in a grin, bopping (Clover is the grey one with blue eyes).
     P('dj', 'DJ Woofles', 'husky', 'epic', 'dropthebeat', { acc: 'headphones', fur: '#b35e33', eyes: 'happy', mouth: 'grin', tilt: 9 }),
+    // Boomer: the class clown in a sideways cap. Bass Drop (the middle 4x4) came off DJ Woofles in Dec 2026.
+    P('boomer', 'Boomer', 'frenchie', 'epic', 'bassdrop', { acc: 'cap', fur: '#d9a46a', dark: '#8a5a33', light: '#f6e3c8', eyes: 'happy', mouth: 'grin', tilt: -8 }),
+    // Bijou: the groomer's pride, fresh from the salon. Trim clears the outer edge.
+    P('bijou', 'Bijou', 'poodle', 'epic', 'trim', { acc: 'bow', fur: '#f4f0f6', light: '#ffffff', eyes: 'lashes', mouth: 'smug', tilt: 7 }),
 
     // A lion-maned sun dog (Muffin is the plain golden).
     P('sunny', 'Sunny', 'golden', 'legendary', 'guardian', { acc: 'crown', fur: '#f6ad2a', light: '#ffe6a0', mane: true, eyes: 'sparkle', mouth: 'grin', aura: true, tilt: -4 }),
     // Midnight-indigo samoyed full of stars (Marshmallow is the white one).
     P('cosmo', 'Cosmo', 'samoyed', 'legendary', 'bigbang', { acc: 'halo', fur: '#5a55c4', light: '#c7c2ff', aura: true, stars: true, eyes: 'sparkle', mouth: 'small', tilt: 5 }),
+    // Skippy: a Jack Russell who never stops bouncing. Hopscotch clears every other square.
+    P('skippy', 'Skippy', 'jackrussell', 'legendary', 'hopscotch', { acc: 'propeller', dark: '#3b3036', aura: true, eyes: 'sparkle', mouth: 'pant', tilt: 9 }),
 
     // Limited pups: only from an event (event.js), never from the Pup-a-Matic. `limited` names the event.
     // Flurry: a Saint Bernard in a knit hat and scarf, the winter 2026 event pup.
@@ -312,6 +318,16 @@
         `<path d="M46 14 C49 18 50 21 50 24 M60 11 V22 M74 14 C71 18 70 21 70 24" stroke="#b8303a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
         `<path d="M38 26.5 v3 M44 25 v3 M50 24 v3 M56 23.5 v3 M62 23.5 v3 M68 24 v3 M74 25 v3 M80 26 v3" stroke="#d8cdbd" stroke-width="1.4" stroke-linecap="round"/>` +
         `<circle cx="60" cy="10" r="5.8" fill="#ffffff" stroke="#c9bfae" stroke-width="1.4"/><circle cx="58.2" cy="8.2" r="1.8" fill="#fff" opacity=".9"/>`;
+      case 'cap': return `<g stroke="#1b3a6b" stroke-width="1.6" stroke-linejoin="round"><path d="M80 25 C89 21 99 22 105 27 C98 30 89 30 80 29 Z" fill="#2f6fd0"/>` +
+        `<path d="M36 28 C36 8 84 8 84 28 Z" fill="#3f8fe0"/><path d="M60 9 C56 14 55 22 56 27 M60 9 C64 14 65 22 64 27" fill="none" stroke="#2f6fd0"/></g>` +
+        `<path d="M37 25 C50 21 70 21 83 25" stroke="#ffd04a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="60" cy="9" r="2.6" fill="#ffd04a" stroke="#c99a12" stroke-width="1"/>`;
+      case 'bow': return `<g stroke="#c23d6e" stroke-width="1.6" stroke-linejoin="round"><path d="M72 19 C63 5 53 12 56 21 C59 29 68 25 72 19 Z" fill="#ff7aa8"/>` +
+        `<path d="M72 19 C81 5 91 12 88 21 C85 29 76 25 72 19 Z" fill="#ff7aa8"/><circle cx="72" cy="19" r="4.4" fill="#ff5f95"/></g>` +
+        `<path d="M60 14 C62 17 64 19 67 20 M84 14 C82 17 80 19 77 20" stroke="#ffc2d8" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+      case 'propeller': return `<g stroke="#3a2a6e" stroke-width="1.6" stroke-linejoin="round"><path d="M37 28 C37 9 83 9 83 28 Z" fill="#ffd04a"/>` +
+        `<path d="M37 28 C37 15 46 11 53 10 L56 28 Z" fill="#ff5f7e"/><path d="M83 28 C83 15 74 11 67 10 L64 28 Z" fill="#62bdff"/>` +
+        `<path d="M60 10 V3" stroke-width="2.4"/><path d="M60 3 C54 -1 45 0 44 3 C45 6 54 6 60 3 Z" fill="#7ee0a0"/><path d="M60 3 C66 -1 75 0 76 3 C75 6 66 6 60 3 Z" fill="#c38cff"/></g>` +
+        `<circle cx="60" cy="3" r="2.2" fill="#ffffff" stroke="#3a2a6e" stroke-width="1.2"/>`;
       case 'halo': return `<ellipse cx="60" cy="8" rx="20" ry="5" fill="none" stroke="#ffe680" stroke-width="4"/>`;
       default: return '';
     }
@@ -433,7 +449,7 @@
 
   // Signature items: each Epic and Legendary pup's accessory. Finding the pup unlocks its item, and any pup you've
   // reached Bond WEAR_BOND with can wear one. Purely cosmetic. The Legendary glow stays with its owner.
-  const COSMETIC_NAMES = { shades: 'Shades', captain: "Captain's hat", tiara: 'Tiara', wizard: 'Wizard hat', headphones: 'Headphones', crown: 'Crown', halo: 'Halo', beanie: 'Snow hat' };
+  const COSMETIC_NAMES = { shades: 'Shades', captain: "Captain's hat", tiara: 'Tiara', wizard: 'Wizard hat', headphones: 'Headphones', crown: 'Crown', halo: 'Halo', beanie: 'Snow hat', cap: 'Ball cap', bow: 'Big bow', propeller: 'Propeller hat' };
   const COSMETICS = ROSTER.filter((p) => (p.rarity === 'epic' || p.rarity === 'legendary') && COSMETIC_NAMES[p.look.acc])
     .map((p) => ({ id: p.look.acc, name: COSMETIC_NAMES[p.look.acc], from: p.id }));
   const RENAME_BOND = 2; // bond level that lets you rename a pup

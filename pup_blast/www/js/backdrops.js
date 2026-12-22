@@ -1,5 +1,5 @@
 // Background scenes: one soft, dark illustration per place, drawn as SVG and handed to CSS as
-// custom properties (--scene-yard, --scene-w1 … --scene-w5). Low contrast on purpose: they sit
+// custom properties (--scene-yard, --scene-w1 … --scene-w6). Low contrast on purpose: they sit
 // behind the board and the buttons. Each scene is 390×844 and anchors to the bottom of the screen.
 (function (root) {
   'use strict';
@@ -232,7 +232,24 @@
        ${Array.from({ length: 26 }, () => leaf((r5() * W).toFixed(0), (640 + r5() * 200).toFixed(0), (0.8 + r5()).toFixed(2), (r5() * 360).toFixed(0), ['#c9702a', '#a8452a', '#d9a03a'][Math.floor(r5() * 3)], (0.25 + r5() * 0.25).toFixed(2))).join('')}`)}
      ${L('mid', Array.from({ length: 10 }, () => leaf((r5() * W).toFixed(0), (60 + r5() * 480).toFixed(0), (0.7 + r5() * 0.6).toFixed(2), (r5() * 360).toFixed(0), '#e8743a', (0.15 + r5() * 0.15).toFixed(2))).join(''))}`);
 
-  const SCENES = { yard, w1, w2, w3, w4, w5 };
+  // World 6: bath time at night. A tiled wall, a round window with the moon, a big clawfoot tub
+  // overflowing with suds, and bubbles drifting up.
+  const r6 = rng(23);
+  const bubble = (x, y, r, a) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#dff3ff" fill-opacity="${(a * 0.35).toFixed(2)}" stroke="#ffffff" stroke-opacity="${a.toFixed(2)}" stroke-width="1.2"/><path d="M${(x - r * 0.5).toFixed(1)} ${(y - r * 0.2).toFixed(1)} a${(r * 0.6).toFixed(1)} ${(r * 0.6).toFixed(1)} 0 0 1 ${(r * 0.4).toFixed(1)} ${(-r * 0.35).toFixed(1)}" stroke="#fff" stroke-opacity="${(a * 0.9).toFixed(2)}" stroke-width="1.2" fill="none"/>`;
+  const w6 = svg(
+    sky('s', [[0, '#16244a'], [0.6, '#1f3460'], [1, '#203a66']]) + sky('tub', [[0, '#c9dbea'], [1, '#7f9cb8']]) + sky('floor', [[0, '#2a4570'], [1, '#1a2c4e']]) + glow('lamp', '#bfe6ff', 0.22),
+    `<rect width="${W}" height="${H}" fill="url(#s)"/>
+     ${L('far', `<g stroke="#9fc4e8" stroke-opacity=".08" stroke-width="2">${Array.from({ length: 16 }, (_, i) => `<path d="M0 ${i * 40} H${W}"/>`).join('')}${Array.from({ length: 11 }, (_, i) => `<path d="M${i * 40} 0 V640"/>`).join('')}</g>
+       <circle cx="290" cy="190" r="62" fill="#0e1838" stroke="#9fc4e8" stroke-opacity=".25" stroke-width="8"/>${moon(304, 176, 18, '#f2f6ff')}
+       <path d="M228 190 H352 M290 128 V252" stroke="#9fc4e8" stroke-opacity=".25" stroke-width="5"/>`)}
+     <circle cx="110" cy="420" r="200" fill="url(#lamp)"/>
+     ${L('mid', `<rect x="-10" y="640" width="${W + 20}" height="220" fill="url(#floor)"/>
+       <g opacity=".55"><path d="M40 560 Q40 660 120 668 H300 Q370 660 370 560 Z" fill="url(#tub)"/><rect x="30" y="548" width="350" height="16" rx="8" fill="#dfeaf3"/>
+       <path d="M80 664 l-10 30 h14 l6 -26 Z M320 664 l10 30 h-14 l-6 -26 Z" fill="#c9a24a"/>
+       ${Array.from({ length: 14 }, (_, i) => `<circle cx="${50 + i * 24 + (r6() * 10 - 5).toFixed(0)}" cy="${(540 - r6() * 24).toFixed(0)}" r="${(14 + r6() * 12).toFixed(0)}" fill="#f4fbff"/>`).join('')}</g>`)}
+     ${L('near', Array.from({ length: 18 }, () => bubble((r6() * W).toFixed(0), (80 + r6() * 520).toFixed(0), (4 + r6() * 14).toFixed(1), 0.18 + r6() * 0.25)).join(''))}`);
+
+  const SCENES = { yard, w1, w2, w3, w4, w5, w6 };
   const toUrl = (s) => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   function install(doc) {
     const st = (doc || root.document).documentElement.style;

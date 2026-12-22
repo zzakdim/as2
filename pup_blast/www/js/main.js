@@ -82,7 +82,7 @@
   devUnlockAll();
 
   // Anonymous play statistics (TelemetryDeck). Browser previews and developer mode count as test data.
-  const APP_VERSION = '1.8'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
+  const APP_VERSION = '1.9'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
   const analytics = Analytics.create({
     version: APP_VERSION,
     testMode: () => !native || dev(),
@@ -98,6 +98,7 @@
   // Reminder notifications (reminders.js + RemindersPlugin.swift). Re-planned every time the app goes to the
   // background, so they count from the last visit; off until the player says yes (see maybeAskReminders).
   const Reminders = window.PB.Reminders;
+  const Links = window.PB.Links;
   const reminders = Reminders.create({ plugin: (native && Capacitor.Plugins && Capacitor.Plugins.Reminders) || null });
   const syncReminders = () => reminders.sync(state, Date.now(), { t: (x) => I18N.t(x), buddy: (Pups.BY_ID[state.buddy] || Pups.BY_ID[Pups.STARTER_ID]).name });
   Reminders.notePlay(state, Date.now());
@@ -422,7 +423,7 @@
     if (lvl) {
       // A level's crate only appears until its pup has been freed once.
       const crate = lvl.gift && !state.gifts[lvl.id];
-      gameOpts = { start: crate ? lvl.start : lvl.start.map((row) => row.replace(/C/g, '.')), helpers: lvl.helpers, squirrels: lvl.squirrels, blower: lvl.blower };
+      gameOpts = { start: crate ? lvl.start : lvl.start.map((row) => row.replace(/C/g, '.')), helpers: lvl.helpers, squirrels: lvl.squirrels, blower: lvl.blower, suds: lvl.suds };
     }
     const bond = o.pup ? 1 : bondOf(pup.id);
     gameOpts = Object.assign({}, gameOpts, { scoreBonus: Pups.bondBonus(bond), assist: assistFor(lvl) });
@@ -479,13 +480,14 @@
 
   const CELL_KIND = {
     [Core.PUDDLE_COLOR]: 'puddle', [Core.SQUIRREL_COLOR]: 'squirrel',
-    [Core.ICE_COLOR]: 'b ice', [Core.MUD_COLOR]: 'b mud', [Core.ACORN_COLOR]: 'b acorn',
+    [Core.ICE_COLOR]: 'b ice', [Core.MUD_COLOR]: 'b mud', [Core.ACORN_COLOR]: 'b acorn', [Core.SUDS_COLOR]: 'suds',
   };
   const SQUIRREL_SVG = '<svg class="critter" viewBox="0 0 32 32" aria-label="Squirrel"><path d="M21 27c6 0 9-5 8-11-1-5-6-7-8-4 3 0 5 3 4 6-1 4-4 5-6 5z" fill="#c9773a" stroke="#5a3214" stroke-width="1.2"/><ellipse cx="14" cy="21" rx="7" ry="6.5" fill="#d88a47" stroke="#5a3214" stroke-width="1.2"/><circle cx="11" cy="12" r="5.5" fill="#d88a47" stroke="#5a3214" stroke-width="1.2"/><path d="M8 7.5l1-3 2.5 3M12.5 7l2-2.5 1 3.5" fill="#d88a47" stroke="#5a3214" stroke-width="1.1" stroke-linejoin="round"/><circle cx="9.5" cy="11.5" r="1.1" fill="#2a1630"/><circle cx="6.2" cy="13.2" r=".9" fill="#2a1630"/><ellipse cx="13" cy="23" rx="3.4" ry="2.8" fill="#f1c99b"/><ellipse cx="12" cy="18.5" rx="2.2" ry="1.6" fill="#9a5a2a"/></svg>';
   const ACORN_SVG = '<svg class="critter" viewBox="0 0 24 24" aria-label="Acorn"><path d="M6 11c0 6 3 10 6 10s6-4 6-10z" fill="#c98a4a" stroke="#5a3214" stroke-width="1.2"/><path d="M4.5 11c0-3.5 3-5.5 7.5-5.5s7.5 2 7.5 5.5z" fill="#7a4a24" stroke="#3b2414" stroke-width="1.2"/><path d="M12 5.5V3" stroke="#3b2414" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const PUDDLE_SVG = '<svg class="ripple" viewBox="0 0 24 24" aria-label="Puddle"><path d="M5 10c2-1.5 4 1.5 6 0s4-1.5 6 0M7 15c2-1.5 4 1.5 6 0s3-1 4 0" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5" stroke-linecap="round"/></svg>';
   const BURIED_SVG = '<svg class="buried-bone" viewBox="0 0 24 24" aria-label="Buried bone"><path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.2 1.6"/></svg>';
-  const CELL_ART = { [Core.SQUIRREL_COLOR]: SQUIRREL_SVG, [Core.ACORN_COLOR]: ACORN_SVG, [Core.PUDDLE_COLOR]: PUDDLE_SVG };
+  const SUDS_SVG = '<svg class="bubbles" viewBox="0 0 24 24" aria-label="Soap suds"><circle cx="9" cy="13" r="6" fill="rgba(255,255,255,.55)" stroke="#fff" stroke-width="1.2"/><circle cx="16.5" cy="9" r="4.2" fill="rgba(255,255,255,.5)" stroke="#fff" stroke-width="1.1"/><circle cx="16" cy="17.5" r="3" fill="rgba(255,255,255,.45)" stroke="#fff" stroke-width="1"/><path d="M6.4 10.2a3.4 3.4 0 0 1 3-1.6M14.6 7.2a2.2 2.2 0 0 1 1.8-.9" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>';
+  const CELL_ART = { [Core.SQUIRREL_COLOR]: SQUIRREL_SVG, [Core.ACORN_COLOR]: ACORN_SVG, [Core.PUDDLE_COLOR]: PUDDLE_SVG, [Core.SUDS_COLOR]: SUDS_SVG };
   const POST_SVG = '<svg class="post" viewBox="0 0 24 24" aria-label="Fence post"><rect x="6" y="3" width="12" height="19" rx="3" fill="#b07a45" stroke="#5e3b1c" stroke-width="1.4"/><path d="M6 8h12M6 15h12" stroke="#5e3b1c" stroke-width="1.2" opacity=".55"/><circle cx="12" cy="5.6" r="1.1" fill="#5e3b1c"/></svg>';
   function renderBoard() {
     const g = run.game;
@@ -507,6 +509,7 @@
     }
     // Warnings one move ahead: where a squirrel will hop, which row the Leaf Blower will push.
     for (const q of g.squirrels) if (q.at >= 0 && q.target >= 0) { cellEls[q.target].classList.add('sq-target'); cellEls[q.at].classList.add('sq-ready'); }
+    if (g.suds && g.suds.target >= 0 && !g.board[g.suds.target]) cellEls[g.suds.target].classList.add('suds-target');
     const bl = g.blower;
     if (bl && bl.row >= 0) for (let c = 0; c < Core.SIZE; c++) cellEls[bl.row * Core.SIZE + c].classList.add('gust', bl.dir > 0 ? 'gust-r' : 'gust-l');
     $('#blower').hidden = !bl;
@@ -905,10 +908,16 @@
     (res.hits || []).forEach((i) => { cellEls[i].classList.add('chip'); setTimeout(() => cellEls[i] && cellEls[i].classList.remove('chip'), 400); });
     if (h.hopped && h.hopped.length) { h.hopped.forEach((x) => cellEls[x.to].classList.add('hop')); sfx.thunk(); }
     if (h.back && h.back.length) floatText('The squirrel is back!', 'combo');
+    // Bath Time: suds popped, spreading, and all gone.
+    const popped = [...(res.popped || []), ...((h.settle && h.settle.popped) || [])];
+    if (popped.length) { popped.forEach((i, k) => setTimeout(() => { if (cellEls[i]) { cellEls[i].classList.add('suds-pop'); setTimeout(() => cellEls[i] && cellEls[i].classList.remove('suds-pop'), 500); } }, k * 40)); floatText(`Pop! +${popped.length * Core.SUDS_POINTS}`, 'treat', popped[0]); }
+    if (res.sparkle) setTimeout(() => { floatText(`Squeaky clean! +${Core.CLEAN_POINTS}`, 'praise'); sfx.ding(5); haptic('MEDIUM'); buddyReact('cheer'); }, 260);
+    if (h.foam >= 0) floatText('The suds are bubbling!', 'combo');
+    if (h.spread >= 0 && cellEls[h.spread]) { cellEls[h.spread].classList.add('suds-grow'); setTimeout(() => cellEls[h.spread] && cellEls[h.spread].classList.remove('suds-grow'), 500); }
     if (h.gust) floatText('Gust incoming!', 'combo');
     if (h.settle && h.settle.crateFreed) freeGift();
     else if (h.settle && h.settle.crateHit) { const c = $('#crate'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
-    if (h.settle && h.settle.lines && !h.blown) { popCells(h.settle.cleared); floatText('Squirrel slip-up!', 'praise'); }
+    if (h.settle && h.settle.lines && !h.blown) { popCells(h.settle.cleared); floatText(h.spread >= 0 ? 'Bubble burst!' : 'Squirrel slip-up!', 'praise'); }
     if (h.blown) {
       sfx.thunk(); haptic('MEDIUM');
       const board = $('#board'); board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
@@ -1354,6 +1363,7 @@
     w3: 'Buried bones to dig up, and puddles',
     w4: 'Slippery ice and sticky mud',
     w5: 'Cheeky squirrels, acorns and a leaf blower',
+    w6: 'Soap suds that spread, bath water and muddy pups',
   };
   function announceWorld(w, later) {
     const k = Levels.WORLDS.indexOf(w) + 1;
@@ -1420,6 +1430,10 @@
     Acorns: 'Hopping squirrels now leave an acorn block behind',
     'Leaf Blower': 'Every few moves the Leaf Blower pushes the marked row one cell sideways. The end block falls off',
     'Squirrels come back': 'A chased squirrel returns after 6 moves',
+    'Soap suds': "Can't build on suds. Clear them with a line or a power: +20 each. Leave them alone and they spread",
+    'Bath water': "Puddles are back: you can't build on water until a line dries it up",
+    'Muddy pups': 'Mud takes two extra clears to wash away',
+    'Quick suds': 'Now the suds spread every 3 moves',
   };
 
   // Small painted scene for each world's card. Each has its own sky, soft shading and a light source.
@@ -1472,6 +1486,17 @@
        <path d="M-2 48 Q40 44 82 48 V60 H-2 Z" fill="url(#i5g)"/>
        <g><path d="M20 52 l2 -4 2 4 -2 1.6 Z" fill="#ffb347"/><path d="M30 54 l2.4 -3.6 2.2 4 -2.4 1.2 Z" fill="#e8743a"/><path d="M62 53 l2 -4 2 4 -2 1.6 Z" fill="#d9572b"/><ellipse cx="44" cy="54" rx="12" ry="3" fill="#c9702a" opacity=".85"/></g>
        <path d="M70 12 l1.6 -3.2 1.6 3.2 -1.6 1.4 Z" fill="#ffb347" transform="rotate(30 71.6 11)"/>`),
+    w6: tile('i6', lg('i6w', [[0, '#8fd3f4'], [1, '#5fa8d8']]) + lg('i6t', [[0, '#ffffff'], [1, '#d7e6f2']]) + lg('i6f', [[0, '#e8f1f8'], [1, '#b9cfe0']]) + rg('i6l', '#ffffff', 0.7, '30%', '20%'),
+      `<rect width="80" height="60" fill="url(#i6w)"/>
+       <g stroke="#ffffff" stroke-opacity=".35" stroke-width="1">${[10, 20, 30, 40].map((y) => `<path d="M0 ${y} H80"/>`).join('')}${[10, 20, 30, 40, 50, 60, 70].map((x) => `<path d="M${x} 0 V44"/>`).join('')}</g>
+       <circle cx="20" cy="12" r="16" fill="url(#i6l)"/>
+       <path d="M60 4 V14 Q60 18 56 18 H52" stroke="#c9d6e2" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="51" cy="18" r="2.4" fill="#e6eef5"/>
+       <rect y="44" width="80" height="16" fill="url(#i6f)"/>
+       <path d="M10 30 H70 Q70 48 56 50 H24 Q10 48 10 30 Z" fill="url(#i6t)" stroke="#a9bfd2" stroke-width="1.2"/>
+       <rect x="8" y="28" width="64" height="4" rx="2" fill="#f4f8fb" stroke="#a9bfd2" stroke-width="1"/>
+       <g fill="#ffffff" stroke="#cfe0ee" stroke-width=".8"><circle cx="22" cy="26" r="6"/><circle cx="31" cy="23" r="7.5"/><circle cx="41" cy="25" r="6"/><circle cx="50" cy="22" r="7"/><circle cx="59" cy="26" r="5.5"/><circle cx="36" cy="16" r="3"/><circle cx="56" cy="13" r="2.2"/><circle cx="64" cy="18" r="1.6"/></g>
+       <path d="M42 20 q2 -5 7 -4 q4 1 3 5 q3 -1 4 1 q1 3 -3 4 h-8 q-4 0 -3 -6 Z" fill="#e2a64c" stroke="#8a5a26" stroke-width="1"/><circle cx="47.5" cy="19.5" r="1" fill="#2a1a14"/><ellipse cx="52.6" cy="21.6" rx="1.4" ry="1" fill="#2a1a14"/>
+       <path d="M18 52 q3 -4 6 0 q-3 3 -6 0 Z" fill="#ffd04a" stroke="#c99a12" stroke-width=".8"/><circle cx="23.6" cy="49.6" r="2.4" fill="#ffd04a" stroke="#c99a12" stroke-width=".8"/><path d="M25.6 49.4 l2 .6 -2 .8 Z" fill="#ff8a3d"/>`),
   };
   const PAW_DOT = '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.4"/><circle cx="5.5" cy="9.5" r="2.4"/><circle cx="9.6" cy="5.6" r="2.4"/><circle cx="14.4" cy="5.6" r="2.4"/><circle cx="18.5" cy="9.5" r="2.4"/></svg>';
 
@@ -1587,7 +1612,7 @@
   function openLevelSheet(lvl) {
     const t = Levels.starsFor(lvl);
     const rec = state.levels[lvl.id];
-    const MINI = { '.': 'e', P: 'p', x: 'x', o: 'o', O: 'bo', w: 'w', i: 'i', m: 'm', S: 's' };
+    const MINI = { '.': 'e', P: 'p', x: 'x', o: 'o', O: 'bo', w: 'w', i: 'i', m: 'm', S: 's', u: 'u' };
     const miniCls = (ch) => MINI[ch] || (ch === 'C' ? (lvl.gift && !state.gifts[lvl.id] ? 'c' : 'e') : 'b');
     const mini = lvl.start.map((row) => [...row].map((ch) => `<i class="m-${miniCls(ch)}"></i>`).join('')).join('');
     const reward = lvl.reward.type === 'dig' ? `a free ${verb().toLowerCase()}` : `${lvl.reward.amount} bones`;
@@ -2589,6 +2614,12 @@
     Acorns: [{ cells: ofColor(Core.SQUIRREL_COLOR), text: 'Now a hopping squirrel drops an acorn block where it was. Clear acorns like any block.' }],
     'Leaf Blower': [{ el: () => '#blower', text: 'The Leaf Blower! Every few moves it pushes the marked row one square sideways, and the end block falls off.' }],
     'Squirrels come back': [{ cells: ofColor(Core.SQUIRREL_COLOR), text: 'Watch out: a squirrel you chase off comes back after 6 moves.' }],
+    'Soap suds': [
+      { cells: ofColor(Core.SUDS_COLOR), text: 'Bath time! Soap suds fill a square, and you can\'t build on them.' },
+      { cells: ofColor(Core.SUDS_COLOR), text: 'Leave them alone and they spread to a square next to them every few moves. You\'ll see bubbles where they\'re going.' },
+      { text: 'Clear a line through suds, or use a power, to pop them: +20 each. Pop the last one for a big bonus!' },
+    ],
+    'Quick suds': [{ cells: ofColor(Core.SUDS_COLOR), text: 'These suds are extra foamy: they spread every 3 moves now.' }],
   };
   function mechTip(lvl) {
     const steps = MECH_TIPS[lvl.note];
@@ -2855,6 +2886,27 @@
   if (!state.tutorial.done) startTutorial();
   if (comeback) { track('comeback_gift', {}); if (state.tutorial.done) setTimeout(welcomeBack, 400); }
   syncReminders(); // replaces whatever was pending from last time with a plan from today
+  // pupblast:// links (links.js, LinksPlugin.swift): the App Store's event card opens pupblast://event.
+  // A link never interrupts a game or the tutorial; it just goes to that screen from the menus.
+  function openLink(to) {
+    track('deep_link', { to });
+    if (!state.tutorial.done || run || !$('#screen-game').hidden) return;
+    if (to === 'dig') { closeModal(); show('gacha'); return; }
+    if (to === 'kennel') { closeModal(); show('kennel'); return; }
+    if (to === 'play') { closeModal(); const n = nextLevel(); if (n) mapWorld = n.world; show('worlds'); return; }
+    if ($('#screen-home').hidden) show('home');
+    // The event sheet waits for the daily calendar, if that's showing, and only opens while the event is on.
+    if (to === 'event') {
+      const tryOpen = (n) => {
+        if (!$('#modal').hidden) { if (n < 40) setTimeout(() => tryOpen(n + 1), 500); return; }
+        if (!$('#screen-home').hidden && evNow()) openEvent();
+      };
+      setTimeout(() => tryOpen(0), 600);
+    }
+  }
+  Links.listen(native && Capacitor.Plugins && Capacitor.Plugins.Links, openLink);
+  // Browser previews: ?link=event works like opening pupblast://event.
+  if (!native) { const m = /[?&]link=(\w+)/.exec(location.search); if (m) setTimeout(() => openLink(Links.route('pupblast://' + m[1]) || 'home'), 300); }
   if (!state.tutorial.done) { /* no toasts over the tutorial */ } else if (newWeek) setTimeout(() => toastWhenFree(`Your weekly ${verb().toLowerCase()} is ready at the ${gachaName()}`), 500);
   // (today's login reward waits on the home screen as the daily calendar: see maybeDaily)
 
