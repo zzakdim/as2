@@ -157,6 +157,14 @@ final class GameViewController: UIViewController {
             }
         case "privacyChoices":
             Consent.showPrivacyOptions(from: self)
+        case "share":
+            // The daily puzzle result: plain text plus the game's link, in the system share sheet.
+            let text = body["text"] as? String ?? ""
+            guard !text.isEmpty else { return }
+            let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = view
+            sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 120, width: 1, height: 1)
+            present(sheet, animated: true)
         case "openURL":
             if let text = body["url"] as? String, let url = URL(string: text), url.scheme == "https" { UIApplication.shared.open(url) }
         default:

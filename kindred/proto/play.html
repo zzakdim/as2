@@ -245,7 +245,7 @@ button { font-family: inherit; color: inherit; }
   <div class="stampline" id="stampLine"></div>
   <div class="learned" id="learned"></div>
   <div class="tricky" id="tricky"></div>
-  <div class="stack"><button class="btn" id="nextBtn">Next level</button><button class="btn ghost small" id="winHome">Home</button></div>
+  <div class="stack"><button class="btn" id="nextBtn">Next level</button><button class="btn ghost small" id="shareBtn" hidden>Share result</button><button class="btn ghost small" id="winHome">Home</button></div>
 </div></div>
 
 <div class="sheet-bg" id="stuckBg"><div class="sheet">
@@ -916,6 +916,7 @@ const Game = {
     const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
     $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
+    $('shareBtn').hidden = true;
     $('nextBtn').textContent = n >= PACK.levels.length ? 'Back to trips' : got === 10 && firstTime && idx === 9 ? 'Next trip' : 'Next level';
     if (n === 6 && !sv.reviewAsked) { sv.reviewAsked = true; Save.write(); Native.post('requestReview'); }
     sheet('winBg', true);
@@ -938,6 +939,7 @@ const Game = {
     $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
     $('nextBtn').textContent = 'Continue the trips';
+    $('shareBtn').hidden = false; this.shareText = dailyShareText(sv, key, tier, this.slips, k);
     sheet('winBg', true);
   },
   async next() {
@@ -957,6 +959,21 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function prettyDay(key) { const [y, m, d] = key.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; }
 // the last 7 days, each with its stamp (or an empty circle), and the streak
+// Wordle-style result to share: no spoilers, just the stamp, slips, streak and the last 7 days.
+function dailyShareText(sv, key, tier, slips, k) {
+  const dot = (t) => (t == null ? '\u25AB\uFE0F' : ['\uD83D\uDFEB', '\u26AA', '\uD83D\uDFE1'][t]); // none, plain, silver, gold
+  const today = new Date(), days = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i); days.push(dot((sv.daily || {})[Daily.dayKey(d)])); }
+  const stamp = ['Plain', 'Silver', 'Gold'][tier] + ' stamp';
+  return `Kindred daily, ${prettyDay(key)}\n${stamp} \u00B7 ${slips} slip${slips === 1 ? '' : 's'}${k >= 2 ? ` \u00B7 ${k}-day streak` : ''}\n${days.join('')}\nhttps://apps.apple.com/app/id6847948185`;
+}
+function shareResult(text) {
+  track('daily_share', {});
+  if (Native.has) return Native.post('share', { text });
+  if (navigator.share) return navigator.share({ text }).catch(() => {});
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard'), () => toast(text));
+  else toast(text);
+}
 function dailyCard(sv, k) {
   const today = new Date();
   const cells = [];
@@ -1043,6 +1060,7 @@ document.querySelectorAll('[data-link]').forEach((a) => a.addEventListener('clic
 }));
 $('nextBtn').addEventListener('click', () => Game.next());
 $('table').addEventListener('pointerdown', (e) => { if (e.target === $('table')) Game.deselect(); });
+$('shareBtn').addEventListener('click', () => shareResult(Game.shareText || ''));
 $('winHome').addEventListener('click', () => { sheet('winBg', false); Game.level = null; renderTitle(); show('title'); });
 $('stuckUndo').addEventListener('click', () => { sheet('stuckBg', false); Game.rewind(); });
 $('stuckTray').addEventListener('click', () => { sheet('stuckBg', false); Game.extraTray(); });
