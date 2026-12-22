@@ -288,7 +288,11 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 #rotate .ph { width: 54px; height: 90px; border: 4px solid var(--cream); border-radius: 12px; animation: turn 2s ease-in-out infinite; }
 @keyframes turn { 40%, 100% { transform: rotate(-90deg); } }
 #dev { position: fixed; left: 8px; top: 50px; z-index: 30; background: rgba(0,0,0,.75); color: #fff; font: 12px/1.4 ui-monospace, monospace; padding: 8px 10px; border-radius: 8px; max-width: 280px; }
-#dev input { width: 120px; vertical-align: middle; }
+#dev input { width: 160px; vertical-align: middle; }
+#dev { max-width: min(360px, 60vw); max-height: calc(100vh - 70px); overflow: auto; top: 56px; }
+#dev button, #dev select { font: inherit; font-size: 12px; color: #000; background: #f4ecd8; border: 0; border-radius: 6px; padding: 5px 8px; margin: 2px 3px 2px 0; }
+#dev .dv-h { display: flex; justify-content: space-between; align-items: center; } #dev .dv-sec { margin-top: 6px; opacity: .7; } #dev .dv-k { opacity: .8; }
+#devBtn { position: fixed; left: 50%; transform: translateX(-50%); top: 4px; z-index: 31; font: 700 11px ui-monospace, monospace; background: #c0392b; color: #fff; border: 0; border-radius: 6px; padding: 3px 8px; opacity: .85; }
 </style>
 </head>
 <body>
@@ -380,7 +384,9 @@ const W = () => innerWidth / UI.scale, H = () => innerHeight / UI.scale;
 const unzoom = (r) => ({ left: r.left / UI.scale, top: r.top / UI.scale, width: r.width / UI.scale, height: r.height / UI.scale });
 applyScale();
 const Q = new URLSearchParams(location.search);
-const DEV = Q.has('dev');
+// Dev mode, for testing: ?dev, or tap the Settings title 7 times (saved, so it works in the iPhone app).
+// It only changes this phone: every table open, fast bots, a DEV panel with shortcuts. Stats are marked as test data.
+const DEV = Q.has('dev') || (() => { try { return !!JSON.parse(localStorage.getItem('mjnight.v1')).dev; } catch (e) { return false; } })();
 
 // ---------- save ----------
 const Save = {
@@ -1279,17 +1285,98 @@ function leaveTable() {
 }
 
 // ---------- dev panel: tune the target win rate ----------
+// ---------- dev mode ----------
+// Ready-made winning hands. The last tile is the one you win on. Steps below Hong Kong use the first n sets.
+const DEV_HANDS = {
+  'Any win': [0, 1, 2, 10, 10, 10, 13, 14, 15, 3, 4, 5, 8, 8],
+  'Pure One Suit': [0, 0, 0, 1, 2, 3, 4, 5, 6, 8, 8, 8, 7, 7],
+  'Mixed One Suit': [0, 1, 2, 3, 4, 5, 6, 6, 6, 27, 27, 27, 31, 31],
+  'All Sets of a Kind': [0, 0, 0, 10, 10, 10, 20, 20, 20, 27, 27, 27, 33, 33],
+  'Small Three Dragons': [31, 31, 31, 32, 32, 32, 0, 1, 2, 12, 13, 14, 33, 33],
+  'Big Three Dragons': [31, 31, 31, 32, 32, 32, 0, 1, 2, 14, 14, 33, 33, 33],
+  'Small Four Winds': [27, 27, 27, 28, 28, 28, 29, 29, 29, 0, 1, 2, 30, 30],
+  'Big Four Winds': [27, 27, 27, 28, 28, 28, 29, 29, 29, 4, 4, 30, 30, 30],
+  'All Honors': [27, 27, 27, 28, 28, 28, 31, 31, 31, 33, 33, 32, 32, 32],
+  'All Terminals': [0, 0, 0, 8, 8, 8, 9, 9, 9, 17, 17, 26, 26, 26],
+  'Thirteen Orphans': [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33, 33],
+};
+const Dev = {
+  room() { return Game.transport && !Game.transport.online ? Game.transport.room : null; },
+  // Seat q gets a hand one tile short of the chosen winning hand, and that tile goes on top of the wall,
+  // so q wins on their next draw. If it's q's turn right now, the hand is complete at once.
+  rig(q, name) {
+    const room = this.room(); if (!room || !room.s || room.s.phase === 'over') return toast('Dev: only at a solo table, during a round');
+    const s = room.s, cfg = MJ.STEPS[s.step];
+    let hand = DEV_HANDS[name] || DEV_HANDS['Any win'];
+    if (cfg.sets < 4 || !cfg.honors) hand = DEV_HANDS['Any win'].slice(0, cfg.sets * 3).concat([8, 8]);
+    s.melds[q] = [];
+    const nowTurn = s.phase === 'turn' && s.turn === q;
+    if (nowTurn) { s.hands[q] = hand.slice().sort((a, b) => a - b); s.drawn = hand[hand.length - 1]; }
+    else { s.hands[q] = hand.slice(0, -1).sort((a, b) => a - b); s.wall.push(hand[hand.length - 1]); }
+    room.schedule(); room.emit({ type: 'dev' });
+    toast(nowTurn ? 'Dev: complete hand, tap Mahjong!' : `Dev: ${q === 0 ? 'you win' : room.seats[q].name + ' wins'} on the next draw`);
+  },
+  nextDrawer() { const r = this.room(); return r && r.s ? (r.s.turn + 1) % 4 : 1; },
+  wall(n) { const room = this.room(); if (!room || !room.s) return; room.s.wall = n ? room.s.wall.slice(-n) : []; room.emit({ type: 'dev' }); toast(`Dev: ${n} tiles left`); },
+  progress(fn) { const sv = Save.get(); fn(sv); Save.put(); renderLadder(); toast('Dev: saved'); },
+};
+function devPanelHTML(atTable) {
+  const b = (id, label) => `<button data-dev="${id}">${label}</button>`;
+  return `<div class="dv-h"><b>DEV</b><button data-dev="close">✕</button></div>`
+    + (atTable ? `<div class="dv-sec">This round</div>
+      <div class="dv-row">${b('winme', 'I win')}<select id="devHand">${Object.keys(DEV_HANDS).map((n) => `<option>${n}</option>`).join('')}</select></div>
+      <div class="dv-row">${b('winbot', 'Next player wins')}${b('wall8', '8 tiles left')}${b('wall0', 'Out of tiles')}</div>
+      <div class="dv-sec">Bot assist <span id="devTv"></span></div>
+      <div class="dv-row"><input type="range" min="0.1" max="0.9" step="0.05" id="devT"></div><div id="devK" class="dv-k"></div>` : '')
+    + `<div class="dv-sec">Progress</div>
+      <div class="dv-row">${b('all', 'Open all tables')}${b('fresh', 'Back to new player')}</div>
+      <div class="dv-row">${b('wins', '+5 wins (looks)')}${b('hands', 'Collect all hands')}${b('streak', 'Streak +1 day')}</div>
+      <div class="dv-row">${b('intro', 'Replay intro')}${b('cards', "Show what's-new cards again")}</div>
+      <div class="dv-row">${b('reset', 'Erase save')}${b('off', 'Turn dev mode off')}</div>`;
+}
+function devPanel(open) {
+  const d = $('dev');
+  if (!open) { d.hidden = true; return; }
+  const atTable = $('table').classList.contains('show') && !!Dev.room();
+  d.innerHTML = devPanelHTML(atTable); d.hidden = false; d.dataset.table = atTable ? 1 : '';
+  if (atTable && Game.view) { $('devT').value = target(Game.step); $('devTv').textContent = target(Game.step); $('devT').addEventListener('input', (e) => { Save.get().targets[Game.step] = +e.target.value; Save.put(); $('devTv').textContent = e.target.value; }); renderDev(Game.view); }
+}
+$('dev').addEventListener('click', (e) => {
+  const id = e.target.dataset && e.target.dataset.dev; if (!id) return;
+  const keep = () => {};
+  ({
+    close: () => devPanel(false),
+    winme: () => Dev.rig(0, $('devHand').value),
+    winbot: () => { const q = Dev.nextDrawer(); Dev.rig(q === 0 ? 1 : q, 'Any win'); },
+    wall8: () => Dev.wall(8), wall0: () => Dev.wall(0),
+    all: () => Dev.progress((sv) => { sv.unlocked = LAST; sv.introDone = true; sv.seen = { 2: 1, 3: 1, 4: 1, 5: 1 }; LADDER.forEach((i) => { sv.wins[i] = Math.max(sv.wins[i] || 0, 1); sv.played[i] = Math.max(sv.played[i] || 0, 1); }); }),
+    fresh: () => Dev.progress((sv) => { sv.unlocked = FIRST; sv.wins = {}; sv.played = {}; sv.history = {}; sv.introDone = false; sv.seen = {}; sv.hands = {}; sv.streak = 0; sv.winDay = null; sv.look = null; }),
+    wins: () => Dev.progress((sv) => { sv.wins[LAST] = (sv.wins[LAST] || 0) + 5; sv.played[LAST] = (sv.played[LAST] || 0) + 5; }),
+    hands: () => Dev.progress((sv) => { sv.hands = Object.fromEntries(HANDS.map(([n]) => [n, 1])); }),
+    streak: () => Dev.progress((sv) => { const y = new Date(); y.setDate(y.getDate() - 1); sv.streak = liveStreak(sv) + 1; sv.winDay = dayKey(y); }), // as if the last win was yesterday
+    intro: () => { devPanel(false); Intro.open(0); },
+    cards: () => Dev.progress((sv) => { sv.seen = {}; }),
+    reset: () => { localStorage.removeItem(Save.key); MJNative.SaveMirror.write(Save.key, '{}'); location.href = location.pathname + (Q.has('dev') ? '?dev' : ''); },
+    off: () => { const sv = Save.get(); sv.dev = false; Save.put(); location.href = location.pathname; },
+  }[id] || keep)();
+});
+// 7 taps on the Settings title turn dev mode on or off.
+let devTaps = 0, devTapAt = 0;
+document.addEventListener('click', (e) => {
+  if (!e.target.closest || !e.target.closest('#result h2') || !$('setDone')) return;
+  const t = Date.now(); devTaps = t - devTapAt < 1500 ? devTaps + 1 : 1; devTapAt = t;
+  if (devTaps >= 7) { const sv = Save.get(); sv.dev = !sv.dev; Save.put(); toast(sv.dev ? 'Dev mode on' : 'Dev mode off'); setTimeout(() => location.reload(), 700); }
+});
+if (DEV) {
+  const btn = document.createElement('button'); btn.id = 'devBtn'; btn.textContent = 'DEV'; btn.dataset.noI18n = '';
+  btn.addEventListener('click', () => devPanel($('dev').hidden));
+  document.body.appendChild(btn);
+}
+
 function renderDev(v) {
-  const d = $('dev'); d.hidden = false;
+  const d = $('dev'); if (d.hidden || !d.dataset.table || !$('devK')) return;
   const k = Game.transport && Game.transport.knobs();
   const h = Save.get().history[v.step] || [];
-  if (!d.dataset.built) {
-    d.dataset.built = 1;
-    d.innerHTML = `<div>target win <input type="range" min="0.1" max="0.9" step="0.05" id="devT"> <span id="devTv"></span></div><div id="devK"></div><button id="devReset" style="color:#000">reset save</button>`;
-    $('devT').addEventListener('input', (e) => { Save.get().targets[Game.step] = +e.target.value; Save.put(); $('devTv').textContent = e.target.value; });
-    $('devReset').addEventListener('click', () => { localStorage.removeItem(Save.key); location.reload(); });
-  }
-  $('devT').value = target(v.step); $('devTv').textContent = target(v.step);
   const wins = h.reduce((a, x) => a + x, 0);
   $('devK').textContent = `history ${wins}/${h.length} won` + (k ? ` · tilt ${k.tilt.toFixed(2)} hold ${k.holdBack.toFixed(2)} feed ${k.feed.toFixed(2)} luck ${k.luck.toFixed(2)} skill ${k.skill.toFixed(2)}` : '');
 }
