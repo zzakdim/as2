@@ -758,7 +758,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   <div class="sheet-card">
     <div class="sheet-head"><h2 id="setTitle">Settings</h2>
       <button class="iconbtn" id="setClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <label class="switch"><span>Sound</span><input type="checkbox" id="sSound"><i></i></label>
+    <label class="switch"><span>Music</span><input type="checkbox" id="sMusic"><i></i></label>
+    <label class="switch"><span>Sound effects</span><input type="checkbox" id="sSound"><i></i></label>
     <label class="switch" id="rowHaptics"><span>Vibration</span><input type="checkbox" id="sHaptics"><i></i></label>
     <label class="switch"><span>Timer<small>Race the clock on every level</small></span><input type="checkbox" id="sTimer"><i></i></label>
     <label class="switch" id="rowRemind" hidden><span>Daily reminder<small>A nudge when a new Daily Patch is ready</small></span><input type="checkbox" id="sRemind"><i></i></label>
@@ -860,6 +861,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
 <script src="daily.js"></script>
 <script src="home-analytics.js"></script>
 <script src="analytics.js"></script>
+<script src="sounds.js"></script>
+<script src="soundbox.js"></script>
 <script>
 (() => {
   const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHIJ", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10, FREE_HINTS_PER_LEVEL = 1;
@@ -890,60 +893,17 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   function track(event, params) { try { analytics?.track(event, params || {}); } catch { } }
   const lvlTag = level => typeof level === "string" ? "daily" : level;
 
-  // ---------- sound: small synthesized effects (no audio files), quiet and short ----------
+  // ---------- sound: the "Garden morning" set in sounds.js, played by soundbox.js ----------
   const Sfx = (() => {
-    let ctx = null, out = null, noiseBuf = null, unlocked = false, enabled = () => true;
-    // iOS: behave like a game, not a music player: respect the silent switch and let the player's music keep going
-    try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch { }
-    function ready() {
-      if (!unlocked || !enabled()) return null;
-      if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-        ctx = new AC(); out = ctx.createGain(); out.gain.value = .55;
-        const comp = ctx.createDynamicsCompressor(); out.connect(comp); comp.connect(ctx.destination);
-      }
-      if (ctx.state === "suspended") ctx.resume().catch(() => {});
-      return ctx;
-    }
-    const midi = m => 440 * Math.pow(2, (m - 69) / 12);
-    function tone(f, t, dur, { type = "sine", gain = .15, to = null, attack = .006 } = {}) {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type; o.frequency.setValueAtTime(f, t);
-      if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .03);
-    }
-    function noise(t, dur, { freq = 1000, to = null, q = 1, gain = .15, type = "bandpass" } = {}) {
-      if (!noiseBuf) {
-        noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .6, ctx.sampleRate);
-        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      }
-      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      src.buffer = noiseBuf; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t);
-      if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
-      g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(out); src.start(t); src.stop(t + dur + .02);
-    }
-    const SOUNDS = {
-      ui: t => tone(700, t, .05, { gain: .05 }),
-      mark: t => { tone(1180, t, .05, { type: "triangle", gain: .06 }); noise(t, .03, { freq: 3200, gain: .025 }); },
-      unmark: t => tone(760, t, .06, { type: "triangle", gain: .045, to: 620 }),
-      dig: t => { noise(t, .18, { freq: 900, to: 260, q: .7, gain: .2 }); tone(250, t + .06, .18, { to: 640, gain: .14 }); },
-      wrong: t => { tone(160, t, .28, { to: 78, gain: .22 }); noise(t, .14, { freq: 260, type: "lowpass", gain: .14 }); },
-      hint: t => { tone(midi(88), t, .4, { type: "triangle", gain: .07 }); tone(midi(95), t + .09, .5, { type: "triangle", gain: .06 }); },
-      sniff: t => { [0, .11, .22].forEach((d, i) => noise(t + d, .07, { freq: 1700 + i * 450, q: 2.5, gain: .09 })); tone(midi(79), t + .33, .32, { type: "triangle", gain: .08 }); },
-      undo: t => tone(720, t, .08, { type: "triangle", gain: .05, to: 470 }),
-      start: t => noise(t, .4, { freq: 350, to: 2200, q: .6, gain: .035 }),
-      win: t => { [72, 76, 79, 84].forEach((m, i) => tone(midi(m), t + i * .09, .45, { type: "triangle", gain: .1 })); tone(midi(91), t + .4, .8, { gain: .05 }); },
-      heart: (t, i = 0) => tone(midi(79 + i * 5), t, .28, { gain: .08 }),
-      lose: t => [67, 63, 60].forEach((m, i) => tone(midi(m), t + i * .17, .45, { type: "triangle", gain: .09 })),
-      toggle: t => tone(980, t, .05, { gain: .05 }),
-    };
-    function unlock() { unlocked = true; ready(); }
-    ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
+    const box = window.SoundBox && window.SOUND_DATA ? SoundBox(SOUND_DATA, { music: 0.7 }) : null;
+    box?.track("main");
+    const HEART = [1, 4 / 3, 5 / 3]; // three hearts climb a chord
     return {
-      setEnabled(fn) { enabled = fn; },
-      play(name, delay = 0, arg) { const c = ready(); if (c) try { SOUNDS[name](c.currentTime + .01 + delay, arg); } catch { } },
+      setEnabled(sound, music) { box?.setFx(sound); box?.setMusic(music); },
+      play(name, delay = 0, arg) { box?.play(name, { at: delay, rate: name === "heart" ? HEART[arg || 0] || 1 : 1, duck: name === "win" || name === "lose" ? 1.4 : 0 }); },
+      // no music or effects under a video ad
+      async quiet(ad) { box?.pause("ad"); try { return await ad(); } finally { box?.resume("ad"); } },
+      get state() { return box?.state; },
     };
   })();
 
@@ -1529,7 +1489,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
         let shown = false;
         try {
           await setupAds();
-          if (await (interstitialReady || preloadInterstitial())) { await Native.plugins.AdMob.showInterstitial(); shown = true; }
+          if (await (interstitialReady || preloadInterstitial())) { await Sfx.quiet(() => Native.plugins.AdMob.showInterstitial()); shown = true; }
         } catch { }
         interstitialReady = null; preloadInterstitial();
         if (shown) { progress.sinceAd = 0; progress.lastAd = Date.now(); saveProgress(); }
@@ -1562,7 +1522,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
         const loaded = (await ready) || (await preloadAd(placement));
         adReady = null;
         if (!loaded) return i ? "earned" : "unavailable"; // ran out of ads partway: what was watched counts
-        try { await A.showRewardVideoAd(); }
+        try { await Sfx.quiet(() => A.showRewardVideoAd()); }
         catch (e) { return e?.code === "REWARDED_AD_CANCELLED" ? "cancelled" : (i ? "earned" : "unavailable"); }
       }
       return "earned";
@@ -1763,14 +1723,14 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   if (!progress.best || typeof progress.best !== "object") progress.best = {}; // a damaged save can't stop the game
   if (!progress.daily || typeof progress.daily !== "object" || Array.isArray(progress.daily)) progress.daily = {}; // { "2026-12-14": { lives, secs } }
   if (!progress.settings || typeof progress.settings !== "object") delete progress.settings;
-  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, look: "classic", remind: false, snow: true, hat: "" }, progress.settings);
+  const settings = Object.assign({ sound: true, music: true, haptics: true, timer: false, labels: false, look: "classic", remind: false, snow: true, hat: "" }, progress.settings);
   progress.settings = settings;
   // Classic is the default look for everyone (1.3); the wooden planter is the alternative. Saves from 1.1 and 1.2 carry an
   // old "classic" switch that was off by default, so it can't tell who chose the planter: it is dropped.
   delete settings.classic;
   const garden = () => settings.look === "garden";
   document.documentElement.classList.toggle("garden", garden());
-  Sfx.setEnabled(() => settings.sound);
+  Sfx.setEnabled(settings.sound, settings.music);
   Native.allow = () => settings.haptics;
   if (progress.snowy && settings.snow !== false) document.documentElement.classList.add("skin-snow");
   function saveProgress() { const json = JSON.stringify(progress); try { localStorage.setItem(KEY, json); } catch { } Native.save(KEY, json); }
@@ -2008,7 +1968,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   })();
 
   // ---------- settings sheet ----------
-  const SWITCHES = { sSound: "sound", sHaptics: "haptics", sTimer: "timer", sLabels: "labels" };
+  const SWITCHES = { sSound: "sound", sMusic: "music", sHaptics: "haptics", sTimer: "timer", sLabels: "labels" };
   let resetArmed = null;
   function openSettings() {
     for (const [id, key] of Object.entries(SWITCHES)) $(id).checked = settings[key];
@@ -2055,7 +2015,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   for (const [id, key] of Object.entries(SWITCHES)) $(id).addEventListener("change", () => {
     settings[key] = $(id).checked; saveProgress(); track("setting_change", { setting: key, on: settings[key] });
     if (key === "timer" && settings.timer && S && !S.over) S.time = S.timeMax;
-    Sfx.play("toggle"); if (key === "haptics") Native.haptic("tick");
+    Sfx.setEnabled(settings.sound, settings.music); Sfx.play("toggle"); if (key === "haptics") Native.haptic("tick");
     if (S) render();
   });
   document.querySelectorAll("input[name=look]").forEach(r => r.addEventListener("change", () => {

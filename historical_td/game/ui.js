@@ -14,7 +14,7 @@ function native(msg) { try { if (bridge) bridge.postMessage(msg); } catch (e) { 
 const SAVE_KEY = 'muster_save_v1';
 function freshSave() {
   const cards = {}; for (const k of WARBAND_ORDER) cards[k] = {lv: 1, c: 0};
-  return {v: 1, stars: {}, unlocked: [...STARTER], cards, loadout: ['levy', 'archery', 'privateer'], sound: true, haptics: true, hints: {}, chests: 0,
+  return {v: 1, stars: {}, unlocked: [...STARTER], cards, loadout: ['levy', 'archery', 'privateer'], sound: true, music: true, haptics: true, hints: {}, chests: 0,
     hero: 'marshal', heroXp: {}, diff: 'normal', council: {}, iron: {}, stand: {}, seen: []};
 }
 function loadSave() {
@@ -31,7 +31,7 @@ function persist() {
 }
 function haptic(kind) { if (save.haptics) native({type: 'haptic', kind}); }
 function track(name, props) { native({type: 'track', name, props: props || {}}); }
-S.on = save.sound;
+S.on = save.sound; S.music = save.music; S.track('camp');
 const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
 // War Council: rank r of a track costs r stars, so a track at rank r has used r(r+1)/2.
 const councilSpent = () => Object.values(save.council).reduce((a, r) => a + r * (r + 1) / 2, 0);
@@ -91,7 +91,7 @@ function startDemo() {
 }
 function showTitle() {
   show('s-title'); $('ver').textContent = 'v' + VERSION + ' test build';
-  startDemo(); mode = 'demo';
+  startDemo(); mode = 'demo'; S.track('camp');
 }
 $('b-play').addEventListener('click', () => { S.unlock(); S.play('tap'); showMap(); });
 
@@ -102,6 +102,7 @@ const NODES = [[185, 412], [350, 340], [565, 408], [745, 336], [930, 386], [1110
   // Act III, on its own sheet south of the Ember Sea: north to south, then back west to the pit
   [215, 205], [410, 290], [610, 205], [825, 275], [1045, 360], [760, 470]];
 const actOf = i => LEVELS[i].act === 3 ? 3 : 1;
+const battleTrack = () => actOf(levelIdx) === 3 ? 'desert' : 'battle';
 let mapSheet = 1, mapFollow = true;   // sheet 1: Acts I-II, 3: Act III; follow: show the next battle's sheet
 function unlockedLevel(i) { return i === 0 || (save.stars[LEVELS[i - 1].id] || 0) > 0; }
 function starPath(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
@@ -242,7 +243,7 @@ function sailRibbon(x, y, label, open) {
 }
 let mapNext = -1;
 function showMap(sheet) {
-  show('s-map'); mode = 'menu';
+  show('s-map'); mode = 'menu'; S.track('camp');
   if (save.pendingChest > 0 && $('m-result').hidden) setTimeout(openPendingChest, 300);
   $('m-stars').textContent = totalStars() + '/' + LEVELS.length * 3;
   const nextRank = Math.min(...Object.keys(COUNCIL).map(k => (save.council[k] || 0) < 3 ? (save.council[k] || 0) + 1 : 99));
@@ -303,7 +304,7 @@ function showMap(sheet) {
   const sail = svg.querySelector('.sail');
   if (sail) sail.addEventListener('click', () => {
     if (!act3Open) { S.play('leak'); toast('Take the Ash Gate to open the way south'); return; }
-    S.play('tap'); showMap(mapSheet === 1 ? 3 : 1);
+    S.play('sail'); showMap(mapSheet === 1 ? 3 : 1);
   });
   for (const n of svg.querySelectorAll('.node')) n.addEventListener('click', () => { const i = +n.dataset.level; if (!unlockedLevel(i)) { S.play('leak'); toast('Clear ' + LEVELS[i - 1].name + ' first'); return; } S.play('tap'); openMuster(i); });
 }
@@ -312,8 +313,9 @@ $('b-next').addEventListener('click', () => { if (mapNext >= 0) { S.play('tap');
 $('b-hero-map').addEventListener('click', () => { S.play('tap'); almTab = 'heroes'; almSel = null; showAlmanac(); });
 $('b-council').addEventListener('click', () => { S.play('tap'); showCouncil(); });
 $('b-almanac').addEventListener('click', () => { S.play('tap'); almTab = 'foes'; almSel = null; showAlmanac(); });
-$('b-settings').addEventListener('click', () => { S.play('tap'); $('t-sound2').checked = save.sound; $('t-haptics').checked = save.haptics; $('set-ver').textContent = 'Muster v' + VERSION; refreshShop(); modal('m-settings', true); });
+$('b-settings').addEventListener('click', () => { S.play('tap'); $('t-sound2').checked = save.sound; $('t-music2').checked = save.music; $('t-haptics').checked = save.haptics; $('set-ver').textContent = 'Muster v' + VERSION; refreshShop(); modal('m-settings', true); });
 $('t-sound2').addEventListener('change', e => { save.sound = S.on = e.target.checked; persist(); });
+for (const id of ['t-music', 't-music2']) $(id).addEventListener('change', e => { save.music = S.music = e.target.checked; persist(); });
 $('t-sound').addEventListener('change', e => { save.sound = S.on = e.target.checked; persist(); });
 $('t-haptics').addEventListener('change', e => { save.haptics = e.target.checked; persist(); });
 $('b-reset').addEventListener('click', () => {
@@ -523,7 +525,7 @@ function startBattle(i) {
     hero, heroXp: save.heroXp[hero] || 0, diff: save.diff, iron, endless, council: Object.assign({}, save.council)});
   if (bonusGold) { battle.gold += bonusGold; bonusGold = 0; }
   view.setBattle(battle);
-  show(null); $('hud').hidden = false; mode = 'battle';
+  show(null); $('hud').hidden = false; mode = 'battle'; S.track(battleTrack());
   $('b-speed').textContent = '1×'; $('b-speed').classList.remove('on');
   mapFollow = false; mapSheet = actOf(i);
   closeRing(); cancelAim(); track('level_start', {level: i + 1, diff: iron ? 'iron' : endless ? 'stand' : save.diff, hero});
@@ -658,7 +660,7 @@ function heroButton() {
 $('b-hero').addEventListener('click', heroButton);
 $('b-speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('b-speed').textContent = speed + '×'; $('b-speed').classList.toggle('on', speed > 1); S.play('tap'); });
 $('b-pause').addEventListener('click', () => pause(true));
-function pause(on) { if (mode !== 'battle') return; paused = on; $('t-sound').checked = save.sound; modal('m-pause', on); if (on) S.play('tap'); }
+function pause(on) { if (mode !== 'battle') return; paused = on; $('t-sound').checked = save.sound; $('t-music').checked = save.music; modal('m-pause', on); if (on) S.play('tap'); }
 $('b-resume').addEventListener('click', () => pause(false));
 $('b-restart').addEventListener('click', () => { modal('m-pause', false); startBattle(levelIdx); });
 $('b-quit').addEventListener('click', () => { modal('m-pause', false); paused = false; if (battle && battle.endless && battle.wave > 1) { battle.result = 'lose'; battle.revived = true; endBattle('lose'); return; } battle = null; showMap(); });
@@ -679,7 +681,7 @@ function mergeSave(other) {
 }
 root.MusterNative = {
   pause: () => { if (mode === 'battle' && battle && !battle.result) pause(true); }, resume: () => {}, cloudSave: mergeSave,
-  adResult: (id, earned) => { const f = adWait[id]; delete adWait[id]; if (f) f(!!earned); },
+  adResult: (id, earned) => { S.resume('ad'); const f = adWait[id]; delete adWait[id]; if (f) f(!!earned); },
   entitlements: owned => { const had = !!save.noads; save.noads = (owned || []).includes('noads'); if (had !== save.noads) persist(); refreshShop(); },
   price: (name, price) => { if (name === 'noads') { noAdsPrice = price; refreshShop(); } },
   privacyOptions: required => { $('b-adprivacy').hidden = !required; },
@@ -750,7 +752,7 @@ function handleEvents() {
       case 'build': S.play('build'); haptic('medium'); break;
       case 'upgrade': S.play('upgrade'); haptic('medium'); break;
       case 'sell': S.play('sell'); break;
-      case 'wave': S.play('wave'); waveBanner(ev.n); break;
+      case 'wave': if (!waveBanner(ev.n)) S.play('wave'); break; // a boss wave has its own horns
       case 'hit': S.play('hit'); break;
       case 'heavy': S.play('heavy'); break;
       case 'arrow': S.play('arrow'); break;
@@ -764,7 +766,8 @@ function handleEvents() {
       case 'heal': S.play('heal'); break;
       case 'throw': S.play('throw'); break;
       case 'boulder': S.play('slam'); view.shake = Math.max(view.shake, 3); break;
-      case 'summon': S.play('summon'); break;
+      case 'summon': S.play(ev.type === 'beetle' ? 'hatch' : 'summon'); break;
+      case 'burrow': case 'surface': S.play(ev.k); break;
       case 'newfoe': if (!save.seen.includes(ev.type)) { save.seen.push(ev.type); persist(); showFoeCard(ev.type); } break;
       case 'win': if (ev.k === 'win') victoryMoment(); setTimeout(() => endBattle('win'), 2000); break;
       case 'lose': setTimeout(() => endBattle('lose'), 1200); break;
@@ -785,7 +788,7 @@ function waveBanner(n) {
   if (boss) {
     banner(ENEMIES[boss].name + ' approaches!', 'Hold the gate. Everything you have.', 'boss');
     $('vignette').classList.add('on'); setTimeout(() => $('vignette').classList.remove('on'), 3400);
-    S.play('slam'); view.shake = Math.max(view.shake, 8); haptic('warning'); return;
+    S.play('boss'); view.shake = Math.max(view.shake, 8); haptic('warning'); return true;
   }
   const last = n === battle.waves; const big = Object.keys(count).filter(t => ENEMIES[t].big);
   const sub = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t, k]) => `${k} ${plural(ENEMIES[t].name, k)}`).join(' · ');
@@ -837,7 +840,7 @@ function rewarded(placement) {
   track('ad_rewarded', {placement});
   if (noAds()) return Promise.resolve(true);
   if (!bridge) return simulatedAd('rewarded');
-  const id = ++adSeq; native({type: 'showRewardedAd', id, placement});
+  const id = ++adSeq; S.pause('ad'); native({type: 'showRewardedAd', id, placement});
   return new Promise(res => { adWait[id] = res; });
 }
 function interstitial(placement) {
@@ -845,7 +848,7 @@ function interstitial(placement) {
   if (noAds() || n < AD_GAP_BATTLES || since < AD_GAP_MS || levelIdx + 1 < AD_FROM_LEVEL) return Promise.resolve(false);
   save.battlesSinceAd = 0; save.lastAdAt = Date.now(); persist(); track('ad_interstitial', {placement});
   if (!bridge) return simulatedAd('interstitial');
-  const id = ++adSeq; native({type: 'showInterstitial', id, placement});
+  const id = ++adSeq; S.pause('ad'); native({type: 'showInterstitial', id, placement});
   return new Promise(res => { adWait[id] = res; });
 }
 let noAdsPrice = '$4.99';
@@ -903,7 +906,7 @@ function leaveResult(then) { // an ad break may play between battles
 }
 function endBattle(kind) {
   if (!battle || mode !== 'battle') return;
-  mode = 'result'; closeRing(); cancelAim(); hintStep = null; setHint(null); $('wavebtns').innerHTML = '';
+  mode = 'result'; S.track(null); closeRing(); cancelAim(); hintStep = null; setHint(null); $('wavebtns').innerHTML = '';
   save.battlesSinceAd = (save.battlesSinceAd || 0) + 1;
   const L = LEVELS[levelIdx];
   const btns = $('r-btns'); $('r-reward').innerHTML = '';
@@ -951,8 +954,8 @@ function endBattle(kind) {
     if (totalStars() > 0) { const nh = Object.keys(HEROES).find(k => !HEROES[k].free && totalStars() >= HEROES[k].stars && totalStars() - (save.stars[L.id] - prev) < HEROES[k].stars); if (nh) setTimeout(() => toast(HEROES[nh].name + ' joins your muster!'), 1600); }
     if (L.id === 3 && first) native({type: 'requestReview'});
   } else if (battle.endless) {
-    S.play('lose'); haptic('error');
     const held = Math.max(0, battle.wave - 1), prev = save.stand[L.id] || 0, best = Math.max(prev, held);
+    S.play(held > prev ? 'stand' : 'lose'); haptic(held > prev ? 'success' : 'error');
     const draws = Math.min(6, Math.max(0, Math.floor(held / 5) - Math.floor(prev / 5)));
     save.stand[L.id] = best;
     $('r-title').textContent = held > prev ? 'A new best stand!' : 'The stand is over';
@@ -998,7 +1001,7 @@ function endBattle(kind) {
 function reviveBattle() {
   const b = battle; b.revived = true; b.result = null; b.lives = 5; b.leaked = 0;
   for (const e of b.enemies) if (e.state !== 'dying' && e.d > b.paths[e.pi].len * 0.8) { e.killer = null; b.kill(e); }
-  b.drainEvents(); modal('m-result', false); mode = 'battle'; save.battlesSinceAd = Math.max(0, (save.battlesSinceAd || 1) - 1);
+  b.drainEvents(); modal('m-result', false); mode = 'battle'; S.track(battleTrack()); save.battlesSinceAd = Math.max(0, (save.battlesSinceAd || 1) - 1);
   S.play('wave'); haptic('success'); toast('The levy rallies!');
 }
 function openPendingChest() {

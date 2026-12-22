@@ -18,7 +18,7 @@ const SERVER = process.env.MJ_SERVER || 'https://mahjong-night-tables.bonepile-g
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(path.join(www, 'fonts'), { recursive: true });
 
-for (const f of ['engine.js', 'bots.js', 'room.js', 'tiles.js', 'home-analytics.js']) fs.copyFileSync(path.join(proto, f), path.join(www, f));
+for (const f of ['engine.js', 'bots.js', 'room.js', 'tiles.js', 'home-analytics.js', 'sounds.js', 'soundbox.js']) fs.copyFileSync(path.join(proto, f), path.join(www, f));
 
 // native.js: real ad unit when given
 let native = fs.readFileSync(path.join(proto, 'native.js'), 'utf8');

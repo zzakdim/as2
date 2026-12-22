@@ -427,7 +427,7 @@ class Battle {
       if (E.summon && (e.sumT -= dt) <= 0) {
         e.sumT = E.summon.every;
         for (let i = 0; i < E.summon.n; i++) { const m = this.mkEnemy(E.summon.type, e.pi); m.d = Math.max(0, e.d - 20 - i * 14); this.enemies.push(m); }
-        this.events.push({k: 'summon', x: e.x, y: e.y}); this.texts.push({x: e.x, y: e.y - 70, s: 'To me!', t: 0});
+        this.events.push({k: 'summon', type: E.summon.type, x: e.x, y: e.y}); this.texts.push({x: e.x, y: e.y - 70, s: 'To me!', t: 0});
       }
       if (E.burrow && !(e.stun > 0) && e.under <= 0 && (e.burT -= dt) <= 0) {   // dive under the road
         e.burT = E.burrow.every; e.under = E.burrow.dur; e.atk = null;

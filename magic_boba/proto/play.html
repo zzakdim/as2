@@ -811,6 +811,8 @@
 
 <script src="engine.js"></script>
 <script src="levels.js"></script>
+<script src="sounds.js"></script>
+<script src="soundbox.js"></script>
 <script src="audio.js"></script>
 <script src="fx.js"></script>
 <script src="daily.js"></script>
@@ -1805,7 +1807,7 @@ async function celebrate() {
     FX.burst(c.x, c.y, { colors: ['#ffd76a', '#fff3c4'], count: 40, speed: 360, types: ['star'], g: 250 });
   } else {
     $('tipLine').textContent = `${tipper.emoji} ${tipper.name} left a tip: +${tip}`;
-    A.coin(12);
+    A.tips();
   }
   await countUp(base + tip, base);
   if (golden) Save.get().stats.golden++;
