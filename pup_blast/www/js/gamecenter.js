@@ -49,6 +49,13 @@
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
     return d.toDateString();
   }
+  // The Weekly Challenge turns over at Monday 00:00 UTC (challenge.js), not local Monday.
+  function challengeKey() {
+    const d = new Date();
+    d.setUTCHours(0, 0, 0, 0);
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return 'utc ' + d.toISOString().slice(0, 10);
+  }
   function createLocal(getState, openSheet) {
     const rec = () => {
       const s = getState();
@@ -63,7 +70,7 @@
         const r = rec();
         if (!(score > 0)) return false;
         if (board === 'weekly' || board === 'challenge') {
-          const week = weekKey();
+          const week = board === 'challenge' ? challengeKey() : weekKey();
           if (!r[board] || r[board].week !== week) r[board] = { week, score: 0 };
           r[board].score = Math.max(r[board].score, Math.floor(score));
         } else r[board] = Math.max(r[board] || 0, Math.floor(score));
@@ -72,7 +79,7 @@
       async show() {
         const r = rec();
         const weekly = (k) => k === 'weekly' || k === 'challenge';
-        const score = (k) => (weekly(k) ? (r[k] && r[k].week === weekKey() ? r[k].score : 0) : r[k] || 0);
+        const score = (k) => (weekly(k) ? (r[k] && r[k].week === (k === 'challenge' ? challengeKey() : weekKey()) ? r[k].score : 0) : r[k] || 0);
         openSheet(Object.entries(BOARDS).map(([k, b]) => ({ name: b.name, score: score(k) })));
         return true;
       },

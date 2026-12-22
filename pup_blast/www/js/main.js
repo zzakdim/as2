@@ -207,7 +207,7 @@
   const totalStars = () => Object.entries(state.levels).reduce((a, [id, r]) => a + (Levels.BY_ID[id] ? r.stars || 0 : 0), 0);
   function submitScores(lvl, score, chal) {
     if (lvl) boards.submit('stars', totalStars());
-    else if (chal) boards.submit('challenge', score);
+    else if (chal) { if (chal.week === Challenge.week(Date.now())) boards.submit('challenge', score); } // a run left open past Monday belongs to last week's board
     else { boards.submit('endless', score); boards.submit('weekly', score); }
   }
 
