@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Today's four</title>
+<meta name="claude:search" content="Today's four is a daily games page. It opens four small games on the puzzle of the day: a mole-finding garden logic puzzle, a word card sort, one Hong Kong mahjong deal and a sandcastle battle on the beach. Results collect at the bottom as one text to share. It looks like a landscape running from a morning sky down to the sea.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Fraunces:opsz,wght@9..144,800&family=Jersey+10&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="hub">
+  <header>
+    <div class="sun" aria-hidden="true"></div>
+    <div class="in">
+      <p id="date"></p>
+      <h1>Today’s four</h1>
+      <p class="lead">Four small games. New puzzles every midnight, the same for everyone.</p>
+    </div>
+  </header>
+  <nav id="games" aria-label="Today’s games"></nav>
+  <section id="day" aria-labelledby="dayT">
+    <div class="in">
+      <h2 id="dayT">Your day</h2>
+      <p id="dayS"></p>
+      <ul id="tally"></ul>
+      <button id="share" type="button">Share today’s results</button>
+      <pre id="shareText" hidden></pre>
+      <p id="next"></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="how" aria-labelledby="howT">
+  <h2 id="howT"></h2>
+  <ul id="howL"></ul>
+  <button id="howPlay" type="button">Play today’s</button>
+  <button id="howLearn" type="button" class="quiet"></button>
+  <button id="howNo" type="button" class="quiet">Not now</button>
+</dialog>
+
+<div id="stage" hidden></div>
+
+<script src="mole-art.js"></script>
+<script src="mole/daily.js"></script>
+<script src="kindred/decks.js"></script>
+<script src="kindred/postcards.js"></script>
+<script src="mahjong/engine.js"></script>
+<script src="mahjong/tiles.js"></script>
+<script src="wrackline/run.js"></script>
+<script src="wrackline/sim.js"></script>
+<script src="wrackline/art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
