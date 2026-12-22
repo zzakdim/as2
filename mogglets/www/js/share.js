@@ -145,6 +145,7 @@
           const blob = await (await root.fetch(image)).blob();
           const file = new root.File([blob], 'mogglets-card.png', { type: 'image/png' });
           if (nav.canShare({ files: [file] })) data.files = [file];
+          else return { completed: false, unavailable: true }; // text-only sharing would lose the card: show it to save
         }
         await nav.share(data);
         return { completed: true };

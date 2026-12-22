@@ -724,7 +724,7 @@
   // Neutral age screen, asked once in the iPhone app (or with ?age in a browser). Only "under 13 or not" is kept,
   // for ads later on: no year is suggested, and nothing says what the answer changes.
   const AGE_KEY = 'mg-age';
-  const ageAnswer = () => { try { return localStorage.getItem(AGE_KEY); } catch (e) { return 'ok'; } };
+  const ageAnswer = () => { try { return localStorage.getItem(AGE_KEY); } catch (e) { return null; } };
   window.MG.Age = { isChild: () => (ageAnswer() ? ageAnswer() === 'child' : null) };
   function askAge() {
     const y = new Date().getFullYear();
