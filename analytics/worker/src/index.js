@@ -5,6 +5,7 @@
 //   GET  /             the dashboard page (holds no data itself)
 //   POST /rank         one score for a private ranking; answers only "top X%" (see src/rank.js)
 //   POST /invite/code|status|redeem   invite codes for two-sided referral rewards (see src/invite.js)
+//   POST /bottle       Age of Crab's castles in bottles: leave one, get a few others (see src/bottle.js)
 //   GET  /api/...      the dashboard's queries; need the DASHBOARD_KEY secret as a Bearer token
 //
 // Privacy: nothing identifying is stored. No IP address, no location from the IP, no ad ID; the install
@@ -14,6 +15,7 @@ import { normalize, COLUMNS, LIMITS, dayOf } from './ingest.js';
 import * as Q from './queries.js';
 import * as R from './rank.js';
 import * as I from './invite.js';
+import * as B from './bottle.js';
 import dashboard from './dashboard.html';
 
 const CORS = {
@@ -59,6 +61,16 @@ async function rank(request, env) {
   const s = R.checkScore(body, appsOf(env), now);
   if (s.error) return json({ error: s.error }, 400, CORS);
   return json(await R.submit(env.DB, s, now), 200, CORS);
+}
+
+async function bottle(request, env) {
+  const text = await request.text();
+  if (text.length > 2048) return json({ error: 'too large' }, 413, CORS);
+  let body;
+  try { body = JSON.parse(text); } catch (e) { return json({ error: 'bad json' }, 400, CORS); }
+  const s = B.checkBottle(body, appsOf(env));
+  if (s.error) return json({ error: s.error }, 400, CORS);
+  return json(await B.trade(env.DB, s, Date.now()), 200, CORS);
 }
 
 async function invite(request, env, action) {
@@ -121,6 +133,11 @@ export default {
       if (request.method === 'POST') return rank(request, env);
       return json({ error: 'method' }, 405, CORS);
     }
+    if (url.pathname === '/bottle') {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+      if (request.method === 'POST') return bottle(request, env);
+      return json({ error: 'method' }, 405, CORS);
+    }
     const inv = url.pathname.match(/^\/invite\/(code|status|redeem)$/);
     if (inv) {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -141,10 +158,11 @@ export default {
     return new Response('Not found', { status: 404 });
   },
 
-  // Daily: drop events older than KEEP_DAYS, and old Daily boards' scores, so the database stays small.
+  // Daily: drop events older than KEEP_DAYS, old Daily boards' scores and old bottles, so the database stays small.
   async scheduled(event, env) {
     const keep = Math.max(parseInt(env.KEEP_DAYS || '400', 10) || 400, 30);
     await env.DB.prepare('DELETE FROM events WHERE day < ?1').bind(dayOf(Date.now() - keep * 86400000)).run();
     await env.DB.prepare(R.cleanupSql()).bind(R.cleanupDay(Date.now())).run();
+    await env.DB.prepare(B.cleanupSql()).bind(B.cleanupDay(Date.now())).run();
   },
 };

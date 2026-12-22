@@ -121,3 +121,14 @@ test('quick match players vary, and the stronger ones play better', () => {
   const wins = level => { let n = 0; for (let i = 0; i < 24; i++) { const r = { ...all.reduce((a, b) => (Math.abs(b.level - level) < Math.abs(a.level - level) ? b : a)), picks: [] }, s = S.create(i, { mult1: r.mult }), me = S.brain({ think: 0.9, smart: 0.6, greed: 0.45 }), f = S.brain(r, r.picks); while (!s.over) { S.think(s, 0, me); S.think(s, 1, f); S.step(s); s.ev.length = 0; } n += s.over.winner; } return n; };
   assert.ok(wins(0.9) > wins(0.2) + 6);
 });
+test('a bottle survives being sent as text, and nonsense does not', () => {
+  const b = { name: 'salty_crab', levels: 12, beach: 'gull', captain: 'mo', hand: ['nipper', 'fiddler', 'turtle'], ranks: { nipper: 3, fiddler: 2, turtle: 1 }, mods: { shells: 2, ice: 1, tight: 1 } }, code = Run.pack(b);
+  assert.deepEqual(Run.unpack(`Open this!\n${code} have fun`), b); assert.equal(Run.unpack(code.replace('~12~', '~99~')), null); assert.equal(Run.unpack('hello'), null); assert.ok(code.length < 80);
+  assert.equal(Run.bottle({ ...b, name: 'visit my site' }).name, 'someone'); assert.deepEqual(Run.bottle({ ...b, mods: { shells: 99, nope: 1 }, ranks: { nipper: 50 } }).mods, {}); assert.equal(Run.bottle({ ...b, hand: ['cat'] }), null);
+  assert.deepEqual([...Run.UNIT_KEYS].sort(), Object.keys(S.UNITS).filter(k => k !== 'breakwater' && k !== 'bare').sort()); assert.deepEqual([...Run.CHARM_KEYS].sort(), Object.keys(Run.CHARMS).sort());
+  const d = { rng: 3 }; for (let i = 0; i < 500; i++) { const n = Run.handle(() => S.rnd(d)); assert.equal(Run.bottle({ ...b, name: n }).name, n); }
+});
+test('a bottled castle meets you as the tougher opponent, cut to the level, once a run', () => {
+  const b = { name: 'BigClam', levels: 20, beach: 'pail', captain: 'gus', hand: ['oldclaw', 'fiddler', 'turtle', 'eel', 'star', 'nipper'], ranks: { oldclaw: 3, fiddler: 3, turtle: 3, eel: 3, star: 1, nipper: 1 }, mods: { golden: 1, ice: 1, shells: 3, claws: 3, feet: 3 }, friend: true };
+  const s = fight(); let met = 0; for (let l = 1; l < 12; l++) { s.sides[1].hp = 0; S.step(s); R.advance(s, [b]); const f = s.run.rivals[1]; if (f && f.bottle) { met++; assert.equal(s.run.level, 3); assert.equal(f.name, 'BigClam'); assert.ok(f.hand.length <= 3 && f.prize && Object.keys(f.mods).every(k => Run.CHARMS[k].tier < 3)); assert.ok(Object.values(f.ranks).reduce((a, r) => a + r - 1, 0) <= 1); assert.equal(f.hp, Math.round(f.hp)); settle(s); R.path(s, 1); assert.deepEqual(s.sides[1].hand, f.hand); } else settle(s); R.ready(s); } assert.equal(met, 1);
+});

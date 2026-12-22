@@ -80,6 +80,30 @@ const PACE = 1.25;
 /* From this level on, a castle that loses a third of its health in a fight calls three free creatures, once. Works for both sides. */
 const RALLY_FROM = 3;
 
+/* ---------- castles in bottles ----------
+   A finished run's castle, small enough to send as text: CRAB1~name~levels~beach~captain~creatures and ranks~charms~check.
+   Creatures and charms go by their place in these lists, so only ever add to the end of them. */
+const UNIT_KEYS = ['nipper', 'squirt', 'limpet', 'runner', 'hermit', 'urchin', 'eel', 'star', 'oldclaw', 'fiddler', 'turtle', 'sponge', 'boxer', 'mantis', 'decor'];
+const CHARM_KEYS = ['shells', 'claws', 'feet', 'magnet', 'patch', 'sale', 'drum', 'spout', 'pail', 'buddy', 'twin', 'thorns', 'sticky', 'legs', 'leech', 'shock', 'gasp', 'barrel', 'glass', 'brigade', 'ice', 'king', 'never', 'bolt', 'cannon', 'flood', 'golden', 'giants', 'gull', 'crew', 'tight'];
+const BEACH_KEYS = ['pail', 'gull'], CAPTAIN_KEYS = ['pip', 'bea', 'shelly', 'mo', 'gus'], c36 = i => i.toString(36);
+const sum = t => { let h = 7; for (const c of t) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; return (h % 1296).toString(36).padStart(2, '0'); };
+const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+/* Bottles come from other people's phones: only known creatures and charms in fair amounts get through, and only names our own generator makes. */
+function bottle(b) {
+  if (!b || !Array.isArray(b.hand) || !whole(b.levels, 1, 999)) return null; const hand = [...new Set(b.hand)].filter(k => UNIT_KEYS.includes(k)).slice(0, DECK), ranks = {}, mods = {}; if (hand.length < 2) return null;
+  for (const k of hand) ranks[k] = whole(b.ranks && b.ranks[k], 1, RANKS) ? b.ranks[k] : 1; for (const k of CHARM_KEYS) if (b.mods && whole(b.mods[k], 1, CHARMS[k].max)) mods[k] = b.mods[k];
+  return { name: madeUp(b.name) ? b.name : 'someone', levels: b.levels, beach: BEACH_KEYS.includes(b.beach) ? b.beach : 'pail', captain: CAPTAIN_KEYS.includes(b.captain) ? b.captain : null, hand, ranks, mods };
+}
+function pack(raw) {
+  const b = bottle(raw); if (!b) return ''; const t = ['CRAB1', b.name, b.levels, BEACH_KEYS.indexOf(b.beach), b.captain ? CAPTAIN_KEYS.indexOf(b.captain) : '-', b.hand.map(k => c36(UNIT_KEYS.indexOf(k)) + b.ranks[k]).join(''), CHARM_KEYS.filter(k => b.mods[k]).map(k => c36(CHARM_KEYS.indexOf(k)) + b.mods[k]).join('') || '-'].join('~'); return t + '~' + sum(t);
+}
+/* Finds a bottle anywhere in pasted text. */
+function unpack(text) {
+  const m = /CRAB1(?:~[\w.-]+){7}/.exec(String(text)); if (!m) return null; const p = m[0].split('~'), end = p.pop(); if (sum(p.join('~')) !== end.slice(0, 2)) return null;
+  const pairs = (t, keys) => (t === '-' ? [] : (t.match(/../g) || []).map(x => [keys[parseInt(x[0], 36)], +x[1]])), units = pairs(p[5], UNIT_KEYS);
+  return bottle({ name: p[1], levels: +p[2], beach: BEACH_KEYS[p[3]], captain: CAPTAIN_KEYS[p[4]], hand: units.map(x => x[0]), ranks: Object.fromEntries(units), mods: Object.fromEntries(pairs(p[6], CHARM_KEYS)) });
+}
+
 function make(S) {
   const U = S.UNITS, DT = S.DT, all = S.GROW.flatMap(g => g.pick).concat('squirt');
   const has = (s, side, id) => (s.run ? s.run.mods[side][id] || 0 : 0);
@@ -116,6 +140,15 @@ function make(S) {
       hp: Math.round((250 + level * 42) * (boss && level > 8 ? 1.2 : hard ? 1.2 : 1) * (mods.golden ? 0.75 : 1)), mult: +Math.min(2.2, 0.5 + level * 0.05 + (hard ? 0.06 : 0)).toFixed(2), grit: +(1 + Math.pow(Math.max(0, level - 3), 1.6) * 0.03 + (level > 8 ? (boss ? 0.6 : 0.35) + (level - 8) * 0.12 : 0)).toFixed(3),
       think: +(2 - skill * 1.45).toFixed(2), smart: +skill.toFixed(2), greed: deck.greed };
   }
+  /* A castle from a bottle takes the tougher opponent's place. It keeps its creatures and charms as far as this level allows, so it is a fair fight at any height. */
+  const FROM_LEVEL = 3;
+  function uncork(s, foe, b) {
+    const level = s.run.level, best = b.hand.slice().sort((x, y) => b.ranks[y] - b.ranks[x] || U[x].cost - U[y].cost), hand = best.slice(0, Math.max(2, foe.hand.length)).sort((x, y) => U[x].cost - U[y].cost), ranks = Object.fromEntries(hand.map(k => [k, 1])), mods = {};
+    let up = Object.values(foe.ranks).reduce((a, r) => a + r - 1, 0); for (let go = true; up > 0 && go;) { go = false; for (const k of best) if (up > 0 && ranks[k] < b.ranks[k]) { ranks[k]++; up--; go = true; } }
+    let room = Object.values(foe.mods).reduce((a, n) => a + n, 0); const list = Object.keys(b.mods).filter(k => k !== 'patch' && (level > 5 || CHARMS[k].tier < 3)).sort((x, y) => CHARMS[y].tier - CHARMS[x].tier || CHARM_KEYS.indexOf(x) - CHARM_KEYS.indexOf(y));
+    for (let go = true; room > 0 && go;) { go = false; for (const k of list) if (room > 0 && (mods[k] || 0) < b.mods[k]) { mods[k] = (mods[k] || 0) + 1; room--; go = true; } }
+    return Object.assign(foe, { name: b.name, bottle: { levels: b.levels, captain: b.captain, own: !!b.own, friend: !!b.friend }, style: 'Castle in a bottle', face: best[0], hand, ranks, hp: Math.round(foe.hp / (foe.mods.golden ? 0.75 : 1) * (mods.golden ? 0.75 : 1)), mods, greed: 0.35 });
+  }
   /* Clears the sand and puts both sides back at their castles. The run itself carries on. */
   function setup(s) {
     const r = s.run, f = r.foe, twist = S.TWISTS.find(t => t.id === f.twist), rules = Object.assign({ king: 4 }, S.beachOf(r.beach).rules, twist && twist.rules);
@@ -136,11 +169,14 @@ function make(S) {
   /* Between bosses there are two opponents to choose from: the second is tougher and pays a prize. */
   function path(s, i) { const r = s.run; if (r.phase !== 'vs' || !r.rivals[i]) return false; r.path = i; r.foe = r.rivals[i]; setup(s); return true; }
   /* Call once a level is won and its castle has finished falling. */
-  function advance(s) {
+  function advance(s, bottles) {
     const r = s.run; if (!s.over || s.over.winner !== 0) return false; const p = s.sides[0], boss = r.foe.boss, prize = r.foe.prize;
     r.time += s.t; r.max = p.max; r.cash += boss ? PAY.boss : prize ? PAY.tough : PAY.win; if (r.captain === 'pip') r.rerolls++;
     if (boss) { r.max += 80; r.tier = Math.min(3, r.tier + 1); r.rerolls++; } r.hp = Math.min(r.max, Math.round(Math.max(1, p.hp) + r.max * (boss ? 0.6 : prize === 'mend' ? 0.85 : 0.35)));
-    r.level++; r.stock = null; r.stall = prize === 'stall' || r.level % STALL_EVERY === STALL_AT; r.foe = opponent(s, r.level); r.rivals = r.foe.boss ? [r.foe] : [r.foe, opponent(s, r.level, r.foe)]; r.path = 0; r.picks = ['unit', boss ? 'storm' : 'charm']; if (prize === 'storm' || prize === 'unit') r.picks.push(prize); setup(s); deal(s); return true;
+    r.level++; r.stock = null; r.stall = prize === 'stall' || r.level % STALL_EVERY === STALL_AT; r.foe = opponent(s, r.level); r.rivals = r.foe.boss ? [r.foe] : [r.foe, opponent(s, r.level, r.foe)];
+    // a friend's bottle always washes up at the next chance; others about every second level, and never twice in one run
+    const seen = r.met || (r.met = []), sea = (bottles || []).filter(b => !seen.includes(pack(b))), mail = sea.filter(b => b.friend); if (!r.foe.boss && r.level >= FROM_LEVEL && sea.length && (mail.length || S.rnd(s) < 0.55)) { const b = any(s, mail.length ? mail : sea); seen.push(pack(b)); uncork(s, r.rivals[1], b); }
+    r.path = 0; r.picks = ['unit', boss ? 'storm' : 'charm']; if (prize === 'storm' || prize === 'unit') r.picks.push(prize); setup(s); deal(s); return true;
   }
   function ready(s) {
     if (s.run.phase !== 'vs') return false; s.run.phase = 'fight';
@@ -268,10 +304,13 @@ function make(S) {
   return { DECK, BRACE, FUSIONS, CAPTAINS, PAY, adopt, fused, fusions, barred, skip, canSkip, canBuy, buy, canCut, cut, cutCost, leave, lootMult, noWall, spare, PRIZES, path, CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, bucket, tideOf, step, onHigh, onPick, onDeath, score, beaten };
 }
 
+/* Is this a name our generator could have made? */
+const madeUp = n => typeof n === 'string' && n.length <= 16 && NAME.test(n);
 /* ---------- quick match players ----------
    Made-up handles and made-up habits. They are bots, and the game says so. */
 const A = ['salty', 'tiny', 'grumpy', 'sleepy', 'turbo', 'soggy', 'lil', 'big', 'sandy', 'captain', 'sneaky', 'cosmic', 'crispy', 'lazy', 'mega', 'brave', 'wavy', 'dizzy', 'spicy', 'quiet'];
 const B = ['crab', 'clam', 'gull', 'kelp', 'shrimp', 'otter', 'bucket', 'puffin', 'dune', 'barnacle', 'noodle', 'pebble', 'squid', 'walrus', 'seal', 'cockle', 'anchor', 'flounder', 'mango', 'pickle'];
+const words = A.concat(B).join('|'), NAME = new RegExp(`^(${words})?[_.]?(${words})\\d{0,2}$`, 'i');
 function handle(rand) {
   const p = l => l[Math.floor(rand() * l.length)], a = p(A), b = p(B), n = Math.floor(rand() * 99) + 1, cap = w => w[0].toUpperCase() + w.slice(1);
   return [() => a + b, () => `${a}_${b}`, () => cap(a) + cap(b), () => b + n, () => `${a}${b}${n}`, () => cap(b) + cap(p(B)), () => `${b}.${a}`][Math.floor(rand() * 7)]().slice(0, 16);
@@ -287,6 +326,6 @@ function player(rand, avoid) {
   const st = STYLES[Math.floor(rand() * STYLES.length)];
   return { id: 'bot', name, style: st.word, face: st.face, level, mult: +(0.68 + level * 0.46).toFixed(2), think: +(2 - level * 1.45).toFixed(2), smart: +Math.min(1, level * 1.15).toFixed(2), greed: st.greed, picks: st.picks };
 }
-root.Run = { FUSIONS, CAPTAINS, PRIZES, CHARMS, TIERS, DECKS, make, handle, player, STYLES };
+root.Run = { bottle, pack, unpack, UNIT_KEYS, CHARM_KEYS, FUSIONS, CAPTAINS, PRIZES, CHARMS, TIERS, DECKS, make, handle, player, STYLES };
 if (typeof module !== 'undefined') module.exports = root.Run;
 })(typeof window !== 'undefined' ? window : globalThis);

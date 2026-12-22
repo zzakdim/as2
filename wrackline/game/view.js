@@ -177,7 +177,7 @@ function draw(s, dt) {
   for (const l of s.loot) { const pop = l.age < 0.25 ? -Math.round(Math.sin(l.age / 0.25 * 3.14) * 6) : 0; if (l.age > 54 && Math.floor(clock * 8) % 2) continue; g.drawImage(Art.bit(l.pearl ? 'pearl' : 'shell' + l.look), X(l.x) - 5, Y(l.y) - 8 + pop); if (l.pearl && Math.floor(clock * 3) % 3 === 0) { g.fillStyle = '#ffffff'; g.fillRect(X(l.x) + 4, Y(l.y) - 9, 1, 3); g.fillRect(X(l.x) + 3, Y(l.y) - 8, 3, 1); } }
   const list = s.units.slice().sort((a, b) => a.y - b.y || a.id - b.id); let front = false;
   for (const u of list) { if (!front && u.y > frontY(0) + 1) { keep(); front = true; } unit(s, u); if (front && u.side === 0) keep(); }
-  if (!front) keep(); captain(s);
+  if (!front) keep(); captain(s); if (s.run && s.run.foe && s.run.foe.bottle && !plain) g.drawImage(Art.prop('bottle'), X(LANE.cx + 44), Y(frontY(1) + 2));
   for (const u of list) health(s, u);
   for (const q of s.shots) { const pail = q.kind === 'bucket', arc = pail ? 46 : q.kind === 'pebble' ? 34 : q.kind === 'jet' ? 8 : 12, z = Math.sin(Math.PI * q.k) * arc, y0 = q.kind === 'pebble' ? 14 * (1 - q.k) : 4;
     if (pail) { ring(X(q.x), Y(q.y), 6, 2, '#8a6a48'); g.drawImage(pailPic = pailPic || Art.icon('mend'), X(q.x) - 7, Y(q.y - z) - 12); continue; }

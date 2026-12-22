@@ -350,12 +350,13 @@ function captain(id, f) {
 }
 /* Things left on the sand at the edges of a beach. */
 function prop(name) {
-  const key = 'prop ' + name; if (cache.has(key)) return cache.get(key); const [w, h] = { pail: [20, 22], spade: [12, 24], ball: [18, 18], towel: [22, 34], lamp: [15, 34], rock: [26, 20] }[name], S = sheet(w, h);
+  const key = 'prop ' + name; if (cache.has(key)) return cache.get(key); const [w, h] = { pail: [20, 22], spade: [12, 24], ball: [18, 18], towel: [22, 34], lamp: [15, 34], rock: [26, 20], bottle: [32, 17] }[name], S = sheet(w, h);
   if (name === 'pail') { S.poly([[3, 8], [17, 8], [15, 21], [5, 21]], 'coral'); S.ell(10, 8, 7, 2.4, 'sand'); S.rect(5, 13, 10, 2, R.coral[3]); for (let i = 0; i < 9; i++) S.put(4 + i * 1.5, 6 - Math.round(Math.sin(i / 8 * 3.14) * 5), INK); }
   if (name === 'spade') { S.cap(6, 3, 6, 13, 1.2, 1.2, 'wood'); S.cap(3.5, 2.5, 8.5, 2.5, 1.4, 1.4, 'gold'); S.poly([[2.5, 12], [9.5, 12], [9.5, 19], [6, 23], [2.5, 19]], 'teal'); }
   if (name === 'ball') { S.ell(9, 9, 7.4, 7.4, 'shell'); for (let y = 2; y < 16; y++) for (let x = 2; x < 16; x++) { const a = x - 8.5, b = y - 8.5; if (a * a + b * b < 46 && Math.floor((Math.atan2(b, a) + 3.3) / 1.05) % 2) S.put(x, y, R.coral[a + b < -3 ? 2 : a + b > 6 ? 0 : 1]); } S.rect(8, 8, 2, 2, '#ffffff'); }
   if (name === 'towel') { S.box(2, 2, 17, 29, 'shell'); for (let y = 5; y < 29; y += 6) S.rect(2, y, 17, 3, R.teal[1]); }
   if (name === 'lamp') { S.cap(7.5, 14, 7.5, 32, 1.3, 1.3, 'wood'); S.box(4, 5, 7, 9, 'gold'); S.rect(6, 7, 3, 5, '#ffffff'); S.poly([[2.5, 5.5], [7.5, 1.5], [12.5, 5.5]], 'plum'); }
+  if (name === 'bottle') { S.cap(8, 9, 19, 9, 6.4, 6.4, 'water'); S.cap(23, 9, 26, 9, 2.6, 2.4, 'water'); S.box(27, 7, 3, 5, 'wood'); S.rect(7, 8, 10, 6, R.sand[1]); S.rect(7, 5, 3, 4, R.sand[2]); S.rect(14, 5, 3, 4, R.sand[2]); S.rect(11, 6, 2, 3, R.sand[2]); S.rect(11, 11, 2, 3, INK); S.rect(6, 4, 9, 1, '#ffffff'); S.rect(4, 6, 1, 4, '#ffffff'); }
   if (name === 'rock') { S.ell(10, 13, 8.5, 6, 'rock'); S.ell(19, 15, 5, 4, 'rock'); S.ell(7, 10, 2, 1, 'weed', { line: false }); S.rect(12, 16, 4, 1, R.weed[1]); }
   const c = S.canvas(); cache.set(key, c); return c;
 }

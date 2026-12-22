@@ -57,3 +57,15 @@ CREATE TABLE IF NOT EXISTS invite_redeems (
   PRIMARY KEY (app, user)
 );
 CREATE INDEX IF NOT EXISTS invite_redeems_code ON invite_redeems (app, code);
+
+-- Castles in bottles (Age of Crab): one castle per install, from its best run, handed to other players as a bot opponent.
+CREATE TABLE IF NOT EXISTS bottles (
+  app TEXT NOT NULL,
+  user TEXT NOT NULL,         -- a random ID made for this alone, not the one used for events
+  test INTEGER NOT NULL DEFAULT 0,
+  code TEXT NOT NULL,         -- the castle as text, see src/bottle.js
+  levels INTEGER NOT NULL,
+  day TEXT NOT NULL,          -- UTC day it was last sent, for clean-up
+  PRIMARY KEY (app, test, user)
+);
+CREATE INDEX IF NOT EXISTS bottles_new ON bottles (app, test, day);
