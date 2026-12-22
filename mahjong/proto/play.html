@@ -267,6 +267,11 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .look.cur { box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 2px var(--gold); }
 .look.lockd { filter: grayscale(.7) brightness(.8); }
 .look small { display: block; font-size: 11.5px; opacity: .9; margin-top: 3px; }
+.hands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.hand1 { border-radius: 12px; padding: 6px 9px; background: rgba(29,36,51,.07); color: #8a8f9b; font-weight: 800; font-size: 13px; text-align: left; }
+.hand1 small { display: block; font-weight: 700; font-size: 11.5px; }
+.hand1.got { background: rgba(242,182,54,.25); color: var(--ink); }
+.hand1.got small { color: #6a6f7b; }
 .stats { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 2px 10px; font-weight: 700; font-size: 14px; }
 .stats b { font-weight: 800; color: #6a6f7b; font-size: 12.5px; }
 .fsteps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -522,6 +527,23 @@ function rulesSheet() {
   $('rulesDone').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
 }
 
+// Hong Kong hands to collect: every scoring pattern you've won with at Table 4.
+const HANDS = [
+  ['Self-drawn', 'Draw your winning tile yourself'], ['Concealed Hand', 'Win on a discard without grabbing any tile'], ['All Runs', 'Every set is a run'],
+  ['Dragon set', 'Three of one dragon'], ['Your Seat Wind', 'Three of your own seat wind'], ['Round Wind', 'Three of the round wind'],
+  ['No Flowers', 'Win without any flowers'], ['Your Flower', 'Hold the flower that matches your seat'], ['All Sets of a Kind', 'No runs at all'],
+  ['Mixed One Suit', 'One suit plus winds and dragons'], ['Win on Kong Tile', 'Win with the extra tile after a kong'], ['Last Tile', 'Win on the very last tile'],
+  ['Full Flower Set', 'All four flowers, or all four seasons'], ['Small Three Dragons', 'Two dragon sets and a dragon pair'], ['Pure One Suit', 'Every tile from one suit'],
+  ['Big Three Dragons', 'All three dragon sets'], ['All Honors', 'Only winds and dragons'], ['Thirteen Orphans', 'One of each 1, 9, wind and dragon, plus a pair'],
+];
+const handKey = (name) => (/Dragon set$/.test(name) ? 'Dragon set' : name);
+function collectHands(sv, items) {
+  sv.hands = sv.hands || {};
+  const fresh = [];
+  for (const [name] of items || []) { const k = handKey(name); if (HANDS.some((h) => h[0] === k) && !sv.hands[k]) { sv.hands[k] = 1; fresh.push(k); } }
+  return fresh;
+}
+
 function settingsSheet() {
   const sv = Save.get();
   const box = $('result');
@@ -541,6 +563,7 @@ function settingsSheet() {
     ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`) + '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>' : ''}
     <div class="srow" id="adPrivRow" hidden><span>Ad privacy choices</span><button class="ghost" id="adPriv" style="font-size:15px;padding:7px 14px">Change</button></div>
     <h3>Table look</h3><div class="looks">${looks}</div>
+    <h3>Hong Kong hands · ${Object.keys(sv.hands || {}).length} of ${HANDS.length}</h3><div class="hands">${HANDS.map(([n, d]) => `<span class="hand1 ${(sv.hands || {})[n] ? 'got' : ''}" title="${d}">${(sv.hands || {})[n] ? '★ ' : ''}${n}<small>${d}</small></span>`).join('')}</div>
     <h3>Your games</h3><div class="stats"><b>Table</b><b>Played</b><b>Won</b><b>Win rate</b>${rows}</div>
     <div class="row2" style="margin-top:14px"><button class="big" id="setDone">Done</button></div>`;
   $('resultBg').classList.add('show');
@@ -1207,6 +1230,7 @@ function showResult(v) {
     sv.wins[step] = (sv.wins[step] || 0) + 1;
     streakUp = bumpStreak(sv);
     MJNative.askForRating(sv, totalWins(sv));
+    if (MJ.STEPS[step].scoring) { const got = collectHands(sv, r.items); if (got.length) setTimeout(() => toast(`New hand collected: ${got.join(', ')}! See them all in Settings ⚙︎`), 1200); }
     confetti();
     const nl = lookUnlockedBy(totalWins(sv) - 1, totalWins(sv));
     if (nl) toast(`New table look unlocked: ${nl.name}. Try it in Settings ⚙︎`);
