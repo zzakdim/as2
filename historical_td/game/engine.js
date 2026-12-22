@@ -50,6 +50,8 @@ class Battle {
     for (const k in POWERS) this.powers[k] = {cd: POWERS[k].first, max: POWERS[k].cd * (k === 'volley' && (C.volley || 0) >= 3 ? 0.75 : 1)};
     this.hero = null;
     if (opts.hero && HEROES[opts.hero]) this.spawnHero(opts.hero, opts.heroXp || 0);
+    const HS = this.hero && HEROES[this.hero.hero].skill;
+    this.heroSk = HS ? {cd: HS.first, max: HS.cd} : null;
   }
 
   // ------------------------------------------------------------ queries
@@ -144,6 +146,25 @@ class Battle {
     x = Math.max(20, Math.min(1260, x)); y = Math.max(40, Math.min(580, y));
     h.home = [x, y]; if (h.target) this.release(h);
     this.events.push({k: 'rally', x, y});
+    return true;
+  }
+  // Hero skill: one active ability per hero on its own cooldown. Stronger as the hero levels.
+  heroSkillReady() { const h = this.hero; return !!(h && this.heroSk && this.heroSk.cd <= 0 && !this.result && h.state !== 'dying' && h.state !== 'dead'); }
+  useHeroSkill() {
+    if (!this.heroSkillReady()) return false;
+    const h = this.hero, K = HEROES[h.hero].skill, g = 1 + (h.lv - 1) * HERO_GROW;
+    if (K.id === 'slam') {
+      for (const e of this.enemies) if (e.state !== 'dying' && !e.gone && !e.fly && !e.under && Math.hypot(e.x - h.x, (e.y - h.y) * 1.25) < K.r) {
+        this.hit(e, K.dmg * g, h, 1); if (e.state !== 'dying') { e.stun = Math.max(e.stun, K.stun); e.atk = null; }
+      }
+      this.parts.push({k: 'ring', x: h.x, y: h.y, life: 0.55, t: 0, r: K.r / 30});
+      for (let j = 0; j < 12; j++) { const a = this.rnd() * TAU; this.parts.push({k: 'dust', x: h.x + Math.cos(a) * 20, y: h.y + Math.sin(a) * 8, vx: Math.cos(a) * 70, vy: -this.rnd() * 25, life: 0.7, t: 0, r: 4 + this.rnd() * 3}); }
+      this.startAtk(h, 'bigsweep');
+    } else if (K.id === 'deadeye') h.buffT = K.dur;
+    else if (K.id === 'whirl') { h.whirl = K.dur; h.atk = null; }
+    this.heroSk.cd = this.heroSk.max;
+    this.texts.push({x: h.x, y: h.y - 46, s: K.name + '!', t: 0});
+    this.events.push({k: 'heroskill', id: K.id, x: h.x, y: h.y});
     return true;
   }
   sell(towerId) {
@@ -286,7 +307,7 @@ class Battle {
   }
   hit(u, dmg, src, heavy, pierce) {
     if (u.state === 'dying' || u.state === 'dead') return;
-    const armor = u.side === 1 ? Math.min(0.85, (ENEMIES[u.type].armor || 0) + this.wardOn(u)) : Math.min(0.7, (UNITS[u.type].armor || 0) + (u.tower ? this.skillFx(u.tower).armor : 0));
+    const armor = u.side === 1 ? Math.min(0.85, (ENEMIES[u.type].armor || 0) + this.wardOn(u)) : Math.min(0.7, (UNITS[u.type].armor || 0) + (u.tower ? this.skillFx(u.tower).armor : 0) + (u.whirl > 0 ? HEROES[u.hero].skill.armor : 0));
     dmg *= 1 - armor * (1 - (pierce === true ? 1 : pierce || 0));
     u.hp -= dmg; u.hurt = 0.28; u.flash = 0.08;
     const dir = Math.sign(u.x - src.x) || 1; u.kb += dir * (heavy ? 9 : 5) * (u.side === 1 && ENEMIES[u.type].big ? 0.3 : 1);
@@ -312,7 +333,7 @@ class Battle {
       for (const b of u.blockers) if (b.target === u) b.target = null;
       u.blockers = [];
     } else {
-      this.release(u);
+      this.release(u); u.whirl = 0; u.buffT = 0;
       this.events.push({k: 'fall'});
     }
   }
@@ -338,7 +359,7 @@ class Battle {
       if (A.aoe) {
         const R = A.aoeR || 26; const foes = u.side === 1 ? this.soldiers : this.enemies;
         const cx = u.x + (u.side === 1 ? u.face * 10 * ENEMIES[u.type].sc / 0.37 : 0);
-        for (const e of foes) if (e.state !== 'dying' && e.state !== 'dead' && !e.archer && !e.fly && !e.under && Math.hypot(e.x - cx, e.y - u.y) < R * (u.side === 1 ? ENEMIES[u.type].sc / 0.37 : 1)) this.hit(e, dmg * (u.side === 1 ? 1 : 0.6), u, 1);
+        for (const e of foes) if (e.state !== 'dying' && e.state !== 'dead' && !e.archer && !e.fly && !e.under && Math.hypot(e.x - cx, e.y - u.y) < R * (u.side === 1 ? ENEMIES[u.type].sc / 0.37 : 1)) this.hit(e, dmg * (u.side === 1 ? 1 : 0.6) * (u.whirl > 0 ? HEROES[u.hero].skill.dmgMul : 1), u, 1);
       } else if (u.target) {
         const bash = A.bash === h;
         const tgt = u.target;
@@ -378,6 +399,7 @@ class Battle {
     if (this.result) { this.t += dt; this.fx(dt); return; }
     this.t += dt;
     for (const k in this.powers) this.powers[k].cd = Math.max(0, this.powers[k].cd - dt);
+    if (this.heroSk) this.heroSk.cd = Math.max(0, this.heroSk.cd - dt);
     if (this.nextWaveAt !== null && this.wave > 0 && this.t >= this.nextWaveAt && this.wave < this.waves) this.startWave();
     while (this.queue.length && this.queue[0].t <= this.t) {
       const q = this.queue.shift(); this.enemies.push(this.mkEnemy(q.type, q.pi));
@@ -488,6 +510,14 @@ class Battle {
         for (const o of this.soldiers) if (o.state !== 'dying' && o.state !== 'dead' && Math.hypot(o.x - s.x, o.y - s.y) < A.r) { o.hp = Math.min(o.max, o.hp + A.heal * (1 + (s.lv - 1) * 0.1)); this.parts.push({k: 'heal', x: o.x, y: o.y - 20, life: 0.8, t: 0}); }
         this.parts.push({k: 'healring', x: s.x, y: s.y, life: 0.6, t: 0, r: A.r, gold: 1}); this.events.push({k: 'heal'});
       }
+      if (s.buffT > 0) s.buffT -= dt;
+      if (s.whirl > 0) {
+        s.whirl -= dt; s.state = 'fight';
+        if (!s.atk) this.startAtk(s, 'spin');
+        this.runAtk(s, dt * 1.3);
+        if (s.whirl <= 0) { s.atk = null; s.cd = 0.3; }
+        continue;
+      }
       if (s.archer || (s.hero && U.ranged)) { if (s.hero) this.tickHeroWalk(s, U, dt); this.tickArcher(s, dt); continue; }
       if (s.tower && s.tower.skills && s.tower.skills.pila) this.tickPila(s, dt);
       if (s.target && (s.target.state === 'dying' || s.target.gone || Math.hypot(s.target.x - s.home[0], s.target.y - s.home[1]) > 120)) this.release(s);
@@ -554,7 +584,10 @@ class Battle {
     const tg = inR[0];
     if (tg && s.state !== 'move') {
       s.face = tg.x > s.x ? 1 : -1;
-      if (s.cd <= 0) { s.shot = tg; s.shot2 = U.multi ? inR.slice(1, U.multi) : null; this.startAtk(s, 'shoot'); s.cd = U.cd * this.skillFx(s.tower).cdMul * (0.85 + this.rnd() * 0.3); }
+      if (s.cd <= 0) {
+        const K = s.buffT > 0 ? HEROES[s.hero].skill : null, multi = K ? K.multi : U.multi;
+        s.shot = tg; s.shot2 = multi ? inR.slice(1, multi) : null; this.startAtk(s, 'shoot'); s.cd = U.cd * this.skillFx(s.tower).cdMul * (K ? K.cdMul : 1) * (0.85 + this.rnd() * 0.3);
+      }
     }
   }
   // A ranged hero walks to wherever the player sends it, then shoots from there.

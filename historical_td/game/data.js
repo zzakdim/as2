@@ -131,9 +131,12 @@ const SKILLS = {
 
 // Heroes: one per battle, picked at the muster. XP comes from kills near the hero.
 const HEROES = {
- marshal:{unit:'marshal',name:'The Marshal',blurb:'A heavy knight who holds a choke point. Every 10 s his war cry heals nearby soldiers.',aura:{every:10,r:100,heal:60},free:1},
- yeoman:{unit:'yeoman',name:'The Yeoman',blurb:'A master archer who looses two arrows at once, from anywhere you send him. He does not block.',stars:6},
- shieldmaiden:{unit:'shieldmaiden',name:'The Shieldmaiden',blurb:'Fast on her feet; every third blow is a spin that hits everything around her.',stars:15}
+ marshal:{unit:'marshal',name:'The Marshal',blurb:'A heavy knight who holds a choke point. Every 10 s his war cry heals nearby soldiers.',aura:{every:10,r:100,heal:60},free:1,
+  skill:{id:'slam',name:'Shield Slam',blurb:'Slams his shield down: hurts and stuns every foe on the ground around him.',cd:30,first:6,r:85,dmg:90,stun:2.5}},
+ yeoman:{unit:'yeoman',name:'The Yeoman',blurb:'A master archer who looses two arrows at once, from anywhere you send him. He does not block.',stars:6,
+  skill:{id:'deadeye',name:'Deadeye',blurb:'For 7 s he shoots twice as fast and looses four arrows at once.',cd:28,first:6,dur:7,cdMul:0.5,multi:4}},
+ shieldmaiden:{unit:'shieldmaiden',name:'The Shieldmaiden',blurb:'Fast on her feet; every third blow is a spin that hits everything around her.',stars:15,
+  skill:{id:'whirl',name:'Whirlwind',blurb:'Spins nonstop for 4 s, cutting everything around her and shrugging off blows.',cd:26,first:6,dur:4,dmgMul:2.2,armor:0.4}}
 };
 const HERO_XP = [0,30,80,150,250,380,540,740,1000,1300]; // xp to reach level n+1
 const HERO_GROW = 0.09;                                  // +hp and +dmg per hero level

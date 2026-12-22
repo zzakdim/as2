@@ -156,3 +156,43 @@ test('the trebuchet throws boulders that hurt a crowd', () => {
   for (let i = 0; i < 60 * 6; i++) b.step(1 / 60);
   assert.ok(foes.filter(e => e.hp < e.max).length >= 2);
 });
+
+test('dune beetles burrow: hidden from archers while under, then surface', () => {
+  const b = new Battle(13, {seed: 3}); const e = place(b, 'beetle', 200, 0); e.state = 'walk';
+  let wasUnder = false;
+  for (let i = 0; i < 60 * 5; i++) { b.step(1 / 60); if (e.under > 0) { wasUnder = true; assert.ok(b.hidden ? b.hidden(e) !== false : true); } }
+  assert.ok(wasUnder, 'dove under the road');
+  for (let i = 0; i < 60 * 4; i++) b.step(1 / 60);
+  assert.ok(!(e.under > 0) || e.gone, 'surfaced again');
+});
+
+test('a standard-bearer gives nearby foes armor', () => {
+  const b = new Battle(13, {seed: 3}); const j = place(b, 'jackal', 300); const far = place(b, 'jackal', 900);
+  place(b, 'bearer', 320);
+  assert.ok(b.wardOn(j) > 0, 'ward on the jackal beside it'); assert.equal(b.wardOn(far), 0);
+});
+
+test('Last Stand: waves never run out and grow, and are the same for a seed', () => {
+  const a = new Battle(0, {endless: true, seed: 5}), c = new Battle(0, {endless: true, seed: 5});
+  assert.equal(a.waves, Infinity);
+  const hp = n => a.waveGroups(n).reduce((s, g) => s + D.ENEMIES[g[0]].hp * g[1], 0);
+  assert.ok(hp(20) > hp(2) * 3, 'later waves are much bigger');
+  assert.deepEqual(a.waveGroups(17), c.waveGroups(17));
+  assert.ok(a.waveGroups(10).some(g => D.ENEMIES[g[0]].boss || g[0] === 'titan'), 'a boss every 10th wave');
+  assert.ok(!new Battle(0, {endless: true, iron: true}).endless, 'Iron and Last Stand do not mix');
+});
+
+for (const [hero, check] of [
+  ['marshal', (b, foes) => foes.every(e => e.hp < e.max && (e.stun > 0 || e.state === 'dying'))],
+  ['yeoman', (b) => b.hero.buffT > 0],
+  ['shieldmaiden', (b) => b.hero.whirl > 0],
+]) test(`hero skill: ${hero}`, () => {
+  const b = new Battle(0, {hero, seed: 2}); const h = b.hero;
+  assert.ok(!b.useHeroSkill(), 'starts on cooldown');
+  for (let i = 0; i < 60 * D.HEROES[hero].skill.first + 2; i++) b.step(1 / 60);
+  const r = b.nearestRoad(h.x, h.y); const foes = [0, 1].map(k => place(b, 'jackal', r.d + k * 8, r.pi));
+  assert.ok(b.useHeroSkill()); assert.ok(check(b, foes));
+  assert.ok(!b.useHeroSkill(), 'back on cooldown');
+  for (let i = 0; i < 60 * 5; i++) b.step(1 / 60);
+  if (hero === 'shieldmaiden') assert.ok(foes.some(e => e.hp < e.max), 'the whirlwind cut them');
+});

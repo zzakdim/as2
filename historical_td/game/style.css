@@ -216,6 +216,9 @@ button.danger{border-image-source:var(--plaque-red)}
 .power.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 .power.hero .hlv{position:absolute;right:-2px;bottom:-2px;z-index:3;min-width:22px;height:22px;border-radius:50%;background:var(--gold);border:2.5px solid var(--ink);font:800 13px/17px var(--fl);text-align:center}
 .power.hero.down canvas{filter:grayscale(1) brightness(.7)}
+.power.skill{width:46px;height:46px;align-self:center;margin-left:-12px;background:radial-gradient(circle at 50% 60%,#fbeec4,#e2c27a)}
+.power.skill svg{width:32px;height:32px}
+.power.skill.down svg{filter:grayscale(1);opacity:.6}
 .power.hero{overflow:visible}
 .power.hero .cd{overflow:hidden}
 #foecard{position:absolute;z-index:8;left:50%;top:calc(62px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:8px;border:3px solid transparent;border-image:var(--plaque) 22 fill / 22px stretch;padding:4px 16px 8px 6px;max-width:min(440px,80vw);pointer-events:auto}

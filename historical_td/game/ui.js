@@ -430,7 +430,7 @@ function heroDetail(k) {
   const stats = statRows([['Health', U.hp * g / 900, Math.round(U.hp * g)], ['Damage', U.dmg * g / 50, Math.round(U.dmg * g)], ['Speed', (1 / U.cd) / 1.4, (1 / U.cd).toFixed(1) + '/s'],
     ['Armor', (U.armor || 0) / 0.5, Math.round((U.armor || 0) * 100) + '%'], ['Range', U.ranged ? U.ranged / 240 : 0.12, U.ranged ? 'Ranged' : 'Melee']]);
   const pick = open ? (save.hero === k ? '<p class="elite"><b>Marching with you.</b> Pick heroes at the muster.</p>' : '<button class="hsel" data-hero="' + k + '">Take into battle</button>') : `<p class="elite">Earn <b>${H.stars} stars</b> to recruit. You have ${totalStars()}.</p>`;
-  setDetail(`<div class="stage hero${open ? '' : ' locked'}"><canvas></canvas></div><div class="info"><h3>${H.name}</h3><span class="tier rib-Legendary">Hero</span>${open ? bar : ''}<p class="bl">${H.blurb}</p>${stats}<p class="elite">Levels up from kills nearby and keeps every level between battles.</p>${pick}</div>`, H.unit, {zoom: 0.9});
+  setDetail(`<div class="stage hero${open ? '' : ' locked'}"><canvas></canvas></div><div class="info"><h3>${H.name}</h3><span class="tier rib-Legendary">Hero</span>${open ? bar : ''}<p class="bl">${H.blurb}</p>${H.skill ? `<p class="bl"><b>${H.skill.name}:</b> ${H.skill.blurb} Every ${H.skill.cd} s.</p>` : ''}${stats}<p class="elite">Levels up from kills nearby and keeps every level between battles.</p>${pick}</div>`, H.unit, {zoom: 0.9});
   const b = document.querySelector('.hsel'); if (b) b.addEventListener('click', () => { S.play('tap'); save.hero = k; persist(); toast(H.name + ' will march with you'); heroDetail(k); });
 }
 function foeDetail(k) {
@@ -529,6 +529,8 @@ function startBattle(i) {
   closeRing(); cancelAim(); track('level_start', {level: i + 1, diff: iron ? 'iron' : endless ? 'stand' : save.diff, hero});
   $('foecard').hidden = true; hudAnims.length = 0;
   $('b-hero').hidden = !battle.hero;
+  $('b-skill').hidden = !battle.heroSk;
+  if (battle.heroSk) { const K = HEROES[battle.hero.hero].skill; $('b-skill').setAttribute('aria-label', K.name); $('b-skill').querySelector('svg').innerHTML = SKILL_ICON[K.id]; }
   if (battle.hero) { $('hero-lv').textContent = battle.hero.lv; requestAnimationFrame(() => hudAnims.push(R.portrait($('hero-cv'), battle.hero.type, {zoom: 1.25}))); }
   $('h-lives').parentElement.classList.toggle('iron', iron);
   hintStep = !save.hints.tutorial && i === 0 ? 'build' : null;
@@ -656,6 +658,19 @@ function heroButton() {
   toast('Tap where ' + HEROES[h.hero].name.toLowerCase() + ' should go');
 }
 $('b-hero').addEventListener('click', heroButton);
+// Hero skill icons, drawn in the same chunky ink style as the power buttons.
+const SKILL_ICON = {
+  slam: '<g stroke="#2b1b14" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M20 5 L32 9 V19 C32 27 26 32 20 35 C14 32 8 27 8 19 V9 Z" fill="#c8402e"/><path d="M20 9 V31 M12 17 H28" stroke="#f0dfb6" stroke-width="3"/><path d="M3 30 l4 -3 M37 30 l-4 -3 M5 36 l5 -1 M35 36 l-5 -1" /></g>',
+  deadeye: '<g stroke="#2b1b14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="20" cy="20" r="13" fill="#f0dfb6"/><circle cx="20" cy="20" r="7" fill="#c8402e"/><circle cx="20" cy="20" r="2.2" fill="#2b1b14"/><path d="M34 6 L21 19" stroke-width="3"/><path d="M34 6 l-1 6 M34 6 l-6 1" /></g>',
+  whirl: '<g stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M20 20 m-11 0 a11 11 0 1 1 11 11" stroke="#7f8a94" stroke-width="5"/><path d="M20 20 m-11 0 a11 11 0 1 1 11 11"/><path d="M20 20 m-5 0 a5 5 0 1 0 5 -5"/><path d="M20 31 l-5 -3 M20 31 l-3 4"/></g>'
+};
+$('b-skill').addEventListener('click', () => {
+  if (mode !== 'battle' || paused || !battle.heroSk) return; closeRing(); cancelAim();
+  const h = battle.hero, K = HEROES[h.hero].skill;
+  if (h.state === 'dead' || h.state === 'dying') { S.play('leak'); toast(HEROES[h.hero].name + ' is recovering'); return; }
+  if (battle.heroSk.cd > 0) { S.play('leak'); toast(K.name + ' is recharging'); return; }
+  if (battle.useHeroSkill()) { haptic('heavy'); track('hero_skill', {hero: h.hero}); }
+});
 $('b-speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('b-speed').textContent = speed + '×'; $('b-speed').classList.toggle('on', speed > 1); S.play('tap'); });
 $('b-pause').addEventListener('click', () => pause(true));
 function pause(on) { if (mode !== 'battle') return; paused = on; $('t-sound').checked = save.sound; modal('m-pause', on); if (on) S.play('tap'); }
@@ -738,6 +753,9 @@ function updateHud(force) {
     hb.querySelector('.cd').style.setProperty('--p', dead ? (Math.max(0, h.resp || 0) / UNITS[h.type].resp * 100).toFixed(1) + '%' : '0%');
     hb.classList.toggle('down', dead);
     if ($('hero-lv').textContent !== String(h.lv)) $('hero-lv').textContent = h.lv;
+    const sk = $('b-skill'), S2 = battle.heroSk;
+    sk.querySelector('.cd').style.setProperty('--p', (S2.cd > 0 ? S2.cd / S2.max * 100 : 0).toFixed(1) + '%');
+    sk.classList.toggle('down', dead); sk.classList.toggle('ready', battle.heroSkillReady());
   }
   for (const b of document.querySelectorAll('.power[data-power]')) {
     const P = battle.powers[b.dataset.power]; const pct = P.cd > 0 ? (P.cd / P.max * 100) : 0;
@@ -761,6 +779,7 @@ function handleEvents() {
       case 'power': S.play('power'); break;
       case 'fall': S.play('fall'); break;
       case 'herolv': S.play('herolv'); haptic('success'); break;
+      case 'heroskill': S.play(ev.id === 'slam' ? 'slam' : 'power'); if (ev.id === 'slam') view.shake = Math.max(view.shake, 6); break;
       case 'heal': S.play('heal'); break;
       case 'throw': S.play('throw'); break;
       case 'boulder': S.play('slam'); view.shake = Math.max(view.shake, 3); break;
