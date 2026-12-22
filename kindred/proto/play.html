@@ -260,7 +260,8 @@ button { font-family: inherit; color: inherit; }
 
 <div class="sheet-bg" id="setBg"><div class="sheet">
   <h3>Settings</h3>
-  <div class="row">Sound <button class="switch" data-set="sound" aria-label="Sound"></button></div>
+  <div class="row">Music <button class="switch" data-set="music" aria-label="Music"></button></div>
+  <div class="row">Sound effects <button class="switch" data-set="sound" aria-label="Sound effects"></button></div>
   <div class="row">Vibration <button class="switch" data-set="haptics" aria-label="Vibration"></button></div>
   <div class="row">Extra large words <button class="switch" data-set="xl" aria-label="Extra large words"></button></div>
   <div class="row" id="noadsRow"><span>Remove Ads<br><small style="color:var(--ink2); font-size:14px">No ads between levels. Hints and extra trays become free.</small></span> <button class="btn small" id="buyNoads">$4.99</button></div>
@@ -280,6 +281,8 @@ button { font-family: inherit; color: inherit; }
 <script src="levelgen.js"></script>
 <script src="daily.js"></script>
 <script src="postcards.js"></script>
+<script src="sounds.js"></script>
+<script src="soundbox.js"></script>
 <script src="sound.js"></script>
 <script>
 'use strict';
@@ -298,7 +301,7 @@ const isDev = () => /[?&]dev\b/.test(location.search);
 // before the page loads and stores every update; in a browser it lives in localStorage.
 const SAVE_KEY = 'kindred.save.v1';
 const Save = (() => {
-  const fresh = () => ({ v: 1, unlocked: 1, done: {}, sinceAd: 0, lastAd: 0, noads: false, hintsUsed: 0, settings: { sound: true, haptics: true, xl: false }, seen: {} });
+  const fresh = () => ({ v: 1, unlocked: 1, done: {}, sinceAd: 0, lastAd: 0, noads: false, hintsUsed: 0, settings: { sound: true, music: true, haptics: true, xl: false }, seen: {} });
   let data = null;
   return {
     get() {
@@ -343,14 +346,16 @@ const Native = {
   post(type, payload = {}) { if (this.has) try { window.webkit.messageHandlers.kindred.postMessage({ type, ...payload }); } catch {} },
   _pending: {}, _id: 0,
   ask(type, payload) { return new Promise((resolve) => { const id = ++this._id; this._pending[id] = resolve; this.post(type, { id, ...payload }); }); },
+  // no music under a video ad
+  quiet(ad) { Sound.pause('ad'); return ad.finally(() => Sound.resume('ad')); },
   // resolves { ok } — ok only if the player earned the reward. Outside the app it's simulated.
   rewarded(placement) {
     if (!this.has) return new Promise((r) => setTimeout(() => { toast('(test) rewarded ad watched'); r({ ok: true }); }, 400));
-    return this.ask('showRewardedAd', { placement });
+    return this.quiet(this.ask('showRewardedAd', { placement }));
   },
   interstitial(placement) {
     if (!this.has) { if (isDev()) toast('(test) interstitial ad'); return Promise.resolve({ ok: true }); }
-    return this.ask('showInterstitial', { placement });
+    return this.quiet(this.ask('showInterstitial', { placement }));
   },
 };
 window.KindredNative = {
@@ -930,7 +935,7 @@ const Game = {
     const k = Daily.streak(Object.keys(sv.daily), Daily.dayKey());
     track('level_win', { level: 'daily', day: key, slips: this.slips, streak: k, hints: this.hints, rewinds: this.rewinds, stamp: ['plain', 'silver', 'gold'][tier],
       secs: Math.round((Date.now() - this.t0) / 1000), _value: Math.round((Date.now() - this.t0) / 1000) });
-    Sound.play('win'); haptic('win');
+    Sound.play('daily'); haptic('win');
     $('winTitle').textContent = 'Daily puzzle solved!'; replay($('winTitle'));
     $('winCard').innerHTML = dailyCard(sv, k);
     $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}`, 'Gold stamp · no slips!'][tier];
@@ -1016,7 +1021,7 @@ function syncSettings() {
   document.body.classList.toggle('xl', !!sv.settings.xl);
   $('noadsRow').hidden = sv.noads;
   $('buyNoads').textContent = window.__KINDRED_PRICE__ || '$4.99';
-  Sound.enabled = sv.settings.sound;
+  Sound.enabled = sv.settings.sound; Sound.music = sv.settings.music;
 }
 
 document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => {
