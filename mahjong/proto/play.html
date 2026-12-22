@@ -118,7 +118,8 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 #table { }
 .tbar { position: absolute; top: calc(6px + var(--st)); left: calc(8px + var(--sl)); right: calc(8px + var(--sr)); display: flex; align-items: center; gap: 8px; z-index: 5; pointer-events: none; }
 .tbar > * { pointer-events: auto; }
-.tbar .stepname { font-family: var(--display); font-weight: 600; font-size: 16px; opacity: .9; }
+.tbar .stepname { font-family: var(--display); font-weight: 600; font-size: 16px; opacity: .9; white-space: nowrap; }
+@media (max-width: 760px) { .tbar .stepname .sn { display: none; } }
 .tbar .spacer { flex: 1; }
 .tbar .pill { background: rgba(0,0,0,.25); border-radius: 20px; padding: 5px 11px; font-weight: 800; font-size: 13px; }
 .player { position: absolute; display: flex; gap: 8px; align-items: center; z-index: 3; }
@@ -827,7 +828,7 @@ function enterOnline(step, target, friendly) {
   $('friendBox').hidden = !friendly;
   $('friendLeave').hidden = !friendly;
   $('friendStart').hidden = true;
-  $('stepName').textContent = 'Table ' + tableNo(step) + ' · ' + MJ.STEPS[step].name;
+  $('stepName').innerHTML = 'Table ' + tableNo(step) + '<span class="sn"> · ' + MJ.STEPS[step].name + '</span>';
   drawSeats([], friendly);
   if (Game.transport) Game.transport.stop();
   Game.sel = null;
@@ -920,7 +921,7 @@ function startTable(step, seats) {
   if (Game.transport) Game.transport.stop();
   Game.sel = null;
   Game.transport = localTransport(step, seats);
-  $('stepName').textContent = 'Table ' + tableNo(step) + ' · ' + MJ.STEPS[step].name;
+  $('stepName').innerHTML = 'Table ' + tableNo(step) + '<span class="sn"> · ' + MJ.STEPS[step].name + '</span>';
   show('table');
   Game.transport.start(onView);
 }
