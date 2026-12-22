@@ -483,7 +483,7 @@
     openSheet(`<div class="fight ${res.win ? 'won' : 'lost'}" style="--end:${end}s"><div class="duel"><div class="me">${Draw.mogglet(mp, { title: res.m.name })}<div class="after">${Draw.mogglet(mp, { mood: res.win ? 'win' : 'mogged' })}</div><b>${mark(mp.sex)} ${res.m.name}</b></div><div class="them">${Draw.mogglet(rp, { title: res.rival.name })}<div class="after">${Draw.mogglet(rp, { mood: res.win ? 'mogged' : 'win' })}</div><b>${mark(rp.sex)} ${res.rival.name}</b></div></div>
       <div class="rounds">${rows}</div><div class="verdict"><h2>${verdict}</h2><p>${sub} +${res.prize} aura.</p>${extra}<p class="row"><button class="go" data-act="close">${res.champion ? 'Take the crown' : 'Back'}</button></p></div></div>`);
     res.rounds.forEach((x, i) => Sfx.hit(x.caught ? 'lose' : x.res, 0.4 + i * 0.5));
-    if (res.win) Sfx.fanfare(end); else { Sfx.boom(end); Sfx.sad(end + 0.3); }
+    if (res.promoted || res.champion) Sfx.fanfare(end); else if (res.win) Sfx.boom(end); else Sfx.sad(end);
     tab = 'mog'; render();
     sheet.querySelector('.fight').addEventListener('click', (e) => { if (!e.target.closest('button')) sheet.querySelector('.fight').classList.add('skip'); });
   }
@@ -537,7 +537,7 @@
         break;
       }
       case 'how': { const h = $('#how'); h.hidden = !h.hidden; if (!h.hidden) window.scrollTo(0, 0); break; }
-      case 'snd': { Sfx.setOn(!Sfx.isOn()); b.setAttribute('aria-pressed', String(Sfx.isOn())); b.classList.toggle('off', !Sfx.isOn()); break; }
+      case 'snd': { const m = Sfx.next(); b.setAttribute('aria-pressed', String(Sfx.isOn())); b.classList.toggle('off', !Sfx.isOn()); toast(m === 'all' ? 'Music and sounds on' : m === 'fx' ? 'Music off, sounds on' : 'All sound off'); break; }
       default: break;
     }
   });
