@@ -17,6 +17,7 @@
   --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
   --tw: 48px;
+  --vw: 1vw; --vh: 1vh;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -121,7 +122,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .backs .tile { --tw: 12px; border-radius: 2px; }
 .flowers { display: flex; gap: 1px; }
 
-.center { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(440px, 56vw); height: min(210px, 46vh); z-index: 2; }
+.center { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(440px, calc(var(--vw) * 56)); height: min(210px, calc(var(--vh) * 46)); z-index: 2; }
 .pond { position: absolute; display: flex; flex-wrap: wrap; gap: 2px; align-content: flex-start; --tw: 22px; }
 .pond .tile { box-shadow: 0 2px 0 var(--jade), 0 3px 3px rgba(0,0,0,.25); }
 .pond-b { left: 18%; right: 18%; bottom: 0; height: 30%; align-content: flex-end; justify-content: center; }
@@ -145,7 +146,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .hand .tile.dim { filter: brightness(.82); }
 .hand.wait .tile { cursor: default; }
 
-.coach { position: absolute; left: calc(14px + var(--sl)); bottom: calc(var(--tw) * 1.34 + 36px + var(--sb)); z-index: 6; max-width: min(430px, 48vw);
+.coach { position: absolute; left: calc(14px + var(--sl)); bottom: calc(var(--tw) * 1.34 + 36px + var(--sb)); z-index: 6; max-width: min(430px, calc(var(--vw) * 48));
   background: rgba(255,248,230,.97); color: var(--ink); border-radius: 16px; padding: 8px 14px; font-weight: 700; font-size: 15px; line-height: 1.55; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
 .coach .ct { display: inline-flex; gap: 2px; --tw: 18px; vertical-align: middle; margin: 0 2px; }
 .coach .ct .tile { box-shadow: 0 2px 0 var(--jade); }
@@ -163,11 +164,16 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 /* ---------- result ---------- */
 .sheetbg { position: fixed; inset: 0; background: rgba(8,24,20,.55); display: none; align-items: center; justify-content: center; z-index: 20; }
 .sheetbg.show { display: flex; }
-.sheet { background: var(--cream); color: var(--ink); border-radius: 22px; padding: 18px 22px 18px; width: min(620px, 92vw); max-height: 92vh; overflow-y: auto; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); animation: popin .35s cubic-bezier(.3,1.4,.5,1); }
+.sheet { background: var(--cream); color: var(--ink); border-radius: 22px; padding: 18px 22px 18px; width: min(620px, calc(var(--vw) * 92)); max-height: calc(var(--vh) * 92); overflow-y: auto; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); animation: popin .35s cubic-bezier(.3,1.4,.5,1); }
 .sheet h2 { font-family: var(--display); font-weight: 600; font-size: 28px; margin: 0 0 4px; }
 .sheet .sub { margin: 0 0 12px; color: #5a5f6b; font-weight: 700; }
 .winhand { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; --tw: 32px; margin-bottom: 10px; }
 .winhand .grp { display: flex; gap: 2px; }
+.winhand .tile { animation: reveal .42s cubic-bezier(.3,1.4,.5,1) backwards; animation-delay: calc(var(--i, 0) * 55ms + 150ms); }
+@keyframes reveal { from { transform: rotateY(90deg) translateY(10px); opacity: 0; } }
+.winhand .tile.won { animation-name: reveal, glow; animation-duration: .42s, 1.2s; animation-iteration-count: 1, 2; }
+@keyframes glow { 50% { box-shadow: 0 0 0 5px var(--gold), 0 0 18px var(--gold); } }
+@media (prefers-reduced-motion: reduce) { .winhand .tile { animation: none; } }
 .winhand .tile.won { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade); }
 .fanlist { display: inline-grid; grid-template-columns: auto auto; gap: 2px 18px; text-align: left; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
 .fanlist .f { text-align: right; color: #8a6a1c; }
@@ -225,7 +231,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .frow { display: flex; gap: 12px; margin-top: 18px; }
 .ghost2 { background: rgba(0,0,0,.25); border-radius: 20px; padding: 8px 16px; font-weight: 800; font-size: 15px; }
 .reconnecting { position: fixed; top: calc(10px + var(--st)); left: 50%; transform: translateX(-50%); z-index: 40; background: var(--coral); color: #fff; font-weight: 800; padding: 7px 16px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
-.toast { position: fixed; bottom: calc(18px + var(--sb)); left: 50%; transform: translateX(-50%); z-index: 45; background: rgba(10,20,18,.92); color: var(--cream); font-weight: 800; padding: 10px 18px; border-radius: 16px; max-width: 90vw; text-align: center; }
+.toast { position: fixed; bottom: calc(18px + var(--sb)); left: 50%; transform: translateX(-50%); z-index: 45; background: rgba(10,20,18,.92); color: var(--cream); font-weight: 800; padding: 10px 18px; border-radius: 16px; max-width: calc(var(--vw) * 90); text-align: center; }
 .fsec { margin: 10px 0; text-align: left; }
 .fsteps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .fsteps .ghost { font-size: 15px; padding: 8px 14px; }
@@ -310,6 +316,20 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
+// Big screens: zoom the whole game up from its phone-landscape design size (844x390).
+// Inside, sizes use --vw/--vh (the zoomed viewport) instead of vw/vh.
+const UI = { scale: 1 };
+function applyScale() {
+  const s = Math.max(1, Math.min(2.4, Math.min(innerWidth / 844, innerHeight / 400)));
+  UI.scale = s;
+  document.body.style.zoom = s === 1 ? '' : s;
+  document.documentElement.style.setProperty('--vw', innerWidth / s / 100 + 'px');
+  document.documentElement.style.setProperty('--vh', innerHeight / s / 100 + 'px');
+}
+const W = () => innerWidth / UI.scale, H = () => innerHeight / UI.scale;
+// getBoundingClientRect reports zoomed pixels; positions inside the zoomed body need unzoomed ones
+const unzoom = (r) => ({ left: r.left / UI.scale, top: r.top / UI.scale, width: r.width / UI.scale, height: r.height / UI.scale });
+applyScale();
 const Q = new URLSearchParams(location.search);
 const DEV = Q.has('dev');
 
@@ -334,6 +354,7 @@ const target = (step) => (Save.get().targets[step] != null ? Save.get().targets[
 function tileEl(k, cls = '') {
   const d = document.createElement('div');
   d.className = 'tile ' + cls;
+  d.dataset.k = k;
   d.innerHTML = MJTiles.svg(k, Save.get().corners && Game.step < 5);
   d.setAttribute('role', 'img');
   d.setAttribute('aria-label', MJ.tileName(k));
@@ -426,13 +447,13 @@ const LESSONS = [
   { h: 'A pair is two the same', p: 'Two of the same tile make a <b>pair</b>. Tap a pair.', task: 'pair', tiles: [BM(3), D(6), BM(8), D(6), D(1)] },
   { h: 'A set and a pair wins', p: 'At Table 1 your hand is just 5 tiles. Make <b>one set and one pair</b> and you win. Real mahjong is the same idea with bigger hands, and we\'ll get there one table at a time.',
     vis: () => `<div class="trow">${grp([D(3), D(3), D(3)])}${grp([BM(6), BM(6)])}</div><div style="font-weight:800">set + pair = Mahjong!</div>` },
-  { h: 'Your turn: draw one, throw one', p: 'Each turn you draw a tile, then throw one away so you\'re back to the same number. You just drew <b>9 Dots</b>. It matches nothing. Tap it twice to throw it.', task: 'throw', tiles: [D(3), D(3), D(3), BM(6), D(9)], answer: D(9) },
-  { h: 'Then wait for your tile', p: 'Next turn you draw <b>6 Bamboo</b>. Now you have a set and a pair. Tap <b>Mahjong!</b>', task: 'win', tiles: [D(3), D(3), D(3), BM(6), BM(6)] },
+  { h: 'Your turn: draw one, throw one', p: 'Each turn you draw a tile, then throw one away so you\'re back to the same number. You just drew <b>9 Dots</b>. Now <b>6 Bamboo</b> and <b>9 Dots</b> are both loners. Either is fine to throw: tap one twice.', task: 'throw', tiles: [D(3), D(3), D(3), BM(6), D(9)], answers: [BM(6), D(9)] },
+  { h: 'Then wait for your tile', p: () => `Next turn you draw another <b>${MJ.tileName(Intro.kept)}</b>. Now you have a set and a pair. Tap <b>Mahjong!</b>`, task: 'win', tiles: () => [D(3), D(3), D(3), Intro.kept, Intro.kept] },
   { h: 'You know enough to play', p: 'At Table 1 you\'ll sit with three other players. The coach makes a good tile to throw glow. Win 3 rounds to open Table 2, which adds one new idea.',
     vis: () => row([D(3), D(3), D(3), BM(6), BM(6)]) },
 ];
 const Intro = {
-  i: 0, done: false, sel: [],
+  i: 0, done: false, sel: [], kept: 8 + 6,
   open(i = 0) { this.i = i; show('intro'); this.render(); },
   finish(play) {
     const sv = Save.get(); sv.introDone = true; Save.put();
@@ -444,9 +465,10 @@ const Intro = {
     $('introDots').innerHTML = LESSONS.map((_, j) => `<i class="${j === this.i ? 'on' : ''}"></i>`).join('');
     const last = this.i === LESSONS.length - 1;
     let vis = L.vis ? L.vis() : '';
-    if (L.task) vis = `<div class="trow pick" id="pick">${L.tiles.map((k, j) => tileEl(k).outerHTML.replace('class="tile', `data-j="${j}" class="tile`)).join('')}</div>`;
+    const tiles = typeof L.tiles === 'function' ? L.tiles() : L.tiles;
+    if (L.task) vis = `<div class="trow pick" id="pick">${tiles.map((k, j) => tileEl(k).outerHTML.replace('class="tile', `data-j="${j}" class="tile`)).join('')}</div>`;
     if (L.task === 'win') vis += `<button class="act win" id="introWin" style="margin-top:12px">Mahjong!</button>`;
-    $('lesson').innerHTML = `<h2>${L.h}</h2><p>${L.p}</p><div class="vis" style="${L.small ? '--tw:34px' : ''}">${vis}</div><div class="say" id="say"></div>`;
+    $('lesson').innerHTML = `<h2>${L.h}</h2><p>${typeof L.p === 'function' ? L.p() : L.p}</p><div class="vis" style="${L.small ? '--tw:34px' : ''}">${vis}</div><div class="say" id="say"></div>`;
     $('introBack').style.visibility = this.i ? 'visible' : 'hidden';
     $('introNext').textContent = last ? 'Sit down at Table 1' : 'Next';
     $('introNext').disabled = !this.done;
@@ -458,7 +480,7 @@ const Intro = {
   tap(j, el) {
     const L = LESSONS[this.i];
     if (this.done && L.task !== 'set' && L.task !== 'pair') return;
-    const k = L.tiles[j];
+    const k = (typeof L.tiles === 'function' ? L.tiles() : L.tiles)[j];
     const els = [...$('pick').children];
     if (L.task === 'find') {
       if (k === L.answer) { el.classList.add('good'); Sound.clack(1.4); this.ok('Yes! Seven sticks.'); }
@@ -466,9 +488,10 @@ const Intro = {
       return;
     }
     if (L.task === 'throw') {
-      if (k !== L.answer) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); $('say').textContent = 'Keep that one, it\'s part of your set. Throw the 9 Dots.'; return; }
-      if (!el.classList.contains('sel')) { el.classList.add('sel'); Sound.clack(1.6); $('say').textContent = 'Tap it again to throw.'; return; }
-      el.style.visibility = 'hidden'; Sound.clack(1); this.ok('Thrown! Now you need one more 6 Bamboo.');
+      if (!L.answers.includes(k)) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); $('say').textContent = 'Keep that one, it\'s part of your set. Throw a loner.'; return; }
+      if (!el.classList.contains('sel')) { els.forEach((e) => e.classList.remove('sel')); el.classList.add('sel'); Sound.clack(1.6); $('say').textContent = 'Tap it again to throw.'; return; }
+      this.kept = L.answers.find((x) => x !== k);
+      el.style.visibility = 'hidden'; Sound.clack(1); this.ok(`Thrown! Keep the ${MJ.tileName(this.kept)} and hope to draw its twin.`);
       return;
     }
     if (L.task === 'win') return;
@@ -484,7 +507,7 @@ const Intro = {
   },
 };
 function callAt(el, text) {
-  const r = el.getBoundingClientRect();
+  const r = unzoom(el.getBoundingClientRect());
   const c = document.createElement('div'); c.className = 'callout'; c.textContent = text;
   c.style.left = (r.left + r.width / 2) + 'px'; c.style.top = (r.top - 26) + 'px';
   document.body.appendChild(c); setTimeout(() => c.remove(), 1200);
@@ -711,8 +734,62 @@ function startTable(step, seats) {
   Game.transport.start(onView);
 }
 
+// ---- motion: tiles travel from where they were to where they land ----
+const Motion = {
+  off: () => Q.has('fast') || matchMedia('(prefers-reduced-motion: reduce)').matches,
+  center: (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }),
+  rect: (el) => (el ? unzoom(el.getBoundingClientRect()) : null),
+  // move el from the point `from` (unzoomed px) to where it sits now
+  fly(el, from, ms = 320, scale = 1) {
+    if (!el || !from || !el.animate) return;
+    const to = Motion.center(Motion.rect(el));
+    const dx = from.x - to.x, dy = from.y - to.y;
+    if (Math.abs(dx) + Math.abs(dy) < 4) return;
+    el.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0.85 },
+      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+    ], { duration: ms, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  },
+  // where things are before the screen changes
+  before(v, ev) {
+    const out = {};
+    const last = document.querySelector('.pond .tile.lastd');
+    if (last) out.lastd = Motion.center(Motion.rect(last));
+    if (ev && ev.type === 'discard' && v) {
+      if (ev.p === v.you) {
+        const sel = document.querySelector('#hand .tile.sel') || [...document.querySelectorAll('#hand .tile')].find((t) => t.dataset.k == ev.k);
+        if (sel) out.from = Motion.center(Motion.rect(sel));
+      } else {
+        const box = $(posOf(v, ev.p)).querySelector('.backs') || $(posOf(v, ev.p));
+        out.from = Motion.center(Motion.rect(box));
+      }
+    }
+    return out;
+  },
+  after(prev, v, ev, was) {
+    if (!ev || Motion.off()) return;
+    if (ev.type === 'discard') {
+      const pond = $('d' + ((ev.p - v.you + 4) % 4));
+      Motion.fly(pond.lastElementChild, was.from, 300, ev.p === v.you ? 1.4 : 0.8);
+    }
+    const res = ev.resolved;
+    if (res && ['pong', 'pung', 'chow', 'kong'].includes(res.type) && was.lastd) {
+      const target = res.p === v.you ? $('myMelds').querySelector('.meld:last-of-type') : $(posOf(v, res.p)).querySelector('.melds .meld:last-of-type');
+      Motion.fly(target, was.lastd, 380);
+    }
+    // my draw: the new tile comes in from the wall in the middle
+    if (v.turn === v.you && v.drawn != null && prev && (prev.turn !== v.you || prev.drawn == null || prev.hand.length < v.hand.length)) {
+      const d = document.querySelector('#hand .tile.drawn');
+      Motion.fly(d, Motion.center(Motion.rect($('hub'))), 360, 0.6);
+    }
+  },
+};
+
 function onView(v, ev) {
+  const prev = Game.view;
+  const was = Motion.off() ? {} : Motion.before(prev, ev);
   Game.view = v;
+  if (ev && ev.type === 'seat') toast(`${ev.left} left the table. ${ev.joined} sat down.`);
   if (ev) {
     if (ev.type === 'discard') Sound.clack(1);
     const res = ev.resolved;
@@ -723,15 +800,16 @@ function onView(v, ev) {
     if (ev.type === 'deal') $('resultBg').classList.remove('show');
   }
   render();
+  Motion.after(prev, v, ev, was);
 }
 
 const posOf = (v, p) => ['p0', 'p1', 'p2', 'p3'][(p - v.you + 4) % 4];
 function callout(p, text) {
   const v = Game.view;
-  const el = $(posOf(v, p)).getBoundingClientRect();
+  const el = unzoom($(posOf(v, p)).getBoundingClientRect());
   const c = document.createElement('div');
   c.className = 'callout'; c.textContent = text;
-  c.style.left = Math.min(innerWidth - 90, Math.max(90, el.left + el.width / 2)) + 'px';
+  c.style.left = Math.min(W() - 90, Math.max(90, el.left + el.width / 2)) + 'px';
   c.style.top = Math.max(50, el.top + (posOf(v, p) === 'p0' ? -30 : el.height + 24)) + 'px';
   document.body.appendChild(c);
   setTimeout(() => c.remove(), 1200);
@@ -790,8 +868,8 @@ function render() {
 
 function sizeTiles(v) {
   const meldTiles = v.melds[v.you].reduce((a, m) => a + (m.type === 'kong' ? 4 : 3), 0) + v.flowers[v.you].length;
-  const avail = innerWidth - 90 - meldTiles * 31 - v.melds[v.you].length * 6 - 40;
-  const tw = Math.max(30, Math.min(62, Math.floor(avail / (v.hand.length + 0.6) - 3), Math.floor(innerHeight * 0.17)));
+  const avail = W() - 90 - meldTiles * 31 - v.melds[v.you].length * 6 - 40;
+  const tw = Math.max(30, Math.min(62, Math.floor(avail / (v.hand.length + 0.6) - 3), Math.floor(H() * 0.17)));
   document.documentElement.style.setProperty('--tw', tw + 'px');
 }
 
@@ -950,7 +1028,7 @@ function showResult(v) {
     let marked = false;
     groups.forEach((g) => { const e = document.createElement('div'); e.className = 'grp'; g.forEach((k) => { const t = tileEl(k); if (!marked && k === r.tile) { t.classList.add('won'); marked = true; } e.appendChild(t); }); wh.appendChild(e); });
     v.melds[r.winner].forEach((m) => { const e = meldEl(m); e.classList.add('grp'); wh.appendChild(e); });
-    if (v.flowers[r.winner].length) { const e = document.createElement('div'); e.className = 'grp'; v.flowers[r.winner].forEach((k) => e.appendChild(tileEl(k))); wh.appendChild(e); }
+    if (v.flowers[r.winner].length) { const e = document.createElement('div'); e.className = 'grp'; v.flowers[r.winner].forEach((k) => e.appendChild(tileEl(k))); wh.appendChild(e); }    wh.querySelectorAll('.tile').forEach((t, i) => t.style.setProperty('--i', i));
   }
   $('resNext').addEventListener('click', () => { $('resultBg').classList.remove('show'); Game.transport.act({ type: 'next' }); });
   $('resLeave').addEventListener('click', leaveTable);
@@ -994,7 +1072,7 @@ $('introBack').addEventListener('click', () => { if (Intro.i) { Intro.i--; Intro
 $('introNext').addEventListener('click', () => { if (Intro.i === LESSONS.length - 1) Intro.finish(true); else { Intro.i++; Intro.render(); } });
 $('ladderBack').addEventListener('click', () => show('title'));
 $('tableBack').addEventListener('click', leaveTable);
-addEventListener('resize', render);
+addEventListener('resize', () => { applyScale(); render(); });
 window.__mj = { Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER };
 </script>
 </body>

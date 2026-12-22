@@ -20,7 +20,7 @@ const assert = require('assert');
     if (h.includes('Quick check')) { await tapTile(0); assert.ok(await p.isDisabled('#introNext'), 'wrong tile does not pass'); await tapTile(2); }
     if (h.includes('three the same')) { await tapTile(0); await tapTile(1); await tapTile(4); assert.ok(await p.isDisabled('#introNext')); await tapTile(1); await tapTile(3); await tapTile(5); }
     if (h.includes('two the same')) { await tapTile(1); await tapTile(3); }
-    if (h.includes('draw one')) { await tapTile(0); await tapTile(4); await tapTile(4); }
+    if (h.includes('draw one')) { await tapTile(0); assert.ok(await p.isDisabled('#introNext')); await tapTile(3); await tapTile(3); }
     if (h.includes('wait for your tile')) await p.click('#introWin', { force: true });
     assert.ok(!(await p.isDisabled('#introNext')), 'lesson ' + task.i + ' done: ' + h);
     if (shots) await p.screenshot({ path: `${shots}/intro-${String(n + 1).padStart(2, '0')}.png` });

@@ -7,18 +7,41 @@
 })(typeof self !== 'undefined' ? self : this, function (MJ, B) {
   'use strict';
 
-  const NAMES = ['Mei', 'Jordan', 'Priya', 'Sam', 'Lucia', 'Ken', 'Ava', 'Omar', 'Rosa', 'Theo', 'Hana', 'Diego', 'Nora', 'Wes', 'June', 'Ari',
-    'Bea', 'Kofi', 'Lin', 'Marco', 'Ines', 'Felix', 'Tara', 'Yusuf', 'Gwen', 'Ravi', 'Elle', 'Hugo', 'Kai', 'Mina', 'Otto', 'Zoe',
-    'Dot', 'Frank', 'Iris', 'Lou', 'Pearl', 'Ray', 'Sunny', 'Vi'];
-  const COLORS = ['#d9775b', '#5b8fd9', '#6aa86b', '#b07acc', '#d9a441', '#4aa7a0', '#c9607e', '#7d8c4a'];
-
+  // Player names that look like the handles people really use: mostly lowercase handles,
+  // some with numbers or a dot, a few plain names, a few playful ones.
+  const FIRST = ['jess', 'mike', 'priya', 'sam', 'lucia', 'ken', 'ava', 'omar', 'rosa', 'theo', 'hana', 'diego', 'nora', 'wes', 'june', 'ari',
+    'bea', 'kofi', 'marco', 'ines', 'felix', 'tara', 'yusuf', 'gwen', 'ravi', 'elle', 'hugo', 'kai', 'mina', 'zoe', 'dana', 'chris',
+    'lily', 'ben', 'grace', 'tony', 'meg', 'leo', 'nina', 'alex', 'jules', 'kim', 'drew', 'sofia', 'matt', 'ivy', 'amy', 'raj',
+    'carla', 'pat', 'lou', 'vivian', 'steph', 'derek', 'kat', 'joy', 'nate', 'sue', 'brenda', 'gabe', 'tess', 'linh', 'wei', 'mai'];
+  const LAST = 'abcdefghjklmnoprstwy';
+  const WORDS = ['tilequeen', 'mahjmomma', 'luckyeast', 'bamboobri', 'dragonchaser', 'sundaytiles', 'pongpal', 'coffeeandtiles',
+    'nanabee', 'quietkat', 'greenteagal', 'sleepyfox', 'mooncake', 'dumplingdad', 'lazysunday', 'bingoboss', 'pinkdragon', 'jadefan',
+    'tinytiger', 'gardengnome', 'busybee', 'nightowl', 'catlady', 'puzzlepop'];
+  const COLORS = ['#d9775b', '#5b8fd9', '#6aa86b', '#b07acc', '#d9a441', '#4aa7a0', '#c9607e', '#7d8c4a', '#8a6fd1', '#d0694a'];
+  function makeName(r) {
+    const pick = (arr) => arr[Math.floor(MJ.rand(r) * arr.length)];
+    const f = pick(FIRST), l = pick(LAST.split('')), n2 = String(Math.floor(MJ.rand(r) * 100)).padStart(2, '0');
+    const y = pick(['88', '91', '93', '95', '97', '99', '02', '04', '07', '11', '12', '22', '23']);
+    const cap = (x) => x[0].toUpperCase() + x.slice(1);
+    const roll = MJ.rand(r);
+    if (roll < 0.16) return f + '.' + l + y;              // jess.k92
+    if (roll < 0.30) return f + l + y;                     // jessk92
+    if (roll < 0.42) return f + '_' + l;                   // jess_k
+    if (roll < 0.52) return l + f + n2;                    // kjess07
+    if (roll < 0.66) return pick(WORDS) + (MJ.rand(r) < 0.5 ? '' : n2); // tilequeen / tilequeen42
+    if (roll < 0.80) return cap(f);                        // Jess
+    if (roll < 0.90) return cap(f) + ' ' + l.toUpperCase(); // Jess K
+    return f + f[f.length - 1] + f[f.length - 1];          // jessss
+  }
   function pickBots(seed, n, taken) {
     const r = { rng: seed | 0 };
     const out = [];
-    while (out.length < n) {
-      const name = NAMES[Math.floor(MJ.rand(r) * NAMES.length)];
-      if (taken.includes(name) || out.some((b) => b.name === name)) continue;
-      out.push({ name, color: COLORS[Math.floor(MJ.rand(r) * COLORS.length)], bot: true });
+    for (let guard = 0; out.length < n && guard < 200; guard++) {
+      const name = makeName(r).slice(0, 14);
+      const key = name.toLowerCase();
+      if (taken.some((t) => String(t).toLowerCase() === key) || out.some((b) => b.name.toLowerCase() === key)) continue;
+      // pace: some people play fast, some take their time (ms of a typical think)
+      out.push({ name, color: COLORS[Math.floor(MJ.rand(r) * COLORS.length)], bot: true, pace: 650 + Math.floor(MJ.rand(r) * 1000) });
     }
     return out;
   }
@@ -62,20 +85,20 @@
       this.timer = null;
       if (!s) return;
       const t = this.now();
-      const [lo, hi] = this.o.botMs;
-      const think = lo + ((s.moves * 7919 + this.round * 31) % 1000) / 1000 * (hi - lo);
+      const think = (p) => this.thinkMs(p);
       if (s.phase === 'over') {
         if (this.o.nextRoundMs != null) this.timer = { at: t + this.o.nextRoundMs, kind: 'next' };
         return;
       }
       if (s.phase === 'turn') {
-        if (this.seats[s.turn].bot) this.timer = { at: t + think, kind: 'bot' };
+        if (this.seats[s.turn].bot) this.timer = { at: t + think(s.turn), kind: 'bot' };
         else if (this.o.turnTimeoutMs != null) this.timer = { at: t + this.o.turnTimeoutMs, kind: 'timeout' };
         return;
       }
       // claim: bots answer after a short beat; humans get the claim timeout (or forever, solo)
-      const waitingBots = [0, 1, 2, 3].some((q) => this.seats[q].bot && MJ.legalActions(s, q).length);
-      if (waitingBots) this.timer = { at: t + Math.min(450, think / 2), kind: 'bot' };
+      // a bot that could grab the tile takes a moment to decide, like a person would
+      const deciding = [0, 1, 2, 3].filter((q) => this.seats[q].bot && MJ.legalActions(s, q).length);
+      if (deciding.length) this.timer = { at: t + Math.max(...deciding.map((q) => this.claimMs(q))), kind: 'bot' };
       else if (this.o.claimTimeoutMs != null) this.timer = { at: t + this.o.claimTimeoutMs, kind: 'timeout' };
     }
 
@@ -125,7 +148,38 @@
       if (!noSchedule) this.schedule();
     }
 
-    nextRound() { this.round++; this.startRound(); }
+    // How long a bot "thinks": its own pace, varied, with the odd long pause. Deterministic per move.
+    jitter(p, salt) { return MJ.rand({ rng: (this.o.seed ^ Math.imul(this.round + 1, 0x9E3779B1) ^ Math.imul(this.s.moves + 7 * p + salt, 0x85EBCA6B)) | 0 }); }
+    speed() { return this.o.botMs[0] / 650; } // tests pass tiny botMs to run fast
+    thinkMs(p) {
+      const pace = this.seats[p].pace || 1000;
+      let ms = pace * (0.55 + this.jitter(p, 1) * 0.9);
+      if (MJ.legalActions(this.s, p).some((a) => a.type === 'win' || a.type === 'kong')) ms += 500 + this.jitter(p, 2) * 900;
+      if (this.jitter(p, 3) < 0.07) ms *= 2.2 + this.jitter(p, 4) * 1.6; // the odd long think
+      if (this.s.discards[p].length === 0) ms += 400; // settling in at the start of a round
+      return Math.min(6500, ms) * this.speed();
+    }
+    claimMs(p) { return (650 + this.jitter(p, 5) * 1500) * this.speed(); }
+
+    nextRound() {
+      this.round++;
+      // now and then a bot leaves between rounds and someone new sits down, as at a real table
+      if (this.o.churn !== false && this.round >= 2) {
+        const bots = this.seats.map((x, i) => (x.bot && x.pace ? i : -1)).filter((i) => i >= 0);
+        const r = { rng: (this.o.seed ^ Math.imul(this.round, 0x27d4eb2d)) | 0 };
+        if (bots.length && MJ.rand(r) < 0.07) {
+          const seat = bots[Math.floor(MJ.rand(r) * bots.length)];
+          const left = this.seats[seat].name;
+          const fresh = pickBots(r.rng, 1, this.seats.map((x) => x.name))[0];
+          if (fresh) {
+            this.seats[seat] = fresh;
+            this.scores[seat] = 0;
+            this.emit({ type: 'seat', seat, left, joined: fresh.name });
+          }
+        }
+      }
+      this.startRound();
+    }
 
     // What one seat is allowed to see.
     view(seat) {
@@ -148,5 +202,5 @@
     }
   }
 
-  return { Room, pickBots, NAMES, COLORS };
+  return { Room, pickBots, makeName, COLORS };
 });

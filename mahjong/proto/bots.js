@@ -64,6 +64,7 @@
   }
 
   // Rank every discard: lower shanten first, then more useful tiles left to draw, then dump honors/edges.
+  let RANK_SHAPE = true;
   function rankDiscards(s, p) {
     const c = MJ.counts(s.hands[p]);
     const u = unseen(s, p);
@@ -87,8 +88,27 @@
       }
       c[o.k]++;
     }
+    // Tie-break between equally good throws: keep the tile with more ways to grow. A tile is worth
+    // more when copies of it are still out there (to pair or triple) and, when runs count, when
+    // its neighbours are too. Tiles already in a pair or touching another tile in hand count extra.
+    const cfg = MJ.STEPS[s.step];
+    const shape = (k) => {
+      c[k]--;
+      let v = u[k] * (1 + c[k]);
+      if (cfg.runs && !MJ.isHonor(k) && k < 27) {
+        const pos = k % 9;
+        for (const d of [-2, -1, 1, 2]) {
+          if (pos + d < 0 || pos + d > 8) continue;
+          const n = k + d;
+          v += (Math.abs(d) === 1 ? 1 : 0.6) * (u[n] + 2 * c[n]);
+        }
+      }
+      c[k]++;
+      return v;
+    };
+    for (const o of opts) o.shape = RANK_SHAPE ? shape(o.k) : 0;
     const isolated = (k) => (MJ.isHonor(k) ? 2 : MJ.isTerminal(k) ? 1 : 0);
-    opts.sort((a, b) => a.sh - b.sh || b.uke - a.uke || isolated(b.k) - isolated(a.k) || b.k - a.k);
+    opts.sort((a, b) => a.sh - b.sh || b.uke - a.uke || a.shape - b.shape || isolated(b.k) - isolated(a.k) || b.k - a.k);
     return opts;
   }
 
@@ -163,5 +183,5 @@
     return best || { type: 'pass' };
   }
 
-  return { TARGETS, WINDOW, assistFor, decide, rankDiscards, wanted, chooseDiscard };
+  return { TARGETS, WINDOW, assistFor, decide, rankDiscards, wanted, chooseDiscard, _shape: (b) => { RANK_SHAPE = b; } };
 });
