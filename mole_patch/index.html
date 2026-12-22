@@ -898,20 +898,23 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const box = window.SoundBox && window.SOUND_DATA ? SoundBox(SOUND_DATA, { music: 0.7 }) : null;
     box?.track("main");
     const HEART = [1, 4 / 3, 5 / 3]; // three hearts climb a chord
-    let adEvents = null, adBack = () => {}, adTimer = 0;
+    // The AdMob calls settle when the ad appears (or pays out). This waits for its "closed" event as well, so neither
+    // the sound nor the next level starts behind the ad.
+    let adEvents = null, adEnd = () => {};
+    async function untilClosed(ad) {
+      const A = Native.plugins.AdMob;
+      adEvents ||= (async () => Promise.all([["interstitialAdDismissed", true], ["interstitialAdFailedToShow", false], ["onRewardedVideoAdDismissed", true], ["onRewardedVideoAdFailedToShow", false]]
+        .map(([e, ok]) => A.addListener(e, () => adEnd(ok)))))().then(() => true, () => false);
+      const heard = await adEvents;
+      let timer = 0;
+      const closed = new Promise(end => { adEnd = end; timer = setTimeout(end, 180000, true); }); // never wait forever if an event goes missing
+      try { const r = await ad(); if (heard && !(await closed)) throw new Error("ad failed to show"); return r; } finally { clearTimeout(timer); }
+    }
     return {
       setEnabled(sound, music) { box?.setFx(sound); box?.setMusic(music); },
       play(name, delay = 0, arg) { box?.play(name, { at: delay, rate: name === "heart" ? HEART[arg || 0] || 1 : 1, duck: name === "win" || name === "lose" ? 1.4 : 0 }); },
       // no music or effects under a video ad
-      // The AdMob calls settle when the ad appears (or pays out), so the sound comes back on the "closed" events instead.
-      async quiet(ad) {
-        const back = () => { clearTimeout(adTimer); box?.resume("ad"); }, A = Native.plugins.AdMob;
-        adEvents ||= (async () => Promise.all(["interstitialAdDismissed", "interstitialAdFailedToShow", "onRewardedVideoAdDismissed", "onRewardedVideoAdFailedToShow"].map(e => A.addListener(e, () => adBack()))))().then(() => true, () => false);
-        const heard = await adEvents;
-        adBack = back; clearTimeout(adTimer); box?.pause("ad");
-        adTimer = setTimeout(back, 180000); // never stay silent if an event goes missing
-        try { const r = await ad(); if (!heard) back(); return r; } catch (e) { back(); throw e; }
-      },
+      quiet(ad) { box?.pause("ad"); return untilClosed(ad).finally(() => box?.resume("ad")); },
       get state() { return box?.state; },
     };
   })();

@@ -50,7 +50,7 @@
     // opts: { step, seed, seats: [{ name, color, bot }], now(), turnTimeoutMs, claimTimeoutMs, nextRoundMs,
     //         assist: { seat, history: [], target } | null, botMs: [min, max] }
     constructor(opts) {
-      this.o = Object.assign({ turnTimeoutMs: null, claimTimeoutMs: null, nextRoundMs: null, botMs: [650, 1150] }, opts);
+      this.o = Object.assign({ turnTimeoutMs: null, claimTimeoutMs: null, awayMs: 2500, nextRoundMs: null, botMs: [650, 1150] }, opts);
       this.step = opts.step;
       this.seats = opts.seats.slice();
       this.scores = [0, 0, 0, 0];
@@ -92,14 +92,19 @@
       }
       if (s.phase === 'turn') {
         if (this.seats[s.turn].bot) this.timer = { at: t + think(s.turn), kind: 'bot' };
-        else if (this.o.turnTimeoutMs != null) this.timer = { at: t + this.o.turnTimeoutMs, kind: 'timeout' };
+        else if (this.o.turnTimeoutMs != null) this.timer = { at: t + (this.seats[s.turn].away ? this.o.awayMs : this.o.turnTimeoutMs), kind: 'timeout' };
         return;
       }
       // claim: bots answer after a short beat; humans get the claim timeout (or forever, solo)
       // a bot that could grab the tile takes a moment to decide, like a person would
       const deciding = [0, 1, 2, 3].filter((q) => this.seats[q].bot && MJ.legalActions(s, q).length);
       if (deciding.length) this.timer = { at: t + Math.max(...deciding.map((q) => this.claimMs(q))), kind: 'bot' };
-      else if (this.o.claimTimeoutMs != null) this.timer = { at: t + this.o.claimTimeoutMs, kind: 'timeout' };
+      else if (this.o.claimTimeoutMs != null) {
+        // nobody waits long on a player whose connection dropped
+        const humans = [0, 1, 2, 3].filter((q) => !this.seats[q].bot && MJ.legalActions(s, q).length);
+        const allAway = humans.length && humans.every((q) => this.seats[q].away);
+        this.timer = { at: t + (allAway ? this.o.awayMs : this.o.claimTimeoutMs), kind: 'timeout' };
+      }
     }
 
     tick() {

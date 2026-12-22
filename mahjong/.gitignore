@@ -1,2 +1,10 @@
-.wrangler/
 node_modules/
+www/
+.wrangler/
+fastlane/asc_api_key.json
+fastlane/*.p8
+fastlane/report.xml
+fastlane/README.md
+
+# Shipping kit: App Store Connect API key, never commit it
+ios/App/output/

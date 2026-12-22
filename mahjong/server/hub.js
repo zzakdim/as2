@@ -35,7 +35,7 @@ class TableHub {
     hello = hello || {};
     const token = typeof hello.token === 'string' ? hello.token.slice(0, 64) : null;
     const back = token && this.players.find((p) => p.token === token);
-    if (back) return this.rejoin(back, socket);
+    if (back) { back.left = false; return this.rejoin(back, socket); }
     if (!this.open) { socket.send(JSON.stringify({ t: 'full' })); socket.close(); return null; }
     const pl = {
       token, name: String(hello.name || 'Player').slice(0, 14), color: SEAT_COLORS[this.players.length],
@@ -54,7 +54,7 @@ class TableHub {
     pl.socket = socket; pl.goneAt = null;
     this.emptySince = null;
     if (this.room) {
-      this.room.seats[pl.seat] = Object.assign({}, this.room.seats[pl.seat], { bot: false });
+      this.room.seats[pl.seat] = Object.assign({}, this.room.seats[pl.seat], { bot: false, away: false });
       this.room.schedule();
       socket.send(JSON.stringify({ t: 'view', v: this.room.view(pl.seat), ev: { type: 'rejoin' } }));
     } else this.broadcastLobby();
@@ -70,7 +70,13 @@ class TableHub {
       this.players = this.players.filter((x) => x !== pl);
       this.players.forEach((x, i) => (x.seat = i));
       this.broadcastLobby();
-    } else pl.goneAt = this.now(); // timeouts play for them; a bot takes over after GRACE_MS
+    } else {
+      // quick timeouts play for them; a bot takes over after GRACE_MS (or now, if they said bye)
+      pl.goneAt = this.now();
+      const bot = !!pl.left;
+      this.room.seats[pl.seat] = Object.assign({}, this.room.seats[pl.seat], { away: true, bot: bot || this.room.seats[pl.seat].bot });
+      this.room.schedule();
+    }
     if (this.empty) this.emptySince = this.now();
   }
 
@@ -96,6 +102,7 @@ class TableHub {
     const pl = this.players.find((x) => x.socket === socket);
     if (!pl) return;
     if (m.t === 'start') { if (pl.seat === 0) this.start(); return; }
+    if (m.t === 'bye') { pl.left = true; this.leave(socket); return; } // tapped Leave: don't make the table wait
     if (m.t === 'act' && this.room) {
       const err = this.room.act(pl.seat, m.a);
       if (err) socket.send(JSON.stringify({ t: 'error', error: err }));

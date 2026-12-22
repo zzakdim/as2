@@ -78,6 +78,7 @@ if (ios.statusBar) {
   setKey('UIStatusBarStyle', `<string>${ios.statusBar === 'light' ? 'UIStatusBarStyleLightContent' : ios.statusBar === 'dark' ? 'UIStatusBarStyleDarkContent' : 'UIStatusBarStyleDefault'}</string>`);
 }
 if (ios.portraitOnly) setKey('UISupportedInterfaceOrientations', arr(['UIInterfaceOrientationPortrait']));
+if (ios.landscapeOnly) setKey('UISupportedInterfaceOrientations', arr(['UIInterfaceOrientationLandscapeRight', 'UIInterfaceOrientationLandscapeLeft']));
 if (ios.iphoneOnly) plist = plist.replace(/\t*<key>UISupportedInterfaceOrientations~ipad<\/key>\s*<array>[\s\S]*?<\/array>\n?/, '');
 setKey('UIRequiredDeviceCapabilities', arr(['arm64']));
 const track = ios.trackingText || {};
