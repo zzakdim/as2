@@ -52,4 +52,21 @@ t('the assist history records the helped seat', () => {
   r.runUntil(() => r.round >= 4, 20000);
   assert.strictEqual(a.history.length, r.round);
 });
+t('online: the view tells a waiting human how long they have, and nobody else', () => {
+  const seats = [{ name: 'A' }, { name: 'B' }].concat(pickBots(2, 2, ['A', 'B']));
+  const r = fakeRoom(4, seats, { turnTimeoutMs: 15000, claimTimeoutMs: 6000, nextRoundMs: 8000 });
+  const seen = [];
+  r.on(() => { const v = r.view(r.s.turn); if (r.s.phase === 'turn' && !r.seats[r.s.turn].bot) seen.push([v.timeLeft, r.view((r.s.turn + 1) % 4).timeLeft]); });
+  r.startRound();
+  r.runUntil(() => seen.length >= 3 || r.s.phase === 'over', 200000);
+  assert.ok(seen.length, 'a human got a turn');
+  for (const [mine, other] of seen) { assert.strictEqual(mine, 15000, 'full turn clock when the event is sent'); assert.strictEqual(other, null); }
+});
+
+t('solo: no clock', () => {
+  const r = fakeRoom(3, [{ name: 'You' }].concat(pickBots(1, 3, ['You'])));
+  r.startRound();
+  r.runUntil(() => r.s.phase === 'turn' && r.s.turn === 0 || r.s.phase === 'over');
+  assert.strictEqual(r.view(0).timeLeft, null);
+});
 console.log(n + ' room tests passed');
