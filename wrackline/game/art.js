@@ -16,6 +16,7 @@ const R = {
   wood:  ['#6b4430', '#a06c46', '#c99a69', '#ecca98'],
   gold:  ['#c9781c', '#ffb02e', '#ffe27a', '#ffffff'],
   brown: ['#6e4a3c', '#a57a5c', '#cfa886', '#eed6b8'],
+  empty: ['#d9c4a4', '#f3e6cd', '#fbf2e0', '#ffffff'],
   pearl: ['#a98fc0', '#d9c8ea', '#f6eefc', '#ffffff'],
   weed:  ['#2f5b3a', '#4f8f4a', '#86bd5c', '#c4e288'],
   water: ['#3696c0', '#5cc2ea', '#94dcf6', '#ffffff']
@@ -232,6 +233,13 @@ function sprite(type, side, f, flip, white, k) {
   return c;
 }
 
+/* A one-pixel rim outside the plum outline, so a crowd still shows who belongs to whom. Two pixels wider and taller than the sprite. */
+function rim(type, side, f, flip, k, c) {
+  const key = 'rim' + type + side + f + (flip ? 'l' : 'r') + (k > 1 ? k : '') + c; let o = cache.get(key); if (o) return o;
+  const s = sprite(type, side, f, flip, false, k), t = document.createElement('canvas'), q = t.getContext('2d'); o = document.createElement('canvas'); o.width = t.width = s.width + 2; o.height = t.height = s.height + 2;
+  for (const [x, y] of [[0, 1], [2, 1], [1, 0], [1, 2]]) q.drawImage(s, x, y); q.globalCompositeOperation = 'source-in'; q.fillStyle = c; q.fillRect(0, 0, t.width, t.height); o.getContext('2d').drawImage(t, 0, 0); cache.set(key, o); return o;
+}
+
 /* Castles: front view, 110 x 62, sand towers that gain wings with each growth. */
 function castle(side, tier, hurtLevel) {
   const key = 'castle' + side + tier + hurtLevel; if (cache.has(key)) return cache.get(key);
@@ -267,7 +275,7 @@ function bit(name) {
   if (name === 'shell1') { S.cap(3, 8, 8, 3, 2.4, 1, 'gold'); S.put(4, 6, R.gold[0]); S.put(6, 6, R.gold[0]); S.put(6, 4, R.gold[0]); }
   if (name === 'shell2') { S.ell(5.5, 5.5, 3.8, 3.4, 'pearl'); S.put(5, 5, R.pearl[0]); S.put(6, 6, R.pearl[0]); S.put(6, 4, R.pearl[0]); }
   if (name === 'pearl') { S.ell(5.5, 5.5, 4.2, 4.2, 'pearl'); S.rect(3, 3, 2, 2, '#ffffff'); }
-  if (name === 'star' || name === 'nostar') { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 2.3 : 5; pts.push([5.5 + Math.cos(a) * q, 6 + Math.sin(a) * q]); } S.poly(pts, name === 'star' ? 'gold' : 'brown'); }
+  if (name === 'star' || name === 'nostar') { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 2.3 : 5; pts.push([5.5 + Math.cos(a) * q, 6 + Math.sin(a) * q]); } S.poly(pts, name === 'star' ? 'gold' : 'empty'); }
   if (name === 'heart') { S.poly([[5.5, 9], [1, 4.5], [2.5, 2], [5.5, 4], [8.5, 2], [10, 4.5]], 'coral'); }
   if (name === 'pebble') { S.ell(5.5, 5.5, 3.2, 2.8, 'rock'); }
   if (name === 'drop') { S.ell(5.5, 5.5, 2, 2, 'water'); }
@@ -305,5 +313,5 @@ function icon(name, size) {
   return S.canvas();
 }
 
-root.Art = { INK, R, TEAM, SIZE, BAYER, sprite, castle, bit, logo, icon, u32, hex };
+root.Art = { INK, R, TEAM, SIZE, BAYER, sprite, rim, castle, bit, logo, icon, u32, hex };
 })(window);

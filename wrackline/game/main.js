@@ -25,13 +25,13 @@ const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 
 const daysAgo = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - n); return d; };
 function streak() { let n = 0, i = days[today()]?.m ? 0 : 1; while (days[dateKey(daysAgo(i))]?.m) { n++; i++; } return n; }
 const nextBeach = () => { const i = Sim.COAST.findIndex(c => !coast[c.id]); return i < 0 ? Sim.COAST.length - 1 : i; };
-function demo() { s = Sim.create(newSeed(), { rules: { pool: pool() } }); const b = { smart: 1, greed: 0.6, think: 0.6 }; me = Sim.brain(b, null); foe = Sim.brain(b, null); View.reset(); }
-function title() { mode = 'title'; paused = false; demo(); show('title'); document.body.dataset.mode = 'title'; Sound.mood({ play: false, king: false, level: 1 });   const i = nextBeach(); $('nextN').textContent = Object.keys(coast).length ? 'Continue' : 'Play'; $('nextS').textContent = `Beach ${i + 1}, ${Sim.COAST[i].name}`;
+function demo() { s = Sim.create(newSeed(), { rules: { pool: pool() } }); const b = { smart: 1, greed: 0.6, think: 0.6 }; me = Sim.brain(b, null); foe = Sim.brain(b, null); View.reset(); for (let i = 0; i < 900; i++) { Sim.think(s, 0, me); Sim.think(s, 1, foe); Sim.step(s); s.ev.length = 0; } }
+function title() { mode = 'title'; View.plain = true; $('title').querySelector('.lead').hidden = Object.keys(coast).length > 0; paused = false; demo(); show('title'); document.body.dataset.mode = 'title'; Sound.mood({ play: false, king: false, level: 1 });   const i = nextBeach(); $('nextN').textContent = Object.keys(coast).length ? 'Continue' : 'Play'; $('nextS').textContent = `Beach ${i + 1}, ${Sim.COAST[i].name}`;
   const d = days[today()], k = unpicked(), n = streak(); $('dayS').textContent = d?.m ? `Won, ${n} in a row` : n ? `Keep ${n} in a row` : 'New today'; $('keepS').textContent = k ? 'Shelf ready' : `${points()} stars`; $('toKeeps').classList.toggle('ready', k > 0);
   const top = store.get('runs', [])[0]; $('runN').textContent = saved ? `Level ${saved.s.run.level} is waiting` : top ? `Best: ${top.levels} ${top.levels === 1 ? 'level' : 'levels'} beaten` : 'New: pick upgrades, climb the levels'; }
 function start(r, b, d) {
   beach = b ?? null; day = d ?? null; rival = r; const twist = r.twist && Sim.TWISTS.find(t => t.id === r.twist);
-  s = day ? Sim.dailyMatch(day).s : beach === null ? Sim.create(newSeed(), { mult1: r.mult, perks: perks(), rules: Object.assign({}, twist && twist.rules, { pool: pool() }) }) : Sim.beachMatch(beach, newSeed(), pool(), perks()).s; foe = Sim.brain(r, r.picks); me = null; mode = 'play'; paused = false; acc = 0; View.reset();
+  s = day ? Sim.dailyMatch(day).s : beach === null ? Sim.create(newSeed(), { mult1: r.mult, perks: perks(), rules: Object.assign({}, twist && twist.rules, { pool: pool() }) }) : Sim.beachMatch(beach, newSeed(), pool(), perks()).s; foe = Sim.brain(r, r.picks); me = null; mode = 'play'; View.plain = false; paused = false; acc = 0; View.reset();
   document.body.dataset.mode = 'play'; $('foe').textContent = r.name; buildHand(); $('wallC').textContent = Sim.cost(s, 'breakwater', 0); show(null);
   Sound.mood({ play: true, king: false, level: 0 }); hint('start', 'Tap Nipper to send a crab up the beach.');
   if (beach) say(Sim.COAST[beach].twist, 4.5); if (day) say(`Today: ${Sim.daily(day).twists.join(' and ').toLowerCase()}.`, 4.5); if (twist) say(`${twist.name} on this beach.`, 3.5);
@@ -128,7 +128,7 @@ function advice() {
 function keepRun() { if (s && s.run && mode === 'play' && !(s.over && s.over.winner === 1)) { saved = JSON.parse(JSON.stringify({ s, foe })); saved.s.ev = []; store.set('run', saved); } }
 function dropRun() { saved = null; store.set('run', null); }
 function startRun(old) {
-  beach = day = null; me = null; mode = 'play'; acc = 0; if (old) { s = JSON.parse(JSON.stringify(old.s)); foe = old.foe; for (const p of s.sides) p.bucket = p.bucket || 0; s.run.rivals = s.run.rivals || [s.run.foe]; s.run.path = s.run.path || 0; if (s.over) Q.advance(s); } else { s = Q.create(newSeed()); foe = null; }
+  beach = day = null; me = null; mode = 'play'; View.plain = false; acc = 0; if (old) { s = JSON.parse(JSON.stringify(old.s)); foe = old.foe; for (const p of s.sides) p.bucket = p.bucket || 0; s.run.rivals = s.run.rivals || [s.run.foe]; s.run.path = s.run.path || 0; if (s.over) Q.advance(s); } else { s = Q.create(newSeed()); foe = null; }
   document.body.dataset.mode = 'play'; View.reset(); runScene(); keepRun(); if (s.run.phase === 'fight') { paused = false; pause(true); }
 }
 /* Shows whichever part of the run is next: a pick, the opponent, or the beach. */
@@ -177,6 +177,7 @@ function openRun() {
 function drawBoard() {
   const on = Board.state === 'on', mine = store.get('runs', []).map(r => ({ ...r, me: false })), list = on ? Board.rows : mine; $('brdT').textContent = on ? 'Leaderboard' : 'Your best runs';
   $('brdP').textContent = Board.state === 'loading' ? 'Looking for other players...' : list.length ? (on ? '' : 'Kept on this device.') : on ? 'Nobody is on the board yet. Beat a level to be first.' : 'Beat a level and your run shows up here.'; $('brdP').hidden = !$('brdP').textContent;
+  if (!$('chs').firstChild) $('chs').replaceChildren(...charmRows(Object.fromEntries(Object.keys(Run.CHARMS).map(k => [k, 1]))));
   $('brd').replaceChildren(...list.filter(r => r.levels).map((r, i) => { const e = el('li', r.me ? 'me' : ''), h = el('span', 'team'); h.append(...(r.hand || []).map(k => pic(Art.sprite(k, 0, 0), Art.SIZE[k][0] > 38 ? 0.67 : 0.84))); e.append(el('b', '', i + 1), el('span', 'nm', r.name), h, el('b', '', levelsWord(r.levels)), el('small', '', clockText(r.secs))); return e; }));
 }
 Board.onchange(() => { if (!$('runS').hidden) drawBoard(); }); Board.open();
@@ -224,13 +225,13 @@ function hints() {
   const p = s.sides[0], t = s.tide;
   if (s.t > 6 && p.stats.sent === 0) { if (bubbleT <= 0) say('Tap Nipper to send a crab up the beach.', 4); return; }
   if (bubbleT > 0) return;
-  if (!(p.bucket > 0) && s.t > 9 && s.units.some(u => u.side && !Sim.noBucket(s, 0, u.y))) hint('pail', 'Tap the beach to throw a bucket of water there. Aim ahead of a crowd.');
+  if (!(p.bucket > 0) && s.t > 9 && s.units.some(u => u.side && !Sim.noBucket(s, 0, u.y))) hint('pail', 'Tap the beach to throw your bucket. Aim ahead of a crowd.');
   if (t.phase === 'low' && t.left < 9) hint('tide', s.rules.rip ? 'The arrows show which way the current will drag small creatures.' : 'The dashed lines show how far the next tide will reach.');
-  if (t.phase === 'low' && t.left < 5 && Sim.whyNot(s, 0, 'breakwater') === null && t.n > 0) hint('wall', 'A Breakwater keeps the creatures behind it safe from the tide.');
-  if (t.phase === 'low' && t.n > 0 && s.loot.length > 5) hint('loot', 'Whoever walks over the shells keeps them. Get there first.');
-  if (Sim.canGrow(s, 0)) hint('grow', 'You can raise your castle. Pick a new creature to join you.');
-  if (s.run && Q.canChest(s)) hint('chest', 'You can buy one charm a level, right in the middle of a fight.');
-  if (Sim.isKing(s) && t.left < 14) hint('king', 'King tide: it batters both castles. The healthier one outlasts it.');
+  if (t.phase === 'low' && t.left < 5 && Sim.whyNot(s, 0, 'breakwater') === null && t.n > 0) hint('wall', 'A Breakwater shields creatures from the tide.');
+  if (t.phase === 'low' && t.n > 0 && s.loot.length > 5) hint('loot', 'Walk over shells to collect them.');
+  if (Sim.canGrow(s, 0)) hint('grow', 'Grow your castle to pick a new creature.');
+  if (s.run && Q.canChest(s)) hint('chest', 'You can buy one charm in every fight.');
+  if (Sim.isKing(s) && t.left < 14) hint('king', 'King tide! It batters both castles.');
 }
 function react() {
   for (const e of s.ev) {
@@ -287,7 +288,7 @@ const tapped = f => () => { Sound.boot(); Sound.play('tap'); f(); };
 $('qGo').onclick = tapped(() => start(met)); $('qNew').onclick = tapped(() => openQuick(true)); $('toRun').onclick = tapped(openRun); $('runGo').onclick = tapped(() => startRun(saved)); $('nickB').onclick = tapped(() => { nick = Run.handle(Math.random); store.set('nick', nick); $('nickN').textContent = nick; });
 $('runNew').onclick = tapped(() => { s = saved.s; const run = runCard(); if (run.levels) { record(run); Board.post(run); } dropRun(); startRun(null); });
 $('vsGo').onclick = tapped(() => { Q.ready(s); foe = Sim.brain(s.run.foe); runScene(); keepRun(); say(`Level ${s.run.level}: ${s.run.foe.name}`, 2.5); });
-$('pailB').lastChild.append(pic(Art.icon('mend'), 2)); $('pailB').onclick = () => { if (mode === 'play' && !paused) autoToss(); };
+$('pailB').lastChild.append(pic(Art.icon('mend'), 3)); $('pailB').onclick = () => { if (mode === 'play' && !paused) autoToss(); };
 $('sea').addEventListener('pointerdown', e => { const q = View.at(e.clientX, e.clientY); toss(q.x, q.y); });
 $('growB').onclick = openGrow; $('wallB').onclick = () => order('breakwater', $('wallB'));
 $('pauseB').onclick = () => { Sound.play('tap'); pause(true); }; $('resume').onclick = () => pause(false);

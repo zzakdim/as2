@@ -20,11 +20,11 @@ b{font-weight:700}
 #tide.warn{animation:pulse .7s steps(2) infinite}#tide.king{color:#fff}#tide.king #tideF{background:#b23245}
 @keyframes pulse{50%{box-shadow:0 0 0 3px #fff}}
 .chip{position:absolute;top:8px;width:44px;height:40px;z-index:1;display:grid;place-items:center;font-weight:700}
-#pauseB{left:8px}#speedB{right:11px}
+#pauseB{left:8px}#speedB{left:8px;top:auto;bottom:12px}
 .chip,.btn,.card,#growB,#wallB,#purse,.pick,.rival,.panel{background:var(--cream);border:2px solid var(--ink);box-shadow:inset 2px 2px #fff,inset -2px -2px var(--shade),1px 1px var(--edge),2px 2px var(--edge),3px 3px var(--edge),4px 4px var(--ink)}
 button:active:not(:disabled){transform:translate(2px,2px)}
 button:focus-visible{outline:3px solid #fff;outline-offset:1px}
-#bubble{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 132px);background:#fff;border:2px solid var(--ink);padding:7px 11px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#bubble{position:absolute;top:8px;transform:none;left:62px;right:11px;margin:0 auto;width:fit-content;max-width:none;background:#fff;border:2px solid var(--ink);padding:7px 11px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 #bubble.on{opacity:1}
 #dock{border-top:2px solid var(--ink);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:grid;gap:9px}
 .row{display:grid;grid-template-columns:86px 1fr 92px;gap:9px}
@@ -83,7 +83,7 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 #brF{display:flex;align-items:center;justify-content:center;gap:10px}
 #brS{list-style:none;margin:0;padding:9px;display:grid;gap:6px;background:#fff;border:2px solid var(--shade)}#brS li{display:flex;align-items:center;gap:8px}
 #brU{font-weight:700;color:#8f2a40}
-@media(max-height:640px){.panel{gap:8px;padding:11px}.btn{min-height:40px}#ovS{grid-template-columns:repeat(4,1fr);gap:5px}#ovS span{font-size:15px}}
+@media(max-height:640px){.panel{gap:8px;padding:11px}.btn{min-height:40px}#ovS{grid-template-columns:repeat(4,1fr);gap:5px}#ovS span{font-size:17px;line-height:1.05}}
 /* Daily Tide, keepsakes and bosses */
 #ovShare[hidden]{display:none}#ovShare{display:grid;gap:9px}pre{margin:0;font:inherit;font-size:18px;white-space:pre-wrap;text-align:center;background:#fff;border:2px solid var(--shade);padding:8px;user-select:text;-webkit-user-select:text}
 #title .two .btn b,#title .two .btn span{display:block;font-weight:400;line-height:1}#title .two .btn span{font-size:17px;color:#8f2a40}.btn.ready{background:var(--gold)}
@@ -110,6 +110,12 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 .two.one{grid-template-columns:1fr}
 @media(max-height:640px){#take .art{height:52px}#take .pick{padding:6px 8px}.foeCard{min-height:66px;padding:5px}.deck>div{height:46px}}
 @media(max-height:600px){.card canvas{max-height:36px;object-fit:contain}}
-#pailB{top:auto;bottom:12px;right:11px;width:52px;height:50px;overflow:hidden;touch-action:none}#pailB i{position:absolute;inset:auto 0 0;background:#2a1a2e8c;z-index:1}#pailB:not(.ready){background:#d9c9ad}#sea{cursor:crosshair;touch-action:none}
+#pailB{top:auto;bottom:12px;right:11px;width:60px;height:58px;background:#ffc83d;overflow:hidden;touch-action:none}#pailB i{position:absolute;inset:auto 0 0;background:#2a1a2e8c;z-index:1}#pailB:not(.ready){background:#d9c9ad}#sea{cursor:crosshair;touch-action:none}
 .btn.path b,.btn.path span{display:block;line-height:1.05}.btn.path span{font-size:17px;font-weight:400}.btn.path.on{background:var(--gold)}
 @media(max-height:640px){#vs .charms{max-height:19vh}#vs .foeCard{min-height:54px}#vs h2{font-size:24px}}
+/* Readability */
+.chip{height:44px}.node:disabled>b{color:#4a3528;background:#cbb698}.keep{grid-template-rows:38px auto auto;align-content:start}
+#runM .charms{max-height:none;overflow:visible;padding:7px;background:var(--cream);border:2px solid var(--ink)}
+@media(max-height:640px){.btn{min-height:44px}#title .panel{gap:7px}}
+@media(max-width:380px){#brd li{grid-template-columns:16px 1fr auto 56px}#brd small{display:none}}
+#sea{background:#e9c988}
