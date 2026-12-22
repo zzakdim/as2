@@ -64,6 +64,13 @@ test('between bosses you choose an ordinary opponent or a tougher one with a pri
     R.ready(s); assert.ok(!R.path(s, 0)); s.sides[0].hp = 100; const max = s.sides[0].max; beat(s); if (hard.prize === 'mend') assert.ok(s.sides[0].hp > max * 0.85); else assert.equal(s.run.picks[2], hard.prize); }
   const s = fight(); beat(s); while (s.run.phase === 'pick') R.choose(s, 0); R.ready(s); beat(s); while (s.run.phase === 'pick') R.choose(s, 0); R.ready(s); beat(s); assert.equal(s.run.rivals.length, 1); assert.ok(s.run.foe.boss);
 });
+test('from level 3 a castle that loses a third of its health calls three creatures, once', () => {
+  for (const side of [0, 1]) for (const level of [2, 3]) {
+    const s = fight(); s.run.phase = 'vs'; s.run.level = level; R.path(s, 0); R.ready(s); const p = s.sides[side], n = () => S.count(s, side); secs(s, 0.1); assert.equal(n(), 0);
+    p.hp -= p.max * 0.4; secs(s, 0.1); assert.equal(n(), level < 3 ? 0 : 3); p.hp -= p.max * 0.1; secs(s, 0.1); assert.equal(n(), level < 3 ? 0 : 3);
+  }
+});
+test('a run saved before rallies still plays', () => { const s = fight(); delete s.run.guard; s.sides[1].hp = 5; secs(s, 0.2); assert.equal(S.count(s, 1), 0); });
 test('bucket charms widen, quicken and chill', () => {
   for (const side of [0, 1]) { const mods = m => (side ? [{}, m] : [m, {}]), s = fight(...mods({ brigade: 1, ice: 1, pail: 1 })), u = put(s, 1 - side, 'turtle', 90, 140), before = u.hp; s.sides[side].bucket = 0; assert.ok(S.splash(s, side, 90, 140)); assert.equal(s.sides[side].bucket, S.BUCKET.cd / 2); secs(s, 1); assert.ok(before - u.hp > S.BUCKET.dmg * 1.9); assert.ok(u.chill > 2.5); }
 });

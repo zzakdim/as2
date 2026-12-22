@@ -1,15 +1,15 @@
-/* Plays Tide Runs with bots and prints how far they get. node tools/run.js [runs]
+/* Plays Tide Runs with bots and prints how far they get. node tools/run.js [runs] [kind of player] [pail or gull]
    casual thinks slowly and picks at random; keen thinks fast, aims the bucket well, prefers rank-ups once its hand is good, and takes the tougher opponents.
    casual never throws the bucket.
    masher taps whatever lights up, which is how many people really play. */
 const S = require('../game/sim.js'), N = +process.argv[2] || 40, R = S.run, only = process.argv[3];
 const MINDS = { casual: { think: 1.7, smart: 0, greed: 0.3 }, steady: { think: 1, smart: 0.6, greed: 0.3 }, keen: { think: 0.5, smart: 1, greed: 0.3, bold: true }, masher: { think: 0.35, smart: 0.5, greed: 0, mash: true } };
-if (!only) { // one process per kind of player
-  const { spawn } = require('child_process'); for (const k of Object.keys(MINDS)) spawn(process.execPath, [__filename, N, k], { stdio: 'inherit' }); return;
+if (!only || only === 'all') { // one process per kind of player
+  const { spawn } = require('child_process'); for (const k of Object.keys(MINDS)) spawn(process.execPath, [__filename, N, k, process.argv[4]], { stdio: 'inherit' }); return;
 }
 const m = MINDS[only], got = [], mins = [], reach = {}, fell = {}, lengths = []; let stuck = 0;
 for (let i = 0; i < N; i++) {
-  const s = R.create(i * 101 + 9), dice = { rng: i * 7 + 1 }; let me = S.brain(m), foe = null;
+  const s = R.create(i * 101 + 9, process.argv[4]), dice = { rng: i * 7 + 1 }; let me = S.brain(m), foe = null;
   while (s.run.level < 40) {
     if (s.over) { if (s.over.winner) break; lengths.push(s.t); R.advance(s); continue; }
     if (s.run.phase === 'pick') { const o = s.run.offer; let k = Math.floor(S.rnd(dice) * o.cards.length); if (o.kind === 'unit' && s.run.hand.length > 3 && S.rnd(dice) < m.smart) { const j = o.cards.findIndex(c => s.run.hand.includes(c)); if (j >= 0) k = j; } R.choose(s, k); continue; }
