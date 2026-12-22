@@ -40,3 +40,26 @@ test('the sea leaves shells, and king tides always end a stalemate', () => {
   for (let i = 0; i < 30 * 900 && !s.over; i++) { S.step(s); loot = Math.max(loot, s.loot.length); }
   assert.ok(loot >= 7); assert.ok(s.over && s.t < 600, 'over at ' + s.t);
 });
+test('a hermit loses its shell before it dies', () => {
+  const s = S.create(1), u = S.add(s, 0, 'hermit', 90, 200); u.hp = 0; S.step(s);
+  assert.equal(s.units[0].type, 'bare'); assert.equal(s.loot.length, 0); u.hp = 0; S.step(s); assert.equal(s.units.length, 0);
+});
+test('a starfish heals friends, a turtle shelters them', () => {
+  const s = S.create(1); S.add(s, 0, 'star', 90, 200); const c = S.add(s, 0, 'limpet', 100, 200); c.hp = 100; run(s, 3); assert.ok(c.hp > 105);
+  const q = S.create(1); S.add(q, 0, 'turtle', 90, 140); const n = S.add(q, 0, 'nipper', 100, 150); assert.ok(S.sheltered(q, n)); n.y = 200; assert.ok(!S.sheltered(q, n));
+});
+test('a riptide drags both sides the same way, then turns', () => {
+  const s = S.create(1, { rules: { rip: true } }), a = S.add(s, 0, 'nipper', 60, 150), b = S.add(s, 1, 'nipper', 120, 150), dir = s.tide.rip;
+  s.tide.phase = 'hold'; s.tide.left = 5; s.tide.reach = s.tide.level = 80; run(s, 1);
+  assert.ok((a.y - 150) * dir > 20 && (b.y - 150) * dir > 20); run(s, 8); assert.equal(s.tide.rip, -dir);
+});
+test('a gull only ever takes small creatures', () => {
+  const s = S.create(3, { rules: { gull: true } }); S.add(s, 0, 'limpet', 90, 140).hp = 9999; run(s, 17); assert.equal(s.units.length, 1);
+  const q = S.create(3, { rules: { gull: true } }); S.add(q, 0, 'nipper', 90, 175); q.units[0].hp = 9999; let took = false; for (let i = 0; i < 900 && !took; i++) { for (const u of q.units) u.y = 150; S.step(q); took = q.ev.some(e => e.k === 'snatch' && e.type); q.ev.length = 0; } assert.ok(took);
+});
+test('beaches unlock creatures and stars are earned separately', () => {
+  assert.equal(new Set(S.COAST.map(c => c.id)).size, 12);
+  assert.ok(!S.poolFor([]).includes('hermit')); assert.ok(S.poolFor(['cockle']).includes('hermit'));
+  const { s } = S.beachMatch(0, 1, S.poolFor([])); assert.deepEqual(S.options(s, 0), ['limpet', 'runner']);
+  s.over = { winner: 0 }; s.t = 9999; assert.equal(S.stars(s, 0), 3); s.sides[0].hp = 10; s.t = 10; assert.equal(S.stars(s, 0), 5); s.over.winner = 1; assert.equal(S.stars(s, 0), 0);
+});

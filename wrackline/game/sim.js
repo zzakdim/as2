@@ -28,20 +28,33 @@ const UNITS = {
              blurb: 'Giant lobster. Breaks castles.' },
   pelican: { name: 'Pelican',  hp: 125, dmg: 28, rate: 2.2, range: 74, speed: 15, cost: 132, cd: 10,  r: 9,  tide: 'flies', splash: 20, shot: 'pebble',
              blurb: 'Lobs pebbles at a whole group from afar.' },
+  hermit:  { name: 'Hermit',   hp: 155, dmg: 9,  rate: 0.9, range: 6,  speed: 17, cost: 50,  cd: 4,   r: 7,  tide: 'holds', becomes: 'bare',
+             blurb: 'Loses its shell and keeps on fighting.' },
+  star:    { name: 'Starfish', hp: 130, dmg: 0,  rate: 1.0, range: 20, speed: 17, cost: 68,  cd: 8,   r: 6,  tide: 'holds', heal: 6,
+             blurb: 'Heals the three most hurt friends nearby.' },
+  turtle:  { name: 'Old Shellback', hp: 640, dmg: 24, rate: 1.5, range: 8, speed: 10, cost: 145, cd: 13, r: 12, tide: 'holds', shelter: 36,
+             blurb: 'Friends beside it are safe from the tide.' },
+  bare:    { name: 'Bare Hermit', hp: 48, dmg: 9, rate: 0.7, range: 6, speed: 30, cost: 20,  cd: 9,   r: 5,  tide: 'swept', hidden: true,
+             blurb: 'No shell, no fear.' },
   breakwater: { name: 'Breakwater', hp: 260, dmg: 0, rate: 9, range: 0, speed: 0, cost: 45, cd: 26, r: 14, tide: 'holds', life: 30,
              blurb: 'Driftwood wall. Creatures behind it are safe from the tide.' }
 };
 const START = ['nipper', 'squirt'];
 const GROW = [
-  { name: 'Shell Fort',      cost: 80,  pick: ['limpet', 'runner'] },
-  { name: 'Driftwood Keep',  cost: 140, pick: ['urchin', 'eel'] },
-  { name: 'Pearl Citadel',   cost: 200, pick: ['oldclaw', 'pelican'] }
+  { name: 'Shell Fort',      cost: 80,  pick: ['limpet', 'runner', 'hermit'] },
+  { name: 'Driftwood Keep',  cost: 140, pick: ['urchin', 'eel', 'star'] },
+  { name: 'Pearl Citadel',   cost: 200, pick: ['oldclaw', 'pelican', 'turtle'] }
 ];
 const CASTLE = { hp: 620, perTier: 160, range: 60, dmg: 18, splash: 22, dmgTier: 3, rate: 0.9 };
 const INCOME = { base: 4.3, tier: 1.3 };
 const TIDE = { first: 22, low: 25, warn: 8, rise: 3, hold: 5, ebb: 3,
-               reach: [42, 60, 80, 54, 84, 68], king: 6, kingReach: 118, kingDps: 26 };
+               reach: [42, 60, 80, 54, 84, 68], king: 5, kingReach: 118, kingDps: 26 };
 const SHELTER = 58;                      // how far a breakwater's lee stretches
+
+const GULL = { every: 13, hover: 2.2, speed: 30, grab: 13 };
+const BASIC = ['limpet', 'runner', 'urchin', 'eel', 'oldclaw', 'pelican'];
+/* What a beach may change. Everything here applies to both sides alike. */
+const RULES = { low: TIDE.low, first: TIDE.first, reach: TIDE.reach, king: TIDE.king, loot: 1, shells: 55, half: null, fog: false, gull: false, rip: false, night: false, pool: BASIC };
 
 const home = side => (side === 0 ? 1 : -1);
 const frontY = side => MID + home(side) * FRONT;
@@ -55,21 +68,26 @@ function rnd(s) {                        // mulberry32
 
 function create(seed, opts) {
   opts = opts || {};
-  const side = mult => ({ shells: 55, tier: 0, hand: START.slice(), hp: CASTLE.hp, max: CASTLE.hp, cds: {}, squirt: 0,
+  const R = Object.assign({}, RULES, opts.rules);
+  const side = mult => ({ shells: R.shells, tier: 0, hand: START.slice(), hp: CASTLE.hp, max: CASTLE.hp, cds: {}, squirt: 0,
     mult: mult || 1, stats: { sent: 0, lost: 0, loot: 0, swept: 0 } });
-  const s = { v: 1, rng: seed | 0, t: 0, id: 1, sides: [side(opts.mult0), side(opts.mult1)], units: [], loot: [], shots: [],
-    tide: { phase: 'low', left: TIDE.first, level: -10, reach: TIDE.reach[0], n: 0, mark: 0 }, over: null, ev: [] };
+  const s = { v: 2, rules: R, rng: seed | 0, t: 0, id: 1, sides: [side(opts.mult0), side(opts.mult1)], units: [], loot: [], shots: [],
+    tide: { phase: 'low', left: R.first, level: -10, reach: R.reach[0], n: 0, mark: 0, rip: R.rip ? -1 : 0 }, gull: R.gull ? { wait: GULL.every, hover: 0, x: 0, y: 0, to: 0 } : null, over: null, ev: [] };
   return s;
 }
 
-const isKing = s => s.tide.n >= TIDE.king;
+const isKing = s => s.tide.n >= s.rules.king;
+const cost = (s, type) => (s.rules.half === type ? Math.round(UNITS[type].cost / 2) : UNITS[type].cost);
+const options = (s, tier) => GROW[tier].pick.filter(k => s.rules.pool.includes(k));
+/* +1 when the current carries this side toward the rival, -1 when it carries it home */
+const drift = (s, side) => (s.tide.rip ? s.tide.rip * -home(side) : -1);
 const flooded = (s, y) => Math.abs(y - MID) < s.tide.level;
 
 function sheltered(s, u) {
   for (const b of s.units) if (b.type === 'breakwater' && b.side === u.side) {
     const d = (u.y - b.y) * home(u.side);
     if (d > -6 && d < SHELTER) return true;
-  }
+  } else if (b.type === 'turtle' && b.side === u.side && Math.hypot(b.x - u.x, b.y - u.y) < UNITS.turtle.shelter) return true;
   return false;
 }
 
@@ -81,7 +99,7 @@ function whyNot(s, side, type) {
   if (s.over) return 'over';
   if (type !== 'breakwater' && !p.hand.includes(type)) return 'locked';
   if ((p.cds[type] || 0) > 0) return 'wait';
-  if (p.shells < d.cost) return 'shells';
+  if (p.shells < cost(s, type)) return 'shells';
   if (type === 'breakwater') return leader(s, side) ? null : 'empty';
   return count(s, side) >= CAP ? 'full' : null;
 }
@@ -101,7 +119,7 @@ function add(s, side, type, x, y) {
 function send(s, side, type) {
   if (whyNot(s, side, type)) return false;
   const p = s.sides[side], d = UNITS[type];
-  p.shells -= d.cost; p.cds[type] = d.cd;
+  p.shells -= cost(s, type); p.cds[type] = d.cd;
   if (type === 'breakwater') {
     const l = leader(s, side), h = home(side);
     let y = l.y - h * 12;
@@ -120,11 +138,11 @@ function send(s, side, type) {
 function canGrow(s, side) { const p = s.sides[side]; return !s.over && p.tier < 3 && p.shells >= GROW[p.tier].cost; }
 function grow(s, side, which) {
   if (!canGrow(s, side)) return false;
-  const p = s.sides[side], g = GROW[p.tier];
-  if (!g.pick[which]) return false;
-  p.shells -= g.cost; p.hand.push(g.pick[which]); p.tier++;
+  const p = s.sides[side], g = GROW[p.tier], type = options(s, p.tier)[which];
+  if (!type) return false;
+  p.shells -= g.cost; p.hand.push(type); p.tier++;
   p.max += CASTLE.perTier; p.hp += CASTLE.perTier;
-  s.ev.push({ k: 'grow', side, type: g.pick[which] });
+  s.ev.push({ k: 'grow', side, type });
   return true;
 }
 
@@ -153,14 +171,30 @@ function stepTide(s) {
     t.mark = Math.min(t.reach, FRONT - 8);
     const pairs = 3 + Math.round(t.reach / 22), span = Math.min(t.reach, 86) - 8;
     for (let i = 0; i < pairs; i++) {
-      const dx = (rnd(s) - 0.5) * 100, dy = 8 + rnd(s) * span;
-      dropLoot(s, LANE.cx + dx, MID + dy, 5); dropLoot(s, LANE.cx - dx, MID - dy, 5);
+      const v = Math.round(5 * s.rules.loot), dx = (rnd(s) - 0.5) * 100, dy = 8 + rnd(s) * span;
+      dropLoot(s, LANE.cx + dx, MID + dy, v); dropLoot(s, LANE.cx - dx, MID - dy, v);
     }
-    dropLoot(s, LANE.cx + (rnd(s) - 0.5) * 50, MID, 20, true);
-    t.n++; t.phase = 'low'; t.left = TIDE.low;
-    t.reach = isKing(s) ? TIDE.kingReach : TIDE.reach[t.n % TIDE.reach.length];
+    dropLoot(s, LANE.cx + (rnd(s) - 0.5) * 50, MID, Math.round(20 * s.rules.loot), true);
+    t.n++; t.phase = 'low'; t.left = s.rules.low; t.rip = -t.rip;
+    t.reach = isKing(s) ? TIDE.kingReach : s.rules.reach[t.n % s.rules.reach.length];
     s.ev.push({ k: 'loot' });
   }
+}
+/* A gull circles over a small creature and snatches whatever small thing is under it. It has no favourites. */
+function stepGull(s) {
+  const g = s.gull, small = u => UNITS[u.type].tide === 'swept';
+  if (g.hover <= 0) {
+    g.wait -= DT; if (g.wait > 0) return;
+    const prey = s.units.filter(u => small(u) && Math.abs(u.y - MID) < 78); if (!prey.length) { g.wait = 2; return; }
+    const u = prey[Math.floor(rnd(s) * prey.length)]; g.to = u.id; g.x = u.x + (rnd(s) - 0.5) * 50; g.y = u.y + (rnd(s) - 0.5) * 30; g.hover = GULL.hover; s.ev.push({ k: 'gull' }); return;
+  }
+  g.hover -= DT; const u = s.units.find(e => e.id === g.to);
+  if (u) { const dx = u.x - g.x, dy = u.y - g.y, k = Math.hypot(dx, dy) || 1, m = Math.min(k, GULL.speed * DT); g.x += dx / k * m; g.y += dy / k * m; }
+  if (g.hover > 0) return;
+  g.wait = GULL.every; let best = null, bd = GULL.grab;
+  for (const e of s.units) if (small(e)) { const k = Math.hypot(e.x - g.x, e.y - g.y); if (k < bd) { bd = k; best = e; } }
+  if (best) { s.units.splice(s.units.indexOf(best), 1); s.sides[best.side].stats.lost++; }
+  s.ev.push({ k: 'snatch', x: g.x, y: g.y, type: best && best.type, side: best && best.side });
 }
 const ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 
@@ -177,7 +211,7 @@ function land(s, side, type, dmg, x, y, target) {
 function step(s) {
   if (s.over) return;
   s.t += DT;
-  stepTide(s);
+  stepTide(s); if (s.gull) stepGull(s);
   for (let i = 0; i < 2; i++) {
     const p = s.sides[i];
     p.shells = Math.min(999, p.shells + (INCOME.base + INCOME.tier * p.tier) * p.mult * DT);
@@ -204,8 +238,9 @@ function step(s) {
     const wet = flooded(s, u.y);
     if (wet && d.tide === 'swept' && !sheltered(s, u)) {
       if (u.st !== 'swept') { u.st = 'swept'; s.sides[u.side].stats.swept++; s.ev.push({ k: 'swept', x: u.x, y: u.y, side: u.side }); }
-      u.y += h * 30 * DT; u.hp -= 2 * DT;
+      const dir = s.tide.rip || h; u.y += dir * 30 * DT; u.hp -= 2 * DT;
       const stop = frontY(u.side) - h * 2; if ((u.y - stop) * h > 0) u.y = stop;
+      const far = frontY(1 - u.side) + h * (d.r + 1); if ((u.y - far) * h < 0) u.y = far;
       continue;
     }
     let speed = d.speed, power = 1;
@@ -218,9 +253,16 @@ function step(s) {
       if (gap < bd) { bd = gap; target = e; }
     }
     // Small creatures stop at the water's edge instead of wading in.
-    const edge = d.tide === 'swept' && !wet && s.tide.level > 0 && flooded(s, u.y - h * 7) && !sheltered(s, { side: u.side, y: u.y - h * 7 });
+    const edge = d.tide === 'swept' && !wet && drift(s, u.side) < 0 && s.tide.level > 0 && flooded(s, u.y - h * 7) && !sheltered(s, { side: u.side, y: u.y - h * 7 });
     const wall = Math.abs(u.y - frontY(1 - u.side)) - d.r;
     const hitWall = wall <= d.range && !(target && bd <= d.range);
+    if (d.heal) {                                                // healers hang back and mend instead of fighting
+      if (u.cd <= 0) {
+        const hurtOnes = s.units.filter(e => e.side === u.side && e !== u && e.type !== 'breakwater' && e.hp > 0 && e.hp < e.max && Math.hypot(e.x - u.x, e.y - u.y) < 38).sort((a, b) => a.hp / a.max - b.hp / b.max || a.id - b.id).slice(0, 3);
+        if (hurtOnes.length) { u.cd = d.rate; u.act = 0.28; for (const e of hurtOnes) { e.hp = Math.min(e.max, e.hp + d.heal); s.ev.push({ k: 'heal', x: e.x, y: e.y }); } }
+      }
+      if (target || wall < 40) { u.st = 'wait'; continue; }
+    }
     if ((target && bd <= d.range) || hitWall) {
       u.st = 'fight';
       if (target && !hitWall) u.face = target.x < u.x ? -1 : 1;
@@ -284,7 +326,9 @@ function step(s) {
 
   for (const u of s.units) {
     u.x = Math.max(LANE.x0, Math.min(LANE.x1, u.x));
-    if (u.hp <= 0) {
+    if (u.hp <= 0 && UNITS[u.type].becomes) {
+      u.type = UNITS[u.type].becomes; u.hp = u.max = UNITS[u.type].hp; u.cd = 0.5; s.ev.push({ k: 'crack', x: u.x, y: u.y, side: u.side });
+    } else if (u.hp <= 0) {
       if (u.type !== 'breakwater') {
         s.sides[u.side].stats.lost++;
         dropLoot(s, u.x, u.y, Math.max(2, Math.round(UNITS[u.type].cost * 0.12)));
@@ -318,47 +362,47 @@ function hitCastle(s, side, dmg, x) { s.sides[side].hp -= dmg; s.ev.push({ k: 'w
 /* ---------- rivals ----------
    They follow the player's rules exactly; only their income (mult) and wits differ. */
 const RIVALS = [
-  { id: 'mudge',  name: 'Mudge',         mood: 'Calm water',  mult: 0.72, think: 2.0, picks: [0, 0, 0], smart: 0,   greed: 0.25 },
-  { id: 'brack',  name: 'Captain Brack', mood: 'Choppy',      mult: 1.0, think: 0.9, picks: null, smart: 0.6, greed: 0.45 },
-  { id: 'gale',   name: 'Auntie Gale',   mood: 'Storm',       mult: 1.1,  think: 0.5, picks: null,      smart: 1,   greed: 0.6 }
+  { id: 'mudge',  name: 'Mudge',         mood: 'Calm water',  mult: 0.72, think: 2.0, smart: 0,   greed: 0.25 },
+  { id: 'brack',  name: 'Captain Brack', mood: 'Choppy',      mult: 1.0, think: 0.9, smart: 0.6, greed: 0.45 },
+  { id: 'gale',   name: 'Auntie Gale',   mood: 'Storm',       mult: 1.1,  think: 0.5,      smart: 1,   greed: 0.6 }
 ];
-function brain(r, picks) { return { wait: 1, want: null, saving: false, smart: r.smart, greed: r.greed, think: r.think, picks: picks || r.picks }; }
+function brain(r, picks) { return { wait: 1, want: null, saving: false, smart: r.smart, greed: r.greed, think: r.think, picks: picks || [] }; }
 
 function think(s, side, b) {
   b.wait -= DT; if (b.wait > 0 || s.over) return;
   b.wait = b.think * (0.7 + rnd(s) * 0.6);
   const p = s.sides[side], h = home(side);
-  if (!b.picks) b.picks = [0, 1, 2].map(() => (rnd(s) < 0.5 ? 0 : 1));
-  let mine = 0, theirs = 0, danger = 0, front = 0, back = 0;
+  let mine = 0, theirs = 0, danger = 0, front = 0, back = 0, healers = 0;
   for (const u of s.units) {
     if (u.type === 'breakwater') continue;
     const v = UNITS[u.type].cost * (0.4 + 0.6 * u.hp / u.max);
-    if (u.side === side) { mine += v; if (UNITS[u.type].range > 20) back++; else front++; }
+    if (u.side === side) { mine += v; if (UNITS[u.type].range > 20) back++; else front++; if (UNITS[u.type].heal) healers++; }
     else { theirs += v; if (Math.abs(u.y - frontY(side)) < 75) danger += v; }
   }
   // Shelter a crowd that the coming tide would sweep away.
-  if (b.smart && (s.tide.phase === 'rise' || (s.tide.phase === 'low' && s.tide.left < 2.5)) && rnd(s) < b.smart) {
+  if (b.smart && drift(s, side) < 0 && (s.tide.phase === 'rise' || (s.tide.phase === 'low' && s.tide.left < 2.5)) && rnd(s) < b.smart) {
     let light = mine < theirs * 0.7 ? -9 : 0; for (const u of s.units) if (u.side === side && UNITS[u.type].tide === 'swept' && Math.abs(u.y - MID) < s.tide.reach - 6) light++;
     if (light >= 3 && send(s, side, 'breakwater')) return;
   }
   // Grow when the beach is quiet enough.
   if (p.tier < 3) {
-    if (canGrow(s, side) && danger < 60 && mine >= theirs * 0.6) { grow(s, side, b.picks[p.tier]); b.saving = false; b.want = null; return; }
+    if (canGrow(s, side) && danger < 60 && mine >= theirs * 0.6) { const o = options(s, p.tier); grow(s, side, Math.max(0, typeof b.picks[p.tier] === 'string' ? o.indexOf(b.picks[p.tier]) : Math.floor(rnd(s) * o.length))); b.saving = false; b.want = null; return; }
     if (!b.saving && danger < 30 && mine >= theirs * 0.95 && rnd(s) < b.greed * 0.5) b.saving = true;
     if (b.saving && (danger > 60 || mine < theirs * 0.85)) b.saving = false;
     if (b.saving) return;
   }
   if (!b.want || !p.hand.includes(b.want)) {
-    const soon = s.tide.phase === 'rise' || (s.tide.phase === 'low' && s.tide.left < 7);
+    const soon = drift(s, side) < 0 && (s.tide.phase === 'rise' || (s.tide.phase === 'low' && s.tide.left < 7));
     const behind = mine < theirs * 0.85;                         // outnumbered: field whatever we can right now
     let best = -9;
     for (const k of p.hand) {
       const d = UNITS[k];
       let w = 0.35 + rnd(s) * 0.8 + d.cost / 260;
+      if (d.heal) w += front > 3 && !healers ? 0.3 : -3;
       if (d.range > 20) w += front > back * 1.5 ? 0.35 : -0.6;
       if (b.smart && soon && d.tide === 'swept') w -= 0.5 * b.smart;
       if (b.smart && soon && d.tide === 'swims') w += 0.6 * b.smart;
-      if ((behind || danger > 40) && d.cost > p.shells + 5) w -= 2;
+      if ((behind || danger > 40) && cost(s, k) > p.shells + 5) w -= 2;
       if (behind && (p.cds[k] || 0) > 0) w -= 2;
       if (w > best) { best = w; b.want = k; }
     }
@@ -368,7 +412,32 @@ function think(s, side, b) {
   else if (no === 'wait' || no === 'full') b.want = null;
 }
 
-root.Sim = { DT, MID, FRONT, LANE, CAP, UNITS, START, GROW, CASTLE, INCOME, TIDE, SHELTER, RIVALS,
+/* ---------- the coast ----------
+   Twelve beaches, played in order. Each has one twist, or two near the end. par is the time for the third star. */
+const COAST = [
+  { id: 'pail',   name: 'Pail Cove',        foe: 'mudge', mult: 0.6,  par: 190, twist: 'Small tides. A good place to learn.', rules: { reach: [34, 42, 50, 58], first: 26 } },
+  { id: 'cockle', name: 'Cockle Flats',     foe: 'mudge', mult: 0.78, par: 200, twist: 'Every shell on the sand is worth double.', rules: { loot: 2 }, unlock: 'hermit' },
+  { id: 'season', name: 'Nipper Season',    foe: 'mudge', mult: 0.8,  par: 220, twist: 'Nippers cost half for both sides.', rules: { half: 'nipper' } },
+  { id: 'fog',    name: 'Fogbank',          foe: 'brack', mult: 0.8,  par: 220, twist: 'Fog hides whatever is past your front line.', rules: { fog: true } },
+  { id: 'quick',  name: 'Quick Waters',     foe: 'brack', mult: 0.85, par: 210, twist: 'The tide comes back twice as fast.', rules: { low: 12, first: 14, king: 9 }, unlock: 'star' },
+  { id: 'gull',   name: 'Gull Point',       foe: 'brack', mult: 0.88, par: 230, twist: 'Hungry gulls snatch small creatures. Watch for the shadow.', rules: { gull: true } },
+  { id: 'spit',   name: 'Treasure Spit',    foe: 'brack', mult: 1.0,  par: 240, twist: 'Both sides start with a full purse.', rules: { shells: 230 } },
+  { id: 'rip',    name: 'Riptide Narrows',  foe: 'brack', mult: 0.84, par: 230, twist: 'The current drags everyone one way, then the other. Ride it.', rules: { rip: true }, unlock: 'turtle' },
+  { id: 'long',   name: 'Long Low',         foe: 'gale',  mult: 0.84, par: 300, twist: 'Long dry spells, then a very big tide.', rules: { low: 42, first: 34, reach: [86], king: 3 } },
+  { id: 'moon',   name: 'Moonlit Gulls',    foe: 'gale',  mult: 1.04, par: 230, twist: 'Night gulls, and shells worth double.', rules: { night: true, gull: true, loot: 2 } },
+  { id: 'blind',  name: 'Blind Current',    foe: 'gale',  mult: 0.88, par: 240, twist: 'Fog and a riptide together.', rules: { fog: true, rip: true } },
+  { id: 'wrack',  name: 'The Wrack Line',   foe: 'gale',  mult: 1.08, par: 280, twist: 'King tides start early and keep growing.', rules: { night: true, king: 2 } }
+];
+/* Creatures a player has after winning these beaches. */
+const poolFor = won => BASIC.concat(COAST.filter(c => c.unlock && won.includes(c.id)).map(c => c.unlock));
+function beachMatch(i, seed, pool) {
+  const c = COAST[i], foe = RIVALS.find(r => r.id === c.foe);
+  return { s: create(seed, { mult1: c.mult, rules: Object.assign({ pool }, c.rules) }), foe };
+}
+/* Three separate stars: 1 win, 2 castle at least half standing, 4 inside par. */
+function stars(s, i) { if (!s.over || s.over.winner !== 0) return 0; const p = s.sides[0]; return 1 | (p.hp >= p.max / 2 ? 2 : 0) | (s.t <= COAST[i].par ? 4 : 0); }
+
+root.Sim = { COAST, BASIC, RULES, GULL, poolFor, beachMatch, stars, cost, options, drift, DT, MID, FRONT, LANE, CAP, UNITS, START, GROW, CASTLE, INCOME, TIDE, SHELTER, RIVALS,
   create, step, send, grow, canGrow, whyNot, think, brain, flooded, sheltered, isKing, frontY, home, rnd, leader, count, add };
 if (typeof module !== 'undefined') module.exports = root.Sim;
 })(typeof window !== 'undefined' ? window : globalThis);

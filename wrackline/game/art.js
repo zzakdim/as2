@@ -166,6 +166,44 @@ const DRAW = {
     S.poly([[cx - 5, cy - 2], [cx + 5, cy - 2], [cx + 1, cy + 1 + flap * 1.5], [cx - 8, cy + flap * 1.5]], 'shell');
     S.poly([[cx - 6, cy + flap], [cx + 1, cy + flap], [cx + 1, cy + 1 + flap * 1.5], [cx - 8, cy + flap * 1.5]], team, { line: false });
   },
+  hermit(S, team, f) {
+    const cx = 13, by = 21, b = f < 4 && f % 2 ? 1 : 0, r = f === 5 ? 3 : f === 4 ? -1 : 0;
+    for (let i = 0; i < 3; i++) S.cap(cx + 2 + i * 2.5, by - 5, cx + 4 + i * 3.2, by - 1 - ((f + i) % 2 && f < 4 ? 1 : 0), 0.8, 0.6, team);
+    S.cap(cx + 4, by - 6, cx + 8 + r, by - 6, 3, 2.8, team); S.ell(cx + 11 + r, by - 4 - (r > 0 ? 2 : 0), 3, 2.4, team); S.rect(cx + 12 + r, by - 5 - (r > 0 ? 2 : 0), 2, 1, INK);
+    S.cap(cx + 7 + r, by - 9, cx + 7 + r, by - 11, 1.5, 1.7, 'shell'); S.rect(cx + 7 + r, by - 12, 2, 3, INK); S.put(cx + 7 + r, by - 12, '#ffffff');
+    S.ell(cx - 2, by - 8 - b, 8, 6.8, 'gold'); S.ell(cx - 5, by - 12 - b, 5, 4.4, 'gold'); S.ell(cx - 7, by - 15 - b, 2.8, 2.4, 'gold');
+    for (let i = 0; i < 9; i++) { S.put(cx - 6 + i, by - 6 - b - Math.round(Math.sin(i / 2.6) * 3), R.gold[0]); if (i < 6) S.put(cx - 8 + i, by - 12 - b - Math.round(Math.sin(i / 1.8) * 2), R.gold[0]); }
+    S.rect(cx - 3, by - 3 - b, 6, 1, R.gold[0]);
+  },
+  bare(S, team, f) {
+    const cx = 9, by = 15, b = f < 4 && f % 2 ? 1 : 0, r = f === 5 ? 2 : 0;
+    S.cap(cx - 2, by - 5 - b, cx - 6, by - 7, 2.6, 1.4, 'shell'); S.cap(cx - 6, by - 7, cx - 5, by - 10, 1.3, 0.9, 'shell');
+    for (let i = 0; i < 3; i++) S.cap(cx - 1 + i * 2, by - 4, cx - 1 + i * 2.6, by - 1 - ((f + i) % 2 ? 1 : 0), 0.7, 0.5, team);
+    S.ell(cx + 1, by - 5 - b, 4, 3.2, team); S.ell(cx + 5 + r, by - 4 - b, 2, 1.8, team);
+    for (const d of [0, 3]) { S.cap(cx + d, by - 8 - b, cx + d, by - 9 - b, 1.2, 1.3, 'shell'); S.rect(cx + d, by - 10 - b, 1, 2, INK); }
+  },
+  star(S, team, f) {
+    const cx = 12, cy = 12, a0 = -Math.PI / 2 + [0, 0.14, 0, -0.14, 0, 0][f], g = f === 5 ? 1.6 : f === 4 ? -1 : 0;
+    const pts = []; for (let i = 0; i < 10; i++) { const a = a0 + i * Math.PI / 5, q = i % 2 ? 5.4 : 10.4 + g; pts.push([cx + Math.cos(a) * q, cy + 0.6 + Math.sin(a) * q]); }
+    S.poly(pts, team); S.ell(cx, cy + 0.5, 5.2, 5, team, { line: false });
+    for (let i = 0; i < 5; i++) { const a = a0 + i * Math.PI * 2 / 5; for (const q of [6, 8]) S.put(cx + Math.cos(a) * q, cy + 0.6 + Math.sin(a) * q, R[team][3]); }
+    S.eye(cx - 3, cy - 1); S.eye(cx + 2, cy - 1); S.rect(cx - 1, cy + 3, 3, 1, INK); S.put(cx - 2, cy + 2, INK); S.put(cx + 2, cy + 2, INK); S.put(cx - 4, cy + 2, '#ffc2d4'); S.put(cx + 4, cy + 2, '#ffc2d4');
+  },
+  turtle(S, team, f) {
+    const cx = 19, by = 28, b = f < 4 && f % 2 ? 1 : 0, r = f === 5 ? 5 : f === 4 ? -2 : 0, st = f < 4 ? [2, 0, -2, 0][f] : 0;
+    S.cap(cx - 9, by - 7, cx - 11 - st, by - 2, 2.8, 2.2, 'weed'); S.cap(cx + 7, by - 7, cx + 8 + st, by - 2, 2.8, 2.2, 'weed');
+    S.poly([[cx - 18, by - 5], [cx - 12, by - 9], [cx - 12, by - 5]], 'weed');
+    S.cap(cx + 10, by - 9 - b, cx + 15 + r, by - 13 - b, 3, 3, 'weed'); S.ell(cx + 17 + r, by - 15 - b, 5, 4.4, 'weed');
+    S.eye(cx + 18 + r, by - 17 - b); S.rect(cx + 17 + r, by - 13 - b, 4, 1, INK); S.rect(cx + 16 + r, by - 19 - b, 4, 1, INK);
+    S.ell(cx - 1, by - 7 - b, 14.5, 3.2, 'shell');
+    const top = []; for (let i = 0; i <= 14; i++) { const a = Math.PI + i / 14 * Math.PI; top.push([cx - 1 + Math.cos(a) * 14, by - 8 - b + Math.sin(a) * 15]); } S.poly(top, team);
+    for (const [x, y, w] of [[-8, -11, 3], [-1, -14, 4], [6, -11, 3], [-5, -18, 2.4], [3, -18, 2.4]]) { S.ell(cx - 1 + x, by + y - b, w, w * 0.8, R[team][0], { line: false }); S.ell(cx - 1.6 + x, by + y - b - 0.6, w - 1, w * 0.8 - 0.8, team, { line: false }); }
+  },
+  gull(S, team, f) {
+    const w = f ? 5 : -4, cx = 20, cy = 11;
+    S.poly([[cx - 4, cy - 2], [cx - 17, cy - 2 + w], [cx - 12, cy + 1 + w * 0.5], [cx - 2, cy + 3]], 'rock'); S.poly([[cx + 4, cy - 2], [cx + 17, cy - 2 + w], [cx + 12, cy + 1 + w * 0.5], [cx + 2, cy + 3]], 'rock');
+    S.ell(cx, cy + 1, 4.6, 6.4, 'shell'); S.ell(cx, cy - 5, 3.6, 3.4, 'shell'); S.poly([[cx - 1.5, cy - 4], [cx + 1.5, cy - 4], [cx, cy + 1]], 'gold'); S.rect(cx - 3, cy - 6, 2, 2, INK); S.rect(cx + 2, cy - 6, 2, 2, INK);
+  },
   breakwater(S, team) {
     for (let i = 0; i < 6; i++) S.cap(7 + i * 10, 20, 10 + i * 10, 6 + (i * 7) % 4, 2.3, 1.9, 'wood');
     S.cap(4, 13, 62, 11, 2.7, 2.4, 'wood'); S.cap(5, 18, 61, 18, 2.6, 2.8, 'wood');
@@ -174,7 +212,7 @@ const DRAW = {
     S.cap(33, 8, 33, 1, 0.6, 0.6, INK, { line: false }); S.poly([[34, 1], [42, 3], [34, 6]], team);
   }
 };
-const SIZE = { nipper: [27, 20], squirt: [19, 22], limpet: [29, 23], runner: [31, 22], urchin: [27, 26], eel: [30, 21], oldclaw: [42, 38], pelican: [40, 30], breakwater: [66, 24] };
+const SIZE = { nipper: [27, 20], squirt: [19, 22], limpet: [29, 23], runner: [31, 22], urchin: [27, 26], eel: [30, 21], oldclaw: [42, 38], pelican: [40, 30], breakwater: [66, 24], hermit: [30, 23], bare: [18, 17], star: [24, 25], turtle: [46, 31], gull: [41, 22] };
 const cache = new Map();
 function sprite(type, side, f, flip, white) {
   const key = type + side + f + (flip ? 'l' : 'r') + (white ? 'w' : '');
@@ -218,6 +256,8 @@ function bit(name) {
   if (name === 'shell1') { S.cap(3, 8, 8, 3, 2.4, 1, 'gold'); S.put(4, 6, R.gold[0]); S.put(6, 6, R.gold[0]); S.put(6, 4, R.gold[0]); }
   if (name === 'shell2') { S.ell(5.5, 5.5, 3.8, 3.4, 'pearl'); S.put(5, 5, R.pearl[0]); S.put(6, 6, R.pearl[0]); S.put(6, 4, R.pearl[0]); }
   if (name === 'pearl') { S.ell(5.5, 5.5, 4.2, 4.2, 'pearl'); S.rect(3, 3, 2, 2, '#ffffff'); }
+  if (name === 'star' || name === 'nostar') { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 2.3 : 5; pts.push([5.5 + Math.cos(a) * q, 6 + Math.sin(a) * q]); } S.poly(pts, name === 'star' ? 'gold' : 'brown'); }
+  if (name === 'heart') { S.poly([[5.5, 9], [1, 4.5], [2.5, 2], [5.5, 4], [8.5, 2], [10, 4.5]], 'coral'); }
   if (name === 'pebble') { S.ell(5.5, 5.5, 3.2, 2.8, 'rock'); }
   if (name === 'drop') { S.ell(5.5, 5.5, 2, 2, 'water'); }
   const c = S.canvas(); cache.set(name, c); return c;

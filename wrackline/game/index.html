@@ -29,12 +29,15 @@
   <section id="title" class="veil">
     <h1 id="logo" aria-label="Wrackline"></h1>
     <p class="lead">Two sandcastles, one beach. The tide sweeps small creatures home and leaves shells behind.</p>
-    <div class="panel"><h2>Choose a rival</h2><div id="rivals"></div>
-      <div class="two"><button class="btn snd">Sound on</button><button class="btn" id="help">Show tips again</button></div></div>
+    <div class="panel"><button class="btn main" id="next"><b id="nextN">Play</b><span id="nextS"></span></button><div class="two"><button class="btn" id="toCoast">Coast map</button><button class="btn" id="toQuick">Quick match</button><button class="btn" id="toBook">Creatures</button><button class="btn snd">Sound on</button></div></div>
   </section>
+  <section id="quick" class="veil" hidden><div class="panel"><h2>Quick match</h2><p>A plain beach with ordinary tides.</p><div id="rivals"></div><button class="btn home">Back</button></div></section>
+  <section id="coast" class="sheet" hidden><header><button class="btn home">Back</button><b>The coast</b><span id="total"></span></header><div id="mapS"><div id="mapW"><canvas id="map" aria-hidden="true"></canvas><div id="nodes"></div></div></div></section>
+  <section id="book" class="sheet" hidden><header><button class="btn home">Back</button><b>Creatures</b><button class="btn" id="help">Replay tips</button></header><div id="list"></div></section>
+  <section id="brief" class="veil" hidden><div class="panel"><h2 id="brT"></h2><p id="brP"></p><div id="brF"></div><ul id="brS"></ul><p id="brU"></p><button class="btn main" id="brGo">Start</button><button class="btn" id="brNo">Back to the map</button></div></section>
   <section id="grow" class="veil" hidden><div class="panel"><h2 id="grT">Raise your castle</h2><p>One new creature joins you for this match. Your castle gets tougher too.</p><div id="grC"></div><button class="btn" id="later">Not yet</button></div></section>
   <section id="pause" class="veil" hidden><div class="panel"><h2>Paused</h2><button class="btn main" id="resume">Keep playing</button><div class="two"><button class="btn snd">Sound on</button><button class="btn" id="restart">Start over</button></div><button class="btn" id="quit">Leave match</button></div></section>
-  <section id="over" class="veil" hidden><div class="panel"><h2 id="ovT">The beach is yours</h2><p id="ovP"></p><div id="ovS"></div><button class="btn main" id="again">Play again</button><button class="btn" id="home">Choose a rival</button></div></section>
+  <section id="over" class="veil" hidden><div class="panel"><div id="ovStars"></div><h2 id="ovT">The beach is yours</h2><p id="ovP"></p><div id="ovU"></div><div id="ovS"></div><button class="btn main" id="ovNext">Next beach</button><button class="btn" id="again">Play again</button><button class="btn" id="home">Back</button></div></section>
 </main>
 <script src="sim.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="view.js"></script><script src="main.js"></script>
 </body></html>
