@@ -255,6 +255,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
   <h1 class="wordmark">Mahjong <span>Night</span></h1>
   <p class="tagline">Learn real mahjong one easy step at a time.</p>
   <button class="big" id="playBtn">Play</button>
+  <button class="ghost2" id="knowBtn" style="margin-top:12px">I already know mahjong</button>
 </div>
 
 <div id="intro" class="screen feltbg">
@@ -264,7 +265,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 </div>
 
 <div id="ladder" class="screen feltbg">
-  <div class="ltop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><h2>Pick a table</h2><button class="howbtn" id="friendsBtn" hidden>Play with friends</button><button class="howbtn" id="howBtn" style="margin-left:8px">How to play</button></div>
+  <div class="ltop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><h2>Pick a table</h2><button class="howbtn" id="friendsBtn" hidden>Play with friends</button><button class="howbtn" id="howBtn" style="margin-left:8px">How to play</button><button class="howbtn" id="tipsBtn" style="margin-left:8px">Tips: on</button></div>
   <div class="steps" id="steps"></div>
 </div>
 
@@ -415,6 +416,7 @@ const EXAMPLES = {
 };
 function renderLadder() {
   const sv = Save.get();
+  $('tipsBtn').textContent = 'Tips: ' + (sv.hints ? 'on' : 'off');
   const box = $('steps'); box.innerHTML = '';
   for (let i = 1; i <= 5; i++) {
     const st = MJ.STEPS[i];
@@ -526,8 +528,9 @@ function maybeNewCard(step, go) {
   if (!n || sv.seen[step]) return go();
   const box = $('result');
   box.className = 'sheet newcard';
-  box.innerHTML = `<h2>${n.h}</h2><div class="eg">${n.eg.map((g) => `<div class="grp">${g.map((k) => tileEl(k).outerHTML).join('')}</div>`).join('')}</div><ul>${n.li.map((x) => `<li>${x}</li>`).join('')}</ul><button class="big" id="newGo">Got it</button>`;
+  box.innerHTML = `<h2>${n.h}</h2><div class="eg">${n.eg.map((g) => `<div class="grp">${g.map((k) => tileEl(k).outerHTML).join('')}</div>`).join('')}</div><ul>${n.li.map((x) => `<li>${x}</li>`).join('')}</ul><div class="row2"><button class="ghost" id="newSkip">Skip all tips</button><button class="big" id="newGo">Got it</button></div>`;
   $('resultBg').classList.add('show');
+  $('newSkip').addEventListener('click', () => { for (let i = 1; i <= 5; i++) sv.seen[i] = true; Save.put(); $('resultBg').classList.remove('show'); box.className = 'sheet'; go(); });
   $('newGo').addEventListener('click', () => { sv.seen[step] = true; Save.put(); $('resultBg').classList.remove('show'); box.className = 'sheet'; go(); });
 }
 
@@ -1060,6 +1063,13 @@ function renderDev(v) {
 
 // ---------- wiring ----------
 [27, 31, 4, 14].forEach((k) => $('fanrow').appendChild(tileEl(k)));
+// For people who already play: no intro, every table open, no what's-new cards.
+$('knowBtn').addEventListener('click', () => {
+  const sv = Save.get();
+  sv.introDone = true; sv.unlocked = 5; sv.seen = { 1: true, 2: true, 3: true, 4: true, 5: true };
+  Save.put(); renderLadder(); show('ladder');
+});
+$('tipsBtn').addEventListener('click', () => { const sv = Save.get(); sv.hints = !sv.hints; Save.put(); renderLadder(); });
 $('playBtn').addEventListener('click', () => { if (!Save.get().introDone && !DEV) Intro.open(0); else { renderLadder(); show('ladder'); } });
 $('howBtn').addEventListener('click', () => Intro.open(0));
 $('friendsBtn').hidden = !SERVER;
