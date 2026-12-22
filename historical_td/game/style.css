@@ -57,6 +57,10 @@ button.danger{border-image-source:var(--plaque-red)}
 #tip{position:absolute;z-index:6;max-width:270px;border:3px solid transparent;border-image:var(--plaque) 22 fill / 22px stretch;padding:6px 12px 10px;font-size:13px;font-weight:800;pointer-events:none}
 #tip b{font:800 17px var(--fl);display:block}
 #tip .tier{display:inline-block;color:#fff;padding:0 12px 3px;font:800 11px var(--fl);margin-left:4px;vertical-align:2px;background:none!important;border-style:solid;border-color:transparent}
+#coach{position:absolute;z-index:7;border:3px solid transparent;border-image:var(--plaque) 22 fill / 22px stretch;padding:6px 14px 10px;font-size:15px;pointer-events:none;max-width:290px;animation:bob 1.2s ease-in-out infinite}
+#coach::after{content:'';position:absolute;left:var(--ax,30px);top:100%;margin:-1px 0 0 -12px;width:0;height:0;border-style:solid;border-width:15px 12px 0 12px;border-color:var(--ink) transparent transparent transparent}
+.power.coach{animation:coachglow .8s ease-in-out infinite}
+@keyframes coachglow{50%{transform:scale(1.12);box-shadow:0 0 0 3px var(--ink),0 0 0 7px #ffe36b,0 0 0 9.5px var(--ink),0 0 22px 10px rgba(255,220,90,.75)}}
 #hint{position:absolute;z-index:7;border:3px solid transparent;border-image:var(--plaque) 22 fill / 22px stretch;padding:6px 14px 10px;font-size:15px;pointer-events:none;animation:bob 1.2s ease-in-out infinite;max-width:300px}
 @keyframes bob{50%{translate:0 -5px}}
 
@@ -162,7 +166,7 @@ button.danger{border-image-source:var(--plaque-red)}
 #m-settings .links{margin:6px 0 2px;font-size:15px;text-align:center}#m-settings .links a{color:inherit;font-weight:700}
 #toast{position:absolute;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);border:3px solid transparent;border-image:var(--plaque-dark) 22 fill / 22px stretch;color:var(--chip);padding:6px 16px 10px;z-index:30;font-size:15px}
 #rotate{position:fixed;inset:0;background:var(--wood) 0 0/400px 160px;color:var(--chip);display:grid;place-items:center;font:26px var(--fl);z-index:99}
-@media (prefers-reduced-motion:reduce){.wavebtn .disc,.power.ready,.chest,#hint{animation:none}}
+@media (prefers-reduced-motion:reduce){.wavebtn .disc,.power.ready,.power.coach,.chest,#hint,#coach{animation:none}}
 
 .adtag{font-size:.8em;opacity:.85}
 #m-ad{z-index:40;background:rgba(10,6,4,.85)}

@@ -16,13 +16,13 @@ function play(levelIndex, loadout, opts = {}) {
       if (free.length && b.gold >= D.WARBANDS[wb].cost) { if (b.build(free[0].i, wb)) { if (wantArch) rn++; else n++; } }
       else if (!free.length || b.gold > 260) {
         const tw = b.towers.filter(x => x.rank < 3).sort((a, c) => a.rank - c.rank)[0];
-        if (tw && skill > 1 && b.gold >= b.upgradeCost(tw)) b.upgrade(tw.id);
+        if (tw && (skill > 1 || opts.upgrade) && b.gold >= b.upgradeCost(tw)) b.upgrade(tw.id);
         else if (tw && !free.length && b.gold >= b.upgradeCost(tw)) b.upgrade(tw.id);
         else if (!tw && skill > 1) { for (const v of b.towers) for (const sk of D.SKILLS[v.wb] || []) if (b.skillCost(v, sk.id) !== null && b.gold >= sk.cost + 60) b.buySkill(v.id, sk.id); }
       }
       if (b.canCallWave() && (b.wave === 0 || b.enemies.length < (opts.eager ?? 4))) b.callWave();
       // powers on the most advanced enemy
-      if (skill > 1) {
+      if (skill > 1 || opts.powers) {
         const lead = b.enemies.filter(e => e.state !== 'dying').sort((a, c) => c.d - a.d)[0];
         if (lead) { b.usePower('volley', lead.x, lead.y); b.usePower('levy', lead.x, lead.y); }
         const h = b.hero; if (h && opts.useSkill !== false && b.heroSkillReady() && b.enemies.filter(e => e.state !== 'dying' && Math.hypot(e.x - h.x, e.y - h.y) < 90).length >= 2) b.useHeroSkill();

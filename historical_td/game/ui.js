@@ -337,7 +337,7 @@ function openMuster(i, W) {
   $('mu-name').textContent = W ? 'Weekly Orders: ' + L.name : L.id + '. ' + L.name;
   const left = 7 - Math.floor((Date.now() / 86400000 + 3) % 7);
   $('mu-blurb').textContent = W ? `The same map, warbands and orders for every commander this week. New orders in ${left} day${left > 1 ? 's' : ''}.` : L.blurb;
-  weeklySel = W || null; $('b-gold').hidden = !!W;
+  weeklySel = W || null; $('b-gold').hidden = !!W || !totalStars(); // no ad offers before the first win
   save.loadout = save.loadout.filter(k => save.unlocked.includes(k));
   if (!heroUnlocked(save.hero)) save.hero = 'marshal';
   ironSel = false; standSel = false;
@@ -647,11 +647,11 @@ cv.addEventListener('pointerdown', e => {
   const [lx, ly] = local(e); const [x, y] = view.toWorld(lx, ly);
   if (ui.powerAim) {
     const k = ui.powerAim;
-    if (battle.usePower(k, x, y)) { cancelAim(); haptic('medium'); } else { S.play('leak'); toast(k === 'levy' ? 'Call the levy onto the road' : 'Not ready'); }
+    if (battle.usePower(k, x, y)) { cancelAim(); haptic('medium'); coachUsed(k); } else { S.play('leak'); toast(k === 'levy' ? 'Call the levy onto the road' : 'Not ready'); }
     return;
   }
   if (ui.heroAim) {
-    if (battle.moveHero(x, y)) { S.play('rally'); ui.rallyFlash = {x, y, t: 0.8}; haptic('light'); }
+    if (battle.moveHero(x, y)) { S.play('rally'); ui.rallyFlash = {x, y, t: 0.8}; haptic('light'); coachUsed('hero'); }
     cancelAim(); return;
   }
   const h = battle.hero;
@@ -701,7 +701,7 @@ $('b-skill').addEventListener('click', () => {
   const h = battle.hero, K = HEROES[h.hero].skill;
   if (h.state === 'dead' || h.state === 'dying') { S.play('leak'); toast(HEROES[h.hero].name + ' is recovering'); return; }
   if (battle.heroSk.cd > 0) { S.play('leak'); toast(K.name + ' is recharging'); return; }
-  if (battle.useHeroSkill()) { haptic('heavy'); track('hero_skill', {hero: h.hero}); }
+  if (battle.useHeroSkill()) { haptic('heavy'); coachUsed('skill'); track('hero_skill', {hero: h.hero}); }
 });
 $('b-speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('b-speed').textContent = speed + '×'; $('b-speed').classList.toggle('on', speed > 1); S.play('tap'); });
 $('b-pause').addEventListener('click', () => pause(true));
@@ -785,6 +785,40 @@ function updateHints(dt) {
   else if (hintStep === 'confirm') setHint('Tap it again to build', ui.sel ? ui.sel.x : 600, (ui.sel ? ui.sel.y : 300) + 60);
   else if (hintStep === 'wave') { if (!$('ring').hidden) { setHint(null); return; } const q = battle.paths[0].pts.find(v => v[0] < 1250); setHint('Build more, then tap the horn', q[0] - 160, q[1] + 50); }
   else if (hintStep === 'later') { hintT += dt; if (hintT > 6 && battle.towers.length) { const t = battle.towers[0]; setHint('Tap a barracks to upgrade it or move its flag', t.x, t.y + 30); } if (hintT > 13) { setHint(null); hintStep = null; save.hints.tutorial = 1; persist(); } }
+}
+
+// Coach marks: after the first-battle tutorial, teach the volley, the hero, the levy and the hero skill,
+// each at a moment it would help, until the player has used it once. Players who find them alone are never told.
+let coachK = null, coachT = 0, coachCool = 4;
+const liveFoes = () => battle.enemies.filter(e => e.state !== 'dying' && !e.gone);
+const COACH = [
+  {k: 'volley', btn: () => document.querySelector('.power[data-power="volley"]'), text: () => 'Volley ready! Tap it, then tap the crowd',
+    when: () => battle.powers.volley && battle.powers.volley.cd <= 0 && liveFoes().length >= 4},
+  {k: 'hero', btn: () => $('b-hero'), text: () => `Send ${HEROES[battle.hero.hero].name.toLowerCase()} in: tap here, then tap the road`,
+    when: () => { const h = battle.hero; return h && h.state !== 'dead' && h.state !== 'dying' && battle.wave >= 2 && liveFoes().length >= 2 && !liveFoes().some(e => Math.hypot(e.x - h.x, e.y - h.y) < 140); }},
+  {k: 'levy', btn: () => document.querySelector('.power[data-power="levy"]'), text: () => 'Foes are slipping past! Tap the levy, then the road',
+    when: () => battle.powers.levy && battle.powers.levy.cd <= 0 && liveFoes().some(e => e.d > battle.paths[e.pi || 0].len * 0.55)},
+  {k: 'skill', btn: () => $('b-skill'), text: () => HEROES[battle.hero.hero].skill.name + ' ready! Tap it when foes crowd your hero',
+    when: () => { const h = battle.hero; return battle.heroSk && battle.heroSkillReady() && liveFoes().filter(e => Math.hypot(e.x - h.x, e.y - h.y) < 100).length >= 2; }}
+];
+function coachUsed(k) { if (battle) battle.usedAid = 1; if (!save.hints[k]) { save.hints[k] = 1; persist(); } if (coachK === k) { coachK = null; $('coach').hidden = true; for (const b of document.querySelectorAll('.power.coach')) b.classList.remove('coach'); } }
+function updateCoach(dt) {
+  const el = $('coach');
+  if (!battle || mode !== 'battle' || hintStep || battle.weekly || battle.result || !save.hints.tutorial) { if (!el.hidden) { el.hidden = true; for (const b of document.querySelectorAll('.power.coach')) b.classList.remove('coach'); coachK = null; } return; }
+  if (coachK) {
+    coachT += dt; const C = COACH.find(c => c.k === coachK);
+    if (coachT > 9 || save.hints[coachK] || !C.when()) { coachK = null; coachCool = 14; el.hidden = true; for (const b of document.querySelectorAll('.power.coach')) b.classList.remove('coach'); }
+    return;
+  }
+  if ((coachCool -= dt) > 0) return;
+  const seen = battle.coachN || (battle.coachN = {});
+  const C = COACH.find(c => !save.hints[c.k] && (seen[c.k] || 0) < 2 && (c.k !== 'skill' || battle.heroSk) && (c.k !== 'hero' || battle.hero) && c.btn() && !c.btn().hidden && c.when());
+  if (!C) return;
+  coachK = C.k; coachT = 0; seen[C.k] = (seen[C.k] || 0) + 1; const b = C.btn(); b.classList.add('coach');
+  el.textContent = C.text(); el.hidden = false;
+  // layout offsets, not screen rects, so this holds when the app is scaled or turned for portrait
+  let x = b.offsetWidth / 2, y = 0; for (let e = b; e && e !== app; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  el.style.left = Math.max(8, Math.min(AW - 290, x - 40)) + 'px'; el.style.top = Math.max(60, y - el.offsetHeight - 16) + 'px'; el.style.setProperty('--ax', Math.max(14, Math.min(270, x - Math.max(8, Math.min(AW - 290, x - 40)))) + 'px');
 }
 
 // hud
@@ -968,7 +1002,7 @@ function leaveResult(then) { // an ad break may play between battles
 }
 function endBattle(kind) {
   if (!battle || mode !== 'battle') return;
-  mode = 'result'; closeRing(); cancelAim(); hintStep = null; setHint(null); $('wavebtns').innerHTML = '';
+  mode = 'result'; closeRing(); cancelAim(); hintStep = null; setHint(null); $('wavebtns').innerHTML = ''; $('foecard').hidden = true;
   save.battlesSinceAd = (save.battlesSinceAd || 0) + 1;
   const L = LEVELS[levelIdx];
   const btns = $('r-btns'); $('r-reward').innerHTML = '';
@@ -1069,7 +1103,7 @@ function endBattle(kind) {
   } else {
     S.play('lose'); haptic('error');
     $('r-title').textContent = 'The road has fallen';
-    $('r-sub').textContent = `You held ${Math.max(0, battle.wave - 1)} of ${battle.waves} waves. ` + (battle.iron ? 'Iron allows no leaks at all.' : save.diff !== 'casual' && levelIdx > 0 ? 'Try Casual, spend stars at the War Council, or upgrade before the big waves.' : 'Try more longbowmen early, and upgrade before the big waves.');
+    $('r-sub').textContent = `You held ${Math.max(0, battle.wave - 1)} of ${battle.waves} waves. ` + (battle.iron ? 'Iron allows no leaks at all.' : !battle.usedAid ? 'Next time use the volley and the levy (bottom left) when foes bunch up or slip past, and send your hero to the fight.' : save.diff !== 'casual' && levelIdx > 0 ? 'Try Casual, spend stars at the War Council, or upgrade before the big waves.' : 'Try more longbowmen early, and upgrade before the big waves.');
     $('r-stars').innerHTML = '';
     const canRevive = !battle.revived && !battle.iron && !battle.weekly;
     if (battle.weekly) $('r-sub').textContent = `You held ${Math.max(0, battle.wave - 1)} of ${battle.waves} waves. Orders allow no rally, but you can try as often as you like this week.`;
@@ -1124,7 +1158,7 @@ function frame(now) {
   } else if ((mode === 'battle' || mode === 'result') && battle) {
     if (slowmo > 0) slowmo -= dt;
     if (!paused) battle.step(dt * speed * (slowmo > 0 ? 0.3 : 1));
-    handleEvents(); view.draw(ui); updateHud(); updateWaveButtons(); updateHints(dt);
+    handleEvents(); view.draw(ui); updateHud(); updateWaveButtons(); updateHints(dt); updateCoach(dt);
     for (const a of hudAnims) a(dt, now / 1000);
   }
   for (const a of anims) a(dt, now / 1000);
