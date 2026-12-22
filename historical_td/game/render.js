@@ -418,6 +418,18 @@ class BattleView {
       if (!this.edges || this.edges.src !== this.bg) { // the top and bottom rows, softened so thin details don't streak
         const e = document.createElement('canvas'); e.width = 160; e.height = 2; const ex = e.getContext('2d'); ex.imageSmoothingQuality = 'high';
         ex.drawImage(this.bg, 0, 2, this.bg.width, 1, 0, 0, 160, 1); ex.drawImage(this.bg, 0, this.bg.height - 3, this.bg.width, 1, 0, 1, 160, 1);
+        try { // thin details at the edge (tufts, outlines) would streak: paint them as plain ground; roads and water stay
+          const g = (THEMES[this.battle.L.theme] || THEMES.grass).ground, gr = parseInt(g.slice(1, 3), 16), gg = parseInt(g.slice(3, 5), 16), gb = parseInt(g.slice(5, 7), 16);
+          const d = ex.getImageData(0, 0, 160, 2), px = d.data;
+          // keep only wide runs of non-ground colour (roads, rivers, sea): anything under 4 samples wide is plain ground
+          for (let r = 0; r < 2; r++) {
+            const off = j => (r * 160 + j) * 4, far = j => Math.abs(px[off(j)] - gr) + Math.abs(px[off(j) + 1] - gg) + Math.abs(px[off(j) + 2] - gb) >= 90;
+            const keep = []; for (let j = 0; j < 160; j++) keep[j] = far(j);
+            for (let j = 0; j < 160;) { if (!keep[j]) { j++; continue; } let k = j; while (k < 160 && keep[k]) k++; if (k - j < 4) for (let q = j; q < k; q++) keep[q] = false; j = k; }
+            for (let j = 0; j < 160; j++) if (!keep[j]) { const i = off(j); px[i] = gr; px[i + 1] = gg; px[i + 2] = gb; }
+          }
+          ex.putImageData(d, 0, 0);
+        } catch (err) { /* a tainted canvas: keep the softened rows */ }
         this.edges = {src: this.bg, c: e};
       }
       const m = this.oy + 12, E = this.edges.c;
