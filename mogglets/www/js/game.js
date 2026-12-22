@@ -5,7 +5,7 @@
   const { Genes, Draw, Rng, Sfx, Rules } = window.MG;
   const { LOOK, ALL, TIERS, tierOf, tierName, catName, catWord, phen, mogScore, optOf } = Genes;
   const CAT = LOOK;
-  const { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, FARM, FARM_LEVELS, farmLevel, farmBoost, RIZZ_ZONE, BETS, NEST, SWAB_COST, START_AURA, LOSS_AURA } = Rules;
+  const { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, NEST, SWAB_COST, START_AURA, LOSS_AURA } = Rules;
   const $ = (s) => document.querySelector(s);
   const app = $('#app'), bar = $('#bar'), sheet = $('#sheet'), hud = $('#hud');
   const SAVE = 'mg-run', BEST = 'mg-best', VERSION = 4;
@@ -245,7 +245,7 @@
     return '';
   };
   // The club: four strangers a day (two ♂, two ♀), capped by the league you've reached, so spamming pick-ups in
-  // the Basement can't land a Gigachad. Pick a wingman, pick who to approach, bet aura, then time the rizz meter.
+  // the Basement can't land a Gigachad. Pick who goes out and who they approach, bet aura on them, and the dice decide.
   function clubList() {
     if (!S.club || S.club.day !== S.day || S.club.league !== S.league) {
       const L = S.won ? LEAGUES.length - 1 : S.league;
@@ -277,39 +277,27 @@
     }).join('') || '<p class="hint">The club is empty. Come back tomorrow.</p>';
     const bets = BETS.map((b) => `<button class="gear${clubBet === b ? ' on' : ''}" data-act="bet" data-bet="${b}"${S.aura < b ? ' disabled' : ''}><b>${b ? `${b} aura` : 'No bet'}</b><small>${b ? `win +${b}, lose -${b}` : 'just vibes'}</small></button>`).join('');
     const why = !w ? 'No one is free today' : room() <= 0 ? 'Nest is full' : !clubPick ? 'Pick someone to approach' : '';
-    app.innerHTML = `<h1>The club</h1><p class="hint">Pick a wingman and someone of the other sex to approach. The more your mogglet mogs them, the bigger the green zone on the rizz meter. Strangers top out at your league's level. A pick-up is fresh blood, never related to your nest.</p>
-      <h2>Wingman <small>${wings.length} free today</small></h2>
+    app.innerHTML = `<h1>The club</h1><p class="hint">Send a mogglet out and pick who they shoot their shot with. It's all on them: the more they mog the stranger, the better their odds, and the rest is RNG. Bet aura on them if you believe. Strangers top out at your league's level. A pick-up is fresh blood, never related to your nest.</p>
+      <h2>Going out <small>${wings.length} free today</small></h2>
       <div class="strip">${wings.map((m) => `<button class="mini${m.id === clubWing ? ' on' : ''}" data-act="cwing" data-id="${m.id}">${Draw.mogglet(ph(m))}<span>${mark(sexOf(m))} ${m.name}</span><span>${fmt(score(m))}</span></button>`).join('') || '<p class="hint">Everyone is busy. End the day.</p>'}</div>
       <h2>Tonight <small>odds for ${w ? w.name : 'your wingman'}</small></h2>
       <div class="strip">${cards}</div>
       <h2>Bet <small>you have ${S.aura} aura</small></h2>
       <div class="gears">${bets}</div>`;
-    bar.innerHTML = `<div class="inner"><div class="row"><button class="go big" data-act="approach"${why ? ' disabled' : ''}>${why || 'Shoot your shot'}</button></div>${tabs()}</div>`;
+    bar.innerHTML = `<div class="inner"><div class="row"><button class="go big" data-act="approach"${why ? ' disabled' : ''}>${why || `Send ${w ? w.name : 'them'} in`}</button></div>${tabs()}</div>`;
   }
-  // The rizz meter: a needle sweeps the bar; stop it in the green. Zone width = odds × RIZZ_ZONE of the bar.
+  // The pick-up is pure RNG and it's the mogglet's shot, not yours: the dice are rolled (seeded) the moment it walks over
+  // and saved right away, so closing the sheet can't reroll. The rizz meter just plays it out: the green zone is exactly
+  // the odds, and the needle lands where the roll fell.
   let rizz = null;
   function approach() {
     const w = byId(clubWing), t = S.club && S.club.list.find((x) => x.id === clubPick);
     if (!w || !t || !wingOk(w) || room() <= 0) return;
     const tp = phen(t.g), ts = mogScore(tp, looks()), ch = pickupChance(score(w), ts);
-    const width = ch * RIZZ_ZONE, left = r() * (1 - width);
-    rizz = { w, t, bet: clubBet, left, width, t0: performance.now(), period: 1300 };
-    openSheet(`<h2 class="c">${w.name} approaches ${t.name}</h2>
-      <section class="arena"><div class="side">${Draw.mogglet(ph(w))}<p><b>${w.name}</b></p></div><div class="vs">♥</div><div class="side">${Draw.mogglet(tp)}<p><b>${t.name}</b></p></div></section>
-      <div class="rizz"><i class="zone" style="left:${(left * 100).toFixed(1)}%;width:${(width * 100).toFixed(1)}%"></i><i class="needle"></i></div>
-      <p class="c hint">Tap when the needle is in the green. ${rizz.bet ? `${rizz.bet} aura on the line.` : 'No bet.'}</p>
-      <p class="row"><button class="go big" data-act="rizz">RIZZ</button></p>`);
-    const needle = sheet.querySelector('.needle');
-    const tick = () => { if (!rizz || rizz.done) return; needle.style.left = `${(rizzPos() * 100).toFixed(2)}%`; requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-  }
-  // Triangle wave 0 -> 1 -> 0 over one period.
-  const rizzPos = () => { const x = ((performance.now() - rizz.t0) % rizz.period) / rizz.period; return x < 0.5 ? x * 2 : 2 - x * 2; };
-  function rizzStop() {
-    if (!rizz || rizz.done) return;
-    rizz.done = true;
-    const pos = rizzPos(), { w, t, bet } = rizz;
-    const hit = pos >= rizz.left && pos <= rizz.left + rizz.width;
+    const left = r() * (1 - ch), pos = r();
+    const hit = pos >= left && pos < left + ch;
+    const bet = clubBet;
+    // Settle it now.
     w.gig = 'pickup';
     S.club.list = S.club.list.filter((x) => x.id !== t.id); clubPick = null;
     let msg;
@@ -318,18 +306,35 @@
       S.aura += bet; S.record.pickups = (S.record.pickups || 0) + 1;
       const up = farm(w, FARM.pickup);
       msg = `${pick(PICKUP_WIN)} ${t.name} moved into the nest.${bet ? ` +${bet} aura.` : ''} ${up}`;
-      Sfx.fanfare(0);
     } else {
       S.aura -= bet;
       msg = `${pick(PICKUP_FAIL)} ${w.name} goes home alone.${bet ? ` -${bet} aura.` : ''}`;
-      Sfx.sad(0);
     }
-    sheet.querySelector('.needle').style.left = `${(pos * 100).toFixed(2)}%`;
-    sheet.querySelector('.rizz').classList.add(hit ? 'hit' : 'miss');
-    const btn = sheet.querySelector('[data-act=rizz]');
-    btn.outerHTML = `<button class="go" data-act="close">${hit ? 'Welcome to the nest' : 'Cope'}</button>`;
-    sheet.querySelector('.c.hint').textContent = msg;
-    save(); render();
+    save();
+    rizz = { done: false };
+    openSheet(`<h2 class="c">${w.name} walks over to ${t.name}</h2>
+      <section class="arena"><div class="side">${Draw.mogglet(ph(w))}<p><b>${w.name}</b></p></div><div class="vs">♥</div><div class="side">${Draw.mogglet(tp)}<p><b>${t.name}</b></p></div></section>
+      <div class="rizz"><i class="zone" style="left:${(left * 100).toFixed(1)}%;width:${(ch * 100).toFixed(1)}%"></i><i class="needle"></i></div>
+      <p class="c hint">${w.name} is shooting their shot. ${Math.round(ch * 100)}% odds.${bet ? ` You bet ${bet} aura on them.` : ''}</p>
+      <p class="row"><button class="go" data-act="close" disabled>...</button></p>`);
+    const needle = sheet.querySelector('.needle'), t0 = performance.now(), dur = 2200;
+    // A few sweeps that slow down and settle on the roll.
+    const tick = () => {
+      if (!rizz) return;
+      const k = Math.min(1, (performance.now() - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
+      const sweep = Math.abs(Math.sin(ease * Math.PI * 3.5)) * (1 - ease);
+      needle.style.left = `${((pos * ease + sweep * (1 - ease) * (1 - pos)) * 100).toFixed(2)}%`;
+      if (k < 1) return requestAnimationFrame(tick);
+      needle.style.left = `${(pos * 100).toFixed(2)}%`;
+      rizz.done = true;
+      sheet.querySelector('.rizz').classList.add(hit ? 'hit' : 'miss');
+      sheet.querySelector('.c.hint').textContent = msg;
+      const btn = sheet.querySelector('[data-act=close]');
+      btn.disabled = false; btn.textContent = hit ? 'Welcome to the nest' : 'Cope';
+      if (hit) Sfx.fanfare(0); else Sfx.sad(0);
+      render();
+    };
+    requestAnimationFrame(tick);
   }
   function doGig(m, id) {
     const g = GIGS_BY[id];
@@ -641,7 +646,6 @@
       case 'cpick': clubPick = b.dataset.s; render(); break;
       case 'bet': clubBet = +b.dataset.bet; render(); break;
       case 'approach': approach(); break;
-      case 'rizz': rizzStop(); break;
       case 'release': release(byId(id)); break;
       case 'hatchnext': hatchNext(); break;
       case 'restart': closeSheet(); sel = []; tab = 'nest'; newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); render(); break;

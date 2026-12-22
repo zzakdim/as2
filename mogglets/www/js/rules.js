@@ -37,7 +37,7 @@
     { id: 'smash', kind: 'up', name: 'Bonesmashing', look: 'jaw', cost: 0, cap: 2, botch: 0.3, text: 'Hammer to the jaw. +1 Jaw (up to +2), but 3 in 10 go wrong: -1.' },
     { id: 'cantho', kind: 'up', name: 'Canthoplasty', look: 'eyes', cost: 12, cap: 1, botch: 0.15, text: '+1 canthal tilt, once. 15% botch rate. Past the ★ it\'s alien eyes.' },
     { id: 'turkey', kind: 'up', name: 'Hair transplant in Turkey', look: 'hairline', cost: 10, cap: 2, botch: 0, text: '+1 Hairline (up to +2). Norwood reversal arc.' },
-    { id: 'pickup', kind: 'pickup', name: 'Shoot your shot', text: 'Hit the club and pick someone to approach. Bet aura on your rizz. Needs nest room.' },
+    { id: 'pickup', kind: 'pickup', name: 'Shoot your shot', text: 'Hit the club and pick who they approach. Pure RNG, bet aura on them. Needs nest room.' },
     { id: 'farm', kind: 'farm', name: 'Aura farming', farm: 2, text: 'Post a mog montage. +2 aura farmed. Aura levels boost every look a little.' },
     { id: 'wage', kind: 'pay', name: 'Wagecage shift', pay: 2, text: 'Anyone can do it. 2 aura. The cage is the cage.' },
     { id: 'buxx', kind: 'pay', name: 'Collect betabuxx', min: 5, text: 'Simps pay for the face. Aura = PSL minus 3, rounded down. Needs 5+ PSL.' },
@@ -62,8 +62,7 @@
   const FARM_LEVELS = [4, 10, 18, 28, 40, 55, 72, 92];
   const farmLevel = (pts) => FARM_LEVELS.filter((x) => pts >= x).length;
   const farmBoost = (pts) => farmLevel(pts) * 0.01;
-  // Pick-up minigame: the rizz meter's green zone is this share of the bar times your odds. Bets pay even money.
-  const RIZZ_ZONE = 0.6;
+  // Pick-up bets pay even money. The pick-up itself is a straight roll at pickupChance.
   const BETS = [0, 2, 5, 10];
 
   // Bodyfat creeps up by 1 on this share of days.
@@ -85,7 +84,7 @@
     return { rounds, me, them, win: me > them || (me === them && mine.aura && !theirs.aura) };
   }
 
-  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, RIZZ_ZONE, BETS, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;

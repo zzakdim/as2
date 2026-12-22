@@ -28,7 +28,7 @@ realistic-ish skin tones (5 tones from 2 additive genes, never scored: "everyone
   shift (2 aura), Collect betabuxx (PSL minus 3, needs 5+).
 - Hypergamy: each ♀ lays once a day; a ♂ can sire with any number of ♀ the same day.
 - The club (tab): 4 strangers a day (2 per sex, capped by league). Pick a free wingman and an opposite-sex stranger,
-  bet 0/2/5/10 aura (even money), then stop the rizz meter: green zone = odds x 60% of the bar. Hit = they join.
+  bet 0/2/5/10 aura (even money), then a straight seeded roll at the odds (the meter just animates it, no player skill). Hit = they join.
 - Aura farming: wins +3, losses +1, pick-ups +2, Aura farming gig +2. Levels at 4/10/18/28/40/55/72/92 give +1% to
   every look each (max +8%). Stored on the mogglet (`m.farm`), never inherited.
 - Rename after a mogglet's first win. Family tree on every info card (`S.past` remembers up to 150 who left).
