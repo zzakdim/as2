@@ -162,6 +162,8 @@ final class GameViewController: UIViewController {
             let product = body["product"] as? String ?? ""
             Task { [weak self] in
                 let (ok, message) = await Store.shared.purchase(product)
+                // why it failed goes to the anonymous stats, so a store problem can be told from a cancel
+                if !ok { Analytics.shared.log("purchase_error", ["product": product, "message": message ?? "cancelled", "load": Store.shared.lastLoadError ?? ""]) }
                 self?.callGame("window.KindredNative.purchaseResult(\(Self.jsonString(product)), \(ok), \(Self.jsonString(message ?? "")))")
             }
         case "restore":
