@@ -69,3 +69,12 @@ test('old daily boards are cleaned up, the levels board is kept', async () => {
   await db.prepare(cleanupSql()).bind(cleanupDay(NOW)).run();
   assert.deepEqual(db.raw.prepare('SELECT board FROM scores').all().map((r) => r.board), ['levels']);
 });
+
+test('weekly boards are named by the Monday of the current week', () => {
+  assert.equal(checkScore(score({ board: 'weekly:2026-12-14', score: 900 }), APPS, NOW).error, undefined); // NOW is Wednesday
+  assert.equal(checkScore(score({ board: 'weekly:2026-12-07', score: 900 }), APPS, NOW).error, 'closed board');
+  assert.equal(checkScore(score({ board: 'weekly:2026-12-16', score: 900 }), APPS, NOW).error, 'closed board');
+  const mon = Date.parse('2026-12-14T02:00:00Z'); // player still on Sunday locally
+  assert.equal(checkScore(score({ board: 'weekly:2026-12-07', score: 900 }), APPS, mon).error, undefined);
+  assert.equal(checkScore(score({ board: 'weekly:2026-12-14', score: 5 }), APPS, NOW).error, 'bad score');
+});

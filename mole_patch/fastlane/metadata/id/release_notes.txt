@@ -2,3 +2,4 @@ Yang baru di Mole Patch:
 
 • Topi tikus tanah: selesaikan semua level di satu kebun untuk mendapat topinya, ada sembilan
 • Hapus Iklan: sekali beli, iklan antarlevel hilang dan petunjuk tambahan jadi gratis
+• Kebun Sulit Mingguan: satu teka-teki besar 10×10 tiap minggu, lebih sulit dari level mana pun (terbuka setelah level 30)

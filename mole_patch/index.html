@@ -95,6 +95,18 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .home .btn.daily { background: var(--r1); color: #3b2a10; }
 .home .btn.daily.done { background: var(--panel); color: var(--ink); }
 .home .btn.daily .streak { font-weight: 800; }
+.home .pair { display: contents; }
+/* short phones: Daily Patch and the Weekly Hard Garden share a row, so the home screen still fits */
+@media (max-height: 740px) {
+  .home .pair:has(#weekly:not([hidden])) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 250px; }
+  .home .pair:has(#weekly:not([hidden])) .btn { width: auto; min-width: 0; padding: 8px 6px; font-size: .95rem; line-height: 1.15; }
+  .home .pair:has(#weekly:not([hidden])) .btn small { font-size: .68rem; margin-top: 2px; }
+  .home .pair .opt { display: none; }
+}
+.home .btn.weekly { background: #6d4f93; color: #fff; }
+.home .btn.weekly small { color: rgba(255, 255, 255, .85); }
+.home .btn.weekly.done { background: var(--panel); color: var(--ink); }
+.home .btn.weekly.done small { color: var(--muted); }
 .progress { color: var(--muted); font-weight: 800; font-size: .9rem; font-variant-numeric: tabular-nums; margin: 0; }
 .progress:not(:empty) { background: var(--panel); border-radius: 999px; padding: 4px 12px; } /* stays readable where it meets the fence */
 .rankline { margin: 0; font-weight: 800; font-size: .95rem; color: var(--ink); }
@@ -248,6 +260,12 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   animation: overlayIn .18s ease-out;
 }
+.admodal.age { z-index: 40; }
+#ageYear { font: inherit; font-size: 1.1rem; padding: 8px 14px; min-width: 9em; margin: 2px auto 12px; display: block;
+  border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
+#age .adcard { text-align: center; }
+#ageYear { background: var(--panel); }
+#age .fine { font-size: .78rem; color: var(--muted); margin: 10px 0 0; }
 .adcard {
   width: min(100%, 360px); background: var(--panel); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
   border: 2px solid var(--line); box-shadow: var(--shadow); animation: cardIn .26s cubic-bezier(.2, 1.5, .5, 1);
@@ -725,7 +743,10 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   <p class="tag">One mole hides in every garden bed. Work out where, without guessing.</p>
   <div class="stack">
     <button class="btn" id="play" type="button">Play<small id="playSub">Level 1</small></button>
-    <button class="btn daily" id="daily" type="button" hidden>Daily Patch<small id="dailySub">A new garden every day</small></button>
+    <div class="pair">
+      <button class="btn daily" id="daily" type="button" hidden>Daily Patch<small id="dailySub">A new garden every day</small></button>
+      <button class="btn weekly" id="weekly" type="button" hidden><span class="opt">Weekly </span>Hard Garden<small id="weeklySub">The hardest garden, new every Monday</small></button>
+    </div>
     <button class="btn ghost" id="openLevels" type="button">Choose a level</button>
   </div>
   <div class="progress" id="progress" hidden><div class="prow"><span id="progWorld"></span><span id="progHearts"></span></div><div class="bar"><i id="progBar"></i></div><small id="progAll"></small></div>
@@ -753,6 +774,16 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     </div>
     <div class="adbar"><i id="adBar"></i></div>
     <button class="btn ghost" id="adBtn" type="button">Skip, no hint</button>
+  </div>
+</div>
+
+<div class="admodal age" id="age" hidden role="dialog" aria-modal="true" aria-labelledby="ageTitle">
+  <div class="adcard">
+    <b id="ageTitle">A quick question 🌱</b>
+    <p>What year were you born?</p>
+    <select id="ageYear" aria-label="Year you were born"><option value="" selected disabled>Year</option></select>
+    <button class="btn" id="ageDone" type="button" disabled>Continue</button>
+    <p class="fine">We ask once, so the ads in the game suit you. Your answer stays on this device.</p>
   </div>
 </div>
 
@@ -803,6 +834,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
         A wrong dig, or an X on a square that hides a mole, costs a heart. Three hearts per level.</p>
       <p>Your first hint in each level is free. More hints play a short ad; Sniff out plays a longer one and reveals a mole.</p>
       <p>Daily Patch is one new garden a day, the same for everyone: small on Monday, big by the weekend. Solve it on consecutive days to build a streak, and share your time.</p>
+      <p>The Weekly Hard Garden opens after level 30: one big 10×10 garden a week, harder than any level, the same for everyone. It changes every Monday.</p>
       <p class="kbd">Keyboard: arrows move, Space marks, Enter digs.</p>
     </details>
     <a class="btn ghost" id="sRate" href="https://apps.apple.com/app/id6840511251?action=write-review">Rate Mole Patch</a>
@@ -869,6 +901,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
 <script src="engine.js"></script>
 <script src="levels.js"></script>
 <script src="daily.js"></script>
+<script src="weekly.js"></script>
 <script src="home-analytics.js"></script>
 <script src="analytics.js"></script>
 <script>
@@ -899,7 +932,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   // ---------- analytics: anonymous play statistics (analytics.js, TelemetryDeck); set up once progress loads ----------
   let analytics = null;
   function track(event, params) { try { analytics?.track(event, params || {}); } catch { } }
-  const lvlTag = level => typeof level === "string" ? "daily" : level;
+  const lvlTag = level => typeof level === "string" ? (level[0] === "W" ? "weekly" : "daily") : level;
 
   // ---------- sound: small synthesized effects (no audio files), quiet and short ----------
   const Sfx = (() => {
@@ -965,7 +998,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   // ---------- Daily Patch: one board per calendar day (daily.js), the same for everyone ----------
   // A daily game's `level` is its date key ("2026-12-14", the player's local date) instead of a number.
   const DAILY = window.MOLE_DAILY, APP_URL = "https://apps.apple.com/app/id6840511251";
-  const isDaily = level => typeof level === "string";
+  const isSpecial = level => typeof level === "string"; // Daily Patch or Weekly Hard Garden: played from home, not the level list
+  const isWeekly = level => isSpecial(level) && level[0] === "W";
+  const isDaily = level => isSpecial(level) && level[0] !== "W";
   const pad2 = v => String(v).padStart(2, "0");
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   const keyDate = key => new Date(key + "T12:00:00");
@@ -976,6 +1011,22 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     return { n, beds: Array.from({ length: n }, (_, y) => s.slice(y * n, y * n + n)), sol: s.slice(n * n) };
   }
   const fmtTime = secs => `${Math.floor(secs / 60)}:${pad2(secs % 60)}`;
+  // ---------- Weekly Hard Garden: one big, hard board per week, Monday to Sunday (weekly.js), the same for everyone ----------
+  // Its `level` is "W" + the date key of that week's Monday ("W2026-12-21"). Opens once level WEEKLY_FROM is cleared.
+  const WEEKLY = window.MOLE_WEEKLY, WEEKLY_FROM = 30;
+  const weekKey = (d = new Date()) => { const m = new Date(d); m.setDate(m.getDate() - (m.getDay() + 6) % 7); return dayKey(m); };
+  function weeklyBoard(key) {
+    const weeks = Math.round((Date.parse(key + "T00:00:00Z") - Date.parse(WEEKLY.start + "T00:00:00Z")) / (7 * 864e5)), m = WEEKLY.boards.length;
+    const s = WEEKLY.boards[((weeks % m) + m) % m], n = WEEKLY.n;
+    return { n, beds: Array.from({ length: n }, (_, y) => s.slice(y * n, y * n + n)), sol: s.slice(n * n) };
+  }
+  const weekLabel = key => `Week of ${keyDate(key).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+  const daysLeftInWeek = () => 7 - (new Date().getDay() + 6) % 7; // Monday 7 … Sunday 1
+  function weeklyShareText(key) {
+    const r = progress.weekly[key], rk = rankFor(`weekly:${key}`);
+    return `Mole Patch Weekly Hard Garden · ${weekLabel(key)}\n🌳 10×10 in ${fmtTime(r.secs)} ${"❤️".repeat(r.lives)}${"🤍".repeat(LIVES - r.lives)}` +
+      (rk?.top ? `\n🏅 Top ${rk.top}% this week` : "") + `\n${APP_URL}`;
+  }
   // consecutive days solved, ending today (or yesterday, while today is still open)
   function dailyStreak() {
     const d = new Date(); let n = 0;
@@ -1017,10 +1068,11 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   // "daily:<day>" (today's Daily Patch time). Until the Worker is live, or with too few players on a board, there is
   // no ranking and the cards fall back to the player's own records. The last answer is kept so home shows it offline.
   const rankFor = board => progress.ranks?.[board] || null;
-  function rankText(r, daily) {
+  function rankText(r, daily) { // daily: true for today's board, "week" for this week's
     if (!r || r.top == null) return "";
-    if (r.top <= 50) return `You're in the top ${r.top}% of ${daily ? "today's players" : "players"}!`;
-    if (r.beat >= 5) return daily ? `Faster than ${r.beat}% of today's players` : `You've cleared more levels than ${r.beat}% of players`;
+    const who = daily === "week" ? "this week's players" : "today's players";
+    if (r.top <= 50) return `You're in the top ${r.top}% of ${daily ? who : "players"}!`;
+    if (r.beat >= 5) return daily ? `Faster than ${r.beat}% of ${who}` : `You've cleared more levels than ${r.beat}% of players`;
     return "";
   }
   async function submitRank(board, score) {
@@ -1030,6 +1082,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     progress.ranks = progress.ranks || {};
     progress.ranks[board] = { ...r, at: Date.now() };
     for (const k of Object.keys(progress.ranks).filter(k => k.startsWith("daily:")).sort().slice(0, -7)) delete progress.ranks[k]; // keep a week
+    for (const k of Object.keys(progress.ranks).filter(k => k.startsWith("weekly:")).sort().slice(0, -4)) delete progress.ranks[k];
     saveProgress();
     if (r.top != null) track("rank_seen", { board: board.split(":")[0], top: r.top, players: r.players });
     return r;
@@ -1143,14 +1196,15 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   };
 
   function levelInfo(level) {
+    if (isWeekly(level)) return { n: WEEKLY.n, guesses: 0, world: { name: weekLabel(level.slice(1)) } };
     if (isDaily(level)) return { n: dailyBoard(level).n, guesses: 0, world: { name: dayLabel(level) } };
     const L = LEVELS[level];
     const w = WORLDS.find(w => level >= w.from && level <= w.to);
     return { n: L.n, guesses: L.guesses, world: w };
   }
-  const levelName = level => isDaily(level) ? "Daily Patch" : `Level ${level}`;
+  const levelName = level => isWeekly(level) ? "Hard Garden" : isDaily(level) ? "Daily Patch" : `Level ${level}`;
   function makeLevel(level) {
-    const L = isDaily(level) ? dailyBoard(level) : LEVELS[level];
+    const L = isWeekly(level) ? weeklyBoard(level.slice(1)) : isDaily(level) ? dailyBoard(level) : LEVELS[level];
     return { n: L.n, sol: [...L.sol].map(Number), beds: L.beds.map(r => [...r].map(c => GLYPHS.indexOf(c))) };
   }
 
@@ -1171,8 +1225,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (!quiet) {
       progress.attempts = progress.attempts || {};
       const k = String(level); progress.attempts[k] = (progress.attempts[k] || 0) + 1;
-      track("level_start", { level: lvlTag(level), day: typeof level === "string" ? level : null, size: n, attempt: progress.attempts[k],
-        replay: typeof level === "string" ? !!progress.daily[level] : cleared(level), timer: settings.timer });
+      track("level_start", { level: lvlTag(level), day: isSpecial(level) ? level.replace("W", "") : null, size: n, attempt: progress.attempts[k],
+        replay: isWeekly(level) ? !!progress.weekly[level.slice(1)] : isDaily(level) ? !!progress.daily[level] : cleared(level), timer: settings.timer });
     }
     if (pending) { clearTimeout(pending.timer); pending = null; }
     drag = null; lastTap = null;
@@ -1249,7 +1303,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (broken.size && !S.over && !$("status").dataset.hint) say("A row, column or bed has no room left. One of your X's is wrong.", true, true);
     else if (!broken.size && $("status").dataset.broken) say("");
     $("title").textContent = levelName(S.level);
-    $("toLevels").textContent = isDaily(S.level) ? "‹ Home" : "‹ Levels";
+    $("toLevels").textContent = isSpecial(S.level) ? "‹ Home" : "‹ Levels";
     const w = levelInfo(S.level).world;
     const flips = levelInfo(S.level).guesses;
     $("worldName").textContent = `${w.name} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? "one 50/50" : flips + " 50/50s"}` : ""}`;
@@ -1404,6 +1458,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     sniffs: S.sniffs, undos: S.undos, mistakes: S.mistakes, attempt: progress.attempts?.[String(S.level)] || 1, timer: settings.timer });
   const WIN_TITLES = ["Patch cleared!", "Garden sorted!", "Every mole found!", "Lovely digging!"];
   function win() {
+    if (isWeekly(S.level)) return winWeekly();
     if (isDaily(S.level)) return winDaily();
     S.over = true; render(); Native.haptic("success");
     const before = progress.best[S.level] || 0, improved = before > 0 && S.lives > before;
@@ -1455,6 +1510,31 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
       ranked.then(r => { const t = rankText(r, true); if (t && S === game && !$("overlay").hidden) showRankLine($("ovRank"), t); });
+    }, wave);
+  }
+  function winWeekly() {
+    S.over = true; render(); Native.haptic("success");
+    const key = S.level.slice(1), prev = progress.weekly[key], used = S.elapsed, game = S;
+    const improved = !!prev && (S.lives > prev.lives || (S.lives === prev.lives && used < prev.secs));
+    if (!prev || improved) { progress.weekly[key] = { lives: S.lives, secs: used }; saveProgress(); }
+    countWinForAds();
+    const solved = Object.keys(progress.weekly).length;
+    track("weekly_win", { ...runStats(), _value: used, week: key, thisWeek: key === weekKey(), firstSolve: !prev, improved, solved });
+    const ranked = key === weekKey() ? submitRank(`weekly:${key}`, progress.weekly[key].secs) : Promise.resolve(null);
+    const wave = calm.matches ? 0 : 380 + S.n * 60;
+    if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
+      const c = m.parentElement; m.style.setProperty("--wd", `${+c.dataset.y * 60}ms`); m.classList.add("cheer");
+    });
+    Sfx.play("win");
+    setTimeout(() => {
+      if (S !== game) return;
+      showOverlay("Hard Garden cleared!", `All ${S.n} moles found in ${fmtTime(used)}.` +
+        (solved > 1 ? ` That's ${solved} weekly gardens solved.` : " A new one grows every Monday."),
+        [["Share", () => shareText(weeklyShareText(key), "weekly"), false, true], ["Home", afterAd(game, () => showView("home")), true]],
+        { kept: S.lives, best: improved, rank: rankText(rankFor(`weekly:${key}`), "week") });
+      petals();
+      for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
+      ranked.then(r => { const t = rankText(r, "week"); if (t && S === game && !$("overlay").hidden) showRankLine($("ovRank"), t); });
     }, wave);
   }
   // the soft ask, from the first Daily Patch win card; iOS asks for permission only if the player says yes here
@@ -1551,12 +1631,39 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   }
   let adsSetup = null, adReady = null; // adReady: { placement, loaded: Promise<boolean> } (the SDK holds one rewarded ad at a time)
   // The app does not track: it never asks for App Tracking Transparency and requests non-personalized ads only (npa).
+  // ---------- age screen: a neutral "what year were you born?", asked once before the first ad ----------
+  // Only whether the player is under 13 is kept (progress.ageChild); no year is suggested and nothing hints at what
+  // an answer changes. Players who bought Remove Ads never see it, since they get no ads.
+  const Age = (() => {
+    let asking = null;
+    function ask() {
+      return asking ||= new Promise(resolve => {
+        const modal = $("age"), sel = $("ageYear"), done = $("ageDone"), y = new Date().getFullYear();
+        if (sel.options.length < 2) for (let k = y; k >= y - 100; k--) sel.add(new Option(String(k), String(k)));
+        sel.onchange = () => { done.disabled = !sel.value; };
+        done.onclick = () => {
+          if (!sel.value) return;
+          Sfx.play("ui");
+          progress.ageChild = +sel.value >= y - 13; saveProgress(); // born 13 years ago could still be 12: counts as under 13
+          modal.hidden = true; track("age_gate", {});
+          resolve(progress.ageChild);
+        };
+        modal.hidden = false; sel.focus();
+      });
+    }
+    return {
+      async ready() { await nativeLoaded.catch(() => { }); return typeof progress.ageChild === "boolean" ? progress.ageChild : ask(); },
+      ask,
+    };
+  })();
   function startAds() { return setupAds().then(() => { preloadAd("hint"); preloadInterstitial(); }).catch(() => {}); }
-  function setupAds() { // once per launch: start the SDK, then show Google's privacy consent form where the law requires it
+  function setupAds() { // once per launch: the age screen (first time), start the SDK, then Google's privacy consent form where the law requires it
     return adsSetup ||= (async () => {
-      const A = Native.plugins.AdMob;
-      await A.initialize({ initializeForTesting: AD_CONFIG.testing });
-      try { const info = await A.requestConsentInfo(); if (info.isConsentFormAvailable && info.status === "REQUIRED") await A.showConsentForm(); } catch { }
+      const A = Native.plugins.AdMob, child = await Age.ready();
+      // under 13: child-directed (COPPA) and under the age of consent (GDPR), family-safe ads only
+      await A.initialize({ initializeForTesting: AD_CONFIG.testing,
+        ...(child ? { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: "General" } : {}) });
+      try { const info = await A.requestConsentInfo(child ? { tagForUnderAgeOfConsent: true } : {}); if (info.isConsentFormAvailable && info.status === "REQUIRED") await A.showConsentForm(); } catch { }
     })();
   }
   function preloadAd(placement = "hint") {
@@ -1749,12 +1856,13 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   $("tRestart").onclick = () => { if (!S.over && S.started) track("level_restart", runStats()); newGame(S.level); };
   $("toLevels").onclick = () => {
     if (!S.over && S.started) track("level_quit", runStats());
-    Sfx.play("ui"); showView(isDaily(S.level) ? "home" : "levels");
+    Sfx.play("ui"); showView(isSpecial(S.level) ? "home" : "levels");
   };
   $("levelsBack").onclick = () => { Sfx.play("ui"); showView("home"); };
   $("openLevels").onclick = () => { Sfx.play("ui"); showView("levels"); };
   $("play").onclick = () => { showView("game"); newGame(nextLevel()); };
   $("daily").onclick = () => { showView("game"); newGame(dayKey()); };
+  $("weekly").onclick = () => { showView("game"); newGame("W" + weekKey()); };
   $("invite").onclick = async () => {
     Sfx.play("ui");
     // the app's share sheet doesn't need the tap to be fresh, so it can wait a moment for this player's code
@@ -1772,6 +1880,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   let progress = { best: {} };
   try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && typeof raw === "object" && !Array.isArray(raw)) progress = raw; } catch { }
   if (!progress.best || typeof progress.best !== "object") progress.best = {}; // a damaged save can't stop the game
+  if (!progress.weekly || typeof progress.weekly !== "object" || Array.isArray(progress.weekly)) progress.weekly = {}; // { "2026-12-21": { lives, secs } }, keyed by Monday
   if (!progress.daily || typeof progress.daily !== "object" || Array.isArray(progress.daily)) progress.daily = {}; // { "2026-12-14": { lives, secs } }
   if (!progress.settings || typeof progress.settings !== "object") delete progress.settings;
   const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, look: "classic", remind: false, snow: true, hat: "" }, progress.settings);
@@ -1786,17 +1895,20 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   if (progress.snowy && settings.snow !== false) document.documentElement.classList.add("skin-snow");
   function saveProgress() { const json = JSON.stringify(progress); try { localStorage.setItem(KEY, json); } catch { } Native.save(KEY, json); }
   // in the app, merge native storage (the durable copy) into whatever the web view still has
-  Native.load(KEY).then(json => {
+  const nativeLoaded = Native.load(KEY).then(json => {
     if (!json) return;
     try {
       const data = JSON.parse(json) || {}, saved = (data.best && typeof data.best === "object") ? data.best : {};
       for (const l in saved) progress.best[l] = Math.max(progress.best[l] || 0, saved[l]);
       const days = (data.daily && typeof data.daily === "object") ? data.daily : {};
       for (const k in days) { const a = progress.daily[k], b = days[k]; if (b && b.lives > 0 && (!a || b.lives > a.lives || (b.lives === a.lives && b.secs < a.secs))) progress.daily[k] = b; }
+      const weeks = (data.weekly && typeof data.weekly === "object") ? data.weekly : {};
+      for (const k in weeks) { const a = progress.weekly[k], b = weeks[k]; if (b && b.lives > 0 && (!a || b.lives > a.lives || (b.lives === a.lives && b.secs < a.secs))) progress.weekly[k] = b; }
       Object.assign(settings, data.settings || {}); delete settings.classic;
       if (data.lastAd > (progress.lastAd || 0)) progress.lastAd = data.lastAd;
       if (data.snowy) progress.snowy = true;
       if (data.noAds) progress.noAds = true;
+      if (typeof data.ageChild === "boolean" && typeof progress.ageChild !== "boolean") progress.ageChild = data.ageChild;
       if (Array.isArray(data.asked)) progress.asked = [...new Set([...(Array.isArray(progress.asked) ? progress.asked : []), ...data.asked])];
       if (Array.isArray(data.hatsSeen)) progress.hatsSeen = [...new Set([...(Array.isArray(progress.hatsSeen) ? progress.hatsSeen : []), ...data.hatsSeen])];
       if (data.invite && typeof data.invite === "object") progress.invite = Object.assign({}, data.invite, progress.invite || {});
@@ -1857,6 +1969,11 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     $("daily").hidden = !cleared(2); // after two levels teach the rules
     $("dailySub").innerHTML = today ? `Solved in ${fmtTime(today.secs)} · ${streak > 1 ? `<span class="streak">🔥 ${streak} days</span>` : "back tomorrow"}`
       : streak ? `${dayLabel(dayKey())} · <span class="streak">🔥 ${streak}-day streak</span>` : `${dayLabel(dayKey())} · new every day`;
+    const wk = weekKey(), week = progress.weekly[wk], left = daysLeftInWeek(), wr = rankFor(`weekly:${wk}`);
+    $("weekly").hidden = !cleared(WEEKLY_FROM);
+    $("weekly").classList.toggle("done", !!week);
+    $("weeklySub").textContent = week ? `Solved in ${fmtTime(week.secs)}${wr?.top && wr.top <= 50 ? ` · top ${wr.top}%` : ""} · new ${left === 1 ? "tomorrow" : "Monday"}`
+      : `10×10 · ${left === 1 ? "last day" : `${left} days left`}`;
   }
   const worldDone = w => { let d = 0; for (let l = w.from; l <= w.to; l++) if (cleared(l)) d++; return d; };
   const heartsRow = lives => `<span class="stars">${[0, 1, 2].map(i => `<svg class="${i < lives ? "" : "off"}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("")}</span>`;
@@ -2076,7 +2193,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   }));
   $("sReset").onclick = () => {
     if (!resetArmed) { $("sReset").textContent = "Tap again to erase all progress"; resetArmed = setTimeout(disarmReset, 4000); return; }
-    disarmReset(); track("progress_reset", {}); progress.best = {}; progress.daily = {}; saveProgress(); Sfx.play("undo");
+    disarmReset(); track("progress_reset", {}); progress.best = {}; progress.daily = {}; progress.weekly = {}; saveProgress(); Sfx.play("undo");
     $("sReset").textContent = "Progress erased";
     if (view === "home") renderHome(); else if (view === "levels") renderLevels();
   };
@@ -2086,6 +2203,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   if (saved?.S?.n && saved.S.undo && saved.S.level >= 1) { S = saved.S; showView(saved.view || "game"); render(true); }
   else { newGame(nextLevel(), true); showView("home"); }
   if (Native.isNative && Native.plugins.AdMob && !progress.noAds) startAds();
+  else if (!Native.isNative && location.search.includes("age")) Age.ask(); // the age screen in a browser, for testing
   Shop.init();
   Hats.apply(); Hats.welcome();
 })();

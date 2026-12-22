@@ -2,3 +2,4 @@ Novo u igri Mole Patch:
 
 • Krtičini šeširi: riješi sve razine u vrtu i osvoji njegov šešir, devet za skupljanje
 • Bez oglasa: jedna kupnja uklanja oglase između razina, a dodatni savjeti postaju besplatni
+• Tjedni teški vrt: svaki tjedan velika zagonetka 10×10, teža od bilo koje razine (otvara se nakon razine 30)

@@ -2,3 +2,4 @@ A Mole Patch újdonságai:
 
 • Vakondkalapok: teljesítsd egy kert összes pályáját, és tiéd a kalapja, kilenc gyűjthető
 • Reklámok eltávolítása: egyetlen vásárlással eltűnnek a pályák közti reklámok, és ingyenesek az extra tippek
+• Heti nehéz kert: minden héten egy nagy 10×10-es fejtörő, nehezebb bármelyik pályánál (a 30. pálya után nyílik)

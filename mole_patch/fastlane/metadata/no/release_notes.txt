@@ -2,3 +2,4 @@ Nytt i Mole Patch:
 
 • Føflekkhatter: klar alle nivåene i en hage og vinn hatten dens, ni å samle
 • Fjern reklame: ett kjøp fjerner reklame mellom nivåer og gjør ekstra hint gratis
+• Ukens vanskelige hage: ett stort 10×10-puslespill hver uke, vanskeligere enn noe nivå (åpner etter nivå 30)

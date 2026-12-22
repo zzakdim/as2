@@ -2,3 +2,4 @@ Novinky v Mole Patch:
 
 • Krtčí klobouky: dokonči všechny úrovně v zahradě a získej její klobouk, celkem devět
 • Bez reklam: jedna platba vypne reklamy mezi úrovněmi a další nápovědy budou zdarma
+• Týdenní těžká zahrada: každý týden velká hádanka 10×10, těžší než jakákoli úroveň (otevře se po úrovni 30)
