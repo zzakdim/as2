@@ -11,6 +11,7 @@
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
+		BC8019E6C6D767CBF91029B8 /* LinksPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3345432A5BAAAB7C0C2FB850 /* LinksPlugin.swift */; };
 		6F0AD85842E49E14E3C0D8E4 /* RemindersPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 077CDDC144150A9537752811 /* RemindersPlugin.swift */; };
 		680CD0A58AC8662ADD3625BA /* ReviewPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F738C4623CBB62EB31BC969F /* ReviewPlugin.swift */; };
 		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
@@ -30,6 +31,7 @@
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		3345432A5BAAAB7C0C2FB850 /* LinksPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinksPlugin.swift; sourceTree = "<group>"; };
 		077CDDC144150A9537752811 /* RemindersPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindersPlugin.swift; sourceTree = "<group>"; };
 		F738C4623CBB62EB31BC969F /* ReviewPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPlugin.swift; sourceTree = "<group>"; };
 		442B9D491F4C9A7FCDCFD261 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -87,6 +89,7 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
+				3345432A5BAAAB7C0C2FB850 /* LinksPlugin.swift */,
 				077CDDC144150A9537752811 /* RemindersPlugin.swift */,
 				F738C4623CBB62EB31BC969F /* ReviewPlugin.swift */,
 				4B47121C09B905AE839D86FA /* InfoPlist.strings */,
@@ -195,6 +198,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
+				BC8019E6C6D767CBF91029B8 /* LinksPlugin.swift in Sources */,
 				6F0AD85842E49E14E3C0D8E4 /* RemindersPlugin.swift in Sources */,
 				680CD0A58AC8662ADD3625BA /* ReviewPlugin.swift in Sources */,
 				8C53C7C9E170521A7F016489 /* AppViewController.swift in Sources */,

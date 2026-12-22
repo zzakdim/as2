@@ -98,6 +98,7 @@
   // Reminder notifications (reminders.js + RemindersPlugin.swift). Re-planned every time the app goes to the
   // background, so they count from the last visit; off until the player says yes (see maybeAskReminders).
   const Reminders = window.PB.Reminders;
+  const Links = window.PB.Links;
   const reminders = Reminders.create({ plugin: (native && Capacitor.Plugins && Capacitor.Plugins.Reminders) || null });
   const syncReminders = () => reminders.sync(state, Date.now(), { t: (x) => I18N.t(x), buddy: (Pups.BY_ID[state.buddy] || Pups.BY_ID[Pups.STARTER_ID]).name });
   Reminders.notePlay(state, Date.now());
@@ -2855,6 +2856,27 @@
   if (!state.tutorial.done) startTutorial();
   if (comeback) { track('comeback_gift', {}); if (state.tutorial.done) setTimeout(welcomeBack, 400); }
   syncReminders(); // replaces whatever was pending from last time with a plan from today
+  // pupblast:// links (links.js, LinksPlugin.swift): the App Store's event card opens pupblast://event.
+  // A link never interrupts a game or the tutorial; it just goes to that screen from the menus.
+  function openLink(to) {
+    track('deep_link', { to });
+    if (!state.tutorial.done || run || !$('#screen-game').hidden) return;
+    if (to === 'dig') { closeModal(); show('gacha'); return; }
+    if (to === 'kennel') { closeModal(); show('kennel'); return; }
+    if (to === 'play') { closeModal(); const n = nextLevel(); if (n) mapWorld = n.world; show('worlds'); return; }
+    if ($('#screen-home').hidden) show('home');
+    // The event sheet waits for the daily calendar, if that's showing, and only opens while the event is on.
+    if (to === 'event') {
+      const tryOpen = (n) => {
+        if (!$('#modal').hidden) { if (n < 40) setTimeout(() => tryOpen(n + 1), 500); return; }
+        if (!$('#screen-home').hidden && evNow()) openEvent();
+      };
+      setTimeout(() => tryOpen(0), 600);
+    }
+  }
+  Links.listen(native && Capacitor.Plugins && Capacitor.Plugins.Links, openLink);
+  // Browser previews: ?link=event works like opening pupblast://event.
+  if (!native) { const m = /[?&]link=(\w+)/.exec(location.search); if (m) setTimeout(() => openLink(Links.route('pupblast://' + m[1]) || 'home'), 300); }
   if (!state.tutorial.done) { /* no toasts over the tutorial */ } else if (newWeek) setTimeout(() => toastWhenFree(`Your weekly ${verb().toLowerCase()} is ready at the ${gachaName()}`), 500);
   // (today's login reward waits on the home screen as the daily calendar: see maybeDaily)
 

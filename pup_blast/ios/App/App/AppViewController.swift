@@ -8,6 +8,7 @@ class AppViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(GameCenterPlugin())
         bridge?.registerPluginInstance(ReviewPlugin())
         bridge?.registerPluginInstance(RemindersPlugin())
+        bridge?.registerPluginInstance(LinksPlugin())
         // window.Capacitor.DEBUG can't be trusted: Capacitor ships as a prebuilt xcframework whose own
         // `#if DEBUG` is fixed at Capacitor's build time, so it reads true in our Release builds too.
         // This target's DEBUG flag is set only in the Debug configuration, so it is the real answer.
