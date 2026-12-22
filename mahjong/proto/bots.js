@@ -183,5 +183,5 @@
     return best || { type: 'pass' };
   }
 
-  return { TARGETS, WINDOW, assistFor, decide, rankDiscards, wanted, chooseDiscard, _shape: (b) => { RANK_SHAPE = b; } };
+  return { TARGETS, WINDOW, assistFor, decide, rankDiscards, wanted, chooseDiscard, shantenAfterClaim, handShanten, shantenAfterClaim, handShanten, _shape: (b) => { RANK_SHAPE = b; } };
 });

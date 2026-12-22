@@ -6,5 +6,7 @@ import WebKit
 class AppViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(ReviewPlugin())
+        bridge?.registerPluginInstance(GameCenterPlugin())
+        bridge?.registerPluginInstance(LinksPlugin())
     }
 }

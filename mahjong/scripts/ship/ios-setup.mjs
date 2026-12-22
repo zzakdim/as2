@@ -157,6 +157,25 @@ writeFileSync(join(app, 'PrivacyInfo.xcprivacy'), plistFile(`\t<key>NSPrivacyTra
 `));
 if (addFile('PrivacyInfo.xcprivacy', 'text.xml', 'Resources')) done.push('privacy manifest');
 
+// 4b. Links: ios.urlScheme (e.g. "mahjongnight") opens the app, and SceneDelegate hands each link to LinksPlugin.
+if (ios.urlScheme) {
+  const sch = ios.urlScheme;
+  plist = readFileSync(plistPath, 'utf8');
+  const urlTypes = `<key>CFBundleURLTypes</key>\n\t<array>\n\t\t<dict>\n\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>${esc(cfg.bundleId)}</string>\n\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n\t\t\t\t<string>${esc(sch)}</string>\n\t\t\t</array>\n\t\t</dict>\n\t</array>`;
+  if (!plist.includes('<key>CFBundleURLTypes</key>')) { plist = plist.replace(END, `\t${urlTypes}\n</dict>\n</plist>\n`); writeFileSync(plistPath, plist); done.push(`${sch}:// links`); }
+  else if (!plist.includes(`<string>${sch}</string>`)) console.warn(`! Info.plist already has CFBundleURLTypes: add the ${sch} scheme to it by hand.`);
+  const sdPath = join(app, 'SceneDelegate.swift');
+  if (existsSync(sdPath)) {
+    let sd = readFileSync(sdPath, 'utf8');
+    if (!sd.includes('LinksPlugin.open')) {
+      sd = sd.replace(/(\n([ \t]+)SceneDelegateProxy\.shared\.scene\(scene, willConnectTo:[^\n]*\n)/, '$1$2connectionOptions.urlContexts.forEach { LinksPlugin.open($0.url) }\n');
+      sd = sd.replace(/(\n([ \t]+)SceneDelegateProxy\.shared\.scene\(scene, openURLContexts:[^\n]*\n)/, '$1$2URLContexts.forEach { LinksPlugin.open($0.url) }\n');
+      if (sd.split('LinksPlugin.open').length === 3) { writeFileSync(sdPath, sd); done.push('SceneDelegate passes links to LinksPlugin'); }
+      else console.warn('! Could not wire SceneDelegate.swift to LinksPlugin: see native/ios/LinksPlugin.swift.');
+    }
+  }
+}
+
 // 5. Entitlements (Game Center) and iPhone only, on every App target configuration.
 if (ios.gameCenter) {
   writeFileSync(join(app, 'App.entitlements'), plistFile('\t<key>com.apple.developer.game-center</key>\n\t<true/>\n'));
