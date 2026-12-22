@@ -1,7 +1,4 @@
 Có gì mới trong Mole Patch:
 
-• 50 màn mới trong ba khu vườn mới, lên đến 10×10
-• Giao diện gốc đã trở lại; giao diện khu vườn vẫn có trong Cài đặt
-• Mời bạn bè chỉ với một chạm
-• Chuột Chũi Tuyết: khi bạn bè tham gia bằng mã của bạn, cả hai đều nhận được một chú chuột chũi mùa đông dễ thương
-• Xem thứ hạng của bạn: "Bạn nằm trong top X% người chơi!" Riêng tư, không có bảng xếp hạng công khai
+• Mũ chuột chũi: qua hết các màn trong một khu vườn để nhận mũ của vườn đó, có chín chiếc
+• Gỡ quảng cáo: mua một lần là hết quảng cáo giữa các màn, gợi ý thêm cũng miễn phí

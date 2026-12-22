@@ -1,7 +1,4 @@
 Novità di Mole Patch:
 
-• 50 nuovi livelli in tre nuovi giardini, fino a 10×10
-• Torna l’aspetto originale; l’aspetto giardino resta nelle Impostazioni
-• Invita un amico con un tocco
-• Talpa delle nevi: quando un amico si unisce con il tuo codice, ricevete entrambi una tenera talpa invernale
-• Scopri la tua posizione: «Sei nel X% dei migliori giocatori!» In privato, senza classifica pubblica
+• Cappelli da talpa: completa tutti i livelli di un giardino e vinci il suo cappello, nove da collezionare
+• Rimuovi pubblicità: un solo acquisto toglie le pubblicità tra i livelli e rende gratis gli aiuti extra

@@ -1,7 +1,4 @@
 Novetats de Mole Patch:
 
-• 50 nivells nous en tres jardins nous, fins a 10×10
-• Torna l’aspecte original; l’aspecte de jardí continua a Configuració
-• Convida un amic amb un toc
-• Talp nevat: quan un amic s'uneix amb el teu codi, tots dos obteniu un talp d'hivern ben abrigat
-• Mira on ets: "Ets al X% millor dels jugadors!" En privat, sense classificació pública
+• Barrets de talp: acaba tots els nivells d’un jardí per guanyar-ne el barret, nou per col·leccionar
+• Treure anuncis: un sol pagament treu els anuncis entre nivells i fa gratuïtes les pistes extra

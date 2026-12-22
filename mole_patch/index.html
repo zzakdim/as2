@@ -344,6 +344,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .gift p { margin: 0; color: var(--muted); font-weight: 600; text-align: center; }
 @keyframes giftin { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
 .fine { text-align: center; color: var(--muted); font-size: .75rem; margin: 6px 0 0; }
+.adfree { display: block; margin: 10px auto 0; background: none; border: 0; font: inherit; font-weight: 800; font-size: .85rem;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px; }
 #sRate { display: block; text-align: center; text-decoration: none; margin-top: 12px; }
 /* Mole hats (1.4): one hat per garden, earned by clearing every level in it. Each hat is a group in #mole shown by its own
    CSS variable, so the board, home and pictures all use the same symbol. Wearing a hat hides the Snowy Mole's beanie. */
@@ -829,6 +831,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
         <p id="ovText"></p>
         <p class="rankline" id="ovRank" hidden></p>
         <div class="btns" id="ovBtns"></div>
+        <button class="adfree" id="ovNoAds" type="button" hidden>An ad plays next. Remove Ads?</button>
       </div>
     </div>
   </div>
@@ -1408,7 +1411,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       showOverlay(WIN_TITLES[S.level % WIN_TITLES.length], `All ${S.n} moles found in ${Math.floor(used / 60)}:${String(used % 60).padStart(2, "0")}.`,
         S.level < LAST_LEVEL ? [["Next level", afterAd(game, () => newGame(game.level + 1))], ["Levels", afterAd(game, () => showView("levels")), true]]
                              : [["Levels", afterAd(game, () => showView("levels"))], ["Play again", afterAd(game, () => newGame(game.level)), true]],
-        { kept: S.lives, best: improved });
+        { kept: S.lives, best: improved, noAdsOffer: interstitialDue(game) && (progress.sinceAd || 0) >= INTERSTITIAL.every });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
       if (!Hats.celebrate(game)) maybeAskForRating(game, before === 0);
@@ -1477,6 +1480,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       `<svg class="${i < extra.kept ? "" : "off"}" style="--hd:${.15 + i * .14}s" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
     kept.setAttribute("aria-label", `${extra.kept} of ${LIVES} hearts kept`);
     $("ovRank").textContent = extra.rank || ""; $("ovRank").hidden = !extra.rank;
+    $("ovNoAds").hidden = !extra.noAdsOffer;
     const box = $("ovBtns"); box.innerHTML = "";
     btns.forEach(([label, fn, ghost, keep]) => { // keep: the card stays up (Share)
       const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (ghost ? " ghost" : "");
@@ -1994,6 +1998,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       $("shopBuy").disabled = $("shopRestore").disabled = busy;
     }
     $("shopBuy").onclick = buy;
+    $("ovNoAds").onclick = () => { track("remove_ads_offer_tap", {}); openSettings(); $("shopBox").scrollIntoView({ block: "center" }); };
     $("shopRestore").onclick = restore;
     return { init, render: render_ };
   })();

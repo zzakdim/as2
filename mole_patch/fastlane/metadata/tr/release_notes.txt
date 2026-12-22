@@ -1,7 +1,4 @@
 Mole Patch'te yenilikler:
 
-• Üç yeni bahçede 50 yeni bölüm, 10×10’a kadar
-• Orijinal görünüm geri döndü; bahçe görünümü Ayarlar’da duruyor
-• Tek dokunuşla arkadaşını davet et
-• Karlı Köstebek: Bir arkadaşın senin kodunla katıldığında ikiniz de sevimli bir kış köstebeği kazanırsınız
-• Yerini gör: "Oyuncuların en iyi %X'i arasındasın!" Gizli, herkese açık sıralama tablosu yok
+• Köstebek şapkaları: bir bahçedeki tüm bölümleri bitir ve şapkasını kazan, toplanacak dokuz şapka
+• Reklamları kaldır: tek bir ödemeyle bölümler arası reklamlar kalkar, ekstra ipuçları ücretsiz olur
