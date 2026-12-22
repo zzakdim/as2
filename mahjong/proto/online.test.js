@@ -18,10 +18,10 @@ const assert = require('assert');
   };
   const A = await page('Lin'), B = await page('Alex');
   // friend table
-  await A.click('#playBtn'); await A.click('#friendsBtn'); await A.click('[data-step="3"]');
+  await A.click('#playBtn'); await A.click('#hkFriends'); await A.click('[data-step="3"]');
   await A.waitForFunction(() => /^[A-Z0-9]{5}$/.test(document.getElementById('friendCode').textContent));
   const code = await A.textContent('#friendCode');
-  await B.click('#playBtn'); await B.click('#friendsBtn'); await B.fill('#codeIn', code.toLowerCase()); await B.click('#codeGo');
+  await B.click('#playBtn'); await B.click('#hkFriends'); await B.fill('#codeIn', code.toLowerCase()); await B.click('#codeGo');
   await A.waitForFunction(() => document.querySelectorAll('#seats4 .seat4.in').length === 2);
   assert.ok(await A.isVisible('#friendStart'), 'host sees Start');
   assert.ok(!(await B.isVisible('#friendStart')), 'guest does not');
@@ -62,7 +62,7 @@ const assert = require('assert');
   // solo fallback when the server can't be reached
   const C = await page('Sam', 'http://127.0.0.1:9');
   await C.click('#playBtn');
-  await C.locator('.step').nth(0).click();
+  await C.click('#learnBtn'); await C.locator('.step').nth(0).click();
   await C.waitForSelector('#table.show', { timeout: 15000 });
   assert.ok(!(await C.evaluate(() => window.__mj.Game.transport.online)), 'fell back to a solo table');
   console.log('  ✓ unreachable server falls back to a solo table');

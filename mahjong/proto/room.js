@@ -75,8 +75,8 @@
         this.s.assist = { seat: a.seat, luck: this.knobs.luck };
       }
       this.log = [];
-      this.emit({ type: 'deal', round: this.round });
       this.schedule();
+      this.emit({ type: 'deal', round: this.round });
     }
 
     // Who is the table waiting on, and when should the bots / timeouts move?
@@ -149,8 +149,9 @@
         if (this.o.assist) (this.o.assist.history = this.o.assist.history || []).push(r.winner === this.o.assist.seat ? 1 : 0);
         ev.over = true;
       }
-      this.emit(ev);
+      // schedule first, so the view sent with this event carries the new move clock
       if (!noSchedule) this.schedule();
+      this.emit(ev);
     }
 
     // How long a bot "thinks": its own pace, varied, with the odd long pause. Deterministic per move.
@@ -203,7 +204,15 @@
         players: this.seats.map((x, i) => ({ name: x.name, color: x.color, wind: MJ.seatWind(s, i), score: this.scores[i] })),
         result: s.result,
         waitingOn: over ? [] : s.phase === 'turn' ? [s.turn] : [0, 1, 2, 3].filter((q) => MJ.legalActions(s, q).length),
+        // ms this seat has left to move before the table moves for them (online only; null when nobody's clock is on you)
+        timeLeft: this.timeLeft(seat),
       };
+    }
+    timeLeft(seat) {
+      const s = this.s, tm = this.timer;
+      if (!s || !tm || tm.kind !== 'timeout' || s.phase === 'over') return null;
+      const mine = s.phase === 'turn' ? s.turn === seat : MJ.legalActions(s, seat).length > 0;
+      return mine ? Math.max(0, tm.at - this.now()) : null;
     }
   }
 

@@ -180,6 +180,8 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .pond .tile.lastd { --tw: 30px; animation: drop .3s cubic-bezier(.3,1.5,.5,1); box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade), 0 6px 8px rgba(0,0,0,.35); z-index: 2; }
 @keyframes drop { from { transform: translateY(-22px) scale(1.4); opacity: .3; } }
 .hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font-weight: 800; font-size: 12px; opacity: .85; line-height: 1.3; }
+.clock { position: absolute; left: calc(50% + 92px); top: 50%; transform: translateY(-50%); font-family: var(--display); font-weight: 600; font-size: 16px; padding: 3px 12px; border-radius: 14px; background: rgba(0,0,0,.28); color: var(--cream); z-index: 2; }
+.clock.low { background: var(--coral); animation: pulse 1s ease-in-out infinite; }
 .hub b { display: block; font-family: var(--display); font-size: 20px; font-weight: 600; }
 
 .mine { position: absolute; left: calc(10px + var(--sl)); right: calc(10px + var(--sr)); bottom: calc(10px + var(--sb)); display: flex; align-items: flex-end; gap: 12px; z-index: 4; }
@@ -393,6 +395,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
     <div class="pond pond-r" id="d1"></div>
     <div class="pond pond-b" id="d0"></div>
     <div class="hub" id="hub"></div>
+    <div class="clock" id="clock" hidden></div>
   </div>
   <div class="coach" id="coach" hidden></div>
   <div class="acts" id="acts"></div>
@@ -1091,10 +1094,28 @@ const Motion = {
   },
 };
 
+// Online only: a countdown when the table is waiting on you. The server moves for you when it runs out.
+const Clock = {
+  set(v) {
+    clearInterval(this.iv);
+    const online = Game.transport && Game.transport.online;
+    if (!online || v.timeLeft == null || v.phase === 'over') { $('clock').hidden = true; return; }
+    const end = Date.now() + v.timeLeft;
+    const draw = () => {
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      $('clock').hidden = false; $('clock').textContent = '⏱ ' + left;
+      $('clock').classList.toggle('low', left <= 5);
+      if (!left) clearInterval(this.iv);
+    };
+    draw(); this.iv = setInterval(draw, 250);
+  },
+  stop() { clearInterval(this.iv); $('clock').hidden = true; },
+};
 function onView(v, ev) {
   const prev = Game.view;
   const was = Motion.off() ? {} : Motion.before(prev, ev);
   Game.view = v;
+  Clock.set(v);
   if (ev && ev.type === 'seat') toast(`${ev.left} left the table. ${ev.joined} sat down.`);
   if (ev) {
     if (ev.type === 'discard') Sound.clack(1);
@@ -1388,6 +1409,7 @@ function leaveTable() {
   $('friendBox').hidden = true; $('friendLeave').hidden = true; $('friendStart').hidden = true;
   if (Game.transport) Game.transport.stop();
   Game.transport = null;
+  Clock.stop();
   $('resultBg').classList.remove('show');
   goMenu(Game.step < LAST ? 'ladder' : null);
 }
