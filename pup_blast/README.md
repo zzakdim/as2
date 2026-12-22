@@ -22,7 +22,7 @@ The game is plain HTML/CSS/JS in `www/`, wrapped for iOS with Capacitor. It has 
 
 **Per day.** Login bonus of 50 bones plus 10 per streak day (up to 6), and 1 bonus pull for watching an ad.
 
-**Long term.** Companions are the whole meta. 27 pups, and each one has its **own** power. Duplicates level a pup up, and **each level is one more charge per run**. Max level is 5 (5 charges). Copies per level scale by rarity: 5 for a common, 4 for a rare, 3 for an epic and 2 for a legendary. That makes 21, 17, 13 and 9 copies to max, so every rarity maxes out in roughly 1 to 4 months. Every duplicate fills a visible progress bar, and duplicates past max still refund bones.
+**Long term.** Companions are the whole meta. 30 pups (plus limited event pups), and each one has its **own** power. Duplicates level a pup up, and **each level is one more charge per run**. Max level is 5 (5 charges). Copies per level scale by rarity: 5 for a common, 4 for a rare, 3 for an epic and 2 for a legendary. That makes 21, 17, 13 and 9 copies to max, so every rarity maxes out in roughly 1 to 4 months. Every duplicate fills a visible progress bar, and duplicates past max still refund bones.
 
 The pull sources live in one config block (`ECONOMY` in `www/js/gacha.js`). For a strict one-pull-a-week game, set `BONE_PULLS: false` and `DAILY_AD_PULLS: 0`.
 
@@ -57,14 +57,21 @@ Targeted powers work in two taps: the first shows which blocks will clear, and t
 | Duchess | Pomeranian | Epic | **Do-Over**: undo your last move; pieces that can't fit get swapped |
 | Merlin | Shiba Inu | Epic | **Crystal Ball**: get three pieces that each complete a line |
 | DJ Woofles | Husky | Epic | **Drop the Beat**: clear the two fullest rows and columns |
+| Boomer | French Bulldog | Epic | **Bass Drop**: clear the middle 4×4 |
+| Bijou | Poodle | Epic | **Snip Snip**: clear 2 rows and 2 columns that cross where you tap |
 | Sunny | Golden Retriever | Legendary | **Guardian** (automatic): saves your run when you get stuck |
 | Cosmo | Samoyed (indigo, halo) | Legendary | **Big Bang**: clear the entire board |
+| Skippy | Jack Russell (propeller hat) | Legendary | **Hopscotch**: clear every other square, then drop the rest to the bottom |
 
 **Power tiers.** Each power has a tier, and a test enforces that it matches the pup's rarity. Tier 1 (common) covers piece tools and small clears of 4 to 6 blocks. Tier 2 (rare) clears about 9 to 16 blocks: two lines, an area or a color. Tier 3 (epic) is big or clever: 22 to 28 blocks, undo, or made-to-fit pieces. Tier 4 (legendary) changes the game.
 
 **Balance.** `node tools/powersim.mjs` plays the same 300 Endless games once per power (the bot uses the power whenever it's stuck) and prints how many extra moves each power is worth. After the December 2026 pass every rare lands at +82 to +97 moves and the epics at +96 to +112 (Do-Over scores lower only because the bot repeats the move it undid). Re-run it after changing a power.
 
-**Reserved for future pups (DLC, events).** These are built and tested but not on anyone yet: Herd (push left, then clear lines), Hopscotch (checkerboard, 32 blocks), Trim (outer edge, 28) and Bass Drop (the middle 4×4, 16; retired from DJ Woofles because Cannonball beat it outright).
+**Reserved for the next event pup.** Herd (push every block left, then clear lines) is built and tested but not on anyone yet. Boomer, Bijou and Skippy (1.9) took the other reserved powers: Bass Drop as is, Snip Snip in place of the Trim draft (the outer edge scored +25 moves, too weak for an epic), and Hopscotch with a drop after the checkerboard (alone it scored +15). In the December 2026 sim Snip Snip is +117, Bass Drop +96 and Hopscotch +125.
+
+### Links
+
+`pupblast://` links open a screen: `event` (the event sheet, used by the App Store's In-App Event card), `dig`, `kennel`, `play` (the worlds) and anything else goes home. A link never interrupts a game or the tutorial. The scheme is in Info.plist (added by `scripts/ios-setup.mjs`), `native/ios/LinksPlugin.swift` holds the link until the page takes it, and `www/js/links.js` routes it. In a browser, `?link=event` does the same.
 
 ### Events
 
@@ -190,7 +197,7 @@ Each pup has a **bond** level from 1 to 10, separate from its copy level. Bond a
 
 **Play** opens the map; **Endless** is the classic score chase with first-time milestone bonuses (1,000 to 40,000 points, 25 to 800 bones).
 
-- `www/js/levels.js` holds the worlds. Each level is one entry: name, starting pattern (8 rows of `.` `#` `b` `C` `P` `x` `o` `O` `w` `i` `m` `S`), first-clear reward, helpers, gift pup, squirrel and Leaf Blower rules, and tease. There are 5 worlds of 40 levels. Each world opens when level 30 of the one before it is cleared.
+- `www/js/levels.js` holds the worlds. Each level is one entry: name, starting pattern (8 rows of `.` `#` `b` `C` `P` `x` `o` `O` `w` `i` `m` `S` `u`), first-clear reward, helpers, gift pup, squirrel, Leaf Blower and suds rules, and tease. There are 6 worlds of 40 levels. Each world opens when level 30 of the one before it is cleared.
 - **World 1, the Living Room** (40 levels): score goals, starting blocks, crates and helpers.
 - **World 2, the Dog Park** (40 levels) opens when **Living Room level 30** is cleared, so a player stuck late in the Living Room can move on. It adds **fence posts** (`P`) and **shaped boards** (`x` marks squares off the board: round pen, plus, bone, heart, donut, clover, hourglass). Both count as filled, so lines complete around them, but they never clear and nothing can go on them. Every row and column keeps 0 or at least 4 open squares, and a board only deals pieces that fit its shape. Gift pups: **Domino** at level 20 and **Disco** at level 40. The board turns grass green.
 - **World 3, the Beach** (opens at Dog Park 30):
@@ -204,7 +211,11 @@ Each pup has a **bond** level from 1 to 10, separate from its copy level. Bond a
   - **Squirrels** (`S`) hop every 3 moves, after showing where they'll go. A line through one chases it off for +100.
   - From 11 they leave **acorn** blocks behind, and from 31 a chased squirrel comes back after 6 moves. Ice is mixed in from 21.
   - The **Leaf Blower** appears at 20 (every 4 moves) and as the finale boss at 40 (every 3). It marks a row, then pushes it one cell sideways, and the end block falls off. Gifts: Ziggy (20) and DJ Woofles (40).
-- Worlds 3–5 were drafted by `node tools/genlevels.mjs`: seeded, mostly symmetric boards on a difficulty ramp. A board is kept only if it passes the level rules and the starter bot neither dies at once nor plays forever. The boards are plain data now; edit them by hand.
+- **World 6, Bath Time** (1.9, opens at Autumn Backyard 10):
+  - **Soap suds** (`u`) count as filled and can't be built on. Any clear pops them, lines and powers alike, for +20 each, and popping the last one on the board is **Squeaky clean** (+150).
+  - Left alone, suds spread to a free square next to them every 4 moves (every 3 from level 31). The move before, the square they'll take shows bubbles. A move that pops any suds restarts the count.
+  - Bath water (puddles) from 11, muddy pups (mud) from 21, and a few shaped tubs. Gifts: Scoop (20) and Bijou (40). The finale is Grand Grooming.
+- Worlds 3–6 were drafted by `node tools/genlevels.mjs`: seeded, mostly symmetric boards on a difficulty ramp. A board is kept only if it passes the level rules and the starter bot neither dies at once nor plays forever. The boards are plain data now; edit them by hand.
 - A dig every 5 levels (paid as a free dig token at the Dig Spot), bones otherwise. A 3-star sweep of a world pays a crown on the map and an **Epic dig** token.
 - **Gift pups:** Living Room levels 20 and 40 start with a crate holding Sprout and Captain Bark. Two line clears through the crate free the pup the moment it breaks, even if the run is then lost, and it never repeats. Powers can't break crates.
 - **Helpers (no fouls):** golden bones double a clear's points (from level 15), and tennis balls also clear their row (from level 17).
@@ -233,6 +244,7 @@ Worlds 3–5 ramp from "patience" to "need dogs". The Beach's 1★ is still set 
 | Beach | 1–10 → 31–40 | 64% → 38% | | 100% / 30% → 98% / 8% (finale 4%) |
 | Snowy Hill | 1–10 → 31–40 | 26% → 12% | 63% → 38% | 97% / 24% → 93% / 7% (finale 3%) |
 | Autumn Backyard | 1–10 → 31–40 | 19% → 10% | 59% → 34% | 95% / 19% → 85% / 4% (finale 2%) |
+| Bath Time | 1–10 → 31–40 | 55% → 45% | 89% → 78% | 98% / 30% → 97% / 21% (finale 11%) |
 
 `node tools/bot.mjs 60 w2` prints a world's report, and `node tools/bot.mjs tune 120 w4` retunes one world. People plan ahead better than the greedy bot, so expect real pass rates to be higher. Re-run the tuner whenever a level changes. `node tools/bot.mjs 60` prints the full per-level report.
 
