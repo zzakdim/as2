@@ -31,6 +31,8 @@ A roguelite climb (`game/run.js`). Beat an opponent's castle, pick a creature or
 
 - **Opponents** are generated per level: one of seven decks, creature ranks, charms, a beach twist, a castle size and a skill. Every fourth level is a boss with its move; between bosses there is a choice of an ordinary opponent or a tougher one with a prize.
 - **Charms** (`CHARMS`, 27 in three rarities) work for whichever side owns them, so opponents use the same ones. One a level can also be bought in the middle of a fight.
+- **Rally:** from level 3, a castle that loses a third of its health in one fight calls three free creatures, once, on either side.
+- Opponents step up again after the second boss, because a good run stacks charms faster than they do.
 - Castle damage carries over: 35% comes back after a win, 60% after a boss. Keepsakes are off, so runs compare fairly.
 - **Leaderboard** (`game/board.js`): most levels beaten, then the quicker run. On the shared artifact each person keeps one row, their best; elsewhere the game lists this device's runs. Scores come from the player's browser and are not checked, so a public board in an app needs a server.
 - A run is saved every two seconds and continues where it stopped.

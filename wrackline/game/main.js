@@ -255,6 +255,7 @@ function react() {
     else if (e.k === 'pick') { if (!e.side) Sound.play('pick'); }
     else if (['boom', 'wall', 'die', 'swept', 'gull', 'heal', 'crack', 'snatch', 'zap'].includes(e.k)) Sound.play(e.k);
     else if (e.k === 'tell') { Sound.play('tell'); say(`${Sim.BOSS[e.kind].name}!`, 1.8); }
+    else if (e.k === 'rally') { Sound.play('grow'); say(e.side ? 'Three defenders rush out!' : 'Three friends rush out to help!', 3); }
     else if (e.k === 'boss') { if (e.kind !== 'brack') Sound.play(e.kind === 'gale' ? 'gust' : 'mud'); }
     else if (e.k === 'mend') { Sound.play('grow'); say('Your Spare Bucket patched the castle.'); }
     else if (e.k === 'over') finish();
@@ -270,6 +271,7 @@ function hud() {
   txt('tideN', t.phase === 'low' ? String(Math.ceil(t.left)) : t.phase === 'ebb' ? 'Ebb' : 'High'); txt('tideL', king ? 'King tide' : 'Tide');
   $('tide').classList.toggle('warn', t.phase === 'rise' || t.phase === 'hold' || (t.phase === 'low' && t.left < T.warn)); $('tide').classList.toggle('king', king);
   $('tideF').style.height = (t.phase === 'low' ? Math.max(0, 100 * (1 - t.left / s.rules.low)) : 100) + '%';
+  const n = Sim.count(s, 0); $('crowd').hidden = n < Sim.CAP - 4; $('crowd').classList.toggle('full', n >= Sim.CAP); txt('crowd', `${n}/${Sim.CAP}`);
   const p = s.sides[0]; txt('shells', String(Math.floor(p.shells))); txt('rate', '+' + (s.run ? Q.income(s, 0) : Sim.INCOME.base + Sim.INCOME.tier * p.tier).toFixed(1) + '/s');
   const state = (b, type) => { const d = U[type], cd = Math.max(0, p.cds[type] || 0); b.classList.toggle('poor', p.shells < Sim.cost(s, type, 0) || (type === 'breakwater' && Sim.whyNot(s, 0, type) === 'empty')); b.querySelector('em').style.height = Math.min(100, cd / d.cd * 100) + '%'; };
   const pail = Math.max(0, p.bucket || 0) / (Sim.BUCKET.cd * (s.run ? Q.bucket(s, 0).cd : 1)); $('pailB').classList.toggle('ready', !pail); $('pailB').firstChild.style.height = Math.min(100, pail * 100) + '%';

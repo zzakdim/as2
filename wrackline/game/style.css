@@ -119,3 +119,4 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 @media(max-height:640px){.btn{min-height:44px}#title .panel{gap:7px}}
 @media(max-width:380px){#brd li{grid-template-columns:16px 1fr auto 56px}#brd small{display:none}}
 #sea{background:#e9c988}
+#crowd{position:absolute;left:62px;bottom:14px;z-index:1;padding:1px 6px 2px;background:var(--ink);color:#fff;pointer-events:none}#crowd.full{background:#b23245}[data-mode=title] #crowd{display:none}

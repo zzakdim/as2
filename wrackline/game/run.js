@@ -56,6 +56,8 @@ const BOSSES = [
 const PRIZES = { storm: 'a storm charm', unit: 'a second creature pick', mend: 'most of your castle mended' };
 /* Runs are livelier than ordinary matches: both sides earn this much faster. */
 const PACE = 1.25;
+/* From this level on, a castle that loses a third of its health in a fight calls three free creatures, once. Works for both sides. */
+const RALLY_FROM = 3;
 
 function make(S) {
   const U = S.UNITS, DT = S.DT, all = S.GROW.flatMap(g => g.pick).concat('squirt');
@@ -70,8 +72,9 @@ function make(S) {
   /* ---------- the next opponent: a deck, some charms, a beach, and every fourth one a boss ---------- */
   function opponent(s, level, hard) {
     const boss = level % BOSS_EVERY === 0 ? BOSSES[(level / BOSS_EVERY - 1) % 3] : null, last = hard || s.run.foe;
+    // grit steps up after the second boss: by then a good run has stacked enough charms to walk through anything milder
     const deck = boss ? DECKS[boss.deck] : any(s, DECKS.filter(d => !last || d.word !== last.style)), skill = Math.min(1, 0.15 + level / 11);
-    const mods = {}, want = Math.floor(level / 2) + (level > 4 && boss ? 1 : 0) + (hard ? 2 : 0), give = id => { mods[id] = (mods[id] || 0) + 1; };
+    const mods = {}, want = Math.floor(level / 2) + Math.floor(Math.max(0, level - 6) / 3) + (level > 4 && boss ? 1 : 0) + (hard ? 2 : 0), give = id => { mods[id] = (mods[id] || 0) + 1; };
     if (boss) boss.buffs.forEach(give);
     const open = level < 6 ? 2 : 3;                              // storm charms only turn up later
     for (let i = boss ? 2 : 0; i < want; i++) {
@@ -82,7 +85,7 @@ function make(S) {
     for (let i = 0; i < Math.floor((level - 2) / 2); i++) { const l = hand.filter(k => ranks[k] < RANKS); if (l.length) ranks[any(s, l)]++; }
     const twist = !boss && level > 1 && S.rnd(s) < 0.65 ? any(s, S.TWISTS.filter(t => !last || t.id !== last.twist)).id : null;
     return { prize: hard ? any(s, Object.keys(PRIZES)) : null, name: boss ? boss.name : handle(() => S.rnd(s)), boss: boss && boss.kind, style: deck.word, face: boss ? 'b' + boss.kind : deck.face, hand, ranks, mods, twist, night: S.rnd(s) < 0.2,
-      hp: Math.round((250 + level * 42) * (boss && level > 8 ? 1.2 : hard ? 1.2 : 1) * (mods.golden ? 0.75 : 1)), mult: +Math.min(2.2, 0.5 + level * 0.05 + (hard ? 0.06 : 0)).toFixed(2), grit: +(1 + Math.pow(Math.max(0, level - 3), 1.6) * 0.03).toFixed(3),
+      hp: Math.round((250 + level * 42) * (boss && level > 8 ? 1.2 : hard ? 1.2 : 1) * (mods.golden ? 0.75 : 1)), mult: +Math.min(2.2, 0.5 + level * 0.05 + (hard ? 0.06 : 0)).toFixed(2), grit: +(1 + Math.pow(Math.max(0, level - 3), 1.6) * 0.03 + (level > 8 ? 0.3 + (level - 8) * 0.06 : 0)).toFixed(3),
       think: +(2 - skill * 1.45).toFixed(2), smart: +skill.toFixed(2), greed: deck.greed };
   }
   /* Clears the sand and puts both sides back at their castles. The run itself carries on. */
@@ -92,7 +95,7 @@ function make(S) {
     delete s.boss; Object.assign(s, S.create(s.rng, { rules, boss: f.boss, mult1: f.mult }));
     const [p, q] = s.sides; r.mods[1] = f.mods; r.ranks[1] = f.ranks;
     p.shells = q.shells = Math.max(p.shells, 85); p.hand = r.hand.slice(); p.tier = r.tier; p.hp = r.hp; p.max = r.max; q.hand = f.hand.slice(); q.tier = Math.min(3, Math.floor(r.level / 3)); q.hp = q.max = f.hp;
-    r.chest = false; r.sent = [0, 0]; r.cannon = [8, 8]; r.gulls = [0, 1].map(() => ({ wait: 9, hover: 0, x: 0, y: 0, to: 0 }));
+    r.chest = false; r.guard = r.level < RALLY_FROM ? null : [p.hp - p.max / 3, q.hp - q.max / 3]; r.sent = [0, 0]; r.cannon = [8, 8]; r.gulls = [0, 1].map(() => ({ wait: 9, hover: 0, x: 0, y: 0, to: 0 }));
   }
   /* Between bosses there are two opponents to choose from: the second is tougher and pays a prize. */
   function path(s, i) { const r = s.run; if (r.phase !== 'vs' || !r.rivals[i]) return false; r.path = i; r.foe = r.rivals[i]; setup(s); return true; }
@@ -153,10 +156,16 @@ function make(S) {
   const bucket = (s, i) => ({ dmg: (1 + s.run.level * 0.06) * (1 + has(s, i, 'pail') * 0.35) * (has(s, i, 'ice') ? 1.5 : 1), r: 1 + has(s, i, 'pail') * 0.18, cd: has(s, i, 'brigade') ? 0.5 : 1, chill: has(s, i, 'ice') ? 4 : 0 });
   const tideOf = (s, u) => { const t = U[u.type].tide; return t !== 'swept' ? t : has(s, u.side, 'legs') ? 'swims' : has(s, u.side, 'flood') ? 'holds' : t; };
 
+  function rally(s, i) {
+    const cheap = s.sides[i].hand.filter(k => U[k].cost <= 80); s.run.guard[i] = null;
+    for (const x of [-18, 0, 18]) onSend(s, S.add(s, i, cheap.length ? any(s, cheap) : 'nipper', S.LANE.cx + x, S.frontY(i) - S.home(i) * 8));
+    s.ev.push({ k: 'rally', side: i, y: S.frontY(i) });
+  }
   /* ---------- charms that act by themselves ---------- */
   function step(s) {
     const r = s.run;
     for (const i of [0, 1]) {
+      if (r.guard && r.guard[i] !== null && !s.over && s.sides[i].hp <= r.guard[i]) rally(s, i);
       if (has(s, i, 'cannon') && (r.cannon[i] -= DT) <= 0) {
         let best = null, bn = 0; const foes = s.units.filter(u => u.side !== i && u.type !== 'breakwater'); for (const a of foes) { const n = foes.filter(b => Math.hypot(a.x - b.x, a.y - b.y) < 26).length; if (n > bn) { bn = n; best = a; } }
         r.cannon[i] = best ? 8 : 1; if (best) s.shots.push({ kind: 'pebble', side: i, type: 'pelican', dmg: 40 + r.level * 5, x: S.LANE.cx, y: S.frontY(i), sx: S.LANE.cx, sy: S.frontY(i) + S.home(i) * 6, tx: best.x, ty: best.y, to: best.id, k: 0, dur: 0.9 });
