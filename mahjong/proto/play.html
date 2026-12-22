@@ -282,7 +282,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 
 <div id="ladder" class="screen feltbg">
   <div class="mtop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><div class="mark">Mahjong <span>Night</span></div>
-    <div class="chips"><button class="howbtn" id="friendsBtn" hidden>👥 Friends</button><button class="howbtn" id="howBtn">How to play</button><button class="howbtn" id="tipsBtn">Tips: on</button></div></div>
+    <div class="chips"><button class="howbtn" id="friendsBtn" hidden>👥 Friends</button><button class="howbtn" id="howBtn">How to play</button><button class="howbtn" id="musicBtn">Music: on</button><button class="howbtn" id="soundBtn">Sounds: on</button><button class="howbtn" id="tipsBtn">Tips: on</button></div></div>
   <div class="mstats" id="mstats"></div>
   <div class="path" id="steps"></div>
   <div class="mplay"><button class="big" id="menuPlay">Play</button></div>
@@ -333,6 +333,8 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 <script src="bots.js"></script>
 <script src="room.js"></script>
 <script src="tiles.js"></script>
+<script src="sounds.js"></script>
+<script src="soundbox.js"></script>
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -361,7 +363,7 @@ const Save = {
     if (!this.d) {
       try { this.d = JSON.parse(localStorage.getItem(this.key)); } catch (e) { this.d = null; }
       if (!this.d || typeof this.d !== 'object') this.d = {};
-      this.d = Object.assign({ unlocked: FIRST, wins: {}, played: {}, history: {}, hints: true, corners: true, sound: true, name: 'You', targets: {} }, this.d);
+      this.d = Object.assign({ unlocked: FIRST, wins: {}, played: {}, history: {}, hints: true, corners: true, sound: true, music: true, name: 'You', targets: {} }, this.d);
       if (this.d.unlocked < FIRST) this.d.unlocked = FIRST;
     }
     return this.d;
@@ -395,36 +397,13 @@ function meldEl(m) {
   return g;
 }
 
-// ---------- sound (tiny synth clacks) ----------
+// ---------- sound: tea house effects over the lounge music (sounds.js, played by soundbox.js) ----------
 const Sound = {
-  ctx: null,
-  clack(pitch = 1) {
-    if (!Save.get().sound) return;
-    try {
-      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
-      const c = this.ctx, t = c.currentTime;
-      const b = c.createBuffer(1, c.sampleRate * 0.05, c.sampleRate), d = b.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
-      const s = c.createBufferSource(); s.buffer = b;
-      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400 * pitch; f.Q.value = 3;
-      const g = c.createGain(); g.gain.value = 0.7;
-      s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
-    } catch (e) { /* no audio */ }
-  },
-  chime() {
-    if (!Save.get().sound) return;
-    try {
-      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
-      const c = this.ctx, t = c.currentTime;
-      [523, 659, 784, 1047].forEach((hz, i) => {
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = 'triangle'; o.frequency.value = hz;
-        g.gain.setValueAtTime(0, t + i * 0.09); g.gain.linearRampToValueAtTime(0.18, t + i * 0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.6);
-        o.connect(g); g.connect(c.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.7);
-      });
-    } catch (e) { /* no audio */ }
-  },
+  box: window.SoundBox && window.SOUND_DATA ? SoundBox(SOUND_DATA, { music: 0.7 }) : null,
+  play(name, o) { if (this.box) this.box.play(name, o); },
+  apply() { const sv = Save.get(); if (this.box) { this.box.track('main'); this.box.setFx(sv.sound); this.box.setMusic(sv.music); } },
 };
+Sound.apply();
 
 // ---------- screens ----------
 function show(id) {
@@ -447,6 +426,8 @@ function nextUp(sv) { return LADDER.find((i) => i <= sv.unlocked && !(sv.wins[i]
 function renderLadder() {
   const sv = Save.get();
   $('tipsBtn').textContent = 'Tips: ' + (sv.hints ? 'on' : 'off');
+  $('musicBtn').textContent = 'Music: ' + (sv.music ? 'on' : 'off');
+  $('soundBtn').textContent = 'Sounds: ' + (sv.sound ? 'on' : 'off');
   const box = $('steps'); box.innerHTML = '';
   const up = nextUp(sv);
   for (const i of LADDER) {
@@ -514,7 +495,7 @@ const Intro = {
     $('introNext').disabled = !this.done;
     $('introSkip').hidden = last;
     if (L.task) for (const el of $('pick').children) el.addEventListener('click', () => this.tap(+el.dataset.j, el));
-    if (L.task === 'win') $('introWin').addEventListener('click', () => { callAt($('introWin'), 'Mahjong!'); Sound.chime(); this.ok('That\'s a win! 🎉'); });
+    if (L.task === 'win') $('introWin').addEventListener('click', () => { callAt($('introWin'), 'Mahjong!'); Sound.play('win', { duck: 1.5 }); this.ok('That\'s a win! 🎉'); });
   },
   ok(msg) { $('say').textContent = msg; this.done = true; $('introNext').disabled = false; },
   tap(j, el) {
@@ -523,15 +504,15 @@ const Intro = {
     const k = (typeof L.tiles === 'function' ? L.tiles() : L.tiles)[j];
     const els = [...$('pick').children];
     if (L.task === 'find') {
-      if (k === L.answer) { el.classList.add('good'); Sound.clack(1.4); this.ok('Yes! Seven sticks.'); }
+      if (k === L.answer) { el.classList.add('good'); Sound.play('pick'); this.ok('Yes! Seven sticks.'); }
       else { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); $('say').textContent = 'Count the sticks. Bamboo are the green sticks.'; }
       return;
     }
     if (L.task === 'throw') {
       if (!L.answers.includes(k)) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); $('say').textContent = 'Keep that one, it\'s part of your set. Throw a loner.'; return; }
-      if (!el.classList.contains('sel')) { els.forEach((e) => e.classList.remove('sel')); el.classList.add('sel'); Sound.clack(1.6); $('say').textContent = 'Tap it again to throw.'; return; }
+      if (!el.classList.contains('sel')) { els.forEach((e) => e.classList.remove('sel')); el.classList.add('sel'); Sound.play('pick'); $('say').textContent = 'Tap it again to throw.'; return; }
       this.kept = L.answers.find((x) => x !== k);
-      el.style.visibility = 'hidden'; Sound.clack(1); this.ok(`Thrown! Keep the ${MJ.tileName(this.kept)} and hope to draw its twin.`);
+      el.style.visibility = 'hidden'; Sound.play('throw'); this.ok(`Thrown! Keep the ${MJ.tileName(this.kept)} and hope to draw its twin.`);
       return;
     }
     if (L.task === 'win') return;
@@ -539,7 +520,7 @@ const Intro = {
     if (this.done) return;
     const need = L.task === 'pair' ? 2 : 3;
     const i = this.sel.indexOf(j);
-    if (i >= 0) { this.sel.splice(i, 1); el.classList.remove('sel'); } else { this.sel.push(j); el.classList.add('sel'); Sound.clack(1.6); }
+    if (i >= 0) { this.sel.splice(i, 1); el.classList.remove('sel'); } else { this.sel.push(j); el.classList.add('sel'); Sound.play('pick'); }
     if (this.sel.length < need) { $('say').textContent = ''; return; }
     const ks = this.sel.map((x) => L.tiles[x]);
     if (L.task === 'run') {
@@ -764,7 +745,7 @@ function localTable(step) {
   $('findingTitle').textContent = 'Finding a table…';
   const box = $('seats4'); box.innerHTML = '';
   const els = seats.map(() => { const d = document.createElement('div'); d.className = 'seat4'; d.innerHTML = '<div class="av"></div><div class="nm">&nbsp;</div>'; box.appendChild(d); return d; });
-  const fill = (i) => { const d = els[i]; d.classList.add('in'); const av = d.querySelector('.av'); av.style.background = seats[i].color; av.textContent = seats[i].name[0]; d.querySelector('.nm').textContent = seats[i].name; Sound.clack(1.3); };
+  const fill = (i) => { const d = els[i]; d.classList.add('in'); const av = d.querySelector('.av'); av.style.background = seats[i].color; av.textContent = seats[i].name[0]; d.querySelector('.nm').textContent = seats[i].name; Sound.play('seat'); };
   fill(0);
   const delays = DEV || Q.has('fast') ? [60, 120, 180] : [700 + Math.random() * 500, 1300 + Math.random() * 700, 2000 + Math.random() * 900];
   delays.forEach((ms, i) => setTimeout(() => fill(i + 1), ms));
@@ -838,7 +819,8 @@ function onView(v, ev) {
   Game.view = v;
   if (ev && ev.type === 'seat') toast(`${ev.left} left the table. ${ev.joined} sat down.`);
   if (ev) {
-    if (ev.type === 'discard') Sound.clack(1);
+    if (ev.type === 'discard') Sound.play('throw', { rate: 0.96 + Math.random() * 0.08, gain: ev.p === v.you ? 1 : 0.75 });
+    if (ev.type === 'deal') { Sound.play('shuffle'); Game.readySaid = false; }
     const res = ev.resolved;
     if (res && res.type !== 'next') callout(res.p, res.type === 'win' ? 'Mahjong!' : res.type === 'pung' ? 'Pong!' : res.type[0].toUpperCase() + res.type.slice(1) + '!');
     if (ev.type === 'win') callout(ev.p, 'Mahjong!');
@@ -846,8 +828,19 @@ function onView(v, ev) {
     if (ev.over) setTimeout(() => showResult(Game.view), 1100);
     if (ev.type === 'deal') $('resultBg').classList.remove('show');
   }
+  turnSounds(prev, v);
   render();
   Motion.after(prev, v, ev, was);
+}
+
+// my tile from the wall, a soft bowl when I can grab a discard, and a flourish the first time I'm one tile away
+function turnSounds(prev, v) {
+  if (v.phase === 'over') return;
+  const mine = v.phase === 'turn' && v.turn === v.you, was = prev && prev.phase === 'turn' && prev.turn === v.you;
+  if (mine && !was && v.drawn != null) Sound.play('draw', { at: 0.12 });
+  const grab = (x) => !!x && x.phase === 'claim' && x.options.some((o) => o.type !== 'discard' && o.type !== 'pass');
+  if (grab(v) && !grab(prev)) Sound.play('turn', { at: 0.15 });
+  if (!Game.readySaid && Save.get().hints && v.phase === 'turn' && !mine && v.hand.length % 3 === 1 && waitsFor(v).length) { Game.readySaid = true; Sound.play('ready', { at: 0.3 }); }
 }
 
 const posOf = (v, p) => ['p0', 'p1', 'p2', 'p3'][(p - v.you + 4) % 4];
@@ -860,7 +853,8 @@ function callout(p, text) {
   c.style.top = Math.max(50, el.top + (posOf(v, p) === 'p0' ? -30 : el.height + 24)) + 'px';
   document.body.appendChild(c);
   setTimeout(() => c.remove(), 1200);
-  if (text === 'Mahjong!') Sound.chime(); else Sound.clack(0.7);
+  if (text === 'Mahjong!') Sound.play(p === v.you ? 'win' : 'otherwin', { duck: 1.5 });
+  else Sound.play(text === 'Kong!' ? 'kong' : 'call', { duck: 0.4 });
 }
 
 function playerHTML(v, p, el, side) {
@@ -950,7 +944,7 @@ function onTileTap(i, k) {
   const v = Game.view;
   if (!myTurnToDiscard(v)) return;
   if (Game.sel === i) { Game.sel = null; Game.transport.act({ type: 'discard', k }); return; }
-  Game.sel = i; Sound.clack(1.6); render();
+  Game.sel = i; Sound.play('pick'); render();
 }
 
 function bestDiscard(v) {
@@ -1113,6 +1107,7 @@ $('knowBtn').addEventListener('click', () => {
   sv.introDone = true; sv.unlocked = LAST; sv.seen = { 1: true, 2: true, 3: true, 4: true, 5: true };
   Save.put(); renderLadder(); show('ladder');
 });
+for (const [id, key] of [['musicBtn', 'music'], ['soundBtn', 'sound']]) $(id).addEventListener('click', () => { const sv = Save.get(); sv[key] = !sv[key]; Save.put(); Sound.apply(); Sound.play('tap'); renderLadder(); });
 $('tipsBtn').addEventListener('click', () => { const sv = Save.get(); sv.hints = !sv.hints; Save.put(); renderLadder(); });
 $('playBtn').addEventListener('click', () => { if (!Save.get().introDone && !DEV) Intro.open(0); else { renderLadder(); show('ladder'); } });
 $('howBtn').addEventListener('click', () => Intro.open(0));
