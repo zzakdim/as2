@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mahjong Night (working title)</title>
+<meta name="claude:search" content="Mahjong Night is a four-player mahjong table game that teaches real Hong Kong mahjong in five easy steps, from making a triple and a pair up to full rules with fan scoring. You draw and throw tiles, grab discards with pong, chow and kong, and a coach points out good throws. It looks like a warm green felt game table with big ivory tiles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root {
+  --felt: #1f6b5c; --felt2: #17544a; --wood: #6b3f24; --wood2: #8a5532;
+  --ivory: #fbf6e9; --ivory2: #efe6cf; --jade: #2b8f73; --jade2: #1d6e57;
+  --ink: #1d2433; --cream: #fff4dc; --gold: #f2b636; --coral: #e2674f;
+  --ui: 'Nunito', system-ui, sans-serif; --display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+  --tw: 48px;
+  --vw: 1vw; --vh: 1vh;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--ui); color: var(--cream); background: #12312c; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
+.screen { position: fixed; inset: 0; display: none; }
+.screen.show { display: block; }
+.feltbg {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255,236,190,.20), transparent 70%),
+    radial-gradient(ellipse at 50% 50%, var(--felt) 0%, var(--felt2) 80%);
+}
+.feltbg::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .25;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 .1  0 0 0 0 .08  0 0 0 .35 0'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>"); }
+
+/* ---------- tiles ---------- */
+.tile { position: relative; width: var(--tw); height: calc(var(--tw) * 1.34); border-radius: calc(var(--tw) * .12); flex: none;
+  background: linear-gradient(180deg, #fffdf6, var(--ivory) 60%, var(--ivory2));
+  box-shadow: 0 calc(var(--tw) * .07) 0 var(--jade), 0 calc(var(--tw) * .1) 0 var(--jade2), 0 calc(var(--tw) * .14) calc(var(--tw) * .12) rgba(0,0,0,.35);
+  display: flex; align-items: center; justify-content: center; transition: transform .14s ease, box-shadow .14s ease; }
+.tile svg { width: 92%; height: 92%; }
+.tile.back { background: linear-gradient(160deg, #39a688, var(--jade) 55%, var(--jade2)); box-shadow: 0 2px 0 #f3ead2, 0 4px 5px rgba(0,0,0,.3); }
+.tile.back::after { content: ''; position: absolute; inset: 18%; border-radius: 3px; border: 1.5px solid rgba(255,255,255,.18); }
+.sm { --tw: 26px; }
+.xs { --tw: 20px; }
+
+/* ---------- title ---------- */
+#title { display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
+#title.show { display: flex; }
+.wordmark { font-family: var(--display); font-weight: 700; font-size: 58px; line-height: .95; margin: 0; color: var(--cream); text-shadow: 0 4px 0 rgba(0,0,0,.2); }
+.wordmark span { color: var(--gold); }
+.tagline { margin: 10px 0 22px; font-size: 18px; opacity: .9; }
+.fanrow { display: flex; gap: 10px; margin-bottom: 26px; --tw: 54px; }
+.fanrow .tile:nth-child(1) { transform: rotate(-9deg) translateY(8px); }
+.fanrow .tile:nth-child(2) { transform: rotate(-3deg); }
+.fanrow .tile:nth-child(3) { transform: rotate(3deg); }
+.fanrow .tile:nth-child(4) { transform: rotate(9deg) translateY(8px); }
+.big { font-family: var(--display); font-weight: 600; font-size: 24px; padding: 14px 46px; border-radius: 40px; background: var(--gold); color: #3a2606; box-shadow: 0 5px 0 #b9811a, 0 8px 16px rgba(0,0,0,.3); }
+.big:active { transform: translateY(3px); box-shadow: 0 2px 0 #b9811a; }
+
+/* ---------- ladder ---------- */
+#ladder { overflow-y: auto; padding: calc(14px + var(--st)) calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl)); }
+.ltop { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ltop h2 { font-family: var(--display); font-weight: 600; margin: 0; font-size: 26px; }
+.round-btn { width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,.22); font-size: 22px; display: flex; align-items: center; justify-content: center; }
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.step { position: relative; text-align: left; border-radius: 18px; padding: 14px 16px 14px; background: rgba(255,248,230,.95); color: var(--ink); box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+.step .num { position: absolute; right: 14px; top: 10px; font-family: var(--display); font-weight: 700; font-size: 34px; color: rgba(29,36,51,.12); }
+.step h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 600; font-size: 21px; }
+.step p { margin: 0 0 10px; font-size: 14px; line-height: 1.35; color: #4a4f5c; }
+.step .eg { display: flex; gap: 3px; --tw: 24px; margin-bottom: 9px; flex-wrap: wrap; }
+.step .eg .gap { width: 6px; }
+.step .stars { font-size: 15px; font-weight: 800; color: #8a6a1c; }
+.step.locked { background: rgba(255,248,230,.45); }
+.step.locked > * { opacity: .55; }
+.step.locked::after { content: '🔒'; position: absolute; right: 16px; bottom: 12px; font-size: 20px; }
+
+/* ---------- finding a table ---------- */
+#finding { display: none; align-items: center; justify-content: center; flex-direction: column; }
+#finding.show { display: flex; }
+#finding h2 { font-family: var(--display); font-weight: 600; font-size: 26px; margin: 0 0 18px; }
+.seats4 { display: flex; gap: 18px; }
+.seat4 { width: 74px; text-align: center; font-weight: 800; font-size: 14px; }
+.seat4 .av { width: 62px; height: 62px; margin: 0 auto 6px; border-radius: 50%; background: rgba(0,0,0,.2); border: 3px dashed rgba(255,255,255,.3); }
+.seat4.in .av { border: 3px solid var(--cream); animation: popin .35s cubic-bezier(.3,1.6,.5,1); }
+@keyframes popin { from { transform: scale(.4); opacity: 0; } }
+
+/* ---------- avatars ---------- */
+.av { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 600; color: #fff; font-size: 24px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid var(--cream); font-size: 18px; flex: none; position: relative; }
+.avatar .wind { position: absolute; right: -6px; bottom: -6px; width: 19px; height: 19px; border-radius: 50%; background: var(--cream); color: var(--ink); font-size: 11px; font-family: var(--ui); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.avatar .wind.east { background: var(--gold); }
+.player.turn .avatar { box-shadow: 0 0 0 4px var(--gold), 0 0 18px var(--gold); }
+.pname { font-weight: 800; font-size: 13px; white-space: nowrap; }
+.pscore { font-size: 12px; opacity: .8; font-weight: 700; }
+.thinking { display: inline-flex; gap: 3px; margin-left: 4px; }
+.thinking i { width: 5px; height: 5px; border-radius: 50%; background: var(--cream); animation: think 1s infinite; }
+.thinking i:nth-child(2) { animation-delay: .15s; } .thinking i:nth-child(3) { animation-delay: .3s; }
+@keyframes think { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+
+/* ---------- table ---------- */
+#table { }
+.tbar { position: absolute; top: calc(6px + var(--st)); left: calc(8px + var(--sl)); right: calc(8px + var(--sr)); display: flex; align-items: center; gap: 8px; z-index: 5; pointer-events: none; }
+.tbar > * { pointer-events: auto; }
+.tbar .stepname { font-family: var(--display); font-weight: 600; font-size: 16px; opacity: .9; }
+.tbar .spacer { flex: 1; }
+.tbar .pill { background: rgba(0,0,0,.25); border-radius: 20px; padding: 5px 11px; font-weight: 800; font-size: 13px; }
+.player { position: absolute; display: flex; gap: 8px; align-items: center; z-index: 3; }
+.player .meta { display: flex; flex-direction: column; }
+.player .row { display: flex; gap: 2px; align-items: flex-end; }
+.player .melds { display: flex; gap: 6px; }
+.meld { display: flex; gap: 1px; }
+.p-top { top: calc(6px + var(--st)); left: 50%; transform: translateX(-50%); }
+.p-left { left: calc(10px + var(--sl)); top: 34%; flex-direction: column; align-items: flex-start; }
+.p-right { right: calc(10px + var(--sr)); top: 34%; flex-direction: column; align-items: flex-end; }
+.p-left .who, .p-right .who { display: flex; gap: 8px; align-items: center; }
+.p-right .who { flex-direction: row-reverse; text-align: right; }
+.p-left .melds, .p-right .melds { flex-direction: column; gap: 3px; }
+.backs { display: flex; gap: 1px; flex-wrap: wrap; max-width: 200px; }
+.p-left .backs, .p-right .backs { max-width: 112px; }
+.p-right .backs { justify-content: flex-end; }
+.backs .tile { --tw: 12px; border-radius: 2px; }
+.flowers { display: flex; gap: 1px; }
+
+.center { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(440px, calc(var(--vw) * 56)); height: min(210px, calc(var(--vh) * 46)); z-index: 2; }
+.pond { position: absolute; display: flex; flex-wrap: wrap; gap: 2px; align-content: flex-start; --tw: 22px; }
+.pond .tile { box-shadow: 0 2px 0 var(--jade), 0 3px 3px rgba(0,0,0,.25); }
+.pond-b { left: 18%; right: 18%; bottom: 0; height: 30%; align-content: flex-end; justify-content: center; }
+.pond-t { left: 18%; right: 18%; top: 0; height: 30%; justify-content: center; }
+.pond-l { left: 0; top: 0; bottom: 0; width: 17%; align-content: center; }
+.pond-r { right: 0; top: 0; bottom: 0; width: 17%; justify-content: flex-end; align-content: center; }
+.pond .tile.lastd { --tw: 30px; animation: drop .3s cubic-bezier(.3,1.5,.5,1); box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade), 0 6px 8px rgba(0,0,0,.35); z-index: 2; }
+@keyframes drop { from { transform: translateY(-22px) scale(1.4); opacity: .3; } }
+.hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font-weight: 800; font-size: 12px; opacity: .85; line-height: 1.3; }
+.hub b { display: block; font-family: var(--display); font-size: 20px; font-weight: 600; }
+
+.mine { position: absolute; left: calc(10px + var(--sl)); right: calc(10px + var(--sr)); bottom: calc(10px + var(--sb)); display: flex; align-items: flex-end; gap: 12px; z-index: 4; }
+.mine .avatar { margin-bottom: 6px; }
+#p0 { position: static; flex: none; }
+.mymelds { display: flex; gap: 6px; --tw: 30px; align-items: flex-end; }
+.hand { display: flex; gap: 3px; align-items: flex-end; flex: 1; justify-content: center; padding-top: 16px; }
+.hand .tile { cursor: pointer; }
+.hand .tile.drawn { margin-left: calc(var(--tw) * .35); }
+.hand .tile.sel { transform: translateY(-14px); }
+.hand .tile.tip { box-shadow: 0 0 0 3px #8fe3c7, 0 0 16px #8fe3c7, 0 calc(var(--tw) * .07) 0 var(--jade), 0 calc(var(--tw) * .1) 0 var(--jade2); }
+.hand .tile.dim { filter: brightness(.82); }
+.hand.wait .tile { cursor: default; }
+
+.coach { position: absolute; left: calc(14px + var(--sl)); bottom: calc(var(--tw) * 1.34 + 36px + var(--sb)); z-index: 6; max-width: min(430px, calc(var(--vw) * 48));
+  background: rgba(255,248,230,.97); color: var(--ink); border-radius: 16px; padding: 8px 14px; font-weight: 700; font-size: 15px; line-height: 1.55; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.coach .ct { display: inline-flex; gap: 2px; --tw: 18px; vertical-align: middle; margin: 0 2px; }
+.coach .ct .tile { box-shadow: 0 2px 0 var(--jade); }
+.acts { position: absolute; right: calc(14px + var(--sr)); bottom: calc(var(--tw) * 1.34 + 36px + var(--sb)); display: flex; gap: 8px; z-index: 7; align-items: flex-end; }
+.act { font-family: var(--display); font-weight: 600; font-size: 20px; padding: 10px 20px; border-radius: 30px; background: var(--cream); color: var(--ink); box-shadow: 0 4px 0 #b6a983, 0 6px 12px rgba(0,0,0,.3); display: flex; align-items: center; gap: 6px; }
+.act.win { background: var(--gold); color: #3a2606; box-shadow: 0 4px 0 #b9811a, 0 0 22px rgba(242,182,54,.8); animation: pulse 1.1s infinite; }
+.act.pass { background: rgba(0,0,0,.35); color: var(--cream); box-shadow: none; }
+.act .ct { display: inline-flex; gap: 1px; --tw: 18px; }
+.act .ct .tile { box-shadow: 0 1px 0 var(--jade); }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+
+.callout { position: absolute; z-index: 8; font-family: var(--display); font-weight: 700; font-size: 34px; color: var(--gold); text-shadow: 0 3px 0 #7a4f08, 0 0 18px rgba(0,0,0,.5); pointer-events: none; animation: callout 1.1s ease-out forwards; transform: translate(-50%, -50%); }
+@keyframes callout { 0% { opacity: 0; scale: .5; } 15% { opacity: 1; scale: 1.15; } 30% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: 0 -20px; } }
+
+/* ---------- result ---------- */
+.sheetbg { position: fixed; inset: 0; background: rgba(8,24,20,.55); display: none; align-items: center; justify-content: center; z-index: 20; }
+.sheetbg.show { display: flex; }
+.sheet { background: var(--cream); color: var(--ink); border-radius: 22px; padding: 18px 22px 18px; width: min(620px, calc(var(--vw) * 92)); max-height: calc(var(--vh) * 92); overflow-y: auto; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); animation: popin .35s cubic-bezier(.3,1.4,.5,1); }
+.sheet h2 { font-family: var(--display); font-weight: 600; font-size: 28px; margin: 0 0 4px; }
+.sheet .sub { margin: 0 0 12px; color: #5a5f6b; font-weight: 700; }
+.winhand { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; --tw: 32px; margin-bottom: 10px; }
+.winhand .grp { display: flex; gap: 2px; }
+.winhand .tile { animation: reveal .42s cubic-bezier(.3,1.4,.5,1) backwards; animation-delay: calc(var(--i, 0) * 55ms + 150ms); }
+@keyframes reveal { from { transform: rotateY(90deg) translateY(10px); opacity: 0; } }
+.winhand .tile.won { animation-name: reveal, glow; animation-duration: .42s, 1.2s; animation-iteration-count: 1, 2; }
+@keyframes glow { 50% { box-shadow: 0 0 0 5px var(--gold), 0 0 18px var(--gold); } }
+@media (prefers-reduced-motion: reduce) { .winhand .tile { animation: none; } }
+.winhand .tile.won { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade); }
+.fanlist { display: inline-grid; grid-template-columns: auto auto; gap: 2px 18px; text-align: left; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+.fanlist .f { text-align: right; color: #8a6a1c; }
+.scores { display: flex; justify-content: center; gap: 14px; margin: 6px 0 14px; font-weight: 800; font-size: 14px; }
+.scores .d.up { color: #2b8f53; } .scores .d.down { color: #b8432f; }
+.prog { font-weight: 800; color: #8a6a1c; margin-bottom: 12px; }
+.sheet .row2 { display: flex; gap: 10px; justify-content: center; }
+.sheet .ghost { font-family: var(--display); font-weight: 600; font-size: 18px; padding: 12px 22px; border-radius: 30px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px rgba(29,36,51,.25); }
+.sheet .big { font-size: 20px; padding: 12px 30px; }
+
+/* ---------- intro ---------- */
+#intro { display: none; flex-direction: column; align-items: center; padding: calc(12px + var(--st)) calc(18px + var(--sr)) calc(12px + var(--sb)) calc(18px + var(--sl)); }
+#intro.show { display: flex; }
+.itop { width: 100%; display: flex; align-items: center; gap: 10px; }
+.itop .dots { flex: 1; display: flex; gap: 6px; justify-content: center; }
+.itop .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); }
+.itop .dots i.on { background: var(--gold); }
+.skip { background: rgba(0,0,0,.22); border-radius: 20px; padding: 8px 16px; font-weight: 800; font-size: 15px; }
+.lesson { flex: 1; width: min(720px, 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.lesson h2 { font-family: var(--display); font-weight: 600; font-size: 28px; margin: 0; line-height: 1.1; }
+.lesson p { margin: 0; font-size: 17px; line-height: 1.4; max-width: 560px; opacity: .95; }
+.lesson .vis { display: flex; flex-direction: column; gap: 8px; align-items: center; --tw: 40px; }
+.lesson .trow { display: flex; gap: 4px; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+.lesson .trow .lbl { font-weight: 800; font-size: 13px; width: 70px; text-align: right; margin-right: 6px; align-self: center; }
+.lesson .grp { display: flex; gap: 3px; padding: 6px 8px 10px; border-radius: 12px; background: rgba(0,0,0,.16); }
+.lesson .grp small { display: block; }
+.lesson .pick .tile { cursor: pointer; }
+.lesson .pick .tile.sel { transform: translateY(-12px); }
+.lesson .pick .tile.good { box-shadow: 0 0 0 3px #8fe3c7, 0 0 14px #8fe3c7, 0 4px 0 var(--jade); }
+.lesson .pick .tile.bad { animation: shake .35s; }
+@keyframes shake { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+.lesson .say { min-height: 24px; font-weight: 800; color: var(--gold); font-size: 16px; }
+.seatsmini { display: flex; gap: 14px; }
+.seatsmini .av { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--cream); font-size: 20px; }
+.ibot { width: min(720px, 100%); display: flex; justify-content: space-between; align-items: center; }
+.ibot .back { background: transparent; font-weight: 800; font-size: 16px; padding: 10px 6px; opacity: .85; }
+.ibot .big { padding: 12px 34px; font-size: 21px; }
+.ibot .big:disabled { opacity: .35; }
+.howbtn + .howbtn { margin-left: 8px; }
+#friendsBtn:not([hidden]) + #howBtn { margin-left: 8px !important; }
+.howbtn { margin-left: auto; background: rgba(0,0,0,.22); border-radius: 20px; padding: 9px 16px; font-weight: 800; font-size: 15px; }
+.newcard { padding: 14px 22px; }
+.newcard h2 { font-size: 24px; }
+.newcard .eg { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; --tw: 26px; margin: 4px 0 8px; }
+.newcard .big { padding: 10px 34px; font-size: 19px; }
+.newcard .eg .grp { display: flex; gap: 2px; }
+.newcard ul { text-align: left; margin: 0 auto 10px; padding-left: 20px; max-width: 540px; font-weight: 700; font-size: 14.5px; line-height: 1.35; color: #3d4250; }
+.newcard li + li { margin-top: 3px; }
+
+/* ---------- online ---------- */
+.friendbox { text-align: center; margin: -6px 0 16px; }
+.fcode { font-weight: 800; font-size: 18px; display: flex; gap: 10px; align-items: center; justify-content: center; }
+.fcode b { font-family: var(--display); font-size: 34px; letter-spacing: 4px; color: var(--gold); }
+.fwait { margin-top: 4px; font-weight: 700; opacity: .9; }
+.frow { display: flex; gap: 12px; margin-top: 18px; }
+.ghost2 { background: rgba(0,0,0,.25); border-radius: 20px; padding: 8px 16px; font-weight: 800; font-size: 15px; }
+.reconnecting { position: fixed; top: calc(10px + var(--st)); left: 50%; transform: translateX(-50%); z-index: 40; background: var(--coral); color: #fff; font-weight: 800; padding: 7px 16px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.toast { position: fixed; bottom: calc(18px + var(--sb)); left: 50%; transform: translateX(-50%); z-index: 45; background: rgba(10,20,18,.92); color: var(--cream); font-weight: 800; padding: 10px 18px; border-radius: 16px; max-width: calc(var(--vw) * 90); text-align: center; }
+.fsec { margin: 10px 0; text-align: left; }
+.fsteps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.fsteps .ghost { font-size: 15px; padding: 8px 14px; }
+.fjoin { display: flex; gap: 8px; margin-top: 6px; }
+.fjoin input { flex: 1; min-width: 0; font: 800 22px var(--display); letter-spacing: 4px; text-transform: uppercase; padding: 8px 14px; border-radius: 14px; border: 2px solid rgba(29,36,51,.25); background: #fff; color: var(--ink); }
+.fjoin .big { font-size: 18px; padding: 10px 24px; }
+#fClose { margin-top: 6px; font-size: 16px; padding: 9px 22px; }
+
+/* ---------- rotate + dev ---------- */
+#rotate { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; padding: 30px; font-weight: 800; font-size: 20px; }
+@media (orientation: portrait) and (pointer: coarse) { body.at-table #rotate { display: flex; } }
+#rotate .ph { width: 54px; height: 90px; border: 4px solid var(--cream); border-radius: 12px; animation: turn 2s ease-in-out infinite; }
+@keyframes turn { 40%, 100% { transform: rotate(-90deg); } }
+#dev { position: fixed; left: 8px; top: 50px; z-index: 30; background: rgba(0,0,0,.75); color: #fff; font: 12px/1.4 ui-monospace, monospace; padding: 8px 10px; border-radius: 8px; max-width: 280px; }
+#dev input { width: 120px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div id="title" class="screen feltbg show">
+  <div class="fanrow" id="fanrow"></div>
+  <h1 class="wordmark">Mahjong <span>Night</span></h1>
+  <p class="tagline">Learn real mahjong one easy step at a time.</p>
+  <button class="big" id="playBtn">Play</button>
+  <button class="ghost2" id="knowBtn" style="margin-top:12px">I already know mahjong</button>
+</div>
+
+<div id="intro" class="screen feltbg">
+  <div class="itop"><span style="width:70px"></span><div class="dots" id="introDots"></div><button class="skip" id="introSkip">Skip intro</button></div>
+  <div class="lesson" id="lesson"></div>
+  <div class="ibot"><button class="back" id="introBack">‹ Back</button><button class="big" id="introNext">Next</button></div>
+</div>
+
+<div id="ladder" class="screen feltbg">
+  <div class="ltop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><h2>Pick a table</h2><button class="howbtn" id="friendsBtn" hidden>Play with friends</button><button class="howbtn" id="howBtn" style="margin-left:8px">How to play</button><button class="howbtn" id="tipsBtn" style="margin-left:8px">Tips: on</button></div>
+  <div class="steps" id="steps"></div>
+</div>
+
+<div id="finding" class="screen feltbg">
+  <h2 id="findingTitle">Finding a table…</h2>
+  <div class="friendbox" id="friendBox" hidden>
+    <div class="fcode">Table code <b id="friendCode">·····</b> <button class="ghost2" id="friendCopy">Copy</button></div>
+    <div class="fwait" id="friendWait"></div>
+  </div>
+  <div class="seats4" id="seats4"></div>
+  <div class="frow"><button class="ghost2" id="friendLeave" hidden>Leave</button><button class="big" id="friendStart" hidden>Start</button></div>
+</div>
+
+<div id="table" class="screen feltbg">
+  <div class="tbar">
+    <button class="round-btn" id="tableBack" aria-label="Leave table">‹</button>
+    <span class="stepname" id="stepName"></span>
+    <span class="spacer"></span>
+  </div>
+  <div class="player p-top" id="p2"></div>
+  <div class="player p-left" id="p3"></div>
+  <div class="player p-right" id="p1"></div>
+  <div class="center">
+    <div class="pond pond-t" id="d2"></div>
+    <div class="pond pond-l" id="d3"></div>
+    <div class="pond pond-r" id="d1"></div>
+    <div class="pond pond-b" id="d0"></div>
+    <div class="hub" id="hub"></div>
+  </div>
+  <div class="coach" id="coach" hidden></div>
+  <div class="acts" id="acts"></div>
+  <div class="mine" id="mine">
+    <div class="player" id="p0"></div>
+    <div class="mymelds" id="myMelds"></div>
+    <div class="hand" id="hand"></div>
+  </div>
+</div>
+
+<div class="reconnecting" id="reconnecting" hidden>Reconnecting…</div>
+<div class="toast" id="toast" hidden></div>
+<div class="sheetbg" id="resultBg"><div class="sheet" id="result"></div></div>
+<div id="rotate" class="feltbg"><div class="ph"></div>Turn your phone sideways to sit at the table.</div>
+<div id="dev" hidden></div>
+
+<script src="engine.js"></script>
+<script src="bots.js"></script>
+<script src="room.js"></script>
+<script src="tiles.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+// Big screens: zoom the whole game up from its phone-landscape design size (844x390).
+// Inside, sizes use --vw/--vh (the zoomed viewport) instead of vw/vh.
+const UI = { scale: 1 };
+function applyScale() {
+  const s = Math.max(1, Math.min(2.4, Math.min(innerWidth / 844, innerHeight / 400)));
+  UI.scale = s;
+  document.body.style.zoom = s === 1 ? '' : s;
+  document.documentElement.style.setProperty('--vw', innerWidth / s / 100 + 'px');
+  document.documentElement.style.setProperty('--vh', innerHeight / s / 100 + 'px');
+}
+const W = () => innerWidth / UI.scale, H = () => innerHeight / UI.scale;
+// getBoundingClientRect reports zoomed pixels; positions inside the zoomed body need unzoomed ones
+const unzoom = (r) => ({ left: r.left / UI.scale, top: r.top / UI.scale, width: r.width / UI.scale, height: r.height / UI.scale });
+applyScale();
+const Q = new URLSearchParams(location.search);
+const DEV = Q.has('dev');
+
+// ---------- save ----------
+const Save = {
+  key: 'mjnight.v1',
+  d: null,
+  get() {
+    if (!this.d) {
+      try { this.d = JSON.parse(localStorage.getItem(this.key)); } catch (e) { this.d = null; }
+      if (!this.d || typeof this.d !== 'object') this.d = {};
+      this.d = Object.assign({ unlocked: 1, wins: {}, played: {}, history: {}, hints: true, corners: true, sound: true, name: 'You', targets: {} }, this.d);
+    }
+    return this.d;
+  },
+  put() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) { /* private mode */ } },
+};
+const WINS_TO_UNLOCK = 3;
+const target = (step) => (Save.get().targets[step] != null ? Save.get().targets[step] : MJBots.TARGETS[step]);
+
+// ---------- tiles ----------
+function tileEl(k, cls = '') {
+  const d = document.createElement('div');
+  d.className = 'tile ' + cls;
+  d.dataset.k = k;
+  d.innerHTML = MJTiles.svg(k, Save.get().corners && Game.step < 5);
+  d.setAttribute('role', 'img');
+  d.setAttribute('aria-label', MJ.tileName(k));
+  return d;
+}
+const backEl = () => { const d = document.createElement('div'); d.className = 'tile back'; return d; };
+function tilesHTML(ks) { const w = document.createElement('span'); w.className = 'ct'; ks.forEach((k) => w.appendChild(tileEl(k))); return w.outerHTML; }
+function meldEl(m) {
+  const g = document.createElement('div'); g.className = 'meld';
+  const ks = m.type === 'chow' ? [m.k, m.k + 1, m.k + 2] : m.type === 'kong' ? [m.k, m.k, m.k, m.k] : [m.k, m.k, m.k];
+  ks.forEach((k, i) => g.appendChild(m.type === 'kong' && !m.open && (i === 0 || i === 3) ? backEl() : tileEl(k)));
+  return g;
+}
+
+// ---------- sound (tiny synth clacks) ----------
+const Sound = {
+  ctx: null,
+  clack(pitch = 1) {
+    if (!Save.get().sound) return;
+    try {
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const c = this.ctx, t = c.currentTime;
+      const b = c.createBuffer(1, c.sampleRate * 0.05, c.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+      const s = c.createBufferSource(); s.buffer = b;
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400 * pitch; f.Q.value = 3;
+      const g = c.createGain(); g.gain.value = 0.7;
+      s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+    } catch (e) { /* no audio */ }
+  },
+  chime() {
+    if (!Save.get().sound) return;
+    try {
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const c = this.ctx, t = c.currentTime;
+      [523, 659, 784, 1047].forEach((hz, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle'; o.frequency.value = hz;
+        g.gain.setValueAtTime(0, t + i * 0.09); g.gain.linearRampToValueAtTime(0.18, t + i * 0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.6);
+        o.connect(g); g.connect(c.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.7);
+      });
+    } catch (e) { /* no audio */ }
+  },
+};
+
+// ---------- screens ----------
+function show(id) {
+  for (const s of document.querySelectorAll('.screen')) s.classList.toggle('show', s.id === id);
+  document.body.classList.toggle('at-table', id === 'table' || id === 'finding');
+}
+
+const EXAMPLES = {
+  1: [[2, 2, 2], [6, 6]],
+  2: [[11, 12, 13], [4, 4, 4], [8, 8]],
+  3: [[0, 1, 2], [14, 14, 14], [5, 6, 7], [9, 9]],
+  4: [[18, 19, 20], [27, 27, 27], [4, 5, 6], [31, 31, 31], [13, 13]],
+  5: [[32, 32, 32], [9, 10, 11], [14, 15, 16], [21, 21, 21], [33, 33]],
+};
+function renderLadder() {
+  const sv = Save.get();
+  $('tipsBtn').textContent = 'Tips: ' + (sv.hints ? 'on' : 'off');
+  const box = $('steps'); box.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const st = MJ.STEPS[i];
+    const locked = i > sv.unlocked && !DEV;
+    const b = document.createElement('button');
+    b.className = 'step' + (locked ? ' locked' : '');
+    const wins = sv.wins[i] || 0;
+    const stars = i < 5 ? (wins >= WINS_TO_UNLOCK ? '★★★ cleared' : '★'.repeat(wins) + '☆'.repeat(WINS_TO_UNLOCK - wins) + '  win 3 to open the next table') : (wins ? wins + ' wins' : 'The real game');
+    b.innerHTML = `<span class="num">${i}</span><h3>${st.name}</h3><p>${st.blurb}</p><div class="eg"></div><div class="stars">${stars}</div>`;
+    const eg = b.querySelector('.eg');
+    EXAMPLES[i].forEach((g, gi) => { if (gi) { const s = document.createElement('span'); s.className = 'gap'; eg.appendChild(s); } g.forEach((k) => eg.appendChild(tileEl(k))); });
+    b.addEventListener('click', () => { if (!locked) findTable(i); });
+    box.appendChild(b);
+  }
+}
+
+// ---------- intro: mahjong from zero, every screen skippable ----------
+const D = (r) => r - 1, BM = (r) => 8 + r; // dots, bamboo by number
+function row(ks, label) { return `<div class="trow">${label ? `<span class="lbl">${label}</span>` : ''}${ks.map((k) => tileEl(k).outerHTML).join('')}</div>`; }
+function grp(ks) { return `<div class="grp">${ks.map((k) => tileEl(k).outerHTML).join('')}</div>`; }
+const LESSONS = [
+  { h: 'Mahjong is a tile game for four', p: 'Everyone gets a hand of tiles. Take turns swapping tiles until your hand is finished. First to finish wins the round. We\'ll start tiny.',
+    vis: () => `<div class="seatsmini">${['#e2674f', '#5b8fd9', '#6aa86b', '#b07acc'].map((c, i) => `<div class="av" style="background:${c}">${'YABC'[i]}</div>`).join('')}</div>` },
+  { h: 'Tiles come in suits', p: 'Each tile has a number from 1 to 9. <b>Dots</b> are circles, <b>Bamboo</b> are sticks. Just count them. The 1 Bamboo is a little bird. The small number in the corner helps too.',
+    vis: () => row([1, 2, 3, 4, 5, 6, 7, 8, 9].map(D), 'Dots') + row([1, 2, 3, 4, 5, 6, 7, 8, 9].map(BM), 'Bamboo'), small: true },
+  { h: 'Quick check', p: 'Tap the <b>7 Bamboo</b>.', task: 'find', tiles: [D(7), BM(5), BM(7), D(4), BM(9)], answer: BM(7) },
+  { h: 'There are four of every tile', p: 'Four 5 Dots, four 2 Bamboo, and so on. That\'s why matching tiles keep turning up.',
+    vis: () => row([D(5), D(5), D(5), D(5)]) },
+  { h: 'A set is three the same', p: 'Three of the same tile make a <b>set</b>. Tap three tiles that make a set.', task: 'set', tiles: [D(2), BM(4), D(8), BM(4), D(2), BM(4)] },
+  { h: 'A pair is two the same', p: 'Two of the same tile make a <b>pair</b>. Tap a pair.', task: 'pair', tiles: [BM(3), D(6), BM(8), D(6), D(1)] },
+  { h: 'A set and a pair wins', p: 'At Table 1 your hand is just 5 tiles. Make <b>one set and one pair</b> and you win. Real mahjong is the same idea with bigger hands, and we\'ll get there one table at a time.',
+    vis: () => `<div class="trow">${grp([D(3), D(3), D(3)])}${grp([BM(6), BM(6)])}</div><div style="font-weight:800">set + pair = Mahjong!</div>` },
+  { h: 'Your turn: draw one, throw one', p: 'Each turn you draw a tile, then throw one away so you\'re back to the same number. You just drew <b>9 Dots</b>. Now <b>6 Bamboo</b> and <b>9 Dots</b> are both loners. Either is fine to throw: tap one twice.', task: 'throw', tiles: [D(3), D(3), D(3), BM(6), D(9)], answers: [BM(6), D(9)] },
+  { h: 'Then wait for your tile', p: () => `Next turn you draw another <b>${MJ.tileName(Intro.kept)}</b>. Now you have a set and a pair. Tap <b>Mahjong!</b>`, task: 'win', tiles: () => [D(3), D(3), D(3), Intro.kept, Intro.kept] },
+  { h: 'You know enough to play', p: 'At Table 1 you\'ll sit with three other players. The coach makes a good tile to throw glow. Win 3 rounds to open Table 2, which adds one new idea.',
+    vis: () => row([D(3), D(3), D(3), BM(6), BM(6)]) },
+];
+const Intro = {
+  i: 0, done: false, sel: [], kept: 8 + 6,
+  open(i = 0) { this.i = i; show('intro'); this.render(); },
+  finish(play) {
+    const sv = Save.get(); sv.introDone = true; Save.put();
+    if (play) findTable(1); else { renderLadder(); show('ladder'); }
+  },
+  render() {
+    const L = LESSONS[this.i];
+    this.done = !L.task; this.sel = [];
+    $('introDots').innerHTML = LESSONS.map((_, j) => `<i class="${j === this.i ? 'on' : ''}"></i>`).join('');
+    const last = this.i === LESSONS.length - 1;
+    let vis = L.vis ? L.vis() : '';
+    const tiles = typeof L.tiles === 'function' ? L.tiles() : L.tiles;
+    if (L.task) vis = `<div class="trow pick" id="pick">${tiles.map((k, j) => tileEl(k).outerHTML.replace('class="tile', `data-j="${j}" class="tile`)).join('')}</div>`;
+    if (L.task === 'win') vis += `<button class="act win" id="introWin" style="margin-top:12px">Mahjong!</button>`;
+    $('lesson').innerHTML = `<h2>${L.h}</h2><p>${typeof L.p === 'function' ? L.p() : L.p}</p><div class="vis" style="${L.small ? '--tw:34px' : ''}">${vis}</div><div class="say" id="say"></div>`;
+    $('introBack').style.visibility = this.i ? 'visible' : 'hidden';
+    $('introNext').textContent = last ? 'Sit down at Table 1' : 'Next';
+    $('introNext').disabled = !this.done;
+    $('introSkip').hidden = last;
+    if (L.task) for (const el of $('pick').children) el.addEventListener('click', () => this.tap(+el.dataset.j, el));
+    if (L.task === 'win') $('introWin').addEventListener('click', () => { callAt($('introWin'), 'Mahjong!'); Sound.chime(); this.ok('That\'s a win! 🎉'); });
+  },
+  ok(msg) { $('say').textContent = msg; this.done = true; $('introNext').disabled = false; },
+  tap(j, el) {
+    const L = LESSONS[this.i];
+    if (this.done && L.task !== 'set' && L.task !== 'pair') return;
+    const k = (typeof L.tiles === 'function' ? L.tiles() : L.tiles)[j];
+    const els = [...$('pick').children];
+    if (L.task === 'find') {
+      if (k === L.answer) { el.classList.add('good'); Sound.clack(1.4); this.ok('Yes! Seven sticks.'); }
+      else { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); $('say').textContent = 'Count the sticks. Bamboo are the green sticks.'; }
+      return;
+    }
+    if (L.task === 'throw') {
+      if (!L.answers.includes(k)) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); $('say').textContent = 'Keep that one, it\'s part of your set. Throw a loner.'; return; }
+      if (!el.classList.contains('sel')) { els.forEach((e) => e.classList.remove('sel')); el.classList.add('sel'); Sound.clack(1.6); $('say').textContent = 'Tap it again to throw.'; return; }
+      this.kept = L.answers.find((x) => x !== k);
+      el.style.visibility = 'hidden'; Sound.clack(1); this.ok(`Thrown! Keep the ${MJ.tileName(this.kept)} and hope to draw its twin.`);
+      return;
+    }
+    if (L.task === 'win') return;
+    // set / pair: pick tiles, check when enough are up
+    if (this.done) return;
+    const need = L.task === 'set' ? 3 : 2;
+    const i = this.sel.indexOf(j);
+    if (i >= 0) { this.sel.splice(i, 1); el.classList.remove('sel'); } else { this.sel.push(j); el.classList.add('sel'); Sound.clack(1.6); }
+    if (this.sel.length < need) { $('say').textContent = ''; return; }
+    const ks = this.sel.map((x) => L.tiles[x]);
+    if (ks.every((x) => x === ks[0])) { this.sel.forEach((x) => els[x].classList.add('good')); this.ok(L.task === 'set' ? 'A set of three!' : 'A pair!'); }
+    else { $('say').textContent = 'Those aren\'t all the same. Try again.'; this.sel.forEach((x) => els[x].classList.remove('sel')); this.sel = []; }
+  },
+};
+function callAt(el, text) {
+  const r = unzoom(el.getBoundingClientRect());
+  const c = document.createElement('div'); c.className = 'callout'; c.textContent = text;
+  c.style.left = (r.left + r.width / 2) + 'px'; c.style.top = (r.top - 26) + 'px';
+  document.body.appendChild(c); setTimeout(() => c.remove(), 1200);
+}
+
+// ---------- "what's new" card, the first time each table opens ----------
+const NEW_AT = {
+  2: { h: 'New at Table 2: Runs', eg: [[BM(3), BM(4), BM(5)], [D(7), D(8), D(9)]], li: ['A <b>run</b> is three in a row of the same suit, like 3-4-5 Bamboo.', 'Runs count as sets now, just like three the same.', 'Win with <b>2 sets + a pair</b> (8 tiles).', 'Runs can\'t mix suits, and 8-9-1 doesn\'t wrap around.'] },
+  3: { h: 'New at Table 3: Grab it', eg: [[D(5), D(5)], [D(5)]], li: ['When someone throws a tile that matches <b>your pair</b>, tap <b>Pong</b> to grab it and make a set.', 'Your set goes face up on the table, then you throw a tile.', 'If anyone throws the last tile you need, tap <b>Mahjong!</b> to win right away.', 'Win with <b>3 sets + a pair</b> (11 tiles).'] },
+  4: { h: 'New at Table 4: Full hand', eg: [[27, 28, 29, 30], [31, 32, 33]], li: ['The full hand: <b>4 sets + a pair</b> (14 tiles), now with Characters (萬) too.', '<b>Winds</b> (東 East, 南 South, 西 West, 北 North) and <b>Dragons</b> (red 中, green 發, white frame) only make sets of three the same, never runs.', '<b>Chow</b> grabs a tile for a run, but only from the player on your left.', '<b>Kong</b> is four the same. You get an extra tile to make up for it.'] },
+  5: { h: 'New at Table 5: Hong Kong rules', eg: [[34, 35, 38]], li: ['<b>Flowers</b> are bonus tiles. They\'re set aside for you automatically and you draw a replacement.', 'Winning hands score <b>fan</b> (points). For example: drew it yourself 1, all runs 1, a Dragon set 1, one suit plus honors 3, one suit only 7.', 'You need at least <b>1 fan</b> to win. The result screen shows how you scored.', 'The little corner numbers are gone now. You\'ve got this.'] },
+};
+function maybeNewCard(step, go) {
+  const sv = Save.get(); sv.seen = sv.seen || {};
+  const n = NEW_AT[step];
+  if (!n || sv.seen[step]) return go();
+  const box = $('result');
+  box.className = 'sheet newcard';
+  box.innerHTML = `<h2>${n.h}</h2><div class="eg">${n.eg.map((g) => `<div class="grp">${g.map((k) => tileEl(k).outerHTML).join('')}</div>`).join('')}</div><ul>${n.li.map((x) => `<li>${x}</li>`).join('')}</ul><div class="row2"><button class="ghost" id="newSkip">Skip all tips</button><button class="big" id="newGo">Got it</button></div>`;
+  $('resultBg').classList.add('show');
+  $('newSkip').addEventListener('click', () => { for (let i = 1; i <= 5; i++) sv.seen[i] = true; Save.put(); $('resultBg').classList.remove('show'); box.className = 'sheet'; go(); });
+  $('newGo').addEventListener('click', () => { sv.seen[step] = true; Save.put(); $('resultBg').classList.remove('show'); box.className = 'sheet'; go(); });
+}
+
+// ---------- the game ----------
+const Game = {
+  step: 1, room: null, view: null, sel: null, timer: null, lastEvent: null, transport: null,
+};
+
+// Local transport: the table server runs right here in the page.
+function localTransport(step, seats) {
+  const sv = Save.get();
+  sv.history[step] = sv.history[step] || [];
+  const room = new MJRoom.Room({
+    step, seed: (Date.now() ^ (Math.random() * 1e9)) | 0, seats,
+    assist: { seat: 0, target: target(step), history: sv.history[step] },
+    botMs: Q.has('fast') ? [20, 40] : [650, 1150],
+  });
+  return {
+    room,
+    start(onView) {
+      room.on((ev) => onView(room.view(0), ev));
+      room.startRound();
+      onView(room.view(0), null);
+      this.iv = setInterval(() => room.tick(), 60);
+    },
+    act(a) { const err = room.act(0, a); if (err) console.warn(err); },
+    stop() { clearInterval(this.iv); },
+    knobs() { return room.knobs; },
+  };
+}
+
+// ---------- online ----------
+// The tables server (mahjong/server). Online by default when the game is served from it (or the
+// app sets window.MJ_SERVER); ?server=URL picks one, ?offline forces solo tables.
+const SERVER = Q.has('offline') ? null
+  : (Q.get('server') || (/^https?:$/.test(location.protocol) && location.hostname.endsWith('.workers.dev') ? location.origin : (window.MJ_SERVER || null)));
+const base = () => SERVER.replace(/\/$/, '');
+function myToken() {
+  const sv = Save.get();
+  if (!sv.token) { sv.token = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); Save.put(); }
+  return sv.token;
+}
+async function getJSON(url, opts, ms = 5000) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts)); return await r.json(); } finally { clearTimeout(t); }
+}
+
+// One connection to one table. Reconnects by itself (same seat, via the token) when the line drops.
+// cb: { onLobby(msg), onFail(why) } ; target: { table, code }
+function onlineTransport(step, target, cb) {
+  const sv = Save.get();
+  let ws = null, closed = false, tries = 0, gotAny = false, onView = null;
+  const url = () => base().replace(/^http/, 'ws') + '/table/' + target.table + '?step=' + step + (target.code ? '&code=' + target.code : '');
+  function connect() {
+    ws = new WebSocket(url());
+    const opened = setTimeout(() => { if (!gotAny && ws.readyState !== 1) { closed = true; ws.close(); cb.onFail('timeout'); } }, 6000);
+    ws.onopen = () => { tries = 0; ws.send(JSON.stringify({ t: 'hello', token: myToken(), name: sv.name || 'You', color: '#e2674f', history: sv.history[step] || [] })); };
+    ws.onmessage = (e) => {
+      clearTimeout(opened);
+      gotAny = true;
+      $('reconnecting').hidden = true;
+      const m = JSON.parse(e.data);
+      if (m.t === 'lobby') cb.onLobby(m);
+      else if (m.t === 'view') { if (!$('table').classList.contains('show')) show('table'); onView(m.v, m.ev && m.ev.type === 'rejoin' ? null : m.ev); }
+      else if (m.t === 'full') { closed = true; cb.onFail('full'); }
+      else if (m.t === 'error') console.warn(m.error);
+    };
+    ws.onclose = () => {
+      clearTimeout(opened);
+      if (closed) return;
+      if (!gotAny) { closed = true; cb.onFail('unreachable'); return; }
+      if (tries >= 8) { closed = true; $('reconnecting').hidden = true; cb.onFail('lost'); return; }
+      $('reconnecting').hidden = false;
+      setTimeout(connect, Math.min(8000, 700 * 2 ** tries++));
+    };
+  }
+  // phones drop sockets when the app is backgrounded: reconnect right away on return
+  const vis = () => { if (document.visibilityState === 'visible' && ws && ws.readyState > 1 && !closed) { tries = 0; connect(); } };
+  document.addEventListener('visibilitychange', vis);
+  return {
+    online: true,
+    start(fn) { onView = fn; connect(); },
+    act(a) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'act', a })); },
+    startFriends() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'start' })); },
+    stop() { closed = true; document.removeEventListener('visibilitychange', vis); if (ws) ws.close(); },
+    drop() { if (ws) ws.close(); }, // tests: simulate a dropped connection
+    knobs() { return null; },
+  };
+}
+
+function drawSeats(players, friendly) {
+  const box = $('seats4'); box.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const pl = players[i];
+    const d = document.createElement('div'); d.className = 'seat4' + (pl ? ' in' : '');
+    d.innerHTML = '<div class="av"></div><div class="nm">&nbsp;</div>';
+    if (pl) { d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; }
+    else if (friendly) d.querySelector('.nm').textContent = 'open seat';
+    box.appendChild(d);
+  }
+}
+function enterOnline(step, target, friendly) {
+  Game.step = step;
+  show('finding');
+  $('findingTitle').textContent = friendly ? 'Friend table' : 'Finding a table…';
+  $('friendBox').hidden = !friendly;
+  $('friendLeave').hidden = !friendly;
+  $('friendStart').hidden = true;
+  $('stepName').textContent = 'Table ' + step + ' · ' + MJ.STEPS[step].name;
+  drawSeats([], friendly);
+  if (Game.transport) Game.transport.stop();
+  Game.sel = null;
+  const t = onlineTransport(step, target, {
+    onLobby(m) {
+      drawSeats(m.players, friendly);
+      if (friendly) {
+        $('friendCode').textContent = m.code;
+        $('friendStart').hidden = !m.host;
+        $('friendWait').textContent = m.host ? 'Send the code to friends. Start when you\u2019re ready: bots take any open seats.' : 'Waiting for the host to start\u2026';
+      }
+    },
+    onFail(why) {
+      if (Game.transport !== t) return;
+      Game.transport = null;
+      $('friendBox').hidden = true;
+      if (friendly) { renderLadder(); show('ladder'); toast(why === 'full' ? 'That table is full or already playing.' : 'Couldn\u2019t reach the friend table. Check your connection.'); return; }
+      if (why === 'lost') { toast('Connection lost. Moved you to a new table.'); }
+      localTable(step); // the server can't be reached: play a solo table instead
+    },
+  });
+  Game.transport = t;
+  t.start(onView);
+}
+async function findOnline(step) {
+  try {
+    const r = await getJSON(base() + '/match?step=' + step);
+    enterOnline(step, { table: r.table }, false);
+  } catch (e) { localTable(step); }
+}
+async function createFriends(step) {
+  try { const r = await getJSON(base() + '/friends?step=' + step, { method: 'POST' }); $('resultBg').classList.remove('show'); enterOnline(r.step, { table: r.table, code: r.code }, true); }
+  catch (e) { toast('Couldn\u2019t start a friend table. Check your connection.'); }
+}
+async function joinFriends(code) {
+  code = String(code || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{5}$/.test(code)) { toast('Codes are 5 letters and numbers.'); return; }
+  try {
+    const r = await getJSON(base() + '/friends/' + code);
+    if (r.error) { toast('No table with that code.'); return; }
+    $('resultBg').classList.remove('show');
+    enterOnline(r.step, { table: r.table, code: r.code }, true);
+  } catch (e) { toast('Couldn\u2019t reach the friend table. Check your connection.'); }
+}
+function friendsSheet() {
+  const sv = Save.get();
+  const box = $('result');
+  box.className = 'sheet newcard';
+  const steps = [1, 2, 3, 4, 5].filter((i) => i <= sv.unlocked || DEV);
+  box.innerHTML = `<h2>Play with friends</h2>
+    <p class="sub">Start a table and send the code, or type a friend's code.</p>
+    <div class="fsec"><b>Start a table at:</b><div class="fsteps">${steps.map((i) => `<button class="ghost" data-step="${i}">${i} · ${MJ.STEPS[i].name}</button>`).join('')}</div></div>
+    <div class="fsec"><b>Join with a code:</b><div class="fjoin"><input id="codeIn" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCDE"><button class="big" id="codeGo">Join</button></div></div>
+    <button class="ghost" id="fClose">Close</button>`;
+  $('resultBg').classList.add('show');
+  for (const b of box.querySelectorAll('[data-step]')) b.addEventListener('click', () => createFriends(+b.dataset.step));
+  $('codeGo').addEventListener('click', () => joinFriends($('codeIn').value));
+  $('codeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinFriends($('codeIn').value); });
+  $('fClose').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 3500);
+}
+
+function findTable(step) {
+  if (!Q.has('fast') && NEW_AT[step] && !(Save.get().seen || {})[step]) { renderLadder(); show('ladder'); return maybeNewCard(step, () => findTable(step)); }
+  if (SERVER) return findOnline(step);
+  localTable(step);
+}
+function localTable(step) {
+  Game.step = step;
+  const sv = Save.get();
+  const me = { name: sv.name || 'You', color: '#e2674f' };
+  const bots = MJRoom.pickBots((Date.now() / 1000) | 0, 3, [me.name]);
+  const seats = [me].concat(bots);
+  show('finding');
+  $('findingTitle').textContent = 'Finding a table…';
+  const box = $('seats4'); box.innerHTML = '';
+  const els = seats.map(() => { const d = document.createElement('div'); d.className = 'seat4'; d.innerHTML = '<div class="av"></div><div class="nm">&nbsp;</div>'; box.appendChild(d); return d; });
+  const fill = (i) => { const d = els[i]; d.classList.add('in'); const av = d.querySelector('.av'); av.style.background = seats[i].color; av.textContent = seats[i].name[0]; d.querySelector('.nm').textContent = seats[i].name; Sound.clack(1.3); };
+  fill(0);
+  const delays = DEV || Q.has('fast') ? [60, 120, 180] : [700 + Math.random() * 500, 1300 + Math.random() * 700, 2000 + Math.random() * 900];
+  delays.forEach((ms, i) => setTimeout(() => fill(i + 1), ms));
+  setTimeout(() => { $('findingTitle').textContent = 'Table ready!'; }, delays[2] + 50);
+  setTimeout(() => startTable(step, seats), delays[2] + (DEV || Q.has('fast') ? 100 : 650));
+}
+
+function startTable(step, seats) {
+  if (Game.transport) Game.transport.stop();
+  Game.sel = null;
+  Game.transport = localTransport(step, seats);
+  $('stepName').textContent = 'Table ' + step + ' · ' + MJ.STEPS[step].name;
+  show('table');
+  Game.transport.start(onView);
+}
+
+// ---- motion: tiles travel from where they were to where they land ----
+const Motion = {
+  off: () => Q.has('fast') || matchMedia('(prefers-reduced-motion: reduce)').matches,
+  center: (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }),
+  rect: (el) => (el ? unzoom(el.getBoundingClientRect()) : null),
+  // move el from the point `from` (unzoomed px) to where it sits now
+  fly(el, from, ms = 320, scale = 1) {
+    if (!el || !from || !el.animate) return;
+    const to = Motion.center(Motion.rect(el));
+    const dx = from.x - to.x, dy = from.y - to.y;
+    if (Math.abs(dx) + Math.abs(dy) < 4) return;
+    el.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0.85 },
+      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+    ], { duration: ms, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  },
+  // where things are before the screen changes
+  before(v, ev) {
+    const out = {};
+    const last = document.querySelector('.pond .tile.lastd');
+    if (last) out.lastd = Motion.center(Motion.rect(last));
+    if (ev && ev.type === 'discard' && v) {
+      if (ev.p === v.you) {
+        const sel = document.querySelector('#hand .tile.sel') || [...document.querySelectorAll('#hand .tile')].find((t) => t.dataset.k == ev.k);
+        if (sel) out.from = Motion.center(Motion.rect(sel));
+      } else {
+        const box = $(posOf(v, ev.p)).querySelector('.backs') || $(posOf(v, ev.p));
+        out.from = Motion.center(Motion.rect(box));
+      }
+    }
+    return out;
+  },
+  after(prev, v, ev, was) {
+    if (!ev || Motion.off()) return;
+    if (ev.type === 'discard') {
+      const pond = $('d' + ((ev.p - v.you + 4) % 4));
+      Motion.fly(pond.lastElementChild, was.from, 300, ev.p === v.you ? 1.4 : 0.8);
+    }
+    const res = ev.resolved;
+    if (res && ['pong', 'pung', 'chow', 'kong'].includes(res.type) && was.lastd) {
+      const target = res.p === v.you ? $('myMelds').querySelector('.meld:last-of-type') : $(posOf(v, res.p)).querySelector('.melds .meld:last-of-type');
+      Motion.fly(target, was.lastd, 380);
+    }
+    // my draw: the new tile comes in from the wall in the middle
+    if (v.turn === v.you && v.drawn != null && prev && (prev.turn !== v.you || prev.drawn == null || prev.hand.length < v.hand.length)) {
+      const d = document.querySelector('#hand .tile.drawn');
+      Motion.fly(d, Motion.center(Motion.rect($('hub'))), 360, 0.6);
+    }
+  },
+};
+
+function onView(v, ev) {
+  const prev = Game.view;
+  const was = Motion.off() ? {} : Motion.before(prev, ev);
+  Game.view = v;
+  if (ev && ev.type === 'seat') toast(`${ev.left} left the table. ${ev.joined} sat down.`);
+  if (ev) {
+    if (ev.type === 'discard') Sound.clack(1);
+    const res = ev.resolved;
+    if (res && res.type !== 'next') callout(res.p, res.type === 'win' ? 'Mahjong!' : res.type === 'pung' ? 'Pong!' : res.type[0].toUpperCase() + res.type.slice(1) + '!');
+    if (ev.type === 'win') callout(ev.p, 'Mahjong!');
+    if (ev.type === 'kong') callout(ev.p, 'Kong!');
+    if (ev.over) setTimeout(() => showResult(Game.view), 1100);
+    if (ev.type === 'deal') $('resultBg').classList.remove('show');
+  }
+  render();
+  Motion.after(prev, v, ev, was);
+}
+
+const posOf = (v, p) => ['p0', 'p1', 'p2', 'p3'][(p - v.you + 4) % 4];
+function callout(p, text) {
+  const v = Game.view;
+  const el = unzoom($(posOf(v, p)).getBoundingClientRect());
+  const c = document.createElement('div');
+  c.className = 'callout'; c.textContent = text;
+  c.style.left = Math.min(W() - 90, Math.max(90, el.left + el.width / 2)) + 'px';
+  c.style.top = Math.max(50, el.top + (posOf(v, p) === 'p0' ? -30 : el.height + 24)) + 'px';
+  document.body.appendChild(c);
+  setTimeout(() => c.remove(), 1200);
+  if (text === 'Mahjong!') Sound.chime(); else Sound.clack(0.7);
+}
+
+function playerHTML(v, p, el, side) {
+  const pl = v.players[p];
+  el.innerHTML = '';
+  el.classList.toggle('turn', !['over'].includes(v.phase) && (v.phase === 'turn' ? v.turn === p : v.waitingOn.includes(p) && p !== v.you));
+  const av = document.createElement('div');
+  av.className = 'avatar av'; av.style.background = pl.color; av.textContent = pl.name[0];
+  av.innerHTML += `<span class="wind ${pl.wind === 0 ? 'east' : ''}">${'ESWN'[pl.wind]}</span>`;
+  const meta = document.createElement('div'); meta.className = 'meta';
+  const thinking = v.phase === 'turn' && v.turn === p && p !== v.you ? '<span class="thinking"><i></i><i></i><i></i></span>' : '';
+  meta.innerHTML = `<span class="pname">${escapeHTML(pl.name)}${thinking}</span><span class="pscore">${pl.score >= 0 ? '' : '−'}${Math.abs(pl.score)} pts</span>`;
+  const who = document.createElement('div'); who.className = 'who'; who.style.display = 'flex'; who.style.gap = '8px'; who.style.alignItems = 'center';
+  who.append(av, meta);
+  el.appendChild(who);
+  if (p === v.you) return;
+  const row = document.createElement('div'); row.className = 'row';
+  const backs = document.createElement('div'); backs.className = 'backs';
+  const n = v.hands ? 0 : v.counts[p];
+  for (let i = 0; i < n; i++) backs.appendChild(backEl());
+  if (v.hands) { const open = document.createElement('div'); open.className = 'meld xs'; v.hands[p].forEach((k) => open.appendChild(tileEl(k))); row.appendChild(open); }
+  row.appendChild(backs);
+  const melds = document.createElement('div'); melds.className = 'melds xs';
+  v.melds[p].forEach((m) => melds.appendChild(meldEl(m)));
+  if (v.flowers[p].length) { const f = document.createElement('div'); f.className = 'flowers'; v.flowers[p].forEach((k) => f.appendChild(tileEl(k))); melds.appendChild(f); }
+  el.appendChild(row);
+  el.appendChild(melds);
+}
+const escapeHTML = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function render() {
+  const v = Game.view; if (!v) return;
+  for (let p = 0; p < 4; p++) playerHTML(v, p, $(posOf(v, p)), posOf(v, p));
+  // ponds
+  for (let p = 0; p < 4; p++) {
+    const box = $('d' + ((p - v.you + 4) % 4)); box.innerHTML = '';
+    v.discards[p].forEach((k, i) => {
+      const isLast = v.last && v.last.from === p && i === v.discards[p].length - 1 && v.phase === 'claim';
+      box.appendChild(tileEl(k, isLast ? 'lastd' : ''));
+    });
+  }
+  $('hub').innerHTML = `<b>${MJ.WIND_NAMES[v.roundWind]} round</b>${v.wall} tiles left`;
+  // my melds
+  const mm = $('myMelds'); mm.innerHTML = '';
+  v.melds[v.you].forEach((m) => mm.appendChild(meldEl(m)));
+  if (v.flowers[v.you].length) { const f = document.createElement('div'); f.className = 'meld'; v.flowers[v.you].forEach((k) => f.appendChild(tileEl(k))); mm.appendChild(f); }
+  renderHand(v);
+  renderActions(v);
+  renderCoach(v);
+  if (DEV) renderDev(v);
+}
+
+function sizeTiles(v) {
+  const meldTiles = v.melds[v.you].reduce((a, m) => a + (m.type === 'kong' ? 4 : 3), 0) + v.flowers[v.you].length;
+  const avail = W() - 90 - meldTiles * 31 - v.melds[v.you].length * 6 - 40;
+  const tw = Math.max(30, Math.min(62, Math.floor(avail / (v.hand.length + 0.6) - 3), Math.floor(H() * 0.17)));
+  document.documentElement.style.setProperty('--tw', tw + 'px');
+}
+
+function myTurnToDiscard(v) { return v.phase === 'turn' && v.turn === v.you && v.options.some((o) => o.type === 'discard'); }
+
+function renderHand(v) {
+  sizeTiles(v);
+  const box = $('hand'); box.innerHTML = '';
+  const hand = v.hand.slice();
+  let drawnK = null;
+  if (v.drawn != null) { hand.splice(hand.lastIndexOf(v.drawn), 1); drawnK = v.drawn; }
+  const ordered = hand.map((k) => ({ k, drawn: false })).concat(drawnK != null ? [{ k: drawnK, drawn: true }] : []);
+  const canDiscard = myTurnToDiscard(v);
+  box.classList.toggle('wait', !canDiscard);
+  const tip = canDiscard && Save.get().hints && Game.step <= 3 ? bestDiscard(v) : null;
+  let tipShown = false;
+  ordered.forEach((t, i) => {
+    const el = tileEl(t.k, (t.drawn ? 'drawn ' : '') + (Game.sel === i ? 'sel ' : ''));
+    if (tip === t.k && !tipShown) { el.classList.add('tip'); tipShown = true; }
+    if (v.phase === 'claim' && v.last && v.options.length) {
+      const k = v.last.k;
+      const useful = v.options.some((o) => o.type === 'pong' || o.type === 'kong') ? t.k === k : v.options.some((o) => o.type === 'chow' && t.k >= o.k && t.k <= o.k + 2 && t.k !== k);
+      if (!useful) el.classList.add('dim');
+    }
+    el.addEventListener('click', () => onTileTap(i, t.k));
+    box.appendChild(el);
+  });
+}
+
+function onTileTap(i, k) {
+  const v = Game.view;
+  if (!myTurnToDiscard(v)) return;
+  if (Game.sel === i) { Game.sel = null; Game.transport.act({ type: 'discard', k }); return; }
+  Game.sel = i; Sound.clack(1.6); render();
+}
+
+function bestDiscard(v) {
+  // Use the bots' own judgement on my hand (a pretend state with just what I can see).
+  const s = fakeState(v);
+  return MJBots.rankDiscards(s, v.you)[0].k;
+}
+function fakeState(v) {
+  return { step: v.step, hands: [0, 1, 2, 3].map((p) => (p === v.you ? v.hand : [])), melds: v.melds, discards: v.discards, flowers: v.flowers };
+}
+
+function renderActions(v) {
+  const box = $('acts'); box.innerHTML = '';
+  const opts = v.options.filter((o) => o.type !== 'discard');
+  if (!opts.length) return;
+  const order = { win: 0, kong: 1, pong: 2, chow: 3, pass: 4 };
+  opts.sort((a, b) => order[a.type] - order[b.type]);
+  for (const o of opts) {
+    const b = document.createElement('button');
+    b.className = 'act ' + o.type;
+    if (o.type === 'win') b.textContent = 'Mahjong!';
+    else if (o.type === 'pass') b.textContent = v.phase === 'claim' ? 'Pass' : 'Skip';
+    else if (o.type === 'chow') b.innerHTML = 'Chow ' + tilesHTML([o.k, o.k + 1, o.k + 2]);
+    else if (o.type === 'pong') b.innerHTML = 'Pong ' + tilesHTML([v.last.k, v.last.k, v.last.k]);
+    else if (o.type === 'kong') b.innerHTML = 'Kong ' + tilesHTML([o.k != null ? o.k : v.last.k]);
+    b.addEventListener('click', () => { Game.sel = null; Game.transport.act(o); });
+    box.appendChild(b);
+  }
+}
+
+// Plain-language help for the step you're on.
+function renderCoach(v) {
+  const c = $('coach');
+  const msg = coachText(v);
+  c.hidden = !msg;
+  if (msg) c.innerHTML = msg;
+}
+function waitsFor(v) {
+  const cfg = MJ.STEPS[v.step];
+  const c = MJ.counts(v.hand);
+  const n = cfg.sets - v.melds[v.you].length;
+  const out = [];
+  for (const k of MJ.kindsFor(cfg)) { c[k]++; if (MJ.shanten(c, n, cfg.runs, false) === -1) out.push(k); c[k]--; }
+  return out;
+}
+function coachText(v) {
+  if (!Save.get().hints || v.phase === 'over') return '';
+  const step = v.step;
+  const opts = v.options;
+  if (opts.some((o) => o.type === 'win')) return '🎉 Your hand is complete. Tap <b>Mahjong!</b>';
+  if (v.phase === 'claim' && opts.length) {
+    const k = v.last.k;
+    if (opts.some((o) => o.type === 'kong')) return `${tilesHTML([k])} makes four of a kind. <b>Kong</b> it, or Pass.`;
+    if (opts.some((o) => o.type === 'pong')) return `Grab ${tilesHTML([k])}? <b>Pong</b> makes three of a kind, then you throw a tile.`;
+    if (opts.some((o) => o.type === 'chow')) return `${tilesHTML([k])} fits a run. <b>Chow</b> takes it (only from the player on your left).`;
+  }
+  if (myTurnToDiscard(v)) {
+    const cfg = MJ.STEPS[step];
+    const c = MJ.counts(v.hand);
+    const n = cfg.sets - v.melds[v.you].length;
+    if (step <= 3) {
+      const tip = bestDiscard(v);
+      c[tip]--;
+      const sh = MJ.shanten(c, n, cfg.runs, false);
+      c[tip]++;
+      if (sh === 0) return `Throw the glowing tile and you're <b>one tile from winning</b>.`;
+      if (v.round === 0 && v.discards[v.you].length < 2) return step === 1 ? 'Tap a tile twice to throw it. Keep tiles that match; throw the loners. The glowing tile is a good throw.' : 'Tap a tile twice to throw it. The glowing tile is a good throw.';
+      return '';
+    }
+    return '';
+  }
+  if (v.phase === 'turn' && v.turn !== v.you) {
+    const w = v.hand.length % 3 === 1 ? waitsFor(v) : [];
+    if (w.length) return `Ready! You win with ${tilesHTML(w.slice(0, 6))}`;
+  }
+  return '';
+}
+
+// ---------- result ----------
+function groupsFor(v, p) {
+  const cfg = MJ.STEPS[v.step];
+  const c = MJ.counts(v.hands[p]);
+  const ds = MJ.decompositions(c, cfg.sets - v.melds[p].length, cfg.runs);
+  if (!ds.length) return [v.hands[p]];
+  const d = ds[0];
+  return d.sets.map((x) => (x.type === 'chow' ? [x.k, x.k + 1, x.k + 2] : [x.k, x.k, x.k])).concat([[d.pair, d.pair]]);
+}
+function showResult(v) {
+  if (v.phase !== 'over') return;
+  const r = v.result;
+  const sv = Save.get();
+  const step = v.step;
+  sv.played[step] = (sv.played[step] || 0) + 1;
+  if (Game.transport && Game.transport.online) (sv.history[step] = sv.history[step] || []).push(r.winner === v.you ? 1 : 0);
+  const hist = sv.history[step];
+  if (hist && hist.length > 20) hist.splice(0, hist.length - 20); // trimmed in place: the local table holds this array
+  let prog = '';
+  if (r.winner === v.you) {
+    sv.wins[step] = (sv.wins[step] || 0) + 1;
+    if (step < 5 && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; prog = `🔓 Table ${step + 1}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; }
+  }
+  if (!prog && step < 5) { const w = Math.min(sv.wins[step] || 0, WINS_TO_UNLOCK); prog = w >= WINS_TO_UNLOCK ? '★★★ Table cleared' : '★'.repeat(w) + '☆'.repeat(WINS_TO_UNLOCK - w) + ` win ${WINS_TO_UNLOCK - w} more to open the next table`; }
+  Save.put();
+  const box = $('result');
+  box.className = 'sheet';
+  let html = '';
+  if (r.winner === null) html += `<h2>Out of tiles</h2><p class="sub">Nobody finished this time.</p>`;
+  else {
+    const name = r.winner === v.you ? 'You' : escapeHTML(v.players[r.winner].name);
+    html += `<h2>${r.winner === v.you ? 'You won! 🎉' : name + ' won'}</h2>`;
+    html += `<p class="sub">${r.selfDraw ? (r.winner === v.you ? 'You drew the winning tile yourself' : 'Drew the winning tile themselves') : (r.winner === v.you ? 'You won' : 'Won') + ' on ' + escapeHTML(r.from === v.you ? 'your' : v.players[r.from].name + "'s") + ' discard'}</p>`;
+    html += '<div class="winhand" id="winhand"></div>';
+    if (r.items && r.items.length) html += '<div class="fanlist">' + r.items.map((x) => `<span>${escapeHTML(x[0])}</span><span class="f">${x[1]} fan</span>`).join('') + `<span><b>Total</b></span><span class="f"><b>${r.fan} fan</b></span></div>`;
+  }
+  html += '<div class="scores">' + v.players.map((pl, i) => { const d = r.pay ? r.pay[i] : 0; return `<span>${escapeHTML(i === v.you ? 'You' : pl.name)} <span class="d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + -d : '±0'}</span></span>`; }).join('') + '</div>';
+  if (prog) html += `<div class="prog">${prog}</div>`;
+  html += `<div class="row2"><button class="ghost" id="resLeave">Leave table</button><button class="big" id="resNext">Next round</button></div>`;
+  box.innerHTML = html;
+  if (r.winner !== null) {
+    const wh = $('winhand');
+    const groups = groupsFor(v, r.winner);
+    let marked = false;
+    groups.forEach((g) => { const e = document.createElement('div'); e.className = 'grp'; g.forEach((k) => { const t = tileEl(k); if (!marked && k === r.tile) { t.classList.add('won'); marked = true; } e.appendChild(t); }); wh.appendChild(e); });
+    v.melds[r.winner].forEach((m) => { const e = meldEl(m); e.classList.add('grp'); wh.appendChild(e); });
+    if (v.flowers[r.winner].length) { const e = document.createElement('div'); e.className = 'grp'; v.flowers[r.winner].forEach((k) => e.appendChild(tileEl(k))); wh.appendChild(e); }    wh.querySelectorAll('.tile').forEach((t, i) => t.style.setProperty('--i', i));
+  }
+  $('resNext').addEventListener('click', () => { $('resultBg').classList.remove('show'); Game.transport.act({ type: 'next' }); });
+  $('resLeave').addEventListener('click', leaveTable);
+  $('resultBg').classList.add('show');
+}
+function leaveTable() {
+  $('friendBox').hidden = true; $('friendLeave').hidden = true; $('friendStart').hidden = true;
+  if (Game.transport) Game.transport.stop();
+  Game.transport = null;
+  $('resultBg').classList.remove('show');
+  renderLadder(); show('ladder');
+}
+
+// ---------- dev panel: tune the target win rate ----------
+function renderDev(v) {
+  const d = $('dev'); d.hidden = false;
+  const k = Game.transport && Game.transport.knobs();
+  const h = Save.get().history[v.step] || [];
+  if (!d.dataset.built) {
+    d.dataset.built = 1;
+    d.innerHTML = `<div>target win <input type="range" min="0.1" max="0.9" step="0.05" id="devT"> <span id="devTv"></span></div><div id="devK"></div><button id="devReset" style="color:#000">reset save</button>`;
+    $('devT').addEventListener('input', (e) => { Save.get().targets[Game.step] = +e.target.value; Save.put(); $('devTv').textContent = e.target.value; });
+    $('devReset').addEventListener('click', () => { localStorage.removeItem(Save.key); location.reload(); });
+  }
+  $('devT').value = target(v.step); $('devTv').textContent = target(v.step);
+  const wins = h.reduce((a, x) => a + x, 0);
+  $('devK').textContent = `history ${wins}/${h.length} won` + (k ? ` · tilt ${k.tilt.toFixed(2)} hold ${k.holdBack.toFixed(2)} feed ${k.feed.toFixed(2)} luck ${k.luck.toFixed(2)} skill ${k.skill.toFixed(2)}` : '');
+}
+
+// ---------- wiring ----------
+[27, 31, 4, 14].forEach((k) => $('fanrow').appendChild(tileEl(k)));
+// For people who already play: no intro, every table open, no what's-new cards.
+$('knowBtn').addEventListener('click', () => {
+  const sv = Save.get();
+  sv.introDone = true; sv.unlocked = 5; sv.seen = { 1: true, 2: true, 3: true, 4: true, 5: true };
+  Save.put(); renderLadder(); show('ladder');
+});
+$('tipsBtn').addEventListener('click', () => { const sv = Save.get(); sv.hints = !sv.hints; Save.put(); renderLadder(); });
+$('playBtn').addEventListener('click', () => { if (!Save.get().introDone && !DEV) Intro.open(0); else { renderLadder(); show('ladder'); } });
+$('howBtn').addEventListener('click', () => Intro.open(0));
+$('friendsBtn').hidden = !SERVER;
+$('friendLeave').addEventListener('click', leaveTable);
+$('friendsBtn').addEventListener('click', friendsSheet);
+$('friendStart').addEventListener('click', () => Game.transport && Game.transport.startFriends && Game.transport.startFriends());
+$('friendCopy').addEventListener('click', () => { const c = $('friendCode').textContent; try { navigator.clipboard.writeText('Join my Mahjong Night table! Code: ' + c + (location.origin.startsWith('http') ? '  ' + location.origin : '')).then(() => toast('Copied'), () => toast('Code: ' + c)); } catch (e) { toast('Code: ' + c); } });
+$('introSkip').addEventListener('click', () => Intro.finish(false));
+$('introBack').addEventListener('click', () => { if (Intro.i) { Intro.i--; Intro.render(); } });
+$('introNext').addEventListener('click', () => { if (Intro.i === LESSONS.length - 1) Intro.finish(true); else { Intro.i++; Intro.render(); } });
+$('ladderBack').addEventListener('click', () => show('title'));
+$('tableBack').addEventListener('click', leaveTable);
+addEventListener('resize', () => { applyScale(); render(); });
+window.__mj = { Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER };
+</script>
+</body>
+</html>
