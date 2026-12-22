@@ -323,6 +323,7 @@ new ResizeObserver(() => { View.layout($('sea'), $('stage')); if (!$('coast').hi
 /* A new version of the page must not cost anyone their match. */
 function boot(d) {
   track('app_open', { firstBoot: !localStorage.getItem('wrackline.coast') && !localStorage.getItem('wrackline.runs') });
+  if (d && d.run && d.run.s) saved = d.run; // the browser can lag behind on what was just stored
   if (d && d.run && saved) { startRun(saved); requestAnimationFrame(tick); return; }
   if (d && d.s && d.s.v === 1) { d.s.v = 2; d.s.rules = Object.assign({}, Sim.RULES); d.s.tide.rip = 0; d.s.gull = null; d.beach = null; } // saved before beaches had rules
   if (d && typeof d.beach === 'number') d.beachId = Sim.COAST.filter(c => !c.boss)[d.beach]?.id; // saved before bosses joined the coast
@@ -331,7 +332,7 @@ function boot(d) {
   requestAnimationFrame(tick);
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => (mode === 'play' && s.run ? (keepRun(), { run: true }) : mode === 'play' && !s.over ? { s, foe, rival: rival.id === 'bot' ? rival : rival.id, beachId: beach === null ? null : Sim.COAST[beach].id, day } : {}));
+if (hot && hot.snapshot) hot.snapshot(() => (mode === 'play' && s.run ? (keepRun(), { run: saved }) : mode === 'play' && !s.over ? { s, foe, rival: rival.id === 'bot' ? rival : rival.id, beachId: beach === null ? null : Sim.COAST[beach].id, day } : {}));
 window.Wrackline = { get s() { return s; }, get mode() { return mode; }, set speed(v) { speed = v; } };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
 }
