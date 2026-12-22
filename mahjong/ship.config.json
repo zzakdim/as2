@@ -37,7 +37,24 @@
   "privacy": {
     "tracking": false,
     "trackingDomains": [],
-    "collected": [],
+    "collected": [
+      {
+        "type": "ProductInteraction",
+        "purposes": [
+          "Analytics"
+        ],
+        "linked": false,
+        "tracking": false
+      },
+      {
+        "type": "DeviceID",
+        "purposes": [
+          "Analytics"
+        ],
+        "linked": false,
+        "tracking": false
+      }
+    ],
     "apis": [
       {
         "type": "UserDefaults",

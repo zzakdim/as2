@@ -25,8 +25,11 @@ shipping kit as Pup Blast (`../shipping-kit/README.md`): `npm run ship` builds, 
    `ADMOB_INTERSTITIAL_UNIT`. Without it, builds use Google's test ad.
 3. In Xcode once: Signing & Capabilities → team, **+ In-App Purchase**. Then `npm run iaps` (creates Remove Ads).
 4. Merge the site PR so the privacy and support URLs work.
-5. App Privacy in App Store Connect: same answers as the other AdMob games (from AdMob's privacy manifest), no tracking.
-6. Play the TestFlight build on a real iPhone, record the review video, then go through
+5. App Privacy in App Store Connect: same answers as the other AdMob games (from AdMob's privacy manifest), plus our
+   anonymous stats (Product Interaction + Device ID, analytics, not linked, not tracking).
+6. Redeploy the `game-stats` Worker so its `APPS` includes `mahjongnight` (already in `analytics/worker/wrangler.toml`);
+   until then the app's stats are refused, harmlessly.
+7. Play the TestFlight build on a real iPhone, record the review video, then go through
    `../shipping-kit/SUBMISSION_CHECKLIST.md` and give the yes.
 
 ## Open calls (made overnight, easy to change)
