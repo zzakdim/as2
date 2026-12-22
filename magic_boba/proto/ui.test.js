@@ -529,6 +529,83 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     assert.deepStrictEqual(w.errors, []);
     await w.context().close();
   }
+  // ---------------------------------------------------------------------------------------
+  // Recipe book: drinks collected as you make them, shown in the café book.
+  {
+    const r = await open({ save: { ...owned, coins: 100, tutorials: allTips } });
+    await step('recipe book: filling cups collects their drinks, with coins and a line on the win card', async () => {
+      await r.evaluate(() => { closeScreens(); load(0); }); await r.waitForTimeout(900);
+      await solveCurrent(r);
+      const got = await r.evaluate(() => Save.get().recipes);
+      assert.deepStrictEqual(Object.keys(got).sort(), ['classic:G', 'classic:M', 'classic:T'], 'level 1 fills mango, matcha and taro cups');
+      assert.match(await r.textContent('#winRecipes'), /^📖 New recipes: .*Mango Sunshine/);
+      const coins = await r.evaluate(() => Save.get().coins);
+      await r.evaluate(() => $('winNext').click()); await r.waitForTimeout(500);
+      // replaying adds to the count but pays nothing new
+      await r.evaluate(() => { closeScreens(); load(0); }); await r.waitForTimeout(900);
+      await solveCurrent(r);
+      assert.strictEqual(await r.textContent('#winRecipes'), '', 'nothing new the second time');
+      assert.strictEqual(await r.evaluate(() => Save.get().recipes['classic:G']), 2);
+      const paid = await r.evaluate(() => Save.get().coins) - coins;
+      assert.ok(paid < 60, 'no recipe coins on a replay: ' + paid);
+    });
+    await step('recipe book: customer drinks count too (pearls, soda, layered)', async () => {
+      await r.evaluate(() => $('winNext').click()); await r.waitForTimeout(500);
+      const i = await r.evaluate(() => LEVELS.findIndex((l) => l.mode === 'orders' && l.orders.includes('BBTT')));
+      await r.evaluate((i) => { closeScreens(); load(i); }, i); await r.waitForTimeout(900);
+      await solveCurrent(r);
+      const got = await r.evaluate(() => Save.get().recipes);
+      assert.ok(got['layer:B'] >= 1, 'blueberry layered drink: ' + JSON.stringify(got));
+      assert.strictEqual(await r.evaluate(() => BobaRecipes.classify('PTTT').id), 'pearl:T');
+      assert.strictEqual(await r.evaluate(() => BobaRecipes.classify('MMFF').id), 'fizz:M');
+    });
+    await step('recipe book: badge on the Book tile, a Recipes tab with collected and locked cards, badge cleared once seen', async () => {
+      await r.evaluate(() => $('winNext').click()); await r.waitForTimeout(500);
+      await r.evaluate(() => { closeScreens(); showScreen('titleScreen'); });
+      const n = await r.evaluate(() => Object.keys(Save.get().recipes).length);
+      assert.ok(await r.isVisible('#guestBadge'));
+      assert.ok(+(await r.textContent('#guestBadge')) >= n);
+      await r.click('#guestBtn'); await r.waitForTimeout(300);
+      assert.ok(await r.isVisible('#tabRecipes'));
+      assert.strictEqual(await r.textContent('#recipeTabBadge'), String(n));
+      await r.click('#tabRecipes'); await r.waitForTimeout(300);
+      assert.strictEqual(await r.locator('#recipeList .rcard:not(.locked)').count(), n);
+      assert.strictEqual(await r.locator('#recipeList .rcard').count(), 36, 'out of season: the nine café pages only');
+      assert.match(await r.locator('#recipeList .rcard.locked').first().getAttribute('aria-label'), /^Not made yet\./);
+      assert.ok(await r.isHidden('#recipeTabBadge'));
+      assert.match(await r.textContent('#guestTotal'), new RegExp(`^${n} / 36 recipes`));
+      await r.click('#tabGuests'); await r.waitForTimeout(200);
+      assert.ok(await r.isVisible('#guestList'));
+      assert.match(await r.textContent('#guestTotal'), /met$/);
+    });
+    await step('recipe book: a full page pays a bonus, a full book places the head brewer trophy', async () => {
+      const res = await r.evaluate(() => {
+        const sv = Save.get(); sv.recipes = {};
+        for (const x of BobaRecipes.ALL) if (!x.winter && x.id !== 'layer:W') sv.recipes[x.id] = 1;
+        Save.write(); const before = sv.coins;
+        bookServe('WWKK');
+        return { paid: Save.get().coins - before, trophy: Save.get().owned.decor.includes('trophy'), placed: Save.get().placed.includes('trophy') };
+      });
+      assert.deepStrictEqual(res, { paid: 45, trophy: true, placed: true });
+    });
+    await step('recipe book: a save keeps known recipes only, and iCloud merges the books', async () => {
+      await r.evaluate(() => localStorage.setItem('boba.save.v1', JSON.stringify({ v: 1, wins: 1, recipes: { 'classic:T': 3, 'bogus:X': 4, 'pearl:M': -2 }, recipesSeen: 9 })));
+      await r.reload(); await r.waitForTimeout(400);
+      assert.deepStrictEqual(await r.evaluate(() => [Save.get().recipes, Save.get().recipesSeen]), [{ 'classic:T': 3 }, 1]);
+      await r.evaluate(() => Save.merge({ v: 1, wins: 0, recipes: { 'classic:T': 1, 'fizz:B': 2 } }));
+      assert.deepStrictEqual(await r.evaluate(() => Save.get().recipes), { 'classic:T': 3, 'fizz:B': 2 });
+      // two half books that make a whole one between them bring the trophy
+      const half = await r.evaluate(() => {
+        const ids = BobaRecipes.ALL.filter((x) => !x.winter).map((x) => x.id);
+        const sv = Save.get(); sv.recipes = Object.fromEntries(ids.slice(0, 18).map((k) => [k, 1])); sv.owned.decor = sv.owned.decor.filter((d) => d !== 'trophy'); Save.write();
+        BobaNative.cloudSave({ v: 1, wins: 0, recipes: Object.fromEntries(ids.slice(18).map((k) => [k, 1])) });
+        return [Object.keys(Save.get().recipes).length, Save.get().owned.decor.includes('trophy')];
+      });
+      assert.deepStrictEqual(half, [36, true]);
+    });
+    assert.deepStrictEqual(r.errors, []);
+    await r.context().close();
+  }
   await browser.close();
   console.log(`${passed} UI checks passed`);
 })().catch((e) => { console.error(e); process.exit(1); });
