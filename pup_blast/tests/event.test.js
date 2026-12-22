@@ -102,3 +102,9 @@ test('the Kennel shows Flurry while the event is on or once she is yours', () =>
   assert.strictEqual(Event.pupVisible(flurry, s, at(2027, 3, 1)), true);
   assert.strictEqual(Event.pupVisible(Pups.BY_ID.mochi, s, at(2027, 3, 1)), true);
 });
+
+test('the event link has something to show before the teaser: the next event, as "soon"', () => {
+  assert.strictEqual(Event.current(at(2026, 12, 22)), null);
+  assert.deepStrictEqual(Event.upcoming(at(2026, 12, 22)), { ev: WINTER, phase: 'soon' });
+  assert.strictEqual(Event.upcoming(at(2026, 12, 30, 1)), null); // started: the live card takes over
+});
