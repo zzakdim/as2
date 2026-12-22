@@ -2,3 +2,4 @@ Nyt i Mole Patch:
 
 • Muldvarpehatte: klar alle baner i en have og vind dens hat, ni at samle
 • Fjern reklamer: én betaling fjerner reklamer mellem baner og gør ekstra hints gratis
+• Ugens svære have: en stor 10×10-opgave hver uge, sværere end nogen bane (åbner efter bane 30)

@@ -59,6 +59,13 @@
     return null;
   }
 
+  // The next event that hasn't started yet, shown as 'soon' (for a pupblast://event link before the
+  // teaser days), or null.
+  function upcoming(now) {
+    const next = EVENTS.filter((ev) => startOf(ev.start) > now).sort((a, b) => startOf(a.start) - startOf(b.start))[0];
+    return next ? { ev: next, phase: 'soon' } : null;
+  }
+
   // Whole days (calendar) until the event starts or ends, for "3 days left". The last day counts as 1.
   function daysLeft(ev, now) {
     const s = startOf(ev.start);
@@ -123,7 +130,7 @@
     return !!ev && phase(ev, now, force) !== 'off';
   }
 
-  const Event = { EVENTS, phase, current, daysLeft, record, earn, claimable, nextStep, claim, pupVisible };
+  const Event = { EVENTS, phase, current, upcoming, daysLeft, record, earn, claimable, nextStep, claim, pupVisible };
 
   root.PB = root.PB || {};
   root.PB.Event = Event;

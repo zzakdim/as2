@@ -2,3 +2,4 @@ Novetats de Mole Patch:
 
 • Barrets de talp: acaba tots els nivells d’un jardí per guanyar-ne el barret, nou per col·leccionar
 • Treure anuncis: un sol pagament treu els anuncis entre nivells i fa gratuïtes les pistes extra
+• Jardí difícil setmanal: un gran trencaclosques de 10×10 cada setmana, més difícil que qualsevol nivell (s'obre després del nivell 30)

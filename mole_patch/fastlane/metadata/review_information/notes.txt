@@ -5,6 +5,8 @@
 3. HOW TO ACCESS THE FEATURES: No account or login. Tap Play; Level 1 shows the controls (tap marks a square empty, double-tap digs for a mole). Hint and Sniff out are in the bottom tray. Daily Patch appears on the home screen after Level 2. New in 1.4:
 - Mole hats: clearing every level in a garden earns that garden's hat (cosmetic only, nothing to buy). Settings > Mole hats shows all nine; locked ones say which garden to clear.
 - Remove Ads (in-app purchase, see 7): Settings > Remove Ads, with a Restore button next to it.
+- Weekly Hard Garden (home screen, after Level 30): one big 10x10 puzzle per week, the same for everyone, new every Monday. To reach it quickly, it is the purple button under Daily Patch once Level 30 is cleared.
+- Age screen: on first launch the app asks once "What year were you born?" before any ad loads. Under 13, ads are requested as child-directed (COPPA) and under the age of consent, with family-safe content only. Only the under-13 yes/no is stored, on the device.
 - Settings > Rate Mole Patch, and Apple's rating prompt after a perfect first clear of level 10, 30 or 60.
 Still there from 1.3: Invite a friend (home screen), Settings > Snowy Mole (invite codes), and the private "top X%" ranking.
 

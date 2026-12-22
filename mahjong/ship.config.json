@@ -22,17 +22,29 @@
     "usesNonExemptEncryption": false,
     "statusBar": "light",
     "launchBackground": "#17544a",
-    "gameCenter": false,
+    "gameCenter": true,
     "swiftFiles": [
       "native/ios/ReviewPlugin.swift",
+      "native/ios/GameCenterPlugin.swift",
+      "native/ios/LinksPlugin.swift",
       "native/ios/AppViewController.swift"
     ],
     "admobAppId": "ca-app-pub-3940256099942544~1458002511",
     "skadnetworkFile": "native/ios/skadnetwork-items.plist.xml",
     "languages": [
-      "en"
+      "en",
+      "zh-Hant",
+      "zh-Hans",
+      "ja",
+      "ko",
+      "es",
+      "pt",
+      "de",
+      "fr",
+      "id"
     ],
-    "rootViewController": "AppViewController"
+    "rootViewController": "AppViewController",
+    "urlScheme": "mahjongnight"
   },
   "privacy": {
     "tracking": false,

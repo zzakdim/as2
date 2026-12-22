@@ -2,3 +2,4 @@ Novedades de Mole Patch:
 
 • Sombreros de topo: supera todos los niveles de un jardín y gana su sombrero, nueve para coleccionar
 • Quitar anuncios: un solo pago quita los anuncios entre niveles y hace gratis las pistas extra
+• Jardín difícil semanal: un gran rompecabezas de 10×10 cada semana, más difícil que cualquier nivel (se abre tras el nivel 30)

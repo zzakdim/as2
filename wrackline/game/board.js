@@ -1,0 +1,25 @@
+/* The Tide Run leaderboard. On a shared page everyone who can post keeps one row, their best run.
+   Anywhere else (a file, a page with no storage) `shared` stays false and the game shows this device's runs. */
+(function (root) {
+'use strict';
+let runs = null, id = null, rows = null, state = 'loading', tell = () => {};
+const set = v => { state = v; tell(); };
+const num = (v, max) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
+/* Rows come from other people's browsers, so only known fields in sane sizes get through. */
+const tidy = d => { const v = d.data() || {}; return { me: d.id === id, name: String(v.name || 'someone').slice(0, 16), levels: num(v.levels, 999), secs: num(v.secs, 99999), score: num(v.score, 9999999), hand: (Array.isArray(v.hand) ? v.hand : []).filter(k => Object.hasOwn(Sim.UNITS, k)).slice(0, 5) }; };
+async function open() {
+  const use = root.claude && root.claude.use; if (!use) return set('off');
+  const wait = setTimeout(() => { if (state === 'loading') set('off'); }, 10000);
+  try {
+    const [db, user] = await Promise.all([use('db'), use('user')]); if (!db || !user) return set('off'); id = await user.id(); if (!id) return set('off');
+    runs = db.collection('runs');
+    runs.orderBy('score', 'desc').limit(25).onSnapshot(q => { clearTimeout(wait); rows = q.docs.map(tidy); set('on'); }, () => { clearTimeout(wait); set('off'); });
+  } catch { set('off'); }
+}
+/* Resolves to 'posted', 'kept' when an older run was better, or 'no' when this person cannot post. */
+async function post(run) {
+  if (!runs || !id) return 'no';
+  try { const old = await runs.doc(id).get(); if (old.exists && num(old.data().score, 9999999) >= run.score) return 'kept'; await runs.doc(id).set({ name: run.name, levels: run.levels, secs: run.secs, score: run.score, hand: run.hand, at: new Date().toISOString().slice(0, 10) }); return 'posted'; } catch { return 'no'; }
+}
+root.Board = { open, post, get rows() { return rows; }, get state() { return state; }, onchange(f) { tell = f; } };
+})(window);

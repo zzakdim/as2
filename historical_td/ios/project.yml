@@ -38,6 +38,7 @@ targets:
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UIRequiresFullScreen: true
         UIStatusBarHidden: true
         UIApplicationSceneManifest:
@@ -109,7 +110,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bonepile.muster
-        TARGETED_DEVICE_FAMILY: "1"   # iPhone only for now
+        TARGETED_DEVICE_FAMILY: "1,2"   # iPhone and iPad (the web UI scales up on big screens; see layout() in game/ui.js)
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic

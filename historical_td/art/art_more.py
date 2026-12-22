@@ -92,6 +92,56 @@ def shieldmaiden():
     return s
 
 
+def chieftain():
+    """The Chieftain: a Celtic war-leader with a long spear and a war horn. Red braids,
+    blue woad on the cheeks, a bronze torc and a checked cloak."""
+    s = T("shadow") + shadow() + T("body")
+    # two red braids behind
+    for x0, sg in ((-12, -1), (12, 1)):
+        s += p(f"M{x0},-72 Q{x0 + sg * 14},-56 {x0 + sg * 10},-30 Q{x0 + sg * 8},-24 {x0 + sg * 4},-28 Q{x0 + sg * 8},-50 {x0 - sg * 2},-66 Z", "#c0582a")
+        for yy in (-58, -48, -38):
+            s += f'<path d="M{x0 + sg * (10 + (yy + 58) * 0.05):.0f},{yy} l{sg * 6},3" fill="none" stroke="#8a3a1a" stroke-width="1.6"/>'
+    # checked cloak
+    s += p("M-24,-52 Q-34,-26 -30,-6 L30,-6 Q34,-26 24,-52 Z", "#3f6b3a")
+    for xx in (-20, -8, 4, 16):
+        s += f'<path d="M{xx},-50 L{xx + 2},-8" fill="none" stroke="#c9a54a" stroke-width="2" opacity="0.7"/>'
+    for yy in (-40, -26, -14):
+        s += f'<path d="M-28,{yy} L28,{yy}" fill="none" stroke="#2a4a26" stroke-width="2" opacity="0.7"/>'
+    s += legs("#7a5a3a", "#3a2a1e")
+    # tunic with a woven belt
+    s += p("M-19,-50 L-22,-10 L22,-10 L19,-50 Z", "#b0823e")
+    s += ns("M6,-50 L19,-50 L22,-10 L9,-10 Z", "#8a6328", 0.85)
+    s += p("M-21,-30 L21,-30 L21,-25 L-21,-25 Z", "#5b2f1e", 'stroke-width="2"')
+    for xx in (-15, -7, 1, 9, 17):
+        s += f'<path d="M{xx},-30 l3,5" fill="none" stroke="#e6b845" stroke-width="1.4"/>'
+    # war horn on a cord at the hip
+    s += p("M-26,-22 Q-30,-8 -16,-6 L-14,-10 Q-24,-12 -21,-22 Z", "#efe3c6", 'stroke-width="2"')
+    s += p("M-26,-22 L-20,-23", "none", 'stroke="#b8862a" stroke-width="3"')
+    # long spear held upright
+    s += T("weapon")
+    s += p("M23,-140 L27,-140 L27,4 L23,4 Z", "#7a4a2a", 'stroke-width="2"')
+    s += p("M25,-164 L31,-140 L25,-134 L19,-140 Z", "#d9b36a", 'stroke-width="2.2"')
+    s += p("M21,-138 L29,-138 L29,-134 L21,-134 Z", "#5b2f1e", 'stroke-width="1.6"')
+    s += c(25, -37, 6, "#f1c6a2")
+    s += T("body")
+    # head
+    s += c(0, -72, 22, "#f1c6a2")
+    s += ns("M8,-92 A22,22 0 0 1 21,-62 Q14,-74 8,-92 Z", "#d39d7a", 0.8)
+    s += eyes(-71, dx=7.5, r=3.0)
+    s += p("M-5,-58 Q0,-55 5,-58", "none", 'stroke-width="2.2"')
+    # blue woad: a small chevron on each cheek
+    for sg in (-1, 1):
+        s += p(f"M{sg * 10},-65 l{sg * 4},-3 l{sg * 4},3", "none", 'stroke="#3a6fb4" stroke-width="2.4" opacity="0.85"')
+    # red hair, a fringe swept to one side
+    s += p("M-23,-72 Q-24,-98 0,-98 Q24,-98 23,-72 Q16,-86 4,-86 Q-8,-80 -23,-72 Z", "#c0582a")
+    s += p("M-10,-96 Q-2,-90 6,-92 M2,-97 Q10,-92 16,-92", "none", 'stroke="#8a3a1a" stroke-width="1.6"')
+    # bronze torc at the neck
+    s += p("M-13,-50 Q0,-44 13,-50", "none", 'stroke="#2b1b14" stroke-width="6"')
+    s += p("M-13,-50 Q0,-44 13,-50", "none", 'stroke="#d9a43a" stroke-width="3.4"')
+    s += c(-13, -50, 3, "#d9a43a", 'stroke-width="1.6"') + c(13, -50, 3, "#d9a43a", 'stroke-width="1.6"')
+    return s
+
+
 # ---------------------------------------------------------------- foes
 
 def harpy():

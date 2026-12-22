@@ -10,7 +10,7 @@ shipping kit as Pup Blast (`../shipping-kit/README.md`): `npm run ship` builds, 
 | iOS app (landscape, iPhone only), icon, launch screen | `ios/`, art in `store/art/` |
 | Offline build of the game (bundled fonts, online server set) | `npm run build` → `www/` |
 | Ads between rounds (fair rules) and Remove Ads $4.99 | `proto/native.js`, Settings sheet |
-| Store text | `fastlane/metadata/<locale>/`: all 50 App Store languages (en-GB/AU/CA copy en-US; every other description says the game itself is in English) |
+| Store text | `fastlane/metadata/<locale>/`: all 50 App Store languages (en-GB/AU/CA copy en-US). The game is translated into Chinese (Traditional and Simplified), Japanese, Korean, Spanish, Portuguese, German, French and Indonesian; descriptions for every other language say the game itself is in English |
 | 6 screenshots, iPhone 6.9" landscape 2868x1320 | `store/screenshots/en-US/` (`node scripts/store-shots.mjs` remakes them) |
 | Remove Ads review screenshot | `store/iap/remove-ads.png` |
 | App Review notes (7 answers) | `fastlane/metadata/review_information/notes.txt` (record the video first) |

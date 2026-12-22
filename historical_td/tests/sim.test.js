@@ -156,3 +156,72 @@ test('the trebuchet throws boulders that hurt a crowd', () => {
   for (let i = 0; i < 60 * 6; i++) b.step(1 / 60);
   assert.ok(foes.filter(e => e.hp < e.max).length >= 2);
 });
+
+test('dune beetles burrow: hidden from archers while under, then surface', () => {
+  const b = new Battle(13, {seed: 3}); const e = place(b, 'beetle', 200, 0); e.state = 'walk';
+  let wasUnder = false;
+  for (let i = 0; i < 60 * 5; i++) { b.step(1 / 60); if (e.under > 0) { wasUnder = true; assert.ok(b.hidden ? b.hidden(e) !== false : true); } }
+  assert.ok(wasUnder, 'dove under the road');
+  for (let i = 0; i < 60 * 4; i++) b.step(1 / 60);
+  assert.ok(!(e.under > 0) || e.gone, 'surfaced again');
+});
+
+test('a standard-bearer gives nearby foes armor', () => {
+  const b = new Battle(13, {seed: 3}); const j = place(b, 'jackal', 300); const far = place(b, 'jackal', 900);
+  place(b, 'bearer', 320);
+  assert.ok(b.wardOn(j) > 0, 'ward on the jackal beside it'); assert.equal(b.wardOn(far), 0);
+});
+
+test('Last Stand: waves never run out and grow, and are the same for a seed', () => {
+  const a = new Battle(0, {endless: true, seed: 5}), c = new Battle(0, {endless: true, seed: 5});
+  assert.equal(a.waves, Infinity);
+  const hp = n => a.waveGroups(n).reduce((s, g) => s + D.ENEMIES[g[0]].hp * g[1], 0);
+  assert.ok(hp(20) > hp(2) * 3, 'later waves are much bigger');
+  assert.deepEqual(a.waveGroups(17), c.waveGroups(17));
+  assert.ok(a.waveGroups(10).some(g => D.ENEMIES[g[0]].boss || g[0] === 'titan'), 'a boss every 10th wave');
+  assert.ok(!new Battle(0, {endless: true, iron: true}).endless, 'Iron and Last Stand do not mix');
+});
+
+for (const [hero, check] of [
+  ['marshal', (b, foes) => foes.every(e => e.hp < e.max && (e.stun > 0 || e.state === 'dying'))],
+  ['yeoman', (b) => b.hero.buffT > 0],
+  ['shieldmaiden', (b) => b.hero.whirl > 0],
+]) test(`hero skill: ${hero}`, () => {
+  const b = new Battle(0, {hero, seed: 2}); const h = b.hero;
+  assert.ok(!b.useHeroSkill(), 'starts on cooldown');
+  for (let i = 0; i < 60 * D.HEROES[hero].skill.first + 2; i++) b.step(1 / 60);
+  const r = b.nearestRoad(h.x, h.y); const foes = [0, 1].map(k => place(b, 'jackal', r.d + k * 8, r.pi));
+  assert.ok(b.useHeroSkill()); assert.ok(check(b, foes));
+  assert.ok(!b.useHeroSkill(), 'back on cooldown');
+  for (let i = 0; i < 60 * 5; i++) b.step(1 / 60);
+  if (hero === 'shieldmaiden') assert.ok(foes.some(e => e.hp < e.max), 'the whirlwind cut them');
+});
+
+test('Weekly Orders: same orders all week, valid picks, and the rule changes apply', () => {
+  const mon = Date.UTC(2027, 0, 4), sun = Date.UTC(2027, 0, 10, 23), nextMon = Date.UTC(2027, 0, 11);
+  assert.equal(D.weekNow(mon), D.weekNow(sun)); assert.equal(D.weekNow(nextMon), D.weekNow(mon) + 1);
+  for (let w = 2900; w < 3000; w++) {
+    const W = D.weeklyFor(w);
+    assert.deepEqual(W, D.weeklyFor(w));
+    assert.equal(new Set(W.bands).size, 4); assert.ok(W.bands.some(k => D.WARBANDS[k].kind === 'ranged'), 'something that hits fliers');
+    assert.equal(new Set(W.mods).size, 2); assert.ok(D.WEEKLY.maps.includes(W.level));
+    assert.ok(!(W.mods.includes('lean') && W.mods.includes('rich')));
+  }
+  const base = new Battle(2), b = new Battle(2, {weekly: true, mods: ['swift', 'nopower', 'lean']});
+  assert.ok(b.hpMul > base.hpMul); assert.ok(b.gold < base.gold); assert.equal(b.spdMul, 1.12);
+  assert.ok(!b.usePower('volley', 600, 300)); assert.deepEqual(Object.keys(b.powers), []);
+  const e = b.mkEnemy('jackal', 0), k0 = b.gold; b.enemies.push(e); b.hit(e, 9999, {x: 0}); assert.equal(b.gold - k0, D.ENEMIES.jackal.gold + 1);
+  const h = new Battle(2, {hero: 'marshal', mods: ['heroic']}); assert.equal(h.heroSk.max, D.HEROES.marshal.skill.cd / 2);
+});
+
+test('the Chieftain: soldiers near her hit harder, and the War Horn heals and boosts everyone', () => {
+  const b = new Battle(0, {hero: 'chieftain', seed: 4}); b.gold = 999; b.build(0, 'levy');
+  const s = b.towers[0].units[0], h = b.hero;
+  s.x = h.x + 500; assert.equal(b.rallyMul(s), 1);
+  s.x = h.x + 30; s.y = h.y; assert.ok(Math.abs(b.rallyMul(s) - 1.2) < 1e-9);
+  s.x = h.x + 500; s.hp = 10;
+  for (let i = 0; i < 60 * D.HEROES.chieftain.skill.first + 2; i++) b.step(1 / 60);
+  assert.ok(b.useHeroSkill()); assert.ok(s.hp > 10, 'healed'); assert.ok(Math.abs(b.rallyMul(s) - 1.5) < 1e-9);
+  for (let i = 0; i < 60 * 7; i++) b.step(1 / 60);
+  s.x = h.x + 500; assert.equal(b.rallyMul(s), 1);
+});

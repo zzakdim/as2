@@ -2,3 +2,4 @@ Uutta Mole Patchissa:
 
 • Myyrähatut: läpäise puutarhan kaikki tasot ja voita sen hattu, yhdeksän kerättävää
 • Poista mainokset: yksi maksu poistaa mainokset tasojen välistä ja tekee lisävihjeistä ilmaisia
+• Viikon vaikea puutarha: iso 10×10-pulma joka viikko, vaikeampi kuin yksikään taso (aukeaa tason 30 jälkeen)

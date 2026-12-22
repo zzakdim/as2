@@ -164,6 +164,22 @@ function fieldsSVG(L, paths, T) {
   return out.join('');
 }
 // Scenery positions: scattered away from roads, river, plots and the HUD corners.
+// Scenery for the bands above and below the field on tall screens. mh: band height in world units.
+function marginDecor(L, paths, mh) {
+  const T = THEMES[L.theme] || THEMES.grass; const rnd = rngFrom(L.id * 97 + 3), out = [];
+  const near = (x, y) => paths.some(p => p.pts.some(q => Math.hypot(q[0] - x, q[1] - y) < 70));
+  for (const [y0, y1] of [[-mh + 30, -8], [H + 24, H + mh - 6]]) {
+    if (y1 - y0 < 20) continue;
+    for (let tries = 0; tries < 80 && out.length < 40; tries++) {
+      const x = 20 + rnd() * (W - 40), y = y0 + rnd() * (y1 - y0);
+      const ey = y < 0 ? 4 : H - 4;
+      if (near(x, ey) || inSea(L, x, ey, 0) || (L.river && root.PATH.makePath(L.river).pts.some(q => Math.abs(q[0] - x) < 50 && Math.abs(q[1] - ey) < 60))) continue;
+      if (out.some(o => Math.hypot(o.x - x, o.y - y) < 60)) continue;
+      out.push({x, y, k: T.decor[(rnd() * T.decor.length) | 0], s: 0.55 + rnd() * 0.25, flip: rnd() < 0.5});
+    }
+  }
+  return out.sort((a, c) => a.y - c.y);
+}
 function scatterDecor(L, paths) {
   const T = THEMES[L.theme] || THEMES.grass; const rnd = rngFrom(L.id * 31 + 5);
   const all = paths.flatMap(p => p.pts.filter((_, i) => i % 3 === 0));
@@ -271,12 +287,17 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
     if (d > 0.38 && d < 0.6) fy = -3 * Math.sin(Math.PI * (d - 0.38) / 0.22); if (d > 1.5) alpha = Math.max(0, 1 - (d - 1.5) / 0.7);
   }
   if (u.temp !== undefined && u.temp < 1.5) alpha *= Math.max(0, u.temp / 1.5);
+  if (isFoe && u.under > 0 && u.state !== 'dying') { drawMound(ctx, u, t, sc); return; }
   const P = pose(u, t); const flip = u.face > 0 ? -1 : 1; const spinS = P.spin ? Math.cos(P.spin * TAU) : 1;
   const dl = im => ctx.drawImage(im, VB.x, VB.y, VB.w, VB.h);
   ctx.save(); ctx.translate(u.x + fx, u.y); ctx.globalAlpha = alpha;
   if (u.hero && u.state !== 'dying') { // heroes stand on a gold ring
     ctx.save(); ctx.strokeStyle = OUTC; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.ellipse(0, 1, 17, 6.5, 0, 0, TAU); ctx.stroke();
     ctx.strokeStyle = '#f2c84b'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore();
+  }
+  if (((u.hero && (u.buffT > 0 || u.whirl > 0)) || u.glow > 0) && u.state !== 'dying') { // skill active: a pulsing gold halo
+    const k = 0.5 + 0.5 * Math.sin(t * 14), R = u.whirl > 0 ? 34 : u.hero ? 24 : 17;
+    ctx.save(); ctx.globalAlpha *= 0.35 + 0.3 * k; ctx.fillStyle = '#ffd95a'; ctx.beginPath(); ctx.ellipse(0, 1, R + k * 4, (R + k * 4) * 0.38, 0, 0, TAU); ctx.fill(); ctx.restore();
   }
   ctx.save(); ctx.scale(sc, sc); for (const {part, im} of L.layers) if (part === 'shadow' && im.naturalWidth) dl(im); ctx.restore();
   const lift = u.fly && u.state !== 'dying' ? FLY : u.fly ? FLY * (1 - fall) : 0;
@@ -310,6 +331,7 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
   }
   ctx.restore();
   const top = u.y - (key === 'comanche' ? 165 : 130) * sc - 4 - (u.fly ? FLY : 0);
+  if (isFoe && ENEMIES[key].ward && u.state !== 'dying') drawWard(ctx, u, t, top, ENEMIES[key].ward);
   if (!opt.noBar && u.state !== 'dying' && u.state !== 'dead' && (u.hp < u.max || u.hero)) {
     const big = isFoe && ENEMIES[key].big; const bw = big === 2 ? 46 : big ? 30 : u.hero ? 24 : 16; const by = top;
     ctx.fillStyle = OUTC; ctx.fillRect(u.x - bw / 2 - 1, by - 1, bw + 2, 5); ctx.fillStyle = '#5a1f17'; ctx.fillRect(u.x - bw / 2, by, bw, 3);
@@ -322,6 +344,34 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
   if (u.stun > 0 && u.state !== 'dying') { // little circling stars
     for (let i = 0; i < 3; i++) { const a = t * 6 + i * TAU / 3; ctx.fillStyle = '#fff3b0'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(u.x + Math.cos(a) * 9, top - 4 + Math.sin(a) * 3, 2.2, 0, TAU); ctx.fill(); ctx.stroke(); }
   }
+}
+
+// A burrowed foe: a moving hump of loose earth with a crack along the top.
+function drawMound(ctx, u, t, sc) {
+  const w = 30 * sc / 0.26, h = 9 * sc / 0.26, wob = Math.sin(t * 14 + u.id) * 1.5;
+  ctx.save(); ctx.translate(u.x, u.y);
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(0, 2, w * 0.62, h * 0.45, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#a5835a'; ctx.strokeStyle = OUTC; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-w / 2, 2); ctx.bezierCurveTo(-w / 3, -h - wob, w / 3, -h + wob, w / 2, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c9a877'; ctx.beginPath(); ctx.ellipse(-w * 0.12, -h * 0.45, w * 0.16, h * 0.18, -0.2, 0, TAU); ctx.fill();
+  ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-w * 0.22, -h * 0.55); ctx.lineTo(-w * 0.05, -h * 0.75); ctx.lineTo(w * 0.08, -h * 0.6); ctx.lineTo(w * 0.22, -h * 0.72); ctx.stroke();
+  for (let i = 0; i < 3; i++) { const a = t * 5 + i * 2.1 + u.id; ctx.fillStyle = '#8a6a44'; ctx.beginPath(); ctx.arc(Math.cos(a) * w * 0.45, -2 - Math.abs(Math.sin(a * 1.3)) * h * 0.6, 1.8, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+// A standard-bearer's banner on a pole, and a faint ring showing who it hardens.
+function drawWard(ctx, u, t, top, W) {
+  ctx.save();
+  ctx.globalAlpha = 0.28 + 0.1 * Math.sin(t * 3); ctx.strokeStyle = '#b48ad0'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.ellipse(u.x, u.y, W.r, W.r * 0.42, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  const px = u.x - u.face * 7, py = top - 2;
+  ctx.strokeStyle = OUTC; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, u.y - 6); ctx.lineTo(px, py - 22); ctx.stroke();
+  ctx.strokeStyle = '#7a5536'; ctx.lineWidth = 2; ctx.stroke();
+  const fl = Math.sin(t * 6 + u.id) * 3, dir = -u.face;
+  ctx.fillStyle = '#6d2f86'; ctx.strokeStyle = OUTC; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(px, py - 22); ctx.quadraticCurveTo(px + dir * 9, py - 24 + fl, px + dir * 18, py - 20); ctx.lineTo(px + dir * 14, py - 13 + fl * 0.5); ctx.lineTo(px + dir * 18, py - 6); ctx.quadraticCurveTo(px + dir * 9, py - 9 + fl, px, py - 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.arc(px + dir * 8, py - 14 + fl * 0.6, 2.6, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.moveTo(px, py - 27); ctx.lineTo(px + 3, py - 22); ctx.lineTo(px - 3, py - 22); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
 }
 
 // ------------------------------------------------------------ battle renderer
@@ -339,7 +389,7 @@ class BattleView {
   }
   toWorld(px, py) { return [(px - this.ox) / this.K, (py - this.oy) / this.K]; }
   toScreen(x, y) { return [x * this.K + this.ox, y * this.K + this.oy]; }
-  setBattle(b) { this.battle = b; this.decor = scatterDecor(b.L, b.paths); this.makeBg(); }
+  setBattle(b) { this.battle = b; this.margin = null; this.decor = scatterDecor(b.L, b.paths); this.makeBg(); }
   makeBg() {
     const b = this.battle; const svg = levelBackgroundSVG(b.L, b.paths);
     const pw = Math.round(W * this.K * this.dpr), ph = Math.round(H * this.K * this.dpr);
@@ -364,8 +414,34 @@ class BattleView {
     ctx.fillStyle = T.ground; ctx.fillRect(0, 0, this.cw, this.ch);
     let sx = 0, sy = 0; if (this.shake > 0) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; }
     ctx.translate(this.ox + sx * K, this.oy + sy * K);
+    if (this.oy > 2 && this.bgReady) { // tall screens (iPad): carry the field's edges out into the bands above and below
+      if (!this.edges || this.edges.src !== this.bg) { // the top and bottom rows, softened so thin details don't streak
+        const e = document.createElement('canvas'); e.width = 160; e.height = 2; const ex = e.getContext('2d'); ex.imageSmoothingQuality = 'high';
+        ex.drawImage(this.bg, 0, 2, this.bg.width, 1, 0, 0, 160, 1); ex.drawImage(this.bg, 0, this.bg.height - 3, this.bg.width, 1, 0, 1, 160, 1);
+        try { // thin details at the edge (tufts, outlines) would streak: paint them as plain ground; roads and water stay
+          const g = (THEMES[this.battle.L.theme] || THEMES.grass).ground, gr = parseInt(g.slice(1, 3), 16), gg = parseInt(g.slice(3, 5), 16), gb = parseInt(g.slice(5, 7), 16);
+          const d = ex.getImageData(0, 0, 160, 2), px = d.data;
+          // keep only wide runs of non-ground colour (roads, rivers, sea): anything under 4 samples wide is plain ground
+          for (let r = 0; r < 2; r++) {
+            const off = j => (r * 160 + j) * 4, far = j => Math.abs(px[off(j)] - gr) + Math.abs(px[off(j) + 1] - gg) + Math.abs(px[off(j) + 2] - gb) >= 90;
+            const keep = []; for (let j = 0; j < 160; j++) keep[j] = far(j);
+            for (let j = 0; j < 160;) { if (!keep[j]) { j++; continue; } let k = j; while (k < 160 && keep[k]) k++; if (k - j < 4) for (let q = j; q < k; q++) keep[q] = false; j = k; }
+            for (let j = 0; j < 160; j++) if (!keep[j]) { const i = off(j); px[i] = gr; px[i + 1] = gg; px[i + 2] = gb; }
+          }
+          ex.putImageData(d, 0, 0);
+        } catch (err) { /* a tainted canvas: keep the softened rows */ }
+        this.edges = {src: this.bg, c: e};
+      }
+      const m = this.oy + 12, E = this.edges.c;
+      ctx.drawImage(E, 0, 0, 160, 1, 0, -m, W * K, m + 1);
+      ctx.drawImage(E, 0, 1, 160, 1, 0, H * K - 1, W * K, m + 1);
+    }
     ctx.drawImage(this.bg, 0, 0, W * K, H * K);
     ctx.scale(K, K);
+    if (this.oy > 2) { // and scatter a little scenery there, clear of roads and water
+      if (!this.margin || this.margin.oy !== this.oy) this.margin = {oy: this.oy, items: marginDecor(b.L, b.paths, this.oy / K)};
+      for (const d of this.margin.items) drawArt(ctx, d.k, d.x, d.y, d.s, this.brs * d.s, d.flip);
+    }
     const t = b.t, brs = this.brs;
     // selection range
     if (ui.sel && ui.sel.tower) {

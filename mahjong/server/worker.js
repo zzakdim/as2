@@ -22,6 +22,9 @@ export default {
     if (p === '/match' || p === '/friends' || p.startsWith('/friends/')) return env.LOBBY.get(env.LOBBY.idFromName('lobby')).fetch(req);
     const m = p.match(/^\/table\/([a-f0-9]{64})$/);
     if (m) return env.TABLE.get(env.TABLE.idFromString(m[1])).fetch(req);
+    // Invite links: /join/ABCDE opens the game, which offers to join that friend table.
+    const j = p.match(/^\/join\/([A-Za-z0-9]{5})\/?$/);
+    if (j) return Response.redirect(url.origin + '/?join=' + j[1].toUpperCase(), 302);
     const file = SITE_FILES[p];
     if (file && env.SITE_BASE) return site(env.SITE_BASE + file[0], file[1]);
     return new Response('Not found', { status: 404 });
@@ -33,6 +36,8 @@ const SITE_FILES = {
   '/engine.js': ['engine.js', 'text/javascript; charset=utf-8'], '/bots.js': ['bots.js', 'text/javascript; charset=utf-8'],
   '/room.js': ['room.js', 'text/javascript; charset=utf-8'], '/tiles.js': ['tiles.js', 'text/javascript; charset=utf-8'],
   '/native.js': ['native.js', 'text/javascript; charset=utf-8'], '/home-analytics.js': ['home-analytics.js', 'text/javascript; charset=utf-8'],
+  '/i18n.js': ['i18n.js', 'text/javascript; charset=utf-8'],
+  ...Object.fromEntries(['zh-Hant', 'zh-Hans', 'ja', 'ko', 'es', 'pt', 'de', 'fr', 'id'].map((c) => ['/lang/' + c + '.js', ['lang/' + c + '.js', 'text/javascript; charset=utf-8']])),
 };
 async function site(src, type) {
   const r = await fetch(src, { cf: { cacheTtl: 3600, cacheEverything: true } });

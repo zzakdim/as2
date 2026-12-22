@@ -2,3 +2,4 @@ Nieuw in Mole Patch:
 
 • Mollenhoedjes: haal alle levels van een tuin en verdien zijn hoedje, negen om te verzamelen
 • Advertenties weg: één aankoop haalt de advertenties tussen levels weg en maakt extra hints gratis
+• Wekelijkse moeilijke tuin: elke week één grote 10×10-puzzel, moeilijker dan elk level (open na level 30)
