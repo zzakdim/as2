@@ -58,8 +58,28 @@ test('a gull only ever takes small creatures', () => {
   const q = S.create(3, { rules: { gull: true } }); S.add(q, 0, 'nipper', 90, 175); q.units[0].hp = 9999; let took = false; for (let i = 0; i < 900 && !took; i++) { for (const u of q.units) u.y = 150; S.step(q); took = q.ev.some(e => e.k === 'snatch' && e.type); q.ev.length = 0; } assert.ok(took);
 });
 test('beaches unlock creatures and stars are earned separately', () => {
-  assert.equal(new Set(S.COAST.map(c => c.id)).size, 12);
+  assert.equal(new Set(S.COAST.map(c => c.id)).size, 15);
   assert.ok(!S.poolFor([]).includes('hermit')); assert.ok(S.poolFor(['cockle']).includes('hermit'));
   const { s } = S.beachMatch(0, 1, S.poolFor([])); assert.deepEqual(S.options(s, 0), ['limpet', 'runner']);
   s.over = { winner: 0 }; s.t = 9999; assert.equal(S.stars(s, 0), 3); s.sides[0].hp = 10; s.t = 10; assert.equal(S.stars(s, 0), 5); s.over.winner = 1; assert.equal(S.stars(s, 0), 0);
+});
+test('bosses warn first, then act on the player only', () => {
+  for (const kind of ['mudge', 'brack', 'gale']) {
+    const s = S.create(1, { boss: kind }), a = S.add(s, 0, 'nipper', 60, 175), b = S.add(s, 0, 'nipper', 120, 175), foe = S.add(s, 1, 'limpet', 90, 60); for (const u of s.units) u.hp = u.max = 5000;
+    const seen = []; for (let i = 0; i < 30 * 19; i++) { foe.y = 60; S.step(s); for (const e of s.ev) if (e.k === 'tell' || e.k === 'boss') seen.push(e.k); s.ev.length = 0; }
+    assert.deepEqual(seen.slice(0, 2), ['tell', 'boss'], kind); if (kind === 'brack') { assert.ok(a.hp + b.hp < 10000); }
+  }
+});
+test('a breakwater stops the gust', () => {
+  const push = wall => { const s = S.create(1, { boss: 'gale' }), u = S.add(s, 0, 'squirt', 90, 170); if (wall) S.add(s, 0, 'breakwater', 90, 160); s.boss.last = 1; const y = u.y; run(s, 0.5); return u.y - y; };
+  assert.ok(push(false) > 5); assert.ok(push(true) < 0);
+});
+test('the Daily Tide depends on the date alone', () => {
+  assert.deepEqual(S.daily('2026-12-22'), S.daily('2026-12-22')); assert.equal(JSON.stringify(S.dailyMatch('2027-01-05').s), JSON.stringify(S.dailyMatch('2027-01-05').s));
+  const days = Array.from({ length: 60 }, (_, i) => S.daily('2027-01-' + i)); assert.ok(new Set(days.map(d => d.twists.join())).size > 25); for (const d of days) assert.notEqual(d.twists[0], d.twists[1]);
+});
+test('keepsakes do what they say, for the player only', () => {
+  const s = S.create(1, { perks: ['pockets', 'thick', 'cork', 'trowel', 'mend', 'friend'] }), p = s.sides[0];
+  assert.equal(p.shells, 70); assert.equal(p.max, 690); assert.equal(S.cost(s, 'breakwater', 0), 33); assert.equal(S.cost(s, 'breakwater', 1), 45); assert.equal(S.growCost(s, 0), 72); assert.equal(S.growCost(s, 1), 80); assert.equal(s.units[0].type, 'limpet');
+  p.hp = 100; S.step(s); assert.ok(p.hp > 205); p.hp = 100; S.step(s); assert.ok(p.hp <= 100);
 });

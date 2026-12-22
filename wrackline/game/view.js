@@ -1,7 +1,7 @@
 /* Draws the beach at one art pixel per canvas pixel; CSS scales it by a whole number of screen pixels. */
 (function (root) {
 'use strict';
-const { MID, LANE, UNITS, TIDE, SHELTER, frontY, home, isKing, flooded, sheltered, GULL } = Sim;
+const { MID, LANE, UNITS, TIDE, SHELTER, frontY, home, isKing, flooded, sheltered, GULL, BOSS } = Sim;
 const { INK, R, BAYER, u32 } = Art;
 const TOP = -16, BOTTOM = 280;           // slice of the world that is always on screen
 let cv, g, W = 0, H = 0, ox = 0, oy = 0, img, px, field, sandA, sandB, glint, wetTo = -10, parts = [], shake = 0, clock = 0, fogY = 200;
@@ -104,6 +104,22 @@ function gull(s) {
   g.drawImage(Art.sprite('gull', 0, Math.floor(clock * 7) % 2), x - 20 + Math.round(Math.sin(clock * 3) * 3), y - 20 - Math.round(k * k * 80) - 6);
 }
 
+/* The boss waits beside the castle, and marks where the move will land. */
+function bossUnder(s) {
+  const b = s.boss; if (!b) return; const D = BOSS[b.kind], blink = Math.floor(clock * 9) % 2;
+  if (b.kind === 'mudge' && (b.tell > 0 || b.last > 0)) { const y = Y(b.at[0].y), k = b.tell > 0 ? 1 - b.tell / D.tell : Math.min(1, b.last * 1.5);
+    for (let j = -D.half; j <= D.half; j++) { const w = Math.round((64 + hash(j, 3) * 7) * Math.sqrt(1 - (j / (D.half + 2)) ** 2) * k); g.fillStyle = b.tell > 0 && blink ? '#a57a5c' : j < -D.half + 4 ? '#8b5a40' : '#6e4a3c'; g.fillRect(X(LANE.cx) - w, y + j, w * 2, 1); }
+    if (b.last > 0) for (let i = 0; i < 14; i++) { const a = X(LANE.cx - 50 + hash(i, 1) * 100), c = y - 12 + Math.round(hash(i, 2) * 24), r = 1 + Math.floor((clock * 1.5 + hash(i, 4) * 3) % 3); ring(a, c, r + 1, r > 2 ? 1 : 0, '#a57a5c'); } }
+  if (b.kind === 'brack' && b.tell > 0) for (const q of b.at) { const x = X(q.x), y = Y(q.y), r = Math.round(D.r + b.tell * 9); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283 + clock * 2; g.fillStyle = blink ? '#ffffff' : '#b23245'; g.fillRect(x + Math.round(Math.cos(a) * r), y + Math.round(Math.sin(a) * r * 0.75), 2, 2); } }
+}
+function bossOver(s, dt) {
+  const b = s.boss; if (!b) return; const D = BOSS[b.kind], type = 'b' + b.kind, [w, h] = Art.SIZE[type], fly = b.kind === 'gale', busy = b.tell > 0, gone = s.over && s.over.winner === 0;
+  const x = X(LANE.cx - 62), y = Y(frontY(1) + 10) - (busy ? Math.abs(Math.round(Math.sin(clock * 12) * 3)) : 0) - (fly ? 6 + Math.round(Math.sin(clock * 3) * 2) : 0) - (gone ? Math.round((s.over.age || 0) * 60) : 0);
+  if (!gone) ring(x, Y(frontY(1) + 10), Math.round(w * 0.34), 3, '#1c6476'); g.drawImage(Art.sprite(type, 1, busy ? 4 + Math.floor(clock * 6) % 2 : fly ? Math.floor(clock * 4) % 4 : Math.floor(clock * 2) % 2), x - (w >> 1), y - h + 2);
+  if (b.kind === 'brack' && b.tell > 0 && b.tell < 0.8) for (const q of b.at) { const k = 1 - b.tell / 0.8, a = x + (X(q.x) - x) * k, c = y - 30 + (Y(q.y) - y + 30) * k - Math.sin(k * 3.14) * 50; ring(Math.round(a), Math.round(c), 4, 3, INK); ring(Math.round(a) - 1, Math.round(c) - 1, 1, 1, '#8b86a0'); }
+  if (b.kind === 'gale' && (busy || b.last > 0)) { const v = b.last > 0 ? 260 : 60; for (let i = 0; i < (b.last > 0 ? 34 : 12); i++) { const px0 = Math.round(hash(i, 21) * W + Math.sin(clock * 5 + i) * 3), len = b.last > 0 ? 16 + i % 9 : 6, py = Math.round((hash(i, 22) * H + clock * v * (0.7 + hash(i, 23) * 0.6)) % (H + 30)) - 30; g.fillStyle = i % 3 ? '#ffffff' : '#bde8f6'; g.fillRect(px0, py, 1, len); } }
+}
+
 function puff(x, y, n, cols, sp, up) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (0.4 + Math.random() * 0.8); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - (up || 0), g: 90, life: 0.3 + Math.random() * 0.35, c: cols[i % cols.length], z: Math.random() < 0.4 ? 2 : 1 }); } if (parts.length > 260) parts.splice(0, parts.length - 260); }
 function events(s) {
   for (const e of s.ev) {
@@ -113,6 +129,8 @@ function events(s) {
     if (e.k === 'heal' && Math.random() < 0.7) parts.push({ x: e.x + Math.random() * 10 - 5, y: e.y - 14, vx: 0, vy: -16, g: 0, life: 0.6, c: '#c4f7dc', plus: 1 });
     if (e.k === 'crack') puff(e.x, e.y - 8, 14, ['#ffb02e', '#ffe27a', '#c9781c'], 80, 40);
     if (e.k === 'snatch') { puff(e.x, e.y - 4, 14, ['#ffffff', '#ead2c4', '#f4d791'], 70, 40); parts.push({ x: e.x, y: e.y - 6, vx: 34, vy: -120, g: 0, life: 1.6, bird: 1, prey: e.type, side: e.side, c: '' }); }
+    if (e.k === 'boss') { shake = Math.max(shake, 0.3); if (e.kind === 'mudge') puff(LANE.cx, s.boss.at[0].y, 30, ['#6e4a3c', '#a57a5c', '#8b5a40'], 110, 40); }
+    if (e.k === 'mend') puff(LANE.cx, 250, 30, ['#f4d791', '#ffffff', '#c4f7dc'], 90, 60);
     if (e.k === 'swept') puff(e.x, e.y - 4, 8, ['#ffffff', '#bde8f6'], 50, 40);
     if (e.k === 'pick') parts.push({ x: e.x, y: e.y - 8, vx: 0, vy: -20, g: 0, life: 0.8, txt: '+' + e.val, c: e.side ? '#66d6c0' : '#ffe27a' });
     if (e.k === 'wall') { puff(e.x, e.y - (e.side ? 6 : -10), 7, ['#f4d791', '#b98a4e'], 55, 30); s.sides[e.side].jig = 0.15; if (e.dmg > 25) shake = Math.max(shake, 0.15); }
@@ -125,7 +143,7 @@ function draw(s, dt) {
   if (!W) return; clock += dt; for (const p of s.sides) if (p.jig > 0) p.jig -= dt; if (s.over) s.over.age = (s.over.age || 0) + dt;
   water(s, dt); forecast(s);
   if (shake > 0) shake -= dt;
-  castle(s, 1);
+  castle(s, 1); bossUnder(s);
   for (const l of s.loot) { const pop = l.age < 0.25 ? -Math.round(Math.sin(l.age / 0.25 * 3.14) * 6) : 0; if (l.age > 54 && Math.floor(clock * 8) % 2) continue; g.drawImage(Art.bit(l.pearl ? 'pearl' : 'shell' + l.look), X(l.x) - 5, Y(l.y) - 8 + pop); if (l.pearl && Math.floor(clock * 3) % 3 === 0) { g.fillStyle = '#ffffff'; g.fillRect(X(l.x) + 4, Y(l.y) - 9, 1, 3); g.fillRect(X(l.x) + 3, Y(l.y) - 8, 3, 1); } }
   const list = s.units.slice().sort((a, b) => a.y - b.y || a.id - b.id); let front = false;
   for (const u of list) { if (!front && u.y > frontY(0) + 1) { castle(s, 0); front = true; } unit(s, u); if (front && u.side === 0) castle(s, 0); }
@@ -134,13 +152,14 @@ function draw(s, dt) {
     if (q.kind === 'pebble') ring(X(q.x), Y(q.y), 3, 1, '#8a6a48'); g.drawImage(Art.bit(q.kind === 'pebble' ? 'pebble' : 'drop'), X(q.x) - 5, Y(q.y - z - y0) - 5); }
   for (const p of parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; if (p.life <= 0) continue; if (p.bird) { if (p.prey) g.drawImage(Art.sprite(p.prey, p.side, 1), X(p.x) - (Art.SIZE[p.prey][0] >> 1), Y(p.y)); g.drawImage(Art.sprite('gull', 0, Math.floor(clock * 9) % 2), X(p.x) - 20, Y(p.y) - 16); } else if (p.plus) { g.fillStyle = INK; g.fillRect(X(p.x) - 2, Y(p.y) - 2, 5, 5); g.fillStyle = p.c; g.fillRect(X(p.x) - 1, Y(p.y), 3, 1); g.fillRect(X(p.x), Y(p.y) - 1, 1, 3); } else if (p.txt) num(p.txt, X(p.x), Y(p.y), p.c); else { g.fillStyle = p.c; g.fillRect(X(p.x), Y(p.y), p.z, p.z); } }
   parts = parts.filter(p => p.life > 0);
-  gull(s); if (s.rules.fog) fog(s, dt);
+  bossOver(s); gull(s); if (s.rules.fog) fog(s, dt);
   if (s.rules.night) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#a6b0ea'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
   cv.style.transform = shake > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? `translate(${Math.round(Math.sin(clock * 70) * 3)}px,${Math.round(Math.cos(clock * 55) * 3)}px)` : '';
 }
 /* The coast map: a winding spit of sand, first beach at the bottom. Returns where each beach sits. */
 const STEP = 62;
-function map(canvas, cssW, count) {
+function map(canvas, cssW, coast) {
+  const count = coast.length;
   const dpr = window.devicePixelRatio || 1, S = Math.max(1, Math.floor(cssW * dpr / 190)), w = Math.ceil(cssW * dpr / S), h = count * STEP + 96, c = canvas.getContext('2d');
   canvas.width = w; canvas.height = h; canvas.style.width = w * S / dpr + 'px'; canvas.style.height = h * S / dpr + 'px';
   const im = c.createImageData(w, h), d = new Uint32Array(im.data.buffer), px0 = y => w / 2 + Math.sin((h - 44 - y) / STEP * 1.15 + 0.4) * 42;
@@ -152,8 +171,8 @@ function map(canvas, cssW, count) {
   const at = Array.from({ length: count }, (_, i) => { const y = h - 44 - i * STEP; return { x: px0(y), y }; });
   for (let y = h - 44; y > at[count - 1].y; y -= 7) { const x = Math.round(px0(y)); c.fillStyle = '#8a6a48'; c.fillRect(x - 1, y, 3, 3); }
   c.drawImage(Art.castle(1, 3, 0), Math.round(at[count - 1].x) - 56, at[count - 1].y - 76);
-  const deco = [['limpet'], ['shell0', 'shell1', 'shell2'], ['nipper', 'nipper'], ['fog'], ['eel'], ['gull'], ['pearl', 'shell1', 'pearl'], ['runner'], ['urchin'], ['pelican'], ['star']];
-  deco.forEach((set, i) => { const p = at[i], right = p.x < w / 2 ? 1 : -1; set.forEach((k, j) => { const x = Math.round(p.x + right * (34 + j * 13)), y = p.y + (j % 2 ? 11 : -4) - 12;
+  const deco = { pail: ['limpet'], cockle: ['shell0', 'shell1', 'shell2'], season: ['nipper', 'nipper'], fog: ['fog'], bmudge: ['bmudge'], quick: ['eel'], gull: ['gull'], spit: ['pearl', 'shell1', 'pearl'], rip: ['runner'], bbrack: ['bbrack'], long: ['urchin'], moon: ['pelican'], blind: ['star'], wrack: ['turtle'], bgale: [] };
+  coast.forEach((b, i) => { const set = deco[b.id], p = at[i], right = p.x < w / 2 ? 1 : -1; set.forEach((k, j) => { const x = Math.round(p.x + right * ((b.boss ? 48 : 34) + j * 13)), y = p.y + (j % 2 ? 11 : -4) - 12;
     if (k === 'fog') { for (const [a, b, r] of [[0, 6, 15], [12, 10, 13], [-10, 11, 12]]) { c.fillStyle = '#eef2f5'; for (let t = -5; t <= 5; t++) { const v = Math.round(r * Math.sqrt(1 - t * t / 30)); c.fillRect(x + a - v, y + b + t, v * 2, 1); } } return; }
     const s = Art.SIZE[k] ? Art.sprite(k, 1, 0, right > 0) : Art.bit(k); c.drawImage(s, x - (s.width >> 1), y - (s.height >> 1) + 6); }); });
   return at.map(p => ({ x: p.x * S / dpr, y: p.y * S / dpr }));

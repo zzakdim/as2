@@ -212,7 +212,18 @@ const DRAW = {
     S.cap(33, 8, 33, 1, 0.6, 0.6, INK, { line: false }); S.poly([[34, 1], [42, 3], [34, 6]], team);
   }
 };
-const SIZE = { nipper: [27, 20], squirt: [19, 22], limpet: [29, 23], runner: [31, 22], urchin: [27, 26], eel: [30, 21], oldclaw: [42, 38], pelican: [40, 30], breakwater: [66, 24], hermit: [30, 23], bare: [18, 17], star: [24, 25], turtle: [46, 31], gull: [41, 22] };
+/* The same pens at a larger scale, so bosses are bigger without fatter pixels. */
+const big = (S, k) => ({ ell: (x, y, a, b, r, o) => S.ell(x * k, y * k, a * k, b * k, r, o), cap: (a, b, c, d, r, q, m, o) => S.cap(a * k, b * k, c * k, d * k, r * k, q * k, m, o), poly: (p, r, o) => S.poly(p.map(v => [v[0] * k, v[1] * k]), r, o),
+  rect: (x, y, w, h, c) => S.rect(Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c), put: (x, y, c) => S.rect(Math.round(x * k), Math.round(y * k), 1, 1, c), eye: (x, y) => { const X = Math.round(x * k), Y = Math.round(y * k); S.rect(X, Y, 3, 5, INK); S.rect(X, Y, 2, 2, '#ffffff'); } });
+Object.assign(DRAW, {
+  bmudge(S, team, f) { const B = big(S, 1.7); DRAW.limpet(B, team, f); // moustache and a barnacle crown
+    B.cap(18, 19.4, 21, 20.4, 0.9, 0.5, 'shell'); B.cap(24, 19.4, 27, 20.4, 0.9, 0.5, 'shell'); for (const [x, y] of [[8, 12], [13, 8.5], [18, 10.5]]) { B.ell(x, y, 1.7, 1.5, 'shell'); B.rect(x - 0.4, y - 0.4, 0.8, 0.8, INK); } },
+  bbrack(S, team, f) { const B = big(S, 1.45); DRAW.oldclaw(B, team, f); // captain's hat and an eye patch
+    B.poly([[11.5, 10], [13.5, 4.5], [20, 1.5], [26.5, 4.5], [28.5, 10], [20, 8]], 'plum'); B.cap(12.5, 10, 27.5, 10, 1, 1, 'gold'); B.ell(20, 5.6, 1.7, 1.7, 'pearl'); B.rect(21.5, 11, 4.4, 4, INK); B.cap(16, 9.5, 22, 12, 0.35, 0.35, INK, { line: false }); },
+  bgale(S, team, f) { const B = big(S, 1.45); DRAW.pelican(B, team, f); // rain bonnet and shawl
+    B.ell(22.5, 3.2, 5, 2.9, 'gold'); B.cap(17.5, 5, 28.5, 5, 1.1, 0.9, 'gold'); B.cap(19.5, 6, 21, 10.5, 0.8, 0.8, 'gold'); B.poly([[17, 11], [25, 12], [22, 17.5]], team); }
+});
+const SIZE = { bmudge: [50, 41], bbrack: [61, 56], bgale: [60, 45],  nipper: [27, 20], squirt: [19, 22], limpet: [29, 23], runner: [31, 22], urchin: [27, 26], eel: [30, 21], oldclaw: [42, 38], pelican: [40, 30], breakwater: [66, 24], hermit: [30, 23], bare: [18, 17], star: [24, 25], turtle: [46, 31], gull: [41, 22] };
 const cache = new Map();
 function sprite(type, side, f, flip, white) {
   const key = type + side + f + (flip ? 'l' : 'r') + (white ? 'w' : '');
@@ -280,6 +291,16 @@ function icon(name, size) {
   if (name === 'wave') { for (let i = 0; i < 2; i++) for (let x = 1; x < 14; x++) { const y = 5 + i * 5 + Math.round(Math.sin(x * 0.95) * 1.4); S.rect(x, y, 1, 3, R.water[i ? 0 : 1]); S.put(x, y, '#ffffff'); } }
   if (name === 'crown') { S.poly([[2, 12], [2, 4], [5.5, 7.5], [7.5, 2.5], [9.5, 7.5], [13, 4], [13, 12]], 'gold'); }
   if (name === 'pause') { S.rect(4, 3, 3, 9, INK); S.rect(9, 3, 3, 9, INK); }
+  if (name === 'pockets') { S.ell(7.5, 9, 5, 4.6, 'brown'); S.cap(5, 4, 10, 4, 1.3, 1.3, 'gold'); S.rect(7, 7, 2, 4, R.gold[2]); }
+  if (name === 'thick') { S.ell(7.5, 11, 6.2, 2.6, 'sand'); S.tube(4, 3, 7, 8, 'sand'); S.rect(6, 7, 3, 4, INK); }
+  if (name === 'cork') { S.cap(2.5, 5, 12.5, 5, 1.8, 1.8, 'wood'); S.cap(2.5, 10, 12.5, 10, 1.8, 1.8, 'wood'); S.rect(6, 2, 2, 11, R.shell[2]); }
+  if (name === 'boots') { S.cap(5, 3, 5, 10, 2, 2, 'weed'); S.cap(5, 11, 10.5, 11, 1.9, 1.7, 'weed'); }
+  if (name === 'nose') { S.poly([[7.5, 13], [1.5, 6], [4, 2], [11, 2], [13.5, 6]], 'coral'); S.rect(7, 4, 1, 7, R.coral[3]); S.put(4, 5, R.coral[3]); S.put(10, 5, R.coral[3]); }
+  if (name === 'spout') { S.cap(3, 11, 8, 6, 2.4, 1.8, 'gold'); for (const [x, y] of [[11, 3], [13, 5], [10, 1]]) S.rect(x, y, 2, 2, R.water[1]); }
+  if (name === 'trowel') { S.poly([[2, 13], [3, 7], [8, 12]], 'rock'); S.cap(6, 9, 8, 7, 0.9, 0.9, 'rock'); S.cap(9, 6, 12, 3, 1.7, 1.7, 'coral'); }
+  if (name === 'drum') { S.tube(3, 5, 9, 7, 'coral'); S.ell(7.5, 5, 4.8, 2, 'shell'); S.rect(4, 9, 1, 2, R.gold[2]); S.rect(7, 9, 1, 2, R.gold[2]); S.rect(10, 9, 1, 2, R.gold[2]); }
+  if (name === 'mend') { S.poly([[3, 5], [12, 5], [10.5, 13], [4.5, 13]], 'teal'); S.ell(7.5, 5, 4.5, 1.6, 'sand'); S.cap(4, 3.5, 7.5, 1.6, 0.4, 0.4, INK, { line: false }); S.cap(7.5, 1.6, 11, 3.5, 0.4, 0.4, INK, { line: false }); }
+  if (name === 'friend') { S.ell(8, 12, 5, 1.6, 'brown'); S.poly([[1.5, 11], [7, 2], [12.5, 11]], 'coral'); S.rect(4, 8, 1, 3, R.coral[0]); S.rect(7, 5, 1, 5, R.coral[0]); S.rect(10, 8, 1, 3, R.coral[0]); }
   if (name === 'castle') { S.box(3, 6, 9, 7, 'sand'); S.box(2, 3, 3, 4, 'sand'); S.box(6, 3, 3, 4, 'sand'); S.box(10, 3, 3, 4, 'sand'); S.rect(6, 9, 3, 4, INK); }
   return S.canvas();
 }

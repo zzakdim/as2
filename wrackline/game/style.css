@@ -84,3 +84,14 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 #brS{list-style:none;margin:0;padding:9px;display:grid;gap:6px;background:#fff;border:2px solid var(--shade)}#brS li{display:flex;align-items:center;gap:8px}
 #brU{font-weight:700;color:#8f2a40}
 @media(max-height:640px){.panel{gap:8px;padding:11px}.btn{min-height:40px}#ovS{grid-template-columns:repeat(4,1fr);gap:5px}#ovS span{font-size:15px}}
+/* Daily Tide, keepsakes and bosses */
+#ovShare[hidden]{display:none}#ovShare{display:grid;gap:9px}pre{margin:0;font:inherit;font-size:18px;white-space:pre-wrap;text-align:center;background:#fff;border:2px solid var(--shade);padding:8px;user-select:text;-webkit-user-select:text}
+#title .two .btn b,#title .two .btn span{display:block;font-weight:400;line-height:1}#title .two .btn span{font-size:17px;color:#8f2a40}.btn.ready{background:var(--gold)}
+#dyF{display:flex;align-items:center;justify-content:center;gap:10px}#dyW{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#dyW li{background:var(--ink);color:#fff;padding:4px 10px}
+#week{display:grid;grid-template-columns:repeat(7,1fr);background:#fff;border:2px solid var(--shade);padding:7px 2px}#week div{display:grid;justify-items:center;font-size:17px;line-height:1.1}#week .now{color:#8f2a40}
+#shelves{flex:1;overflow:hidden auto;padding:12px 16px 26px 12px;display:grid;gap:14px;align-content:start}#shelves>p{margin:0;color:#fff;background:var(--ink);padding:8px 10px}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;padding:10px 14px 14px 10px;background:#7a4f3c;border:2px solid var(--ink);box-shadow:inset 0 2px #a06c46}.shelf>b{grid-column:1/3;color:#fff3d6;font-size:21px;line-height:1}
+.keep{display:grid;grid-template-rows:38px auto 1fr;justify-items:center;align-items:center;gap:3px;padding:8px 6px;text-align:center;line-height:1.05;background:var(--cream);border:2px solid var(--ink);box-shadow:inset 2px 2px #fff,inset -2px -2px var(--shade),2px 2px var(--edge),4px 4px var(--ink)}.keep b{font-size:21px}.keep span{font-size:18px}.keep.on{background:var(--gold)}
+.shut .keep{background:#c0a98c;box-shadow:none;cursor:default}.shut .keep canvas{opacity:.5}
+.node.boss>b{width:56px;height:50px;font-size:29px}.node.boss.now>b{background:#ff9476}
+@media(max-height:640px){#title .lead{display:none}#dyD{display:none}}

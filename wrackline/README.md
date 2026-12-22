@@ -16,17 +16,21 @@ No code, art, names or sounds come from another game. Art is drawn by code in th
 
 ## The coast
 
-Twelve beaches played in order (`COAST` in `game/sim.js`), three separate stars each: win, keep half the castle, beat the par time.
+Twelve beaches and three bosses played in order (`COAST` in `game/sim.js`), three separate stars each: win, keep half the castle, beat the par time.
 Twists live in a match's `rules` and apply to both sides: double shells, cheap Nippers, fog, fast tides, gulls, full purses, riptides, night, early king tides.
-Beaches 2, 5 and 8 unlock Hermit, Starfish and Old Shellback. Progress is kept in the browser (`wrackline.coast`).
+Cockle Flats, Quick Waters and Riptide Narrows unlock Hermit, Starfish and Old Shellback. Progress is kept in the browser (`wrackline.coast`).
+
+- **Bosses** (`BOSS`): Mudge's mudslide, Brack's broadside, Gale's gust. Each move is announced first and only hits the player's side.
+- **Daily Tide** (`daily`): foe, two twists and seed come from the local date alone. Every creature is in and keepsakes are off, so it is the same for everyone. There is no server, so results are shared as text.
+- **Keepsakes** (`SHELVES`): five shelves opened by stars, one of two on each. Daily wins count, and so does losing a beach with the rival under half.
 
 ## Run
 
 Open `game/index.html` in a browser. Keys: 1-5 send, G grow, B breakwater, P pause.
 
 - `node --test tests/*.test.js` checks the rules.
-- `node tools/balance.js 60` plays bots against each other and the three rivals, and on every beach (`40` takes about 40 seconds).
-- `node tools/play.js <out dir> [beach 1-12] [width] [height]` taps through a real match in Chromium and saves screenshots.
+- `node tools/balance.js 60` plays bots against each other and the three rivals, and on every beach (add a part such as `coast1`, `daily` or `keeps` to run only that).
+- `node tools/play.js <out dir> [beach 1-15] [width] [height]` taps through a real match in Chromium and saves screenshots.
 
 `game/sim.js` holds the rules (deterministic, no drawing), `art.js` the sprites, `view.js` the beach, `audio.js` the sound, `main.js` the screens.
 Not set up as an app: no ads, purchases, store listing or analytics.

@@ -8,7 +8,7 @@ function tapper(s, m) {
   m.w = (m.w || 0) - S.DT; if (m.w > 0) return; m.w = 0.6; const p = s.sides[0];
   if (S.canGrow(s, 0)) { S.grow(s, 0, p.tier % 2); return; }
   if (s.tide.phase === 'low' && s.tide.left < 3 && S.send(s, 0, 'breakwater')) return;
-  if (p.tier < 3 && S.count(s, 0) > 5 && p.shells > S.GROW[p.tier].cost * 0.5) return;
+  if (p.tier < 3 && S.count(s, 0) > 5 && p.shells > S.growCost(s, 0) * 0.5) return;
   const ok = p.hand.filter(k => !S.whyNot(s, 0, k)); if (ok.length) S.send(s, 0, S.rnd(s) < 0.5 ? ok[ok.length - 1] : ok[0]);
 }
 const move = (s, side, b) => (b.tap ? tapper(s, b) : S.think(s, side, b));
@@ -20,7 +20,7 @@ function play(seed, a, b, opt) {
 const pct = (w, n) => (100 * w / n).toFixed(0).padStart(3) + '%';
 if (!PART) {
   const { spawn } = require('child_process');
-  const parts = ['even', ...S.RIVALS.map(r => r.id), 'coast0', 'coast1', 'coast2', 'coast3'], out = [];
+  const parts = ['even', ...S.RIVALS.map(r => r.id), 'coast0', 'coast1', 'coast2', 'coast3', 'coast4', 'daily', 'keeps'], out = [];
   let live = parts.length;
   parts.forEach((p, i) => { out[i] = ''; const c = spawn(process.execPath, [__filename, N, p], { stdio: ['ignore', 'pipe', 'inherit'] });
     c.stdout.on('data', d => { out[i] += d; }); c.on('close', () => { if (!--live) process.stdout.write(out.join('')); }); });
@@ -47,5 +47,20 @@ if (/^coast/.test(PART || '')) for (let c = PART[5] * 3; c < PART[5] * 3 + 3; c+
     for (let i = 0; i < N; i++) { const { s, foe } = S.beachMatch(c, i * 13 + 2, S.poolFor(won)), me = PLAYERS[k] ? S.brain(PLAYERS[k]) : { tap: 1 }, rival = S.brain(foe); let guard = 27000;
       while (!s.over && guard--) { move(s, 0, me); S.think(s, 1, rival); S.step(s); s.ev.length = 0; } if (s.over && s.over.winner === 0) { w++; time.push(s.t); } }
     time.sort((a, b) => a - b); row.push(`${k} ${pct(w, N)} ${(time[time.length >> 1] || 0).toFixed(0)}s`); }
-  console.log(`${c + 1}. ${S.COAST[c].name}`.padEnd(20) + row.join('   ') + `   par ${S.COAST[c].par}`);
+  console.log(`${c + 1}. ${S.COAST[c].name}`.padEnd(24) + row.join('   ') + `   par ${S.COAST[c].par}`);
+}
+const outcome = (match, me) => { const { s, foe } = match, rival = S.brain(foe); let guard = 27000; while (!s.over && guard--) { move(s, 0, me); S.think(s, 1, rival); S.step(s); s.ev.length = 0; } return s.over && s.over.winner === 0; };
+const mind = k => (PLAYERS[k] ? S.brain(PLAYERS[k]) : { tap: 1 });
+/* Sixty days of the Daily Tide, three tries each: is any day hopeless or free? */
+if (PART === 'daily') {
+  const by = {}, hard = []; let all = 0;
+  for (let i = 0; i < 60; i++) { const key = new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10), d = S.daily(key); let w = 0;
+    for (const k of ['beginner', 'decent', 'tapper']) if (outcome(S.dailyMatch(key), mind(k))) w++;
+    all += w; if (!w) hard.push(key + ' ' + d.twists.join('+')); for (const t of d.twists) { by[t] = by[t] || [0, 0]; by[t][0] += w; by[t][1] += 3; } }
+  console.log(`daily: ${pct(all, 180)} won, days nobody won: ${hard.length}`, hard.join(' | ')); console.log('  ' + Object.entries(by).map(([t, [w, n]]) => `${t} ${pct(w, n)}`).join('  '));
+}
+/* What each keepsake is worth against Captain Brack. */
+if (PART === 'keeps') {
+  const rate = perks => { let w = 0; for (let i = 0; i < N * 2; i++) if (outcome({ s: S.create(i * 17 + 1, { mult1: 1, perks }), foe: S.RIVALS[1] }, mind(i % 2 ? 'decent' : 'tapper'))) w++; return pct(w, N * 2); };
+  console.log(`keepsakes: none ${rate([])}  ` + S.SHELVES.flatMap(h => h.pick).map(k => `${k.id} ${rate([k.id])}`).join('  ') + `  one of each ${rate(S.SHELVES.map(h => h.pick[0].id))} ${rate(S.SHELVES.map(h => h.pick[1].id))}`);
 }
