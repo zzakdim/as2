@@ -79,7 +79,7 @@ function show(id) {
 }
 function modal(id, on) { $(id).hidden = !on; }
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => { S.play('tap'); b.closest('.modal').hidden = true; });
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 1800); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, Math.max(1800, msg.length * 55)); }
 
 // portraits animated on menus
 const anims = [];
@@ -347,20 +347,33 @@ function openMuster(i, W) {
   $('mu-foes').innerHTML = foes.map(f => `<div class="foe" title="${ENEMIES[f].name}"><canvas data-foe="${f}" aria-label="${ENEMIES[f].name}"></canvas></div>`).join('');
   bonusGold = 0; $('b-gold').disabled = false; $('b-gold').innerHTML = (noAds() ? '' : '<span class="adtag">▶ Ad: </span>') + '+100 gold';
   modal('m-muster', true);
+  fitText($('mu-pick').querySelectorAll('.pk span'), 8.5);
+  $('mu-foes').querySelectorAll('.foe').forEach(d => d.addEventListener('click', () => { const f = d.querySelector('canvas').dataset.foe; S.play('tap'); toast(ENEMIES[f].name + (FOE_TIPS[f] ? ': ' + FOE_TIPS[f] : '')); }));
   $('mu-foes').querySelectorAll('canvas').forEach((c, k) => addPortrait(c, c.dataset.foe, {zoom: ENEMIES[c.dataset.foe].big ? 0.5 : 0.85, delay: -k * 0.4}));
+}
+// Short names for small tiles; the full name stays on detail cards, tips and VoiceOver labels.
+const SHORT = {levy: 'Levy', crossbow: 'Crossbows', immortals: 'Immortals', legion: 'Legion', comanche: 'Comanche', norman: 'Knights', aztec: 'Aztecs', templar: 'Templars', varangian: 'Varangians', viking: 'Vikings'};
+const shortName = k => SHORT[k] || WARBANDS[k].name;
+// Shrink a label's font until it fits its box, down to a floor that stays readable.
+function fitText(els, min = 9) {
+  const run = () => requestAnimationFrame(() => { for (const e of els) { e.style.fontSize = ''; let fs = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > e.clientWidth + 0.5 && fs > min) { fs -= 0.5; e.style.fontSize = fs + 'px'; } } });
+  run(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(run);
 }
 function renderPick() {
   if (weeklySel) {
     $('mu-count').textContent = '(lent for the week, level ' + WEEKLY.cardLv + ')';
-    $('mu-pick').innerHTML = weeklySel.bands.map(k => `<button class="pk on lent" data-wb="${k}" aria-label="${WARBANDS[k].name}"><img alt="" src="${artURL(WARBANDS[k].bld)}"><span>${WARBANDS[k].name}</span><i class="t"></i></button>`).join('');
+    $('mu-pick').innerHTML = weeklySel.bands.map(k => `<button class="pk on lent" data-wb="${k}" aria-label="${WARBANDS[k].name}"><img alt="" src="${artURL(WARBANDS[k].bld)}"><span>${shortName(k)}</span><i class="t"></i></button>`).join('');
+    fitText($('mu-pick').querySelectorAll('.pk span'), 8.5);
     for (const b of $('mu-pick').querySelectorAll('.pk')) b.addEventListener('click', () => { S.play('tap'); toast(WARBANDS[b.dataset.wb].blurb); });
     return;
   }
   $('mu-count').textContent = `(${save.loadout.length} of 4)`;
-  $('mu-pick').innerHTML = WARBAND_ORDER.map(k => {
+  const owned = WARBAND_ORDER.filter(k => save.unlocked.includes(k));
+  $('mu-pick').innerHTML = [...owned, ...WARBAND_ORDER.filter(k => !owned.includes(k))].map(k => {
     const W = WARBANDS[k], own = save.unlocked.includes(k), on = save.loadout.includes(k);
-    return `<button class="pk${on ? ' on' : ''}${own ? '' : ' lock'}" data-wb="${k}" aria-label="${own ? W.name : 'Locked warband'}"><img alt="" src="${artURL(W.bld)}"><span>${own ? W.name : '???'}</span><i class="t" style="background:${tierCol(W.tier)}"></i></button>`;
+    return `<button class="pk${on ? ' on' : ''}${own ? '' : ' lock'}" data-wb="${k}" aria-label="${own ? W.name : 'Locked warband'}"><img alt="" src="${artURL(W.bld)}"><span>${own ? shortName(k) : '???'}</span><i class="t" style="background:${tierCol(W.tier)}"></i></button>`;
   }).join('');
+  fitText($('mu-pick').querySelectorAll('.pk span'), 8.5);
   for (const b of $('mu-pick').querySelectorAll('.pk')) b.addEventListener('click', () => {
     const k = b.dataset.wb; if (!save.unlocked.includes(k)) { toast('Find it in a war chest'); return; }
     S.play('tap');
@@ -523,9 +536,9 @@ function showBands() {
   $('cards').innerHTML = '<div class="tiles">' + order.map(k => {
     const W = WARBANDS[k], own = save.unlocked.includes(k), c = save.cards[k], need = CARD.need[c.lv] || 1;
     const ready = own && c.lv < CARD.max && c.c >= need;
-    return `<button class="tile${own ? '' : ' locked'}" data-k="${k}" aria-label="${own ? W.name : 'Locked warband'}"><img alt="" src="${artURL(W.bld)}"><span class="tn">${own ? W.name : '???'}</span>${own ? `<span class="tl">Lv ${c.lv}</span>` : ''}<i class="ts" style="background:${tierCol(W.tier)}"></i>${ready ? '<span class="up">▲</span>' : ''}</button>`;
+    return `<button class="tile${own ? '' : ' locked'}" data-k="${k}" aria-label="${own ? W.name : 'Locked warband'}"><img alt="" src="${artURL(W.bld)}"><span class="tn">${own ? shortName(k) : '???'}</span>${own ? `<span class="tl">Lv ${c.lv}</span>` : ''}<i class="ts" style="background:${tierCol(W.tier)}"></i>${ready ? '<span class="up">▲</span>' : ''}</button>`;
   }).join('') + '</div><div class="detail"></div>';
-  const tiles = $('cards').querySelectorAll('.tile');
+  const tiles = $('cards').querySelectorAll('.tile'); fitText($('cards').querySelectorAll('.tile .tn'), 9.5);
   const pick = k => { bandsSel = k; tiles.forEach(t => t.classList.toggle('on', t.dataset.k === k)); wbDetail(k); };
   tiles.forEach(t => t.addEventListener('click', () => { S.play('tap'); pick(t.dataset.k); }));
   pick(bandsSel && WARBANDS[bandsSel] ? bandsSel : save.loadout[0] || 'levy');
@@ -598,6 +611,7 @@ function openTowerRing(tw) {
 let ringOpts = [];
 function renderRing(opts) {
   ringOpts = opts; const ring = $('ring'); ring.hidden = false;
+  $('banner').hidden = true; $('foecard').hidden = true; // nothing may sit over the ring or its tip
   const n = opts.length; const angles = n === 4 ? [-135, -45, 45, 135] : n === 3 ? [-90, 30, 150] : n === 2 ? [-90, 90] : n === 1 ? [-90] : [-150, -90, -30, 30, 150];
   ring.innerHTML = '<div class="halo"></div>' + opts.map((o, i) => {
     const a = (o.pos !== undefined ? o.pos : angles[i]) * Math.PI / 180; const r = 64;
@@ -873,6 +887,7 @@ function handleEvents() {
 
 // big ribbons: battle title, each wave (with what is coming), the boss, victory
 function banner(title, sub, kind, ms) {
+  if (!$('ring').hidden && mode === 'battle') return; // never cover an open build ring
   const b = $('banner'); $('bn-title').textContent = title; $('bn-sub').textContent = sub || '';
   b.className = kind || ''; b.hidden = false; void b.offsetWidth; b.classList.add('in');
   clearTimeout(banner.h); banner.h = setTimeout(() => { b.hidden = true; }, ms || (kind === 'boss' ? 3200 : 2200));
