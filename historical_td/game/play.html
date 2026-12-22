@@ -30,6 +30,7 @@
     <div id="powers">
       <button class="power" data-power="volley" aria-label="Arrow volley"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round"><path d="M10 6 L18 26 M18 4 L26 24 M26 6 L32 20" /><path d="M16 22 l2 6 l3 -5 M24 20 l2 6 l3 -5 M30 16 l2 6 l3 -5" fill="#dfe5ea" stroke-linejoin="round"/></g><ellipse cx="22" cy="33" rx="13" ry="3.5" fill="#000" opacity=".2"/></svg><span class="cd"></span></button>
       <button class="power hero" id="b-hero" aria-label="Move your hero" hidden><canvas id="hero-cv"></canvas><span class="cd"></span><span class="hlv" id="hero-lv">1</span></button>
+      <button class="power skill" id="b-skill" aria-label="Hero skill" hidden><svg viewBox="0 0 40 40" aria-hidden="true"></svg><span class="cd"></span></button>
       <button class="power" data-power="levy" aria-label="Call the levy"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#2b1b14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 36 L26 6" stroke="#6e4527" stroke-width="5"/><path d="M14 36 L26 6"/><path d="M20 8 L26 6 L28 12 M23 2 L26 6 M29 4 L26 6" fill="none" stroke="#7f8a94" stroke-width="3"/></g></svg><span class="cd"></span></button>
     </div>
   </div>
@@ -37,6 +38,7 @@
   <div id="ring" hidden></div>
   <div id="tip" hidden></div>
   <div id="hint" hidden></div>
+  <div id="coach" hidden></div>
   <div id="foecard" hidden><canvas id="foe-cv"></canvas><div><b id="foe-name"></b><span id="foe-tip"></span></div></div>
 
   <!-- screens -->
@@ -66,6 +68,7 @@
       <button class="dk" id="b-bands" aria-label="Warbands"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 5 H32 V20 C32 31 24 36 20 38 C16 36 8 31 8 20 Z" fill="#b8342c" stroke="#2b1b14" stroke-width="2.8" stroke-linejoin="round"/><path d="M20 5 V38 M8 18 H32" stroke="#e2b23c" stroke-width="4"/><path d="M8 5 H32 V20 C32 31 24 36 20 38 C16 36 8 31 8 20 Z" fill="none" stroke="#2b1b14" stroke-width="2.8" stroke-linejoin="round"/></svg><span>Warbands</span><span class="dot" id="bands-dot" hidden></span></button>
       <button class="dk" id="b-council" aria-label="War Council"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30 L10 10 L20 20 L30 10 L34 30 Z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.8" stroke-linejoin="round"/><path d="M6 30 H34 V35 H6 Z" fill="#e2b23c" stroke="#2b1b14" stroke-width="2.6"/><circle cx="10" cy="9" r="3" fill="#b8342c" stroke="#2b1b14" stroke-width="1.8"/><circle cx="30" cy="9" r="3" fill="#b8342c" stroke="#2b1b14" stroke-width="1.8"/><circle cx="20" cy="18" r="3" fill="#2f5f9e" stroke="#2b1b14" stroke-width="1.8"/></svg><span>Council</span><span class="dot" id="council-dot" hidden></span></button>
       <button class="dk" id="b-almanac" aria-label="Almanac"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8 C12 6 17 7 20 10 C23 7 28 6 34 8 V33 C28 31 23 32 20 35 C17 32 12 31 6 33 Z" fill="#f3e3bd" stroke="#2b1b14" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 10 V35" stroke="#2b1b14" stroke-width="2"/><path d="M10 14 h6 M10 19 h6 M24 14 h6 M24 19 h6 M24 24 h5" stroke="#8a6a3a" stroke-width="1.8" stroke-linecap="round"/><path d="M8 4 V10 l2 -2 l2 2 V4" fill="#b8342c" stroke="#2b1b14" stroke-width="1.4"/></svg><span>Almanac</span></button>
+      <button class="dk" id="b-weekly" aria-label="Weekly Orders"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 7 H29 C32 7 33 10 31 12 V31 C31 34 29 35 27 35 H9 C6 35 5 32 7 30 V10 C7 8 8 7 9 7 Z" fill="#f3e3bd" stroke="#2b1b14" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 14 h14 M12 19 h14 M12 24 h9" stroke="#8a6a3a" stroke-width="2" stroke-linecap="round"/><circle cx="26" cy="29" r="5.5" fill="#b8342c" stroke="#2b1b14" stroke-width="2"/><path d="M24 34 l-2 5 l4 -2 l4 2 l-2 -5" fill="#b8342c" stroke="#2b1b14" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Orders</span><span class="dot" id="weekly-dot" hidden></span></button>
     </div>
   </section>
 
@@ -88,11 +91,12 @@
         <div class="mu-col">
           <h3>Your warbands <span class="small" id="mu-count">(pick 4)</span></h3>
           <div id="mu-pick"></div>
+          <div id="mu-orders" hidden></div>
         </div>
         <div class="mu-col side">
           <h3>Hero</h3>
           <div id="mu-hero"></div>
-          <h3>Difficulty</h3>
+          <h3 id="mu-diff-h">Difficulty</h3>
           <div id="mu-diff"></div>
           <h3>Foes</h3>
           <div id="mu-foes"></div>
@@ -155,6 +159,13 @@
       <div id="r-reward"></div>
       <div class="row" id="r-btns"></div>
     </div>
+  </div>
+
+  <div class="modal" id="m-age" hidden role="dialog" aria-modal="true" aria-labelledby="age-title">
+    <div class="panel agepanel"><h2 id="age-title">One quick question</h2><p class="blurb">What year were you born?</p>
+      <select id="age-year" aria-label="Year you were born"><option value="" selected disabled>Year</option></select>
+      <div class="row"><button class="big" id="age-done" disabled>Continue</button></div>
+      <p class="small">We ask once, so the ads in the game suit you. Your answer stays on this device.</p></div>
   </div>
 
   <div class="modal" id="m-ad" hidden>

@@ -43,6 +43,7 @@ SPRITES = {
     'marshal': (recolor(art.paladin(), {'"#2f63ad"': '"#b8342c"', '"#f3ead2"': '"#e6b845"'}), [24.5, -38]),
     'yeoman': (recolor(art.longbowman(), {'"#4f6b32"': '"#8a2a24"', '"#5b7a3a"': '"#7a5536"', '"#435c2a"': '"#5e4026"', '"#3d5426"': '"#4a321e"'}), [-34, -60]),
     'shieldmaiden': (am.shieldmaiden(), [25.5, -37]),
+    'chieftain': (am.chieftain(), [25, -37]),
     # foes
     'harpy': (am.harpy(), [0, -40]),
     'scarab': (am.scarab(), [0, -30]),

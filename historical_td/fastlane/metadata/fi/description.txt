@@ -1,8 +1,8 @@
 Muster on ilmainen klassinen tower defense -peli, jossa koko kampanja on mukana. Rakenna kasarmeja tien varteen, kokoa sotajoukkoja historiasta, lähetä sankarisi kiivaimpaan taisteluun ja pidä kaupungin portti.
 
-• 12 taistelua kahdessa näytöksessä: ei energiaa, ei ajastimia, ei maksullisia tasoja
+• 18 taistelua kolmessa näytöksessä: ei energiaa, ei ajastimia, ei maksullisia tasoja
 • 15 sotajoukkoa: ritarit, samurait, roomalainen legioona, viikingit, jousimiehet ja muita
-• 3 sankaria, jotka vahvistuvat taistelu taistelulta
+• 4 sankaria, jotka vahvistuvat taistelu taistelulta
 • Ei mitään ostettavaa: sankarit ja joukot ansaitaan pelaamalla, ei jalokiviä eikä pay-to-winiä
 • Mainoksia vain taistelujen välissä; yksi osto poistaa ne
 • Toimii ilman nettiä, ilman wifiä ja ilman tiliä

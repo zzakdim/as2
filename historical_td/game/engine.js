@@ -4,7 +4,7 @@
 'use strict';
 const D = typeof module !== 'undefined' ? require('./data.js') : root.DATA;
 const PATH = typeof module !== 'undefined' ? require('./path.js') : root.PATH;
-const {ATK, UNITS, WARBANDS, RANKS, CARD, ENEMIES, POWERS, LEVELS, SKILLS, HEROES, HERO_XP, HERO_GROW, DIFF} = D;
+const {ATK, UNITS, WARBANDS, RANKS, CARD, ENEMIES, POWERS, LEVELS, SKILLS, HEROES, HERO_XP, HERO_GROW, DIFF, WEEKLY} = D;
 const TAU = Math.PI * 2;
 const TICK = 1 / 60;
 const WAVE_GAP = 18;      // seconds between the end of one wave's spawning and the next wave
@@ -25,7 +25,8 @@ class Battle {
   constructor(levelIndex, opts = {}) {
     const L = LEVELS[levelIndex];
     this.L = L; this.levelIndex = levelIndex;
-    this.rnd = makeRng(opts.seed || 1234 + levelIndex * 77);
+    this.seed = opts.seed || 1234 + levelIndex * 77;
+    this.rnd = makeRng(this.seed);
     this.loadout = opts.loadout || ['levy', 'archery', 'privateer'];
     this.cardLv = opts.cardLv || {};
     this.paths = L.paths.map(PATH.makePath);
@@ -33,19 +34,33 @@ class Battle {
     // council: {track: rank 0..3} from the War Council; diff: casual/normal/veteran; iron: one life
     this.council = opts.council || {}; this.diff = DIFF[opts.diff] ? opts.diff : 'normal'; this.iron = !!opts.iron;
     this.hpMul = (this.iron ? DIFF.veteran.hp : DIFF[this.diff].hp) * (this.L.hp || 1);
+    // Weekly Orders: a list of rule changes (WEEKLY.mods) on Normal, a little tougher.
+    this.mods = (opts.mods || []).filter(k => WEEKLY.mods[k]); this.weekly = !!opts.weekly;
+    const M = k => this.mods.map(m => WEEKLY.mods[m][k]).filter(v => v !== undefined);
+    if (this.weekly) this.hpMul = (WEEKLY.hp[levelIndex] || 1) * (this.L.hp || 1);
+    for (const v of M('hp')) this.hpMul *= v;
+    this.spdMul = M('spd').reduce((a, v) => a * v, 1); this.armorAdd = M('armor').reduce((a, v) => a + v, 0);
+    this.killGold = M('killGold').reduce((a, v) => a + v, 0);
     const C = this.council;
     this.t = 0; this.gold = L.gold + [0, 30, 60, 100][C.coffers || 0] + (opts.bonusGold || 0);
+    this.gold = Math.round(this.gold * M('gold').reduce((a, v) => a * v, 1)) + M('bonus').reduce((a, v) => a + v, 0);
     this.lives = this.iron ? 1 : 20; this.maxLives = this.lives;
     this.seen = new Set(); this.boulders = []; this.javelins = [];
     this.wave = 0; this.waves = L.waves.length;     // wave = number of waves started
+    // Last Stand: endless generated waves on this map; the score is how many waves you hold.
+    this.endless = !!opts.endless && !this.iron; this.baseHp = this.hpMul;
+    if (this.endless) this.waves = Infinity;
     this.nextWaveAt = null;                          // null: waiting for the player to start
     this.queue = []; this.spawnEndAt = 0;
     this.enemies = []; this.soldiers = []; this.towers = []; this.arrows = []; this.stones = []; this.parts = []; this.texts = []; this.rains = [];
     this.events = []; this.result = null; this.nextId = 1; this.kills = 0; this.leaked = 0;
     this.powers = {};
-    for (const k in POWERS) this.powers[k] = {cd: POWERS[k].first, max: POWERS[k].cd * (k === 'volley' && (C.volley || 0) >= 3 ? 0.75 : 1)};
-    this.hero = null;
+    const pMul = M('powerCd').reduce((a, v) => a * v, 1);
+    if (!M('nopower').length) for (const k in POWERS) this.powers[k] = {cd: POWERS[k].first, max: POWERS[k].cd * pMul * (k === 'volley' && (C.volley || 0) >= 3 ? 0.75 : 1)};
+    this.hero = null; this.hornT = 0;
     if (opts.hero && HEROES[opts.hero]) this.spawnHero(opts.hero, opts.heroXp || 0);
+    const HS = this.hero && HEROES[this.hero.hero].skill;
+    this.heroSk = HS ? {cd: HS.first, max: HS.cd * M('skillCd').reduce((a, v) => a * v, 1)} : null;
   }
 
   // ------------------------------------------------------------ queries
@@ -142,6 +157,38 @@ class Battle {
     this.events.push({k: 'rally', x, y});
     return true;
   }
+  // Hero skill: one active ability per hero on its own cooldown. Stronger as the hero levels.
+  heroSkillReady() { const h = this.hero; return !!(h && this.heroSk && this.heroSk.cd <= 0 && !this.result && h.state !== 'dying' && h.state !== 'dead'); }
+  // The Chieftain: soldiers near her hit harder; her War Horn makes every soldier hit harder for a while.
+  rallyMul(u) {
+    let m = 1; const h = this.hero; if (!h) return m;
+    if (this.hornT > 0) m += HEROES.chieftain.skill.dmg;
+    const R = HEROES[h.hero].rally;
+    if (R && u !== h && h.state !== 'dying' && h.state !== 'dead' && Math.hypot(u.x - h.x, u.y - h.y) < R.r) m += R.dmg;
+    return m;
+  }
+  useHeroSkill() {
+    if (!this.heroSkillReady()) return false;
+    const h = this.hero, K = HEROES[h.hero].skill, g = 1 + (h.lv - 1) * HERO_GROW;
+    if (K.id === 'slam') {
+      for (const e of this.enemies) if (e.state !== 'dying' && !e.gone && !e.fly && !e.under && Math.hypot(e.x - h.x, (e.y - h.y) * 1.25) < K.r) {
+        this.hit(e, K.dmg * g, h, 1); if (e.state !== 'dying') { e.stun = Math.max(e.stun, K.stun); e.atk = null; }
+      }
+      this.parts.push({k: 'ring', x: h.x, y: h.y, life: 0.55, t: 0, r: K.r / 30});
+      for (let j = 0; j < 12; j++) { const a = this.rnd() * TAU; this.parts.push({k: 'dust', x: h.x + Math.cos(a) * 20, y: h.y + Math.sin(a) * 8, vx: Math.cos(a) * 70, vy: -this.rnd() * 25, life: 0.7, t: 0, r: 4 + this.rnd() * 3}); }
+      this.startAtk(h, 'bigsweep');
+    } else if (K.id === 'deadeye') h.buffT = K.dur;
+    else if (K.id === 'horn') {
+      this.hornT = K.dur;
+      for (const o of this.soldiers) if (o.state !== 'dying' && o.state !== 'dead') { o.hp = Math.min(o.max, o.hp + o.max * K.heal); o.glow = K.dur; this.parts.push({k: 'heal', x: o.x, y: o.y - 20, life: 0.8, t: 0}); }
+      this.parts.push({k: 'healring', x: h.x, y: h.y, life: 0.7, t: 0, r: 140, gold: 1});
+    }
+    else if (K.id === 'whirl') { h.whirl = K.dur; h.atk = null; }
+    this.heroSk.cd = this.heroSk.max;
+    this.texts.push({x: h.x, y: h.y - 46, s: K.name + '!', t: 0});
+    this.events.push({k: 'heroskill', id: K.id, x: h.x, y: h.y});
+    return true;
+  }
   sell(towerId) {
     const tw = this.towers.find(t => t.id === towerId); if (!tw || this.result) return false;
     this.gold += this.sellValue(tw);
@@ -227,10 +274,32 @@ class Battle {
     const E = ENEMIES[type]; const hpMul = this.hpMul;
     return {id: this.nextId++, type, spr: E.spr, side: 1, pi, d: 0, x: -99, y: -99, hp: E.hp * hpMul, max: E.hp * hpMul, state: 'walk', blockers: [],
       ph: this.rnd() * TAU, atk: null, cd: 0.5, hurt: 0, flash: 0, kb: 0, die: 0, face: -1, lane: (this.rnd() - 0.5) * (E.big ? 6 : E.fly ? 40 : 18), slow: 0,
-      stun: 0, fly: E.fly ? 1 : 0, healT: E.heal ? E.heal.every * 0.5 : 0, sumT: E.summon ? E.summon.every * 0.6 : 0};
+      stun: 0, fly: E.fly ? 1 : 0, healT: E.heal ? E.heal.every * 0.5 : 0, sumT: E.summon ? E.summon.every * 0.6 : 0,
+      under: 0, burT: E.burrow ? E.burrow.first : 0};
+  }
+  // The groups of wave n (1-based): the level's own, or generated for the Last Stand.
+  waveGroups(n) { return this.endless ? this.genWave(n) : this.L.waves[n - 1] || []; }
+  // Last Stand waves: drawn from the foes of this map, a little bigger each wave, a boss every tenth.
+  // Seeded by the battle seed and the wave number only, so the UI can preview the next wave.
+  genWave(n) {
+    const R = makeRng((this.seed * 7919 + n * 104729) >>> 0);
+    const types = [...new Set(this.L.waves.flat().map(g => g[0]))];
+    const pool = types.filter(t => ENEMIES[t].big !== 2 && !(ENEMIES[t].big && n < 5));
+    const bosses = types.filter(t => ENEMIES[t].big === 2);
+    const base = Math.max(500, this.L.waves[0].reduce((a, g) => a + g[1] * ENEMIES[g[0]].hp, 0));
+    const budget = base * Math.pow(1.16, n - 1), k = n < 3 ? 1 : n < 8 ? 2 : 3, np = this.paths.length, out = [];
+    for (let g = 0; g < k; g++) {
+      const type = pool[Math.floor(R() * pool.length)], E = ENEMIES[type];
+      const count = Math.max(1, Math.min(E.big ? 4 : 36, Math.round(budget / k / E.hp)));
+      const gap = Math.max(0.28, Math.min(E.big ? 7 : 2.6, (E.big ? 14 : 12) / count));
+      out.push([type, count, +gap.toFixed(2), g * 2.5, Math.floor(R() * np)]);
+    }
+    if (n % 10 === 0) out.push([bosses.length && n % 20 === 0 ? bosses[Math.floor(R() * bosses.length)] : 'titan', 1, 0, 4, Math.floor(R() * np)]);
+    return out;
   }
   startWave() {
-    const groups = this.L.waves[this.wave]; this.wave++;
+    if (this.endless) this.hpMul = this.baseHp * (1 + 0.05 * Math.max(0, this.wave + 1 - 10));
+    const groups = this.waveGroups(this.wave + 1); this.wave++;
     let end = this.t;
     for (const [type, n, gap, at, pi] of groups) for (let i = 0; i < n; i++) {
       const t = this.t + at + i * gap; this.queue.push({t, type, pi: Math.min(pi, this.paths.length - 1)}); end = Math.max(end, t);
@@ -242,6 +311,17 @@ class Battle {
   }
 
   // ------------------------------------------------------------ combat
+  // Standard-bearers: foes near a living bearer (not the bearer itself) shrug off part of each blow.
+  wardOn(e) {
+    let best = 0;
+    for (const o of this.enemies) {
+      const W = ENEMIES[o.type].ward;
+      if (W && o !== e && o.state !== 'dying' && !o.gone && !o.under && W.armor > best && Math.hypot(o.x - e.x, o.y - e.y) < W.r) best = W.armor;
+    }
+    return best;
+  }
+  // Foes that can't be touched right now (burrowed under the road).
+  hidden(e) { return e.under > 0; }
   release(s) { if (s.target) { s.target.blockers = s.target.blockers.filter(b => b !== s); s.target = null; } }
   star(x, y, big) {
     this.parts.push({k: 'star', x, y, life: big ? 0.22 : 0.16, t: 0, r: big ? 11 : 7, rot: this.rnd() * TAU});
@@ -249,7 +329,7 @@ class Battle {
   }
   hit(u, dmg, src, heavy, pierce) {
     if (u.state === 'dying' || u.state === 'dead') return;
-    const armor = u.side === 1 ? (ENEMIES[u.type].armor || 0) : Math.min(0.7, (UNITS[u.type].armor || 0) + (u.tower ? this.skillFx(u.tower).armor : 0));
+    const armor = u.side === 1 ? Math.min(0.85, (ENEMIES[u.type].armor || 0) + this.wardOn(u) + this.armorAdd) : Math.min(0.7, (UNITS[u.type].armor || 0) + (u.tower ? this.skillFx(u.tower).armor : 0) + (u.whirl > 0 ? HEROES[u.hero].skill.armor : 0));
     dmg *= 1 - armor * (1 - (pierce === true ? 1 : pierce || 0));
     u.hp -= dmg; u.hurt = 0.28; u.flash = 0.08;
     const dir = Math.sign(u.x - src.x) || 1; u.kb += dir * (heavy ? 9 : 5) * (u.side === 1 && ENEMIES[u.type].big ? 0.3 : 1);
@@ -269,13 +349,13 @@ class Battle {
       if (kr && kr.tower) g += this.skillFx(kr.tower).gold;
       const h = this.hero;
       if (h && h.state !== 'dying' && h.state !== 'dead' && (kr === h || Math.hypot(h.x - u.x, h.y - u.y) < 150)) this.heroXp(ENEMIES[u.type].gold);
-      this.gold += g; this.kills++;
+      g += this.killGold; this.gold += g; this.kills++;
       this.texts.push({x: u.x, y: u.y - 34 * ENEMIES[u.type].sc / 0.3, s: '+' + g, t: 0});
       this.events.push({k: 'kill', big: ENEMIES[u.type].big || 0, x: u.x, y: u.y});
       for (const b of u.blockers) if (b.target === u) b.target = null;
       u.blockers = [];
     } else {
-      this.release(u);
+      this.release(u); u.whirl = 0; u.buffT = 0;
       this.events.push({k: 'fall'});
     }
   }
@@ -284,7 +364,7 @@ class Battle {
     const A = ATK[u.atk.kind]; u.atk.t += dt / A.dur; const k = u.atk.t;
     A.hits.forEach((h, i) => {
       if (k < h || u.atk.done[i]) return; u.atk.done[i] = 1;
-      const dmg = u.side === 1 ? ENEMIES[u.type].dmg : u.dmg;
+      const dmg = u.side === 1 ? ENEMIES[u.type].dmg : u.dmg * this.rallyMul(u);
       if (A.shot) {
         const U = UNITS[u.type], fx = this.skillFx(u.tower);
         const pierce = U.pierce || fx.pierce ? true : (this.council.bows || 0) >= 3 ? 0.5 : 0;
@@ -301,7 +381,7 @@ class Battle {
       if (A.aoe) {
         const R = A.aoeR || 26; const foes = u.side === 1 ? this.soldiers : this.enemies;
         const cx = u.x + (u.side === 1 ? u.face * 10 * ENEMIES[u.type].sc / 0.37 : 0);
-        for (const e of foes) if (e.state !== 'dying' && e.state !== 'dead' && !e.archer && !e.fly && Math.hypot(e.x - cx, e.y - u.y) < R * (u.side === 1 ? ENEMIES[u.type].sc / 0.37 : 1)) this.hit(e, dmg * (u.side === 1 ? 1 : 0.6), u, 1);
+        for (const e of foes) if (e.state !== 'dying' && e.state !== 'dead' && !e.archer && !e.fly && !e.under && Math.hypot(e.x - cx, e.y - u.y) < R * (u.side === 1 ? ENEMIES[u.type].sc / 0.37 : 1)) this.hit(e, dmg * (u.side === 1 ? 1 : 0.6) * (u.whirl > 0 ? HEROES[u.hero].skill.dmgMul : 1), u, 1);
       } else if (u.target) {
         const bash = A.bash === h;
         const tgt = u.target;
@@ -314,12 +394,12 @@ class Battle {
         if (fx && fx.stun && (bash || A.heavy) && tgt.state !== 'dying') tgt.stun = Math.max(tgt.stun, fx.stun);
         const arc = u.side === 0 && (UNITS[u.type].arc ? UNITS[u.type].arc + fx.arc : 0);
         if (arc) { // wide slash: also cuts the nearest foes beside the target
-          const others = this.enemies.filter(e => e !== tgt && e.state !== 'dying' && !e.gone && !e.fly && Math.hypot(e.x - u.x, e.y - u.y) < 30).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y)).slice(0, arc);
+          const others = this.enemies.filter(e => e !== tgt && e.state !== 'dying' && !e.gone && !e.fly && !e.under && Math.hypot(e.x - u.x, e.y - u.y) < 30).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y)).slice(0, arc);
           for (const o of others) this.hit(o, dmg * (UNITS[u.type].arcMul || 0.75), u, 0);
         }
         const cleave = u.side === 0 && (UNITS[u.type].cleave ? UNITS[u.type].cleave - 1 + fx.cleave : 0);
         if (cleave) { // pike runs through to the enemies behind
-          const others = this.enemies.filter(e => e !== tgt && e.state !== 'dying' && !e.fly && Math.hypot(e.x - tgt.x, e.y - tgt.y) < 22 + cleave * 4).slice(0, cleave);
+          const others = this.enemies.filter(e => e !== tgt && e.state !== 'dying' && !e.fly && !e.under && Math.hypot(e.x - tgt.x, e.y - tgt.y) < 22 + cleave * 4).slice(0, cleave);
           for (const o of others) this.hit(o, dmg * 0.7, u, 0);
         }
       }
@@ -341,6 +421,8 @@ class Battle {
     if (this.result) { this.t += dt; this.fx(dt); return; }
     this.t += dt;
     for (const k in this.powers) this.powers[k].cd = Math.max(0, this.powers[k].cd - dt);
+    if (this.heroSk) this.heroSk.cd = Math.max(0, this.heroSk.cd - dt);
+    if (this.hornT > 0) this.hornT -= dt;
     if (this.nextWaveAt !== null && this.wave > 0 && this.t >= this.nextWaveAt && this.wave < this.waves) this.startWave();
     while (this.queue.length && this.queue[0].t <= this.t) {
       const q = this.queue.shift(); this.enemies.push(this.mkEnemy(q.type, q.pi));
@@ -362,6 +444,7 @@ class Battle {
       this.result = 'win'; this.stars = this.iron ? 3 : this.lives >= 18 ? 3 : this.lives >= 10 ? 2 : 1; this.events.push({k: 'win'});
     }
   }
+  dust(x, y, n) { for (let i = 0; i < n; i++) this.parts.push({k: 'dust', x: x + (this.rnd() - 0.5) * 16, y: y + (this.rnd() - 0.5) * 4, vx: (this.rnd() - 0.5) * 50, vy: -this.rnd() * 24, life: 0.6, t: 0, r: 3 + this.rnd() * 3}); }
   slingAt(e, E, dt) {
     let tg = null, bd = E.sling;
     for (const s of this.soldiers) { if (s.state === 'dying' || s.state === 'dead' || s.gone) continue; const dd = Math.hypot(s.x - e.x, s.y - e.y); if (dd < bd) { bd = dd; tg = s; } }
@@ -391,9 +474,20 @@ class Battle {
         for (let i = 0; i < E.summon.n; i++) { const m = this.mkEnemy(E.summon.type, e.pi); m.d = Math.max(0, e.d - 20 - i * 14); this.enemies.push(m); }
         this.events.push({k: 'summon', x: e.x, y: e.y}); this.texts.push({x: e.x, y: e.y - 70, s: 'To me!', t: 0});
       }
-      if (e.stun > 0) { e.stun -= dt; e.atk = null; e.state = engaged.length ? 'fight' : 'stun'; }
+      if (E.burrow && !(e.stun > 0) && e.under <= 0 && (e.burT -= dt) <= 0) {   // dive under the road
+        e.burT = E.burrow.every; e.under = E.burrow.dur; e.atk = null;
+        for (const b of e.blockers) b.target = null; e.blockers = [];
+        this.dust(e.x, e.y, 7); this.events.push({k: 'burrow', x: e.x, y: e.y});
+      }
+      if (e.under > 0) {
+        e.under -= dt; e.state = 'walk'; e.target = null; e.d += E.spd * this.spdMul * E.burrow.spd * dt;
+        if (this.rnd() < dt * 10) this.dust(e.x, e.y, 1);
+        if (e.under <= 0) { e.under = 0; this.dust(e.x, e.y, 8); this.events.push({k: 'surface', x: e.x, y: e.y}); }
+        if (e.d >= P.len - 4) { e.gone = true; this.lives -= E.lives; this.leaked += E.lives; this.events.push({k: 'leak', n: E.lives}); continue; }
+      }
+      else if (e.stun > 0) { e.stun -= dt; e.atk = null; e.state = engaged.length ? 'fight' : 'stun'; }
       else if (e.fly) {
-        e.state = 'walk'; e.d += E.spd * dt; e.ph += dt * 9;
+        e.state = 'walk'; e.d += E.spd * this.spdMul * dt; e.ph += dt * 9;
         if (e.d >= P.len - 4) { e.gone = true; this.lives -= E.lives; this.leaked += E.lives; this.events.push({k: 'leak', n: E.lives}); continue; }
       } else if (engaged.length) {
         e.state = 'fight'; const s = engaged[0]; e.target = s; e.face = s.x > e.x ? 1 : -1;
@@ -403,7 +497,7 @@ class Battle {
         // throwing: stands still (handled in slingAt)
       } else {
         e.atk = null; e.state = 'walk'; e.target = null;
-        e.d += E.spd * dt; e.ph += dt * E.spd * 0.32;
+        e.d += E.spd * this.spdMul * dt; e.ph += dt * E.spd * 0.32;
         if (e.d >= P.len - 4) { e.gone = true; this.lives -= E.lives; this.leaked += E.lives; this.events.push({k: 'leak', n: E.lives}); for (const b of e.blockers) b.target = null; continue; }
       }
       const p = P.at(e.d), t = P.tan(e.d);
@@ -439,6 +533,15 @@ class Battle {
         for (const o of this.soldiers) if (o.state !== 'dying' && o.state !== 'dead' && Math.hypot(o.x - s.x, o.y - s.y) < A.r) { o.hp = Math.min(o.max, o.hp + A.heal * (1 + (s.lv - 1) * 0.1)); this.parts.push({k: 'heal', x: o.x, y: o.y - 20, life: 0.8, t: 0}); }
         this.parts.push({k: 'healring', x: s.x, y: s.y, life: 0.6, t: 0, r: A.r, gold: 1}); this.events.push({k: 'heal'});
       }
+      if (s.buffT > 0) s.buffT -= dt;
+      if (s.glow > 0) s.glow -= dt;
+      if (s.whirl > 0) {
+        s.whirl -= dt; s.state = 'fight';
+        if (!s.atk) this.startAtk(s, 'spin');
+        this.runAtk(s, dt * 1.3);
+        if (s.whirl <= 0) { s.atk = null; s.cd = 0.3; }
+        continue;
+      }
       if (s.archer || (s.hero && U.ranged)) { if (s.hero) this.tickHeroWalk(s, U, dt); this.tickArcher(s, dt); continue; }
       if (s.tower && s.tower.skills && s.tower.skills.pila) this.tickPila(s, dt);
       if (s.target && (s.target.state === 'dying' || s.target.gone || Math.hypot(s.target.x - s.home[0], s.target.y - s.home[1]) > 120)) this.release(s);
@@ -446,7 +549,7 @@ class Battle {
       if (!s.target) {
         let best = null, bv = 1e9;
         for (const e of this.enemies) {
-          if (e.state === 'dying' || e.gone || e.fly) continue;
+          if (e.state === 'dying' || e.gone || e.fly || e.under) continue;
           const dh = Math.hypot(e.x - s.home[0], e.y - s.home[1]); if (dh > reachR) continue;
           const load = e.blockers.length, cap = ENEMIES[e.type].big ? 3 : 2; const v = dh + load * 160;
           if (load < cap && v < bv) { bv = v; best = e; }
@@ -501,11 +604,14 @@ class Battle {
     if (s.atk) { this.runAtk(s, dt); return; }
     if (s.state !== 'move') s.state = 'idle'; s.cd -= dt;
     const ox = s.tower ? s.tower.x : s.x, oy = s.tower ? s.tower.y : s.y, R = this.rangeOf(s);
-    const inR = this.enemies.filter(e => e.state !== 'dying' && !e.gone && Math.hypot(e.x - ox, (e.y - oy) * 1.25) < R).sort((a, b) => b.d - a.d);
+    const inR = this.enemies.filter(e => e.state !== 'dying' && !e.gone && !e.under && Math.hypot(e.x - ox, (e.y - oy) * 1.25) < R).sort((a, b) => b.d - a.d);
     const tg = inR[0];
     if (tg && s.state !== 'move') {
       s.face = tg.x > s.x ? 1 : -1;
-      if (s.cd <= 0) { s.shot = tg; s.shot2 = U.multi ? inR.slice(1, U.multi) : null; this.startAtk(s, 'shoot'); s.cd = U.cd * this.skillFx(s.tower).cdMul * (0.85 + this.rnd() * 0.3); }
+      if (s.cd <= 0) {
+        const K = s.buffT > 0 ? HEROES[s.hero].skill : null, multi = K ? K.multi : U.multi;
+        s.shot = tg; s.shot2 = multi ? inR.slice(1, multi) : null; this.startAtk(s, 'shoot'); s.cd = U.cd * this.skillFx(s.tower).cdMul * (K ? K.cdMul : 1) * (0.85 + this.rnd() * 0.3);
+      }
     }
   }
   // A ranged hero walks to wherever the player sends it, then shoots from there.
@@ -519,7 +625,7 @@ class Battle {
   tickPila(s, dt) {
     const tw = s.tower; if (tw.units[0] !== s) return;
     tw.pilaCd -= dt; if (tw.pilaCd > 0) return;
-    const tg = this.enemies.find(e => e.state === 'walk' && !e.fly && !e.blockers.length && Math.hypot(e.x - tw.rally[0], e.y - tw.rally[1]) < 150 && Math.hypot(e.x - tw.rally[0], e.y - tw.rally[1]) > 40);
+    const tg = this.enemies.find(e => e.state === 'walk' && !e.fly && !e.under && !e.blockers.length && Math.hypot(e.x - tw.rally[0], e.y - tw.rally[1]) < 150 && Math.hypot(e.x - tw.rally[0], e.y - tw.rally[1]) > 40);
     if (!tg) return;
     tw.pilaCd = 6;
     for (const u of tw.units) if (u.state !== 'dying' && u.state !== 'dead') this.javelins.push({sx: u.x, sy: u.y - 20, tg, t: 0, fl: 0.6, dmg: this.skillFx(tw).pila, from: u});
@@ -531,7 +637,7 @@ class Battle {
       if (tw.kind !== 'siege') continue;
       tw.cd -= dt; if (tw.cd > 0) continue;
       const fx = this.skillFx(tw);
-      const tg = this.enemies.filter(e => e.state !== 'dying' && !e.gone && !e.fly && Math.hypot(e.x - tw.x, (e.y - tw.y) * 1.2) < SIEGE.range && Math.hypot(e.x - tw.x, e.y - tw.y) > 50).sort((a, b) => b.d - a.d)[0];
+      const tg = this.enemies.filter(e => e.state !== 'dying' && !e.gone && !e.fly && !e.under && Math.hypot(e.x - tw.x, (e.y - tw.y) * 1.2) < SIEGE.range && Math.hypot(e.x - tw.x, e.y - tw.y) > 50).sort((a, b) => b.d - a.d)[0];
       if (!tg) { tw.cd = 0.25; continue; }
       const ad = tg.state === 'walk' && !tg.stun ? ENEMIES[tg.type].spd * SIEGE.fl : 0;
       const p = this.paths[tg.pi].at(Math.min(this.paths[tg.pi].len, tg.d + ad));
@@ -546,7 +652,7 @@ class Battle {
       a.t += dt;
       if (a.t >= a.fl && !a.done) {
         a.done = 1; const e = a.tg;
-        if (e.state !== 'dying' && !e.gone && Math.hypot(e.x - a.tx, e.y - 8 - (e.fly ? FLY : 0) - a.ty) < 22) { this.hit(e, a.dmg, {x: a.sx, wb: 'archery'}, 0, a.pierce); if (e.state === 'dying') { e.killer = a.from; } }
+        if (e.state !== 'dying' && !e.gone && !e.under && Math.hypot(e.x - a.tx, e.y - 8 - (e.fly ? FLY : 0) - a.ty) < 22) { this.hit(e, a.dmg, {x: a.sx, wb: 'archery'}, 0, a.pierce); if (e.state === 'dying') { e.killer = a.from; } }
         else a.stuck = 1.2;
       }
     }
@@ -555,7 +661,7 @@ class Battle {
       r.t += dt;
       if (!r.done && r.t >= 0.75) {
         r.done = true; this.events.push({k: 'volley'});
-        for (const e of this.enemies) if (e.state !== 'dying' && !e.gone && Math.hypot(e.x - r.x, (e.y - r.y) / 0.6) < r.r + 6) this.hit(e, r.dmg, {x: r.x}, 0, true);
+        for (const e of this.enemies) if (e.state !== 'dying' && !e.gone && !e.under && Math.hypot(e.x - r.x, (e.y - r.y) / 0.6) < r.r + 6) this.hit(e, r.dmg, {x: r.x}, 0, true);
       }
     }
     this.rains = this.rains.filter(r => r.t < 2.2);
@@ -570,13 +676,13 @@ class Battle {
         b.done = true; this.events.push({k: 'boulder'});
         this.parts.push({k: 'ring', x: b.tx, y: b.ty, life: 0.45, t: 0, r: b.r / 30});
         for (let j = 0; j < 8; j++) this.parts.push({k: 'dust', x: b.tx + (this.rnd() - 0.5) * b.r, y: b.ty, vx: (this.rnd() - 0.5) * 70, vy: -this.rnd() * 30, life: 0.7, t: 0, r: 3 + this.rnd() * 4});
-        for (const e of this.enemies) if (e.state !== 'dying' && !e.gone && !e.fly && Math.hypot(e.x - b.tx, (e.y - b.ty) * 1.3) < b.r) { this.hit(e, b.dmg, {x: b.tx, wb: 'siege'}, 1, true); if (e.state === 'dying') e.killer = {x: b.tx, tower: b.tw, wb: 'siege'}; }
+        for (const e of this.enemies) if (e.state !== 'dying' && !e.gone && !e.fly && !e.under && Math.hypot(e.x - b.tx, (e.y - b.ty) * 1.3) < b.r) { this.hit(e, b.dmg, {x: b.tx, wb: 'siege'}, 1, true); if (e.state === 'dying') e.killer = {x: b.tx, tower: b.tw, wb: 'siege'}; }
       }
     }
     this.boulders = this.boulders.filter(b => b.t < b.fl + 0.05);
     for (const j of this.javelins) {
       j.t += dt; const e = j.tg; j.tx = e.x; j.ty = e.y - 10;
-      if (j.t >= j.fl && !j.done) { j.done = true; if (e.state !== 'dying' && !e.gone) this.hit(e, j.dmg, j.from, 0, 0.5); }
+      if (j.t >= j.fl && !j.done) { j.done = true; if (e.state !== 'dying' && !e.gone && !e.under) this.hit(e, j.dmg, j.from, 0, 0.5); }
     }
     this.javelins = this.javelins.filter(j => !j.done);
   }

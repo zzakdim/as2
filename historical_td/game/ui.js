@@ -1,7 +1,7 @@
 // Screens, input, save and the main loop.
 (function (root) {
 'use strict';
-const {WARBANDS, WARBAND_ORDER, STARTER, TIERS, LEVELS, PITY, ENEMIES, UNITS, POWERS, CARD, SKILLS, HEROES, HERO_XP, DIFF, COUNCIL, FOE_TIPS} = root.DATA;
+const {WARBANDS, WARBAND_ORDER, STARTER, TIERS, LEVELS, PITY, ENEMIES, UNITS, POWERS, CARD, SKILLS, HEROES, HERO_XP, DIFF, COUNCIL, FOE_TIPS, WEEKLY, weeklyFor, weekNow} = root.DATA;
 const {Battle} = root.ENGINE;
 const R = root.RENDER, S = root.SOUND;
 const $ = id => document.getElementById(id);
@@ -15,7 +15,7 @@ const SAVE_KEY = 'muster_save_v1';
 function freshSave() {
   const cards = {}; for (const k of WARBAND_ORDER) cards[k] = {lv: 1, c: 0};
   return {v: 1, stars: {}, unlocked: [...STARTER], cards, loadout: ['levy', 'archery', 'privateer'], sound: true, haptics: true, hints: {}, chests: 0,
-    hero: 'marshal', heroXp: {}, diff: 'normal', council: {}, iron: {}, seen: []};
+    hero: 'marshal', heroXp: {}, diff: 'normal', council: {}, iron: {}, stand: {}, weekly: {wk: 0, stars: 0}, seen: []};
 }
 function loadSave() {
   let s = null;
@@ -42,19 +42,25 @@ function heroLevel(k) { const xp = save.heroXp[k] || 0; let lv = 1; while (lv < 
 // ------------------------------------------------------------ layout (landscape, rotating the app in portrait)
 const cv = $('cv');
 const view = new R.BattleView(cv);
-let rot = false, AW = 0, AH = 0;
+let rot = false, AW = 0, AH = 0, UK = 1;
+// Big screens (iPad): the whole UI is laid out for a phone-sized landscape area, then scaled up,
+// so buttons, panels and text keep their phone proportions instead of shrinking into the corners.
 function layout() {
   const w = root.innerWidth, h = root.innerHeight;
   rot = h > w * 1.05;
-  AW = rot ? h : w; AH = rot ? w : h;
+  const RW = rot ? h : w, RH = rot ? w : h;
+  UK = Math.max(1, Math.min(RW / 780, RH / 440));
+  AW = RW / UK; AH = RH / UK;
   app.classList.toggle('rot', rot);
   app.style.width = AW + 'px'; app.style.height = AH + 'px';
   app.style.left = rot ? w + 'px' : '0px';
-  view.resize(AW, AH, Math.min(root.devicePixelRatio || 1, 2.5));
+  app.style.transform = (rot ? 'rotate(90deg) ' : '') + (UK > 1 ? `scale(${UK})` : '');
+  app.style.setProperty('--aw', AW + 'px'); app.style.setProperty('--ah', AH + 'px');
+  view.resize(AW, AH, Math.min(root.devicePixelRatio || 1, 2.5) * UK);
   placeRing();
 }
 // client (screen) point -> app-local point
-function local(e) { const r = rot; return r ? [e.clientY, root.innerWidth - e.clientX] : [e.clientX, e.clientY]; }
+function local(e) { const r = rot; return (r ? [e.clientY, root.innerWidth - e.clientX] : [e.clientX, e.clientY]).map(v => v / UK); }
 
 // ------------------------------------------------------------ art helpers
 const artUrlCache = {};
@@ -98,11 +104,15 @@ $('b-play').addEventListener('click', () => { S.unlock(); S.play('tap'); showMap
 // ------------------------------------------------------------ campaign map
 // Act I runs east along the south; Act II turns back west across the frozen north.
 const NODES = [[185, 412], [350, 340], [565, 408], [745, 336], [930, 386], [1110, 340],
-  [1160, 206], [990, 120], [820, 206], [650, 144], [500, 220], [310, 190]];
+  [1160, 206], [990, 120], [820, 206], [650, 144], [500, 220], [310, 190],
+  // Act III, on its own sheet south of the Ember Sea: north to south, then back west to the pit
+  [215, 205], [410, 290], [610, 205], [825, 275], [1045, 360], [760, 470]];
+const actOf = i => LEVELS[i].act === 3 ? 3 : 1;
+let mapSheet = 1, mapFollow = true;   // sheet 1: Acts I-II, 3: Act III; follow: show the next battle's sheet
 function unlockedLevel(i) { return i === 0 || (save.stars[LEVELS[i - 1].id] || 0) > 0; }
 function starPath(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
 // The campaign map: an inked chart on parchment. Drawn once, seeded, then nodes go on top.
-let mapBaseSVG = null;
+let mapBaseSVG = null, mapBase3SVG = null;
 function mapBase() {
   if (mapBaseSVG) return mapBaseSVG;
   const rnd = root.ENGINE.makeRng(41), o = [];
@@ -175,13 +185,75 @@ function mapBase() {
   o.push('</g>');
   return (mapBaseSVG = o.join(''));
 }
+// The Act III sheet: the southern marches, across the Ember Sea. Same inks as the first sheet.
+function mapBase3() {
+  if (mapBase3SVG) return mapBase3SVG;
+  const first = mapBase(), defs = first.slice(0, first.indexOf('</defs>') + 7);
+  const rnd = root.ENGINE.makeRng(77), o = [defs.replace(/id="/g, 'id="s3').replace(/url\(#/g, 'url(#s3')];
+  const K = '#2b1b14', u = id => `url(#s3${id})`;
+  const jit = (v, a) => +(v + (rnd() - 0.5) * a).toFixed(1);
+  o.push(`<rect x="16" y="12" width="1248" height="576" rx="6" fill="#0f0805" opacity=".5" transform="translate(0,8)" filter="${u('rough')}"/>`);
+  o.push(`<g filter="${u('rough')}"><rect x="16" y="12" width="1248" height="576" rx="6" fill="#ecd3a2" stroke="${K}" stroke-width="5"/></g>`);
+  o.push(`<g clip-path="${u('sheet')}"><rect x="16" y="12" width="1248" height="576" fill="#ecd3a2" filter="${u('stain')}"/><rect x="16" y="12" width="1248" height="576" fill="#ecd3a2" filter="${u('grain')}"/>`);
+  // the Ember Sea along the north edge, a lagoon in the east
+  const sea = 'M16,12 L1264,12 L1264,90 C1200,110 1140,84 1080,100 C1010,118 960,96 900,108 C840,120 790,92 720,104 C640,118 600,96 520,112 C440,128 380,104 330,122 C270,142 210,118 150,132 C100,144 60,128 16,140 Z';
+  const lagoon = 'M1264,420 C1220,410 1190,440 1196,480 C1202,520 1240,540 1264,536 Z';
+  for (const w of [sea, lagoon]) {
+    for (let k = 4; k >= 1; k--) o.push(`<path d="${w}" fill="none" stroke="#4d7f99" stroke-width="${k * 9}" stroke-linejoin="round" opacity="${0.09 + (4 - k) * 0.035}"/>`);
+    o.push(`<path d="${w}" fill="#a9c9cf" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="${w}" fill="${u('hatch')}" opacity="0.5"/>`);
+  }
+  for (const [x, y] of [[90, 60], [300, 44], [520, 66], [760, 40], [980, 58], [1180, 46], [1230, 470]]) o.push(`<path d="M${x - 10},${y} q5,-6 10,0 q5,-6 10,0" fill="none" stroke="${K}" stroke-width="2" opacity="0.6"/>`);
+  // our fleet at anchor off the landing
+  const ship = (x, y, sc) => `<g transform="translate(${x},${y}) scale(${sc})"><path d="M-22,8 L22,8 L16,18 L-16,18 Z" fill="#7a5536" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/><path d="M0,8 V-24" stroke="${K}" stroke-width="2.4"/><path d="M2,-22 Q18,-12 2,4 Z" fill="#f3e3bd" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M-2,-18 Q-14,-8 -2,4 Z" fill="#f3e3bd" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M0,-24 l9,3 l-9,3" fill="#b8342c" stroke="${K}" stroke-width="1.6"/></g>`;
+  o.push(ship(120, 84, 0.9), ship(330, 70, 0.7), ship(600, 60, 0.6));
+  // sand seas: stippled dune fields with crest lines
+  const desert = 'M520,300 C600,250 760,330 900,320 C1040,310 1160,250 1250,280 L1250,410 C1180,420 1120,400 1060,440 C980,490 860,410 760,400 C660,390 560,380 520,300 Z';
+  o.push(`<path d="${desert}" fill="#e2c07e" opacity="0.6"/><path d="${desert}" fill="${u('stip')}"/>`);
+  for (let k = 0; k < 26; k++) { const x = 560 + rnd() * 680, y = 300 + rnd() * 120; o.push(`<path d="M${x.toFixed(0)},${y.toFixed(0)} q14,-10 28,0" fill="none" stroke="#a8894a" stroke-width="1.6" opacity="0.7"/>`); }
+  // the salt flats: pale, cracked
+  const salt = 'M300,250 C360,220 480,240 520,290 C540,330 470,350 400,345 C330,340 270,300 300,250 Z';
+  o.push(`<path d="${salt}" fill="#f6f0e2" opacity="0.9" stroke="#b9ab8c" stroke-width="2" stroke-dasharray="4 6"/>`);
+  for (let k = 0; k < 10; k++) { let x = 320 + rnd() * 180, y = 260 + rnd() * 70, d = `M${x.toFixed(0)},${y.toFixed(0)}`; for (let j = 0; j < 3; j++) { x += (rnd() - 0.5) * 30; y += (rnd() - 0.5) * 18; d += ` L${x.toFixed(0)},${y.toFixed(0)}`; } o.push(`<path d="${d}" fill="none" stroke="#b9ab8c" stroke-width="1.2"/>`); }
+  // the oasis: a pond ringed with palms
+  o.push('<path d="M560,222 C580,204 640,204 660,222 C672,238 640,252 606,250 C572,248 548,238 560,222 Z" fill="#a9c9cf" stroke="#2b1b14" stroke-width="2.6"/>');
+  const palm = (x, y, r) => `<path d="M${x},${y} q${-r * 0.2},${-r} ${r * 0.1},${-r * 1.9}" fill="none" stroke="${K}" stroke-width="3"/><path d="M${x + r * 0.1},${y - r * 1.9} q${-r},${-r * 0.4} ${-r * 1.4},${r * 0.4} M${x + r * 0.1},${y - r * 1.9} q${r},${-r * 0.5} ${r * 1.4},${r * 0.3} M${x + r * 0.1},${y - r * 1.9} q${-r * 0.3},${-r * 0.9} ${-r},${-r * 0.9} M${x + r * 0.1},${y - r * 1.9} q${r * 0.4},${-r * 0.9} ${r},${-r * 0.8}" fill="none" stroke="#5f8a3e" stroke-width="4" stroke-linecap="round"/>`;
+  for (const [x, y, r] of [[548, 214, 10], [676, 220, 11], [590, 262, 9], [650, 258, 10], [520, 238, 8], [700, 244, 8], [1220, 440, 9], [1200, 520, 8]]) o.push(palm(x, y, r));
+  // the drowned temple: broken columns standing in a marsh
+  o.push('<path d="M760,190 C800,170 900,180 930,210 C950,240 900,262 850,258 C800,254 740,230 760,190 Z" fill="#b7c69a" opacity="0.7"/>');
+  const col = (x, y, h) => `<path d="M${x - 5},${y} V${y - h} H${x + 5} V${y} Z" fill="#e7dcc4" stroke="${K}" stroke-width="2.2"/><path d="M${x - 8},${y - h} H${x + 8} V${y - h - 4} H${x - 8} Z" fill="#e7dcc4" stroke="${K}" stroke-width="2"/>`;
+  for (const [x, y, h] of [[790, 222, 26], [812, 214, 18], [884, 226, 30], [906, 236, 14], [930, 222, 22]]) o.push(col(x, y, h));
+  // glass desert: glinting shards
+  for (let k = 0; k < 14; k++) { const x = 1000 + rnd() * 200, y = 260 + rnd() * 100; o.push(`<path d="M${x.toFixed(0)},${y.toFixed(0)} l4,-9 l4,9 z" fill="#cfe6ea" stroke="${K}" stroke-width="1.2" opacity="0.85"/>`); }
+  // the brood pit: a dark crater with tunnels
+  o.push('<g transform="translate(900,500)"><ellipse rx="92" ry="44" fill="#a07a52" stroke="#2b1b14" stroke-width="3"/><ellipse rx="66" ry="30" cy="4" fill="#5a3f2a" stroke="#2b1b14" stroke-width="2.4"/><ellipse rx="40" ry="16" cy="8" fill="#2e2018"/>' +
+    '<path d="M-60,-6 q-6,-12 6,-18 M54,-10 q12,-8 18,4 M-20,-28 q4,-10 14,-8" fill="none" stroke="#2b1b14" stroke-width="2"/></g>');
+  // mountains along the west
+  const hill = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-30,0 C-20,-10 -10,-34 0,-36 C10,-34 18,-14 30,0" fill="#e2bf8a" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"/><path d="M0,-36 C10,-34 18,-14 30,0 L4,0 C8,-12 4,-26 0,-36 Z" fill="${u('hatch')}"/></g>`;
+  for (const [x, y, sc] of [[70, 300, 1], [110, 360, 0.8], [60, 420, 1.1], [150, 470, 0.8], [90, 540, 0.9], [330, 470, 0.8], [420, 520, 0.9], [1150, 210, 0.8], [1210, 240, 0.7]]) o.push(hill(x, y, sc));
+  for (let k = 0; k < 12; k++) { const x = jit(240, 300), y = jit(430, 120); o.push(`<path d="M${x},${y} q10,-8 20,0" fill="none" stroke="#a8894a" stroke-width="1.6" opacity="0.6"/>`); }
+  const lab = (x, y, t, sz, rot = 0, c = '#5a4030') => `<text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" text-anchor="middle" font-family="Alegreya Sans, serif" font-style="italic" font-weight="700" font-size="${sz}" letter-spacing="3" fill="${c}" opacity="0.8">${t}</text>`;
+  o.push(lab(700, 40, 'The Ember Sea', 18, 0, '#2f5566'), lab(1000, 430, 'The Red Waste', 17, -4), lab(410, 370, 'Salt Pans', 15, 0), lab(180, 520, 'Thornhills', 16, -6), lab(900, 572, 'The Brood Pit', 15, 0, '#3a2418'));
+  o.push(`<text x="1160" y="560" text-anchor="middle" font-family="Grenze Gotisch, serif" font-weight="700" font-size="30" fill="${K}" opacity="0.75">Act III</text>`);
+  o.push(`<rect x="30" y="26" width="1220" height="548" fill="none" stroke="${K}" stroke-width="2.4"/><rect x="36" y="32" width="1208" height="536" fill="none" stroke="${K}" stroke-width="1"/>`);
+  for (let x = 60; x < 1250; x += 40) o.push(`<path d="M${x},26 v6 M${x},568 v6" stroke="${K}" stroke-width="1.2"/>`);
+  for (let y = 60; y < 570; y += 40) o.push(`<path d="M30,${y} h6 M1244,${y} h6" stroke="${K}" stroke-width="1.2"/>`);
+  o.push('</g>');
+  return (mapBase3SVG = o.join(''));
+}
+// A ribbon that sails between the two sheets.
+function sailRibbon(x, y, label, open) {
+  return `<g class="sail${open ? '' : ' locked'}" transform="translate(${x},${y})"><circle r="60" fill="transparent"/>` +
+    `<path d="M-92,-20 H92 L80,0 L92,20 H-92 L-80,0 Z" fill="${open ? '#b8342c' : '#a39985'}" stroke="#2b1b14" stroke-width="3.5" stroke-linejoin="round"/>` +
+    `<text y="8" text-anchor="middle" font-family="Alegreya SC, serif" font-weight="800" font-size="22" fill="#f6e7c4" stroke="#2b1b14" stroke-width="1">${label}</text></g>`;
+}
 let mapNext = -1;
-function showMap() {
+function showMap(sheet) {
   show('s-map'); mode = 'menu';
   if (save.pendingChest > 0 && $('m-result').hidden) setTimeout(openPendingChest, 300);
   $('m-stars').textContent = totalStars() + '/' + LEVELS.length * 3;
   const nextRank = Math.min(...Object.keys(COUNCIL).map(k => (save.council[k] || 0) < 3 ? (save.council[k] || 0) + 1 : 99));
   $('council-dot').hidden = councilFree() < nextRank;
+  $('weekly-dot').hidden = !standOpen() || (save.weekly.wk === weekNow() && save.weekly.stars > 0);
   $('bands-dot').hidden = !WARBAND_ORDER.some(k => save.unlocked.includes(k) && save.cards[k].lv < CARD.max && save.cards[k].c >= CARD.need[save.cards[k].lv]);
   // hero medallion and the next-battle banner
   const hk = heroUnlocked(save.hero) ? save.hero : 'marshal';
@@ -191,17 +263,24 @@ function showMap() {
   if (nx < 0) nx = LEVELS.findIndex(L => (save.stars[L.id] || 0) < 3);
   $('b-next').hidden = nx < 0; mapNext = nx;
   if (nx >= 0) $('b-next').innerHTML = `<small>${save.stars[LEVELS[nx].id] ? 'Earn 3 stars' : 'Next battle'}</small>${LEVELS[nx].id}. ${LEVELS[nx].name}`;
-  const o = [mapBase()];
+  // which sheet: the one asked for, else the one holding the next battle
+  const act3Open = LEVELS.some((L, i) => L.act === 3 && unlockedLevel(i));
+  if (sheet) { mapSheet = sheet; mapFollow = false; } else if (mapFollow) mapSheet = nx >= 0 ? actOf(nx) : mapSheet;
+  if (mapSheet === 3 && !act3Open) mapSheet = 1;
+  const o = [mapSheet === 3 ? mapBase3() : mapBase()];
   // route between battles: inked dashes, red where it is already marched
   let reach = 0; LEVELS.forEach((L, i) => { if (save.stars[L.id]) reach = i + 1; });
   for (let i = 1; i < NODES.length; i++) {
+    if (actOf(i) !== mapSheet || actOf(i - 1) !== mapSheet) continue;
     const [a, b] = NODES[i - 1], [c, e] = NODES[i];
     const k = c >= a ? 90 : -90; const d = `M${a},${b} C${a + k},${b} ${c - k},${e} ${c},${e}`;
     o.push(`<path d="${d}" fill="none" stroke="#f3e3bd" stroke-width="9" stroke-linecap="round" opacity="0.7"/>`);
     o.push(`<path d="${d}" fill="none" stroke="${i <= reach ? '#a32c22' : '#5e4330'}" stroke-width="4" stroke-dasharray="11 9" stroke-linecap="round"/>`);
   }
-  o.push(`<path d="M${NODES[0][0]},${NODES[0][1]} C140,436 120,448 94,448" fill="none" stroke="#a32c22" stroke-width="4" stroke-dasharray="11 9" stroke-linecap="round"/>`);
+  if (mapSheet === 1) o.push(`<path d="M${NODES[0][0]},${NODES[0][1]} C140,436 120,448 94,448" fill="none" stroke="#a32c22" stroke-width="4" stroke-dasharray="11 9" stroke-linecap="round"/>`);
+  else o.push(`<path d="M120,110 C150,150 170,180 ${NODES[12][0]},${NODES[12][1]}" fill="none" stroke="#a32c22" stroke-width="4" stroke-dasharray="11 9" stroke-linecap="round"/>`);
   LEVELS.forEach((L, i) => {
+    if (actOf(i) !== mapSheet) return;
     const [x, y] = NODES[i]; const open = unlockedLevel(i); const st = save.stars[L.id] || 0;
     const next = open && !st;
     const shield = 'M-24,-30 H24 V-4 C24,14 10,24 0,30 C-10,24 -24,14 -24,-4 Z';
@@ -220,11 +299,20 @@ function showMap() {
     }
     for (let k = 0; k < 3; k++) o.push(`<path d="${starPath(-26 + k * 26, 50, 12)}" fill="${k < st ? '#f2c84b' : '#e6d4a8'}" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/>`);
     if (save.iron[L.id]) o.push('<path d="M22,-34 l6,8 l6,-10 l6,10 l6,-8 v14 h-24 z" fill="#8c96a0" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/>');
+    if (save.stand[L.id]) o.push(`<g transform="translate(-46,-24)"><path d="M0,0 V-18 l12,4 l-12,4" fill="#6d2f86" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/><text x="0" y="16" text-anchor="middle" font-family="Alegreya SC, serif" font-weight="800" font-size="15" fill="#2b1b14" stroke="#f0dfb6" stroke-width="4" paint-order="stroke">${save.stand[L.id]}</text></g>`);
     o.push(`<text y="-44" text-anchor="middle" font-family="Alegreya SC, serif" font-weight="800" font-size="25" fill="#2b1b14" stroke="#f0dfb6" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${L.name}</text>`);
     o.push('</g>');
   });
+  // sail between the sheets: south across the Ember Sea once the Ash Gate falls
+  const firstSouth = LEVELS.findIndex(L => L.act === 3);
+  if (firstSouth > 0) o.push(mapSheet === 1 ? sailRibbon(1165, 446, act3Open ? 'Sail south' : 'Act III', act3Open) : sailRibbon(1130, 150, 'Sail north', true));
   const svg = $('mapsvg'); svg.innerHTML = o.join('');
-  for (const n of svg.querySelectorAll('.node')) n.addEventListener('click', () => { const i = +n.dataset.level; if (!unlockedLevel(i)) { S.play('leak'); toast('Clear level ' + i + ' first'); return; } S.play('tap'); openMuster(i); });
+  const sail = svg.querySelector('.sail');
+  if (sail) sail.addEventListener('click', () => {
+    if (!act3Open) { S.play('leak'); toast('Take the Ash Gate to open the way south'); return; }
+    S.play('tap'); showMap(mapSheet === 1 ? 3 : 1);
+  });
+  for (const n of svg.querySelectorAll('.node')) n.addEventListener('click', () => { const i = +n.dataset.level; if (!unlockedLevel(i)) { S.play('leak'); toast('Clear ' + LEVELS[i - 1].name + ' first'); return; } S.play('tap'); openMuster(i); });
 }
 $('b-bands').addEventListener('click', () => { S.play('tap'); showBands(); });
 $('b-next').addEventListener('click', () => { if (mapNext >= 0) { S.play('tap'); openMuster(mapNext); } });
@@ -241,14 +329,18 @@ $('b-reset').addEventListener('click', () => {
 });
 
 // ------------------------------------------------------------ muster (loadout before a level)
-let musterLevel = 0, ironSel = false;
-function openMuster(i) {
+let musterLevel = 0, ironSel = false, standSel = false, weeklySel = null;
+// Last Stand opens on any cleared map once the Gate of Kings has fallen.
+const STAND_KEY = 6, standOpen = () => (save.stars[STAND_KEY] || 0) > 0;
+function openMuster(i, W) {
   musterLevel = i; const L = LEVELS[i];
-  $('mu-name').textContent = L.id + '. ' + L.name;
-  $('mu-blurb').textContent = L.blurb;
+  $('mu-name').textContent = W ? 'Weekly Orders: ' + L.name : L.id + '. ' + L.name;
+  const left = 7 - Math.floor((Date.now() / 86400000 + 3) % 7);
+  $('mu-blurb').textContent = W ? `The same map, warbands and orders for every commander this week. New orders in ${left} day${left > 1 ? 's' : ''}.` : L.blurb;
+  weeklySel = W || null; $('b-gold').hidden = !!W || !totalStars(); // no ad offers before the first win
   save.loadout = save.loadout.filter(k => save.unlocked.includes(k));
   if (!heroUnlocked(save.hero)) save.hero = 'marshal';
-  ironSel = false;
+  ironSel = false; standSel = false;
   anims.length = 0;
   renderPick(); renderHeroPick(); renderDiff();
   const foes = []; for (const w of L.waves) for (const g of w) if (!foes.includes(g[0])) foes.push(g[0]);
@@ -258,6 +350,12 @@ function openMuster(i) {
   $('mu-foes').querySelectorAll('canvas').forEach((c, k) => addPortrait(c, c.dataset.foe, {zoom: ENEMIES[c.dataset.foe].big ? 0.5 : 0.85, delay: -k * 0.4}));
 }
 function renderPick() {
+  if (weeklySel) {
+    $('mu-count').textContent = '(lent for the week, level ' + WEEKLY.cardLv + ')';
+    $('mu-pick').innerHTML = weeklySel.bands.map(k => `<button class="pk on lent" data-wb="${k}" aria-label="${WARBANDS[k].name}"><img alt="" src="${artURL(WARBANDS[k].bld)}"><span>${WARBANDS[k].name}</span><i class="t"></i></button>`).join('');
+    for (const b of $('mu-pick').querySelectorAll('.pk')) b.addEventListener('click', () => { S.play('tap'); toast(WARBANDS[b.dataset.wb].blurb); });
+    return;
+  }
   $('mu-count').textContent = `(${save.loadout.length} of 4)`;
   $('mu-pick').innerHTML = WARBAND_ORDER.map(k => {
     const W = WARBANDS[k], own = save.unlocked.includes(k), on = save.loadout.includes(k);
@@ -286,15 +384,26 @@ function renderHeroPick() {
   });
 }
 function renderDiff() {
-  const L = LEVELS[musterLevel], canIron = (save.stars[L.id] || 0) >= 3;
-  $('mu-diff').innerHTML = Object.keys(DIFF).map(k => `<button class="df${!ironSel && save.diff === k ? ' on' : ''}" data-diff="${k}">${DIFF[k].name}</button>`).join('') +
-    `<button class="df iron${ironSel ? ' on' : ''}${canIron ? '' : ' lock'}" data-diff="iron" aria-label="Iron challenge">Iron</button>`;
+  $('mu-diff').hidden = $('mu-diff-h').hidden = !!weeklySel; $('mu-orders').hidden = !weeklySel;
+  if (weeklySel) {
+    const W = save.weekly.wk === weeklySel.week ? save.weekly : {stars: 0};
+    $('mu-orders').innerHTML = '<h3>This week\'s orders</h3>' + weeklySel.mods.map(k => `<div class="ord"><b>${WEEKLY.mods[k].name}.</b> ${WEEKLY.mods[k].blurb}</div>`).join('') +
+      `<div class="ord rw">${W.stars ? `Best this week: ${'★'.repeat(W.stars)}${W.stars < 3 ? '. Three stars adds a draw.' : '. Orders complete!'}` : `First win this week: ${WEEKLY.draws} war chest draws, +${WEEKLY.starDraws} for three stars.`}</div>`;
+    return;
+  }
+  const L = LEVELS[musterLevel], canIron = (save.stars[L.id] || 0) >= 3, canStand = standOpen() && (save.stars[L.id] || 0) > 0;
+  $('mu-diff').innerHTML = Object.keys(DIFF).map(k => `<button class="df${!ironSel && !standSel && save.diff === k ? ' on' : ''}" data-diff="${k}">${DIFF[k].name}</button>`).join('') +
+    `<button class="df iron${ironSel ? ' on' : ''}${canIron ? '' : ' lock'}" data-diff="iron" aria-label="Iron challenge">Iron</button>` +
+    (standOpen() ? `<button class="df stand${standSel ? ' on' : ''}${canStand ? '' : ' lock'}" data-diff="stand" aria-label="Last Stand">Last Stand${save.stand[L.id] ? ' <i>' + save.stand[L.id] + '</i>' : ''}</button>` : '');
   for (const b of $('mu-diff').querySelectorAll('.df')) b.addEventListener('click', () => {
     const k = b.dataset.diff; S.play('tap');
     if (k === 'iron') {
       if (!canIron) { toast('Three stars on this level opens Iron: one life, tougher foes'); return; }
-      ironSel = !ironSel; if (ironSel) toast('Iron: one life, veteran foes. First clear: a 3-draw war chest');
-    } else { ironSel = false; save.diff = k; persist(); }
+      ironSel = !ironSel; standSel = false; if (ironSel) toast('Iron: one life, veteran foes. First clear: a 3-draw war chest');
+    } else if (k === 'stand') {
+      if (!canStand) { toast('Win this battle first to hold it in a Last Stand'); return; }
+      standSel = !standSel; ironSel = false; if (standSel) toast('Last Stand: endless waves. Every 5 waves past your best earns a war chest draw');
+    } else { ironSel = false; standSel = false; save.diff = k; persist(); }
     renderDiff();
   });
 }
@@ -333,7 +442,7 @@ $('b-council-back').addEventListener('click', () => { S.play('tap'); showMap(); 
 $('b-council-reset').addEventListener('click', () => { S.play('sell'); save.council = {}; persist(); showCouncil(); toast('All stars returned'); });
 
 // ------------------------------------------------------------ Almanac (heroes and foes)
-const FOE_ORDER = ['jackal', 'runner', 'brute', 'slinger', 'shaman', 'harpy', 'imp', 'scarab', 'colossus', 'titan', 'warlord'];
+const FOE_ORDER = ['jackal', 'runner', 'brute', 'slinger', 'shaman', 'harpy', 'imp', 'scarab', 'colossus', 'titan', 'warlord', 'beetle', 'bearer', 'brood'];
 const foeZoom = E => E.big ? (E.big >= 2 ? 0.42 : 0.55) : 1.0;
 let almTab = 'heroes', almSel = null;
 function heroDetail(k) {
@@ -343,7 +452,7 @@ function heroDetail(k) {
   const stats = statRows([['Health', U.hp * g / 900, Math.round(U.hp * g)], ['Damage', U.dmg * g / 50, Math.round(U.dmg * g)], ['Speed', (1 / U.cd) / 1.4, (1 / U.cd).toFixed(1) + '/s'],
     ['Armor', (U.armor || 0) / 0.5, Math.round((U.armor || 0) * 100) + '%'], ['Range', U.ranged ? U.ranged / 240 : 0.12, U.ranged ? 'Ranged' : 'Melee']]);
   const pick = open ? (save.hero === k ? '<p class="elite"><b>Marching with you.</b> Pick heroes at the muster.</p>' : '<button class="hsel" data-hero="' + k + '">Take into battle</button>') : `<p class="elite">Earn <b>${H.stars} stars</b> to recruit. You have ${totalStars()}.</p>`;
-  setDetail(`<div class="stage hero${open ? '' : ' locked'}"><canvas></canvas></div><div class="info"><h3>${H.name}</h3><span class="tier rib-Legendary">Hero</span>${open ? bar : ''}<p class="bl">${H.blurb}</p>${stats}<p class="elite">Levels up from kills nearby and keeps every level between battles.</p>${pick}</div>`, H.unit, {zoom: 0.9});
+  setDetail(`<div class="stage hero${open ? '' : ' locked'}"><canvas></canvas></div><div class="info"><h3>${H.name}</h3><span class="tier rib-Legendary">Hero</span>${open ? bar : ''}<p class="bl">${H.blurb}</p>${H.skill ? `<p class="bl"><b>${H.skill.name}:</b> ${H.skill.blurb} Every ${H.skill.cd} s.</p>` : ''}${stats}<p class="elite">Levels up from kills nearby and keeps every level between battles.</p>${pick}</div>`, H.unit, {zoom: 0.9});
   const b = document.querySelector('.hsel'); if (b) b.addEventListener('click', () => { S.play('tap'); save.hero = k; persist(); toast(H.name + ' will march with you'); heroDetail(k); });
 }
 function foeDetail(k) {
@@ -430,21 +539,30 @@ const hudAnims = []; // portraits on the battle hud (hero button, foe card)
 function startBattle(i) {
   levelIdx = i; speed = 1; paused = false;
   const iron = ironSel && musterLevel === i; ironSel = iron;
+  const endless = standSel && musterLevel === i && !iron; standSel = endless;
+  const W = weeklySel && musterLevel === i && !iron && !endless ? weeklySel : null; weeklySel = W;
   const hero = heroUnlocked(save.hero) ? save.hero : 'marshal';
-  battle = new Battle(i, {loadout: save.loadout.slice(), cardLv: Object.fromEntries(Object.entries(save.cards).map(([k, v]) => [k, v.lv])), seed: (Date.now() & 0xffff) + 1,
-    hero, heroXp: save.heroXp[hero] || 0, diff: save.diff, iron, council: Object.assign({}, save.council)});
+  battle = new Battle(i, W ? {loadout: W.bands.slice(), cardLv: Object.fromEntries(W.bands.map(k => [k, WEEKLY.cardLv])), seed: W.seed, mods: W.mods, weekly: true,
+    hero, heroXp: save.heroXp[hero] || 0, council: Object.assign({}, save.council)} :
+    {loadout: save.loadout.slice(), cardLv: Object.fromEntries(Object.entries(save.cards).map(([k, v]) => [k, v.lv])), seed: (Date.now() & 0xffff) + 1,
+    hero, heroXp: save.heroXp[hero] || 0, diff: save.diff, iron, endless, council: Object.assign({}, save.council)});
+  battle.orders = W;
+  for (const b of document.querySelectorAll('.power[data-power]')) b.hidden = !battle.powers[b.dataset.power];
   if (bonusGold) { battle.gold += bonusGold; bonusGold = 0; }
   view.setBattle(battle);
   show(null); $('hud').hidden = false; mode = 'battle';
   $('b-speed').textContent = '1×'; $('b-speed').classList.remove('on');
-  closeRing(); cancelAim(); track('level_start', {level: i + 1, diff: iron ? 'iron' : save.diff, hero});
+  mapFollow = false; mapSheet = actOf(i);
+  closeRing(); cancelAim(); track('level_start', {level: i + 1, diff: W ? 'weekly' : iron ? 'iron' : endless ? 'stand' : save.diff, hero});
   $('foecard').hidden = true; hudAnims.length = 0;
   $('b-hero').hidden = !battle.hero;
+  $('b-skill').hidden = !battle.heroSk;
+  if (battle.heroSk) { const K = HEROES[battle.hero.hero].skill; $('b-skill').setAttribute('aria-label', K.name); $('b-skill').querySelector('svg').innerHTML = SKILL_ICON[K.id]; }
   if (battle.hero) { $('hero-lv').textContent = battle.hero.lv; requestAnimationFrame(() => hudAnims.push(R.portrait($('hero-cv'), battle.hero.type, {zoom: 1.25}))); }
   $('h-lives').parentElement.classList.toggle('iron', iron);
   hintStep = !save.hints.tutorial && i === 0 ? 'build' : null;
   slowmo = 0; routLog.length = 0; routAt = -9; $('vignette').classList.remove('on');
-  setTimeout(() => { if (battle && mode === 'battle' && battle.wave === 0) banner(LEVELS[i].name, `Battle ${i + 1} · ` + (iron ? 'Iron: one life' : DIFF[save.diff].name), '', 2400); }, 250);
+  setTimeout(() => { if (battle && mode === 'battle' && battle.wave === 0) banner(LEVELS[i].name, W ? 'Weekly Orders · ' + W.mods.map(k => WEEKLY.mods[k].name).join(' · ') : endless ? 'Last Stand · ' + (save.stand[LEVELS[i].id] ? 'best ' + save.stand[LEVELS[i].id] + ' waves' : 'how long can you hold?') : `Battle ${i + 1} · ` + (iron ? 'Iron: one life' : DIFF[save.diff].name), '', 2400); }, 250);
   updateHud(true);
 }
 function closeRing() { ui.sel = null; ui.pick = null; ui.rally = false; $('ring').hidden = true; $('tip').hidden = true; }
@@ -529,11 +647,11 @@ cv.addEventListener('pointerdown', e => {
   const [lx, ly] = local(e); const [x, y] = view.toWorld(lx, ly);
   if (ui.powerAim) {
     const k = ui.powerAim;
-    if (battle.usePower(k, x, y)) { cancelAim(); haptic('medium'); } else { S.play('leak'); toast(k === 'levy' ? 'Call the levy onto the road' : 'Not ready'); }
+    if (battle.usePower(k, x, y)) { cancelAim(); haptic('medium'); coachUsed(k); } else { S.play('leak'); toast(k === 'levy' ? 'Call the levy onto the road' : 'Not ready'); }
     return;
   }
   if (ui.heroAim) {
-    if (battle.moveHero(x, y)) { S.play('rally'); ui.rallyFlash = {x, y, t: 0.8}; haptic('light'); }
+    if (battle.moveHero(x, y)) { S.play('rally'); ui.rallyFlash = {x, y, t: 0.8}; haptic('light'); coachUsed('hero'); }
     cancelAim(); return;
   }
   const h = battle.hero;
@@ -567,12 +685,30 @@ function heroButton() {
   toast('Tap where ' + HEROES[h.hero].name.toLowerCase() + ' should go');
 }
 $('b-hero').addEventListener('click', heroButton);
+$('b-weekly').addEventListener('click', () => {
+  if (!standOpen()) { S.play('leak'); toast('Win the Gate of Kings to receive Weekly Orders'); return; }
+  S.play('tap'); const W = weeklyFor(weekNow()); openMuster(W.level, W);
+});
+// Hero skill icons, drawn in the same chunky ink style as the power buttons.
+const SKILL_ICON = {
+  slam: '<g stroke="#2b1b14" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M20 5 L32 9 V19 C32 27 26 32 20 35 C14 32 8 27 8 19 V9 Z" fill="#c8402e"/><path d="M20 9 V31 M12 17 H28" stroke="#f0dfb6" stroke-width="3"/><path d="M3 30 l4 -3 M37 30 l-4 -3 M5 36 l5 -1 M35 36 l-5 -1" /></g>',
+  deadeye: '<g stroke="#2b1b14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="20" cy="20" r="13" fill="#f0dfb6"/><circle cx="20" cy="20" r="7" fill="#c8402e"/><circle cx="20" cy="20" r="2.2" fill="#2b1b14"/><path d="M34 6 L21 19" stroke-width="3"/><path d="M34 6 l-1 6 M34 6 l-6 1" /></g>',
+  horn: '<g stroke="#2b1b14" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 30 Q4 12 22 8 L34 6 L32 14 Q18 16 16 30 Z" fill="#efe3c6"/><path d="M30 6 L33 15" stroke="#b8862a" stroke-width="4"/><path d="M6 30 L16 30" stroke="#b8862a" stroke-width="4"/><path d="M3 20 l-2 -3 M4 14 l-3 -1 M8 9 l-2 -3" stroke-width="2"/></g>',
+  whirl: '<g stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M20 20 m-11 0 a11 11 0 1 1 11 11" stroke="#7f8a94" stroke-width="5"/><path d="M20 20 m-11 0 a11 11 0 1 1 11 11"/><path d="M20 20 m-5 0 a5 5 0 1 0 5 -5"/><path d="M20 31 l-5 -3 M20 31 l-3 4"/></g>'
+};
+$('b-skill').addEventListener('click', () => {
+  if (mode !== 'battle' || paused || !battle.heroSk) return; closeRing(); cancelAim();
+  const h = battle.hero, K = HEROES[h.hero].skill;
+  if (h.state === 'dead' || h.state === 'dying') { S.play('leak'); toast(HEROES[h.hero].name + ' is recovering'); return; }
+  if (battle.heroSk.cd > 0) { S.play('leak'); toast(K.name + ' is recharging'); return; }
+  if (battle.useHeroSkill()) { haptic('heavy'); coachUsed('skill'); track('hero_skill', {hero: h.hero}); }
+});
 $('b-speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('b-speed').textContent = speed + '×'; $('b-speed').classList.toggle('on', speed > 1); S.play('tap'); });
 $('b-pause').addEventListener('click', () => pause(true));
 function pause(on) { if (mode !== 'battle') return; paused = on; $('t-sound').checked = save.sound; modal('m-pause', on); if (on) S.play('tap'); }
 $('b-resume').addEventListener('click', () => pause(false));
 $('b-restart').addEventListener('click', () => { modal('m-pause', false); startBattle(levelIdx); });
-$('b-quit').addEventListener('click', () => { modal('m-pause', false); paused = false; battle = null; showMap(); });
+$('b-quit').addEventListener('click', () => { modal('m-pause', false); paused = false; if (battle && battle.endless && battle.wave > 1) { battle.result = 'lose'; battle.revived = true; endBattle('lose'); return; } battle = null; showMap(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'battle' && !battle.result) pause(true); });
 // another device's save (iCloud): keep the best of both
 function mergeSave(other) {
@@ -582,6 +718,8 @@ function mergeSave(other) {
   for (const k in other.cards || {}) { const a = save.cards[k], b = other.cards[k]; if (a && b && (b.lv > a.lv || (b.lv === a.lv && b.c > a.c))) save.cards[k] = {lv: b.lv, c: b.c}; }
   for (const k in other.heroXp || {}) save.heroXp[k] = Math.max(save.heroXp[k] || 0, other.heroXp[k]);
   for (const id in other.iron || {}) save.iron[id] = 1;
+  for (const id in other.stand || {}) save.stand[id] = Math.max(save.stand[id] || 0, other.stand[id]);
+  const ow = other.weekly || {wk: 0, stars: 0}; if (ow.wk > save.weekly.wk || (ow.wk === save.weekly.wk && ow.stars > save.weekly.stars)) save.weekly = Object.assign({}, ow);
   for (const k of other.seen || []) if (!save.seen.includes(k)) save.seen.push(k);
   if (councilSpent() < Object.values(other.council || {}).reduce((a, r) => a + r * (r + 1) / 2, 0)) save.council = Object.assign({}, other.council);
   if (councilFree() < 0) save.council = {};
@@ -593,6 +731,19 @@ root.MusterNative = {
   entitlements: owned => { const had = !!save.noads; save.noads = (owned || []).includes('noads'); if (had !== save.noads) persist(); refreshShop(); },
   price: (name, price) => { if (name === 'noads') { noAdsPrice = price; refreshShop(); } },
   privacyOptions: required => { $('b-adprivacy').hidden = !required; },
+  // Neutral age screen, asked once before any ad (the app sends this until it has an answer).
+  // No year is suggested and nothing says what an answer changes; only under-13 or not is sent.
+  askAge: () => {
+    const sel = $('age-year');
+    if (sel.options.length < 2) for (let y = new Date().getFullYear(), k = y - 100; y >= k; y--) sel.add(new Option(String(y), String(y)));
+    sel.onchange = () => { $('age-done').disabled = !sel.value; };
+    $('age-done').onclick = () => {
+      if (!sel.value) return; S.play('tap');
+      native({type: 'age', child: +sel.value >= new Date().getFullYear() - 13}); // could still be 12: counts as under 13
+      modal('m-age', false); track('age_gate');
+    };
+    modal('m-age', true);
+  },
   purchaseResult: (product, ok, message) => { if (ok) { save.noads = true; persist(); toast('Ads removed. Thank you!'); track('purchase_done'); } else if (message) toast(message); refreshShop(); }
 };
 
@@ -612,7 +763,7 @@ function updateWaveButtons() {
     return [x, y, i];
   });
   // only roads that this next wave uses (all of them for the start)
-  const groups = battle.L.waves[battle.wave] || [];
+  const groups = battle.waveGroups(battle.wave + 1);
   const used = new Set(groups.map(g => Math.min(g[4], battle.paths.length - 1)));
   const key = lab + want.filter(w => used.has(w[2])).map(w => w.join(',')).join('|');
   if (box.dataset.key === key) return; box.dataset.key = key;
@@ -636,21 +787,58 @@ function updateHints(dt) {
   else if (hintStep === 'later') { hintT += dt; if (hintT > 6 && battle.towers.length) { const t = battle.towers[0]; setHint('Tap a barracks to upgrade it or move its flag', t.x, t.y + 30); } if (hintT > 13) { setHint(null); hintStep = null; save.hints.tutorial = 1; persist(); } }
 }
 
+// Coach marks: after the first-battle tutorial, teach the volley, the hero, the levy and the hero skill,
+// each at a moment it would help, until the player has used it once. Players who find them alone are never told.
+let coachK = null, coachT = 0, coachCool = 4;
+const liveFoes = () => battle.enemies.filter(e => e.state !== 'dying' && !e.gone);
+const COACH = [
+  {k: 'volley', btn: () => document.querySelector('.power[data-power="volley"]'), text: () => 'Volley ready! Tap it, then tap the crowd',
+    when: () => battle.powers.volley && battle.powers.volley.cd <= 0 && liveFoes().length >= 4},
+  {k: 'hero', btn: () => $('b-hero'), text: () => `Send ${HEROES[battle.hero.hero].name.toLowerCase()} in: tap here, then tap the road`,
+    when: () => { const h = battle.hero; return h && h.state !== 'dead' && h.state !== 'dying' && battle.wave >= 2 && liveFoes().length >= 2 && !liveFoes().some(e => Math.hypot(e.x - h.x, e.y - h.y) < 140); }},
+  {k: 'levy', btn: () => document.querySelector('.power[data-power="levy"]'), text: () => 'Foes are slipping past! Tap the levy, then the road',
+    when: () => battle.powers.levy && battle.powers.levy.cd <= 0 && liveFoes().some(e => e.d > battle.paths[e.pi || 0].len * 0.55)},
+  {k: 'skill', btn: () => $('b-skill'), text: () => HEROES[battle.hero.hero].skill.name + ' ready! Tap it when foes crowd your hero',
+    when: () => { const h = battle.hero; return battle.heroSk && battle.heroSkillReady() && liveFoes().filter(e => Math.hypot(e.x - h.x, e.y - h.y) < 100).length >= 2; }}
+];
+function coachUsed(k) { if (battle) battle.usedAid = 1; if (!save.hints[k]) { save.hints[k] = 1; persist(); } if (coachK === k) { coachK = null; $('coach').hidden = true; for (const b of document.querySelectorAll('.power.coach')) b.classList.remove('coach'); } }
+function updateCoach(dt) {
+  const el = $('coach');
+  if (!battle || mode !== 'battle' || hintStep || battle.weekly || battle.result || !save.hints.tutorial) { if (!el.hidden) { el.hidden = true; for (const b of document.querySelectorAll('.power.coach')) b.classList.remove('coach'); coachK = null; } return; }
+  if (coachK) {
+    coachT += dt; const C = COACH.find(c => c.k === coachK);
+    if (coachT > 9 || save.hints[coachK] || !C.when()) { coachK = null; coachCool = 14; el.hidden = true; for (const b of document.querySelectorAll('.power.coach')) b.classList.remove('coach'); }
+    return;
+  }
+  if ((coachCool -= dt) > 0) return;
+  const seen = battle.coachN || (battle.coachN = {});
+  const C = COACH.find(c => !save.hints[c.k] && (seen[c.k] || 0) < 2 && (c.k !== 'skill' || battle.heroSk) && (c.k !== 'hero' || battle.hero) && c.btn() && !c.btn().hidden && c.when());
+  if (!C) return;
+  coachK = C.k; coachT = 0; seen[C.k] = (seen[C.k] || 0) + 1; const b = C.btn(); b.classList.add('coach');
+  el.textContent = C.text(); el.hidden = false;
+  // layout offsets, not screen rects, so this holds when the app is scaled or turned for portrait
+  let x = b.offsetWidth / 2, y = 0; for (let e = b; e && e !== app; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  el.style.left = Math.max(8, Math.min(AW - 290, x - 40)) + 'px'; el.style.top = Math.max(60, y - el.offsetHeight - 16) + 'px'; el.style.setProperty('--ax', Math.max(14, Math.min(270, x - Math.max(8, Math.min(AW - 290, x - 40)))) + 'px');
+}
+
 // hud
 let lastHud = '';
 function updateHud(force) {
   if (!battle) return;
   const s = battle.lives + '|' + battle.gold + '|' + battle.wave;
-  if (force || s !== lastHud) { lastHud = s; $('h-lives').textContent = battle.lives; $('h-gold').textContent = battle.gold; $('h-wave').textContent = 'Wave ' + battle.wave + '/' + battle.waves; refreshRingAfford(); }
+  if (force || s !== lastHud) { lastHud = s; $('h-lives').textContent = battle.lives; $('h-gold').textContent = battle.gold; $('h-wave').textContent = 'Wave ' + battle.wave + (battle.endless ? '' : '/' + battle.waves); refreshRingAfford(); }
   const h = battle.hero;
   if (h) {
     const hb = $('b-hero'), dead = h.state === 'dead' || h.state === 'dying';
     hb.querySelector('.cd').style.setProperty('--p', dead ? (Math.max(0, h.resp || 0) / UNITS[h.type].resp * 100).toFixed(1) + '%' : '0%');
     hb.classList.toggle('down', dead);
     if ($('hero-lv').textContent !== String(h.lv)) $('hero-lv').textContent = h.lv;
+    const sk = $('b-skill'), S2 = battle.heroSk;
+    sk.querySelector('.cd').style.setProperty('--p', (S2.cd > 0 ? S2.cd / S2.max * 100 : 0).toFixed(1) + '%');
+    sk.classList.toggle('down', dead); sk.classList.toggle('ready', battle.heroSkillReady());
   }
   for (const b of document.querySelectorAll('.power[data-power]')) {
-    const P = battle.powers[b.dataset.power]; const pct = P.cd > 0 ? (P.cd / P.max * 100) : 0;
+    const P = battle.powers[b.dataset.power]; if (!P) continue; const pct = P.cd > 0 ? (P.cd / P.max * 100) : 0;
     b.querySelector('.cd').style.setProperty('--p', pct.toFixed(1) + '%'); b.classList.toggle('ready', P.cd <= 0 && ui.powerAim !== b.dataset.power);
   }
 }
@@ -671,6 +859,7 @@ function handleEvents() {
       case 'power': S.play('power'); break;
       case 'fall': S.play('fall'); break;
       case 'herolv': S.play('herolv'); haptic('success'); break;
+      case 'heroskill': S.play(ev.id === 'slam' ? 'slam' : 'power'); if (ev.id === 'slam') view.shake = Math.max(view.shake, 6); break;
       case 'heal': S.play('heal'); break;
       case 'throw': S.play('throw'); break;
       case 'boulder': S.play('slam'); view.shake = Math.max(view.shake, 3); break;
@@ -689,7 +878,7 @@ function banner(title, sub, kind, ms) {
   clearTimeout(banner.h); banner.h = setTimeout(() => { b.hidden = true; }, ms || (kind === 'boss' ? 3200 : 2200));
 }
 function waveBanner(n) {
-  const L = LEVELS[levelIdx], groups = L.waves[n - 1] || []; const count = {};
+  const groups = battle.waveGroups(n); const count = {};
   for (const [type, k] of groups) count[type] = (count[type] || 0) + k;
   const boss = Object.keys(count).find(t => ENEMIES[t].big === 2);
   if (boss) {
@@ -699,7 +888,7 @@ function waveBanner(n) {
   }
   const last = n === battle.waves; const big = Object.keys(count).filter(t => ENEMIES[t].big);
   const sub = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t, k]) => `${k} ${plural(ENEMIES[t].name, k)}`).join(' · ');
-  banner(last ? 'Final wave!' : `Wave ${n} of ${battle.waves}`, sub + (big.length && !last ? ' · something big' : ''), last ? 'gold' : '');
+  banner(last ? 'Final wave!' : battle.endless ? `Wave ${n}` : `Wave ${n} of ${battle.waves}`, sub + (big.length && !last ? ' · something big' : ''), last ? 'gold' : '');
 }
 const plural = (s, k) => k === 1 ? s.toLowerCase() : s.toLowerCase().replace(/^the /, '').replace(/(man)$/, 'men').replace(/([^s])$/, '$1s');
 // a rout: five or more kills in two seconds earns a shout on the field
@@ -813,7 +1002,7 @@ function leaveResult(then) { // an ad break may play between battles
 }
 function endBattle(kind) {
   if (!battle || mode !== 'battle') return;
-  mode = 'result'; closeRing(); cancelAim(); hintStep = null; setHint(null); $('wavebtns').innerHTML = '';
+  mode = 'result'; closeRing(); cancelAim(); hintStep = null; setHint(null); $('wavebtns').innerHTML = ''; $('foecard').hidden = true;
   save.battlesSinceAd = (save.battlesSinceAd || 0) + 1;
   const L = LEVELS[levelIdx];
   const btns = $('r-btns'); $('r-reward').innerHTML = '';
@@ -821,8 +1010,33 @@ function endBattle(kind) {
   { const b = battle, mm = Math.floor(b.t / 60), ss = String(Math.floor(b.t % 60)).padStart(2, '0');
     const cell = (v, l) => `<span><b>${v}</b>${l}</span>`;
     $('r-tally').innerHTML = cell(b.kills || 0, 'foes slain') + cell(b.towers.length, 'warbands') + cell(mm + ':' + ss, 'time') +
-      (b.hero ? cell('Lv ' + b.hero.lv, HEROES[b.hero.hero].name.replace('The ', '')) : '') + cell(b.iron ? 'Iron' : DIFF[b.diff].name, 'difficulty'); }
-  if (kind === 'win') {
+      (b.hero ? cell('Lv ' + b.hero.lv, HEROES[b.hero.hero].name.replace('The ', '')) : '') + cell(b.weekly ? 'Weekly' : b.iron ? 'Iron' : b.endless ? 'Last Stand' : DIFF[b.diff].name, b.endless || b.weekly ? 'mode' : 'difficulty'); }
+  if (kind === 'win' && battle.weekly) {
+    S.play('win'); haptic('success');
+    const W = battle.orders, st = battle.stars, wk = save.weekly.wk === W.week ? save.weekly : {wk: W.week, stars: 0};
+    const draws = (wk.stars ? 0 : WEEKLY.draws) + (st === 3 && wk.stars < 3 ? WEEKLY.starDraws : 0);
+    save.weekly = {wk: W.week, stars: Math.max(wk.stars, st)};
+    $('r-title').textContent = 'Orders carried out!';
+    $('r-sub').textContent = `${battle.lives} of ${battle.maxLives} lives left.` + (st < 3 ? ' Three stars this week adds a war chest draw.' : ' New orders arrive on Monday.');
+    $('r-stars').innerHTML = [0, 1, 2].map(i => i < st ? STAR_SVG : STAR_OFF).join('');
+    $('r-stars').querySelectorAll('svg').forEach((s, i) => setTimeout(() => { s.classList.add('in'); if (i < st) S.play('coin'); }, 250 + i * 280));
+    const done = () => {
+      btns.innerHTML = '<button id="r-again">Replay</button><button class="big" id="r-map">Map</button>';
+      $('r-again').onclick = () => { const i = levelIdx; weeklySel = W; musterLevel = i; leaveResult(() => startBattle(i)); };
+      $('r-map').onclick = () => leaveResult(showMap);
+    };
+    if (draws) {
+      save.pendingChest = (save.pendingChest || 0) + draws; persist();
+      $('r-reward').innerHTML = `<div>${CHEST_SVG}<div class="small">${draws} draw${draws > 1 ? 's' : ''} for your orders</div></div>`;
+      btns.innerHTML = '';
+      $('r-reward').querySelector('.chest').addEventListener('click', () => {
+        S.play('chest'); haptic('success');
+        const res = rollDraws(save.pendingChest || draws); save.pendingChest = 0; persist();
+        $('r-reward').innerHTML = showDraws(res); done();
+      });
+    } else done();
+    track('weekly_win', {week: W.week, stars: st});
+  } else if (kind === 'win') {
     S.play('win'); haptic('success');
     const prev = save.stars[L.id] || 0, st = battle.stars; const first = !prev;
     save.stars[L.id] = Math.max(prev, st);
@@ -860,18 +1074,45 @@ function endBattle(kind) {
     track('level_win', {level: L.id, stars: st, lives: battle.lives, diff: battle.iron ? 'iron' : battle.diff});
     if (totalStars() > 0) { const nh = Object.keys(HEROES).find(k => !HEROES[k].free && totalStars() >= HEROES[k].stars && totalStars() - (save.stars[L.id] - prev) < HEROES[k].stars); if (nh) setTimeout(() => toast(HEROES[nh].name + ' joins your muster!'), 1600); }
     if (L.id === 3 && first) native({type: 'requestReview'});
+  } else if (battle.endless) {
+    S.play('lose'); haptic('error');
+    const held = Math.max(0, battle.wave - 1), prev = save.stand[L.id] || 0, best = Math.max(prev, held);
+    const draws = Math.min(6, Math.max(0, Math.floor(held / 5) - Math.floor(prev / 5)));
+    save.stand[L.id] = best;
+    $('r-title').textContent = held > prev ? 'A new best stand!' : 'The stand is over';
+    $('r-sub').textContent = `You held ${held} wave${held === 1 ? '' : 's'}. Best on this map: ${best}.` + (draws ? '' : ` Next war chest at wave ${(Math.floor(best / 5) + 1) * 5}.`);
+    $('r-stars').innerHTML = '';
+    const canRevive = !battle.revived;
+    const done = () => {
+      btns.innerHTML = (canRevive ? `<button class="big" id="r-revive">${noAds() ? '' : '<span class="adtag">▶ Ad: </span>'}Rally! +5 lives</button>` : '') + '<button id="r-map">Map</button><button id="r-retry">Again</button>';
+      if (canRevive) $('r-revive').onclick = () => rewarded('revive').then(ok => { if (!ok) { toast('No reward this time'); return; } reviveBattle(); });
+      $('r-retry').onclick = () => { const i = levelIdx; standSel = true; musterLevel = i; leaveResult(() => startBattle(i)); };
+      $('r-map').onclick = () => leaveResult(showMap);
+    };
+    if (draws) {
+      save.pendingChest = (save.pendingChest || 0) + draws; persist();
+      $('r-reward').innerHTML = `<div>${CHEST_SVG}<div class="small">${draws} draw${draws > 1 ? 's' : ''} for your stand</div></div>`;
+      btns.innerHTML = '';
+      $('r-reward').querySelector('.chest').addEventListener('click', () => {
+        S.play('chest'); haptic('success');
+        const res = rollDraws(save.pendingChest || draws); save.pendingChest = 0; persist();
+        $('r-reward').innerHTML = showDraws(res); done();
+      });
+    } else done();
+    track('stand_end', {level: L.id, wave: held, best});
   } else {
     S.play('lose'); haptic('error');
     $('r-title').textContent = 'The road has fallen';
-    $('r-sub').textContent = `You held ${Math.max(0, battle.wave - 1)} of ${battle.waves} waves. ` + (battle.iron ? 'Iron allows no leaks at all.' : save.diff !== 'casual' && levelIdx > 0 ? 'Try Casual, spend stars at the War Council, or upgrade before the big waves.' : 'Try more longbowmen early, and upgrade before the big waves.');
+    $('r-sub').textContent = `You held ${Math.max(0, battle.wave - 1)} of ${battle.waves} waves. ` + (battle.iron ? 'Iron allows no leaks at all.' : !battle.usedAid ? 'Next time use the volley and the levy (bottom left) when foes bunch up or slip past, and send your hero to the fight.' : save.diff !== 'casual' && levelIdx > 0 ? 'Try Casual, spend stars at the War Council, or upgrade before the big waves.' : 'Try more longbowmen early, and upgrade before the big waves.');
     $('r-stars').innerHTML = '';
-    const canRevive = !battle.revived && !battle.iron;
+    const canRevive = !battle.revived && !battle.iron && !battle.weekly;
+    if (battle.weekly) $('r-sub').textContent = `You held ${Math.max(0, battle.wave - 1)} of ${battle.waves} waves. Orders allow no rally, but you can try as often as you like this week.`;
     btns.innerHTML = (canRevive ? `<button class="big" id="r-revive">${noAds() ? '' : '<span class="adtag">▶ Ad: </span>'}Rally! +5 lives</button>` : '') + '<button id="r-map">Map</button><button id="r-retry">Try again</button>';
     if (canRevive) $('r-revive').onclick = () => rewarded('revive').then(ok => {
       if (!ok) { toast('No reward this time'); return; }
       reviveBattle();
     });
-    $('r-retry').onclick = () => { const i = levelIdx; leaveResult(() => startBattle(i)); };
+    $('r-retry').onclick = () => { const i = levelIdx, W = battle.orders; if (W) { weeklySel = W; musterLevel = i; } leaveResult(() => startBattle(i)); };
     $('r-map').onclick = () => leaveResult(showMap);
     track('level_lose', {level: L.id, wave: battle.wave});
   }
@@ -917,7 +1158,7 @@ function frame(now) {
   } else if ((mode === 'battle' || mode === 'result') && battle) {
     if (slowmo > 0) slowmo -= dt;
     if (!paused) battle.step(dt * speed * (slowmo > 0 ? 0.3 : 1));
-    handleEvents(); view.draw(ui); updateHud(); updateWaveButtons(); updateHints(dt);
+    handleEvents(); view.draw(ui); updateHud(); updateWaveButtons(); updateHints(dt); updateCoach(dt);
     for (const a of hudAnims) a(dt, now / 1000);
   }
   for (const a of anims) a(dt, now / 1000);

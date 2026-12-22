@@ -1,8 +1,8 @@
 Muster este un tower defense gratuit în stil clasic, cu toată campania inclusă. Construiește cazărmi de-a lungul drumului, adună oști din istorie, trimite-ți eroul unde lupta e mai grea și apără poarta orașului.
 
-• 12 bătălii în două acte: fără energie, fără cronometre, fără niveluri plătite
+• 18 bătălii în trei acte: fără energie, fără cronometre, fără niveluri plătite
 • 15 oști: cavaleri, samurai, legiunea romană, vikingi, arcași și alții
-• 3 eroi care cresc în nivel bătălie după bătălie
+• 4 eroi care cresc în nivel bătălie după bătălie
 • Nimic de cumpărat: eroii și oștile se câștigă jucând, fără pietre prețioase și fără pay-to-win
 • Reclame doar între bătălii; o singură achiziție le elimină
 • Merge offline, fără Wi-Fi și fără cont

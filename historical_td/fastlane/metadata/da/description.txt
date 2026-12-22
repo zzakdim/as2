@@ -1,8 +1,8 @@
 Muster er et gratis tower defense i klassisk stil, med hele kampagnen inkluderet. Byg kaserner langs vejen, saml krigerflokke fra historien, send din helt derhen hvor kampen er hårdest, og hold byporten.
 
-• 12 slag i to akter: ingen energi, ingen timere, ingen betalingsbaner
+• 18 slag i tre akter: ingen energi, ingen timere, ingen betalingsbaner
 • 15 krigerflokke: riddere, samuraier, romersk legion, vikinger, bueskytter og flere
-• 3 helte, der stiger i niveau slag efter slag
+• 4 helte, der stiger i niveau slag efter slag
 • Intet at købe: helte og krigerflokke optjenes ved at spille, uden ædelsten eller pay-to-win
 • Reklamer kun mellem slagene; ét enkelt køb fjerner dem
 • Spilles offline, uden wifi og uden konto

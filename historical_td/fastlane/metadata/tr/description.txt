@@ -1,8 +1,8 @@
 Muster, tüm seferi içinde olan, klasik tarzda ücretsiz bir tower defense oyunu. Yol boyunca kışlalar kur, tarihten birlikler topla, kahramanını savaşın en sert olduğu yere gönder ve şehir kapısını tut.
 
-• İki perdede 12 savaş: enerji yok, zamanlayıcı yok, ücretli bölüm yok
+• Üç perdede 18 savaş: enerji yok, zamanlayıcı yok, ücretli bölüm yok
 • 15 birlik: şövalyeler, samuraylar, Roma lejyonu, Vikingler, okçular ve daha fazlası
-• Savaştan savaşa seviye atlayan 3 kahraman
+• Savaştan savaşa seviye atlayan 4 kahraman
 • Satın alınacak bir şey yok: kahramanlar ve birlikler oynayarak kazanılır, mücevher ya da pay-to-win yok
 • Reklamlar yalnızca savaşlar arasında; tek bir satın alma kaldırır
 • İnternetsiz oynanır, Wi-Fi ve hesap gerekmez

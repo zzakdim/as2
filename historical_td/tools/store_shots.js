@@ -2,31 +2,36 @@
 // Run a local server first:  cd historical_td && python3 -m http.server 8765
 // Then:  node tools/store_shots.js [outDir]   (default store/screenshots/en-US)
 // Writes 2796x1290 PNGs (iPhone 6.7"/6.9" landscape slot).
+// IPAD=1 node tools/store_shots.js   writes 2752x2064 PNGs (iPad 13" landscape) to store/screenshots/en-US-ipad.
 const {chromium} = require('playwright');
 const path = require('path'), fs = require('fs');
-const OUT = process.argv[2] || path.join(__dirname, '..', 'store', 'screenshots', 'en-US');
+const IPAD = !!process.env.IPAD;
+const OUT = process.argv[2] || path.join(__dirname, '..', 'store', 'screenshots', IPAD ? 'en-US-ipad' : 'en-US');
+// frame size in CSS px and pixel ratio; the game is shot at the frame's aspect and shown inset under the caption
+const FW = IPAD ? 1376 : 932, FH = IPAD ? 1032 : 430, DSF = IPAD ? 2 : 3, Z = IPAD ? 1.9 : 1;
+const CAP = Math.round(82 * Z), IH = FH - CAP - Math.round(10 * Z), IW = Math.round(IH * FW / FH);
 const URL = 'http://localhost:8765/game/play.html';
 
 // Each shot: the real game screen, slightly inset, under a caption band (so nothing in the game is covered).
 const frame = (img, title, sub) => `<!doctype html><html><head>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:wght@800&display=swap">
-<style>html,body{margin:0;width:932px;height:430px;overflow:hidden}
+<style>html,body{margin:0;width:${FW}px;height:${FH}px;overflow:hidden}
 body{background:radial-gradient(ellipse at 50% 0%,#7a3a24,#3a1d14 60%,#24120c);display:flex;flex-direction:column;align-items:center;font-family:'Alegreya Sans',sans-serif}
-.cap{height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-b{font-family:'Grenze Gotisch',serif;font-size:40px;line-height:1;color:#ffe9b0;text-shadow:0 3px 0 #1a0d08,0 0 18px rgba(255,190,90,.35)}
-span{font-size:17px;color:#f3dcc0;letter-spacing:.3px}
-img{width:${Math.round(338 * 932 / 430)}px;height:338px;border:4px solid #1a0d08;border-radius:14px;box-shadow:0 8px 0 #1a0d08,0 0 0 2px #c99a45 inset}
+.cap{height:${CAP}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${2 * Z}px}
+b{font-family:'Grenze Gotisch',serif;font-size:${40 * Z}px;line-height:1;color:#ffe9b0;text-shadow:0 3px 0 #1a0d08,0 0 18px rgba(255,190,90,.35)}
+span{font-size:${17 * Z}px;color:#f3dcc0;letter-spacing:.3px}
+img{width:${IW}px;height:${IH}px;border:${4 * Z}px solid #1a0d08;border-radius:${14 * Z}px;box-shadow:0 ${8 * Z}px 0 #1a0d08,0 0 0 2px #c99a45 inset}
 </style></head><body><div class="cap"><b>${title}</b><span>${sub}</span></div><img src="data:image/png;base64,${img}"></body></html>`;
 const HIDE = '#toast,#hint,.hint,#foecard{display:none!important}';
 
 (async () => {
   fs.mkdirSync(OUT, {recursive: true});
   const b = await chromium.launch();
-  const p = await b.newPage({viewport: {width: 932, height: 430}, deviceScaleFactor: 3});
+  const p = await b.newPage({viewport: {width: FW, height: FH}, deviceScaleFactor: DSF});
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.clock.install();
   await p.goto(URL); await p.clock.runFor(2500);
-  const comp = await b.newPage({viewport: {width: 932, height: 430}, deviceScaleFactor: 3});
+  const comp = await b.newPage({viewport: {width: FW, height: FH}, deviceScaleFactor: DSF});
   await p.addStyleTag({content: HIDE});
   const shot = async (n, title, sub) => {
     const img = (await p.screenshot()).toString('base64');
@@ -68,7 +73,7 @@ const HIDE = '#toast,#hint,.hint,#foecard{display:none!important}';
   for (const [fn, n, t, s] of [
     ['showBands', '3-warbands', '15 warbands from history', 'Knights, samurai, legions, vikings and more'],
     ['showAlmanac', '4-heroes', 'Heroes that grow with you', 'They keep their levels battle after battle'],
-    ['showMap', '5-map', '12 battles across two acts', 'Casual, Normal, Veteran and Iron'],
+    ['showMap', '5-map', '18 battles across three acts', 'Plus Last Stand and Weekly Orders'],
     ['showCouncil', '6-council', 'Stars build your army', 'Lasting upgrades at the War Council']]) {
     await p.evaluate(fn => { __muster.showMap(); __muster[fn](); if (fn === 'showBands') { const t = document.querySelector('.tile[data-k="samurai"]'); if (t) t.click(); } }, fn);
     await p.clock.runFor(900); await shot(n, t, s);
