@@ -14,7 +14,7 @@ const CHARMS = {
   spout:   { tier: 1, max: 3, pic: 'icon:spout',   name: 'Strong Spout',  text: 'The castle sprays 10 harder and reaches further.' },
   pail:    { tier: 1, max: 3, pic: 'icon:mend',    name: 'Bigger Bucket', text: 'The bucket soaks a wider circle and hits 35% harder.' },
   buddy:   { tier: 2, max: 1, pic: 'unit:nipper',  name: 'Buddy System',  text: 'Every Nipper brings a free friend.' },
-  twin:    { tier: 2, max: 1, pic: 'unit:squirt',  name: 'Double Spit',   text: 'Squirts and Pelicans fire two shots at a time.' },
+  twin:    { tier: 2, max: 1, pic: 'unit:squirt',  name: 'Double Spit',   text: 'Squirts and Fiddlers fire two shots at a time.' },
   thorns:  { tier: 2, max: 2, pic: 'unit:urchin',  name: 'Spiky Coats',   text: 'Anything that bites these creatures takes 6 damage back.' },
   sticky:  { tier: 2, max: 1, pic: 'icon:cork',    name: 'Sticky Sand',   text: 'Enemies are 30% slower on this side of the beach.' },
   legs:    { tier: 2, max: 1, pic: 'unit:eel',     name: 'Sea Legs',      text: 'Small creatures can swim. Water makes them faster and fiercer.' },
@@ -38,11 +38,11 @@ const TIERS = ['', 'Shell charm', 'Pearl charm', 'Storm charm'];
 const HAND = 5, RANKS = 3, BOSS_EVERY = 4;
 /* Opponents' decks. Each draws its creatures from one of these, cheapest first, so it plays its own way. */
 const DECKS = [
-  { word: 'Crab crowd',     face: 'nipper',  cards: ['nipper', 'squirt', 'hermit', 'runner', 'oldclaw'],  buffs: ['buddy', 'claws', 'sale', 'drum', 'never'], greed: 0.1 },
-  { word: 'Spitters',       face: 'squirt',  cards: ['squirt', 'limpet', 'star', 'pelican', 'hermit'],    buffs: ['twin', 'claws', 'drum', 'spout', 'cannon'], greed: 0.5 },
+  { word: 'Crab crowd',     face: 'nipper',  cards: ['nipper', 'squirt', 'sponge', 'runner', 'oldclaw'],  buffs: ['buddy', 'claws', 'sale', 'drum', 'never'], greed: 0.1 },
+  { word: 'Spitters',       face: 'squirt',  cards: ['squirt', 'limpet', 'star', 'fiddler', 'hermit'],    buffs: ['twin', 'claws', 'drum', 'spout', 'cannon'], greed: 0.5 },
   { word: 'Fast feet',      face: 'runner',  cards: ['runner', 'nipper', 'eel', 'squirt', 'oldclaw'],     buffs: ['feet', 'magnet', 'glass', 'legs', 'golden'], greed: 0.1 },
-  { word: 'Shell wall',     face: 'limpet',  cards: ['hermit', 'limpet', 'squirt', 'star', 'turtle'],     buffs: ['shells', 'sticky', 'thorns', 'leech', 'giants'], greed: 0.5 },
-  { word: 'Deep water',     face: 'eel',     cards: ['nipper', 'eel', 'squirt', 'turtle', 'pelican'],     buffs: ['legs', 'feet', 'shells', 'bolt', 'flood'], greed: 0.4 },
+  { word: 'Shell wall',     face: 'limpet',  cards: ['hermit', 'sponge', 'squirt', 'limpet', 'turtle'],     buffs: ['shells', 'sticky', 'thorns', 'leech', 'giants'], greed: 0.5 },
+  { word: 'Deep water',     face: 'eel',     cards: ['nipper', 'eel', 'squirt', 'turtle', 'fiddler'],     buffs: ['legs', 'feet', 'shells', 'bolt', 'flood'], greed: 0.4 },
   { word: 'Spike club',     face: 'urchin',  cards: ['hermit', 'urchin', 'star', 'limpet', 'oldclaw'],    buffs: ['thorns', 'gasp', 'shells', 'spout', 'king'], greed: 0.5 },
   { word: 'Big and slow',   face: 'turtle',  cards: ['limpet', 'squirt', 'turtle', 'oldclaw', 'star'],    buffs: ['shells', 'leech', 'barrel', 'king', 'giants'], greed: 0.7 }
 ];
@@ -64,9 +64,9 @@ function make(S) {
   const has = (s, side, id) => (s.run ? s.run.mods[side][id] || 0 : 0);
   const any = (s, list) => list[Math.floor(S.rnd(s) * list.length)];
 
-  function create(seed) {
+  function create(seed, beach) {
     const s = S.create(seed);
-    s.run = { level: 1, phase: 'pick', picks: ['unit', 'charm'], offer: null, rerolls: 2, chest: false, foe: null, mods: [{}, {}], ranks: [{ nipper: 1 }, {}], hand: ['nipper'], hp: 620, max: 620, tier: 0, time: 0, kills: 0, sent: [0, 0], cannon: [8, 8], gulls: [] };
+    s.run = { beach: S.beachOf(beach).id, level: 1, phase: 'pick', picks: ['unit', 'charm'], offer: null, rerolls: 2, chest: false, foe: null, mods: [{}, {}], ranks: [{ nipper: 1 }, {}], hand: ['nipper'], hp: 620, max: 620, tier: 0, time: 0, kills: 0, sent: [0, 0], cannon: [8, 8], gulls: [] };
     s.run.rivals = [opponent(s, 1)]; s.run.path = 0; s.run.foe = s.run.rivals[0]; setup(s); deal(s); return s;
   }
   /* ---------- the next opponent: a deck, some charms, a beach, and every fourth one a boss ---------- */
@@ -82,15 +82,17 @@ function make(S) {
       if (mine.length + rest.length) give(any(s, mine.length && (i < 3 || !rest.length) ? mine : rest));
     }
     const hand = deck.cards.slice(0, Math.min(HAND, 2 + Math.floor(level / 3))), ranks = {}; hand.forEach(k => { ranks[k] = 1; });
+    // word gets around: against someone who slings pebbles, most opponents bring a Sponge Crab
+    if (level > 3 && s.run.hand.includes('fiddler') && !hand.includes('sponge') && S.rnd(s) < 0.75) { hand[1] = 'sponge'; delete ranks[deck.cards[1]]; ranks.sponge = 1; }
     for (let i = 0; i < Math.floor((level - 2) / 2); i++) { const l = hand.filter(k => ranks[k] < RANKS); if (l.length) ranks[any(s, l)]++; }
-    const twist = !boss && level > 1 && S.rnd(s) < 0.65 ? any(s, S.TWISTS.filter(t => !last || t.id !== last.twist)).id : null;
-    return { prize: hard ? any(s, Object.keys(PRIZES)) : null, name: boss ? boss.name : handle(() => S.rnd(s)), boss: boss && boss.kind, style: deck.word, face: boss ? 'b' + boss.kind : deck.face, hand, ranks, mods, twist, night: S.rnd(s) < 0.2,
+    const twist = !boss && level > 1 && S.rnd(s) < 0.65 ? any(s, S.twistsFor(s.run.beach).filter(t => !last || t.id !== last.twist)).id : null;
+    return { prize: hard ? any(s, Object.keys(PRIZES)) : null, name: boss ? boss.name : handle(() => S.rnd(s)), boss: boss && boss.kind, style: deck.word, face: boss ? 'b' + boss.kind : deck.face, hand, ranks, mods, twist,
       hp: Math.round((250 + level * 42) * (boss && level > 8 ? 1.2 : hard ? 1.2 : 1) * (mods.golden ? 0.75 : 1)), mult: +Math.min(2.2, 0.5 + level * 0.05 + (hard ? 0.06 : 0)).toFixed(2), grit: +(1 + Math.pow(Math.max(0, level - 3), 1.6) * 0.03 + (level > 8 ? 0.3 + (level - 8) * 0.06 : 0)).toFixed(3),
       think: +(2 - skill * 1.45).toFixed(2), smart: +skill.toFixed(2), greed: deck.greed };
   }
   /* Clears the sand and puts both sides back at their castles. The run itself carries on. */
   function setup(s) {
-    const r = s.run, f = r.foe, twist = S.TWISTS.find(t => t.id === f.twist), rules = Object.assign({ king: 4, night: f.night }, twist && twist.rules);
+    const r = s.run, f = r.foe, twist = S.TWISTS.find(t => t.id === f.twist), rules = Object.assign({ king: 4 }, S.beachOf(r.beach).rules, twist && twist.rules);
     if (has(s, 0, 'flood') || has(s, 1, 'flood')) rules.low = rules.first = 12;
     delete s.boss; Object.assign(s, S.create(s.rng, { rules, boss: f.boss, mult1: f.mult }));
     const [p, q] = s.sides; r.mods[1] = f.mods; r.ranks[1] = f.ranks;
@@ -168,7 +170,7 @@ function make(S) {
       if (r.guard && r.guard[i] !== null && !s.over && s.sides[i].hp <= r.guard[i]) rally(s, i);
       if (has(s, i, 'cannon') && (r.cannon[i] -= DT) <= 0) {
         let best = null, bn = 0; const foes = s.units.filter(u => u.side !== i && u.type !== 'breakwater'); for (const a of foes) { const n = foes.filter(b => Math.hypot(a.x - b.x, a.y - b.y) < 26).length; if (n > bn) { bn = n; best = a; } }
-        r.cannon[i] = best ? 8 : 1; if (best) s.shots.push({ kind: 'pebble', side: i, type: 'pelican', dmg: 40 + r.level * 5, x: S.LANE.cx, y: S.frontY(i), sx: S.LANE.cx, sy: S.frontY(i) + S.home(i) * 6, tx: best.x, ty: best.y, to: best.id, k: 0, dur: 0.9 });
+        r.cannon[i] = best ? 8 : 1; if (best) s.shots.push({ kind: 'pebble', side: i, type: 'fiddler', dmg: 40 + r.level * 5, x: S.LANE.cx, y: S.frontY(i), sx: S.LANE.cx, sy: S.frontY(i) + S.home(i) * 6, tx: best.x, ty: best.y, to: best.id, k: 0, dur: 0.9 });
       }
       if (!has(s, i, 'gull')) continue; const q = r.gulls[i];
       if (q.hover <= 0) { if ((q.wait -= DT) > 0) continue; const prey = s.units.filter(u => u.side !== i && !u.giant && u.type !== 'breakwater').sort((a, b) => U[b.type].cost - U[a.type].cost || a.id - b.id)[0]; if (!prey) { q.wait = 1; continue; } q.to = prey.id; q.x = prey.x; q.y = prey.y; q.hover = 1.5; s.ev.push({ k: 'gull' }); }
@@ -201,8 +203,8 @@ function handle(rand) {
 }
 const STYLES = [
   { word: 'Rushes early', greed: 0.05, picks: ['runner', 'eel', 'oldclaw'], face: 'nipper' }, { word: 'Saves up for big creatures', greed: 0.75, picks: ['limpet', 'urchin', 'oldclaw'], face: 'oldclaw' },
-  { word: 'Loves the water', greed: 0.45, picks: ['runner', 'eel', 'turtle'], face: 'eel' }, { word: 'Hides behind walls', greed: 0.5, picks: ['limpet', 'star', 'turtle'], face: 'limpet' },
-  { word: 'Attacks from afar', greed: 0.5, picks: ['hermit', 'star', 'pelican'], face: 'pelican' }, { word: 'Never does the same thing twice', greed: 0.4, picks: [], face: 'star' }
+  { word: 'Loves the water', greed: 0.45, picks: ['runner', 'eel', 'turtle'], face: 'eel' }, { word: 'Hides behind walls', greed: 0.5, picks: ['sponge', 'star', 'turtle'], face: 'sponge' },
+  { word: 'Attacks from afar', greed: 0.5, picks: ['hermit', 'star', 'fiddler'], face: 'fiddler' }, { word: 'Never does the same thing twice', greed: 0.4, picks: [], face: 'star' }
 ];
 /* level 0 to 1: most land in the middle, a few are easy and a few are sharp. */
 function player(rand, avoid) {
