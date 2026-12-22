@@ -4,7 +4,7 @@
   "private": true,
   "description": "Mahjong Night (working title): real mahjong taught in five steps, 4-player tables with bots. Web game in proto/, online tables in server/.",
   "scripts": {
-    "test": "node proto/engine.test.js && node proto/room.test.js && node server/hub.test.js",
+    "test": "node proto/engine.test.js && node proto/room.test.js && node server/hub.test.js && node proto/i18n.test.js",
     "test:ui": "node proto/ui.test.js && node proto/intro.test.js",
     "sim": "node proto/sim.js 150",
     "server": "cd server && npx wrangler dev",

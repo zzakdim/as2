@@ -33,6 +33,8 @@ const SITE_FILES = {
   '/engine.js': ['engine.js', 'text/javascript; charset=utf-8'], '/bots.js': ['bots.js', 'text/javascript; charset=utf-8'],
   '/room.js': ['room.js', 'text/javascript; charset=utf-8'], '/tiles.js': ['tiles.js', 'text/javascript; charset=utf-8'],
   '/native.js': ['native.js', 'text/javascript; charset=utf-8'], '/home-analytics.js': ['home-analytics.js', 'text/javascript; charset=utf-8'],
+  '/i18n.js': ['i18n.js', 'text/javascript; charset=utf-8'],
+  ...Object.fromEntries(['zh-Hant', 'zh-Hans', 'ja', 'ko', 'es', 'pt', 'de', 'fr', 'id'].map((c) => ['/lang/' + c + '.js', ['lang/' + c + '.js', 'text/javascript; charset=utf-8']])),
 };
 async function site(src, type) {
   const r = await fetch(src, { cf: { cacheTtl: 3600, cacheEverything: true } });

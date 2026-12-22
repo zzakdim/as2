@@ -331,7 +331,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 <body>
 <div id="title" class="screen feltbg show">
   <div class="fanrow" id="fanrow"></div>
-  <h1 class="wordmark">Mahjong <span>Night</span></h1>
+  <h1 class="wordmark" data-no-i18n>Mahjong <span>Night</span></h1>
   <p class="tagline">Learn real mahjong one easy step at a time.</p>
   <button class="big" id="playBtn">Play</button>
   <button class="ghost2" id="knowBtn" style="margin-top:12px">I already know mahjong</button>
@@ -344,7 +344,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 </div>
 
 <div id="ladder" class="screen feltbg">
-  <div class="mtop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><div class="mark">Mahjong <span>Night</span></div>
+  <div class="mtop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><div class="mark" data-no-i18n>Mahjong <span>Night</span></div>
     <div class="chips"><button class="howbtn" id="friendsBtn" hidden>👥 Friends</button><button class="howbtn" id="howBtn">How to play</button><button class="howbtn" id="tipsBtn">Tips: on</button><button class="howbtn" id="ladderShop">Shop</button><button class="howbtn" id="setBtn" aria-label="Settings">⚙︎</button></div></div>
   <div class="mstats" id="mstats"></div>
   <div class="path" id="steps"></div>
@@ -352,7 +352,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 </div>
 
 <div id="home" class="screen feltbg">
-  <div class="mtop"><button class="round-btn" id="homeBack" aria-label="Back">‹</button><div class="mark">Mahjong <span>Night</span></div>
+  <div class="mtop"><button class="round-btn" id="homeBack" aria-label="Back">‹</button><div class="mark" data-no-i18n>Mahjong <span>Night</span></div>
     <div class="chips"><button class="howbtn" id="learnBtn">Learning tables</button><button class="howbtn" id="shopBtn">Shop</button><button class="howbtn" id="homeSet" aria-label="Settings">⚙︎</button></div></div>
   <div class="hk">
     <div class="hkmain">
@@ -412,6 +412,16 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 <div id="rotate" class="feltbg"><div class="ph"></div>Turn your phone sideways to sit at the table.</div>
 <div id="dev" hidden></div>
 
+<script src="i18n.js"></script>
+<script src="lang/zh-Hant.js"></script>
+<script src="lang/zh-Hans.js"></script>
+<script src="lang/ja.js"></script>
+<script src="lang/ko.js"></script>
+<script src="lang/es.js"></script>
+<script src="lang/pt.js"></script>
+<script src="lang/de.js"></script>
+<script src="lang/fr.js"></script>
+<script src="lang/id.js"></script>
 <script src="engine.js"></script>
 <script src="bots.js"></script>
 <script src="room.js"></script>
@@ -455,6 +465,8 @@ const Save = {
   },
   put() { const str = JSON.stringify(this.d); try { localStorage.setItem(this.key, str); } catch (e) { /* private mode */ } MJNative.SaveMirror.write(this.key, str); },
 };
+// Language: the saved choice, else the phone's. Test hook: ?lang=xx.
+MJI18N.start(new URLSearchParams(location.search).get('lang') || (() => { try { return JSON.parse(localStorage.getItem(Save.key)).lang; } catch (e) { return null; } })(), document);
 // Anonymous play statistics (as2/analytics): only from the iPhone app; the web version sends test data.
 const Stats = (() => {
   let h = null;
@@ -612,6 +624,7 @@ function settingsSheet() {
   const rows = LADDER.map((i) => { const pl = sv.played[i] || 0, w = sv.wins[i] || 0; return `<span>${tableNo(i)} · ${MJ.STEPS[i].name}</span><span>${pl}</span><span>${w}</span><span>${pl ? Math.min(100, Math.round(w / pl * 100)) + '%' : '–'}</span>`; }).join('');
   box.innerHTML = `<h2>Settings</h2>
     <div class="srow"><span>Your name<small>Shown to other players at your table</small></span><input type="text" id="setName" maxlength="14" autocomplete="off" spellcheck="false" value="${escapeHTML(sv.name === 'You' ? '' : sv.name)}" placeholder="You"></div>
+    <div class="srow"><span>Language</span><select id="setLang" style="font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid #d9cfb4;background:#fffdf6;max-width:46%"><option value="auto" data-no-i18n>${MJI18N.t('Automatic')}</option>${Object.entries(MJI18N.LANGS).map(([c, n]) => `<option value="${c}" data-no-i18n ${sv.lang === c ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     ${tog('sound', 'Sound')}
     ${tog('hints', 'Tips', 'The coach, and a glowing tile to throw at the first two tables')}
     ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile (not at Hong Kong)')}
@@ -627,6 +640,8 @@ function settingsSheet() {
   if ($('restoreBuy')) $('restoreBuy').addEventListener('click', async () => { const r = await MJNative.Store.restore(); toast(r.ok ? 'Purchases restored.' : 'No purchases found for this Apple Account.'); settingsSheet(); });
   const saveName = () => { const n = $('setName').value.trim().slice(0, 14); sv.name = n || 'You'; Save.put(); };
   $('setName').addEventListener('change', saveName);
+  // a new language redraws every screen, so reload into the menu with it
+  $('setLang').addEventListener('change', () => { saveName(); sv.lang = $('setLang').value; Save.put(); Stats.track('language', { lang: sv.lang }); location.reload(); });
   $('setDone').addEventListener('click', () => { saveName(); $('resultBg').classList.remove('show'); box.className = 'sheet'; refreshMenu(); });
 }
 
@@ -933,7 +948,7 @@ function drawSeats(players, friendly) {
     const pl = players[i];
     const d = document.createElement('div'); d.className = 'seat4' + (pl ? ' in' : '');
     d.innerHTML = '<div class="av"></div><div class="nm">&nbsp;</div>';
-    if (pl) { d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; }
+    if (pl) { d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; d.querySelector('.nm').dataset.noI18n = ''; }
     else if (friendly) d.querySelector('.nm').textContent = 'open seat';
     box.appendChild(d);
   }
@@ -1148,11 +1163,11 @@ function playerHTML(v, p, el, side) {
   el.innerHTML = '';
   el.classList.toggle('turn', !['over'].includes(v.phase) && (v.phase === 'turn' ? v.turn === p : v.waitingOn.includes(p) && p !== v.you));
   const av = document.createElement('div');
-  av.className = 'avatar av'; av.style.background = pl.color; av.textContent = pl.name[0];
+  av.className = 'avatar av'; av.style.background = pl.color; av.textContent = pl.name[0]; av.dataset.noI18n = '';
   av.innerHTML += `<span class="wind ${pl.wind === 0 ? 'east' : ''}">${'ESWN'[pl.wind]}</span>`;
   const meta = document.createElement('div'); meta.className = 'meta';
   const thinking = v.phase === 'turn' && v.turn === p && p !== v.you ? '<span class="thinking"><i></i><i></i><i></i></span>' : '';
-  meta.innerHTML = `<span class="pname">${escapeHTML(pl.name)}${thinking}</span><span class="pscore">${pl.score >= 0 ? '' : '−'}${Math.abs(pl.score)} pts</span>`;
+  meta.innerHTML = `<span class="pname"><span data-no-i18n>${escapeHTML(p === v.you && pl.name === 'You' ? MJI18N.t('You') : pl.name)}</span>${thinking}</span><span class="pscore">${pl.score >= 0 ? '' : '−'}${Math.abs(pl.score)} pts</span>`;
   const who = document.createElement('div'); who.className = 'who'; who.style.display = 'flex'; who.style.gap = '8px'; who.style.alignItems = 'center';
   who.append(av, meta);
   el.appendChild(who);
@@ -1172,6 +1187,7 @@ function playerHTML(v, p, el, side) {
 const escapeHTML = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function render() {
+  if (Game.view) MJI18N.setNames(Game.view.players.map((x) => x.name).filter((n) => n !== 'You'));
   const v = Game.view; if (!v) return;
   for (let p = 0; p < 4; p++) playerHTML(v, p, $(posOf(v, p)), posOf(v, p));
   // ponds
@@ -1283,9 +1299,9 @@ function coachText(v) {
   if (opts.some((o) => o.type === 'win')) return '🎉 Your hand is complete. Tap <b>Mahjong!</b>';
   if (v.phase === 'claim' && opts.length) {
     const k = v.last.k;
-    if (opts.some((o) => o.type === 'kong')) return `${tilesHTML([k])} makes four of a kind. <b>Kong</b> it, or Pass.`;
-    if (opts.some((o) => o.type === 'pong')) return `Grab ${tilesHTML([k])}? <b>Pong</b> makes three of a kind, then you throw a tile.`;
-    if (opts.some((o) => o.type === 'chow')) return `${tilesHTML([k])} fits a run. <b>Chow</b> takes it (only from the player on your left).`;
+    if (opts.some((o) => o.type === 'kong')) return `${tilesHTML([k])} <span>This makes four of a kind. <b>Kong</b> it, or Pass.</span>`;
+    if (opts.some((o) => o.type === 'pong')) return `${tilesHTML([k])} <span>Grab it? <b>Pong</b> makes three of a kind, then you throw a tile.</span>`;
+    if (opts.some((o) => o.type === 'chow')) return `${tilesHTML([k])} <span>This fits a run. <b>Chow</b> takes it (only from the player on your left).</span>`;
   }
   if (myTurnToDiscard(v)) {
     const cfg = MJ.STEPS[step];
@@ -1382,7 +1398,7 @@ function showResult(v) {
   else {
     const name = r.winner === v.you ? 'You' : escapeHTML(v.players[r.winner].name);
     html += `<h2>${r.winner === v.you ? 'You won! 🎉' : name + ' won'}</h2>`;
-    html += `<p class="sub">${r.selfDraw ? (r.winner === v.you ? 'You drew the winning tile yourself' : 'Drew the winning tile themselves') : (r.winner === v.you ? 'You won' : 'Won') + ' on ' + escapeHTML(r.from === v.you ? 'your' : v.players[r.from].name + "'s") + ' discard'}</p>`;
+    html += `<p class="sub">${r.selfDraw ? (r.winner === v.you ? 'You drew the winning tile yourself' : 'Drew the winning tile themselves') : (r.from === v.you ? 'Won on your discard' : (r.winner === v.you ? 'You won' : 'Won') + ' on ' + escapeHTML(v.players[r.from].name) + "'s discard")}</p>`;
     html += '<div class="winhand" id="winhand"></div>';
     if (r.items && r.items.length) html += '<div class="fanlist">' + r.items.map((x) => `<span>${escapeHTML(x[0])}</span><span class="f">${x[1]} fan</span>`).join('') + `<span><b>Total</b></span><span class="f"><b>${r.fan} fan</b></span></div>`;
   }
@@ -1537,7 +1553,7 @@ $('friendsBtn').hidden = !SERVER;
 $('friendLeave').addEventListener('click', leaveTable);
 $('friendsBtn').addEventListener('click', friendsSheet);
 $('friendStart').addEventListener('click', () => Game.transport && Game.transport.startFriends && Game.transport.startFriends());
-$('friendCopy').addEventListener('click', () => { const c = $('friendCode').textContent; try { navigator.clipboard.writeText('Join my Mahjong Night table! Code: ' + c + (location.origin.startsWith('http') ? '  ' + location.origin : '')).then(() => toast('Copied'), () => toast('Code: ' + c)); } catch (e) { toast('Code: ' + c); } });
+$('friendCopy').addEventListener('click', () => { const c = $('friendCode').textContent; try { navigator.clipboard.writeText(MJI18N.t('Join my Mahjong Night table! Code: {0}').replace('{0}', c) + (location.origin.startsWith('http') ? '  ' + location.origin : '')).then(() => toast('Copied'), () => toast('Code: ' + c)); } catch (e) { toast('Code: ' + c); } });
 $('introSkip').addEventListener('click', () => Intro.finish(false));
 $('introBack').addEventListener('click', () => { if (Intro.i) { Intro.i--; Intro.render(); } });
 $('introNext').addEventListener('click', () => { if (Intro.i === LESSONS.length - 1) Intro.finish(true); else { Intro.i++; Intro.render(); } });
