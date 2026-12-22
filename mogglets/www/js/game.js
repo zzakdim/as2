@@ -3,6 +3,8 @@
 (function () {
   'use strict';
   const { Genes, Draw, Rng, Sfx, Rules } = window.MG;
+  // iOS helpers (haptics, native save backup, share sheet). Absent or inert in a browser.
+  const Native = window.MG.Native || { backup() {}, impact() {}, notify() {}, pattern() {}, share() { return null; } };
   const { LOOK, ALL, TIERS, tierOf, tierName, catName, catWord, phen, mogScore, optOf } = Genes;
   const CAT = LOOK;
   const { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, EVENTS, EVENTS_BY, EVENT_CHANCE, bandAt, NEST, SWAB_COST, START_AURA, LOSS_AURA } = Rules;
@@ -50,7 +52,7 @@
 
   const r = () => rng.next();
   const pick = (a) => a[Math.floor(r() * a.length)];
-  const save = () => { dexScan(); tipScan(); S.rng = rng.state(); try { localStorage.setItem(SAVE, JSON.stringify(S, (k, v) => (k === '_base' ? undefined : v))); } catch (e) { /* private mode */ } };
+  const save = () => { dexScan(); tipScan(); S.rng = rng.state(); try { localStorage.setItem(SAVE, JSON.stringify(S, (k, v) => (k === '_base' ? undefined : v))); } catch (e) { /* private mode */ } Native.backup(); };
   const byId = (id) => S.nest.find((m) => m.id === id);
   // Looks the judges know about so far: four at the start, more with each league.
   const looks = () => (S.won ? ALL : Genes.looksAt(S.league));
@@ -688,6 +690,8 @@
       <div class="rounds">${rows}</div><div class="verdict"><h2>${verdict}</h2><p>${sub} +${res.prize} aura.</p>${res.farmUp ? `<p class="c gold">${res.farmUp}</p>` : ''}${res.m.wins === 1 && res.win ? `<p class="c">First win! ${res.m.name} can be renamed now (tap i).</p>` : ''}${extra}<p class="row"><button class="go" data-act="close">${res.champion ? 'Take the crown' : 'Back'}</button></p></div></div>`);
     res.rounds.forEach((x, i) => Sfx.hit(x.caught ? 'lose' : x.res, 0.4 + i * 0.5));
     if (res.win) Sfx.fanfare(end); else { Sfx.boom(end); Sfx.sad(end + 0.3); }
+    res.rounds.forEach((x, i) => setTimeout(() => Native.impact(x.res === 'win' ? 'MEDIUM' : 'LIGHT'), (0.4 + i * 0.5) * 1000));
+    setTimeout(() => Native.notify(res.win ? 'SUCCESS' : 'ERROR'), end * 1000);
     tab = 'mog'; render();
     sheet.querySelector('.fight').addEventListener('click', (e) => { if (!e.target.closest('button')) sheet.querySelector('.fight').classList.add('skip'); });
   }
@@ -703,7 +707,7 @@
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
     const act = b.dataset.act, id = +b.dataset.id;
-    Sfx.tap();
+    Sfx.tap(); Native.impact('LIGHT');
     switch (act) {
       case 'sel':
         if (sel.includes(id)) sel = sel.filter((x) => x !== id);
@@ -751,6 +755,8 @@
       case 'restart': closeSheet(); sel = []; tab = 'nest'; newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); render(); break;
       case 'share': {
         const text = `I mogged the Gigamog on day ${S.day} in Mogglets. ${S.record.w}W ${S.record.l}L. It's over for everyone else.`;
+        const shared = Native.share(text);
+        if (shared) break;
         (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copied.'), () => toast(text));
         break;
       }
