@@ -43,8 +43,8 @@
       how: ['Spend shells on sea creatures. They march up the beach and knock down the other sandcastle.', 'The tide sweeps small creatures home and leaves shells behind.', 'Win, keep half your castle, and be quick: one star for each.'],
       result(key) { const r = (store.get('wrackline.days') || {})[key]; if (!r) return null; if (!r.m) return { done: false, text: r.n === 1 ? 'Lost one try' : `Lost ${r.n} tries`, share: '' };
         const s = [1, 2, 4].map((b) => (r.m & b ? '★' : '☆')).join(''); return { done: true, text: `${s} in ${clock(r.t)}`, share: `${s} ${clock(r.t)}` }; },
-      art(key) { const A = window.Art, F = { mudge: 'limpet', brack: 'oldclaw', gale: 'bgale' }, d = window.Sim.daily(key), box = el('div');
-        box.append(pic(A.sprite(F[d.foe.id], 1, 0, true), 3, 'right:34px;top:22px'), pic(A.sprite('nipper', 0, 0), 2.5, 'right:120px;bottom:22px'), pic(A.sprite('nipper', 0, 0), 2.5, 'right:62px;bottom:12px')); return box; } },
+      art(key) { const A = window.Art, F = { mudge: 'limpet', brack: 'oldclaw', gale: 'bgale' }, d = window.Sim.daily(key), box = el('div'), foe = A.sprite(F[d.foe.id], 1, 0, true);
+        box.append(pic(foe, Math.min(3, 104 / foe.width), 'right:34px;top:20px'), pic(A.sprite('nipper', 0, 0), 2.5, 'right:120px;bottom:22px'), pic(A.sprite('nipper', 0, 0), 2.5, 'right:62px;bottom:12px')); return box; } },
   ];
   const byId = (id) => GAMES.find((g) => g.id === id);
 
