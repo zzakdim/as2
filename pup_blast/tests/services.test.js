@@ -14,7 +14,7 @@ test('browser leaderboards keep the best score per board', async () => {
   assert.strictEqual(state.boards.endless, 1200);
   assert.strictEqual(state.boards.stars, 7);
   await lb.show();
-  assert.deepStrictEqual(shown.map((r) => r.score), [1200, 0, 7]);
+  assert.deepStrictEqual(shown.map((r) => r.score), [1200, 0, 7, 0]); // endless, this week, stars, Weekly Challenge
 });
 
 test('Remove Ads stops interstitials', () => {
@@ -46,6 +46,42 @@ test('a rewarded ad with nothing to show reports it, so the game can say so', as
     AdMob.showRewardVideoAd = async () => { listeners.onRewardedVideoAdReward(); listeners.onRewardedVideoAdDismissed(); };
     assert.strictEqual(await ads.rewarded(), true);
     assert.strictEqual(ads.lastFailed(), false);
+  } finally {
+    delete globalThis.Capacitor;
+  }
+});
+
+test('age screen: the birth year only decides under 13 or not; that year itself counts as under 13', () => {
+  const now = new Date(2027, 5, 1).getTime();
+  assert.strictEqual(Ads.isChild(2014, now), true); // turns 13 this year, may still be 12
+  assert.strictEqual(Ads.isChild(2013, now), false);
+  assert.strictEqual(Ads.isChild(1990, now), false);
+  assert.strictEqual(Ads.isChild('', now), null);
+});
+
+test('under 13: no tracking prompt, and consent and ad requests are tagged child-directed', async () => {
+  const calls = [];
+  const AdMob = {
+    requestConsentInfo: async (o) => { calls.push(['consent', o]); return { status: 'NOT_REQUIRED', canRequestAds: true }; },
+    trackingAuthorizationStatus: async () => { calls.push(['att']); return { status: 'notDetermined' }; },
+    requestTrackingAuthorization: async () => { calls.push(['att-ask']); },
+    initialize: async (o) => { calls.push(['init', o]); },
+    prepareInterstitial: async () => {},
+    prepareRewardVideoAd: async () => {},
+    addListener: () => ({ remove() {} }),
+  };
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { AdMob } };
+  try {
+    await Ads.createProvider(null, () => false).init({ child: true });
+    assert.deepStrictEqual(calls.map((c) => c[0]), ['consent', 'init']);
+    assert.deepStrictEqual(calls[0][1], { tagForUnderAgeOfConsent: true });
+    assert.strictEqual(calls[1][1].tagForChildDirectedTreatment, true);
+    assert.strictEqual(calls[1][1].tagForUnderAgeOfConsent, true);
+    assert.strictEqual(calls[1][1].maxAdContentRating, 'General');
+    calls.length = 0;
+    await Ads.createProvider(null, () => false).init({ child: false });
+    assert.deepStrictEqual(calls.map((c) => c[0]), ['consent', 'att', 'att-ask', 'init']);
+    assert.strictEqual(calls[3][1].tagForChildDirectedTreatment, undefined);
   } finally {
     delete globalThis.Capacitor;
   }

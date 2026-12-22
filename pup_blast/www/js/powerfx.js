@@ -155,7 +155,7 @@
     marshmallow: 'Dig dig dig!', domino: 'Pounce!', cocoa: 'Zig, then zag!', ziggy: 'Wag wag wag!',
     scoop: 'Nothing gets past this nose!', disco: 'Zoom zoom zoom!', captain: 'Fire the cannon!', duchess: 'Let us try that again.',
     merlin: 'I foresee... a clear board.', dj: 'Drop the bass!', sunny: "Don't worry, I've got you!", cosmo: 'To the stars!',
-    dumpling: 'Roll with it!', boomer: 'Wait for it... BOOM!', bijou: 'Snip snip, darling!', skippy: 'Hop, skip and a jump!', flurry: 'Let it snow!',
+    dumpling: 'Roll with it!', boomer: 'Wait for it... BOOM!', bijou: 'Snip snip, darling!', skippy: 'Hop, skip and a jump!', flurry: 'Let it snow!', cupid: 'Come by, come by!',
   };
 
   // Max level: a comic-panel cut-in (after Persona 5's all-out attacks). ms: full first use, short after.

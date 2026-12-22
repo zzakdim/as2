@@ -96,6 +96,8 @@
     // Limited pups: only from an event (event.js), never from the Pup-a-Matic. `limited` names the event.
     // Flurry: a Saint Bernard in a knit hat and scarf, the winter 2026 event pup.
     P('flurry', 'Flurry', 'stbernard', 'legendary', 'avalanche', { acc: 'beanie', scarf: '#3f8fe0', aura: true, eyes: 'sparkle', mouth: 'pant', tilt: -6, limited: 'winter2026' }),
+    // Cupid: a Border Collie in heart boppers, the Valentine 2027 event pup. Herding dog, so Herd.
+    P('cupid', 'Cupid', 'collie', 'legendary', 'herd', { acc: 'boppers', scarf: '#ff5f8f', aura: true, eyes: 'sparkle', mouth: 'grin', tilt: 6, limited: 'love2027' }),
   ];
   ROSTER.forEach((p) => { p.breed = p.breedName; delete p.breedName; if (p.look.limited) p.limited = p.look.limited; });
   const BY_ID = Object.fromEntries(ROSTER.map((p) => [p.id, p]));
@@ -328,6 +330,11 @@
         `<path d="M37 28 C37 15 46 11 53 10 L56 28 Z" fill="#ff5f7e"/><path d="M83 28 C83 15 74 11 67 10 L64 28 Z" fill="#62bdff"/>` +
         `<path d="M60 10 V3" stroke-width="2.4"/><path d="M60 3 C54 -1 45 0 44 3 C45 6 54 6 60 3 Z" fill="#7ee0a0"/><path d="M60 3 C66 -1 75 0 76 3 C75 6 66 6 60 3 Z" fill="#c38cff"/></g>` +
         `<circle cx="60" cy="3" r="2.2" fill="#ffffff" stroke="#3a2a6e" stroke-width="1.2"/>`;
+      case 'boppers': return `<path d="M36 30 C36 12 84 12 84 30" fill="none" stroke="#c23d6e" stroke-width="4" stroke-linecap="round"/>` +
+        `<path d="M46 16 C44 10 42 6 40 3 M74 16 C76 10 78 6 80 3" fill="none" stroke="#3a2a3e" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<g stroke="#c23d6e" stroke-width="1.4" stroke-linejoin="round"><path d="M40 6 C37 0 30 2 32 8 C33 11 37 13 40 15 C43 13 47 11 48 8 C50 2 43 0 40 6 Z" fill="#ff5f8f"/>` +
+        `<path d="M80 6 C77 0 70 2 72 8 C73 11 77 13 80 15 C83 13 87 11 88 8 C90 2 83 0 80 6 Z" fill="#ff5f8f"/></g>` +
+        `<circle cx="36" cy="5" r="1.5" fill="#fff" opacity=".85"/><circle cx="76" cy="5" r="1.5" fill="#fff" opacity=".85"/>`;
       case 'halo': return `<ellipse cx="60" cy="8" rx="20" ry="5" fill="none" stroke="#ffe680" stroke-width="4"/>`;
       default: return '';
     }
@@ -449,7 +456,7 @@
 
   // Signature items: each Epic and Legendary pup's accessory. Finding the pup unlocks its item, and any pup you've
   // reached Bond WEAR_BOND with can wear one. Purely cosmetic. The Legendary glow stays with its owner.
-  const COSMETIC_NAMES = { shades: 'Shades', captain: "Captain's hat", tiara: 'Tiara', wizard: 'Wizard hat', headphones: 'Headphones', crown: 'Crown', halo: 'Halo', beanie: 'Snow hat', cap: 'Ball cap', bow: 'Big bow', propeller: 'Propeller hat' };
+  const COSMETIC_NAMES = { shades: 'Shades', captain: "Captain's hat", tiara: 'Tiara', wizard: 'Wizard hat', headphones: 'Headphones', crown: 'Crown', halo: 'Halo', beanie: 'Snow hat', cap: 'Ball cap', bow: 'Big bow', propeller: 'Propeller hat', boppers: 'Heart boppers' };
   const COSMETICS = ROSTER.filter((p) => (p.rarity === 'epic' || p.rarity === 'legendary') && COSMETIC_NAMES[p.look.acc])
     .map((p) => ({ id: p.look.acc, name: COSMETIC_NAMES[p.look.acc], from: p.id }));
   const RENAME_BOND = 2; // bond level that lets you rename a pup

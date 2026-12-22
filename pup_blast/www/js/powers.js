@@ -190,7 +190,7 @@
     // Flurry's, the Winter Pups event pup (event.js).
     avalanche: { tier: 4, name: 'Avalanche', desc: 'Drop every block to the bottom, then clear full lines', can: filled, apply: (g) => compact(g, true) },
     // ---- reserved for a future event pup. Built and tested, not on anyone yet.
-    herd: { tier: 4, reserved: true, name: 'Herd', desc: 'Push every block to the left, then clear full lines', can: filled, apply: (g) => compact(g, false) },
+    herd: { tier: 4, name: 'Herd', desc: 'Push every block to the left, then clear full lines', can: filled, apply: (g) => compact(g, false) },
     // Clearing a checkerboard alone leaves a board nothing fits (Dec 2026 sim: +15 moves), so the rest then drops.
     hopscotch: {
       tier: 4, name: 'Hopscotch', desc: 'Clear every other square, then drop the rest to the bottom', can: hasIn(() => all((r, c) => (r + c) % 2 === 0)),

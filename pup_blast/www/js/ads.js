@@ -66,11 +66,12 @@
         show().catch(() => resolve({ shown: false, earned: false }));
       }).finally(() => unlisten(subs));
     }
-    // Runs the consent step. Returns whether ads may be requested.
-    async function consent() {
+    // Runs the consent step. Returns whether ads may be requested. child: tag the request as under the
+    // age of consent (from the age screen), so Google treats the player as a minor.
+    async function consent(child) {
       let info = null;
       try {
-        info = await AdMob.requestConsentInfo();
+        info = await AdMob.requestConsentInfo(child ? { tagForUnderAgeOfConsent: true } : {});
         if (info.isConsentFormAvailable && info.status === 'REQUIRED') {
           try { info = await AdMob.showConsentForm(); } catch (e) { /* form failed: keep the earlier answer */ }
         }
@@ -80,9 +81,13 @@
     }
     return {
       kind: 'admob',
-      async init() {
-        const canRequest = await consent();
-        try {
+      // opts.child: the age screen said under 13. Then there's no tracking prompt, and every ad request is
+      // tagged child-directed and under the age of consent, so Google serves only non-personalized,
+      // family-safe ads (COPPA / GDPR-K).
+      async init(opts) {
+        const child = !!(opts && opts.child);
+        const canRequest = await consent(child);
+        if (!child) try {
           // App Tracking Transparency prompt (iOS 14.5+). Ads still serve if declined, just non-personalized.
           const status = await AdMob.trackingAuthorizationStatus();
           if (status.status === 'notDetermined') await AdMob.requestTrackingAuthorization();
@@ -91,7 +96,8 @@
         const testing = !!(testAds && testAds());
         units = testing ? TEST_UNITS : UNITS;
         // Ads stay family-friendly, to match the 4+ age rating (also set in AdMob → Blocking controls).
-        await AdMob.initialize({ initializeForTesting: testing, maxAdContentRating: 'General' });
+        await AdMob.initialize(Object.assign({ initializeForTesting: testing, maxAdContentRating: 'General' },
+          child ? { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true } : {}));
         ready = true;
         prepInterstitial();
         prepRewarded();
@@ -178,7 +184,15 @@
     return plugin ? createAdMobProvider(plugin, testAds) : createMockProvider(doc);
   }
 
-  const Ads = { UNITS, TEST_UNITS, POLICY, canShowInterstitial, noteInterstitialShown, createProvider };
+  // The age screen asks the year someone was born. Anyone born in the year that makes them 13 might
+  // still be 12, so that year counts as under 13 too. Only the yes/no is kept, never the year.
+  function isChild(year, now) {
+    const y = Math.floor(Number(year));
+    if (!Number.isFinite(y) || y < 1900) return null;
+    return y >= new Date(now == null ? Date.now() : now).getFullYear() - 13;
+  }
+
+  const Ads = { UNITS, TEST_UNITS, POLICY, isChild, canShowInterstitial, noteInterstitialShown, createProvider };
 
   root.PB = root.PB || {};
   root.PB.Ads = Ads;

@@ -10,6 +10,8 @@
     endless: { id: 'com.bonepile.pupblast.endless', name: 'Endless · all time' },
     weekly: { id: 'com.bonepile.pupblast.endless.weekly', name: 'Endless · this week' },
     stars: { id: 'com.bonepile.pupblast.stars', name: 'Total stars' },
+    // Weekly Challenge (challenge.js): recurring, resets every Monday 00:00 UTC with the board.
+    challenge: { id: 'com.bonepile.pupblast.challenge.weekly', name: 'Weekly Challenge' },
   };
 
   function nativePlugin() {
@@ -47,6 +49,13 @@
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
     return d.toDateString();
   }
+  // The Weekly Challenge turns over at Monday 00:00 UTC (challenge.js), not local Monday.
+  function challengeKey() {
+    const d = new Date();
+    d.setUTCHours(0, 0, 0, 0);
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return 'utc ' + d.toISOString().slice(0, 10);
+  }
   function createLocal(getState, openSheet) {
     const rec = () => {
       const s = getState();
@@ -60,16 +69,17 @@
       async submit(board, score) {
         const r = rec();
         if (!(score > 0)) return false;
-        if (board === 'weekly') {
-          const week = weekKey();
-          if (!r.weekly || r.weekly.week !== week) r.weekly = { week, score: 0 };
-          r.weekly.score = Math.max(r.weekly.score, Math.floor(score));
+        if (board === 'weekly' || board === 'challenge') {
+          const week = board === 'challenge' ? challengeKey() : weekKey();
+          if (!r[board] || r[board].week !== week) r[board] = { week, score: 0 };
+          r[board].score = Math.max(r[board].score, Math.floor(score));
         } else r[board] = Math.max(r[board] || 0, Math.floor(score));
         return true;
       },
       async show() {
         const r = rec();
-        const score = (k) => (k === 'weekly' ? (r.weekly && r.weekly.week === weekKey() ? r.weekly.score : 0) : r[k] || 0);
+        const weekly = (k) => k === 'weekly' || k === 'challenge';
+        const score = (k) => (weekly(k) ? (r[k] && r[k].week === (k === 'challenge' ? challengeKey() : weekKey()) ? r[k].score : 0) : r[k] || 0);
         openSheet(Object.entries(BOARDS).map(([k, b]) => ({ name: b.name, score: score(k) })));
         return true;
       },

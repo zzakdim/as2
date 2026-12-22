@@ -103,8 +103,42 @@ test('the Kennel shows Flurry while the event is on or once she is yours', () =>
   assert.strictEqual(Event.pupVisible(Pups.BY_ID.mochi, s, at(2027, 3, 1)), true);
 });
 
+const LOVE = Event.EVENTS.find((e) => e.id === 'love2027');
+test('Puppy Love runs Feb 7 to 21 2027, after Winter Pups is fully over, with Cupid (Herd) and hearts', () => {
+  assert.strictEqual(Event.phase(LOVE, at(2027, 1, 31, 12)), 'soon');
+  assert.strictEqual(Event.phase(LOVE, at(2027, 1, 30, 12)), 'off');
+  assert.strictEqual(Event.phase(LOVE, at(2027, 2, 7, 0)), 'live');
+  assert.strictEqual(Event.phase(LOVE, at(2027, 2, 21, 23)), 'live');
+  assert.strictEqual(Event.phase(LOVE, at(2027, 2, 22, 0)), 'claim');
+  assert.strictEqual(Event.current(at(2027, 2, 10)).ev, LOVE);
+  assert.strictEqual(Event.current(at(2027, 1, 10)).ev, WINTER);
+  // Events never overlap, so the home screen always shows one card.
+  const span = (e) => [new Date(e.start[0], e.start[1] - 1, e.start[2] - e.teaseDays), new Date(e.end[0], e.end[1] - 1, e.end[2] + 1 + e.claimDays)];
+  const [, wEnd] = span(WINTER), [lStart] = span(LOVE);
+  assert.ok(wEnd <= lStart, 'Winter Pups claim week ends before the Puppy Love teaser');
+  const cupid = Pups.BY_ID[LOVE.pup];
+  assert.strictEqual(cupid.rarity, 'legendary');
+  assert.strictEqual(cupid.power, 'herd');
+  assert.strictEqual(cupid.limited, 'love2027');
+  assert.strictEqual(Event.tokens(LOVE, 1), 'heart');
+  assert.strictEqual(Event.tokens(LOVE, 7), 'hearts');
+  assert.strictEqual(Event.tokens(WINTER, 2), 'snowflakes');
+  for (const e of Event.EVENTS) assert.ok(e.track.every((st, k) => k === 0 || st.at > e.track[k - 1].at), `${e.id} track goes up`);
+});
+
+test('a dev preview can pick one event: "live:love2027" shows Puppy Love and nothing else', () => {
+  assert.strictEqual(Event.current(at(2026, 6, 1), 'live:love2027').ev, LOVE);
+  assert.strictEqual(Event.phase(WINTER, at(2026, 6, 1), 'live:love2027'), 'off');
+  assert.strictEqual(Event.current(at(2026, 6, 1), 'live').ev, WINTER);
+  const s = State.freshState();
+  assert.strictEqual(Event.earn(s, LOVE, 10, at(2027, 2, 8)), 10);
+  assert.strictEqual(Event.record(s, LOVE).pts, 10);
+  assert.strictEqual(Event.record(s, WINTER).pts, 0);
+});
+
 test('the event link has something to show before the teaser: the next event, as "soon"', () => {
   assert.strictEqual(Event.current(at(2026, 12, 22)), null);
   assert.deepStrictEqual(Event.upcoming(at(2026, 12, 22)), { ev: WINTER, phase: 'soon' });
-  assert.strictEqual(Event.upcoming(at(2026, 12, 30, 1)), null); // started: the live card takes over
+  assert.strictEqual(Event.upcoming(at(2026, 12, 30, 1)).ev.id, 'love2027'); // Winter Pups started: the live card takes over, and the next one is Puppy Love
+  assert.strictEqual(Event.upcoming(at(2027, 3, 1)), null);
 });
