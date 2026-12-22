@@ -16,4 +16,4 @@ Aux premières tables, une tuile lumineuse indique un bon rejet, et le coach vou
 JOUER ENTRE AMIS
 Ouvrez une table, envoyez le code à cinq caractères et jouez ensemble. Les places vides sont complétées pour que la partie ne s’arrête jamais.
 
-Pas de compte, pas de chat, pas de jeux d’argent. Des pubs seulement entre les manches, jamais pendant le jeu, et un achat les supprime pour de bon. Le jeu est en anglais.
+Pas de compte, pas de chat, pas de jeux d’argent. Des pubs seulement entre les manches, jamais pendant le jeu, et un achat les supprime pour de bon.

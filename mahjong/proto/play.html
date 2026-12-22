@@ -88,6 +88,26 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .step.locked { cursor: default; }
 .step.locked > * { opacity: .5; }
 .step.locked .badge { background: rgba(255,244,220,.35); font-size: 22px; }
+/* ---------- throw drills ---------- */
+#drills { overflow-y: auto; flex-direction: column; padding: calc(14px + var(--st)) calc(18px + var(--sr)) calc(16px + var(--sb)) calc(18px + var(--sl)); }
+#drills.show { display: flex; }
+.drdots { margin-left: auto; display: flex; gap: 8px; }
+.drdots span { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,244,220,.25); }
+.drdots span.cur { box-shadow: 0 0 0 3px rgba(242,182,54,.6); }
+.drdots span.good { background: #6ad08a; } .drdots span.ok { background: var(--gold); } .drdots span.bad { background: var(--coral); }
+.drq { text-align: center; font-weight: 800; font-size: 17px; margin: calc(var(--vh) * 3) 0 8px; }
+.drmelds { display: flex; justify-content: center; gap: 8px; --tw: 30px; min-height: 0; }
+.drhand { display: flex; justify-content: center; gap: 3px; --tw: min(44px, calc((var(--vw) * 90 - 60px) / 14)); margin: 10px 0 12px; flex-wrap: nowrap; }
+.drhand .tile { cursor: pointer; }
+.drhand .tile:active { transform: translateY(-6px); }
+.drhand .tile.dr-best { box-shadow: 0 0 0 3px var(--gold), 0 4px 0 var(--jade); transform: translateY(-8px); }
+.drhand .tile.dr-mine { box-shadow: 0 0 0 3px var(--coral), 0 4px 0 var(--jade); transform: translateY(-8px); }
+#drills .say { text-align: center; font-weight: 700; font-size: 15.5px; line-height: 1.4; max-width: 640px; margin: 0 auto; min-height: 44px; }
+#drills .say b { color: var(--gold); }
+.hkmodes { display: flex; gap: 10px; margin-top: 12px; }
+.hkmode { text-align: left; background: rgba(0,0,0,.22); color: var(--cream); border-radius: 16px; padding: 8px 14px; font-size: 13px; font-weight: 700; min-width: 150px; }
+.hkmode b { display: block; font-family: var(--display); font-weight: 600; font-size: 17px; }
+.hkmode.fresh { box-shadow: inset 0 0 0 2px var(--gold); }
 /* ---------- Hong Kong home: the real game gets its own menu ---------- */
 #home { overflow-y: auto; flex-direction: column; padding: calc(14px + var(--st)) calc(18px + var(--sr)) calc(16px + var(--sb)) calc(18px + var(--sl)); }
 #home.show { display: flex; }
@@ -301,6 +321,16 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .look.cur { box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 2px var(--gold); }
 .look.lockd { filter: grayscale(.7) brightness(.8); }
 .look small { display: block; font-size: 11.5px; opacity: .9; margin-top: 3px; }
+#ageYear { font: inherit; font-size: 18px; padding: 8px 14px; border-radius: 12px; border: 2px solid rgba(29,36,51,.2); background: #fff; color: var(--ink); }
+.sheet .fine { font-size: 12.5px; color: #6b7080; margin: 10px 0 0; }
+.revbtn { display: block; margin: 0 auto 10px; background: rgba(29,36,51,.08); color: var(--ink); border-radius: 20px; padding: 7px 16px; font-weight: 800; font-size: 14.5px; }
+.review .rv { text-align: left; border-top: 1px solid rgba(29,36,51,.12); padding: 10px 0 4px; }
+.review .rv h3 { margin: 0 0 6px; font-family: var(--display); font-weight: 600; font-size: 18px; }
+.review .rv p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; }
+.rvh { display: flex; flex-wrap: wrap; gap: 2px; --tw: 27px; }
+.rvh .tile.rv-out { box-shadow: 0 0 0 3px var(--coral), 0 3px 0 var(--jade); transform: translateY(-4px); }
+.rvh .tile.rv-best { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade); transform: translateY(-4px); }
+.rvh .tile.rv-claim { margin-left: 8px; box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade); }
 .hands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .hand1 { border-radius: 12px; padding: 6px 9px; background: rgba(29,36,51,.07); color: #8a8f9b; font-weight: 800; font-size: 13px; text-align: left; }
 .hand1 small { display: block; font-weight: 700; font-size: 11.5px; }
@@ -331,7 +361,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 <body>
 <div id="title" class="screen feltbg show">
   <div class="fanrow" id="fanrow"></div>
-  <h1 class="wordmark">Mahjong <span>Night</span></h1>
+  <h1 class="wordmark" data-no-i18n>Mahjong <span>Night</span></h1>
   <p class="tagline">Learn real mahjong one easy step at a time.</p>
   <button class="big" id="playBtn">Play</button>
   <button class="ghost2" id="knowBtn" style="margin-top:12px">I already know mahjong</button>
@@ -344,7 +374,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 </div>
 
 <div id="ladder" class="screen feltbg">
-  <div class="mtop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><div class="mark">Mahjong <span>Night</span></div>
+  <div class="mtop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><div class="mark" data-no-i18n>Mahjong <span>Night</span></div>
     <div class="chips"><button class="howbtn" id="friendsBtn" hidden>👥 Friends</button><button class="howbtn" id="howBtn">How to play</button><button class="howbtn" id="tipsBtn">Tips: on</button><button class="howbtn" id="ladderShop">Shop</button><button class="howbtn" id="setBtn" aria-label="Settings">⚙︎</button></div></div>
   <div class="mstats" id="mstats"></div>
   <div class="path" id="steps"></div>
@@ -352,14 +382,15 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 </div>
 
 <div id="home" class="screen feltbg">
-  <div class="mtop"><button class="round-btn" id="homeBack" aria-label="Back">‹</button><div class="mark">Mahjong <span>Night</span></div>
-    <div class="chips"><button class="howbtn" id="learnBtn">Learning tables</button><button class="howbtn" id="shopBtn">Shop</button><button class="howbtn" id="homeSet" aria-label="Settings">⚙︎</button></div></div>
+  <div class="mtop"><button class="round-btn" id="homeBack" aria-label="Back">‹</button><div class="mark" data-no-i18n>Mahjong <span>Night</span></div>
+    <div class="chips"><button class="howbtn" id="learnBtn">Learning tables</button><button class="howbtn" id="gcBtn" hidden aria-label="Game Center">🏆</button><button class="howbtn" id="shopBtn">Shop</button><button class="howbtn" id="homeSet" aria-label="Settings">⚙︎</button></div></div>
   <div class="hk">
     <div class="hkmain">
       <div class="eg" id="hkEg"></div>
       <h1>Hong Kong Mahjong</h1>
       <p>The real game: 14-tile hands, flowers and fan scoring. You need 1 fan to win.</p>
       <div class="hkbtns"><button class="big" id="hkPlay">Play</button><button class="ghost2" id="hkFriends" hidden>👥 Play with friends</button></div>
+      <div class="hkmodes"><button class="hkmode" id="hkDaily"><b>📅 Daily Deal</b><span id="hkDailyT"></span></button><button class="hkmode" id="hkDrills"><b>🎯 Throw drills</b><span id="hkDrillsT"></span></button></div>
     </div>
     <div class="hkside">
       <button class="hkcard" id="hkHands"><span class="go">›</span><b>Hands</b><span id="hkHandsN"></span><small id="hkHandsNext"></small></button>
@@ -369,10 +400,19 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
   </div>
 </div>
 
+<div id="drills" class="screen feltbg">
+  <div class="mtop"><button class="round-btn" id="drBack" aria-label="Back">‹</button><div class="mark">Throw drills</div><div class="drdots" id="drDots"></div></div>
+  <p class="drq" id="drQ"></p>
+  <div class="drmelds" id="drMelds"></div>
+  <div class="drhand" id="drHand"></div>
+  <div class="say" id="drSay"></div>
+  <div class="mplay"><button class="big" id="drNext" hidden>Next puzzle</button></div>
+</div>
+
 <div id="finding" class="screen feltbg">
   <h2 id="findingTitle">Finding a table…</h2>
   <div class="friendbox" id="friendBox" hidden>
-    <div class="fcode">Table code <b id="friendCode">·····</b> <button class="ghost2" id="friendCopy">Copy</button></div>
+    <div class="fcode">Table code <b id="friendCode">·····</b> <button class="ghost2" id="friendCopy">Invite</button></div>
     <div class="fwait" id="friendWait"></div>
   </div>
   <div class="seats4" id="seats4"></div>
@@ -412,6 +452,16 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 <div id="rotate" class="feltbg"><div class="ph"></div>Turn your phone sideways to sit at the table.</div>
 <div id="dev" hidden></div>
 
+<script src="i18n.js"></script>
+<script src="lang/zh-Hant.js"></script>
+<script src="lang/zh-Hans.js"></script>
+<script src="lang/ja.js"></script>
+<script src="lang/ko.js"></script>
+<script src="lang/es.js"></script>
+<script src="lang/pt.js"></script>
+<script src="lang/de.js"></script>
+<script src="lang/fr.js"></script>
+<script src="lang/id.js"></script>
 <script src="engine.js"></script>
 <script src="bots.js"></script>
 <script src="room.js"></script>
@@ -455,6 +505,8 @@ const Save = {
   },
   put() { const str = JSON.stringify(this.d); try { localStorage.setItem(this.key, str); } catch (e) { /* private mode */ } MJNative.SaveMirror.write(this.key, str); },
 };
+// Language: the saved choice, else the phone's. Test hook: ?lang=xx.
+MJI18N.start(new URLSearchParams(location.search).get('lang') || (() => { try { return JSON.parse(localStorage.getItem(Save.key)).lang; } catch (e) { return null; } })(), document);
 // Anonymous play statistics (as2/analytics): only from the iPhone app; the web version sends test data.
 const Stats = (() => {
   let h = null;
@@ -612,6 +664,7 @@ function settingsSheet() {
   const rows = LADDER.map((i) => { const pl = sv.played[i] || 0, w = sv.wins[i] || 0; return `<span>${tableNo(i)} · ${MJ.STEPS[i].name}</span><span>${pl}</span><span>${w}</span><span>${pl ? Math.min(100, Math.round(w / pl * 100)) + '%' : '–'}</span>`; }).join('');
   box.innerHTML = `<h2>Settings</h2>
     <div class="srow"><span>Your name<small>Shown to other players at your table</small></span><input type="text" id="setName" maxlength="14" autocomplete="off" spellcheck="false" value="${escapeHTML(sv.name === 'You' ? '' : sv.name)}" placeholder="You"></div>
+    <div class="srow"><span>Language</span><select id="setLang" style="font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid #d9cfb4;background:#fffdf6;max-width:46%"><option value="auto" data-no-i18n>${MJI18N.t('Automatic')}</option>${Object.entries(MJI18N.LANGS).map(([c, n]) => `<option value="${c}" data-no-i18n ${sv.lang === c ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     ${tog('sound', 'Sound')}
     ${tog('hints', 'Tips', 'The coach, and a glowing tile to throw at the first two tables')}
     ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile (not at Hong Kong)')}
@@ -627,6 +680,8 @@ function settingsSheet() {
   if ($('restoreBuy')) $('restoreBuy').addEventListener('click', async () => { const r = await MJNative.Store.restore(); toast(r.ok ? 'Purchases restored.' : 'No purchases found for this Apple Account.'); settingsSheet(); });
   const saveName = () => { const n = $('setName').value.trim().slice(0, 14); sv.name = n || 'You'; Save.put(); };
   $('setName').addEventListener('change', saveName);
+  // a new language redraws every screen, so reload into the menu with it
+  $('setLang').addEventListener('change', () => { saveName(); sv.lang = $('setLang').value; Save.put(); Stats.track('language', { lang: sv.lang }); location.reload(); });
   $('setDone').addEventListener('click', () => { saveName(); $('resultBg').classList.remove('show'); box.className = 'sheet'; refreshMenu(); });
 }
 
@@ -650,6 +705,13 @@ function renderHome() {
   $('hkRec').textContent = pl ? `${w} won of ${pl} played (${Math.min(100, Math.round(w / pl * 100))}%)` : 'No rounds yet';
   $('hkRec2').textContent = (sv.bestFan ? `Best hand: ${sv.bestFan} fan` : 'Win a hand to set your best') + (st >= 2 ? ` · 🔥 ${st}-day streak` : '');
   $('hkFriends').hidden = !SERVER;
+  const drec = Daily.get(sv);
+  $('hkDailyT').textContent = drec ? Daily.line(drec) : `#${Daily.no()} is ready`;
+  $('hkDaily').classList.toggle('fresh', !drec);
+  const dr = (sv.drills || {})[Daily.key()], dn = dr ? dr.answers.filter(Boolean).length : 0;
+  $('hkDrillsT').textContent = dn >= Drills.N ? 'Done for today' : `${Drills.N - dn} puzzle${Drills.N - dn > 1 ? 's' : ''} today`;
+  $('hkDrills').classList.toggle('fresh', dn < Drills.N);
+  $('gcBtn').hidden = !GameCenter.available();
 }
 function handsSheet() {
   const sv = Save.get();
@@ -846,12 +908,13 @@ const Game = {
 };
 
 // Local transport: the table server runs right here in the page.
-function localTransport(step, seats) {
+function localTransport(step, seats, opt = {}) {
   const sv = Save.get();
   sv.history[step] = sv.history[step] || [];
   const room = new MJRoom.Room({
-    step, seed: (Date.now() ^ (Math.random() * 1e9)) | 0, seats,
-    assist: { seat: 0, target: target(step), history: sv.history[step] },
+    step, seed: opt.seed != null ? opt.seed : (Date.now() ^ (Math.random() * 1e9)) | 0, seats,
+    // the Daily Deal is the same fair table for everyone: no win-rate help
+    assist: opt.fair ? undefined : { seat: 0, target: target(step), history: sv.history[step] },
     botMs: Q.has('fast') ? [20, 40] : DEV ? [150, 300] : [650, 1150],
   });
   return {
@@ -933,7 +996,7 @@ function drawSeats(players, friendly) {
     const pl = players[i];
     const d = document.createElement('div'); d.className = 'seat4' + (pl ? ' in' : '');
     d.innerHTML = '<div class="av"></div><div class="nm">&nbsp;</div>';
-    if (pl) { d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; }
+    if (pl) { d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; d.querySelector('.nm').dataset.noI18n = ''; }
     else if (friendly) d.querySelector('.nm').textContent = 'open seat';
     box.appendChild(d);
   }
@@ -990,6 +1053,51 @@ async function joinFriends(code) {
     enterOnline(r.step, { table: r.table, code: r.code }, true);
   } catch (e) { toast('Couldn\u2019t reach the friend table. Check your connection.'); }
 }
+// ---------- invite links ----------
+// A friend code goes out as https://…/join/CODE. In a browser that opens the game on the tables server,
+// which asks whether to join. In the iOS app, mahjongnight://join/CODE does the same (LinksPlugin.swift).
+const INVITE_BASE = 'https://mahjong-night-tables.bonepile-games.workers.dev';
+const inviteLink = (code) => `${SERVER && /^https:/.test(SERVER) ? base() : INVITE_BASE}/join/${code}`;
+function inviteCode(url) {
+  const m = /(?:[?&]join=|\/join\/)([A-Za-z0-9]{5})\b/.exec(String(url || ''));
+  return m ? m[1].toUpperCase() : null;
+}
+function offerJoin(code) {
+  if (!code) return;
+  if (!SERVER) { toast('Friend tables need a connection to the tables server.'); return; }
+  if (Game.transport) return; // never pull someone out of a game
+  Stats.track('invite_open');
+  const box = $('result');
+  box.className = 'sheet newcard';
+  box.innerHTML = `<h2>You're invited!</h2><p class="sub">A friend saved you a seat at table <b>${escapeHTML(code)}</b>.</p>
+    <div class="row2"><button class="ghost" id="invNo">Not now</button><button class="big" id="invGo">Join the table</button></div>`;
+  $('resultBg').classList.add('show');
+  $('invNo').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
+  $('invGo').addEventListener('click', () => { const sv = Save.get(); if (!sv.introDone) { sv.introDone = true; Save.put(); } joinFriends(code); });
+}
+
+// ---------- age screen (iOS app): asked once, before any ad is set up ----------
+// Neutral on purpose: no year is suggested and nothing hints at what an answer changes. Only "under 13
+// or not" is kept (sv.child). Under 13 gets child-directed ads (native.js). Never shown on the web.
+function ageSheet(done) {
+  const box = $('result');
+  box.className = 'sheet newcard';
+  const y = new Date().getFullYear();
+  box.innerHTML = `<h2>A quick question 🀄</h2><p class="sub">What year were you born?</p>
+    <select id="ageYear" aria-label="Year you were born"><option value="" selected disabled>Year</option>${Array.from({ length: 101 }, (_, i) => `<option>${y - i}</option>`).join('')}</select>
+    <div class="row2" style="margin-top:12px"><button class="big" id="ageDone" disabled>Continue</button></div>
+    <p class="fine">We ask once, so the ads in the game suit you. Your answer stays on this device.</p>`;
+  $('resultBg').classList.add('show');
+  $('ageYear').addEventListener('change', () => { $('ageDone').disabled = !$('ageYear').value; });
+  $('ageDone').addEventListener('click', () => {
+    const v = +$('ageYear').value; if (!v) return;
+    const sv = Save.get(); sv.child = v >= y - 13; // could still be 12: counts as under 13
+    Save.put(); Stats.track('age_gate', {});
+    $('resultBg').classList.remove('show'); box.className = 'sheet';
+    if (done) done();
+  });
+}
+
 function friendsSheet() {
   const sv = Save.get();
   const box = $('result');
@@ -1012,12 +1120,13 @@ function toast(msg) {
 }
 
 function findTable(step) {
+  Game.daily = null;
   if (!Q.has('fast') && NEW_AT[step] && !(Save.get().seen || {})[step]) { goMenu(step < LAST ? 'ladder' : null); return maybeNewCard(step, () => findTable(step)); }
   if (SERVER) return findOnline(step);
   localTable(step);
 }
 function localTable(step) {
-  Game.step = step;
+  Game.step = step; Game.daily = null;
   const sv = Save.get();
   const me = { name: sv.name || 'You', color: '#e2674f' };
   const bots = MJRoom.pickBots((Date.now() / 1000) | 0, 3, [me.name]);
@@ -1034,12 +1143,14 @@ function localTable(step) {
   setTimeout(() => startTable(step, seats), delays[2] + (DEV || Q.has('fast') ? 100 : 650));
 }
 
-function startTable(step, seats) {
+function startTable(step, seats, opt = {}) {
   if (Game.transport) Game.transport.stop();
   Game.sel = null;
-  Game.transport = localTransport(step, seats);
-  $('stepName').innerHTML = 'Table ' + tableNo(step) + '<span class="sn"> · ' + MJ.STEPS[step].name + '</span>';
+  Game.daily = opt.daily || null;
+  Game.transport = localTransport(step, seats, opt);
+  $('stepName').innerHTML = opt.daily ? `Daily Deal <span class="sn">#${Daily.no()}</span>` : 'Table ' + tableNo(step) + '<span class="sn"> · ' + MJ.STEPS[step].name + '</span>';
   show('table');
+  Review.reset();
   Game.transport.start(onView);
 }
 
@@ -1124,7 +1235,7 @@ function onView(v, ev) {
     if (ev.type === 'win') callout(ev.p, 'Mahjong!');
     if (ev.type === 'kong') callout(ev.p, 'Kong!');
     if (ev.over) setTimeout(() => showResult(Game.view), 1100);
-    if (ev.type === 'deal') $('resultBg').classList.remove('show');
+    if (ev.type === 'deal') { $('resultBg').classList.remove('show'); Review.reset(); }
   }
   render();
   Motion.after(prev, v, ev, was);
@@ -1148,11 +1259,11 @@ function playerHTML(v, p, el, side) {
   el.innerHTML = '';
   el.classList.toggle('turn', !['over'].includes(v.phase) && (v.phase === 'turn' ? v.turn === p : v.waitingOn.includes(p) && p !== v.you));
   const av = document.createElement('div');
-  av.className = 'avatar av'; av.style.background = pl.color; av.textContent = pl.name[0];
+  av.className = 'avatar av'; av.style.background = pl.color; av.textContent = pl.name[0]; av.dataset.noI18n = '';
   av.innerHTML += `<span class="wind ${pl.wind === 0 ? 'east' : ''}">${'ESWN'[pl.wind]}</span>`;
   const meta = document.createElement('div'); meta.className = 'meta';
   const thinking = v.phase === 'turn' && v.turn === p && p !== v.you ? '<span class="thinking"><i></i><i></i><i></i></span>' : '';
-  meta.innerHTML = `<span class="pname">${escapeHTML(pl.name)}${thinking}</span><span class="pscore">${pl.score >= 0 ? '' : '−'}${Math.abs(pl.score)} pts</span>`;
+  meta.innerHTML = `<span class="pname"><span data-no-i18n>${escapeHTML(p === v.you && pl.name === 'You' ? MJI18N.t('You') : pl.name)}</span>${thinking}</span><span class="pscore">${pl.score >= 0 ? '' : '−'}${Math.abs(pl.score)} pts</span>`;
   const who = document.createElement('div'); who.className = 'who'; who.style.display = 'flex'; who.style.gap = '8px'; who.style.alignItems = 'center';
   who.append(av, meta);
   el.appendChild(who);
@@ -1172,6 +1283,7 @@ function playerHTML(v, p, el, side) {
 const escapeHTML = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function render() {
+  if (Game.view) MJI18N.setNames(Game.view.players.map((x) => x.name).filter((n) => n !== 'You'));
   const v = Game.view; if (!v) return;
   for (let p = 0; p < 4; p++) playerHTML(v, p, $(posOf(v, p)), posOf(v, p));
   // ponds
@@ -1229,7 +1341,7 @@ function renderHand(v) {
 function onTileTap(i, k) {
   const v = Game.view;
   if (!myTurnToDiscard(v)) return;
-  if (Game.sel === i) { Game.sel = null; MJNative.haptic('LIGHT'); Game.transport.act({ type: 'discard', k }); return; }
+  if (Game.sel === i) { Game.sel = null; MJNative.haptic('LIGHT'); Review.discard(v, k); Game.transport.act({ type: 'discard', k }); return; }
   Game.sel = i; Sound.clack(1.6); render();
 }
 
@@ -1256,7 +1368,7 @@ function renderActions(v) {
     else if (o.type === 'chow') b.innerHTML = 'Chow ' + tilesHTML([o.k, o.k + 1, o.k + 2]);
     else if (o.type === 'pong') b.innerHTML = 'Pong ' + tilesHTML([v.last.k, v.last.k, v.last.k]);
     else if (o.type === 'kong') b.innerHTML = 'Kong ' + tilesHTML([o.k != null ? o.k : v.last.k]);
-    b.addEventListener('click', () => { Game.sel = null; Game.transport.act(o); });
+    b.addEventListener('click', () => { Game.sel = null; if (v.phase === 'claim') Review.claim(v, o); Game.transport.act(o); });
     box.appendChild(b);
   }
 }
@@ -1283,9 +1395,9 @@ function coachText(v) {
   if (opts.some((o) => o.type === 'win')) return '🎉 Your hand is complete. Tap <b>Mahjong!</b>';
   if (v.phase === 'claim' && opts.length) {
     const k = v.last.k;
-    if (opts.some((o) => o.type === 'kong')) return `${tilesHTML([k])} makes four of a kind. <b>Kong</b> it, or Pass.`;
-    if (opts.some((o) => o.type === 'pong')) return `Grab ${tilesHTML([k])}? <b>Pong</b> makes three of a kind, then you throw a tile.`;
-    if (opts.some((o) => o.type === 'chow')) return `${tilesHTML([k])} fits a run. <b>Chow</b> takes it (only from the player on your left).`;
+    if (opts.some((o) => o.type === 'kong')) return `${tilesHTML([k])} <span>This makes four of a kind. <b>Kong</b> it, or Pass.</span>`;
+    if (opts.some((o) => o.type === 'pong')) return `${tilesHTML([k])} <span>Grab it? <b>Pong</b> makes three of a kind, then you throw a tile.</span>`;
+    if (opts.some((o) => o.type === 'chow')) return `${tilesHTML([k])} <span>This fits a run. <b>Chow</b> takes it (only from the player on your left).</span>`;
   }
   if (myTurnToDiscard(v)) {
     const cfg = MJ.STEPS[step];
@@ -1349,6 +1461,293 @@ function confetti() {
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 3600);
 }
+// ---------- hand review: the 2 or 3 moments that mattered this round ----------
+// Watches my own moves (solo or online, from what I can see) and keeps the ones a coach would point at.
+const Review = {
+  moments: [], last: null,
+  reset() { this.moments = []; this.last = null; this.ended = false; },
+  snap(v) { return v.hand.slice().sort((a, b) => a - b); },
+  add(m) { m.i = this.moments.length; this.moments.push(m); },
+  // Called just before I throw tile k.
+  discard(v, k) {
+    try {
+      this.last = { hand: this.snap(v), k };
+      if (v.options.some((o) => o.type === 'win')) {
+        this.add({ w: 5, kind: 'win', hand: this.snap(v), k, note: `You could have called <b>Mahjong!</b> here. Your hand was already finished, so you threw away a win.` });
+        return;
+      }
+      const ranked = MJBots.rankDiscards(fakeState(v), v.you);
+      const best = ranked[0], mine = ranked.find((o) => o.k === k);
+      if (!mine || mine.k === best.k || ranked.length < 2) return;
+      const nm = (x) => `<b>${MJ.tileName(x)}</b>`;
+      if (mine.sh > best.sh) {
+        this.add({ w: 3, kind: 'slow', hand: this.snap(v), k, better: best.k,
+          note: `Throwing ${nm(k)} broke up something you were building, so your hand moved one step further from finished. ${nm(best.k)} was the better throw: it kept every set and pair you had going.` });
+      } else if (mine.sh === best.sh && best.uke - mine.uke >= 4 && mine.uke < best.uke * 0.7) {
+        this.add({ w: 1, kind: 'thin', hand: this.snap(v), k, better: best.k,
+          note: `${nm(best.k)} was a better throw. After it, ${best.uke} tiles still out there would help your hand. After ${nm(k)}, only ${mine.uke} would.` });
+      }
+    } catch (e) { /* review is a bonus; never break a move */ }
+  },
+  // Called just before I answer a claim (a is my choice).
+  claim(v, a) {
+    try {
+      if (a.type !== 'pass' || !v.last) return;
+      const k = v.last.k, who = v.players[v.last.from] ? escapeHTML(v.players[v.last.from].name) : 'Someone';
+      if (v.options.some((o) => o.type === 'win')) {
+        this.add({ w: 5, kind: 'win', hand: this.snap(v), k, claim: true, note: `${who} threw <b>${MJ.tileName(k)}</b>, the tile your hand was waiting for. You could have called <b>Mahjong!</b> on it.` });
+        return;
+      }
+      const pong = v.options.find((o) => o.type === 'pong');
+      if (!pong) return;
+      const s = Object.assign(fakeState(v), { last: v.last });
+      const now = MJBots.handShanten(s, v.you, MJ.counts(v.hand));
+      if (MJBots.shantenAfterClaim(s, v.you, pong) < now) {
+        this.add({ w: 2, kind: 'pong', hand: this.snap(v), k, claim: true, note: `Grabbing ${who}'s <b>${MJ.tileName(k)}</b> with <b>Pong</b> would have turned your pair into a set and moved you a step closer to winning.` });
+      }
+    } catch (e) { /* ignore */ }
+  },
+  // At the end of the round.
+  end(v) {
+    if (this.ended) return; this.ended = true;
+    const r = v.result;
+    if (r && r.winner !== null && r.winner !== v.you && r.from === v.you && this.last) {
+      this.add({ w: 2, kind: 'feed', hand: this.last.hand, k: this.last.k, note: `Your <b>${MJ.tileName(this.last.k)}</b> was the tile ${escapeHTML(v.players[r.winner].name)} needed to win. Late in a round, a tile that has already been thrown by others is usually safer.` });
+    }
+  },
+  // The (at most 3) moments worth showing, in the order they happened.
+  top() { return this.moments.slice().sort((a, b) => b.w - a.w || a.i - b.i).slice(0, 3).sort((a, b) => a.i - b.i); },
+};
+const REVIEW_TITLE = { win: 'Missed win', slow: 'A step backward', thin: 'A better throw', pong: 'Missed Pong', feed: 'Fed the winner' };
+function reviewSheet(back) {
+  const box = $('result');
+  box.className = 'sheet set review';
+  const ms = Review.top();
+  box.innerHTML = `<h2>Hand review</h2><p class="sub">${ms.length ? 'The moments that mattered most this round.' : 'Clean round! The coach had nothing to point out.'}</p>`
+    + ms.map((m) => `<div class="rv"><h3>${REVIEW_TITLE[m.kind]}</h3><div class="rvh">${(m.claim ? m.hand.concat([m.k]) : m.hand).map((k, i, arr) => {
+      const isThrow = m.claim ? i === arr.length - 1 : k === m.k && arr.indexOf(k) === i;
+      const isBest = m.better != null && k === m.better && arr.indexOf(k) === i;
+      return tileEl(k, isThrow ? (m.claim ? 'rv-claim' : 'rv-out') : isBest ? 'rv-best' : '').outerHTML;
+    }).join('')}</div><p>${m.note}</p></div>`).join('')
+    + `<div class="row2" style="margin-top:12px"><button class="big" id="reviewDone">Back</button></div>`;
+  $('resultBg').classList.add('show');
+  Stats.track('review_open', { moments: ms.length });
+  $('reviewDone').addEventListener('click', back);
+}
+
+// ---------- Game Center (iOS app only): achievements for each table and hand, a Daily Deal board ----------
+// IDs are listed in store/gamecenter.json, which is what gets set up in App Store Connect.
+const GC_PREFIX = 'mahjongnight.';
+const handSlug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const GameCenter = {
+  plugin() { return MJNative.isNative && window.Capacitor && Capacitor.Plugins ? Capacitor.Plugins.GameCenter || null : null; },
+  available() { return !!this.plugin(); },
+  ready() {
+    const P = this.plugin(); if (!P) return Promise.resolve(false);
+    // a "not signed in" answer isn't kept: the player may sign in from the Settings app and come back
+    return this._r || (this._r = P.signIn().then((r) => !!(r && r.authenticated), () => false).then((ok) => { if (!ok) this._r = null; return ok; }));
+  },
+  // Achievements are remembered on this phone first, then sent whenever Game Center is signed in.
+  achieve(id) {
+    const sv = Save.get(); sv.ach = sv.ach || {};
+    if (sv.ach[id]) return; sv.ach[id] = 1; Save.put();
+    Stats.track('achievement', { id });
+    this.sync();
+  },
+  async sync() {
+    if (!(await this.ready())) return;
+    const sv = Save.get(); sv.achSent = sv.achSent || {};
+    for (const id of Object.keys(sv.ach || {})) {
+      if (sv.achSent[id]) continue;
+      try { await this.plugin().reportAchievement({ id: GC_PREFIX + id, percent: 100 }); sv.achSent[id] = 1; } catch (e) { /* try again next launch */ }
+    }
+    Save.put();
+  },
+  async daily(score) { if (!score || !(await this.ready())) return; try { await this.plugin().submitScore({ leaderboardId: GC_PREFIX + 'daily', score }); } catch (e) { /* offline */ } },
+  async open(what) { if (!(await this.ready())) { toast('Sign in to Game Center in the Settings app to see this.'); return; } this.plugin().show({ what, leaderboardId: what === 'leaderboards' ? GC_PREFIX + 'daily' : undefined }).catch(() => {}); },
+};
+
+// ---------- throw drills: 3 quick "which tile would you throw?" puzzles a day ----------
+// Each one is a real Hong Kong hand, played by bots up to a turn where one throw is clearly best
+// by the coach's own ranking (the same one behind the glowing tile and the hand review).
+const Drills = {
+  N: 3,
+  make(key, i) {
+    for (let tryNo = 0; tryNo < 40; tryNo++) {
+      const seed = Daily.seed(`drill:${key}:${i}:${tryNo}`);
+      let t = 0;
+      const room = new MJRoom.Room({ step: LAST, seed, seats: MJRoom.pickBots(seed, 4, []), botMs: [1, 2], now: () => t });
+      room.startRound();
+      const stopAt = 8 + ((seed >>> 3) % 24); // somewhere in the early-to-middle game
+      let guard = 0;
+      while (guard++ < 4000 && room.s.phase !== 'over' && !(room.s.phase === 'turn' && room.s.turn === 0 && room.s.moves >= stopAt)) { t += 50; room.tick(); }
+      const s = room.s;
+      if (s.phase !== 'turn' || s.turn !== 0) continue;
+      const ranked = MJBots.rankDiscards(s, 0);
+      if (ranked.length < 5) continue;
+      const best = ranked[0];
+      if (best.sh > 2 || best.sh < 1) continue; // not finished, not hopeless
+      const goods = ranked.filter((o) => o.sh === best.sh && o.uke === best.uke).map((o) => o.k);
+      const worse = ranked.filter((o) => o.sh > best.sh).length;
+      if (goods.length > 2 || worse < 2) continue; // a real choice with a clear answer
+      return { hand: s.hands[0].slice().sort((a, b) => a - b), melds: s.melds[0], ranked: ranked.map((o) => ({ k: o.k, sh: o.sh, uke: o.uke })), goods };
+    }
+    return null;
+  },
+  today() {
+    const key = Daily.key();
+    if (this._key !== key) { this._key = key; this.list = []; for (let i = 0; i < this.N; i++) { const d = this.make(key, i); if (d) this.list.push(d); } }
+    return this.list;
+  },
+  rec(sv) { sv.drills = sv.drills || {}; return sv.drills[Daily.key()] || (sv.drills[Daily.key()] = { answers: [] }); },
+  open() {
+    show('drills');
+    const list = this.today(), sv = Save.get(), rec = this.rec(sv);
+    this.i = Math.min(rec.answers.length, list.length - 1);
+    Stats.track('drills_open', { done: rec.answers.length });
+    this.render();
+  },
+  render() {
+    const list = this.today(), sv = Save.get(), rec = this.rec(sv), d = list[this.i];
+    const answered = rec.answers[this.i];
+    $('drDots').innerHTML = list.map((_, j) => `<span class="${j === this.i ? 'cur' : ''} ${rec.answers[j] ? rec.answers[j].res : ''}"></span>`).join('');
+    $('drQ').innerHTML = `Puzzle ${this.i + 1} of ${list.length}: <b>which tile would you throw?</b>`;
+    const box = $('drHand'); box.innerHTML = '';
+    d.hand.forEach((k, j) => {
+      const t = tileEl(k);
+      if (answered) {
+        if (d.goods.includes(k) && d.hand.indexOf(k) === j) t.classList.add('dr-best');
+        if (k === answered.k && d.hand.indexOf(k) === j && !d.goods.includes(k)) t.classList.add('dr-mine');
+      } else t.addEventListener('click', () => this.answer(k));
+      box.appendChild(t);
+    });
+    const ml = $('drMelds'); ml.innerHTML = '';
+    (d.melds || []).forEach((m) => ml.appendChild(meldEl(m)));
+    $('drSay').innerHTML = answered ? this.explain(d, answered) : 'Tap a tile. There\u2019s no timer.';
+    $('drSay').className = 'say ' + (answered ? answered.res : '');
+    const last = this.i === list.length - 1;
+    $('drNext').hidden = !answered;
+    $('drNext').textContent = last ? 'Done' : 'Next puzzle';
+  },
+  answer(k) {
+    const list = this.today(), sv = Save.get(), rec = this.rec(sv), d = list[this.i];
+    const mine = d.ranked.find((o) => o.k === k), best = d.ranked[0];
+    const res = d.goods.includes(k) ? 'good' : mine.sh === best.sh ? 'ok' : 'bad';
+    rec.answers[this.i] = { k, res };
+    const keys = Object.keys(sv.drills).sort(); while (keys.length > 30) delete sv.drills[keys.shift()];
+    Save.put();
+    Sound.clack(1); MJNative.haptic(res === 'good' ? 'MEDIUM' : 'LIGHT');
+    Stats.track('drill_answer', { n: this.i + 1, res });
+    if (rec.answers.filter(Boolean).length === list.length && rec.answers.every((a) => a.res === 'good')) GameCenter.achieve('drills_perfect');
+    this.render();
+  },
+  explain(d, a) {
+    const nm = (k) => `<b>${MJ.tileName(k)}</b>`, best = d.ranked[0], mine = d.ranked.find((o) => o.k === a.k);
+    const away = (n) => (n === 1 ? 'one tile from ready' : `${n} tiles from ready`);
+    if (a.res === 'good') return `✅ Yes! ${nm(a.k)} keeps your hand ${away(best.sh)}, with ${best.uke} tiles still out there that would help.`;
+    if (a.res === 'ok') return `🟡 Close. ${nm(a.k)} keeps your hand ${away(mine.sh)}, but ${nm(d.goods[0])} leaves more ways in: ${best.uke} helpful tiles instead of ${mine.uke}.`;
+    return `❌ ${nm(a.k)} breaks up something you were building and leaves your hand ${away(mine.sh)}. ${nm(d.goods[0])} keeps it ${away(best.sh)}.`;
+  },
+  next() {
+    const list = this.today();
+    if (this.i < list.length - 1) { this.i++; this.render(); return; }
+    goMenu(); this.summary();
+  },
+  summary() {
+    const rec = this.rec(Save.get());
+    const g = rec.answers.filter((a) => a && a.res === 'good').length;
+    toast(`Drills done: ${g} of ${this.today().length} spot on. New puzzles tomorrow.`);
+  },
+};
+
+// ---------- Daily Deal: one Hong Kong hand a day, the same deal and the same bots for everyone ----------
+const DAILY0 = Date.UTC(2026, 11, 22);
+const DAILY_LINK = 'https://mahjong-night-tables.bonepile-games.workers.dev';
+const Daily = {
+  // days run on UTC, like the Game Center daily board, so everyone everywhere gets the same deal number and seed
+  key(d = new Date()) { return d.toISOString().slice(0, 10); },
+  no(d = new Date()) { return Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - DAILY0) / 864e5) + 1; },
+  seed(key) { let h = 2166136261; for (const ch of 'mj-daily:' + key) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h | 0; },
+  get(sv) { return (sv.daily || {})[this.key()]; },
+  // days in a row with a Daily Deal played, counting today or (if not yet played) yesterday
+  streak(sv) {
+    const d = new Date(); let n = 0;
+    if (!(sv.daily || {})[this.key(d)]) d.setUTCDate(d.getUTCDate() - 1);
+    while ((sv.daily || {})[this.key(d)]) { n++; d.setUTCDate(d.getUTCDate() - 1); }
+    return n;
+  },
+  score(rec) { return rec && rec.won ? rec.fan * 1000 + Math.max(0, 200 - rec.turns) : 0; },
+  start() {
+    const sv = Save.get(), key = this.key();
+    if (this.get(sv)) return dailySheet();
+    sv.daily = sv.daily || {};
+    // starting counts as today's try, so leaving and coming back can't re-deal a better hand
+    sv.daily[key] = { done: false, won: false, fan: 0, turns: 0 };
+    const keys = Object.keys(sv.daily).sort(); while (keys.length > 60) delete sv.daily[keys.shift()];
+    Save.put();
+    Stats.track('daily_start', { no: this.no() });
+    const seed = this.seed(key);
+    const me = { name: sv.name || 'You', color: '#e2674f' };
+    Game.step = LAST;
+    startTable(LAST, [me].concat(MJRoom.pickBots(seed, 3, [me.name])), { seed, fair: true, daily: key });
+  },
+  finish(v) {
+    const sv = Save.get(), rec = (sv.daily = sv.daily || {})[Game.daily];
+    if (!rec || rec.done) return rec;
+    const r = v.result;
+    Object.assign(rec, { done: true, won: r.winner === v.you, draw: r.winner === null, fan: r.winner === v.you ? r.fan || 0 : 0,
+      items: r.winner === v.you ? (r.items || []).map((x) => x[0]) : [], turns: v.discards[v.you].length + 1, by: r.winner !== null && r.winner !== v.you ? v.players[r.winner].name : null });
+    Save.put();
+    Stats.track('daily_end', { no: this.no(), won: rec.won, fan: rec.fan, turns: rec.turns });
+    GameCenter.daily(this.score(rec));
+    GameCenter.achieve('daily_first');
+    if (this.streak(sv) >= 7) GameCenter.achieve('daily_streak7');
+    if (rec.won) GameCenter.achieve('daily_win');
+    return rec;
+  },
+  line(rec) {
+    if (!rec || !rec.done) return 'Left the table early';
+    if (rec.won) return `Won with ${rec.fan} fan in ${rec.turns} turns`;
+    return rec.draw ? 'Out of tiles, nobody won' : `${rec.by || 'Someone'} won this one`;
+  },
+  shareText(rec) {
+    const T = (x) => MJI18N.t(x);
+    const head = T(`Mahjong Night · Daily Deal #${this.no()}`);
+    const body = rec && rec.won ? T(`🀄 Won with ${rec.fan} fan in ${rec.turns} turns`) + (rec.items.length ? `\n${rec.items.slice(0, 4).map(T).join(' · ')}` : '') : `🀫 ${T(this.line(rec))}`;
+    const st = this.streak(Save.get());
+    return `${head}\n${body}${st >= 2 ? `\n${T(`🔥 ${st} days in a row`)}` : ''}\n${DAILY_LINK}`;
+  },
+  untilNext() { const d = new Date(), t = new Date(d); t.setUTCHours(24, 0, 0, 0); const m = Math.max(1, Math.round((t - d) / 60000)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; },
+};
+async function shareText(text, what) {
+  Stats.track('share', { what });
+  try {
+    const S = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Share;
+    if (S) { await S.share({ text }); return; }
+    if (navigator.share) { await navigator.share({ text }); return; }
+  } catch (e) { if (e && /cancel|abort/i.test(String(e.name || e.message || e))) return; }
+  try { await navigator.clipboard.writeText(text); toast('Copied. Paste it anywhere to share.'); } catch (e) { toast(text); }
+}
+function dailySheet() {
+  const sv = Save.get(), rec = Daily.get(sv);
+  const box = $('result');
+  box.className = 'sheet newcard';
+  const st = Daily.streak(sv);
+  box.innerHTML = rec
+    ? `<h2>Daily Deal #${Daily.no()}</h2><p class="sub">${Daily.line(rec)}${st >= 2 ? ` · 🔥 ${st} days in a row` : ''}</p>
+       ${rec.items && rec.items.length ? `<p>${rec.items.map(escapeHTML).join(' · ')}</p>` : ''}
+       <p>A new deal in ${Daily.untilNext()}.</p>
+       <div class="row2"><button class="ghost" id="dClose">Close</button><button class="big" id="dShare">Share</button></div>`
+    : `<h2>Daily Deal #${Daily.no()}</h2><p class="sub">One Hong Kong hand a day. Everyone gets the same tiles and the same bots.</p>
+       <ul><li>One try. Leaving the table uses it up.</li><li>No help from the table: just you and the tiles.</li><li>Win with the most fan you can, then share it.</li></ul>
+       <div class="row2"><button class="ghost" id="dClose">Not now</button><button class="big" id="dGo">Deal me in</button></div>`;
+  $('resultBg').classList.add('show');
+  const close = () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; };
+  $('dClose').addEventListener('click', close);
+  if ($('dShare')) $('dShare').addEventListener('click', () => shareText(Daily.shareText(rec), 'daily'));
+  if ($('dGo')) $('dGo').addEventListener('click', () => { close(); Daily.start(); });
+}
+
 function showResult(v) {
   if (v.phase !== 'over') return;
   const r = v.result;
@@ -1367,10 +1766,12 @@ function showResult(v) {
     if (r.fan) sv.bestFan = Math.max(sv.bestFan || 0, Math.min(13, r.fan));
     streakUp = bumpStreak(sv);
     MJNative.askForRating(sv, totalWins(sv));
-    if (MJ.STEPS[step].scoring) { const got = collectHands(sv, r.items); if (got.length) setTimeout(() => toast(`New hand collected: ${got.join(', ')}! See them all in Settings ⚙︎`), 1200); }
+    GameCenter.achieve('table' + tableNo(step));
+    if (MJ.STEPS[step].scoring) for (const [n] of r.items || []) if (HANDS.some((h) => h[0] === handKey(n))) GameCenter.achieve('hand_' + handSlug(handKey(n)));
+    if (MJ.STEPS[step].scoring) { const got = collectHands(sv, r.items); if (got.length) setTimeout(() => toast(`New hand collected: ${got.join(', ')}! See them all on the Hong Kong screen.`), 1200); }
     confetti();
     const nl = lookUnlockedBy(totalWins(sv) - 1, totalWins(sv));
-    if (nl) toast(`New table look unlocked: ${nl.name}. Try it in Settings ⚙︎`);
+    if (nl) toast(`New table look unlocked: ${nl.name}. Try it in the Shop.`);
     if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; Stats.track('table_open', { table: tableNo(step + 1) }); prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; }
   }
   if (!prog && step < LAST && !(sv.wins[step] >= WINS_TO_UNLOCK)) prog = 'Win a round here to open the next table.';
@@ -1382,27 +1783,40 @@ function showResult(v) {
   else {
     const name = r.winner === v.you ? 'You' : escapeHTML(v.players[r.winner].name);
     html += `<h2>${r.winner === v.you ? 'You won! 🎉' : name + ' won'}</h2>`;
-    html += `<p class="sub">${r.selfDraw ? (r.winner === v.you ? 'You drew the winning tile yourself' : 'Drew the winning tile themselves') : (r.winner === v.you ? 'You won' : 'Won') + ' on ' + escapeHTML(r.from === v.you ? 'your' : v.players[r.from].name + "'s") + ' discard'}</p>`;
+    html += `<p class="sub">${r.selfDraw ? (r.winner === v.you ? 'You drew the winning tile yourself' : 'Drew the winning tile themselves') : (r.from === v.you ? 'Won on your discard' : (r.winner === v.you ? 'You won' : 'Won') + ' on ' + escapeHTML(v.players[r.from].name) + "'s discard")}</p>`;
     html += '<div class="winhand" id="winhand"></div>';
     if (r.items && r.items.length) html += '<div class="fanlist">' + r.items.map((x) => `<span>${escapeHTML(x[0])}</span><span class="f">${x[1]} fan</span>`).join('') + `<span><b>Total</b></span><span class="f"><b>${r.fan} fan</b></span></div>`;
   }
   html += '<div class="scores">' + v.players.map((pl, i) => { const d = r.pay ? r.pay[i] : 0; return `<span>${escapeHTML(i === v.you ? 'You' : pl.name)} <span class="d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + -d : '±0'}</span></span>`; }).join('') + '</div>';
   if (streakUp && sv.streak >= 2) html += `<div class="prog">🔥 ${sv.streak}-day win streak! Win a round tomorrow to keep it going.</div>`;
   if (prog) html += `<div class="prog">${prog}</div>`;
-  html += `<div class="row2"><button class="ghost" id="resLeave">Leave table</button><button class="big" id="resNext">Next round</button></div>`;
+  Review.end(v);
+  const nrev = Review.top().length;
+  html += `<button class="revbtn" id="resReview">🔍 Hand review${nrev ? ` · ${nrev} moment${nrev > 1 ? 's' : ''}` : ''}</button>`;
+  const drec = Game.daily ? Daily.finish(v) : null;
+  if (drec) html += `<div class="prog">📅 Daily Deal #${Daily.no()}: ${Daily.line(drec)}. A new deal in ${Daily.untilNext()}.</div>`;
+  html += drec ? `<div class="row2"><button class="ghost" id="resLeave">Done</button><button class="big" id="resShare">Share</button></div>`
+    : `<div class="row2"><button class="ghost" id="resLeave">Leave table</button><button class="big" id="resNext">Next round</button></div>`;
   box.innerHTML = html;
-  if (r.winner !== null) {
+  const fillWinHand = () => {
+    if (r.winner === null) return;
     const wh = $('winhand');
     const groups = groupsFor(v, r.winner);
     let marked = false;
     groups.forEach((g) => { const e = document.createElement('div'); e.className = 'grp'; g.forEach((k) => { const t = tileEl(k); if (!marked && k === r.tile) { t.classList.add('won'); marked = true; } e.appendChild(t); }); wh.appendChild(e); });
     v.melds[r.winner].forEach((m) => { const e = meldEl(m); e.classList.add('grp'); wh.appendChild(e); });
     if (v.flowers[r.winner].length) { const e = document.createElement('div'); e.className = 'grp'; v.flowers[r.winner].forEach((k) => e.appendChild(tileEl(k))); wh.appendChild(e); }    wh.querySelectorAll('.tile').forEach((t, i) => t.style.setProperty('--i', i));
-  }
+  };
+  fillWinHand();
   // An ad, when one is due, plays as the player leaves the result sheet (never during a round).
   const thenAd = (fn) => async () => { $('resultBg').classList.remove('show'); await MJNative.Ads.between(sv, () => Save.put()); fn(); };
-  $('resNext').addEventListener('click', thenAd(() => Game.transport.act({ type: 'next' })));
-  $('resLeave').addEventListener('click', thenAd(leaveTable));
+  const wire = () => {
+    if ($('resNext')) $('resNext').addEventListener('click', thenAd(() => Game.transport.act({ type: 'next' })));
+    if ($('resShare')) $('resShare').addEventListener('click', () => shareText(Daily.shareText(drec), 'daily'));
+    $('resLeave').addEventListener('click', thenAd(leaveTable));
+    $('resReview').addEventListener('click', () => reviewSheet(() => { box.className = 'sheet'; box.innerHTML = html; fillWinHand(); wire(); }));
+  };
+  wire();
   $('resultBg').classList.add('show');
 }
 function leaveTable() {
@@ -1462,6 +1876,7 @@ function devPanelHTML(atTable) {
       <div class="dv-row">${b('all', 'Open all tables')}${b('fresh', 'Back to new player')}</div>
       <div class="dv-row">${b('wins', '+5 wins (looks)')}${b('hands', 'Collect all hands')}${b('streak', 'Streak +1 day')}</div>
       <div class="dv-row">${b('intro', 'Replay intro')}${b('cards', "Show what's-new cards again")}</div>
+      <div class="dv-row">${b('daily', 'Replay today\u2019s Daily Deal')}${b('drills', 'Redo today\u2019s drills')}${b('age', 'Ask age again')}</div>
       <div class="dv-row">${b('reset', 'Erase save')}${b('off', 'Turn dev mode off')}</div>`;
 }
 function devPanel(open) {
@@ -1486,6 +1901,9 @@ $('dev').addEventListener('click', (e) => {
     hands: () => Dev.progress((sv) => { sv.hands = Object.fromEntries(HANDS.map(([n]) => [n, 1])); }),
     streak: () => Dev.progress((sv) => { const y = new Date(); y.setDate(y.getDate() - 1); sv.streak = liveStreak(sv) + 1; sv.winDay = dayKey(y); }), // as if the last win was yesterday
     intro: () => { devPanel(false); Intro.open(0); },
+    daily: () => Dev.progress((sv) => { if (sv.daily) delete sv.daily[Daily.key()]; }),
+    drills: () => Dev.progress((sv) => { if (sv.drills) delete sv.drills[Daily.key()]; }),
+    age: () => { const sv = Save.get(); delete sv.child; Save.put(); ageSheet(() => toast(`Dev: under 13 = ${Save.get().child}`)); },
     cards: () => Dev.progress((sv) => { sv.seen = {}; }),
     reset: () => { localStorage.removeItem(Save.key); MJNative.SaveMirror.write(Save.key, '{}'); location.href = location.pathname + (Q.has('dev') ? '?dev' : ''); },
     off: () => { const sv = Save.get(); sv.dev = false; Save.put(); location.href = location.pathname; },
@@ -1527,8 +1945,16 @@ Stats.track('app_open');
   if (!MJNative.isNative) return;
   if (await MJNative.SaveMirror.restore(Save.key)) { Save.d = null; if (Save.get().dev && !DEV) { location.reload(); return; } applyLook(); }
   MJNative.Store.init(() => { const sv = Save.get(); if (!sv.noAds) { sv.noAds = true; Save.put(); Stats.track('remove_ads'); } });
-  MJNative.Ads.start(Save.get());
+  if (Save.get().child == null && MJNative.Ads.available()) ageSheet(() => MJNative.Ads.start(Save.get()));
+  else MJNative.Ads.start(Save.get());
+  GameCenter.sync();
+  const L = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Links;
+  if (L) {
+    const take = () => L.take().then((r) => { const c = inviteCode(r && r.url); if (c) offerJoin(c); }).catch(() => {});
+    take(); L.addListener('open', take);
+  }
 })();
+if (!MJNative.isNative && inviteCode(location.search)) setTimeout(() => offerJoin(inviteCode(location.search)), 400);
 applyLook();
 $('tipsBtn').addEventListener('click', () => { const sv = Save.get(); sv.hints = !sv.hints; Save.put(); renderLadder(); });
 $('playBtn').addEventListener('click', () => { if (!Save.get().introDone && !DEV) Intro.open(0); else goMenu(); });
@@ -1537,7 +1963,7 @@ $('friendsBtn').hidden = !SERVER;
 $('friendLeave').addEventListener('click', leaveTable);
 $('friendsBtn').addEventListener('click', friendsSheet);
 $('friendStart').addEventListener('click', () => Game.transport && Game.transport.startFriends && Game.transport.startFriends());
-$('friendCopy').addEventListener('click', () => { const c = $('friendCode').textContent; try { navigator.clipboard.writeText('Join my Mahjong Night table! Code: ' + c + (location.origin.startsWith('http') ? '  ' + location.origin : '')).then(() => toast('Copied'), () => toast('Code: ' + c)); } catch (e) { toast('Code: ' + c); } });
+$('friendCopy').addEventListener('click', () => { const c = $('friendCode').textContent; shareText(MJI18N.t('Join my Mahjong Night table! Code: {0}').replace('{0}', c) + '\n' + inviteLink(c), 'invite'); });
 $('introSkip').addEventListener('click', () => Intro.finish(false));
 $('introBack').addEventListener('click', () => { if (Intro.i) { Intro.i--; Intro.render(); } });
 $('introNext').addEventListener('click', () => { if (Intro.i === LESSONS.length - 1) Intro.finish(true); else { Intro.i++; Intro.render(); } });
@@ -1551,10 +1977,16 @@ $('homeSet').addEventListener('click', settingsSheet);
 $('hkHands').addEventListener('click', handsSheet);
 $('hkPlay').addEventListener('click', () => findTable(LAST));
 $('hkFriends').addEventListener('click', friendsSheet);
+$('hkDaily').addEventListener('click', dailySheet);
+$('hkDrills').addEventListener('click', () => Drills.open());
+$('drBack').addEventListener('click', () => goMenu());
+$('drNext').addEventListener('click', () => Drills.next());
+$('gcBtn').addEventListener('click', () => GameCenter.open('dashboard'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && GameCenter.available()) GameCenter.sync(); });
 $('tableBack').addEventListener('click', leaveTable);
 $('rulesBtn').addEventListener('click', rulesSheet);
 addEventListener('resize', () => { applyScale(); render(); });
-window.__mj = { Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER };
+window.__mj = { ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, GameCenter, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
 </script>
 </body>
 </html>

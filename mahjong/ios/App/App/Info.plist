@@ -119,7 +119,27 @@
 	</array>
 	<key>CFBundleLocalizations</key>
 	<array>
+		<string>de</string>
 		<string>en</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>id</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>pt</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.bonepile.mahjongnight</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mahjongnight</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>

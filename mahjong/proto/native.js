@@ -42,7 +42,9 @@
   function setupAds() {
     return setup || (setup = (async () => {
       const A = P.AdMob;
-      await A.initialize({ initializeForTesting: AD_CONFIG.testing });
+      // Players who said they're under 13 (the age screen) get child-directed, non-personalised, general-audience ads.
+      const kid = Ads.child === true;
+      await A.initialize({ initializeForTesting: AD_CONFIG.testing, tagForChildDirectedTreatment: kid, tagForUnderAgeOfConsent: kid, maxAdContentRating: kid ? 'General' : undefined });
       try { const info = await A.requestConsentInfo(); if (info.isConsentFormAvailable && info.status === 'REQUIRED') await A.showConsentForm(); } catch (e) { /* no form needed */ }
     })());
   }
@@ -59,11 +61,13 @@
     },
     async privacyForm() { try { await setupAds(); await P.AdMob.showPrivacyOptionsForm(); } catch (e) { /* not available */ } },
     available: () => isNative && !!P.AdMob && !!AD_CONFIG.interstitial.unit,
-    start(sv) { if (Ads.available() && !sv.noAds && (sv.roundsDone || 0) >= RULES.fromRounds - 2) setupAds().then(preload).catch(() => {}); },
+    child: null,
+    // Nothing ad-related starts until the age screen has an answer (sv.child: true / false).
+    start(sv) { Ads.child = sv.child; if (sv.child == null) return; if (Ads.available() && !sv.noAds && (sv.roundsDone || 0) >= RULES.fromRounds - 2) setupAds().then(preload).catch(() => {}); },
     // count a finished round; returns nothing
     roundDone(sv) { sv.roundsDone = (sv.roundsDone || 0) + 1; if (sv.roundsDone >= RULES.fromRounds) sv.sinceAd = (sv.sinceAd || 0) + 1; },
     due(sv) {
-      return Ads.available() && !sv.noAds && (sv.roundsDone || 0) >= RULES.fromRounds
+      return Ads.available() && sv.child != null && !sv.noAds && (sv.roundsDone || 0) >= RULES.fromRounds
         && (sv.sinceAd || 0) >= RULES.every && Date.now() - (sv.lastAd || 0) >= RULES.gapMs;
     },
     // Plays an interstitial if one is due, then resolves (never rejects). save() is called if one was shown.
