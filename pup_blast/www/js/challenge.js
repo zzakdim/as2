@@ -75,13 +75,14 @@
   const prizeWaiting = (state, w) => record(state, w).lastPaid < w;
 
   // A finished challenge run. Returns { best (new personal best this week), bones (first finish prize) }.
-  function finish(state, w, score) {
+  // quit: the player left mid-run. The score still counts, but only a run played to the end pays the prize.
+  function finish(state, w, score, quit) {
     const c = record(state, w);
     c.runs++;
     const best = score > c.best;
     if (best) c.best = score;
     let bones = 0;
-    if (c.lastPaid < w) { c.lastPaid = w; bones = FIRST_BONES; state.bones += bones; }
+    if (c.lastPaid < w && !quit) { c.lastPaid = w; bones = FIRST_BONES; state.bones += bones; }
     return { best, bones };
   }
 

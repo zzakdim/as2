@@ -39,13 +39,16 @@ test('weekly challenge boards: twists rotate, the middle is open, no full lines,
 test('weekly challenge record: best per week, first finish pays once, a new week starts fresh', () => {
   const s = State.freshState();
   const bones = s.bones;
-  let r = Challenge.finish(s, 400, 900);
+  let r = Challenge.finish(s, 400, 300, true);
+  assert.deepStrictEqual(r, { best: true, bones: 0 }, 'leaving mid-run keeps the score but pays no prize');
+  assert.ok(Challenge.prizeWaiting(s, 400));
+  r = Challenge.finish(s, 400, 900);
   assert.deepStrictEqual(r, { best: true, bones: Challenge.FIRST_BONES });
   assert.strictEqual(s.bones, bones + Challenge.FIRST_BONES);
   r = Challenge.finish(s, 400, 700);
   assert.deepStrictEqual(r, { best: false, bones: 0 });
   assert.strictEqual(Challenge.record(s, 400).best, 900);
-  assert.strictEqual(Challenge.record(s, 400).runs, 2);
+  assert.strictEqual(Challenge.record(s, 400).runs, 3);
   assert.ok(!Challenge.prizeWaiting(s, 400));
   // Next week: fresh best, a new prize.
   assert.strictEqual(Challenge.record(s, 401).best, 0);

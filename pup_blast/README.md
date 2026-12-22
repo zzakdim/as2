@@ -67,7 +67,7 @@ Targeted powers work in two taps: the first shows which blocks will clear, and t
 
 **Balance.** `node tools/powersim.mjs` plays the same 300 Endless games once per power (the bot uses the power whenever it's stuck) and prints how many extra moves each power is worth. After the December 2026 pass every rare lands at +82 to +97 moves and the epics at +96 to +112 (Do-Over scores lower only because the bot repeats the move it undid). Re-run it after changing a power.
 
-**Reserved for the next event pup.** Herd (push every block left, then clear lines) is built and tested but not on anyone yet. Boomer, Bijou and Skippy (1.9) took the other reserved powers: Bass Drop as is, Snip Snip in place of the Trim draft (the outer edge scored +25 moves, too weak for an epic), and Hopscotch with a drop after the checkerboard (alone it scored +15). In the December 2026 sim Snip Snip is +117, Bass Drop +96 and Hopscotch +125.
+**No powers are held back now.** Herd went to Cupid, the Puppy Love pup (2.0); it sims at +112, next to Avalanche. Boomer, Bijou and Skippy (1.9) took the other reserved powers: Bass Drop as is, Snip Snip in place of the Trim draft (the outer edge scored +25 moves, too weak for an epic), and Hopscotch with a drop after the checkerboard (alone it scored +15). In the December 2026 sim Snip Snip is +117, Bass Drop +96 and Hopscotch +125.
 
 ### Links
 
@@ -83,6 +83,10 @@ Odds: Common 62%, Rare 27%, Epic 9%, Legendary 2%. Pity: Epic or better every 10
 
 Powers live in `www/js/powers.js`, and each one is a small function on the board. A new pup is one line in `www/js/pups.js`. Portraits are generated SVG built from traits (ears, pattern, accessory), so there are no art files yet.
 
+**Puppy Love (Feb 7 to 21 2027, 2.0).** The same event system with a pink theme: hearts float up the home screen, and every line is a heart. The prize is **Cupid**, a Border Collie in heart boppers, Legendary, with **Herd** (push every block left, then clear full lines). The track is Winter Pups' scaled to about three quarters for the shorter event: Cupid at 190 hearts. Each event in `event.js` names its `theme`, its token words and its small print. The two events never overlap (a test checks). Browser previews take `?event=live:love2027`, and the DEV panel cycles through both events.
+
+**Weekly Challenge (2.0).** `www/js/challenge.js`: one board a week, the same for everyone. Weeks start Monday 00:00 UTC. The week number seeds both the starting board and the deal, and the dealer runs without new-player help, so everyone starts from the same pieces. Six twists take turns: Messy Yard, Fence Posts, Ice Rink, Buried Treasure, Mud Pit and Bubble Bath. Your best goes to its own recurring Game Center board, and the first finish each week pays 100 bones. Leaving a run mid-way still counts the score, but doesn't pay the prize. The prize week only moves forward, so changing the clock can't pay twice. The strip on the home screen sits under Adventure and Endless once the tutorial is done.
+
 ## Ads
 
 All ad code is in `www/js/ads.js`. Inside the iOS app it uses AdMob through `@capacitor-community/admob`. In a browser it shows a stand-in ad with a countdown, so playtests feel the real pacing.
@@ -95,6 +99,8 @@ All ad code is in `www/js/ads.js`. Inside the iOS app it uses AdMob through `@ca
 | Between runs | Interstitial | After a run ends: never in the first 3 games, at most every 2nd game, at least 90 s apart |
 
 The design leans on rewarded ads. Players opt in to them, they pay the best eCPM, and the gacha gives every one of them a reason to exist. Interstitials are capped so they don't drive players away. Banners are left out because they earn little and take space from the board. If you want one, put it on the Kennel screen only.
+
+**Age screen (2.0).** Before ads start, after the tutorial, the game asks once "What year were you born?". No year is picked in advance, and nothing hints at which answer does what. Only the yes or no for under 13 is saved (`settings.child`), never the year. The year that makes someone 13 counts as under 13, since they may still be 12. For under-13s there's no tracking prompt, and the consent request and every ad request are tagged child-directed and under the age of consent, so Google serves only non-personalized, family-safe ads. Magic Boba asks the same way.
 
 **Consent.** At launch the app asks Google's consent service (UMP) whether this player needs the consent form, shows it if so, then the iOS tracking prompt, and only then starts ads. The form is required in the EU, UK and some US states. You design it in the AdMob console under Privacy & messaging. Settings shows a **Privacy choices** button when Google says the player must be able to change their answer.
 
@@ -109,6 +115,7 @@ The design leans on rewarded ads. Players opt in to them, they pay the best eCPM
 | Endless, all time | `com.bonepile.pupblast.endless` | after every Endless run, and the saved best at launch |
 | Endless, this week | `com.bonepile.pupblast.endless.weekly` (recurring, resets Mondays) | after every Endless run |
 | Total stars | `com.bonepile.pupblast.stars` | after every level run, and at launch |
+| Weekly Challenge | `com.bonepile.pupblast.challenge.weekly` (recurring, resets Mondays 00:00 UTC; **create it in App Store Connect before 2.0 ships**) | after every Weekly Challenge run |
 
 In a browser it keeps your own best per board in the save and lists them.
 

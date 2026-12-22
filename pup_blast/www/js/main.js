@@ -85,7 +85,7 @@
   devUnlockAll();
 
   // Anonymous play statistics (TelemetryDeck). Browser previews and developer mode count as test data.
-  const APP_VERSION = '1.9'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
+  const APP_VERSION = '2.0'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
   const analytics = Analytics.create({
     version: APP_VERSION,
     testMode: () => !native || dev(),
@@ -621,7 +621,7 @@
       });
     }
     $('#score').textContent = run.game.score.toLocaleString();
-    $('#game-best').textContent = Math.max(state.best, run.game.score).toLocaleString();
+    $('#game-best').textContent = Math.max(run.chal ? Challenge.record(state, run.chal.week).best : state.best, run.game.score).toLocaleString();
     $('#run-bones').textContent = Core.bonesForRun(run.game).toLocaleString();
   }
 
@@ -1364,7 +1364,7 @@
     const bones = runBones();
     state.bones += bones;
     const chal = run.chal;
-    const chalRes = chal ? Challenge.finish(state, chal.week, g.score) : null;
+    const chalRes = chal ? Challenge.finish(state, chal.week, g.score, !!run.quit) : null;
     if (!lvl && !chal) state.best = Math.max(state.best, g.score);
     state.stats.games++;
     state.stats.lines += g.linesCleared;

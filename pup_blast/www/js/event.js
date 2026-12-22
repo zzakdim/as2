@@ -77,7 +77,7 @@
   // event; 'live:love2027' previews that event (the others are then off).
   function phase(ev, now, force) {
     const [fp, fid] = String(force || '').split(':');
-    if (fp === 'soon' || fp === 'live' || fp === 'claim') return !fid || fid === ev.id ? fp : 'off';
+    if (fp === 'soon' || fp === 'live' || fp === 'claim') return (fid || EVENTS[0].id) === ev.id ? fp : 'off';
     const s = startOf(ev.start), e = endOf(ev.end);
     if (now >= s && now < e) return 'live';
     if (now < s && now >= s - ev.teaseDays * DAY) return 'soon';
