@@ -1,7 +1,7 @@
 // Worlds and levels. Every level is plain data, so adding level 41 is one more entry here.
 // start: 8 rows of 8 ('.' empty, '#' block, 'b' block with a bone treat, 'C' crate holding a gift pup,
 // 'P' fence post, 'x' off the board, 'o' buried bone, 'O' block over a buried bone, 'w' puddle,
-// 'i' ice, 'm' mud, 'S' squirrel). Rules for each live in www/js/core.js.
+// 'i' ice, 'm' mud, 'S' squirrel, 'u' soap suds). Rules for each live in www/js/core.js.
 (function (root) {
   'use strict';
 
@@ -271,6 +271,52 @@
     ['The Leaf Blower', 0, 'dig', [E, '....S...', '.......i', '.iiCCii.', '#..CC#.#', '#..##..#', '..#.##..', '#......#'], { helpers: HELP_BOTH, squirrels: {every: 3, acorns: true, returns: 6}, blower: {every: 3}, gift: 'dj', note: 'Finale' }],
     // </gen w5>
   ];
+  // World 6, Bath Time: soap suds (count as filled, any clear pops them; left alone they spread to a free
+  // square next to them every few moves), bath water (puddles) and muddy pups (mud).
+  const W6 = [
+    // <gen w6>
+    ['First Bath', 0, 115, [E, E, E, '..u..u..', E, '..#.....', '#......#', E], { helpers: HELP_BOTH, suds: {every: 4}, note: 'Soap suds' }],
+    ['Rubber Duck', 0, 115, [E, E, E, E, '..u..u..', '#......#', E, '.......#'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Bubble Trouble', 0, 115, [E, E, E, E, E, '...uu...', '....u#..', '....##..'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Soap Dish', 0, 115, [E, E, E, '..u..#..', '#.u..u..', '#......#', E, E], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Splish Splash', 0, 'dig', [E, '....u...', '.u....u.', E, E, E, E, 'u##..##.'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Shampoo', 0, 115, [E, E, E, E, E, '......#.', 'u..#...u', 'u..##..u'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Towel Rack', 0, 115, [E, '...uu...', '..#.....', '..#..#..', '#.......', 'u......u', E, E], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Shower Cap', 0, 115, [E, E, E, '#......#', E, '...##...', E, '..uuuu..'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Bath Mat', 0, 115, [E, E, E, '.u....u.', 'u......u', E, E, '.##..##.'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Squeaky Clean', 0, 'dig', ['u......u', 'u.......', E, '......u.', E, E, '.#....#.', '.#...##.'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Faucet', 0, 130, ['.u....u.', E, '..u..u..', '.#....#.', '.....#..', E, E, 'w#....#w'], { helpers: HELP_BOTH, suds: {every: 4}, note: 'Bath water' }],
+    ['Foam Party', 0, 130, ['xx....xx', 'x.u..u.x', '..uxxu..', '..xxxx..', '..xxxx..', '..#xx#..', 'x#w..w#x', 'xx#...xx'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Loofah', 0, 130, [E, E, E, 'uuw..wuu', '.#....#.', '.......#', '#......#', E], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Toothbrush', 0, 130, ['.u....u.', '......u.', '#.......', '#..ww..#', E, E, '...##...', '....u...'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Wet Dog Shake', 0, 'dig', ['w.....uw', E, E, E, '..#..#..', '.##...#.', '..#uu...', '....u...'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Hair Dryer', 0, 130, ['...xx..u', E, 'uu....uu', 'x#....#x', 'x.w..w.x', E, E, '.##xx##.'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Bath Salts', 0, 130, [E, '.u....u.', '.u....u.', '#..##..#', E, E, '...##w..', '.....u.w'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Bubble Bath', 0, 130, ['...uu...', E, '.w......', '#......#', '#w#.....', '..#..#..', '..u..u..', '....u...'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Tile Floor', 0, 130, [E, '.w....w.', E, '..####..', '...uu...', '.uu..#u#', E, E], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Groomer\'s Table', 0, 'dig', ['xx.ww.xx', 'xx....xx', 'u...u..u', 'u.#CC#.u', '..#CC#..', '.....#..', 'xx....xx', 'xx#...xx'], { helpers: HELP_BOTH, suds: {every: 4}, gift: 'scoop' }],
+    ['Muddy Boots', 0, 145, [E, E, E, '.##mm##.', '#uum..u.', '#.u..u.#', '.......w', 'w......w'], { helpers: HELP_BOTH, suds: {every: 4}, note: 'Muddy pups' }],
+    ['Drip Drop', 0, 145, [E, E, 'u......u', 'u..##..u', '.w##.##.', '..wmmwu.', '...#m...', E], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Steamy Mirror', 0, 145, ['.......u', E, '..w..w..', 'm#.##.#.', 'm.##.#.m', '.u....u.', 'wu....u.', E], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Sponge', 0, 145, ['xx....xx', 'x......x', '...ww...', '..mm.m..', '..u##u.#', '#u....u#', 'xu..w..x', 'xx#..#xx'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Laundry Basket', 0, 'dig', ['...uu...', E, E, '.m..#.mu', 'w##..##w', 'w.....#.', '..u..#.m', '..u.....'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Bath Toys', 0, 145, [E, E, '..u..w..', '#.u.#u.#', '#......m', '#..#u..#', 'w..uu..w', '...mm...'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Rinse Cycle', 0, 145, [E, 'w..ww...', '.u....u.', '..#..#..', '.##..##.', 'u......m', '.u.##uu.', '...mm...'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Fluffy Towel', 0, 145, ['xx....xx', 'x......x', '..wu.w..', '.u....u.', '...mm..u', 'u.w##.#u', 'x##..##x', 'xxm..#xx'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Pawdicure', 0, 145, [E, 'u....u..', '..u..u.w', 'u......u', E, '#.#ww#.#', '#.m..m#.', '#.....m#'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Blow-Out', 0, 'dig', ['..u.....', '......w.', E, '##.ww.##', '#.m..m.#', '...##mu.', E, 'uu....uu'], { helpers: HELP_BOTH, suds: {every: 4} }],
+    ['Bubble Beard', 0, 160, [E, E, E, E, 'mm.ww.#m', 'w.#..##.', '#.#u#.u#', '..uuuu..'], { helpers: HELP_BOTH, suds: {every: 3}, note: 'Quick suds' }],
+    ['Clogged Drain', 0, 160, ['..xxxx..', '......wu', '..w.....', 'x.uumu.x', 'x..mm.#x', '#..w...#', 'u.####.u', '#.xxxx.#'], { helpers: HELP_BOTH, suds: {every: 3} }],
+    ['Soap Slide', 0, 160, ['uw....wu', E, 'u.......', '.m...#m.', '.uu..uw.', '##..#.##', '.#.m....', '#......#'], { helpers: HELP_BOTH, suds: {every: 3} }],
+    ['Duck Parade', 0, 160, ['uw......', '.u....u.', '..m..m..', '.w...mw.', '.#...w#.', '#####.##', '.uu.....', '..um....'], { helpers: HELP_BOTH, suds: {every: 3} }],
+    ['Lather Up', 0, 'dig', [E, 'u......u', E, '.#.ww.##', '.......#', 'u.#..#uu', 'um....mw', '##.mm.#w'], { helpers: HELP_BOTH, suds: {every: 3} }],
+    ['Deep Soak', 0, 160, ['x..xx..x', E, '.uuww.u.', '#u##.#u#', '.u.m.#u.', 'x.w..w.x', 'xx.###xx', 'xxmm.mxx'], { helpers: HELP_BOTH, suds: {every: 3} }],
+    ['Flood Warning', 0, 160, [E, '......w.', '.w.uu.w.', 'm.w...#.', '.#m#.m#.', '..###m..', 'u..uu.uu', '...##...'], { helpers: HELP_BOTH, suds: {every: 3} }],
+    ['Last Rinse', 0, 160, [E, E, 'm.......', 'm.m..m.#', 'uu....uu', 'u#w##w#.', '.#.##.#.', 'uwu.#.w.'], { helpers: HELP_BOTH, suds: {every: 3} }],
+    ['Big Splash', 0, 160, ['.w.u..w.', 'u......u', 'u...w..u', '.m...mm.', '.#......', '.#w.m.##', '.u.##.u.', '...##.##'], { helpers: HELP_BOTH, suds: {every: 3} }],
+    ['Grand Grooming', 0, 'dig', [E, '.u....u.', '.u....u.', '..wCCw..', 'mm.CC.m.', '..#..#..', '..##u...', '#u#um.u.'], { helpers: HELP_BOTH, suds: {every: 3}, gift: 'bijou', note: 'Finale' }],
+    // </gen w6>
+  ];
 
   function buildWorld(id, name, rows, extra) {
     return {
@@ -290,6 +336,7 @@
     buildWorld('w3', 'Beach', W3, { unlockAfter: 'w2-10' }),
     buildWorld('w4', 'Snowy Hill', W4, { unlockAfter: 'w3-10' }),
     buildWorld('w5', 'Autumn Backyard', W5, { unlockAfter: 'w4-10' }),
+    buildWorld('w6', 'Bath Time', W6, { unlockAfter: 'w5-10' }),
   ];
   const LEVELS = WORLDS.flatMap((w) => w.levels);
   const BY_ID = Object.fromEntries(LEVELS.map((l) => [l.id, l]));

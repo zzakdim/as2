@@ -56,8 +56,8 @@
     { k: 'R', name: 'Part', dom: 'R', rec: 'r', domW: 'swoop', recW: 'curtains' },
     { k: 'M', name: 'Back', dom: 'M', rec: 'm', domW: 'tidy back', recW: 'mullet' },
     // Color is just for fun and never scored.
-    { k: 'P', name: 'Hue', dom: 'P', rec: 'p', domW: 'purple', recW: 'orange' },
-    { k: 'L', name: 'Shade', dom: 'L', rec: 'l', domW: 'deep', recW: 'pastel' },
+    { k: 'P', name: 'Tone', dom: 'P', rec: 'p', domW: 'deeper', recW: 'lighter' },
+    { k: 'L', name: 'Tone 2', dom: 'L', rec: 'l', domW: 'deeper', recW: 'lighter' },
     { k: 'A', name: 'Halo', dom: '*', rec: '-', domW: 'halo effect', recW: 'no halo', rare: true },
     // Sex: mothers pass an X, fathers an X or a Y. XY is male.
     { k: 'S', name: 'Sex', dom: 'Y', rec: 'X', domW: 'male', recW: 'female', sex: true },
@@ -65,13 +65,16 @@
   const G = Object.fromEntries(GENES.map((g) => [g.k, g]));
   const LOCI = Object.fromEntries(LOOKS.map((c) => [c.id, GENES.filter((g) => g.look === c.id).map((g) => g.k)]));
 
+  // Skin tone: realistic-ish, light to deep, from how many big-letter copies of the two tone genes (0-4).
+  // Never judged: every tone can hit Gigachad. Everyone can mog.
   const COLORS = {
-    grape: { skin: '#9b7bf0', shade: '#7656d6', hair: '#3b2370', label: 'Grape' },
-    lavender: { skin: '#c9b6ff', shade: '#a68fe8', hair: '#5b3f9e', label: 'Lavender' },
-    tangerine: { skin: '#ff9f4a', shade: '#e07b2a', hair: '#6b2f12', label: 'Tangerine' },
-    lemon: { skin: '#ffe066', shade: '#e8bf3a', hair: '#7a4b12', label: 'Lemon' },
-    gold: { skin: '#ffd04a', shade: '#e6a817', hair: '#fff3c4', label: 'Aura gold' },
+    t0: { skin: '#f7dcc8', shade: '#d9ab8e', hair: '#8a5a2b', label: 'Porcelain' },
+    t1: { skin: '#eebf9c', shade: '#cf946d', hair: '#5a3519', label: 'Light' },
+    t2: { skin: '#cf9566', shade: '#a96e43', hair: '#3a2213', label: 'Golden' },
+    t3: { skin: '#a2683f', shade: '#7c4a29', hair: '#2a180c', label: 'Brown' },
+    t4: { skin: '#6b4128', shade: '#4a2a17', hair: '#2b1b10', label: 'Deep' },
   };
+
   const HAIRS = ['Swoop', 'Curtains', 'Mullet', 'Flow'];
   const FHAIRS = ['Side part', 'Curtain bangs', 'Wolf cut', 'Flow'];
 
@@ -100,7 +103,7 @@
     const curtains = hom(g, 'R'), mullet = hom(g, 'M');
     const hair = (curtains ? 1 : 0) + (mullet ? 1 : 0) + (curtains && mullet ? 1 : 0);
     const aura = g.A.includes('*');
-    const color = aura ? 'gold' : hom(g, 'P') ? (hom(g, 'L') ? 'lemon' : 'tangerine') : hom(g, 'L') ? 'lavender' : 'grape';
+    const color = 't' + count(g, ['P', 'L']);
     const sex = g.S.includes('Y') ? 'm' : 'f';
     const hairName = (sex === 'f' ? FHAIRS : HAIRS)[hair === 1 ? (curtains ? 1 : 2) : hair === 0 ? 0 : 3];
     const out = { sex, hair, curtains, mullet, hairName, color, aura };
@@ -114,7 +117,8 @@
   const optOf = (c, sex) => { const r = rule(c, sex); return r === 'more' ? null : r[1]; };
   // bonus: { jaw: 1 } adds raw steps (gear), kept inside the look's range.
   const rawWith = (ph, id, bonus) => Math.max(0, Math.min(LOOK[id].max, ph[id] + ((bonus && bonus[id]) || 0)));
-  const catScore = (ph, id, bonus) => (pts(LOOK[id], rawWith(ph, id, bonus), ph.sex) / span(LOOK[id], ph.sex)) * 10;
+  // ph.farm: the aura-farming boost (0.03 = +3% to every look), earned by a mogglet, never inherited.
+  const catScore = (ph, id, bonus) => Math.min(10, (pts(LOOK[id], rawWith(ph, id, bonus), ph.sex) / span(LOOK[id], ph.sex)) * 10 * (1 + (ph.farm || 0)));
   // Where a raw value sits: 'low', 'best' or 'high', for labels.
   const catSpot = (c, v, sex) => {
     const o = optOf(c, sex);
@@ -124,10 +128,10 @@
   const AURA_BONUS = 0.8;
   // Every look's points span divides 120, so a looks total is a whole number of 1/120ths: exact, no float drift.
   const UNIT = 120;
-  const finalScore = (t, aura, n) => Math.min(10, Math.round(((t * 10) / (UNIT * n) + (aura ? AURA_BONUS : 0)) * 10) / 10);
+  const finalScore = (t, aura, n, farm) => Math.min(10, Math.round(((t * 10) / (UNIT * n) * (1 + (farm || 0)) + (aura ? AURA_BONUS : 0)) * 10) / 10);
   const lookUnits = (ph, id) => pts(LOOK[id], ph[id], ph.sex) * (UNIT / span(LOOK[id], ph.sex));
   // PSL: the average of the looks being judged (all of them unless a list is given).
-  const mogScore = (ph, looks) => { const ls = looks || ALL; return finalScore(ls.reduce((n, id) => n + lookUnits(ph, id), 0), ph.aura, ls.length); };
+  const mogScore = (ph, looks) => { const ls = looks || ALL; return finalScore(ls.reduce((n, id) => n + lookUnits(ph, id), 0), ph.aura, ls.length, ph.farm); };
 
   // A random genotype. good: how good the genes lean (0.5 is an average mogglet). For each look the odds of a
   // big-letter copy move from a coin flip toward that sex's best: the top for 'more', the optimum for sweet spots.
@@ -141,7 +145,7 @@
       if (gene.look) {
         const c = LOOK[gene.look], o = optOf(c, s2), geneMax = c.n * 2;
         p = o == null ? good : 0.5 + (Math.min(1, o / geneMax) - 0.5) * Math.min(1, good * 1.4);
-      } else p = gene.k === 'R' || gene.k === 'M' ? 0.6 + (good - 0.5) * -0.6 : 0.42;
+      } else p = gene.k === 'R' || gene.k === 'M' ? 0.6 + (good - 0.5) * -0.6 : gene.k === 'P' || gene.k === 'L' ? 0.5 : 0.42;
       g[gene.k] = [0, 0].map(() => (rand() < p ? gene.dom : gene.rec));
     }
     return g;

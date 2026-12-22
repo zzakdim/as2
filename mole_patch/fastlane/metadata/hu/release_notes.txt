@@ -1,7 +1,4 @@
 A Mole Patch újdonságai:
 
-• 50 új pálya három új kertben, egészen 10×10-ig
-• Visszatért az eredeti kinézet; a kerti kinézet a Beállításokban maradt
-• Hívd meg egy barátodat egy koppintással
-• Havas vakond: ha egy barátod a kódoddal csatlakozik, mindketten kaptok egy bundás téli vakondot
-• Nézd meg, hol tartasz: „A játékosok legjobb X%-ában vagy!” Privát módon, nyilvános ranglista nélkül
+• Vakondkalapok: teljesítsd egy kert összes pályáját, és tiéd a kalapja, kilenc gyűjthető
+• Reklámok eltávolítása: egyetlen vásárlással eltűnnek a pályák közti reklámok, és ingyenesek az extra tippek

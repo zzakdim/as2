@@ -9,7 +9,12 @@
   const N = SIZE;
 
   const none = () => ({ cleared: [], lines: 0 });
-  const clear = (game, indices) => Object.assign(Core.clearCells(game, indices), { lines: 0 });
+  // Suds a power pops score like suds popped by a line clear.
+  const clear = (game, indices) => {
+    const res = Core.clearCells(game, indices);
+    if (res.popped.length) game.score += Core.withBonus(game, res.popped.length * Core.SUDS_POINTS);
+    return Object.assign(res, { lines: 0 });
+  };
   const filled = (game) => game.board.some((v, i) => Core.isBlock(game, i));
   const blocks = (game) => all((r, c) => Core.isBlock(game, idx(r, c)));
   // For powers with a fixed area: usable only when that area holds something they can clear.
@@ -177,17 +182,26 @@
         return none();
       },
     },
-    bassdrop: { tier: 3, reserved: true, name: 'Bass Drop', desc: 'Clear the middle 4×4', can: hasIn(() => all((r, c) => r >= 2 && r < 6 && c >= 2 && c < 6)), apply: (g) => clear(g, all((r, c) => r >= 2 && r < 6 && c >= 2 && c < 6)) },
+    bassdrop: { tier: 3, name: 'Bass Drop', desc: 'Clear the middle 4×4', can: hasIn(() => all((r, c) => r >= 2 && r < 6 && c >= 2 && c < 6)), apply: (g) => clear(g, all((r, c) => r >= 2 && r < 6 && c >= 2 && c < 6)) },
     // ---- tier 4: legendary
     guardian: { tier: 4, name: 'Guardian', desc: 'Saves your run when you get stuck', passive: true, apply: (g) => Core.revive(g) },
     bigbang: { tier: 4, name: 'Big Bang', desc: 'Clear the entire board', can: filled, apply: (g) => clear(g, all(() => true)) },
 
     // Flurry's, the Winter Pups event pup (event.js).
     avalanche: { tier: 4, name: 'Avalanche', desc: 'Drop every block to the bottom, then clear full lines', can: filled, apply: (g) => compact(g, true) },
-    // ---- reserved for future pups (DLC / events). Built and tested, not on anyone yet.
+    // ---- reserved for a future event pup. Built and tested, not on anyone yet.
     herd: { tier: 4, reserved: true, name: 'Herd', desc: 'Push every block to the left, then clear full lines', can: filled, apply: (g) => compact(g, false) },
-    hopscotch: { tier: 4, reserved: true, name: 'Hopscotch', desc: 'Clear every other square, like a checkerboard', can: hasIn(() => all((r, c) => (r + c) % 2 === 0)), apply: (g) => clear(g, all((r, c) => (r + c) % 2 === 0)) },
-    trim: { tier: 3, reserved: true, name: 'Trim', desc: 'Clear the outer edge of the board', can: hasIn(() => all((r, c) => r === 0 || c === 0 || r === N - 1 || c === N - 1)), apply: (g) => clear(g, all((r, c) => r === 0 || c === 0 || r === N - 1 || c === N - 1)) },
+    // Clearing a checkerboard alone leaves a board nothing fits (Dec 2026 sim: +15 moves), so the rest then drops.
+    hopscotch: {
+      tier: 4, name: 'Hopscotch', desc: 'Clear every other square, then drop the rest to the bottom', can: hasIn(() => all((r, c) => (r + c) % 2 === 0)),
+      apply: (g) => {
+        const first = clear(g, all((r, c) => (r + c) % 2 === 0));
+        const rest = compact(g, true);
+        return Object.assign({}, rest, { cleared: first.cleared.concat(rest.cleared || []) });
+      },
+    },
+    // id kept from the old 'clear the outer edge' draft (+25 moves in the Dec 2026 sim, too weak for an epic).
+    trim: { tier: 3, name: 'Snip Snip', desc: 'Clear 2 rows and 2 columns that cross where you tap', target: 'cell', can: filled, apply: (g, r, c) => clear(g, Core.lineIndices(pair(r), pair(c))) },
     dropthebeat: { tier: 3, name: 'Drop the Beat', desc: 'Clear the two fullest rows and columns', can: filled, apply: (g) => clear(g, Core.lineIndices(fullest(g, true, 2), fullest(g, false, 2))) },
   };
 
@@ -203,8 +217,14 @@
   }
 
   function use(id, game, r, c) {
+    const sudsBefore = id === 'doover' ? 0 : Core.countSuds(game);
     const res = POWERS[id].apply(game, r, c);
     if (id !== 'doover') game.history = null; // powers can't be undone
+    // Popping the last suds with a power earns the same clean bonus as with a piece.
+    if (sudsBefore > 0 && Core.countSuds(game) === 0) {
+      game.score += Core.withBonus(game, Core.CLEAN_POINTS);
+      res.sparkle = true;
+    }
     return res;
   }
 

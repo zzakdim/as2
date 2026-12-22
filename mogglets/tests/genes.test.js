@@ -50,9 +50,9 @@ test('PSL runs from chud to gigachad', () => {
   for (const sex of ['m', 'f']) assert.equal(mogScore(phen(best(sex))), 10, sex);
   assert.equal(tierOf(10).name, 'Gigachad');
   assert.equal(Genes.tierName(tierOf(10), 'f'), 'Gigastacy');
-  // Halo adds 0.8 and turns the mogglet gold.
+  // Halo adds 0.8 and keeps the mogglet's own skin tone.
   const plain = mogScore(phen(geno())), halo = phen(geno({ A: '-*' }));
-  assert.equal(halo.color, 'gold'); assert.equal(Math.round((mogScore(halo) - plain) * 10) / 10, 0.8);
+  assert.ok(halo.aura); assert.equal(halo.color, phen(geno()).color); assert.equal(Math.round((mogScore(halo) - plain) * 10) / 10, 0.8);
 });
 
 test('some looks pull the sexes apart: his brick jaw is her man jaw', () => {
@@ -152,10 +152,70 @@ test('judges double the focus, gear adds a point and fraud zeroes a look', () =>
 test('gigs: upgrade gigs target real looks, betabuxx pays by PSL', () => {
   for (const g of Rules.GIGS) {
     if (g.kind === 'up') { assert.ok(Genes.LOOK[g.look], g.id); assert.ok(g.cap >= 1 && g.botch >= 0 && g.botch < 0.5); }
-    else assert.ok(g.pay || g.min);
+    else if (g.kind === 'pay') assert.ok(g.pay || g.min);
   }
   assert.equal(Rules.buxxPay(4.9), 0);
   assert.equal(Rules.buxxPay(5.0), 2);
   assert.equal(Rules.buxxPay(8.7), 5);
   assert.ok(Rules.buxxPay(5) >= Rules.GIGS_BY.wage.pay, 'betabuxx never pays less than the wagecage once you qualify');
+});
+
+test('skin tone: five tones from the two tone genes, and tone never changes the score', () => {
+  const base = Genes.randomGenes(0.5, 0, "m");
+  const scores = new Set(), tones = new Set();
+  for (const P of [['p', 'p'], ['P', 'p'], ['P', 'P']]) for (const L of [['l', 'l'], ['L', 'l'], ['L', 'L']]) {
+    const ph = phen({ ...base, P, L });
+    tones.add(ph.color); scores.add(mogScore(ph));
+    assert.ok(Genes.COLORS[ph.color], ph.color);
+  }
+  assert.equal(tones.size, 5);
+  assert.equal(scores.size, 1, 'everyone can mog');
+});
+
+test('pick-ups: better odds the more you mog the stranger, never certain', () => {
+  const { pickupChance } = Rules;
+  assert.equal(pickupChance(6, 6), 0.5);
+  assert.ok(pickupChance(7, 5.5) > pickupChance(6, 5.5));
+  assert.ok(pickupChance(5, 6) < 0.5);
+  assert.equal(pickupChance(9, 2), 0.95);
+  assert.equal(pickupChance(2, 9), 0.05);
+});
+
+test('pick-ups are capped by league: no Gigachad strangers in the Basement', () => {
+  const { pickupBand, PICKUP_CAP } = Rules;
+  const [lo, hi] = pickupBand(9.5, 0);
+  assert.equal(hi, PICKUP_CAP[0]); assert.ok(lo < hi);
+  assert.deepEqual(pickupBand(5, 3), [3.5, 6]);
+  Genes.setRng(Rng.create(5).next);
+  for (let i = 0; i < 30; i++) {
+    const [a, b] = pickupBand(9, 0);
+    assert.ok(mogScore(phen(genesInBand(a, b, 0.02, 'f', Genes.looksAt(0))), Genes.looksAt(0)) <= 5.3);
+  }
+});
+
+test('aura farming: levels add +1% per level to every look, capped, and never reach the eggs', () => {
+  const { farmLevel, farmBoost, FARM_LEVELS } = Rules;
+  assert.equal(farmLevel(0), 0); assert.equal(farmLevel(FARM_LEVELS[0]), 1);
+  assert.equal(farmLevel(10000), FARM_LEVELS.length);
+  assert.equal(farmBoost(10000), 0.08);
+  Genes.setRng(Rng.create(9).next);
+  const g = Genes.randomGenes(0.5, 0, 'm'), base = phen(g), boosted = { ...base, farm: 0.05 };
+  const ls = Genes.looksAt(0);
+  assert.ok(mogScore(boosted, ls) > mogScore(base, ls));
+  assert.ok(mogScore(boosted, ls) <= Math.round(mogScore(base, ls) * 1.05 * 10) / 10 + 0.1);
+  for (const id of ls) assert.ok(catScore(boosted, id) <= 10);
+  assert.ok(!('farm' in phen(g)), 'phen of the genes has no farm: eggs start at zero');
+});
+
+test('events and ascension: events are well formed, ascension raises rival bands but stays under 10', () => {
+  for (const e of Rules.EVENTS) assert.ok(e.id && e.name && e.text);
+  const giga = Rules.LEAGUES[Rules.LEAGUES.length - 1];
+  assert.deepEqual(Rules.bandAt(giga, 0), giga.band);
+  const [lo1, hi1] = Rules.bandAt(giga, 1), [lo9, hi9] = Rules.bandAt(giga, 9);
+  assert.ok(lo1 > giga.band[0] && hi1 > giga.band[1]);
+  assert.ok(lo9 <= hi9 && hi9 <= 9.8);
+  // A hungover-judges day makes the focus round count triple.
+  const a = { sex: 'm', jaw: 8, clav: 0, height: 5, hair: 0 }, b = { sex: 'm', jaw: 0, clav: 6, height: 5, hair: 0 };
+  const ls = ['jaw', 'clav', 'height', 'hair'];
+  assert.equal(Rules.judge(a, b, 'jaw', null, null, ls, 3).me, 3);
 });

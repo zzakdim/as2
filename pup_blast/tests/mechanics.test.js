@@ -127,3 +127,51 @@ test('a chased squirrel comes back after the set number of moves', () => {
   assert.strictEqual(back, 6);
   assert.strictEqual(g.board[g.squirrels[0].at], Core.SQUIRREL_COLOR);
 });
+
+test('soap suds: they block placing, warn, then spread next to themselves; popping any resets the clock', () => {
+  const g = Core.createGame(3, { start: [E, E, E, '...u....', E, E, E, E], suds: { every: 3 } });
+  const su = idx(3, 3);
+  assert.strictEqual(g.board[su], Core.SUDS_COLOR);
+  g.tray = [piece(g, 'dot'), null, null];
+  assert.strictEqual(Core.placePiece(g, 0, 3, 3).ok, false, "can't build on suds");
+  const place = (r, c) => { g.tray = [piece(g, 'dot'), null, piece(g, 'dot')]; return Core.placePiece(g, 0, r, c); };
+  place(7, 0);
+  const warn = place(7, 2); // move 2 of 3: the warning
+  assert.ok(warn.hazard.foam >= 0);
+  const spread = place(7, 4); // move 3: they spread where they warned
+  assert.strictEqual(spread.hazard.spread, warn.hazard.foam);
+  assert.strictEqual(g.board[warn.hazard.foam], Core.SUDS_COLOR);
+  assert.strictEqual(Core.countSuds(g), 2);
+  const [a, b] = [Math.floor(spread.hazard.spread / 8), spread.hazard.spread % 8];
+  assert.strictEqual(Math.abs(a - 3) + Math.abs(b - 3), 1, 'next to the first suds');
+  // A line through suds pops them (points) and the clock starts over.
+  place(0, 0);
+  for (let c = 0; c < 8; c++) if (!g.board[idx(3, c)]) g.board[idx(3, c)] = 1;
+  const k = [...Array(8).keys()].find((c) => g.board[idx(3, c)] === 1);
+  g.board[idx(3, k)] = 0;
+  const pop = place(3, k);
+  assert.ok(pop.popped.includes(su));
+  assert.strictEqual(g.suds.timer, 0);
+  assert.ok(pop.points >= Core.SUDS_POINTS);
+});
+
+test('popping the last suds is squeaky clean (+bonus); powers pop suds too', () => {
+  const g = Core.createGame(5, { start: [E, E, E, E, E, E, E, '#######u'], suds: { every: 4 } });
+  g.tray = [piece(g, 'dot'), null, piece(g, 'dot')];
+  g.board[idx(7, 6)] = 0;
+  const res = Core.placePiece(g, 0, 7, 6);
+  assert.ok(res.sparkle, 'all suds gone');
+  assert.ok(res.points >= Core.CLEAN_POINTS + Core.SUDS_POINTS);
+  const h = Core.createGame(5, { start: [E, E, E, '..uu....', E, E, E, E], suds: { every: 4 } });
+  const before = h.score;
+  const pr = Powers.use('dig', h, 3, 3);
+  assert.strictEqual(Core.countSuds(h), 0);
+  assert.ok(pr.sparkle, 'a power that pops the last suds is squeaky clean too');
+  assert.strictEqual(h.score - before, 2 * Core.SUDS_POINTS + Core.CLEAN_POINTS, 'suds points + clean bonus from a power');
+});
+
+test('suds never spread on a move that popped some, and stop once none are left', () => {
+  const g = Core.createGame(8, { start: [E, E, E, E, E, E, E, 'u.......'], suds: { every: 2 } });
+  g.board[idx(7, 0)] = 0; // gone (as if a power popped it)
+  for (let k = 0; k < 6; k++) { g.tray = [piece(g, 'dot'), null, piece(g, 'dot')]; const res = Core.placePiece(g, 0, 0, k); assert.strictEqual(res.hazard.spread, -1); }
+});

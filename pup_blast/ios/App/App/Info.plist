@@ -129,5 +129,16 @@
 		<string>ko</string>
 		<string>pt-BR</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.bonepile.pupblast</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>pupblast</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

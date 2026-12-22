@@ -3,10 +3,10 @@
 A jokey looksmaxxing parody. Breed egg-laying mogglets, hatch their eggs, and send them to mog-offs where judges grade
 them on jaw, clavicles, canthal tilt, height and hair, from Chud to Gigachad (men) and Sub5 to Gigastacy (women).
 
-Audience: general (teens and adults), not the Kids category. Tone rules: mogglets are stylized made-up people in fantasy
-skin colors with small pointed ears, never real faces or real people, and nothing about weight or real body types.
+Audience: general (teens and adults), not the Kids category. Tone rules: mogglets are stylized made-up people in
+realistic-ish skin tones (5 tones from 2 additive genes, never scored: "everyone can mog") with small pointed ears, never real faces or real people, and nothing about weight or real body types.
 
-## How it plays (prototype v0.5)
+## How it plays (prototype v0.9)
 
 - Breed a ♂ and a ♀ (eggs need one of each; related mogglets can't pair). Eggs hatch overnight.
 - 13 looks, all additive genes (the Good Genes fur model): jaw, clavs, height, hair, canthal tilt, skin, eye spacing
@@ -26,6 +26,22 @@ skin colors with small pointed ears, never real faces or real people, and nothin
   Bonesmashing (+1 jaw up to +2, free, 30% botch = -1), Canthoplasty (+1 tilt once, 12 aura, 15% botch), Hair
   transplant in Turkey (+1 hairline up to +2, 10 aura). Gains are acquired (`m.up`), never inherited. Money: Wagecage
   shift (2 aura), Collect betabuxx (PSL minus 3, needs 5+).
+- Hypergamy: each ♀ lays once a day; a ♂ can sire with any number of ♀ the same day.
+- The club (tab): 4 strangers a day (2 per sex, capped by league). Pick a free wingman and an opposite-sex stranger,
+  bet 0/2/5/10 aura (even money), then a straight seeded roll at the odds (the meter just animates it, no player skill). Hit = they join.
+- Aura farming: wins +3, losses +1, pick-ups +2, Aura farming gig +2. Levels at 4/10/18/28/40/55/72/92 give +1% to
+  every look each (max +8%). Stored on the mogglet (`m.farm`), never inherited.
+- Daily events (35% of days, never day 1 or the boss): free swabs, free gym, club night (+15% pick-up odds),
+  hungover judges (focus x3), main character energy (aura farming x2), betabuxx payday (money gigs x2).
+- First-days tips (5, kept in localStorage `mg-tips`, each retires once done). Mogdex (`mg-dex`, across runs):
+  tiers and hairstyles per sex, skin tones, halo and 14 feats. Shop tab has the button.
+- Ascension: after the Gigamog, carry one champion (name, aura farming, gig upgrades) into a new run; rival bands
+  +0.25 per ascension (`bandAt`, capped at 9.8). `node scripts/balance.cjs 30 1 <asc>` (bot has no champion):
+  median day 21 / 33 / 36 / 48 for ascension 0-3, all seeds win.
+- Rename after a mogglet's first win. Family tree on every info card (`S.past` remembers up to 150 who left).
+- Odds (also used by the bot's pick-ups): a stranger of the other sex rolls from 1.5 below to 1 above your mogglet's PSL, capped by
+  league (`PICKUP_CAP`: 5.0 Basement ... 9.0 at the Gigamog). Odds = 50% + 20% per PSL you mog them by, 5-95%.
+  Success adds an unrelated founder. One stranger per mogglet per day (no rerolls).
 - Gear: mewing (+1 jaw, natural), pads/shades/lifts (+1, caught as fraud 1 in 5, caught look scores zero).
 
 ## Files
@@ -42,4 +58,4 @@ npm run balance -- 40    # greedy bot: days to beat the Gigamog over 40 seeds
 npm run build:preview    # dist/mogglets.html, the single-file web preview
 ```
 
-Balance (bot, 40 seeds, 2026-12-16, v0.5, gigs on): every run beats the Gigamog, median day 22 (range 10-39). Numbers are first guesses.
+Balance (bot, 40 seeds, 2026-12-17, v0.7; v0.8 adds no bot changes, gigs, hypergamy and pick-ups on): every run beats the Gigamog, median day 20 (range 8-53). Numbers are first guesses.

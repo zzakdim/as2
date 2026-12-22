@@ -161,17 +161,17 @@ test('every Dog Park line has 0 or at least 4 open cells', () => {
   }
 });
 
-test('Worlds 3-5: 40 valid, tuned levels each, opening in a chain', () => {
+test('Worlds 3-6: 40 valid, tuned levels each, opening in a chain', () => {
   const Tuning = require('../www/js/tuning.js');
-  const expect = { w3: ['Beach', 'w2-10'], w4: ['Snowy Hill', 'w3-10'], w5: ['Autumn Backyard', 'w4-10'] };
+  const expect = { w3: ['Beach', 'w2-10'], w4: ['Snowy Hill', 'w3-10'], w5: ['Autumn Backyard', 'w4-10'], w6: ['Bath Time', 'w5-10'] };
   for (const [id, [name, after]] of Object.entries(expect)) {
     const w = Levels.WORLDS.find((x) => x.id === id);
     assert.strictEqual(w.name, name);
     assert.strictEqual(w.unlockAfter, after);
     assert.strictEqual(w.levels.length, 40);
     for (const l of w.levels) {
-      for (const row of l.start) assert.match(row, /^[.#bCPxoOwimS]{8}$/, `${l.id} row "${row}"`);
-      const g = Core.createGame(1, { start: l.start, helpers: l.helpers, squirrels: l.squirrels, blower: l.blower });
+      for (const row of l.start) assert.match(row, /^[.#bCPxoOwimSu]{8}$/, `${l.id} row "${row}"`);
+      const g = Core.createGame(1, { start: l.start, helpers: l.helpers, squirrels: l.squirrels, blower: l.blower, suds: l.suds });
       const { rows, cols } = Core.fullLines(g.board);
       assert.strictEqual(rows.length + cols.length, 0, `${l.id} starts with a full line`);
       assert.ok(!Core.isGameOver(g), `${l.id} has no legal first move`);
@@ -192,6 +192,11 @@ test('Worlds 3-5: 40 valid, tuned levels each, opening in a chain', () => {
   const w5 = Levels.WORLDS[4];
   assert.ok(w5.levels.every((l) => l.squirrels && l.start.join('').includes('S')));
   assert.deepStrictEqual(w5.levels.filter((l) => l.blower).map((l) => l.n), [20, 40]);
+  // Suds in every Bath Time level (and nowhere else); quicker from 31.
+  const w6 = Levels.WORLDS[5];
+  assert.ok(w6.levels.every((l) => l.suds && l.start.join('').includes('u')));
+  assert.ok(Levels.LEVELS.filter((l) => l.world !== 'w6').every((l) => !l.suds && !l.start.join('').includes('u')));
+  assert.deepStrictEqual(w6.levels.filter((l) => l.suds.every === 3).map((l) => l.n), Array.from({ length: 10 }, (_, k) => 31 + k));
 });
 
 test('every gift pup is a different, real pup: a rare at 20, an epic at 40', () => {
