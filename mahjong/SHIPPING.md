@@ -10,7 +10,7 @@ shipping kit as Pup Blast (`../shipping-kit/README.md`): `npm run ship` builds, 
 | iOS app (landscape, iPhone only), icon, launch screen | `ios/`, art in `store/art/` |
 | Offline build of the game (bundled fonts, online server set) | `npm run build` → `www/` |
 | Ads between rounds (fair rules) and Remove Ads $4.99 | `proto/native.js`, Settings sheet |
-| Store text | `fastlane/metadata/en-US/` |
+| Store text | `fastlane/metadata/<locale>/`: all 50 App Store languages (en-GB/AU/CA copy en-US; every other description says the game itself is in English) |
 | 6 screenshots, iPhone 6.9" landscape 2868x1320 | `store/screenshots/en-US/` (`node scripts/store-shots.mjs` remakes them) |
 | Remove Ads review screenshot | `store/iap/remove-ads.png` |
 | App Review notes (7 answers) | `fastlane/metadata/review_information/notes.txt` (record the video first) |
@@ -38,3 +38,6 @@ shipping kit as Pup Blast (`../shipping-kit/README.md`): `npm run ship` builds, 
   by computer players (the "terms line" guardrail).
 - Ads: none for the first 12 rounds, then at most one interstitial per 4 rounds and 4 minutes, only between rounds.
 - Age: not for under-13s (privacy page), so no kids category.
+
+
+Localized listings: fastlane deliver may not know the 11 locales Apple added in 2026 (bn-BD, gu-IN, kn-IN, ml-IN, mr-IN, or-IN, pa-IN, sl-SI, ta-IN, te-IN, ur-PK). If it refuses them, push those through the ASC API or leave them out. Screenshots are English only for now.
