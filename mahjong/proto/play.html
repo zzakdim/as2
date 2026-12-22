@@ -805,7 +805,7 @@ function onlineTransport(step, target, cb) {
     start(fn) { onView = fn; connect(); },
     act(a) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'act', a })); },
     startFriends() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'start' })); },
-    stop() { closed = true; document.removeEventListener('visibilitychange', vis); if (ws) ws.close(); },
+    stop() { closed = true; document.removeEventListener('visibilitychange', vis); if (ws) { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'bye' })); ws.close(); } },
     drop() { if (ws) ws.close(); }, // tests: simulate a dropped connection
     knobs() { return null; },
   };

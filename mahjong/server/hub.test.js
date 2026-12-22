@@ -94,4 +94,37 @@ t('friend table: waits for the host, strangers are not seated by a timer', () =>
   assert.strictEqual(h.room.seats.filter((x) => x.bot).length, 2, 'bots fill the two empty seats');
   assert.strictEqual(h.room.knobs, null, 'no assist with two real people');
 });
+t('friend table: if the host leaves the lobby, the next friend becomes host; latecomers after Start are turned away', () => {
+  const h = hub(3, 'FGHJK'); const a = sock(), b = sock(), c = sock(), late = sock();
+  h.join(a, { name: 'Host', token: 'h' }); h.join(b, { name: 'Pal', token: 'p' }); h.join(c, { name: 'Bo', token: 'b' });
+  h.leave(a);
+  assert.strictEqual(b.last('lobby').host, true); assert.strictEqual(b.last('lobby').players.length, 2);
+  h.message(b, JSON.stringify({ t: 'start' }));
+  assert.ok(h.started);
+  assert.strictEqual(h.join(late, { name: 'Late', token: 'l' }), null); assert.ok(late.closed);
+  assert.strictEqual(late.last('full').t, 'full');
+});
+t('a dropped player does not hold the table up: their turns time out fast', () => {
+  const h = hub(2); const a = sock(), b = sock();
+  h.join(a, { name: 'A', token: 'a' }); h.join(b, { name: 'B', token: 'b' });
+  h.advance(FILL_MS + 10);
+  // let play run to a's turn, then drop a
+  for (let i = 0; i < 400 && !(h.room.s.phase === 'turn' && h.room.s.turn === 0); i++) h.advance(500);
+  assert.ok(h.room.s.phase === 'turn' && h.room.s.turn === 0);
+  const moves = h.room.s.moves;
+  h.leave(a);
+  h.advance(3000);
+  assert.ok(h.room.s.moves > moves, 'a quick timeout threw for them');
+  assert.ok(!h.room.seats[0].bot, 'still their seat during the grace period');
+});
+t('tapping Leave hands the seat to a bot at once', () => {
+  const h = hub(2); const a = sock(), b = sock();
+  h.join(a, { name: 'A', token: 'a' }); h.join(b, { name: 'B', token: 'b' });
+  h.advance(FILL_MS + 10);
+  h.message(a, JSON.stringify({ t: 'bye' }));
+  assert.ok(h.room.seats[0].bot);
+  const back = sock(); h.join(back, { name: 'A', token: 'a' });
+  assert.ok(!h.room.seats[0].bot, 'coming back still works');
+  assert.strictEqual(back.last('view').v.you, 0);
+});
 console.log(n + ' hub tests passed');
