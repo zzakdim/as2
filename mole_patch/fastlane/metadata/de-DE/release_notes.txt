@@ -2,3 +2,4 @@ Neu in Mole Patch:
 
 • Maulwurfhüte: Schaffe alle Level eines Gartens und gewinne seinen Hut, neun zum Sammeln
 • Werbung entfernen: Ein Kauf entfernt die Werbung zwischen Leveln und macht weitere Tipps kostenlos
+• Wöchentlicher Profi-Garten: jede Woche ein großes 10×10-Rätsel, schwerer als jedes Level (ab Level 30)

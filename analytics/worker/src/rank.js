@@ -15,16 +15,19 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 // Which boards each game may use. lower: a lower score is better (a time). min/max: what a real score can be.
 // dated: the board name ends in a day (daily:YYYY-MM-DD), which must be today give or take a day, since a
 // player's local date can be a day off UTC; dated boards are deleted after KEEP_DAILY_DAYS.
+// dated 'week': the day is the Monday that starts the board's week (weekly:YYYY-MM-DD), again give or take a day.
 export const BOARDS = {
   molepatch: {
     daily: { lower: true, min: 3, max: 6 * 3600, dated: true },  // Daily Patch solve time, seconds
     levels: { lower: false, min: 1, max: 1000 },                 // levels cleared
+    weekly: { lower: true, min: 10, max: 24 * 3600, dated: 'week' }, // Weekly Hard Garden time; the day is that week's Monday
   },
 };
 export const MIN_PLAYERS = 10;
 export const KEEP_DAILY_DAYS = 45;
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+const mondayOf = (ms) => { const d = new Date(ms); return dayOf(ms - ((d.getUTCDay() + 6) % 7) * 86400000); };
 
 // Returns { app, board, user, score, test, rule } or { error }.
 export function checkScore(body, apps, now) {
@@ -38,7 +41,7 @@ export function checkScore(body, apps, now) {
   if (!rule || more !== undefined) return { error: 'unknown board' };
   if (rule.dated) {
     if (!DAY_RE.test(day || '')) return { error: 'unknown board' };
-    const near = [-1, 0, 1].map((d) => dayOf(now + d * 86400000));
+    const near = [-1, 0, 1].map((d) => (rule.dated === 'week' ? mondayOf : dayOf)(now + d * 86400000));
     if (!near.includes(day)) return { error: 'closed board' };
   } else if (day !== undefined) return { error: 'unknown board' };
   const score = body.score;

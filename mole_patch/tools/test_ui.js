@@ -6,7 +6,7 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
 (async () => {
   const b = await chromium.launch();
   const HATS = ["sprout", "straw", "apple", "miner", "acorn", "clover", "nightcap", "wreath", "crown"];
-  const open = async ({ size = "phone", dark = false, cleared = 34, settings, scale = 1, hatsSeen = HATS, extra = {} } = {}) => {
+  const open = async ({ size = "phone", dark = false, cleared = 34, settings, scale = 1, hatsSeen = HATS, extra = {}, query = "" } = {}) => {
     const ctx = await b.newContext({ viewport: { width: SIZES[size][0], height: SIZES[size][1] }, deviceScaleFactor: scale, colorScheme: dark ? "dark" : "light", reducedMotion: "reduce" });
     await ctx.route(/^https?:/, r => r.abort()); // nothing reaches the analytics server
     const p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
@@ -16,7 +16,7 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
       const best = {}; for (let l = 1; l <= cleared; l++) best[l] = l % 4 === 3 ? 2 : 3;
       localStorage.setItem(KEY, JSON.stringify({ best, hatsSeen, ...extra, ...(settings ? { settings } : {}) }));
     }, [KEY, cleared, settings, hatsSeen, extra]);
-    await p.goto(url); await p.waitForTimeout(250); return p;
+    await p.goto(url + query); await p.waitForTimeout(250); return p;
   };
   const shot = async (p, name) => { if (out) { await p.waitForTimeout(250); await p.screenshot({ path: path.join(out, name + ".png") }); } };
   const isGarden = p => p.evaluate(() => document.documentElement.classList.contains("garden"));
@@ -65,6 +65,35 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     await done(p);
     const q = await open({ cleared: 70, hatsSeen: [] }); // an existing player: one card for all earned hats
     await q.locator("#gift").waitFor({ timeout: 4000 }); assert.match(await q.textContent("#giftText"), /4 hats/); await done(q);
+  }]);
+  jobs.push(["the Weekly Hard Garden opens after level 30 and records the week's time", async () => {
+    const q = await open({ cleared: 29 }); assert.ok(await q.locator("#weekly").isHidden(), "hidden before level 30"); await done(q);
+    const p = await open({ cleared: 30 });
+    assert.ok(await p.locator("#weekly").isVisible()); assert.match(await p.textContent("#weeklySub"), /10×10 · (\d days left|last day)/);
+    await p.click("#weekly"); await p.waitForTimeout(200);
+    assert.equal(await p.locator(".cell").count(), 100); assert.equal(await p.textContent("#toLevels"), "‹ Home");
+    for (let i = 0; i < 400 && !(await p.evaluate(() => window.__state().S.over)); i++) {
+      await p.evaluate(() => { window.__state().S.freeHints = 1; document.getElementById("tHint").click(); });
+      if (/Double-tap/.test(await p.textContent("#status"))) await p.locator(".cell.hint").first().dblclick();
+    }
+    await p.locator("#overlay").waitFor({ timeout: 5000 }); await shot(p, "weekly-win");
+    assert.match(await p.textContent("#overlay"), /Hard Garden cleared!/);
+    const week = await p.evaluate(KEY => JSON.parse(localStorage.getItem(KEY)).weekly, KEY), keys = Object.keys(week);
+    assert.equal(keys.length, 1); assert.equal(new Date(keys[0] + "T12:00:00").getDay(), 1, "keyed by Monday");
+    await p.click("#overlay button:has-text('Home')"); await p.waitForTimeout(200);
+    assert.match(await p.textContent("#weeklySub"), /Solved in/);
+    await done(p);
+  }]);
+  jobs.push(["the age screen is asked once and keeps only under-13 or not", async () => {
+    const p = await open({ query: "?age" });
+    await p.locator("#age").waitFor(); assert.ok(await p.locator("#ageDone").isDisabled());
+    await shot(p, "age");
+    const y = new Date().getFullYear();
+    await p.selectOption("#ageYear", String(y - 10)); await p.click("#ageDone");
+    assert.ok(await p.locator("#age").isHidden());
+    const saved = await p.evaluate(KEY => JSON.parse(localStorage.getItem(KEY)), KEY);
+    assert.equal(saved.ageChild, true); assert.ok(!JSON.stringify(saved).includes(String(y - 10)), "the year is not kept");
+    await done(p);
   }]);
   jobs.push(["Remove Ads makes extra hints free and hides the AD badges", async () => {
     const p = await open({ cleared: 20, extra: { noAds: true } });

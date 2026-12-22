@@ -2,3 +2,4 @@ Nytt i Mole Patch:
 
 • Mullvadshattar: klara alla nivåer i en trädgård och vinn dess hatt, nio att samla
 • Ta bort reklam: ett köp tar bort reklam mellan nivåer och gör extra ledtrådar gratis
+• Veckans svåra trädgård: ett stort 10×10-pussel varje vecka, svårare än alla nivåer (öppnas efter nivå 30)

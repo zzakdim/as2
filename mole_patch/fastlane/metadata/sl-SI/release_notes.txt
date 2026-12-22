@@ -2,3 +2,4 @@ Novosti v Mole Patch:
 
 • Krtovi klobuki: reši vse stopnje v vrtu in osvoji njegov klobuk, devet za zbiranje
 • Brez oglasov: en nakup odstrani oglase med stopnjami, dodatni namigi pa so brezplačni
+• Tedenski težki vrt: vsak teden velika uganka 10×10, težja od katere koli stopnje (odpre se po stopnji 30)

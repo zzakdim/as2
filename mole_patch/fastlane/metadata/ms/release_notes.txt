@@ -2,3 +2,4 @@ Baharu dalam Mole Patch:
 
 • Topi tikus mondok: selesaikan semua tahap dalam taman untuk dapatkan topinya, sembilan untuk dikumpul
 • Buang Iklan: sekali bayar, iklan antara tahap hilang dan petunjuk tambahan percuma
+• Taman Sukar Mingguan: satu teka-teki besar 10×10 setiap minggu, lebih sukar daripada mana-mana tahap (dibuka selepas tahap 30)

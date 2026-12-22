@@ -2,3 +2,4 @@ Nouveautés de Mole Patch :
 
 • Chapeaux de taupe : termine tous les niveaux d’un jardin pour gagner son chapeau, neuf à collectionner
 • Retirer les pubs : un seul achat supprime les pubs entre les niveaux et rend les indices supplémentaires gratuits
+• Jardin difficile de la semaine : un grand casse-tête 10×10 chaque semaine, plus dur que tous les niveaux (débloqué après le niveau 30)
