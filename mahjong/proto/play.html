@@ -185,6 +185,9 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .sheet .sub { margin: 0 0 12px; color: #5a5f6b; font-weight: 700; }
 .winhand { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; --tw: 32px; margin-bottom: 10px; }
 .winhand .grp { display: flex; gap: 2px; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2s cubic-bezier(.3,.6,.6,1) forwards; }
+@keyframes fall { to { transform: translate(var(--dx), calc(var(--vh) * 110)) rotate(var(--r)); } }
 .winhand .tile { animation: reveal .42s cubic-bezier(.3,1.4,.5,1) backwards; animation-delay: calc(var(--i, 0) * 55ms + 150ms); }
 @keyframes reveal { from { transform: rotateY(90deg) translateY(10px); opacity: 0; } }
 .winhand .tile.won { animation-name: reveal, glow; animation-duration: .42s, 1.2s; animation-iteration-count: 1, 2; }
@@ -539,7 +542,8 @@ function renderLadder() {
   }
   const total = LADDER.reduce((a, i) => a + (sv.wins[i] || 0), 0);
   const open = LADDER.filter((i) => i <= sv.unlocked).length;
-  $('mstats').textContent = `${open} of ${LADDER.length} tables open · ${total} win${total === 1 ? '' : 's'}`;
+  const st = liveStreak(sv);
+  $('mstats').textContent = `${open} of ${LADDER.length} tables open · ${total} win${total === 1 ? '' : 's'}` + (st >= 2 ? ` · 🔥 ${st}-day streak` : '');
   $('menuPlay').textContent = `Play Table ${tableNo(up)} · ${MJ.STEPS[up].name}`;
   $('menuPlay').onclick = () => findTable(up);
 }
@@ -1112,6 +1116,37 @@ function groupsFor(v, p) {
   const d = ds[0];
   return d.sets.map((x) => (x.type === 'chow' ? [x.k, x.k + 1, x.k + 2] : [x.k, x.k, x.k])).concat([[d.pair, d.pair]]);
 }
+// Days in a row with at least one win (local dates). Returns true when today's first win extends it.
+const dayKey = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+function bumpStreak(sv) {
+  const now = new Date(), today = dayKey(now), y = new Date(now); y.setDate(now.getDate() - 1);
+  if (sv.winDay === today) return false;
+  sv.streak = sv.winDay === dayKey(y) ? (sv.streak || 0) + 1 : 1;
+  sv.bestStreak = Math.max(sv.bestStreak || 0, sv.streak);
+  sv.winDay = today;
+  return true;
+}
+function liveStreak(sv) {
+  const now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+  return sv.winDay === dayKey(now) || sv.winDay === dayKey(y) ? sv.streak || 0 : 0;
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('fast')) return;
+  const colors = ['#f2b636', '#e2674f', '#5b8fd9', '#6aa86b', '#fff4dc', '#c9607e'];
+  const box = document.createElement('div'); box.className = 'confetti';
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('i');
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = Math.random() * 0.5 + 's';
+    c.style.animationDuration = 1.6 + Math.random() * 1.4 + 's';
+    c.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    box.appendChild(c);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 3600);
+}
 function showResult(v) {
   if (v.phase !== 'over') return;
   const r = v.result;
@@ -1123,8 +1158,12 @@ function showResult(v) {
   const hist = sv.history[step];
   if (hist && hist.length > 20) hist.splice(0, hist.length - 20); // trimmed in place: the local table holds this array
   let prog = '';
+  let streakUp = false;
   if (r.winner === v.you) {
     sv.wins[step] = (sv.wins[step] || 0) + 1;
+    streakUp = bumpStreak(sv);
+    MJNative.askForRating(sv, totalWins(sv));
+    confetti();
     const nl = lookUnlockedBy(totalWins(sv) - 1, totalWins(sv));
     if (nl) toast(`New table look unlocked: ${nl.name}. Try it in Settings ⚙︎`);
     if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; }
@@ -1143,6 +1182,7 @@ function showResult(v) {
     if (r.items && r.items.length) html += '<div class="fanlist">' + r.items.map((x) => `<span>${escapeHTML(x[0])}</span><span class="f">${x[1]} fan</span>`).join('') + `<span><b>Total</b></span><span class="f"><b>${r.fan} fan</b></span></div>`;
   }
   html += '<div class="scores">' + v.players.map((pl, i) => { const d = r.pay ? r.pay[i] : 0; return `<span>${escapeHTML(i === v.you ? 'You' : pl.name)} <span class="d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + -d : '±0'}</span></span>`; }).join('') + '</div>';
+  if (streakUp && sv.streak >= 2) html += `<div class="prog">🔥 ${sv.streak}-day win streak! Win a round tomorrow to keep it going.</div>`;
   if (prog) html += `<div class="prog">${prog}</div>`;
   html += `<div class="row2"><button class="ghost" id="resLeave">Leave table</button><button class="big" id="resNext">Next round</button></div>`;
   box.innerHTML = html;

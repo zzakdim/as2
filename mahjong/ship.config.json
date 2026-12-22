@@ -23,17 +23,28 @@
     "statusBar": "light",
     "launchBackground": "#17544a",
     "gameCenter": false,
-    "swiftFiles": [],
+    "swiftFiles": [
+      "native/ios/ReviewPlugin.swift",
+      "native/ios/AppViewController.swift"
+    ],
     "admobAppId": "ca-app-pub-3940256099942544~1458002511",
     "skadnetworkFile": "native/ios/skadnetwork-items.plist.xml",
-    "languages": ["en"]
+    "languages": [
+      "en"
+    ],
+    "rootViewController": "AppViewController"
   },
   "privacy": {
     "tracking": false,
     "trackingDomains": [],
     "collected": [],
     "apis": [
-      { "type": "UserDefaults", "reasons": ["CA92.1"] }
+      {
+        "type": "UserDefaults",
+        "reasons": [
+          "CA92.1"
+        ]
+      }
     ]
   },
   "iaps": {
@@ -45,7 +56,12 @@
         "ref": "Remove Ads",
         "type": "NON_CONSUMABLE",
         "price": "4.99",
-        "names": { "en-US": ["Remove Ads", "No more ads between rounds"] }
+        "names": {
+          "en-US": [
+            "Remove Ads",
+            "No more ads between rounds"
+          ]
+        }
       }
     ]
   }

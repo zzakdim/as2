@@ -117,7 +117,14 @@
     },
   };
 
+  // Apple's rating prompt, after a player's 3rd, 10th and 25th win (iOS itself shows it at most 3 times a year).
+  const RATE_AT = [3, 10, 25];
+  function askForRating(sv, wins) {
+    if (!P.Review || !RATE_AT.includes(wins) || (sv.ratedAt || []).includes(wins)) return;
+    sv.ratedAt = (sv.ratedAt || []).concat(wins);
+    setTimeout(() => P.Review.request().catch(() => {}), 1800);
+  }
   const haptic = (style) => { if (P.Haptics && P.Haptics.impact) P.Haptics.impact({ style: style || 'LIGHT' }).catch(() => {}); };
 
-  root.MJNative = { isNative, SaveMirror, Ads, Store, haptic, PRODUCT, RULES, AD_CONFIG };
+  root.MJNative = { isNative, SaveMirror, Ads, Store, haptic, askForRating, PRODUCT, RULES, AD_CONFIG };
 })(typeof window !== 'undefined' ? window : globalThis);
