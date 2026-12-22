@@ -9,18 +9,21 @@ const E = require('./engine');
 const { CHAPTERS } = require('./decks');
 
 const LEVELS_PER_CHAPTER = 10;
+// The difficulty curve spans the first 80 levels (1.0's pack), so adding trips never changes a level
+// players already have. Levels past 80 repeat the last trip's curve (top difficulty, same breathers).
+const CURVE_LEVELS = 80;
 const SEEDS_PER_LEVEL = 40;
 
 const { spec, pickCats, pickWords, bestDeal } = require('./levelgen');
 
 function build({ plan = false } = {}) {
-  const n = CHAPTERS.length * LEVELS_PER_CHAPTER;
+  const n = CHAPTERS.length * LEVELS_PER_CHAPTER; // total levels in the pack
   const levels = [];
   CHAPTERS.forEach((ch, chi) => {
     const used = {};
     for (let k = 0; k < LEVELS_PER_CHAPTER; k++) {
       const i = chi * LEVELS_PER_CHAPTER + k;
-      const sp = spec(i, n);
+      const sp = i < CURVE_LEVELS ? spec(i, CURVE_LEVELS) : spec(CURVE_LEVELS - 10 + (i % 10), CURVE_LEVELS);
       if (plan) { console.log(i + 1, ch.id, JSON.stringify(sp)); continue; }
       const rng = E.rngFrom(1000 + i * 7919);
       const chosen = pickWords(pickCats(ch, sp.cats, used, rng, i + 1), sp.sizes, rng, i + 1);
