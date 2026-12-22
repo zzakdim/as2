@@ -1,4 +1,5 @@
-// Magic Boba — procedural audio. Every sound is synthesised live with Web Audio (no files).
+// Magic Boba — procedural audio. Synthesised live with Web Audio, except the big moments (cup complete, order
+// served, tips, level win) and the wrong move, which come from sounds.js (the "Lo-fi café" set, also F major).
 //
 // Design notes (why it sounds the way it does):
 //  * One musical key. All tonal SFX snap to F-major pentatonic (F G A C D), the same key as the
@@ -148,6 +149,13 @@
     vibrate(p);
   };
   const ready = () => ctx && ctx.state === 'running';
+  // A sound from sounds.js; false when it isn't there or not decoded yet, and then the synth version below plays.
+  const recorded = root.SOUND_DATA && root.SoundBox ? root.SOUND_DATA.fx : null;
+  if (recorded) root.SoundBox.decode(recorded).catch(() => {});
+  function sample(name, rate = 1, t = 0) {
+    if (!recorded || !recorded.buf || !recorded.at[name]) return false;
+    root.SoundBox.shot(ctx, sfx, recorded, name, { rate, at: t }); return true;
+  }
 
   // ---- ambience: rain -------------------------------------------------------------------
   let rainWanted = false;
@@ -278,6 +286,7 @@
       haptic('complete', [20, 40, 30]);
       if (!ready()) return;
       duck(0.4, 0.4);
+      if (sample('complete', hz(Math.min(streak, 6)) / hz(0))) return;
       // cork/lid pop
       noise({ dur: 0.03, g: 0.25, type: 'bandpass', f: 1800, Q: 0.8 });
       tone({ f: 760, f2: 240, glide: 0.06, a: 0.002, dur: 0.08, g: 0.25, rev: 0.05 });
@@ -291,6 +300,7 @@
       haptic('serve', [15, 30, 15, 30, 40]);
       if (!ready()) return;
       duck(0.35, 0.6);
+      if (sample('serve', hz(Math.min(streak, 5)) / hz(0))) return;
       noise({ dur: 0.03, g: 0.2, type: 'bandpass', f: 1600, Q: 0.8 });
       const s = 12 + Math.min(streak, 8) * 2;
       bell(hz(s), 0.05, 0.2, 1.2);
@@ -303,7 +313,7 @@
 
     invalid() {
       haptic('invalid', 30);
-      if (!ready()) return;
+      if (!ready() || sample('wrong')) return;
       tone({ f: 150, f2: 95, glide: 0.1, a: 0.004, dur: 0.14, g: 0.17, rev: 0 });
       tone({ f: 118, f2: 80, glide: 0.1, t: 0.09, a: 0.004, dur: 0.14, g: 0.11, rev: 0 });
     },
@@ -340,6 +350,7 @@
       haptic('win', [30, 60, 30, 60, 80]);
       if (!ready()) return;
       duck(0.25, 2.2);
+      if (sample('win')) return;
       const chord = [0, 2, 3, 5, 7, 8, 10]; // F A C F A C F (scale steps)
       chord.forEach((d, i) => tone({ f: hz(5 + d), t: i * 0.06, type: 'triangle', a: 0.005, dur: 0.9, g: 0.17, rev: 0.5 }));
       chord.forEach((d, i) => bell(hz(10 + d), i * 0.06, 0.07, 0.8));
@@ -361,6 +372,11 @@
       if (!ready()) return;
       tone({ f: hz(15 + Math.min(i, 12)) * 2, a: 0.001, dur: 0.06, g: 0.05, rev: 0.1 });
       tone({ f: hz(15 + Math.min(i, 12)) * 3, a: 0.001, dur: 0.04, g: 0.02, rev: 0.1 });
+    },
+
+    tips() { // a customer's tip lands in the jar
+      if (!ready() || sample('tips')) return;
+      S.coin(12);
     },
 
     golden() { // rare golden tip: the jackpot sound
