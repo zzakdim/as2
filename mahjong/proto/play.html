@@ -86,7 +86,9 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .step.next .badge { background: var(--gold); box-shadow: 0 0 0 5px rgba(242,182,54,.35), 0 4px 0 rgba(0,0,0,.25); animation: pulse 1.6s ease-in-out infinite; }
 .step.next .tag { background: var(--gold); color: var(--ink); }
 .step.locked { cursor: default; }
-.step.locked > * { opacity: .5; }
+.step.locked > * { opacity: .78; }
+.step.locked .eg { filter: saturate(.5); }
+.step.locked .badge { opacity: .6; }
 .step.locked .badge { background: rgba(255,244,220,.35); font-size: 22px; }
 /* ---------- throw drills ---------- */
 #drills { overflow-y: auto; flex-direction: column; padding: calc(14px + var(--st)) calc(18px + var(--sr)) calc(16px + var(--sb)) calc(18px + var(--sl)); }
@@ -97,7 +99,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .drdots span.good { background: #6ad08a; } .drdots span.ok { background: var(--gold); } .drdots span.bad { background: var(--coral); }
 .drq { text-align: center; font-weight: 800; font-size: 17px; margin: calc(var(--vh) * 3) 0 8px; }
 .drmelds { display: flex; justify-content: center; gap: 8px; --tw: 30px; min-height: 0; }
-.drhand { display: flex; justify-content: center; gap: 3px; --tw: min(44px, calc((var(--vw) * 90 - 60px) / 14)); margin: 10px 0 12px; flex-wrap: nowrap; }
+.drhand { display: flex; justify-content: center; gap: 3px; --tw: min(54px, calc((var(--vw) * 90 - 60px) / 14)); margin: 10px 0 12px; flex-wrap: nowrap; }
 .drhand .tile { cursor: pointer; }
 .drhand .tile:active { transform: translateY(-6px); }
 .drhand .tile.dr-best { box-shadow: 0 0 0 3px var(--gold), 0 4px 0 var(--jade); transform: translateY(-8px); }
@@ -178,26 +180,28 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .player .row { display: flex; gap: 2px; align-items: flex-end; }
 .player .melds { display: flex; gap: 6px; }
 .meld { display: flex; gap: 1px; }
-.p-top { top: calc(6px + var(--st)); left: 50%; transform: translateX(-50%); }
+.p-top { top: calc(6px + var(--st)); left: 50%; transform: translateX(-50%); width: max-content; }
 .p-left { left: calc(10px + var(--sl)); top: 34%; flex-direction: column; align-items: flex-start; }
 .p-right { right: calc(10px + var(--sr)); top: 34%; flex-direction: column; align-items: flex-end; }
 .p-left .who, .p-right .who { display: flex; gap: 8px; align-items: center; }
 .p-right .who { flex-direction: row-reverse; text-align: right; }
-.p-left .melds, .p-right .melds { flex-direction: column; gap: 3px; }
+.p-left .melds, .p-right .melds { flex-wrap: wrap; gap: 3px 5px; max-width: 150px; }
+.p-right .melds { justify-content: flex-end; }
+.player .melds.xs { --tw: 22px; }
 .backs { display: flex; gap: 1px; flex-wrap: wrap; max-width: 200px; }
 .p-left .backs, .p-right .backs { max-width: 112px; }
 .p-right .backs { justify-content: flex-end; }
 .backs .tile { --tw: 12px; border-radius: 2px; }
 .flowers { display: flex; gap: 1px; }
 
-.center { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(440px, calc(var(--vw) * 56)); height: min(210px, calc(var(--vh) * 46)); z-index: 2; }
-.pond { position: absolute; display: flex; flex-wrap: wrap; gap: 2px; align-content: flex-start; --tw: 22px; }
+.center { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(500px, calc(var(--vw) * 60)); height: min(236px, calc(var(--vh) * 50)); z-index: 2; }
+.pond { position: absolute; display: flex; flex-wrap: wrap; gap: 2px; align-content: flex-start; --tw: var(--pw, 26px); }
 .pond .tile { box-shadow: 0 2px 0 var(--jade), 0 3px 3px rgba(0,0,0,.25); }
-.pond-b { left: 18%; right: 18%; bottom: 0; height: 30%; align-content: flex-end; justify-content: center; }
-.pond-t { left: 18%; right: 18%; top: 0; height: 30%; justify-content: center; }
-.pond-l { left: 0; top: 0; bottom: 0; width: 17%; align-content: center; }
-.pond-r { right: 0; top: 0; bottom: 0; width: 17%; justify-content: flex-end; align-content: center; }
-.pond .tile.lastd { --tw: 30px; animation: drop .3s cubic-bezier(.3,1.5,.5,1); box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade), 0 6px 8px rgba(0,0,0,.35); z-index: 2; }
+.pond-b { left: 22%; right: 22%; bottom: 0; height: 30%; align-content: flex-end; justify-content: center; }
+.pond-t { left: 22%; right: 22%; top: 0; height: 30%; justify-content: center; }
+.pond-l { left: 0; top: 0; bottom: 0; width: 21%; align-content: center; }
+.pond-r { right: 0; top: 0; bottom: 0; width: 21%; justify-content: flex-end; align-content: center; }
+.pond .tile.lastd { --tw: calc(var(--pw, 26px) * 1.3); animation: drop .3s cubic-bezier(.3,1.5,.5,1); box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade), 0 6px 8px rgba(0,0,0,.35); z-index: 2; }
 @keyframes drop { from { transform: translateY(-22px) scale(1.4); opacity: .3; } }
 .hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font-weight: 800; font-size: 12px; opacity: .85; line-height: 1.3; }
 .clock { position: absolute; left: calc(50% + 92px); top: 50%; transform: translateY(-50%); font-family: var(--display); font-weight: 600; font-size: 16px; padding: 3px 12px; border-radius: 14px; background: rgba(0,0,0,.28); color: var(--cream); z-index: 2; }
@@ -228,13 +232,14 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .act .ct .tile { box-shadow: 0 1px 0 var(--jade); }
 @keyframes pulse { 50% { transform: scale(1.06); } }
 
-.callout { position: absolute; z-index: 8; font-family: var(--display); font-weight: 700; font-size: 34px; color: var(--gold); text-shadow: 0 3px 0 #7a4f08, 0 0 18px rgba(0,0,0,.5); pointer-events: none; animation: callout 1.1s ease-out forwards; transform: translate(-50%, -50%); }
+.callout { position: absolute; z-index: 6; font-family: var(--display); font-weight: 700; font-size: 34px; color: var(--gold); text-shadow: 0 3px 0 #7a4f08, 0 0 18px rgba(0,0,0,.5); pointer-events: none; animation: callout 1.1s ease-out forwards; transform: translate(-50%, -50%); }
 @keyframes callout { 0% { opacity: 0; scale: .5; } 15% { opacity: 1; scale: 1.15; } 30% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: 0 -20px; } }
 
 /* ---------- result ---------- */
 .sheetbg { position: fixed; inset: 0; background: rgba(8,24,20,.55); display: none; align-items: center; justify-content: center; z-index: 20; }
 .sheetbg.show { display: flex; }
 .sheet { background: var(--cream); color: var(--ink); border-radius: 22px; padding: 18px 22px 18px; width: min(620px, calc(var(--vw) * 92)); max-height: calc(var(--vh) * 92); overflow-y: auto; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); animation: popin .35s cubic-bezier(.3,1.4,.5,1); }
+.sheetx { position: sticky; top: 0; float: right; z-index: 3; width: 38px; height: 38px; margin: -6px -8px 0 8px; border-radius: 50%; background: rgba(43,36,22,.1); color: var(--ink); font-size: 17px; font-weight: 800; }
 .sheet h2 { font-family: var(--display); font-weight: 600; font-size: 28px; margin: 0 0 4px; }
 .sheet .sub { margin: 0 0 12px; color: #5a5f6b; font-weight: 700; }
 .winhand { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; --tw: 32px; margin-bottom: 10px; }
@@ -684,6 +689,7 @@ function settingsSheet() {
   $('setName').addEventListener('change', saveName);
   // a new language redraws every screen, so reload into the menu with it
   $('setLang').addEventListener('change', () => { saveName(); sv.lang = $('setLang').value; Save.put(); Stats.track('language', { lang: sv.lang }); location.reload(); });
+  sheetX(box, 'setDone');
   $('setDone').addEventListener('click', () => { saveName(); $('resultBg').classList.remove('show'); box.className = 'sheet'; refreshMenu(); });
 }
 
@@ -732,6 +738,13 @@ const SHOP_SOON = {
   wins: { h: 'Win screens', items: [['classic', 'Gold Burst', 1, '✨'], ['fireworks', 'Fireworks', 0, '🎆'], ['dragon', 'Golden Dragon', 0, '🐉'], ['lanterns', 'Lantern Rain', 0, '🏮']] },
   calls: { h: 'Pong & Mahjong calls', items: [['classic', 'Tile Clack', 1, '🀄'], ['bell', 'Tea House Bell', 0, '🔔'], ['gong', 'Big Gong', 0, '🥁'], ['voice', 'Table Voices', 0, '🗣️']] },
 };
+// A close button that stays at the top while a long sheet scrolls, so Done is never out of reach.
+function sheetX(box, doneId) {
+  const x = document.createElement('button'); x.className = 'sheetx'; x.textContent = '✕'; x.setAttribute('aria-label', MJI18N.t('Done'));
+  x.addEventListener('click', () => $(doneId).click());
+  box.prepend(x);
+}
+
 function shopSheet() {
   const sv = Save.get();
   const tw = totalWins(sv);
@@ -760,6 +773,7 @@ function shopSheet() {
   });
   for (const b of box.querySelectorAll('[data-soon]')) b.addEventListener('click', () => { if (b.dataset.soon) toast(`${b.dataset.soon} is coming soon.`); });
   Stats.track('shop_open');
+  sheetX(box, 'shopDone');
   $('shopDone').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
 }
 
@@ -1283,8 +1297,10 @@ function callout(p, text) {
   const el = unzoom($(posOf(v, p)).getBoundingClientRect());
   const c = document.createElement('div');
   c.className = 'callout'; c.textContent = text;
-  c.style.left = Math.min(W() - 90, Math.max(90, el.left + el.width / 2)) + 'px';
-  c.style.top = Math.max(50, el.top + (posOf(v, p) === 'p0' ? -30 : el.height + 24)) + 'px';
+  // Side players shout beside their name, toward the middle, so the shout never lands on the action buttons.
+  const pos = posOf(v, p), cx = pos === 'p3' ? el.left + 170 : pos === 'p1' ? el.left + el.width - 170 : el.left + el.width / 2;
+  c.style.left = Math.min(W() - 90, Math.max(90, cx)) + 'px';
+  c.style.top = Math.max(50, pos === 'p0' ? el.top - 30 : pos === 'p2' ? el.top + el.height + 24 : el.top + 26) + 'px';
   document.body.appendChild(c);
   setTimeout(() => c.remove(), 1200);
   if (text === 'Mahjong!') { Sound.chime(); MJNative.haptic('HEAVY'); } else Sound.clack(0.7);
@@ -1330,6 +1346,7 @@ function render() {
       box.appendChild(tileEl(k, isLast ? 'lastd' : ''));
     });
   }
+  fitPonds();
   $('hub').innerHTML = `<b>${MJ.WIND_NAMES[v.roundWind]} round</b>${v.wall} tiles left`;
   // my melds
   const mm = $('myMelds'); mm.innerHTML = '';
@@ -1339,6 +1356,20 @@ function render() {
   renderActions(v);
   renderCoach(v);
   if (DEV) renderDev(v);
+}
+
+// Discards start big and shrink only as far as needed to stay inside their area, so late rounds never spill over the players.
+function fitPonds() {
+  const boxes = [0, 1, 2, 3].map((i) => $('d' + i));
+  let pw = 30;
+  for (const box of boxes) {
+    for (let tw = pw; tw >= 15; tw--) {
+      box.style.setProperty('--pw', tw + 'px');
+      if (box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1) { pw = tw; break; }
+      pw = tw;
+    }
+  }
+  boxes.forEach((box) => box.style.setProperty('--pw', pw + 'px'));
 }
 
 function sizeTiles(v) {
