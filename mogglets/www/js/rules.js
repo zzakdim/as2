@@ -37,11 +37,23 @@
     { id: 'smash', kind: 'up', name: 'Bonesmashing', look: 'jaw', cost: 0, cap: 2, botch: 0.3, text: 'Hammer to the jaw. +1 Jaw (up to +2), but 3 in 10 go wrong: -1.' },
     { id: 'cantho', kind: 'up', name: 'Canthoplasty', look: 'eyes', cost: 12, cap: 1, botch: 0.15, text: '+1 canthal tilt, once. 15% botch rate. Past the ★ it\'s alien eyes.' },
     { id: 'turkey', kind: 'up', name: 'Hair transplant in Turkey', look: 'hairline', cost: 10, cap: 2, botch: 0, text: '+1 Hairline (up to +2). Norwood reversal arc.' },
+    { id: 'pickup', kind: 'pickup', name: 'Shoot your shot', text: 'Go out and try to pick up a stranger. The lower they rate next to you, the better your odds. Needs nest room.' },
     { id: 'wage', kind: 'pay', name: 'Wagecage shift', pay: 2, text: 'Anyone can do it. 2 aura. The cage is the cage.' },
     { id: 'buxx', kind: 'pay', name: 'Collect betabuxx', min: 5, text: 'Simps pay for the face. Aura = PSL minus 3, rounded down. Needs 5+ PSL.' },
   ];
   const GIGS_BY = Object.fromEntries(GIGS.map((g) => [g.id, g]));
   const buxxPay = (psl) => (psl >= 5 ? Math.floor(psl) - 3 : 0);
+  // Pick-ups: a coin flip against an equal, +20 points per PSL you mog them by, never certain either way.
+  const pickupChance = (mine, theirs) => Math.max(0.05, Math.min(0.95, 0.5 + 0.2 * (mine - theirs)));
+  // Strangers you meet rate from 1.5 below you to 1 above, but never above your league's cap (its top rival band),
+  // so a Basement nest can't pick up a Gigachad by spamming.
+  const PICKUP_BAND = [-1.5, 1];
+  const PICKUP_CAP = [5.0, 5.9, 6.8, 7.7, 8.6, 9.0];
+  function pickupBand(mine, league) {
+    const cap = PICKUP_CAP[Math.min(league, PICKUP_CAP.length - 1)];
+    const hi = Math.min(cap, mine + PICKUP_BAND[1]);
+    return [Math.max(2, Math.min(hi - 0.6, mine + PICKUP_BAND[0])), hi];
+  }
 
   // Bodyfat creeps up by 1 on this share of days.
   const WEIGHT_CREEP = 0.25;
@@ -62,7 +74,7 @@
     return { rounds, me, them, win: me > them || (me === them && mine.aura && !theirs.aura) };
   }
 
-  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;

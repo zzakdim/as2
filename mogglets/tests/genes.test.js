@@ -50,9 +50,9 @@ test('PSL runs from chud to gigachad', () => {
   for (const sex of ['m', 'f']) assert.equal(mogScore(phen(best(sex))), 10, sex);
   assert.equal(tierOf(10).name, 'Gigachad');
   assert.equal(Genes.tierName(tierOf(10), 'f'), 'Gigastacy');
-  // Halo adds 0.8 and turns the mogglet gold.
+  // Halo adds 0.8 and keeps the mogglet's own skin tone.
   const plain = mogScore(phen(geno())), halo = phen(geno({ A: '-*' }));
-  assert.equal(halo.color, 'gold'); assert.equal(Math.round((mogScore(halo) - plain) * 10) / 10, 0.8);
+  assert.ok(halo.aura); assert.equal(halo.color, phen(geno()).color); assert.equal(Math.round((mogScore(halo) - plain) * 10) / 10, 0.8);
 });
 
 test('some looks pull the sexes apart: his brick jaw is her man jaw', () => {
@@ -152,10 +152,43 @@ test('judges double the focus, gear adds a point and fraud zeroes a look', () =>
 test('gigs: upgrade gigs target real looks, betabuxx pays by PSL', () => {
   for (const g of Rules.GIGS) {
     if (g.kind === 'up') { assert.ok(Genes.LOOK[g.look], g.id); assert.ok(g.cap >= 1 && g.botch >= 0 && g.botch < 0.5); }
-    else assert.ok(g.pay || g.min);
+    else if (g.kind === 'pay') assert.ok(g.pay || g.min);
   }
   assert.equal(Rules.buxxPay(4.9), 0);
   assert.equal(Rules.buxxPay(5.0), 2);
   assert.equal(Rules.buxxPay(8.7), 5);
   assert.ok(Rules.buxxPay(5) >= Rules.GIGS_BY.wage.pay, 'betabuxx never pays less than the wagecage once you qualify');
+});
+
+test('skin tone: five tones from the two tone genes, and tone never changes the score', () => {
+  const base = Genes.randomGenes(0.5, 0, "m");
+  const scores = new Set(), tones = new Set();
+  for (const P of [['p', 'p'], ['P', 'p'], ['P', 'P']]) for (const L of [['l', 'l'], ['L', 'l'], ['L', 'L']]) {
+    const ph = phen({ ...base, P, L });
+    tones.add(ph.color); scores.add(mogScore(ph));
+    assert.ok(Genes.COLORS[ph.color], ph.color);
+  }
+  assert.equal(tones.size, 5);
+  assert.equal(scores.size, 1, 'everyone can mog');
+});
+
+test('pick-ups: better odds the more you mog the stranger, never certain', () => {
+  const { pickupChance } = Rules;
+  assert.equal(pickupChance(6, 6), 0.5);
+  assert.ok(pickupChance(7, 5.5) > pickupChance(6, 5.5));
+  assert.ok(pickupChance(5, 6) < 0.5);
+  assert.equal(pickupChance(9, 2), 0.95);
+  assert.equal(pickupChance(2, 9), 0.05);
+});
+
+test('pick-ups are capped by league: no Gigachad strangers in the Basement', () => {
+  const { pickupBand, PICKUP_CAP } = Rules;
+  const [lo, hi] = pickupBand(9.5, 0);
+  assert.equal(hi, PICKUP_CAP[0]); assert.ok(lo < hi);
+  assert.deepEqual(pickupBand(5, 3), [3.5, 6]);
+  Genes.setRng(Rng.create(5).next);
+  for (let i = 0; i < 30; i++) {
+    const [a, b] = pickupBand(9, 0);
+    assert.ok(mogScore(phen(genesInBand(a, b, 0.02, 'f', Genes.looksAt(0))), Genes.looksAt(0)) <= 5.3);
+  }
 });
