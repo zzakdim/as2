@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../www/fonts.css">
+<style>
+html,body{margin:0}
+#c{width:1024px;height:1024px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#2f8a73 0%,#1f6b5c 45%,#123f37 100%)}
+.t{position:absolute;width:330px;height:440px;border-radius:44px;background:linear-gradient(170deg,#fffdf6,#f3ead2);box-shadow:0 26px 0 #2b8f73,0 38px 0 #1d6e57,0 50px 60px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+.t svg{width:86%;height:86%}
+#s{width:2732px;height:2732px;background:radial-gradient(circle at 50% 50%,#1f6b5c 0%,#17544a 70%);display:flex;align-items:center;justify-content:center}
+.wm{font-family:Fredoka;font-weight:700;font-size:150px;color:#fff4dc;letter-spacing:2px}.wm span{color:#f2b636}
+</style></head><body>
+<div id="c"></div><div id="s"><div class="wm">Mahjong <span>Night</span></div></div>
+<script src="../../proto/engine.js"></script><script src="../../proto/tiles.js"></script>
+<script>
+const c=document.getElementById('c');
+const put=(k,x,y,r,z)=>{const d=document.createElement('div');d.className='t';d.style.left=x+'px';d.style.top=y+'px';d.style.transform=`rotate(${r}deg)`;d.style.zIndex=z;d.innerHTML=MJTiles.svg(k,false);c.appendChild(d);};
+put(32,160,290,-16,1); put(9,534,290,16,1); put(31,347,255,0,2);
+</script></body></html>
