@@ -61,7 +61,7 @@ MJI18N.add('es', {
   "You": "Tú",
   "Sound": "Sonido",
   "Tips": "Consejos",
-  "The coach, and a glowing tile to throw at the first two tables": "El entrenador, y una ficha brillante para tirar en las dos primeras mesas",
+  "The coach, and a glowing tile to throw at the learning tables": "El entrenador, y una ficha brillante para tirar en las mesas de práctica",
   "Tile numbers": "Números de las fichas",
   "Small numbers in the corner of each tile (not at Hong Kong)": "Números pequeños en la esquina de cada ficha (no en Hong Kong)",
   "Table look": "Aspecto de la mesa",
@@ -408,4 +408,6 @@ MJI18N.add('es', {
   "Let's play": "¡A jugar!",
   "Suggest a name": "Sugerir un nombre",
   "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "¡Lista! Pero esta mano aún no tiene fan, así que solo gana si robas la ficha tú mismo (robarla vale 1 fan). Necesitas:",
+  "Stay here": "Quedarme aquí",
+  "Play Table {0}": "Jugar en la mesa {0}",
 });

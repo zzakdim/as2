@@ -63,7 +63,7 @@ MJI18N.add('ja', {
   "You": "あなた",
   "Sound": "サウンド",
   "Tips": "ヒント",
-  "The coach, and a glowing tile to throw at the first two tables": "コーチと、最初の2テーブルで光るおすすめの捨て牌",
+  "The coach, and a glowing tile to throw at the learning tables": "コーチと、練習テーブルで光るおすすめの捨て牌",
   "Tile numbers": "牌の数字",
   "Small numbers in the corner of each tile (not at Hong Kong)": "牌の隅の小さな数字（香港麻雀では非表示）",
   "Table look": "テーブルの見た目",
@@ -415,4 +415,6 @@ MJI18N.add('ja', {
   "Let's play": "はじめる",
   "Suggest a name": "名前の候補",
   "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "テンパイですが、この手はまだ役（翻）がありません。ツモでしかアガれません（ツモで1翻）。待ち牌：",
+  "Stay here": "ここに残る",
+  "Play Table {0}": "テーブル {0} へ",
 });

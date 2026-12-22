@@ -63,7 +63,7 @@ MJI18N.add('de', {
   "You": "Du",
   "Sound": "Ton",
   "Tips": "Tipps",
-  "The coach, and a glowing tile to throw at the first two tables": "Der Coach und ein leuchtender Stein zum Abwerfen an den ersten zwei Tischen",
+  "The coach, and a glowing tile to throw at the learning tables": "Der Coach und ein leuchtender Stein zum Abwerfen an den Übungstischen",
   "Tile numbers": "Steinnummern",
   "Small numbers in the corner of each tile (not at Hong Kong)": "Kleine Zahlen in der Ecke jedes Steins (nicht in Hongkong)",
   "Table look": "Tisch-Look",
@@ -405,4 +405,6 @@ MJI18N.add('de', {
   "Let's play": "Los geht's",
   "Suggest a name": "Namen vorschlagen",
   "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "Bereit, aber diese Hand hat noch keinen Fan. Sie gewinnt nur, wenn du den Stein selbst ziehst (selbst gezogen zählt 1 Fan). Du brauchst:",
+  "Stay here": "Hierbleiben",
+  "Play Table {0}": "Tisch {0} spielen",
 });

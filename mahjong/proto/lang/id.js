@@ -60,7 +60,7 @@ MJI18N.add('id', {
   "Shown to other players at your table": "Terlihat oleh pemain lain di mejamu",
   "You": "Kamu",
   "Sound": "Suara",
-  "The coach, and a glowing tile to throw at the first two tables": "Pelatih, dan ubin bersinar untuk dibuang di dua meja pertama",
+  "The coach, and a glowing tile to throw at the learning tables": "Pelatih, dan ubin bersinar untuk dibuang di meja latihan",
   "Tile numbers": "Angka ubin",
   "Small numbers in the corner of each tile (not at Hong Kong)": "Angka kecil di sudut setiap ubin (tidak di Hong Kong)",
   "Table look": "Tampilan meja",
@@ -403,4 +403,6 @@ MJI18N.add('id', {
   "Let's play": "Ayo main",
   "Suggest a name": "Sarankan nama",
   "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "Siap, tapi tangan ini belum punya fan, jadi hanya menang kalau kamu menarik ubinnya sendiri (tarik sendiri bernilai 1 fan). Kamu butuh:",
+  "Stay here": "Tetap di sini",
+  "Play Table {0}": "Main di Meja {0}",
 });

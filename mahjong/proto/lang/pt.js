@@ -61,7 +61,7 @@ MJI18N.add('pt', {
   "You": "Você",
   "Sound": "Som",
   "Tips": "Dicas",
-  "The coach, and a glowing tile to throw at the first two tables": "O técnico, e uma peça brilhante para descartar nas duas primeiras mesas",
+  "The coach, and a glowing tile to throw at the learning tables": "O técnico, e uma peça brilhante para descartar nas mesas de treino",
   "Tile numbers": "Números das peças",
   "Small numbers in the corner of each tile (not at Hong Kong)": "Números pequenos no canto de cada peça (não em Hong Kong)",
   "Table look": "Visual da mesa",
@@ -404,4 +404,6 @@ MJI18N.add('pt', {
   "Let's play": "Vamos jogar",
   "Suggest a name": "Sugerir um nome",
   "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "Pronta! Mas esta mão ainda não tem fan, então só vence se você mesmo comprar a peça (comprar vale 1 fan). Você precisa de:",
+  "Stay here": "Ficar aqui",
+  "Play Table {0}": "Jogar na mesa {0}",
 });

@@ -63,7 +63,7 @@ MJI18N.add('zh-Hans', {
   "You": "你",
   "Sound": "声音",
   "Tips": "提示",
-  "The coach, and a glowing tile to throw at the first two tables": "教练，以及首两桌会发光提示该打哪张牌",
+  "The coach, and a glowing tile to throw at the learning tables": "教练，以及练习桌上会发光提示该打哪张牌",
   "Tile numbers": "牌角数字",
   "Small numbers in the corner of each tile (not at Hong Kong)": "每张牌角落的小数字（香港桌不显示）",
   "Table look": "牌桌款式",
@@ -415,4 +415,6 @@ MJI18N.add('zh-Hans', {
   "Let's play": "开始玩",
   "Suggest a name": "推荐一个名字",
   "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "已经听牌，但这手牌还没有番，只能自摸才能胡（自摸算 1 番）。你要摸：",
+  "Stay here": "留在这里",
+  "Play Table {0}": "玩第 {0} 桌",
 });

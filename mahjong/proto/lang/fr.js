@@ -60,7 +60,7 @@ MJI18N.add('fr', {
   "You": "Vous",
   "Sound": "Son",
   "Tips": "Conseils",
-  "The coach, and a glowing tile to throw at the first two tables": "Le coach, et une tuile qui brille à jeter aux deux premières tables",
+  "The coach, and a glowing tile to throw at the learning tables": "Le coach, et une tuile qui brille à jeter aux tables d’entraînement",
   "Tile numbers": "Numéros des tuiles",
   "Small numbers in the corner of each tile (not at Hong Kong)": "Petits numéros dans le coin de chaque tuile (pas à Hong Kong)",
   "Table look": "Style de table",
@@ -406,4 +406,6 @@ MJI18N.add('fr', {
   "Let's play": "On joue !",
   "Suggest a name": "Proposer un nom",
   "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "Prête, mais cette main n’a pas encore de fan : elle ne gagne que si tu pioches la tuile toi-même (piocher vaut 1 fan). Il te faut :",
+  "Stay here": "Rester ici",
+  "Play Table {0}": "Jouer à la table {0}",
 });

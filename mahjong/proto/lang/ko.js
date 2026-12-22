@@ -63,7 +63,7 @@ MJI18N.add('ko', {
   "You": "나",
   "Sound": "소리",
   "Tips": "팁",
-  "The coach, and a glowing tile to throw at the first two tables": "코치, 그리고 처음 두 테이블에서 빛나는 추천 버림패",
+  "The coach, and a glowing tile to throw at the learning tables": "코치, 그리고 연습 테이블에서 빛나는 추천 버림패",
   "Tile numbers": "패 숫자",
   "Small numbers in the corner of each tile (not at Hong Kong)": "패 모서리의 작은 숫자 (홍콩 마작에서는 숨김)",
   "Table look": "테이블 모양",
@@ -415,4 +415,6 @@ MJI18N.add('ko', {
   "Let's play": "시작하기",
   "Suggest a name": "이름 추천",
   "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "텐파이지만 이 패는 아직 판이 없어서 직접 뽑아야만 이길 수 있어요(쯔모는 1판). 필요한 패:",
+  "Stay here": "여기 남기",
+  "Play Table {0}": "테이블 {0} 하기",
 });

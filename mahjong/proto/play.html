@@ -667,7 +667,7 @@ function settingsSheet() {
     <div class="srow"><span>Your name<small>Shown to other players at your table</small></span><input type="text" id="setName" maxlength="14" autocomplete="off" spellcheck="false" value="${escapeHTML(sv.name === 'You' ? '' : sv.name)}" placeholder="You"></div>
     <div class="srow"><span>Language</span><select id="setLang" style="font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid #d9cfb4;background:#fffdf6;max-width:46%"><option value="auto" data-no-i18n>${MJI18N.t('Automatic')}</option>${Object.entries(MJI18N.LANGS).map(([c, n]) => `<option value="${c}" data-no-i18n ${sv.lang === c ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     ${tog('sound', 'Sound')}
-    ${tog('hints', 'Tips', 'The coach, and a glowing tile to throw at the first two tables')}
+    ${tog('hints', 'Tips', 'The coach, and a glowing tile to throw at the learning tables')}
     ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile (not at Hong Kong)')}
     ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`) + '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>' : ''}
     <div class="srow" id="adPrivRow" hidden><span>Ad privacy choices</span><button class="ghost" id="adPriv" style="font-size:15px;padding:7px 14px">Change</button></div>
@@ -1358,7 +1358,7 @@ function renderHand(v) {
   const ordered = hand.map((k) => ({ k, drawn: false })).concat(drawnK != null ? [{ k: drawnK, drawn: true }] : []);
   const canDiscard = myTurnToDiscard(v);
   box.classList.toggle('wait', !canDiscard);
-  const tip = canDiscard && Save.get().hints && Game.step <= 3 ? bestDiscard(v) : null;
+  const tip = canDiscard && Save.get().hints && Game.step < LAST ? bestDiscard(v) : null; // every learning table; Hong Kong is the real game
   let tipShown = false;
   ordered.forEach((t, i) => {
     const el = tileEl(t.k, (t.drawn ? 'drawn ' : '') + (Game.sel === i ? 'sel ' : ''));
@@ -1438,7 +1438,7 @@ function coachText(v) {
     const cfg = MJ.STEPS[step];
     const c = MJ.counts(v.hand);
     const n = cfg.sets - v.melds[v.you].length;
-    if (step <= 3) {
+    if (step < LAST) {
       const tip = bestDiscard(v);
       c[tip]--;
       const sh = MJ.shanten(c, n, cfg.runs, false);
@@ -1762,7 +1762,7 @@ function showResult(v) {
   if (Game.transport && Game.transport.online) (sv.history[step] = sv.history[step] || []).push(r.winner === v.you ? 1 : 0);
   const hist = sv.history[step];
   if (hist && hist.length > 20) hist.splice(0, hist.length - 20); // trimmed in place: the local table holds this array
-  let prog = '';
+  let prog = '', opened = 0;
   Stats.track('round_end', { table: tableNo(step), won: r.winner === v.you, draw: r.winner === null, fan: r.winner === v.you ? r.fan || 0 : undefined, round: sv.played[step], _value: r.winner === v.you ? 1 : 0 });
   let streakUp = false;
   if (r.winner === v.you) {
@@ -1774,7 +1774,7 @@ function showResult(v) {
     confetti();
     const nl = lookUnlockedBy(totalWins(sv) - 1, totalWins(sv));
     if (nl) toast(`New table look unlocked: ${nl.name}. Try it in the Shop.`);
-    if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; Stats.track('table_open', { table: tableNo(step + 1) }); prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; }
+    if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; Stats.track('table_open', { table: tableNo(step + 1) }); prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; opened = step + 1; }
   }
   if (!prog && step < LAST && !(sv.wins[step] >= WINS_TO_UNLOCK)) prog = 'Win a round here to open the next table.';
   Save.put();
@@ -1798,6 +1798,8 @@ function showResult(v) {
   const drec = Game.daily ? Daily.finish(v) : null;
   if (drec) html += `<div class="prog">📅 Daily Deal #${Daily.no()}: ${Daily.line(drec)}. A new deal in ${Daily.untilNext()}.</div>`;
   html += drec ? `<div class="row2"><button class="ghost" id="resLeave">Done</button><button class="big" id="resShare">Share</button></div>`
+    // a table just opened (solo): the main button takes you there, so new players don't keep replaying this one
+    : opened && $('friendBox').hidden ? `<div class="row2"><button class="ghost" id="resNext">Stay here</button><button class="big" id="resGo">Play Table ${tableNo(opened)}</button></div>`
     : `<div class="row2"><button class="ghost" id="resLeave">Leave table</button><button class="big" id="resNext">Next round</button></div>`;
   box.innerHTML = html;
   const fillWinHand = () => {
@@ -1815,7 +1817,8 @@ function showResult(v) {
   const wire = () => {
     if ($('resNext')) $('resNext').addEventListener('click', thenAd(() => Game.transport.act({ type: 'next' })));
     if ($('resShare')) $('resShare').addEventListener('click', () => shareText(Daily.shareText(drec), 'daily'));
-    $('resLeave').addEventListener('click', thenAd(leaveTable));
+    if ($('resLeave')) $('resLeave').addEventListener('click', thenAd(leaveTable));
+    if ($('resGo')) $('resGo').addEventListener('click', thenAd(() => { leaveTable(); findTable(opened); }));
     $('resReview').addEventListener('click', () => reviewSheet(() => { box.className = 'sheet'; box.innerHTML = html; fillWinHand(); wire(); }));
   };
   wire();
