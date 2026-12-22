@@ -70,13 +70,28 @@
   const NEST = { start: 8, max: 14, step: 2, cost: 20 };
   const SWAB_COST = 3, START_AURA = 10, LOSS_AURA = 1;
 
-  // One round per look. The judges' focus counts double. bonus: raw points from gear; caught: looks zeroed for fraud.
+  // Daily events: some days (never day 1, never the boss) bend one rule. Small and readable, one at a time.
+  const EVENTS = [
+    { id: 'influencer', name: 'Looksmax influencer in town', text: 'Gene swabs are free today.' },
+    { id: 'gymfree', name: 'Gym bro discount', text: 'The gym is free today.' },
+    { id: 'clubnight', name: 'Club night', text: 'Pick-up odds +15% today.' },
+    { id: 'harsh', name: 'Hungover judges', text: 'The focus look counts ×3 today.' },
+    { id: 'glow', name: 'Main character energy', text: 'Aura farming is doubled today.' },
+    { id: 'payday', name: 'Betabuxx payday', text: 'Money gigs pay double today.' },
+  ];
+  const EVENTS_BY = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
+  const EVENT_CHANCE = 0.35;
+  // Ascension: beat the Gigamog, then start over with one champion. Every rival band rises by this much per ascension.
+  const ASC_STEP = 0.25;
+  const bandAt = (L, asc) => [Math.min(9.5, L.band[0] + (asc || 0) * ASC_STEP), Math.min(9.8, L.band[1] + (asc || 0) * ASC_STEP)];
+
+  // One round per look. The judges' focus counts double (triple on a Hungover judges day: focusW). bonus: raw points from gear; caught: looks zeroed for fraud.
   // looks: the ids being judged (the ones unlocked so far), defaulting to all of them.
-  function judge(mine, theirs, focus, bonus, caught, looks) {
+  function judge(mine, theirs, focus, bonus, caught, looks, focusW) {
     const rounds = (looks || Genes.ALL).map((id) => Genes.LOOK[id]).map((c) => {
       const a = caught && caught[c.id] ? 0 : Genes.catScore(mine, c.id, bonus), b = Genes.catScore(theirs, c.id);
       const res = a > b + 1e-9 ? 'win' : b > a + 1e-9 ? 'lose' : 'tie';
-      return { cat: c, a, b, w: c.id === focus ? 2 : 1, res, caught: (caught && caught[c.id]) || null };
+      return { cat: c, a, b, w: c.id === focus ? focusW || 2 : 1, res, caught: (caught && caught[c.id]) || null };
     });
     const me = rounds.reduce((n, x) => n + (x.res === 'win' ? x.w : 0), 0);
     const them = rounds.reduce((n, x) => n + (x.res === 'lose' ? x.w : 0), 0);
@@ -84,7 +99,7 @@
     return { rounds, me, them, win: me > them || (me === them && mine.aura && !theirs.aura) };
   }
 
-  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;

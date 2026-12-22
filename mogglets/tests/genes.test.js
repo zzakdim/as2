@@ -206,3 +206,16 @@ test('aura farming: levels add +1% per level to every look, capped, and never re
   for (const id of ls) assert.ok(catScore(boosted, id) <= 10);
   assert.ok(!('farm' in phen(g)), 'phen of the genes has no farm: eggs start at zero');
 });
+
+test('events and ascension: events are well formed, ascension raises rival bands but stays under 10', () => {
+  for (const e of Rules.EVENTS) assert.ok(e.id && e.name && e.text);
+  const giga = Rules.LEAGUES[Rules.LEAGUES.length - 1];
+  assert.deepEqual(Rules.bandAt(giga, 0), giga.band);
+  const [lo1, hi1] = Rules.bandAt(giga, 1), [lo9, hi9] = Rules.bandAt(giga, 9);
+  assert.ok(lo1 > giga.band[0] && hi1 > giga.band[1]);
+  assert.ok(lo9 <= hi9 && hi9 <= 9.8);
+  // A hungover-judges day makes the focus round count triple.
+  const a = { sex: 'm', jaw: 8, clav: 0, height: 5, hair: 0 }, b = { sex: 'm', jaw: 0, clav: 6, height: 5, hair: 0 };
+  const ls = ['jaw', 'clav', 'height', 'hair'];
+  assert.equal(Rules.judge(a, b, 'jaw', null, null, ls, 3).me, 3);
+});

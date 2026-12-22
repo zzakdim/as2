@@ -218,3 +218,13 @@ h3{font:600 16.5px var(--display);margin:0}
 .tn.me{width:96px;border-color:var(--gold)}
 .tn.gone{opacity:.6}
 .tn.ghost .q{height:60px;display:grid;place-items:center;font:700 22px var(--display);color:var(--muted)}
+/* Tips, events, Mogdex */
+.tip{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;margin:8px 0 2px;padding:8px 10px;border-radius:12px;background:#2f2a14;border:1px solid #6b5a1a;font-size:13px;line-height:1.35}
+.tip b{color:var(--gold);font-family:var(--display)}
+.tip button{border:0;background:none;color:var(--muted);font:700 16px var(--display);padding:0 2px;line-height:1}
+.evt{margin:2px 0 0;font-size:12px;font-weight:800;color:var(--gold)}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}
+.dx{display:grid;justify-items:start;gap:2px;padding:6px 7px;border-radius:10px;background:var(--well);opacity:.55;font-size:11.5px;line-height:1.25}
+.dx.on{opacity:1}
+.dx b{font-size:12px}.dx small{color:var(--muted);font-size:10px}
+.dx .sw{display:block;width:22px;height:22px;border-radius:50%;border:2px solid #fff3}
