@@ -915,7 +915,7 @@ function localTransport(step, seats, opt = {}) {
   const room = new MJRoom.Room({
     step, seed: opt.seed != null ? opt.seed : (Date.now() ^ (Math.random() * 1e9)) | 0, seats,
     // the Daily Deal is the same fair table for everyone: no win-rate help
-    assist: opt.fair ? undefined : { seat: 0, target: target(step), history: sv.history[step] },
+    assist: opt.fair ? undefined : { seat: 0, target: target(step), history: sv.history[step], rigFirst: !Object.values(sv.history).some((h) => h && h.length) },
     botMs: Q.has('fast') ? [20, 40] : DEV ? [150, 300] : [650, 1150],
   });
   return {
@@ -957,7 +957,7 @@ function onlineTransport(step, target, cb) {
   function connect() {
     ws = new WebSocket(url());
     const opened = setTimeout(() => { if (!gotAny && ws.readyState !== 1) { closed = true; ws.close(); cb.onFail('timeout'); } }, 6000);
-    ws.onopen = () => { tries = 0; ws.send(JSON.stringify({ t: 'hello', token: myToken(), name: sv.name || 'You', color: '#e2674f', history: sv.history[step] || [] })); };
+    ws.onopen = () => { tries = 0; ws.send(JSON.stringify({ t: 'hello', token: myToken(), name: sv.name || 'You', color: '#e2674f', history: sv.history[step] || [], first: !Object.values(sv.history).some((h) => h && h.length) })); };
     ws.onmessage = (e) => {
       clearTimeout(opened);
       gotAny = true;

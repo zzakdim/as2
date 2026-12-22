@@ -22,6 +22,31 @@ t('four bots finish rounds on every step', () => {
   }
 });
 
+t('a player\'s very first round is rigged for them; later rounds use the normal assist', () => {
+  const B = require('./bots.js');
+  let wins = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    let clock = 0;
+    const history = [];
+    const r = new Room({ step: 2, seed, seats: [{ name: 'Me' }].concat(pickBots(seed, 3, ['Me'])), now: () => clock, assist: { seat: 0, target: 0.5, history, rigFirst: true } });
+    r.startRound();
+    assert.ok(r.knobs.rig, 'first round is rigged');
+    // the "player" follows the coach's tip (the bots' own best throw) and takes every win
+    for (let i = 0; i < 4000 && r.s.phase !== 'over'; i++) {
+      const acts = MJ.legalActions(r.s, 0);
+      if (acts.some((a) => a.type === 'win')) r.act(0, { type: 'win' });
+      else if (r.s.phase === 'turn' && r.s.turn === 0) r.act(0, B.decide(r.s, 0, null));
+      else if (acts.length) r.act(0, { type: 'pass' });
+      clock += 100; r.tick();
+    }
+    if (r.s.result.winner === 0) wins++;
+    history.push(r.s.result.winner === 0 ? 1 : 0);
+    r.round++; r.startRound();
+    assert.ok(!r.knobs.rig, 'second round is not rigged');
+  }
+  assert.strictEqual(wins, 12, 'won every rigged first round');
+});
+
 t('a solo human is waited for, forever, on their turn', () => {
   const r = fakeRoom(3, [{ name: 'You' }].concat(pickBots(1, 3, ['You'])), { assist: { seat: 0, target: 0.45, history: [] } });
   r.startRound();

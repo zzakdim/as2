@@ -17,19 +17,15 @@
   const PRIOR = 3;     // pretend rounds at the target, so the first rounds don't swing wildly
   const GAIN = 3.0;    // how hard the assist reacts to being under/over target
   const BASE = 0.08;   // assist at exactly on-target
-  const NEW_BOOST = 0.3, NEW_ROUNDS = 3; // extra assist for the first rounds at a table
-  // Learning tables with small hands can end before the player has thrown a few tiles. Bots there hold
-  // a win back until the helped player has thrown GRACE tiles (most of the time), so every round gets played.
-  const GRACE = { 2: 3, 3: 4 };
+  // A player's very first round is set up for them to win (Lin's call): full help, and no bot takes a win.
+  const RIGGED = { tilt: 1, holdBack: 1, feed: 0.6, luck: 1, skill: 0.55, rig: true };
 
   // history: array of 1 (that player won) / 0, newest last. Returns assist knobs.
   function assistFor(history, target) {
     const h = history.slice(-WINDOW);
     const wins = h.reduce((a, x) => a + x, 0);
     const recent = (wins + target * PRIOR) / (h.length + PRIOR);
-    // a newcomer's first rounds at a table get extra help, fading out over NEW_ROUNDS rounds
-    const fresh = Math.max(0, NEW_ROUNDS - history.length) / NEW_ROUNDS;
-    const tilt = Math.max(0, Math.min(1, BASE + GAIN * (target - recent) + NEW_BOOST * fresh));
+    const tilt = Math.max(0, Math.min(1, BASE + GAIN * (target - recent)));
     return { tilt, recent, holdBack: tilt, feed: tilt * 0.6, luck: tilt * 0.5, skill: 1 - tilt * 0.45 };
   }
 
@@ -160,10 +156,10 @@
     if (!acts.length) return null;
     const r = botRng(s, p, 2);
     const helping = assist && assist.seat != null && assist.seat !== p;
-    const early = helping && s.discards[assist.seat].length < (GRACE[s.step] || 0) && roll(botRng(s, p, 7)) < 0.85;
+    const rigged = helping && assist.rig;
     if (s.phase === 'turn') {
       if (acts.some((a) => a.type === 'win')) {
-        if (!early && !(helping && roll(r) < assist.holdBack * 0.5)) return { type: 'win' };
+        if (!rigged && !(helping && roll(r) < assist.holdBack * 0.5)) return { type: 'win' };
       }
       const now = handShanten(s, p, MJ.counts(s.hands[p]));
       for (const a of acts.filter((x) => x.type === 'kong')) {
@@ -177,7 +173,7 @@
     }
     // claim
     if (acts.some((a) => a.type === 'win')) {
-      if (early || (helping && s.last.from === assist.seat && roll(r) < assist.holdBack)) return { type: 'pass' };
+      if (rigged || (helping && s.last.from === assist.seat && roll(r) < assist.holdBack)) return { type: 'pass' };
       return { type: 'win' };
     }
     const now = handShanten(s, p, MJ.counts(s.hands[p]));
@@ -190,5 +186,5 @@
     return best || { type: 'pass' };
   }
 
-  return { TARGETS, WINDOW, assistFor, decide, rankDiscards, wanted, chooseDiscard, shantenAfterClaim, handShanten, shantenAfterClaim, handShanten, _shape: (b) => { RANK_SHAPE = b; } };
+  return { TARGETS, WINDOW, RIGGED, assistFor, decide, rankDiscards, wanted, chooseDiscard, shantenAfterClaim, handShanten, shantenAfterClaim, handShanten, _shape: (b) => { RANK_SHAPE = b; } };
 });
