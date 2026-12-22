@@ -1709,10 +1709,11 @@ const Daily = {
     return rec.draw ? 'Out of tiles, nobody won' : `${rec.by || 'Someone'} won this one`;
   },
   shareText(rec) {
-    const head = `Mahjong Night · Daily Deal #${this.no()}`;
-    const body = rec && rec.won ? `🀄 Won with ${rec.fan} fan in ${rec.turns} turns` + (rec.items.length ? `\n${rec.items.slice(0, 4).join(' · ')}` : '') : `🀫 ${this.line(rec)}`;
+    const T = (x) => MJI18N.t(x);
+    const head = T(`Mahjong Night · Daily Deal #${this.no()}`);
+    const body = rec && rec.won ? T(`🀄 Won with ${rec.fan} fan in ${rec.turns} turns`) + (rec.items.length ? `\n${rec.items.slice(0, 4).map(T).join(' · ')}` : '') : `🀫 ${T(this.line(rec))}`;
     const st = this.streak(Save.get());
-    return `${head}\n${body}${st >= 2 ? `\n🔥 ${st} days in a row` : ''}\n${DAILY_LINK}`;
+    return `${head}\n${body}${st >= 2 ? `\n${T(`🔥 ${st} days in a row`)}` : ''}\n${DAILY_LINK}`;
   },
   untilNext() { const d = new Date(), t = new Date(d); t.setHours(24, 0, 0, 0); const m = Math.max(1, Math.round((t - d) / 60000)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; },
 };
