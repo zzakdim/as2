@@ -31,3 +31,5 @@ historical_td/fastlane/screenshots/
 historical_td/ios/output/
 historical_td/node_modules/
 __pycache__/
+# The daily page: build output (node daily/build.mjs)
+daily/www/
