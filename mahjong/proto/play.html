@@ -1386,7 +1386,7 @@ function bestDiscard(v) {
   return MJBots.rankDiscards(s, v.you)[0].k;
 }
 function fakeState(v) {
-  return { step: v.step, hands: [0, 1, 2, 3].map((p) => (p === v.you ? v.hand : [])), melds: v.melds, discards: v.discards, flowers: v.flowers };
+  return { step: v.step, dealer: v.dealer, roundWind: v.roundWind, hands: [0, 1, 2, 3].map((p) => (p === v.you ? v.hand : [])), melds: v.melds, discards: v.discards, flowers: v.flowers };
 }
 
 function renderActions(v) {
@@ -1451,6 +1451,12 @@ function coachText(v) {
   }
   if (v.phase === 'turn' && v.turn !== v.you) {
     const w = v.hand.length % 3 === 1 ? waitsFor(v) : [];
+    if (w.length && MJ.STEPS[step].scoring) {
+      // Hong Kong needs 1 fan: a win on someone's discard can score 0 fan, while self-drawn always scores 1.
+      const st = fakeState(v);
+      const ron = w.filter((k) => { const x = MJ.evaluateWin(st, v.you, k, { selfDraw: false }); return x && !x.tooCheap; });
+      if (!ron.length) return `<span>Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:</span> ${tilesHTML(w.slice(0, 6))}`;
+    }
     if (w.length) return `Ready! You win with ${tilesHTML(w.slice(0, 6))}`;
   }
   return '';
@@ -1980,7 +1986,7 @@ $('drNext').addEventListener('click', () => Drills.next());
 $('tableBack').addEventListener('click', leaveTable);
 $('rulesBtn').addEventListener('click', rulesSheet);
 addEventListener('resize', () => { applyScale(); render(); });
-window.__mj = { ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, nameSheet, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
+window.__mj = { coachText, ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, nameSheet, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
 </script>
 </body>
 </html>

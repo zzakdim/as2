@@ -403,4 +403,5 @@ MJI18N.add('pt', {
   "Try a different name.": "Tente outro nome.",
   "Let's play": "Vamos jogar",
   "Suggest a name": "Sugerir um nome",
+  "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "Pronta! Mas esta mão ainda não tem fan, então só vence se você mesmo comprar a peça (comprar vale 1 fan). Você precisa de:",
 });

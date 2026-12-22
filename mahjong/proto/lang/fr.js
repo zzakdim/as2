@@ -405,4 +405,5 @@ MJI18N.add('fr', {
   "Try a different name.": "Essaie un autre nom.",
   "Let's play": "On joue !",
   "Suggest a name": "Proposer un nom",
+  "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "Prête, mais cette main n’a pas encore de fan : elle ne gagne que si tu pioches la tuile toi-même (piocher vaut 1 fan). Il te faut :",
 });

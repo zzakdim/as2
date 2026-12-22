@@ -407,4 +407,5 @@ MJI18N.add('es', {
   "Try a different name.": "Prueba con otro nombre.",
   "Let's play": "¡A jugar!",
   "Suggest a name": "Sugerir un nombre",
+  "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "¡Lista! Pero esta mano aún no tiene fan, así que solo gana si robas la ficha tú mismo (robarla vale 1 fan). Necesitas:",
 });

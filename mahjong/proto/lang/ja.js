@@ -414,4 +414,5 @@ MJI18N.add('ja', {
   "Try a different name.": "別の名前にしてください。",
   "Let's play": "はじめる",
   "Suggest a name": "名前の候補",
+  "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "テンパイですが、この手はまだ役（翻）がありません。ツモでしかアガれません（ツモで1翻）。待ち牌：",
 });

@@ -404,4 +404,5 @@ MJI18N.add('de', {
   "Try a different name.": "Versuch einen anderen Namen.",
   "Let's play": "Los geht's",
   "Suggest a name": "Namen vorschlagen",
+  "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "Bereit, aber diese Hand hat noch keinen Fan. Sie gewinnt nur, wenn du den Stein selbst ziehst (selbst gezogen zählt 1 Fan). Du brauchst:",
 });

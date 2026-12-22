@@ -414,4 +414,5 @@ MJI18N.add('zh-Hant', {
   "Try a different name.": "換個名字試試。",
   "Let's play": "開始玩",
   "Suggest a name": "建議一個名字",
+  "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "已經聽牌，但這手牌還沒有番，只能自摸才能食糊（自摸算 1 番）。你要摸：",
 });

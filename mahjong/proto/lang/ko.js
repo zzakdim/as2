@@ -414,4 +414,5 @@ MJI18N.add('ko', {
   "Try a different name.": "다른 이름으로 해 주세요.",
   "Let's play": "시작하기",
   "Suggest a name": "이름 추천",
+  "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "텐파이지만 이 패는 아직 판이 없어서 직접 뽑아야만 이길 수 있어요(쯔모는 1판). 필요한 패:",
 });

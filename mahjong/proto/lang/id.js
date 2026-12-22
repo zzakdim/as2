@@ -402,4 +402,5 @@ MJI18N.add('id', {
   "Try a different name.": "Coba nama lain.",
   "Let's play": "Ayo main",
   "Suggest a name": "Sarankan nama",
+  "Ready, but this hand has no fan yet, so it only wins if you draw the tile yourself (self-drawn is worth 1 fan). You need:": "Siap, tapi tangan ini belum punya fan, jadi hanya menang kalau kamu menarik ubinnya sendiri (tarik sendiri bernilai 1 fan). Kamu butuh:",
 });
