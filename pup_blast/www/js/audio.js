@@ -44,6 +44,10 @@
     ding(i) { play('ding', { rate: step(i) }); },
     stamp() { play('stamp'); },
     fanfare(rank) { play('fanfare', { at: 0.1, duck: 1 }); for (let i = 0; i < rank; i++) play('bell', { at: 0.5 + i * 0.09, rate: step(i + 2) }); },
+    // Bath Time suds: pops climb as more go at once; spreading; and the squeak when the last one goes.
+    sudsPop(n) { for (let i = 0; i < Math.min(n, 8); i++) play('sudsPop', { at: i * 0.04, rate: step(i), gain: 0.9 }); },
+    sudsGrow() { play('sudsGrow'); },
+    sudsClean() { play('sudsClean', { duck: 0.6 }); },
     gameOver() { play('gameOver', { duck: 0.8 }); },
   };
 
@@ -82,8 +86,8 @@
   // Taps in a row: [[delayMs, style], ...].
   function hapticPattern(steps) { steps.forEach(([ms, style]) => (ms ? setTimeout(() => haptic(style), ms) : haptic(style))); }
 
-  // ---- Music: the band on the title and in most places, a beach tune, and a slower one for snow and autumn.
-  const TRACKS = { home: 'main', w1: 'main', w2: 'main', w3: 'beach', w4: 'cozy', w5: 'cozy' };
+  // ---- Music: the band on the title and in most places, a beach tune, a slower one for snow and autumn, and a bubbly one for bath time.
+  const TRACKS = { home: 'main', w1: 'main', w2: 'main', w3: 'beach', w4: 'cozy', w5: 'cozy', w6: 'bath' };
   if (box) box.track('main');
 
   root.PB = root.PB || {};

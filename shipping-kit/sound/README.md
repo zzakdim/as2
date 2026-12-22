@@ -12,3 +12,6 @@ five "Lo-fi café" effects (cup complete, order served, tips, wrong move, level 
 - `soundbox.js`: the player. Each game has a copy; change it here and copy it over.
 
 Sounds are pitched to their game's music (see the key in `sets.js`), so a new sound should use the same key.
+
+Added later the same day for new content: Pup Blast `bath` (World 6) and its suds sounds, Muster `desert` (Act III battles),
+burrowing, hatching, boss and Last Stand sounds, and Mogglets `club` with the pick-up, aura, daily event and ascension sounds.

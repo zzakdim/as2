@@ -256,6 +256,7 @@
     newDay();
     sel = []; pickedFighter = null; equipped.clear();
     save(); render();
+    if (evOf()) Sfx.event(born.length ? 0.9 : 0.1);
     if (born.length) showHatch(born);
     else toast(dayLine());
   }
@@ -408,7 +409,7 @@
       msg = `${pick(PICKUP_FAIL)} ${w.name} goes home alone.${bet ? ` -${bet} aura.` : ''}`;
     }
     save();
-    rizz = { done: false };
+    rizz = { done: false }; Sfx.rizz();
     openSheet(`<h2 class="c">${w.name} walks over to ${t.name}</h2>
       <section class="arena"><div class="side">${Draw.mogglet(ph(w))}<p><b>${w.name}</b></p></div><div class="vs">♥</div><div class="side">${Draw.mogglet(tp)}<p><b>${t.name}</b></p></div></section>
       <div class="rizz"><i class="zone" style="left:${(left * 100).toFixed(1)}%;width:${(ch * 100).toFixed(1)}%"></i><i class="needle"></i></div>
@@ -428,7 +429,7 @@
       sheet.querySelector('.c.hint').textContent = msg;
       const btn = sheet.querySelector('[data-act=close]');
       btn.disabled = false; btn.textContent = hit ? 'Welcome to the nest' : 'Cope';
-      if (hit) Sfx.fanfare(0); else Sfx.sad(0);
+      if (hit) Sfx.rizzed(); else Sfx.curved();
       render();
     };
     requestAnimationFrame(tick);
@@ -450,7 +451,7 @@
       else { Sfx.sparkle(0); toast(`${m.name}: +1 ${nm}. ${id === 'smash' ? 'Bones: smashed.' : id === 'gym' ? 'Clavs: pumped.' : 'Ascending.'}`); }
     } else if (g.kind === 'farm') {
       const up = farm(m, g.farm);
-      Sfx.sparkle(0); toast(`${m.name} posted a mog montage. +${g.farm} aura farmed. ${up}`);
+      if (up) Sfx.aura(0); else Sfx.sparkle(0); toast(`${m.name} posted a mog montage. +${g.farm} aura farmed. ${up}`);
     } else {
       const pay = (id === 'buxx' ? buxxPay(score(m)) : g.pay) * (ev('payday') ? 2 : 1);
       S.aura += pay; S.record.gigs = (S.record.gigs || 0) + pay;
@@ -513,6 +514,7 @@
   }
   function render() {
     renderHud();
+    Sfx.track(tab === 'club' && !S.won ? 'club' : 'main');
     if (S.won) return renderWon();
     if (tab === 'mog') return renderMog();
     if (tab === 'club') return renderClub();
@@ -698,6 +700,7 @@
       <div class="rounds">${rows}</div><div class="verdict"><h2>${verdict}</h2><p>${sub} +${res.prize} aura.</p>${res.farmUp ? `<p class="c gold">${res.farmUp}</p>` : ''}${res.m.wins === 1 && res.win ? `<p class="c">First win! ${res.m.name} can be renamed now (tap i).</p>` : ''}${extra}<p class="row"><button class="go" data-act="close">${res.champion ? 'Take the crown' : 'Back'}</button></p></div></div>`);
     res.rounds.forEach((x, i) => Sfx.hit(x.caught ? 'lose' : x.res, 0.4 + i * 0.5));
     if (res.promoted || res.champion) Sfx.fanfare(end); else if (res.win) Sfx.boom(end); else Sfx.sad(end);
+    if (res.farmUp) Sfx.aura(end + 1.3);
     res.rounds.forEach((x, i) => setTimeout(() => Native.impact(x.res === 'win' ? 'MEDIUM' : 'LIGHT'), (0.4 + i * 0.5) * 1000));
     setTimeout(() => Native.notify(res.win ? 'SUCCESS' : 'ERROR'), end * 1000);
     tab = 'mog'; render();
@@ -750,7 +753,7 @@
         const m = byId(id); if (!m) break;
         const carry = { asc: (S.asc || 0) + 1, m: JSON.parse(JSON.stringify(m, (k, v) => (k === '_base' ? undefined : v))) };
         closeSheet(); sel = []; tab = 'nest'; newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, carry); render(); window.scrollTo(0, 0);
-        toast(`Ascension ${S.asc}: ${m.name} is back in the Basement. Everyone else got harder.`);
+        Sfx.ascend(); toast(`Ascension ${S.asc}: ${m.name} is back in the Basement. Everyone else got harder.`);
         break;
       }
       case 'tree': showTree(byId(id)); break;

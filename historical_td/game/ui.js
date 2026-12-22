@@ -102,6 +102,7 @@ const NODES = [[185, 412], [350, 340], [565, 408], [745, 336], [930, 386], [1110
   // Act III, on its own sheet south of the Ember Sea: north to south, then back west to the pit
   [215, 205], [410, 290], [610, 205], [825, 275], [1045, 360], [760, 470]];
 const actOf = i => LEVELS[i].act === 3 ? 3 : 1;
+const battleTrack = () => actOf(levelIdx) === 3 ? 'desert' : 'battle';
 let mapSheet = 1, mapFollow = true;   // sheet 1: Acts I-II, 3: Act III; follow: show the next battle's sheet
 function unlockedLevel(i) { return i === 0 || (save.stars[LEVELS[i - 1].id] || 0) > 0; }
 function starPath(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
@@ -303,7 +304,7 @@ function showMap(sheet) {
   const sail = svg.querySelector('.sail');
   if (sail) sail.addEventListener('click', () => {
     if (!act3Open) { S.play('leak'); toast('Take the Ash Gate to open the way south'); return; }
-    S.play('tap'); showMap(mapSheet === 1 ? 3 : 1);
+    S.play('sail'); showMap(mapSheet === 1 ? 3 : 1);
   });
   for (const n of svg.querySelectorAll('.node')) n.addEventListener('click', () => { const i = +n.dataset.level; if (!unlockedLevel(i)) { S.play('leak'); toast('Clear ' + LEVELS[i - 1].name + ' first'); return; } S.play('tap'); openMuster(i); });
 }
@@ -524,7 +525,7 @@ function startBattle(i) {
     hero, heroXp: save.heroXp[hero] || 0, diff: save.diff, iron, endless, council: Object.assign({}, save.council)});
   if (bonusGold) { battle.gold += bonusGold; bonusGold = 0; }
   view.setBattle(battle);
-  show(null); $('hud').hidden = false; mode = 'battle'; S.track('battle');
+  show(null); $('hud').hidden = false; mode = 'battle'; S.track(battleTrack());
   $('b-speed').textContent = '1×'; $('b-speed').classList.remove('on');
   mapFollow = false; mapSheet = actOf(i);
   closeRing(); cancelAim(); track('level_start', {level: i + 1, diff: iron ? 'iron' : endless ? 'stand' : save.diff, hero});
@@ -751,7 +752,7 @@ function handleEvents() {
       case 'build': S.play('build'); haptic('medium'); break;
       case 'upgrade': S.play('upgrade'); haptic('medium'); break;
       case 'sell': S.play('sell'); break;
-      case 'wave': S.play('wave'); waveBanner(ev.n); break;
+      case 'wave': if (!waveBanner(ev.n)) S.play('wave'); break; // a boss wave has its own horns
       case 'hit': S.play('hit'); break;
       case 'heavy': S.play('heavy'); break;
       case 'arrow': S.play('arrow'); break;
@@ -765,7 +766,8 @@ function handleEvents() {
       case 'heal': S.play('heal'); break;
       case 'throw': S.play('throw'); break;
       case 'boulder': S.play('slam'); view.shake = Math.max(view.shake, 3); break;
-      case 'summon': S.play('summon'); break;
+      case 'summon': S.play(ev.type === 'beetle' ? 'hatch' : 'summon'); break;
+      case 'burrow': case 'surface': S.play(ev.k); break;
       case 'newfoe': if (!save.seen.includes(ev.type)) { save.seen.push(ev.type); persist(); showFoeCard(ev.type); } break;
       case 'win': if (ev.k === 'win') victoryMoment(); setTimeout(() => endBattle('win'), 2000); break;
       case 'lose': setTimeout(() => endBattle('lose'), 1200); break;
@@ -786,7 +788,7 @@ function waveBanner(n) {
   if (boss) {
     banner(ENEMIES[boss].name + ' approaches!', 'Hold the gate. Everything you have.', 'boss');
     $('vignette').classList.add('on'); setTimeout(() => $('vignette').classList.remove('on'), 3400);
-    S.play('slam'); view.shake = Math.max(view.shake, 8); haptic('warning'); return;
+    S.play('boss'); view.shake = Math.max(view.shake, 8); haptic('warning'); return true;
   }
   const last = n === battle.waves; const big = Object.keys(count).filter(t => ENEMIES[t].big);
   const sub = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t, k]) => `${k} ${plural(ENEMIES[t].name, k)}`).join(' · ');
@@ -952,8 +954,8 @@ function endBattle(kind) {
     if (totalStars() > 0) { const nh = Object.keys(HEROES).find(k => !HEROES[k].free && totalStars() >= HEROES[k].stars && totalStars() - (save.stars[L.id] - prev) < HEROES[k].stars); if (nh) setTimeout(() => toast(HEROES[nh].name + ' joins your muster!'), 1600); }
     if (L.id === 3 && first) native({type: 'requestReview'});
   } else if (battle.endless) {
-    S.play('lose'); haptic('error');
     const held = Math.max(0, battle.wave - 1), prev = save.stand[L.id] || 0, best = Math.max(prev, held);
+    S.play(held > prev ? 'stand' : 'lose'); haptic(held > prev ? 'success' : 'error');
     const draws = Math.min(6, Math.max(0, Math.floor(held / 5) - Math.floor(prev / 5)));
     save.stand[L.id] = best;
     $('r-title').textContent = held > prev ? 'A new best stand!' : 'The stand is over';
@@ -999,7 +1001,7 @@ function endBattle(kind) {
 function reviveBattle() {
   const b = battle; b.revived = true; b.result = null; b.lives = 5; b.leaked = 0;
   for (const e of b.enemies) if (e.state !== 'dying' && e.d > b.paths[e.pi].len * 0.8) { e.killer = null; b.kill(e); }
-  b.drainEvents(); modal('m-result', false); mode = 'battle'; S.track('battle'); save.battlesSinceAd = Math.max(0, (save.battlesSinceAd || 1) - 1);
+  b.drainEvents(); modal('m-result', false); mode = 'battle'; S.track(battleTrack()); save.battlesSinceAd = Math.max(0, (save.battlesSinceAd || 1) - 1);
   S.play('wave'); haptic('success'); toast('The levy rallies!');
 }
 function openPendingChest() {

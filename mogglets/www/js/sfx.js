@@ -20,6 +20,11 @@
     boom(at) { play('boom', at, { duck: 1.2 }); },
     sparkle(at) { play('sparkle', at); },
     fanfare(at) { play('fanfare', at, { duck: 1.8 }); },
+    // The Club: the meter's sweep (it settles after 2.2 seconds), then a hit or a miss.
+    rizz() { play('rizz', 0, { duck: 2.2 }); }, rizzed() { play('rizzed', 0, { duck: 0.9 }); }, curved() { play('curved', 0, { duck: 1 }); },
+    aura(at) { play('aura', at); }, event(at) { play('event', at); }, ascend() { play('ascend', 0, { duck: 1.8 }); },
+    // 'main', or 'club' while the Club tab is open.
+    track(name) { if (box) box.track(name); },
     sad(at) { play('sad', at, { duck: 1 }); },
   };
   function next() {

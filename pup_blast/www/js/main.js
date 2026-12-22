@@ -910,10 +910,10 @@
     if (h.back && h.back.length) floatText('The squirrel is back!', 'combo');
     // Bath Time: suds popped, spreading, and all gone.
     const popped = [...(res.popped || []), ...((h.settle && h.settle.popped) || [])];
-    if (popped.length) { popped.forEach((i, k) => setTimeout(() => { if (cellEls[i]) { cellEls[i].classList.add('suds-pop'); setTimeout(() => cellEls[i] && cellEls[i].classList.remove('suds-pop'), 500); } }, k * 40)); floatText(`Pop! +${popped.length * Core.SUDS_POINTS}`, 'treat', popped[0]); }
-    if (res.sparkle) setTimeout(() => { floatText(`Squeaky clean! +${Core.CLEAN_POINTS}`, 'praise'); sfx.ding(5); haptic('MEDIUM'); buddyReact('cheer'); }, 260);
-    if (h.foam >= 0) floatText('The suds are bubbling!', 'combo');
-    if (h.spread >= 0 && cellEls[h.spread]) { cellEls[h.spread].classList.add('suds-grow'); setTimeout(() => cellEls[h.spread] && cellEls[h.spread].classList.remove('suds-grow'), 500); }
+    if (popped.length) { sfx.sudsPop(popped.length); popped.forEach((i, k) => setTimeout(() => { if (cellEls[i]) { cellEls[i].classList.add('suds-pop'); setTimeout(() => cellEls[i] && cellEls[i].classList.remove('suds-pop'), 500); } }, k * 40)); floatText(`Pop! +${popped.length * Core.SUDS_POINTS}`, 'treat', popped[0]); }
+    if (res.sparkle) setTimeout(() => { floatText(`Squeaky clean! +${Core.CLEAN_POINTS}`, 'praise'); sfx.sudsClean(); haptic('MEDIUM'); buddyReact('cheer'); }, 260);
+    if (h.foam >= 0) { floatText('The suds are bubbling!', 'combo'); sfx.sudsGrow(); }
+    if (h.spread >= 0 && cellEls[h.spread]) { sfx.sudsGrow(); cellEls[h.spread].classList.add('suds-grow'); setTimeout(() => cellEls[h.spread] && cellEls[h.spread].classList.remove('suds-grow'), 500); }
     if (h.gust) floatText('Gust incoming!', 'combo');
     if (h.settle && h.settle.crateFreed) freeGift();
     else if (h.settle && h.settle.crateHit) { const c = $('#crate'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
