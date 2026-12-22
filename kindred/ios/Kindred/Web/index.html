@@ -68,7 +68,9 @@ button { font-family: inherit; color: inherit; }
 .pair .sub { min-height: 2.6em; }
 .fan { flex: none; } /* never squeezed: a squeezed fan spills its cards over the Play button */
 @media (max-height: 600px) { /* iPhone SE with Display Zoom and other short screens */
-  .wordmark { font-size: 52px; }
+  #title { padding-top: calc(52px + var(--safe-top)); justify-content: flex-start; }
+  .wordmark { font-size: 48px; }
+  .tagline { white-space: nowrap; font-size: 16px !important; }
   .tagline { font-size: 17px; margin: 6px 0 12px; }
   .fan { height: 128px; margin: 0 auto 10px; }
   .fan .card { top: 4px; }
@@ -130,8 +132,8 @@ button { font-family: inherit; color: inherit; }
 }
 .card .w { font-size: calc(var(--wfs, 19px) * var(--fs)); font-weight: 600; line-height: 1.12; padding: 6px 5px 0; text-align: center; overflow-wrap: normal; hyphens: manual; }
 .card.cat .band { color: #fff; font-weight: 700; font-size: calc(var(--cfs, 15px) * var(--fs)); line-height: 1.12; padding: 6px 5px 6px; text-align: center; }
-.card.cat .n { text-align: center; color: var(--ink2); font-size: calc(13px * var(--fs)); padding-top: 6px; }
-.card.cat .mark { margin: auto auto 8px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; opacity: .5; }
+.card.cat .n { text-align: center; color: var(--ink2); font-size: calc(14px * var(--fs)); padding-top: 6px; }
+.card.cat .mark { margin: auto auto 8px; width: 26px; height: 26px; flex: none; aspect-ratio: 1; border-radius: 50%; border: 2px solid currentColor; opacity: .5; }
 .card.down { background: var(--back); border-color: #1d2a44; cursor: default; }
 .card.down > * { visibility: hidden; }
 .card.down::after { content: ''; position: absolute; inset: 5px; border-radius: 6px; border: 1.5px solid rgba(255,250,240,.35);
@@ -1704,6 +1706,38 @@ function fitFont(text, maxW, base, weight = 600) {
   }
   fitLines = 2; return 11;
 }
+// A long single word that would get small on one line ("smorgasbord", "portobello") is split over
+// two lines with a hyphen instead, at a syllable-like break near the middle, if that reads bigger.
+const VOW = /[aeiouy]/i;
+const KEEP = new Set(['ch', 'sh', 'th', 'ph', 'gh', 'ck', 'wh', 'qu']); // never split these
+const ONSET = new Set(['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'sc', 'sk', 'sl', 'sm', 'sn', 'sp', 'st', 'sw', 'tr', 'tw', 'ch', 'sh', 'th', 'ph', 'wh']);
+function hyphenate(word) {
+  if (word.length < 8 || /[^A-Za-zÀ-ÿ]/.test(word)) return null;
+  const w = word.toLowerCase(), V = (i) => VOW.test(w[i] || '');
+  let best = null;
+  for (let i = 3; i <= w.length - 3; i++) {
+    const a = w[i - 1], b = w[i], pair = a + b, next = w[i + 1] || '';
+    let ok = false;
+    if (!V(i - 1) && !V(i)) ok = !KEEP.has(pair) && !ONSET.has(pair) && (V(i + 1) || ONSET.has(b + next)); // con|sonant
+    else if (V(i - 1) && !V(i)) ok = V(i + 1) || (ONSET.has(b + next) && b !== 's') || (KEEP.has(b + next) && b + next !== 'ck'); // vowel|consonant
+    if (!ok) continue;
+    const score = Math.abs(i - w.length / 2);
+    if (!best || score < best.score) best = { i, score };
+  }
+  return best ? [word.slice(0, best.i) + '-', word.slice(best.i)] : null;
+}
+function fitWord(word, maxW, base, weight = 600) {
+  const px = fitFont(word, maxW, base, weight), lines = fitLines;
+  const fsMul = Save.get().settings.xl ? 1.14 : 1;
+  fitCtx.font = `${weight} ${px * fsMul}px Literata, Georgia, serif`;
+  const tooWide = fitCtx.measureText(word).width > maxW;
+  if (word.includes(' ') || (px >= Math.max(15, base * 0.75) && !tooWide)) return { px, html: word, lines };
+  const parts = hyphenate(word);
+  if (!parts) return { px, html: word, lines };
+  const px2 = Math.min(base, fitOne(parts[0], maxW, weight, fsMul), fitOne(parts[1], maxW, weight, fsMul));
+  if (px2 < px + 2 && !tooWide) return { px, html: word, lines };
+  return { px: px2, html: parts[0] + '<br>' + parts[1], lines: 2 };
+}
 function fitOne(text, maxW, weight, fsMul) {
   for (let px = 30; px > 11; px -= 0.5) { fitCtx.font = `${weight} ${px * fsMul}px Literata, Georgia, serif`; if (fitCtx.measureText(text).width <= maxW) return px; }
   return 11;
@@ -1798,12 +1832,13 @@ const Game = {
     if (E.isCat(card)) {
       el.classList.add('cat');
       const fs = fitFont(cat.name, this.dims.cw - 14, 15.5, 700);
-      el.innerHTML = `<div class="band" style="background:${ink}; --cfs:${fs}px">${cat.name}</div><div class="n">${cat.words.length} words</div><div class="mark" style="color:${ink}"></div>`;
+      el.innerHTML = `<div class="band" style="background:${ink}; --cfs:${fs}px">${cat.name}</div><div class="n">${cat.words.length} words</div>${this.dims.ch >= 104 ? `<div class="mark" style="color:${ink}"></div>` : ''}`;
       el.dataset.label = `Category card: ${cat.name}, ${cat.words.length} words`;
     } else {
       const word = cat.words[+card.split('.')[1]];
-      el.innerHTML = `<div class="w" style="--wfs:${fitFont(word, this.dims.cw - 14, 20)}px">${word}</div>`;
-      el.dataset.lines = fitLines;
+      const fw = fitWord(word, this.dims.cw - 14, 20);
+      el.innerHTML = `<div class="w" style="--wfs:${fw.px}px">${fw.html}</div>`;
+      el.dataset.lines = fw.lines;
       el.dataset.label = word;
     }
     el.style.width = this.dims.cw + 'px'; el.style.height = this.dims.ch + 'px';
