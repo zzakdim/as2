@@ -4,6 +4,8 @@
 (function (root) {
 'use strict';
 
+const RunKit = root.Run || require('./run.js');
+
 const DT = 1 / 30;
 const MID = 140, FRONT = 94;            // castle fronts sit 94 px either side of the middle
 const LANE = { x0: 34, x1: 146, cx: 90 };
@@ -93,9 +95,12 @@ function create(seed, opts) {
   return s;
 }
 
+/* What a side's Tide Run charms are worth here. Always 0 outside a run. */
+const charm = (s, side, id) => s.run ? run.has(s, side, id) : 0;
 const isKing = s => s.tide.n >= s.rules.king;
 const has = (p, id) => !!p.perks && p.perks.includes(id);
-const cost = (s, type, side) => (s.rules.half === type ? Math.round(UNITS[type].cost / 2) : UNITS[type].cost) - (type === 'breakwater' && has(s.sides[side || 0], 'cork') ? 12 : 0);
+const cost = (s, type, side) => s.run && type !== 'breakwater' ? Math.max(5, Math.round(price(s, type, side) * run.costMult(s, side || 0))) : price(s, type, side);
+const price = (s, type, side) => (s.rules.half === type ? Math.round(UNITS[type].cost / 2) : UNITS[type].cost) - (type === 'breakwater' && has(s.sides[side || 0], 'cork') ? 12 : 0);
 const growCost = (s, side) => { const p = s.sides[side]; return p.tier > 2 ? 0 : Math.round(GROW[p.tier].cost * (has(p, 'trowel') ? 0.9 : 1)); };
 const options = (s, tier) => GROW[tier].pick.filter(k => s.rules.pool.includes(k));
 /* +1 when the current carries this side toward the rival, -1 when it carries it home */
@@ -138,7 +143,7 @@ function add(s, side, type, x, y) {
 function send(s, side, type) {
   if (whyNot(s, side, type)) return false;
   const p = s.sides[side], d = UNITS[type];
-  p.shells -= cost(s, type, side); p.cds[type] = d.cd * (type !== 'breakwater' && has(p, 'drum') ? 0.85 : 1);
+  p.shells -= cost(s, type, side); p.cds[type] = d.cd * (type !== 'breakwater' && has(p, 'drum') ? 0.85 : 1) * (type === 'breakwater' ? 1 : Math.pow(0.8, charm(s, side, 'drum')));
   if (type === 'breakwater') {
     const l = leader(s, side), h = home(side);
     let y = l.y - h * 12;
@@ -148,13 +153,13 @@ function send(s, side, type) {
     if ((y - mine) * h > 0) y = mine;
     add(s, side, type, LANE.cx, y);
   } else {
-    add(s, side, type, LANE.x0 + 14 + rnd(s) * (LANE.x1 - LANE.x0 - 28), frontY(side) + home(side) * 8);
-    p.stats.sent++;
+    const u = add(s, side, type, LANE.x0 + 14 + rnd(s) * (LANE.x1 - LANE.x0 - 28), frontY(side) + home(side) * 8);
+    p.stats.sent++; if (s.run) run.onSend(s, u);
   }
   s.ev.push({ k: 'send', side, type });
   return true;
 }
-function canGrow(s, side) { const p = s.sides[side]; return !s.over && p.tier < 3 && p.shells >= growCost(s, side); }
+function canGrow(s, side) { const p = s.sides[side]; return !s.over && !s.run && p.tier < 3 && p.shells >= growCost(s, side); }
 function grow(s, side, which) {
   if (!canGrow(s, side)) return false;
   const p = s.sides[side], type = options(s, p.tier)[which];
@@ -183,7 +188,7 @@ function stepTide(s) {
   else t.level = -10 + (t.reach + 10) * ease(t.left / TIDE.ebb);
   if (t.left > 0) return;
   if (t.phase === 'low') { t.phase = 'rise'; t.left = TIDE.rise; s.ev.push({ k: 'rise', king: isKing(s) }); }
-  else if (t.phase === 'rise') { t.phase = 'hold'; t.left = TIDE.hold; }
+  else if (t.phase === 'rise') { t.phase = 'hold'; t.left = TIDE.hold; if (s.run) run.onHigh(s); }
   else if (t.phase === 'hold') { t.phase = 'ebb'; t.left = TIDE.ebb; s.ev.push({ k: 'ebb' }); }
   else {
     // The sea leaves shells between the two wrack lines, mirrored so neither side is favoured.
@@ -251,20 +256,19 @@ function land(s, side, type, dmg, x, y, target) {
 }
 
 function step(s) {
-  if (s.over) return;
-  s.t += DT;
+  if (s.over || (s.run && s.run.phase !== 'fight')) return;
+  s.t += DT; if (s.run) run.step(s);
   stepTide(s); if (s.gull) stepGull(s); if (s.boss) stepBoss(s);
   for (let i = 0; i < 2; i++) {
     const p = s.sides[i];
-    p.shells = Math.min(999, p.shells + (INCOME.base + INCOME.tier * p.tier) * p.mult * DT);
+    p.shells = Math.min(999, p.shells + (s.run ? run.income(s, i) : INCOME.base + INCOME.tier * p.tier) * p.mult * DT);
     for (const k in p.cds) if (p.cds[k] > 0) p.cds[k] -= DT;
     p.squirt -= DT;
     if (p.squirt <= 0) {
-      let best = null, bd = CASTLE.range;
-      for (const u of s.units) if (u.side !== i) { const dd = Math.abs(u.y - frontY(i)); if (dd < bd) { bd = dd; best = u; } }
-      if (best) {
+      const far = u => Math.abs(u.y - frontY(i)), reach = CASTLE.range + charm(s, i, 'spout') * 8, near = s.units.filter(u => u.side !== i && far(u) < reach).sort((a, b) => far(a) - far(b));
+      for (const best of near.slice(0, charm(s, i, 'barrel') ? 2 : 1)) {
         p.squirt = CASTLE.rate;
-        s.shots.push({ kind: 'jet', side: i, type: null, dmg: CASTLE.dmg + CASTLE.dmgTier * p.tier + (has(p, 'spout') ? 9 : 0), x: LANE.cx, y: frontY(i) + home(i) * 24, sx: LANE.cx, sy: frontY(i) + home(i) * 24, tx: best.x, ty: best.y, to: best.id, k: 0, dur: 0.35 });
+        s.shots.push({ kind: 'jet', side: i, type: null, dmg: CASTLE.dmg + CASTLE.dmgTier * p.tier + (has(p, 'spout') ? 9 : 0) + charm(s, i, 'spout') * 10, x: LANE.cx, y: frontY(i) + home(i) * 24, sx: LANE.cx, sy: frontY(i) + home(i) * 24, tx: best.x, ty: best.y, to: best.id, k: 0, dur: 0.35 });
       }
     }
   }
@@ -278,16 +282,19 @@ function step(s) {
     u.age += DT; if (u.hurt > 0) u.hurt -= DT; if (u.act > 0) u.act -= DT; if (u.cd > 0) u.cd -= DT;
     if (u.type === 'breakwater') { u.hp -= u.max / d.life * DT; u.st = 'idle'; continue; }
     const wet = flooded(s, u.y);
-    if (wet && d.tide === 'swept' && !sheltered(s, u)) {
+    const tide = s.run ? run.tideOf(s, u) : d.tide;
+    if (wet && tide === 'swept' && !sheltered(s, u)) {
       if (u.st !== 'swept') { u.st = 'swept'; s.sides[u.side].stats.swept++; s.ev.push({ k: 'swept', x: u.x, y: u.y, side: u.side }); }
       const dir = s.tide.rip || h; u.y += dir * (has(s.sides[u.side], 'boots') ? 18 : 30) * DT; if (!has(s.sides[u.side], 'boots')) u.hp -= 2 * DT;
       const stop = frontY(u.side) - h * 2; if ((u.y - stop) * h > 0) u.y = stop;
       const far = frontY(1 - u.side) + h * (d.r + 1); if ((u.y - far) * h < 0) u.y = far;
       continue;
     }
-    let speed = d.speed, power = 1;
-    if (wet && d.tide === 'holds') speed *= 0.5;
-    if (wet && d.tide === 'swims') { speed *= 2.6; power = 1.5; }
+    let speed = d.speed * (u.sp || 1), power = u.pw || 1; const rate = d.rate * (u.rt || 1);
+    if (charm(s, 1 - u.side, 'sticky') && (u.y - MID) * h < 0) speed *= 0.7;
+    if (wet && charm(s, u.side, 'flood')) power *= 1.3;
+    if (wet && tide === 'holds') speed *= 0.5;
+    if (wet && tide === 'swims') { speed *= d.tide === 'swims' ? 2.6 : 1.6; power *= 1.5; }
 
     if (inMud(s, u)) speed *= BOSS.mudge.slow;
 
@@ -297,13 +304,13 @@ function step(s) {
       if (gap < bd) { bd = gap; target = e; }
     }
     // Small creatures stop at the water's edge instead of wading in.
-    const edge = d.tide === 'swept' && !wet && drift(s, u.side) < 0 && s.tide.level > 0 && flooded(s, u.y - h * 7) && !sheltered(s, { side: u.side, y: u.y - h * 7 });
+    const edge = tide === 'swept' && !wet && drift(s, u.side) < 0 && s.tide.level > 0 && flooded(s, u.y - h * 7) && !sheltered(s, { side: u.side, y: u.y - h * 7 });
     const wall = Math.abs(u.y - frontY(1 - u.side)) - d.r;
     const hitWall = wall <= d.range && !(target && bd <= d.range);
     if (d.heal) {                                                // healers hang back and mend instead of fighting
       if (u.cd <= 0) {
         const hurtOnes = s.units.filter(e => e.side === u.side && e !== u && e.type !== 'breakwater' && e.hp > 0 && e.hp < e.max && Math.hypot(e.x - u.x, e.y - u.y) < 38).sort((a, b) => a.hp / a.max - b.hp / b.max || a.id - b.id).slice(0, 3);
-        if (hurtOnes.length) { u.cd = d.rate; u.act = 0.28; for (const e of hurtOnes) { e.hp = Math.min(e.max, e.hp + d.heal); s.ev.push({ k: 'heal', x: e.x, y: e.y }); } }
+        if (hurtOnes.length) { u.cd = rate; u.act = 0.28; for (const e of hurtOnes) { e.hp = Math.min(e.max, e.hp + d.heal * power); s.ev.push({ k: 'heal', x: e.x, y: e.y }); } }
       }
       if (target || wall < 40) { u.st = 'wait'; continue; }
     }
@@ -311,23 +318,23 @@ function step(s) {
       u.st = 'fight';
       if (target && !hitWall) u.face = target.x < u.x ? -1 : 1;
       if (u.cd <= 0) {
-        u.cd = d.rate; u.act = 0.28;
+        u.cd = rate; u.act = 0.28; if (charm(s, u.side, 'leech')) u.hp = Math.min(u.max, u.hp + d.dmg * power * 0.25);
         const dmg = d.dmg * power;
         if (hitWall) {
           const w = dmg * (d.siege || 1);
           if (d.shot) s.shots.push({ kind: d.shot, side: u.side, type: u.type, dmg: w, x: u.x, y: u.y, sx: u.x, sy: u.y - 6, tx: u.x, ty: frontY(1 - u.side) - h * 10, to: -1, k: 0, dur: 0.5 });
           else hitCastle(s, 1 - u.side, w, u.x);
         } else if (d.shot) {
-          s.shots.push({ kind: d.shot, side: u.side, type: u.type, dmg, x: u.x, y: u.y, sx: u.x, sy: u.y - 6, tx: target.x, ty: target.y, to: target.id, k: 0, dur: d.shot === 'pebble' ? 0.8 : 0.4 });
+          for (let i = 0; i < (charm(s, u.side, 'twin') ? 2 : 1); i++) s.shots.push({ kind: d.shot, side: u.side, type: u.type, dmg, x: u.x, y: u.y, sx: u.x, sy: u.y - 6, tx: target.x + i * 7, ty: target.y, to: target.id, k: -i * 0.35, dur: d.shot === 'pebble' ? 0.8 : 0.4 });
         } else {
           land(s, u.side, u.type, dmg, d.splash ? u.x : target.x, d.splash ? u.y - h * 6 : target.y, target);
-          const th = UNITS[target.type].thorns; if (th) hurt(s, u, th);
+          const th = (UNITS[target.type].thorns || 0) + charm(s, target.side, 'thorns') * 6; if (th) hurt(s, u, th);
         }
       }
     } else if (edge) {
       u.st = 'wait'; if (Math.abs(u.y - MID) < s.tide.level + 4 && s.tide.phase === 'rise') u.y += h * speed * DT;
     } else {
-      u.st = wet && d.tide === 'swims' ? 'swim' : 'walk';
+      u.st = wet && tide === 'swims' ? 'swim' : 'walk';
       let gx = u.lx, gy = u.y - h * 40;
       if (target) { gx = target.x; gy = target.y; }
       else {
@@ -371,8 +378,8 @@ function step(s) {
   for (const u of s.units) {
     u.x = Math.max(LANE.x0, Math.min(LANE.x1, u.x));
     if (u.hp <= 0 && UNITS[u.type].becomes) {
-      u.type = UNITS[u.type].becomes; u.hp = u.max = UNITS[u.type].hp; u.cd = 0.5; s.ev.push({ k: 'crack', x: u.x, y: u.y, side: u.side });
-    } else if (u.hp <= 0) {
+      u.type = UNITS[u.type].becomes; u.hp = u.max = UNITS[u.type].hp; if (s.run) { run.outfit(s, u); u.hp = u.max; } u.cd = 0.5; s.ev.push({ k: 'crack', x: u.x, y: u.y, side: u.side });
+    } else if (u.hp <= 0 && !(s.run && run.onDeath(s, u))) {
       if (u.type !== 'breakwater') {
         s.sides[u.side].stats.lost++;
         dropLoot(s, u.x, u.y, Math.max(2, Math.round(UNITS[u.type].cost * 0.12)));
@@ -388,7 +395,7 @@ function step(s) {
     for (const u of s.units) if (u.type !== 'breakwater' && u.st !== 'swept') { const k = Math.hypot(u.x - l.x, u.y - l.y); if (k < bd) { bd = k; best = u; } }
     if (best) {
       const p = s.sides[best.side], v = l.val * (UNITS[best.type].loot || 1) + (l.sea && has(p, 'nose') ? 1 : 0);
-      p.shells = Math.min(999, p.shells + v); p.stats.loot += v; l.gone = true;
+      p.shells = Math.min(999, p.shells + v); p.stats.loot += v; l.gone = true; if (s.run) run.onPick(s, best.side, l);
       s.ev.push({ k: 'pick', x: l.x, y: l.y, side: best.side, val: v });
     }
   }
@@ -430,7 +437,7 @@ function think(s, side, b) {
     if (light >= 3 && send(s, side, 'breakwater')) return;
   }
   // Grow when the beach is quiet enough.
-  if (p.tier < 3) {
+  if (p.tier < 3 && !s.run) {
     if (canGrow(s, side) && danger < 60 && mine >= theirs * 0.6) { const o = options(s, p.tier); grow(s, side, Math.max(0, typeof b.picks[p.tier] === 'string' ? o.indexOf(b.picks[p.tier]) : Math.floor(rnd(s) * o.length))); b.saving = false; b.want = null; return; }
     if (!b.saving && danger < 30 && mine >= theirs * 0.95 && rnd(s) < b.greed * 0.5) b.saving = true;
     if (b.saving && (danger > 60 || mine < theirs * 0.85)) b.saving = false;
@@ -506,5 +513,6 @@ function starsFor(s, par) { if (!s.over || s.over.winner !== 0) return 0; const 
 
 root.Sim = { SHELVES, BOSS, TWISTS, daily, dailyMatch, starsFor, growCost, inMud, has, COAST, BASIC, RULES, GULL, poolFor, beachMatch, stars, cost, options, drift, DT, MID, FRONT, LANE, CAP, UNITS, START, GROW, CASTLE, INCOME, TIDE, SHELTER, RIVALS,
   create, step, send, grow, canGrow, whyNot, think, brain, flooded, sheltered, isKing, frontY, home, rnd, leader, count, add };
+const run = RunKit.make(root.Sim); root.Sim.run = run;
 if (typeof module !== 'undefined') module.exports = root.Sim;
 })(typeof window !== 'undefined' ? window : globalThis);

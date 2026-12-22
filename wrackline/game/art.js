@@ -225,10 +225,10 @@ Object.assign(DRAW, {
 });
 const SIZE = { bmudge: [50, 41], bbrack: [61, 56], bgale: [60, 45],  nipper: [27, 20], squirt: [19, 22], limpet: [29, 23], runner: [31, 22], urchin: [27, 26], eel: [30, 21], oldclaw: [42, 38], pelican: [40, 30], breakwater: [66, 24], hermit: [30, 23], bare: [18, 17], star: [24, 25], turtle: [46, 31], gull: [41, 22] };
 const cache = new Map();
-function sprite(type, side, f, flip, white) {
-  const key = type + side + f + (flip ? 'l' : 'r') + (white ? 'w' : '');
+function sprite(type, side, f, flip, white, k) {
+  const key = type + side + f + (flip ? 'l' : 'r') + (white ? 'w' : '') + (k > 1 ? k : '');
   let c = cache.get(key);
-  if (!c) { const S = sheet(...SIZE[type]); DRAW[type](S, TEAM[side], f); c = S.canvas(flip, white ? u32('#fff6e0') : 0); cache.set(key, c); }
+  if (!c) { const S = sheet(...SIZE[type].map(v => Math.ceil(v * (k || 1)))); DRAW[type](k > 1 ? big(S, k) : S, TEAM[side], f); c = S.canvas(flip, white ? u32('#fff6e0') : 0); cache.set(key, c); }
   return c;
 }
 

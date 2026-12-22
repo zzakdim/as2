@@ -74,11 +74,11 @@ function castle(s, side) {
 }
 
 function unit(s, u) {
-  const d = UNITS[u.type], [w, h] = Art.SIZE[u.type], wet = flooded(s, u.y) && !sheltered(s, u), fly = u.type === 'pelican';
+  const d = UNITS[u.type], big = u.big || 1, [w, h] = Art.SIZE[u.type].map(v => Math.ceil(v * big)), wet = flooded(s, u.y) && !sheltered(s, u), fly = u.type === 'pelican';
   if (u.type === 'breakwater') { const f = Math.floor(clock * 20) % 2 && u.hurt > 0; g.drawImage(Art.sprite(u.type, u.side, 0, false, f), X(u.x) - (w >> 1), Y(u.y) - 16); bar(X(u.x), Y(u.y) + 9, 24, u.hp / u.max, u.side); return; }
   const pace = u.st === 'swim' ? 12 : 4 + d.speed / 6;
   const f = u.st === 'fight' ? (u.act > 0 ? 5 : u.cd < 0.18 ? 4 : 0) : u.st === 'wait' ? Math.floor(u.age * 2) % 2 : Math.floor(u.age * pace) % 4;
-  let x = X(u.x), y = Y(u.y); const sp = Art.sprite(u.type, u.side, f, u.face < 0, u.hurt > 0.07);
+  let x = X(u.x), y = Y(u.y); const sp = Art.sprite(u.type, u.side, f, u.face < 0, u.hurt > 0.07, big);
   if (u.st === 'swept') { x += Math.round(Math.sin(u.age * 9 + u.id) * 2); y += Math.round(Math.sin(u.age * 6 + u.id)); }
   if (!wet || fly) { ring(x, y, Math.round(w * 0.36), 2, u.side ? '#1c6476' : '#8f2a40'); }
   if (fly) g.drawImage(sp, x - (w >> 1), y - h - 8 + Math.round(Math.sin(u.age * 5) * 1.5));
@@ -98,8 +98,8 @@ function fog(s, dt) {
   g.globalAlpha = 0.6; for (let i = 0; i < 9; i++) { const y = Math.round(hash(i, 5) * (edge - 30)); if (y < 0) continue; ring(Math.round((hash(i, 9) * (W + 80) + clock * (3 + i % 4)) % (W + 80)) - 40, y, 24, 4, '#e6ebf0'); }
   g.globalAlpha = 1;
 }
-function gull(s) {
-  const q = s.gull; if (!q || q.hover <= 0) return; const k = q.hover / GULL.hover, x = X(q.x), y = Y(q.y);
+function gull(q) {
+  if (!q || q.hover <= 0) return; const k = q.hover / GULL.hover, x = X(q.x), y = Y(q.y);
   g.globalAlpha = 0.45; ring(x, y, Math.round(8 + (1 - k) * 8), 3, INK); g.globalAlpha = 1;
   g.drawImage(Art.sprite('gull', 0, Math.floor(clock * 7) % 2), x - 20 + Math.round(Math.sin(clock * 3) * 3), y - 20 - Math.round(k * k * 80) - 6);
 }
@@ -131,6 +131,7 @@ function events(s) {
     if (e.k === 'snatch') { puff(e.x, e.y - 4, 14, ['#ffffff', '#ead2c4', '#f4d791'], 70, 40); parts.push({ x: e.x, y: e.y - 6, vx: 34, vy: -120, g: 0, life: 1.6, bird: 1, prey: e.type, side: e.side, c: '' }); }
     if (e.k === 'boss') { shake = Math.max(shake, 0.3); if (e.kind === 'mudge') puff(LANE.cx, s.boss.at[0].y, 30, ['#6e4a3c', '#a57a5c', '#8b5a40'], 110, 40); }
     if (e.k === 'mend') puff(LANE.cx, 250, 30, ['#f4d791', '#ffffff', '#c4f7dc'], 90, 60);
+    if (e.k === 'zap') { parts.push({ x: e.x, y: e.y, vx: 0, vy: 0, g: 0, life: 0.22, bolt: 1 + Math.floor(Math.random() * 99) }); puff(e.x, e.y - 6, 6, ['#fff6a8', '#ffffff'], 60, 20); }
     if (e.k === 'swept') puff(e.x, e.y - 4, 8, ['#ffffff', '#bde8f6'], 50, 40);
     if (e.k === 'pick') parts.push({ x: e.x, y: e.y - 8, vx: 0, vy: -20, g: 0, life: 0.8, txt: '+' + e.val, c: e.side ? '#66d6c0' : '#ffe27a' });
     if (e.k === 'wall') { puff(e.x, e.y - (e.side ? 6 : -10), 7, ['#f4d791', '#b98a4e'], 55, 30); s.sides[e.side].jig = 0.15; if (e.dmg > 25) shake = Math.max(shake, 0.15); }
@@ -150,9 +151,9 @@ function draw(s, dt) {
   if (!front) castle(s, 0);
   for (const q of s.shots) { const arc = q.kind === 'pebble' ? 34 : q.kind === 'jet' ? 8 : 12, z = Math.sin(Math.PI * q.k) * arc, y0 = q.kind === 'pebble' ? 14 * (1 - q.k) : 4;
     if (q.kind === 'pebble') ring(X(q.x), Y(q.y), 3, 1, '#8a6a48'); g.drawImage(Art.bit(q.kind === 'pebble' ? 'pebble' : 'drop'), X(q.x) - 5, Y(q.y - z - y0) - 5); }
-  for (const p of parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; if (p.life <= 0) continue; if (p.bird) { if (p.prey) g.drawImage(Art.sprite(p.prey, p.side, 1), X(p.x) - (Art.SIZE[p.prey][0] >> 1), Y(p.y)); g.drawImage(Art.sprite('gull', 0, Math.floor(clock * 9) % 2), X(p.x) - 20, Y(p.y) - 16); } else if (p.plus) { g.fillStyle = INK; g.fillRect(X(p.x) - 2, Y(p.y) - 2, 5, 5); g.fillStyle = p.c; g.fillRect(X(p.x) - 1, Y(p.y), 3, 1); g.fillRect(X(p.x), Y(p.y) - 1, 1, 3); } else if (p.txt) num(p.txt, X(p.x), Y(p.y), p.c); else { g.fillStyle = p.c; g.fillRect(X(p.x), Y(p.y), p.z, p.z); } }
+  for (const p of parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; if (p.life <= 0) continue; if (p.bird) { if (p.prey) g.drawImage(Art.sprite(p.prey, p.side, 1), X(p.x) - (Art.SIZE[p.prey][0] >> 1), Y(p.y)); g.drawImage(Art.sprite('gull', 0, Math.floor(clock * 9) % 2), X(p.x) - 20, Y(p.y) - 16); } else if (p.bolt) { let bx = X(p.x), by = Y(p.y) - 4; for (let i = 0; i < 9; i++) { const nx = bx + Math.round((hash(i, p.bolt) - 0.5) * 9); g.fillStyle = INK; g.fillRect(Math.min(bx, nx) - 1, by - 5, Math.abs(nx - bx) + 4, 6); g.fillStyle = i % 2 ? '#ffffff' : '#fff6a8'; g.fillRect(Math.min(bx, nx), by - 4, Math.abs(nx - bx) + 2, 4); bx = nx; by -= 5; } } else if (p.plus) { g.fillStyle = INK; g.fillRect(X(p.x) - 2, Y(p.y) - 2, 5, 5); g.fillStyle = p.c; g.fillRect(X(p.x) - 1, Y(p.y), 3, 1); g.fillRect(X(p.x), Y(p.y) - 1, 1, 3); } else if (p.txt) num(p.txt, X(p.x), Y(p.y), p.c); else { g.fillStyle = p.c; g.fillRect(X(p.x), Y(p.y), p.z, p.z); } }
   parts = parts.filter(p => p.life > 0);
-  bossOver(s); gull(s); if (s.rules.fog) fog(s, dt);
+  bossOver(s); gull(s.gull); if (s.run) s.run.gulls.forEach(gull); if (s.rules.fog) fog(s, dt);
   if (s.rules.night) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#a6b0ea'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
   cv.style.transform = shake > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? `translate(${Math.round(Math.sin(clock * 70) * 3)}px,${Math.round(Math.cos(clock * 55) * 3)}px)` : '';
 }

@@ -95,3 +95,17 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 .shut .keep{background:#c0a98c;box-shadow:none;cursor:default}.shut .keep canvas{opacity:.5}
 .node.boss>b{width:56px;height:50px;font-size:29px}.node.boss.now>b{background:#ff9476}
 @media(max-height:640px){#title .lead{display:none}#dyD{display:none}}
+/* Quick match cards and the Tide Run */
+.btn.run{background:#66d6c0;font-size:23px}.btn.run b,.btn.run span{display:block;line-height:1.05}.btn.run span{font-size:18px;font-weight:400}
+.foeCard{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;background:#fff;border:2px solid var(--shade);padding:8px;min-height:80px}.foeCard .art{display:grid;place-items:center}.foeCard b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:25px;line-height:1;overflow-wrap:anywhere}.foeCard b small{background:var(--teal);color:#fff;font-size:17px;padding:1px 6px;font-weight:400}.foeCard span{display:block;margin-top:4px}
+#runM{flex:1;overflow:hidden auto;padding:14px 16px 26px 12px;display:grid;gap:13px;align-content:start}#runM p{margin:0;color:#fff;background:var(--ink);padding:8px 10px}#runM h2{color:#fff;background:#7a4f3c;border:2px solid var(--ink);font-size:23px;padding:5px;margin-bottom:-13px}
+#nick{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);padding:5px 8px 7px 10px}#nick b{display:block;font-size:23px;line-height:1}
+#brd{list-style:none;margin:0;padding:0;border:2px solid var(--ink);background:#fff}#brd:empty{display:none}#brd li{display:grid;grid-template-columns:20px 1fr auto 60px 38px;align-items:center;gap:6px;padding:6px 8px;min-height:36px}#brd li:nth-child(even){background:#f8ead0}#brd li.me{background:var(--gold)}#brd .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#brd li>b:nth-of-type(2),#brd small{text-align:right;white-space:nowrap;font-size:18px}#brd .team{display:flex;align-items:center}
+#tkC{display:grid;gap:11px}.pick.t1{background:#fff3d6}.pick.t2{background:#e6d8f6}.pick.t3{background:#bfeaf7}.pick small.tier{background:#8a6a48}.pick.t2 small.tier{background:#6a3f86}.pick.t3 small.tier{background:#1f6f96}.pick small.up{background:#3c7a3a}.btn:disabled{opacity:.55;cursor:default}
+.deck{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.deck>div{position:relative;display:grid;place-items:center;height:56px;padding-bottom:9px;background:#fff;border:2px solid var(--shade);overflow:hidden}
+.pips{display:flex;gap:2px;justify-content:center}.deck .pips{position:absolute;bottom:3px}.pips i{width:7px;height:7px;background:var(--gold);border:1px solid var(--ink)}.card .pips{position:absolute!important;top:3px;left:4px}
+.charms{display:grid;gap:5px;max-height:34vh;overflow:hidden auto}.charms:empty{display:none}.charms>div{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:7px;padding:4px 6px;border:2px solid var(--shade);background:#fff;line-height:1.05}.charms .art{display:grid;place-items:center;overflow:hidden}.charms b{display:block}.charms span{font-size:17px}.charms .t2{background:#e6d8f6}.charms .t3{background:#bfeaf7}
+.charms.short{grid-template-columns:1fr 1fr}.charms.short span{display:none}
+#vsY{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}#vsY .hp i{background:var(--coral)}
+.two.one{grid-template-columns:1fr}
+@media(max-height:640px){#take .art{height:52px}#take .pick{padding:6px 8px}.foeCard{min-height:66px;padding:5px}.deck>div{height:46px}}
