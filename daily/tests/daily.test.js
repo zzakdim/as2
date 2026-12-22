@@ -87,12 +87,12 @@ test('Mahjong lesson ends at an easy table, and its win leads to today\'s deal',
   await f.evaluate(() => Dev.rig(0, 'Any win')); await tapTurned(page, f, '.act.win'); await f.waitForSelector('#resGo'); assert.equal(await f.textContent('#resGo'), 'Play today’s deal');
   await tapTurned(page, f, '#resGo'); await f.waitForFunction(() => Game.daily); assert.equal(await page.isVisible('#stage'), true); await clean(page);
 });
-test('Wrackline: opens on today\'s beach, a win brings stars, leaving goes back', async () => {
+test('Age of Crab: opens on today\'s beach, a win brings stars, leaving goes back', async () => {
   const page = await visit(), f = await enter(page, 'wrackline'); await f.waitForSelector('#daily', { state: 'visible' });
   await f.tap('#dyGo'); await f.waitForFunction(() => Wrackline.mode === 'play'); await page.goBack(); await back(page);
   await page.tap('.game.wrackline'); await f.tap('#resume'); await f.evaluate(() => { Wrackline.s.sides[1].hp = 0; });
   await f.waitForSelector('#over', { state: 'visible' }); assert.equal(await f.isVisible('#ovShare'), false); await f.tap('#home'); await f.waitForSelector('#daily', { state: 'visible' });
-  await f.locator('#daily .home').tap(); await back(page); assert.match(await row(page, 'Wrackline'), /★★★ in 0:/); await clean(page);
+  await f.locator('#daily .home').tap(); await back(page); assert.match(await row(page, 'Age of Crab'), /★★★ in 0:/); await clean(page);
 });
 test('one text for the day, and a streak', async () => {
   const d = new Date(), key = (n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - n, 12); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
@@ -100,7 +100,7 @@ test('one text for the day, and a streak', async () => {
     'mjnight.v1': { daily: { [key(0)]: { done: true, won: true, fan: 4, turns: 9, items: [] } } }, 'wrackline.days': { [key(0)]: { m: 5, t: 221, n: 1 } } });
   await page.evaluate(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.copied = t; } } }); });
   await page.tap('#share'); const lines = (await page.evaluate(() => window.copied)).split('\n').slice(1);
-  assert.deepEqual(lines, ['🌱 Mole Patch: 1:24 ❤️❤️🤍', '💌 Kindred: gold stamp 🥇', '🀄 Mahjong Night: won with 4 fan 🎉', '🌊 Wrackline: ★☆★ 3:41', '🔥 3 days in a row']); await clean(page);
+  assert.deepEqual(lines, ['🌱 Mole Patch: 1:24 ❤️❤️🤍', '💌 Kindred: gold stamp 🥇', '🀄 Mahjong Night: won with 4 fan 🎉', '🌊 Age of Crab: ★☆★ 3:41', '🔥 3 days in a row']); await clean(page);
 });
 for (const [w, h] of [[320, 568], [375, 667], [430, 932], [844, 390], [768, 1024], [1280, 800]]) test(`the page fits ${w}x${h}`, async () => {
   const page = await visit({ width: w, height: h }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

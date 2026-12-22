@@ -1,7 +1,7 @@
 # The daily page ("Today's four", working title)
 
 One web page with today's puzzle from four games: Mole Patch's Daily Patch, Kindred's daily puzzle, Mahjong Night's Daily Deal and
-Wrackline's Daily Tide. Nothing to install and no account. **Not public yet: it goes on the site only with Lin's OK.**
+Age of Crab's (`wrackline/`) Daily Tide. Nothing to install and no account. **Not public yet: it goes on the site only with Lin's OK.**
 
     node daily/build.mjs                          # writes daily/www/ (not committed)
     node --test daily/tests/daily.test.js         # plays the built page in a browser (needs playwright)
