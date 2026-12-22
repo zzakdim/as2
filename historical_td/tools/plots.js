@@ -1,6 +1,6 @@
 // Propose build plots for each level: beside the road, off it, spread out, high coverage.
 const P = require('../game/path.js'), D = require('../game/data.js');
-const want = {1:8,2:8,3:9,4:10,5:9,6:10,7:10,8:10,9:11,10:11,11:12,12:12};
+const want = {1:8,2:8,3:9,4:10,5:9,6:10,7:10,8:10,9:11,10:11,11:12,12:12,13:10,14:11,15:11,16:12,17:12,18:12};
 const out = {};
 for (const L of D.LEVELS) {
   const paths = L.paths.map(P.makePath);
@@ -22,6 +22,8 @@ for (const L of D.LEVELS) {
     }
   }
   cand.sort((a, b) => b[2] - a[2]);
+  if (process.argv[2] && L.id < +process.argv[2]) continue;
+  if (L.seaBox && 0) {}
   const pick = L.plots.length ? L.plots.map(p => [...p]) : [];
   for (const c of cand) { if (pick.length >= want[L.id]) break; if (pick.every(q => Math.hypot(q[0]-c[0], q[1]-c[1]) > 105)) pick.push(c.slice(0, 2)); }
   out[L.id] = pick.map(p => p.slice(0, 2));

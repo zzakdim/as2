@@ -101,6 +101,28 @@ def cactus():
     return s
 
 
+def palm():
+    s = shadow(18, 5)
+    s += p("M-3,0 Q-6,-30 2,-62 L7,-61 Q1,-30 4,0 Z", "#9a7448")
+    s += p("M-2,-12 L3,-13 M-3,-24 L3,-25 M-2,-36 L4,-37 M0,-48 L5,-49", "none", 'stroke="#6b4a2c" stroke-width="1.8"')
+    s += p("M4,-62 Q-14,-74 -34,-58 Q-16,-64 4,-60 Z", "#6f9a4a")
+    s += p("M4,-62 Q24,-76 40,-56 Q22,-64 4,-60 Z", "#5f8a3e")
+    s += p("M4,-63 Q-6,-86 -22,-86 Q-6,-78 3,-61 Z", "#7fae55")
+    s += p("M4,-63 Q18,-88 34,-82 Q16,-76 5,-60 Z", "#6f9a4a")
+    s += p("M4,-62 Q-4,-62 -18,-44 Q-2,-54 5,-59 Z", "#5f8a3e")
+    s += p("M1,-58 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0", "#6b4a2c", 'stroke-width="1.4"')
+    s += p("M7,-57 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0", "#6b4a2c", 'stroke-width="1.4"')
+    return s
+
+
+def dune():
+    s = shadow(30, 6)
+    s += p("M-30,0 Q-12,-22 6,-18 Q22,-14 30,0 Z", "#e2c88e")
+    s += ns("M6,-18 Q22,-14 30,0 L10,0 Q14,-10 6,-18 Z", "#c9a96a", 0.9)
+    s += p("M-18,-6 Q-8,-12 2,-10", "none", 'stroke="#b8955a" stroke-width="1.6"')
+    return s
+
+
 def skull_rock():
     return (shadow(18, 5) + p("M-18,0 L-14,-14 L-2,-20 L14,-15 L18,0 Z", "#c7a27a") +
             ns("M2,-18 L14,-15 L18,0 L6,0 Z", "#a5825c", 0.9))
@@ -140,6 +162,8 @@ ITEMS = {
     'pine_snow': (pine_snow(), 3.0),
     'snowrock': (snowrock(), 2.6),
     'redrock': (skull_rock(), 2.6),
+    'palm': (palm(), 2.6),
+    'dune': (dune(), 2.6),
 }
 
 out = here.parent / 'game' / 'art.js'

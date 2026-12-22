@@ -2,11 +2,11 @@
 const {Battle} = require('../game/engine.js');
 const D = require('../game/data.js');
 function play(levelIndex, loadout, opts = {}) {
-  const b = new Battle(levelIndex, {loadout, seed: opts.seed || 7, cardLv: opts.cardLv, hero: opts.hero, heroXp: opts.heroXp, diff: opts.diff, iron: opts.iron, council: opts.council});
+  const b = new Battle(levelIndex, {loadout, seed: opts.seed || 7, cardLv: opts.cardLv, hero: opts.hero, heroXp: opts.heroXp, diff: opts.diff, iron: opts.iron, council: opts.council, endless: opts.endless});
   const melee = loadout.filter(w => D.WARBANDS[w].kind === 'melee'), ranged = loadout.filter(w => D.WARBANDS[w].kind !== 'melee'); let rn = 0;
   let n = 0; let t = 0; const dt = 1 / 30;
   const skill = opts.skill ?? 1; // 0 = builds nothing
-  while (!b.result && t < 1800) {
+  while (!b.result && t < (opts.endless ? 5400 : 1800)) {
     if (Math.round(t * 30) % 15 === 0) {
      if (skill === 0) { if (b.canCallWave()) b.callWave(); } else {
       // build / upgrade
