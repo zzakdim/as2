@@ -425,6 +425,9 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   .tool svg { width: 24px; height: 24px; }
   .tip { display: none; }
   .card { padding: 14px 18px; gap: 7px; }
+  .overlay .card { width: min(96%, 300px); max-width: none; padding: 16px 14px; gap: 8px; } /* wide enough that the buttons sit side by side */
+  .overlay .card h2 { font-size: 1.35rem; }
+  .overlay .card > svg { width: 64px; height: 64px; }
   .overlay.many .card > svg { display: none; } /* three buttons: drop the mole so the card fits */
   .home { gap: 12px; }
   .home .rankline { margin-top: -6px; }
@@ -542,8 +545,9 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .garden .tile { border: 2.5px solid var(--line); box-shadow: 0 3px 0 var(--wood-dark), inset 0 -4px 0 rgba(0, 0, 0, .12);
   background-image: radial-gradient(circle at 30% 35%, rgba(255, 255, 255, .28) 0 1.6px, transparent 2.2px); background-size: 11px 11px; }
 /* level numbers get the same light outline as the titles, so they read on every garden color */
-.garden .tile:not(.locked) { text-shadow: 1.5px 0 0 var(--panel), -1.5px 0 0 var(--panel), 0 1.5px 0 var(--panel), 0 -1.5px 0 var(--panel),
-  1px 1px 0 var(--panel), -1px 1px 0 var(--panel), 1px -1px 0 var(--panel), -1px -1px 0 var(--panel); }
+/* (a fixed cream: tile numbers stay dark in dark mode, so the dark-mode panel color would swallow them) */
+.garden .tile:not(.locked) { --o: #fff6e3; text-shadow: 1.5px 0 0 var(--o), -1.5px 0 0 var(--o), 0 1.5px 0 var(--o), 0 -1.5px 0 var(--o),
+  1px 1px 0 var(--o), -1px 1px 0 var(--o), 1px -1px 0 var(--o), -1px -1px 0 var(--o); }
 .garden .tile.locked { opacity: .55; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12); border-style: dashed; }
 .garden .tile.next { box-shadow: 0 3px 0 var(--wood-dark), 0 0 0 3px var(--panel), 0 0 0 6px var(--wood-dark); animation: none; }
 .garden .world h2 { color: var(--ink); }
