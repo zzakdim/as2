@@ -50,9 +50,11 @@ const GROW = [
 const CASTLE = { hp: 620, perTier: 160, range: 60, dmg: 18, splash: 22, dmgTier: 3, rate: 0.9 };
 const INCOME = { base: 4.3, tier: 1.3 };
 const TIDE = { first: 22, low: 25, warn: 8, rise: 3, hold: 5, ebb: 3,
-               reach: [42, 60, 80, 54, 84, 68], king: 5, kingReach: 118, kingDps: 26 };
+               reach: [42, 60, 80, 54, 84, 68], king: 5, kingReach: 118, kingDps: 26, sweep: 2 };
 const SHELTER = 58;                      // how far a breakwater's lee stretches
 
+/* The bucket: each side can lob one at any spot. It lands after `fly` seconds, so aim ahead of whatever is walking. */
+const BUCKET = { cd: 10, fly: 0.75, dmg: 26, r: 25, push: 16, first: 5 };
 const GULL = { every: 13, hover: 2.2, speed: 30, grab: 13 };
 const BASIC = ['limpet', 'runner', 'urchin', 'eel', 'oldclaw', 'pelican'];
 /* What a beach may change. Everything here applies to both sides alike. */
@@ -86,7 +88,7 @@ function rnd(s) {                        // mulberry32
 function create(seed, opts) {
   opts = opts || {};
   const R = Object.assign({}, RULES, opts.rules);
-  const side = mult => ({ perks: [], shells: R.shells, tier: 0, hand: START.slice(), hp: CASTLE.hp, max: CASTLE.hp, cds: {}, squirt: 0,
+  const side = mult => ({ perks: [], shells: R.shells, tier: 0, hand: START.slice(), hp: CASTLE.hp, max: CASTLE.hp, cds: {}, squirt: 0, bucket: BUCKET.first,
     mult: mult || 1, stats: { sent: 0, lost: 0, loot: 0, swept: 0 } });
   const s = { v: 2, rules: R, rng: seed | 0, t: 0, id: 1, sides: [side(opts.mult0), side(opts.mult1)], units: [], loot: [], shots: [],
     tide: { phase: 'low', left: R.first, level: -10, reach: R.reach[0], n: 0, mark: 0, rip: R.rip ? -1 : 0 }, gull: R.gull ? { wait: GULL.every, hover: 0, x: 0, y: 0, to: 0 } : null, over: null, ev: [] };
@@ -158,6 +160,17 @@ function send(s, side, type) {
   }
   s.ev.push({ k: 'send', side, type });
   return true;
+}
+/* why: null when the bucket can fly there */
+const noBucket = (s, side, y) => s.over || (s.run && s.run.phase !== 'fight') ? 'over' : s.sides[side].bucket > 0 ? 'wait' : (y - frontY(1 - side)) * home(side) < 6 || (y - frontY(side)) * home(side) > 20 ? 'far' : null;
+function splash(s, side, x, y) {
+  if (noBucket(s, side, y)) return false; x = Math.max(LANE.x0, Math.min(LANE.x1, x)); s.sides[side].bucket = BUCKET.cd * (s.run ? run.bucket(s, side).cd : 1); s.sides[side].stats.thrown = (s.sides[side].stats.thrown || 0) + 1;
+  s.shots.push({ kind: 'bucket', side, type: null, dmg: BUCKET.dmg, x: LANE.cx, y: frontY(side), sx: LANE.cx, sy: frontY(side), tx: x, ty: y, to: 0, k: 0, dur: BUCKET.fly }); s.ev.push({ k: 'throw', side }); return true;
+}
+function soak(s, q) {
+  const h = home(1 - q.side), B = s.run ? run.bucket(s, q.side) : { dmg: 1, r: 1, chill: 0 }; let n = 0;
+  for (const u of s.units) if (u.side !== q.side && Math.hypot(u.x - q.tx, u.y - q.ty) < BUCKET.r * B.r + UNITS[u.type].r * 0.5) { hurt(s, u, q.dmg * B.dmg); n++; if (B.chill) u.chill = B.chill; if (UNITS[u.type].tide === 'swept') { const lim = frontY(u.side); u.y += h * BUCKET.push; if ((u.y - lim) * h > 0) u.y = lim; } }
+  s.ev.push({ k: 'soak', x: q.tx, y: q.ty, side: q.side, n, big: B.r, ice: !!B.chill });
 }
 function canGrow(s, side) { const p = s.sides[side]; return !s.over && !s.run && p.tier < 3 && p.shells >= growCost(s, side); }
 function grow(s, side, which) {
@@ -263,7 +276,7 @@ function step(s) {
     const p = s.sides[i];
     p.shells = Math.min(999, p.shells + (s.run ? run.income(s, i) : INCOME.base + INCOME.tier * p.tier) * p.mult * DT);
     for (const k in p.cds) if (p.cds[k] > 0) p.cds[k] -= DT;
-    p.squirt -= DT;
+    p.squirt -= DT; if (p.bucket > -9) p.bucket -= DT;
     if (p.squirt <= 0) {
       const far = u => Math.abs(u.y - frontY(i)), reach = CASTLE.range + charm(s, i, 'spout') * 8, near = s.units.filter(u => u.side !== i && far(u) < reach).sort((a, b) => far(a) - far(b));
       for (const best of near.slice(0, charm(s, i, 'barrel') ? 2 : 1)) {
@@ -285,7 +298,7 @@ function step(s) {
     const tide = s.run ? run.tideOf(s, u) : d.tide;
     if (wet && tide === 'swept' && !sheltered(s, u)) {
       if (u.st !== 'swept') { u.st = 'swept'; s.sides[u.side].stats.swept++; s.ev.push({ k: 'swept', x: u.x, y: u.y, side: u.side }); }
-      const dir = s.tide.rip || h; u.y += dir * (has(s.sides[u.side], 'boots') ? 18 : 30) * DT; if (!has(s.sides[u.side], 'boots')) u.hp -= 2 * DT;
+      const dir = s.tide.rip || h; u.y += dir * (has(s.sides[u.side], 'boots') ? 18 : 30) * DT; if (!has(s.sides[u.side], 'boots')) u.hp -= TIDE.sweep * DT;
       const stop = frontY(u.side) - h * 2; if ((u.y - stop) * h > 0) u.y = stop;
       const far = frontY(1 - u.side) + h * (d.r + 1); if ((u.y - far) * h < 0) u.y = far;
       continue;
@@ -296,6 +309,7 @@ function step(s) {
     if (wet && tide === 'holds') speed *= 0.5;
     if (wet && tide === 'swims') { speed *= d.tide === 'swims' ? 2.6 : 1.6; power *= 1.5; }
 
+    if (u.chill > 0) { u.chill -= DT; speed *= 0.4; }
     if (inMud(s, u)) speed *= BOSS.mudge.slow;
 
     let target = null, bd = Math.max(d.range + 16, 36);
@@ -353,11 +367,11 @@ function step(s) {
   for (let i = 0; i < s.units.length; i++) for (let j = i + 1; j < s.units.length; j++) {
     const a = s.units[i], b = s.units[j];
     if (a.side !== b.side || a.type === 'breakwater' || b.type === 'breakwater') continue;
-    let dx = b.x - a.x, dy = b.y - a.y; const need = (UNITS[a.type].r + UNITS[b.type].r) * 0.85, dist = Math.hypot(dx, dy) || 0.01;
+    let dx = b.x - a.x, dy = b.y - a.y; const need = UNITS[a.type].r + UNITS[b.type].r, dist = Math.hypot(dx * 0.7, dy) || 0.01; // wider than deep, so a crowd forms a line
     if (dist < need) {
       if (Math.abs(dx) < 0.5) dx = (a.id % 2 ? 0.5 : -0.5);
-      const push = (need - dist) * 0.12;
-      a.x -= dx / dist * push; b.x += dx / dist * push; a.y -= dy / dist * push * 0.6; b.y += dy / dist * push * 0.6;
+      const push = (need - dist) * 0.14;
+      a.x -= dx / dist * push; b.x += dx / dist * push; a.y -= dy / dist * push * 0.5; b.y += dy / dist * push * 0.5;
     }
   }
 
@@ -366,7 +380,8 @@ function step(s) {
     q.k += DT / q.dur;
     q.x = q.sx + (q.tx - q.sx) * q.k; q.y = q.sy + (q.ty - q.sy) * q.k;
     if (q.k >= 1) {
-      if (q.to === -1) hitCastle(s, 1 - q.side, q.dmg, q.tx);
+      if (q.kind === 'bucket') soak(s, q);
+      else if (q.to === -1) hitCastle(s, 1 - q.side, q.dmg, q.tx);
       else if (q.type) land(s, q.side, q.type, q.dmg, q.tx, q.ty, e && e.hp > 0 ? e : null);
       else if (e && e.hp > 0) { // the castle's jet soaks a small group
         for (const n of s.units) if (n.side !== q.side && n !== e && Math.hypot(n.x - e.x, n.y - e.y) < CASTLE.splash) hurt(s, n, q.dmg * 0.6);
@@ -431,6 +446,11 @@ function think(s, side, b) {
     if (u.side === side) { mine += v; if (UNITS[u.type].range > 20) back++; else front++; if (UNITS[u.type].heal) healers++; }
     else { theirs += v; if (Math.abs(u.y - frontY(side)) < 75) danger += v; }
   }
+  // Throw the bucket at a crowd, leading it a little.
+  if (b.smart && !(p.bucket > 0) && rnd(s) < 0.25 + b.smart * 0.5) {
+    let best = null, most = danger > 40 ? 1 : 2; for (const u of s.units) if (u.side !== side && u.type !== 'breakwater') { let n = 0; for (const e of s.units) if (e.side !== side && e.type !== 'breakwater' && Math.hypot(e.x - u.x, e.y - u.y) < BUCKET.r) n++; if (n > most) { most = n; best = u; } }
+    if (best && splash(s, side, best.x + (rnd(s) - 0.5) * 24 * (1 - b.smart), best.y + (best.st === 'walk' ? h * UNITS[best.type].speed * BUCKET.fly * b.smart : 0))) return;
+  }
   // Shelter a crowd that the coming tide would sweep away.
   if (b.smart && drift(s, side) < 0 && (s.tide.phase === 'rise' || (s.tide.phase === 'low' && s.tide.left < 2.5)) && rnd(s) < b.smart) {
     let light = mine < theirs * 0.7 ? -9 : 0; for (const u of s.units) if (u.side === side && UNITS[u.type].tide === 'swept' && Math.abs(u.y - MID) < s.tide.reach - 6) light++;
@@ -480,8 +500,8 @@ const COAST = [
   { id: 'long',   name: 'Long Low',         foe: 'gale',  mult: 0.84, par: 300, twist: 'Long dry spells, then a very big tide.', rules: { low: 42, first: 34, reach: [86], king: 3 } },
   { id: 'moon',   name: 'Moonlit Gulls',    foe: 'gale',  mult: 1.04, par: 230, twist: 'Night gulls, and shells worth double.', rules: { night: true, gull: true, loot: 2 } },
   { id: 'blind',  name: 'Blind Current',    foe: 'gale',  mult: 0.88, par: 240, twist: 'Fog and a riptide together.', rules: { fog: true, rip: true } },
-  { id: 'wrack',  name: 'The Wrack Line',   foe: 'gale',  mult: 1.08, par: 280, twist: 'King tides start early and keep growing.', rules: { night: true, king: 2 } },
-  { id: 'bgale',  name: "Auntie Gale's Perch", foe: 'gale', boss: 'gale', mult: 1.14, par: 280, twist: 'Her gusts blow your side back. A Breakwater or Old Shellback stops the wind.', rules: { night: true } }
+  { id: 'wrack',  name: 'The Wrack Line',   foe: 'gale',  mult: 1.03, par: 280, twist: 'King tides start early and keep growing.', rules: { night: true, king: 2 } },
+  { id: 'bgale',  name: "Auntie Gale's Perch", foe: 'gale', boss: 'gale', mult: 1.06, par: 280, twist: 'Her gusts blow your side back. A Breakwater or Old Shellback stops the wind.', rules: { night: true } }
 ];
 /* Creatures a player has after winning these beaches. */
 const poolFor = won => BASIC.concat(COAST.filter(c => c.unlock && won.includes(c.id)).map(c => c.unlock));
@@ -512,7 +532,7 @@ function stars(s, i) { return starsFor(s, COAST[i].par); }
 function starsFor(s, par) { if (!s.over || s.over.winner !== 0) return 0; const p = s.sides[0]; return 1 | (p.hp >= p.max / 2 ? 2 : 0) | (s.t <= par ? 4 : 0); }
 
 root.Sim = { SHELVES, BOSS, TWISTS, daily, dailyMatch, starsFor, growCost, inMud, has, COAST, BASIC, RULES, GULL, poolFor, beachMatch, stars, cost, options, drift, DT, MID, FRONT, LANE, CAP, UNITS, START, GROW, CASTLE, INCOME, TIDE, SHELTER, RIVALS,
-  create, step, send, grow, canGrow, whyNot, think, brain, flooded, sheltered, isKing, frontY, home, rnd, leader, count, add };
+  BUCKET, splash, noBucket, create, step, send, grow, canGrow, whyNot, think, brain, flooded, sheltered, isKing, frontY, home, rnd, leader, count, add };
 const run = RunKit.make(root.Sim); root.Sim.run = run;
 if (typeof module !== 'undefined') module.exports = root.Sim;
 })(typeof window !== 'undefined' ? window : globalThis);

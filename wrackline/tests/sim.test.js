@@ -83,3 +83,11 @@ test('keepsakes do what they say, for the player only', () => {
   assert.equal(p.shells, 70); assert.equal(p.max, 690); assert.equal(S.cost(s, 'breakwater', 0), 33); assert.equal(S.cost(s, 'breakwater', 1), 45); assert.equal(S.growCost(s, 0), 72); assert.equal(S.growCost(s, 1), 80); assert.equal(s.units[0].type, 'limpet');
   p.hp = 100; S.step(s); assert.ok(p.hp > 205); p.hp = 100; S.step(s); assert.ok(p.hp <= 100);
 });
+test('the bucket soaks a crowd where it lands, pushes small ones back, and needs a rest', () => {
+  for (const side of [0, 1]) { const s = S.create(3), h = S.home(1 - side); s.tide.left = 99; s.sides[side].bucket = 0; const a = S.add(s, 1 - side, 'nipper', 80, 140), b = S.add(s, 1 - side, 'limpet', 96, 140), far = S.add(s, 1 - side, 'limpet', 90, 140 + h * 60), mine = S.add(s, side, 'limpet', 40, 140 - h * 60);
+    assert.ok(S.splash(s, side, 88, 140)); assert.ok(!S.splash(s, side, 88, 140)); run(s, 0.6); assert.equal(a.hp, a.max); const y = a.y; run(s, 0.25);
+    assert.equal(b.max - b.hp, S.BUCKET.dmg); assert.ok(a.hp < a.max && (a.y - y) * h > 0); assert.equal(far.hp, far.max); assert.equal(mine.hp, mine.max); }
+});
+test('the bucket cannot reach the rival doorstep or fly after the match', () => {
+  const s = S.create(3); s.sides[0].bucket = 0; assert.equal(S.noBucket(s, 0, S.frontY(1)), 'far'); assert.equal(S.noBucket(s, 0, S.frontY(1) + 10), null); s.over = { winner: 0 }; assert.equal(S.noBucket(s, 0, 140), 'over');
+});
