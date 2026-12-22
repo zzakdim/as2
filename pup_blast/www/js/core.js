@@ -635,7 +635,7 @@
     isFixed, isBlock, tickHazards, blowRow, countSuds, sudsSpots,
     mulberry32, idx, createGame, loadPattern, makePiece, colorFor, canPlace, fitsAnywhere, fullLines, previewClears,
     placePiece, isGameOver, dealTray, findHelpfulShape, lineScore, lineIndices, clearCells,
-    settleLines, snapshot, restore, revive, bonesForRun,
+    settleLines, withBonus, snapshot, restore, revive, bonesForRun,
   };
 
   root.PB = root.PB || {};

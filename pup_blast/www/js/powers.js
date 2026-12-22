@@ -9,7 +9,12 @@
   const N = SIZE;
 
   const none = () => ({ cleared: [], lines: 0 });
-  const clear = (game, indices) => Object.assign(Core.clearCells(game, indices), { lines: 0 });
+  // Suds a power pops score like suds popped by a line clear.
+  const clear = (game, indices) => {
+    const res = Core.clearCells(game, indices);
+    if (res.popped.length) game.score += Core.withBonus(game, res.popped.length * Core.SUDS_POINTS);
+    return Object.assign(res, { lines: 0 });
+  };
   const filled = (game) => game.board.some((v, i) => Core.isBlock(game, i));
   const blocks = (game) => all((r, c) => Core.isBlock(game, idx(r, c)));
   // For powers with a fixed area: usable only when that area holds something they can clear.
@@ -212,8 +217,14 @@
   }
 
   function use(id, game, r, c) {
+    const sudsBefore = id === 'doover' ? 0 : Core.countSuds(game);
     const res = POWERS[id].apply(game, r, c);
     if (id !== 'doover') game.history = null; // powers can't be undone
+    // Popping the last suds with a power earns the same clean bonus as with a piece.
+    if (sudsBefore > 0 && Core.countSuds(game) === 0) {
+      game.score += Core.withBonus(game, Core.CLEAN_POINTS);
+      res.sparkle = true;
+    }
     return res;
   }
 

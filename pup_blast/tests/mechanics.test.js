@@ -163,8 +163,11 @@ test('popping the last suds is squeaky clean (+bonus); powers pop suds too', () 
   assert.ok(res.sparkle, 'all suds gone');
   assert.ok(res.points >= Core.CLEAN_POINTS + Core.SUDS_POINTS);
   const h = Core.createGame(5, { start: [E, E, E, '..uu....', E, E, E, E], suds: { every: 4 } });
-  Powers.use('dig', h, 3, 3);
+  const before = h.score;
+  const pr = Powers.use('dig', h, 3, 3);
   assert.strictEqual(Core.countSuds(h), 0);
+  assert.ok(pr.sparkle, 'a power that pops the last suds is squeaky clean too');
+  assert.strictEqual(h.score - before, 2 * Core.SUDS_POINTS + Core.CLEAN_POINTS, 'suds points + clean bonus from a power');
 });
 
 test('suds never spread on a move that popped some, and stop once none are left', () => {
