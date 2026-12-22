@@ -557,6 +557,7 @@ p.count-done { display: block; }
 [data-world="w3"] { --wbg: var(--scene-w3); --wpat: none; --wnode: #ffd88a; --wnode-d: #c99a4a; }
 [data-world="w4"] { --wbg: var(--scene-w4); --wpat: none; --wnode: #9fd6ff; --wnode-d: #4f8fc4; }
 [data-world="w5"] { --wbg: var(--scene-w5); --wpat: none; --wnode: #ffa94d; --wnode-d: #c9702a; }
+[data-world="w6"] { --wbg: var(--scene-w6); --wpat: none; --wnode: #7fd3ff; --wnode-d: #3a8fc9; }
 .map[data-world]::before, .game[data-world]::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--wbg) center bottom / cover no-repeat, #16133a; }
 
 /* ---------- world list */
@@ -797,6 +798,7 @@ body:has(#modal:not([hidden])) .coach:not(.over-sheet), body:has(#modal:not([hid
 .mini-board[data-world="w3"] { --well: #b8965e; --grid: #7d5f35; }
 .mini-board[data-world="w4"] { --well: #dfe9f5; --grid: #8ea6c4; }
 .mini-board[data-world="w5"] { --well: #6b4a2e; --grid: #45301d; }
+.board[data-world="w6"], .mini-board[data-world="w6"] { --well: #6fb8a8; --grid: #4a9384; }
 .cell .buried-bone { position: absolute; inset: 18%; width: 64%; height: 64%; color: #8a5a28; opacity: .75; }
 .cell.buried-under .buried-bone { inset: auto 4% 4% auto; width: 38%; height: 38%; color: #fff; opacity: .95; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .5)); }
 .cell.puddle { background: radial-gradient(ellipse at 40% 35%, #8fe3f2 0 25%, #3fb3cf 60%, #2b8fb0); border-radius: 45%; box-shadow: inset 0 2px 4px rgba(0, 40, 60, .35); }
@@ -836,6 +838,20 @@ body:has(#modal:not([hidden])) .coach:not(.over-sheet), body:has(#modal:not([hid
 .mini-board i.m-i { background: #6fbfec; box-shadow: inset 0 0 0 1.5px #2a6fa8; }
 .mini-board i.m-m { background: #6b4528; }
 .mini-board i.m-s { background: #d88a47; border-radius: 50%; }
+.mini-board i.m-u { background: radial-gradient(circle at 35% 35%, #fff 0 30%, #d6efff 60%, #9fd0ee); border-radius: 40%; }
+
+/* ---------- World 6, Bath Time: soap suds */
+.cell.suds { background: radial-gradient(circle at 30% 30%, #ffffff 0 22%, #e4f5ff 48%, #a9d9f5 85%); border-radius: 38%; box-shadow: inset 0 -3px 0 rgba(60, 130, 180, .3), 0 0 0 1px rgba(255, 255, 255, .6); }
+.cell.suds .bubbles { width: 92%; height: 92%; animation: suds 2.4s ease-in-out infinite alternate; }
+@keyframes suds { to { transform: scale(1.06) rotate(4deg); } }
+.cell.suds-target { outline: 2px dashed #7fc4ec; outline-offset: -3px; }
+.cell.suds-target::after { content: ''; position: absolute; inset: 18%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, .95) 0 20%, rgba(200, 235, 255, .6) 45%, transparent 70%); animation: foam .7s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes foam { from { transform: scale(.55); opacity: .5; } to { transform: scale(1); opacity: 1; } }
+.cell.suds-pop { animation: sudsPop .5s ease-out; }
+@keyframes sudsPop { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .9); } 100% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); } }
+.cell.suds-grow { animation: sudsGrow .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes sudsGrow { from { transform: scale(.2); } }
+@media (prefers-reduced-motion: reduce) { .cell.suds .bubbles, .cell.suds-target::after { animation: none; } }
 
 /* ---------- Night Yard button order: pink = main action, green = free, gold = ad, dark = spend bones. */
 #bone-pulls .btn { --b: #3a3285; --bd: #17123d; color: var(--ink); text-shadow: none; }

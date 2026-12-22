@@ -38,7 +38,7 @@ function quantiles(level) {
       return { one: nudge(band(0.07, 0.1, 0.14, 0.18)), oneFrom: 'starter', three: n < 40 ? band(0.4, 0.5, 0.6, 0.68) : 0.8, threeFrom: 'mid' };
     case 'w4': // Snowy Hill: 1 star assumes a leveled rare
       return { one: nudge(band(0.09, 0.12, 0.16, 0.2)), oneFrom: 'mid', three: n < 40 ? band(0.45, 0.55, 0.65, 0.72) : 0.85, threeFrom: 'mid' };
-    default: // Autumn Backyard
+    default: // Autumn Backyard, Bath Time
       return { one: nudge(band(0.1, 0.14, 0.18, 0.22)), oneFrom: 'mid', three: n < 40 ? band(0.5, 0.6, 0.7, 0.78) : 0.88, threeFrom: n <= 20 ? 'mid' : 'maxEpic' };
   }
 }

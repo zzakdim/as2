@@ -30,6 +30,12 @@
   const ICE_COLOR = 13;
   const MUD_COLOR = 14;
   const ACORN_COLOR = 15;
+  // World 6, Bath Time: soap suds. Count as filled and can't be built on; any clear pops them (lines
+  // and powers). While suds are on the board and none get popped, they spread to a free square next
+  // to them every few moves, after a one-move warning. Popping the last of them is worth a bonus.
+  const SUDS_COLOR = 16;
+  const SUDS_POINTS = 20;
+  const CLEAN_POINTS = 150;
   const THAWED_COLOR = 6; // what ice and mud become once their armor is gone
   const DUG_POINTS = 50;
   const DUG_TREATS = 2; // a dug-up bone is worth two bone treats
@@ -85,6 +91,7 @@
   // opts.squirrels: { every, acorns, returns } squirrels ('S' cells) hop every `every` placements,
   //                 after a one-move warning; acorns: leave an acorn block behind; returns: moves until
   //                 a chased squirrel comes back (0 = never)
+  // opts.suds: { every } soap suds ('u' cells) spread every `every` moves in which none were popped
   // opts.blower: { every } the Leaf Blower pushes one row a cell sideways every `every` placements,
   //              after a one-move warning gust
   function createGame(seed, opts) {
@@ -98,7 +105,8 @@
       squirrels: [],
       squirrelRules: o.squirrels || null,
       blower: o.blower ? { every: Math.max(2, o.blower.every || 3), row: -1, dir: 0 } : null,
-      bonesDug: 0, squirrelsChased: 0,
+      suds: o.suds ? { every: Math.max(2, o.suds.every || 4), timer: 0, target: -1, last: 0 } : null,
+      bonesDug: 0, squirrelsChased: 0, sudsPopped: 0,
       crate: null,
       helpers: o.helpers || null,
       tray: [null, null, null],
@@ -137,8 +145,10 @@
       if (ch === 'w') game.board[i] = PUDDLE_COLOR;
       if (ch === 'i') { game.board[i] = ICE_COLOR; game.armor[i] = 1; }
       if (ch === 'm') { game.board[i] = MUD_COLOR; game.armor[i] = 2; }
+      if (ch === 'u') game.board[i] = SUDS_COLOR;
       if (ch === 'S') { game.board[i] = SQUIRREL_COLOR; game.squirrels.push({ at: i, target: -1, away: 0 }); }
     }));
+    if (game.suds) game.suds.last = countSuds(game);
     if (crateCells.length) game.crate = { cells: crateCells, hp: CRATE_HP, freed: false };
   }
 
@@ -221,7 +231,7 @@
   // bones; powers can't. Crate cells clear only with fromLine === 'crate' (placePiece decides when the
   // crate breaks). Armored cells (ice, mud) lose one armor instead of clearing.
   function clearCells(game, indices, fromLine) {
-    const cleared = [], hits = [], dug = [], chased = [];
+    const cleared = [], hits = [], dug = [], chased = [], popped = [];
     let treats = 0;
     const sp = game.specials || [];
     for (const i of indices) {
@@ -241,6 +251,7 @@
         const sq = game.squirrels.find((q) => q.at === i);
         if (sq) { sq.at = -1; sq.target = -1; sq.away = -1; chased.push(i); } // -1: the chasing move's own tick doesn't count
       }
+      if (v === SUDS_COLOR) popped.push(i);
       if (fromLine && game.buried && game.buried[i]) { game.buried[i] = 0; dug.push(i); }
       game.board[i] = 0;
       game.treats[i] = 0;
@@ -250,10 +261,12 @@
     game.treatsCollected += treats;
     game.bonesDug = (game.bonesDug || 0) + dug.length;
     game.squirrelsChased = (game.squirrelsChased || 0) + chased.length;
-    return { cleared, treats, hits, dug, chased };
+    game.sudsPopped = (game.sudsPopped || 0) + popped.length;
+    return { cleared, treats, hits, dug, chased, popped };
   }
-  // Points for what a clear dug up or chased off.
-  function extrasScore(res) { return res.dug.length * DUG_POINTS + res.chased.length * CHASE_POINTS; }
+  // Points for what a clear dug up, chased off or popped.
+  function extrasScore(res) { return res.dug.length * DUG_POINTS + res.chased.length * CHASE_POINTS + (res.popped || []).length * SUDS_POINTS; }
+  function countSuds(game) { let n = 0; for (const v of game.board) if (v === SUDS_COLOR) n++; return n; }
 
   function lineIndices(rows, cols) {
     const set = new Set();
@@ -269,6 +282,7 @@
       buried: game.buried.slice(), armor: game.armor.slice(),
       squirrels: game.squirrels.map((q) => Object.assign({}, q)),
       blower: game.blower ? Object.assign({}, game.blower) : null,
+      suds: game.suds ? Object.assign({}, game.suds) : null, sudsPopped: game.sudsPopped,
       bonesDug: game.bonesDug, squirrelsChased: game.squirrelsChased, scoreMult: game.scoreMult, multMoves: game.multMoves,
       crate: game.crate ? Object.assign({}, game.crate, { cells: game.crate.cells.slice() }) : null,
       tray: game.tray.map((p) => (p ? Object.assign({}, p) : null)),
@@ -283,6 +297,7 @@
       board: snap.board.slice(), treats: snap.treats.slice(), specials: snap.specials.slice(),
       buried: snap.buried.slice(), armor: snap.armor.slice(), squirrels: snap.squirrels.map((q) => Object.assign({}, q)),
       blower: snap.blower ? Object.assign({}, snap.blower) : null,
+      suds: snap.suds ? Object.assign({}, snap.suds) : null,
     });
     if (snap.rngAt != null && game.rng.set) game.rng.set(snap.rngAt);
     delete game.rngAt;
@@ -349,14 +364,17 @@
     }
     const golden = [...set].some((i) => game.specials[i] === SPECIAL.GOLDEN && game.board[i]);
 
+    const sudsBefore = game.suds ? countSuds(game) : 0;
     const { crateHit, crateFreed } = hitCrate(game, set);
     const res = clearCells(game, set, 'crate');
+    // Popping the last suds on the board: squeaky clean.
+    const sparkle = sudsBefore > 0 && res.popped.length > 0 && countSuds(game) === 0;
     const { cleared, treats } = res;
     // Tennis-ball bonus: one point per cell cleared (or chipped) outside the completed lines.
     const lineSet = lineIndices(rows, cols);
     const extraCells = [...cleared.map((x) => x.i), ...res.hits].filter((i) => !lineSet.has(i)).length;
 
-    let points = piece.cells.length + extrasScore(res);
+    let points = piece.cells.length + extrasScore(res) + (sparkle ? CLEAN_POINTS : 0);
     let boardClear = false;
     if (lines > 0) {
       game.combo++;
@@ -384,7 +402,7 @@
 
     return {
       ok: true, rows, cols, lines, cleared, treats, points, boardClear, dealt, golden, ballRows, crateHit, crateFreed,
-      hits: res.hits, dug: res.dug, chased: res.chased, hazard,
+      hits: res.hits, dug: res.dug, chased: res.chased, popped: res.popped, sparkle, hazard,
       combo: game.combo, gameOver: isGameOver(game),
     };
   }
@@ -399,7 +417,7 @@
   // Squirrels and the Leaf Blower act after each placement. One move before acting they show
   // where they're going (squirrel.target, blower.row/dir) so the player can react.
   function tickHazards(game) {
-    const ev = { warned: [], hopped: [], back: [], gust: null, blown: null, settle: null };
+    const ev = { warned: [], hopped: [], back: [], gust: null, blown: null, foam: -1, spread: -1, settle: null };
     const n = game.placements;
     const rules = game.squirrelRules;
     if (rules && game.squirrels.length) {
@@ -448,12 +466,43 @@
         bl.row = -1;
       }
     }
-    // A hop, a squirrel's return or a gust can finish a line: clear it now, not on the next move.
-    if (ev.hopped.length || ev.back.length || ev.blown) {
+    const su = game.suds;
+    if (su) {
+      const now = countSuds(game);
+      if (!now || now < su.last) { su.timer = 0; su.target = -1; } // popped some (or none left): the clock restarts
+      else {
+        su.timer++;
+        if (su.timer >= su.every) {
+          let to = su.target;
+          if (to < 0 || game.board[to]) { const options = sudsSpots(game); to = options.length ? pick(game, options) : -1; }
+          if (to >= 0) { game.board[to] = SUDS_COLOR; game.treats[to] = 0; game.specials[to] = 0; game.armor[to] = 0; ev.spread = to; }
+          su.timer = 0; su.target = -1;
+        } else if (su.timer === su.every - 1) {
+          const options = sudsSpots(game);
+          su.target = options.length ? pick(game, options) : -1;
+          ev.foam = su.target;
+        }
+      }
+      su.last = countSuds(game);
+    }
+    // A hop, a squirrel's return, a gust or new suds can finish a line: clear it now, not on the next move.
+    if (ev.hopped.length || ev.back.length || ev.blown || ev.spread >= 0) {
       const settle = settleLinesQuiet(game);
       if (settle.lines) ev.settle = settle;
+      if (su) su.last = countSuds(game);
     }
     return ev;
+  }
+
+  // Free squares next to suds (up, down, left, right): where suds can spread.
+  function sudsSpots(game) {
+    const out = [];
+    for (let i = 0; i < SIZE * SIZE; i++) {
+      if (game.board[i]) continue;
+      const r = Math.floor(i / SIZE), c = i % SIZE;
+      if ([[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].some(([rr, cc]) => rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE && game.board[idx(rr, cc)] === SUDS_COLOR)) out.push(i);
+    }
+    return out;
   }
 
   function movable(game, i) {
@@ -582,8 +631,8 @@
 
   const Core = {
     SIZE, COLORS, SHAPES, SHAPE_BY_ID, SMALL_SHAPES, BONES_PER_TREAT, SPECIAL, CRATE_COLOR, CRATE_HP, POST_COLOR, HOLE_COLOR,
-    PUDDLE_COLOR, SQUIRREL_COLOR, ICE_COLOR, MUD_COLOR, ACORN_COLOR, DUG_POINTS, CHASE_POINTS,
-    isFixed, isBlock, tickHazards, blowRow,
+    PUDDLE_COLOR, SQUIRREL_COLOR, ICE_COLOR, MUD_COLOR, ACORN_COLOR, SUDS_COLOR, DUG_POINTS, CHASE_POINTS, SUDS_POINTS, CLEAN_POINTS,
+    isFixed, isBlock, tickHazards, blowRow, countSuds, sudsSpots,
     mulberry32, idx, createGame, loadPattern, makePiece, colorFor, canPlace, fitsAnywhere, fullLines, previewClears,
     placePiece, isGameOver, dealTray, findHelpfulShape, lineScore, lineIndices, clearCells,
     settleLines, snapshot, restore, revive, bonesForRun,
