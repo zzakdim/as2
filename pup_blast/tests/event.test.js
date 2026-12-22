@@ -135,3 +135,10 @@ test('a dev preview can pick one event: "live:love2027" shows Puppy Love and not
   assert.strictEqual(Event.record(s, LOVE).pts, 10);
   assert.strictEqual(Event.record(s, WINTER).pts, 0);
 });
+
+test('the event link has something to show before the teaser: the next event, as "soon"', () => {
+  assert.strictEqual(Event.current(at(2026, 12, 22)), null);
+  assert.deepStrictEqual(Event.upcoming(at(2026, 12, 22)), { ev: WINTER, phase: 'soon' });
+  assert.strictEqual(Event.upcoming(at(2026, 12, 30, 1)).ev.id, 'love2027'); // Winter Pups started: the live card takes over, and the next one is Puppy Love
+  assert.strictEqual(Event.upcoming(at(2027, 3, 1)), null);
+});

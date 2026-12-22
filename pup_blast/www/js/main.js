@@ -2323,8 +2323,10 @@
     return out;
   }
 
-  function openEvent() {
-    const c = evNow();
+  // c: which event and phase to show (default: the one on the home card). A pupblast://event link
+  // passes the next event even before its teaser starts, so the link always shows something.
+  function openEvent(c0) {
+    const c = c0 || evNow();
     if (!c) return;
     const { ev, phase } = c, pup = Pups.BY_ID[ev.pup], rec = Event.record(state, ev);
     if (!state.tips['event:' + ev.id]) { state.tips['event:' + ev.id] = true; save(); track('event_open', { event: ev.id, first: true }); }
@@ -2983,11 +2985,13 @@
     if (to === 'kennel') { closeModal(); show('kennel'); return; }
     if (to === 'play') { closeModal(); const n = nextLevel(); if (n) mapWorld = n.world; show('worlds'); return; }
     if ($('#screen-home').hidden) show('home');
-    // The event sheet waits for the daily calendar, if that's showing, and only opens while the event is on.
+    // The event sheet waits for the daily calendar, if that's showing. Before an event's teaser days,
+    // the link still opens its sheet as a preview ("Starts in N days"), so the store's event card link never lands on nothing.
     if (to === 'event') {
       const tryOpen = (n) => {
         if (!$('#modal').hidden) { if (n < 40) setTimeout(() => tryOpen(n + 1), 500); return; }
-        if (!$('#screen-home').hidden && evNow()) openEvent();
+        const c = evNow() || Event.upcoming(Date.now());
+        if (!$('#screen-home').hidden && c) openEvent(c);
       };
       setTimeout(() => tryOpen(0), 600);
     }
