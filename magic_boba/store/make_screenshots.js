@@ -11,8 +11,9 @@ const SHOTS = [
   { name: '1-title', caption: 'Bubble tea<br>sorting puzzle' },
   { name: '2-pour', caption: 'Pour and sort<br>every flavor' },
   { name: '3-customers', caption: 'Serve cute<br>café regulars' },
-  { name: '4-win', caption: '160 cozy levels,<br>no timers' },
+  { name: '4-win', caption: '200 cozy levels,<br>no timers' },
   { name: '5-themes', caption: 'Decorate your<br>own café' },
+  { name: '6-recipes', caption: 'Collect every<br>recipe' },
 ];
 
 (async () => {
@@ -57,6 +58,16 @@ const SHOTS = [
   // shop
   await page.evaluate(() => { $('win').classList.remove('show'); screenStack = ['titleScreen']; showScreen('shopScreen'); });
   await page.waitForTimeout(700); await snap('5-themes');
+  // the recipe book, part way through
+  await page.evaluate(() => {
+    const sv = Save.get();
+    sv.recipes = { 'classic:T': 6, 'pearl:T': 3, 'fizz:T': 1, 'layer:T': 2, 'classic:M': 5, 'fizz:M': 2, 'classic:G': 8, 'pearl:G': 1, 'layer:G': 1, 'classic:S': 4, 'pearl:S': 2 };
+    sv.recipesSeen = 9; Save.write();
+    screenStack = ['titleScreen']; showScreen('guestScreen'); setBookTab('recipes');
+    sv.recipesSeen = 9; // keep the two newest glowing for the picture
+    renderRecipes();
+  });
+  await page.waitForTimeout(700); await snap('6-recipes');
 
   // frame each with a caption
   const fontCSS = fs.readFileSync(path.join(__dirname, '..', 'ios', 'MagicBoba', 'Web', 'fonts', 'fonts.css'), 'utf8')

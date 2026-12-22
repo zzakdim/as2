@@ -1,7 +1,4 @@
 Novinky v Mole Patch:
 
-• 50 nových úrovní ve třech nových zahradách, až 10×10
-• Vrací se původní vzhled; zahradní vzhled najdete v Nastavení
-• Pozvěte kamaráda jedním klepnutím
-• Zasněžený krtek: když se kamarád připojí s vaším kódem, oba dostanete útulného zimního krtka
-• Zjistěte, jak si vedete: „Patříte mezi X % nejlepších hráčů!“ Soukromě, bez veřejného žebříčku
+• Krtčí klobouky: dokonči všechny úrovně v zahradě a získej její klobouk, celkem devět
+• Bez reklam: jedna platba vypne reklamy mezi úrovněmi a další nápovědy budou zdarma

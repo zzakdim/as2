@@ -246,6 +246,11 @@
     const dragonPungs = pungs.filter((x) => x.k >= DRAGON0 && x.k < FLOWER0).length;
     const dragonPair = pair >= DRAGON0 && pair < FLOWER0;
 
+    const windPungs = pungs.filter((x) => x.k >= WIND0 && x.k < DRAGON0).length;
+    const windPair = pair >= WIND0 && pair < DRAGON0;
+    if (windPungs === 4) add('Big Four Winds', 13);
+    else if (windPungs === 3 && windPair) add('Small Four Winds', 6);
+    if (pungs.length === sets.length && all.every(isTerminal)) add('All Terminals', 10);
     if (!suits.size) add('All Honors', 10);
     else if (suits.size === 1 && !honors) add('Pure One Suit', 7);
     else if (suits.size === 1) add('Mixed One Suit', 3);

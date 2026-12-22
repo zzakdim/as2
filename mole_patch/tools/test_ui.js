@@ -5,16 +5,17 @@ const out = process.argv[2], url = "file://" + path.join(__dirname, "..", "www",
 const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032, 1376] };
 (async () => {
   const b = await chromium.launch();
-  const open = async ({ size = "phone", dark = false, cleared = 34, settings, scale = 1 } = {}) => {
+  const HATS = ["sprout", "straw", "apple", "miner", "acorn", "clover", "nightcap", "wreath", "crown"];
+  const open = async ({ size = "phone", dark = false, cleared = 34, settings, scale = 1, hatsSeen = HATS, extra = {} } = {}) => {
     const ctx = await b.newContext({ viewport: { width: SIZES[size][0], height: SIZES[size][1] }, deviceScaleFactor: scale, colorScheme: dark ? "dark" : "light", reducedMotion: "reduce" });
     await ctx.route(/^https?:/, r => r.abort()); // nothing reaches the analytics server
     const p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
-    await p.addInitScript(([KEY, cleared, settings]) => {
+    await p.addInitScript(([KEY, cleared, settings, hatsSeen, extra]) => {
       window.claude = { hot: { snapshot(fn) { window.__state = fn; } } };
       if (localStorage.getItem(KEY)) return;
       const best = {}; for (let l = 1; l <= cleared; l++) best[l] = l % 4 === 3 ? 2 : 3;
-      localStorage.setItem(KEY, JSON.stringify(settings ? { best, settings } : { best }));
-    }, [KEY, cleared, settings]);
+      localStorage.setItem(KEY, JSON.stringify({ best, hatsSeen, ...extra, ...(settings ? { settings } : {}) }));
+    }, [KEY, cleared, settings, hatsSeen, extra]);
     await p.goto(url); await p.waitForTimeout(250); return p;
   };
   const shot = async (p, name) => { if (out) { await p.waitForTimeout(250); await p.screenshot({ path: path.join(out, name + ".png") }); } };
@@ -48,6 +49,30 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     assert.ok(slow < 1500, `slowest hint ${slow} ms`); console.log(`  slowest hint ${slow} ms`);
     await done(p);
     const q = await open({ cleared: 100 }); assert.match(await q.textContent("#playSub"), /Level 101 · Moonlit Garden/); await done(q);
+  }]);
+  jobs.push(["finishing a garden shows its hat, and the hat can be worn", async () => {
+    const p = await open({ cleared: 11, hatsSeen: [] });
+    await p.click("#play"); await p.waitForTimeout(200); // level 12, the last Seedlings level
+    for (let i = 0; i < 200 && !(await p.evaluate(() => window.__state().S.over)); i++) {
+      await p.evaluate(() => { window.__state().S.freeHints = 1; document.getElementById("tHint").click(); });
+      if (/Double-tap/.test(await p.textContent("#status"))) await p.locator(".cell.hint").first().dblclick();
+    }
+    await p.locator("#gift").waitFor({ timeout: 5000 });
+    assert.match(await p.textContent("#giftTitle"), /Sprout/); await shot(p, "hat-card");
+    await p.click("#giftOk");
+    assert.ok(await p.evaluate(() => document.documentElement.classList.contains("hat-sprout")));
+    await p.click("#gearGame"); assert.equal(await p.locator(".hat.on").getAttribute("data-hat"), "sprout"); await shot(p, "hat-settings");
+    await done(p);
+    const q = await open({ cleared: 70, hatsSeen: [] }); // an existing player: one card for all earned hats
+    await q.locator("#gift").waitFor({ timeout: 4000 }); assert.match(await q.textContent("#giftText"), /4 hats/); await done(q);
+  }]);
+  jobs.push(["Remove Ads makes extra hints free and hides the AD badges", async () => {
+    const p = await open({ cleared: 20, extra: { noAds: true } });
+    await p.click("#play"); await p.waitForTimeout(200);
+    assert.equal(await p.textContent("#sniffCount"), "");
+    await p.evaluate(() => { window.__state().S.freeHints = 0; }); await p.click("#tHint"); await p.waitForTimeout(200);
+    assert.ok(await p.locator("#ad").isHidden(), "no stand-in ad"); assert.doesNotMatch(await p.textContent("#status"), /No hint this time/);
+    await done(p);
   }]);
   for (const size of Object.keys(SIZES)) for (const look of ["classic", "garden"]) for (const dark of [false, true])
     jobs.push([`layout ${size} ${look} ${dark ? "dark" : "light"}`, async () => {
