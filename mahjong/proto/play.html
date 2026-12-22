@@ -59,21 +59,37 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .big:active { transform: translateY(3px); box-shadow: 0 2px 0 #b9811a; }
 
 /* ---------- ladder ---------- */
-#ladder { overflow-y: auto; padding: calc(14px + var(--st)) calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl)); }
+#ladder { overflow-y: auto; flex-direction: column; padding: calc(14px + var(--st)) calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl)); }
+#ladder.show { display: flex; }
 .ltop { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .ltop h2 { font-family: var(--display); font-weight: 600; margin: 0; font-size: 26px; }
 .round-btn { width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,.22); font-size: 22px; display: flex; align-items: center; justify-content: center; }
-.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-.step { position: relative; text-align: left; border-radius: 18px; padding: 14px 16px 14px; background: rgba(255,248,230,.95); color: var(--ink); box-shadow: 0 4px 0 rgba(0,0,0,.18); }
-.step .num { position: absolute; right: 14px; top: 10px; font-family: var(--display); font-weight: 700; font-size: 34px; color: rgba(29,36,51,.12); }
-.step h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 600; font-size: 21px; }
-.step p { margin: 0 0 10px; font-size: 14px; line-height: 1.35; color: #4a4f5c; }
-.step .eg { display: flex; gap: 3px; --tw: 24px; margin-bottom: 9px; flex-wrap: wrap; }
-.step .eg .gap { width: 6px; }
-.step .stars { font-size: 15px; font-weight: 800; color: #8a6a1c; }
-.step.locked { background: rgba(255,248,230,.45); }
-.step.locked > * { opacity: .55; }
-.step.locked::after { content: '🔒'; position: absolute; right: 16px; bottom: 12px; font-size: 20px; }
+.mtop { display: flex; align-items: center; gap: 10px; }
+.mtop .mark { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 0 6px 0 2px; letter-spacing: .3px; }
+.mtop .mark span { color: var(--gold); }
+.mtop .chips { margin-left: auto; display: flex; gap: 8px; }
+.mtop .howbtn { margin-left: 0 !important; }
+.mstats { font-weight: 800; font-size: 14px; opacity: .8; margin: 2px 0 0 60px; }
+.path { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: calc(var(--vh) * 3) 0 calc(var(--vh) * 2); }
+.path::before { content: ''; position: absolute; left: 12%; right: 12%; top: 31px; border-top: 4px dotted rgba(255,244,220,.35); }
+.step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 4px; background: transparent; color: var(--cream); }
+.step .badge { position: relative; z-index: 1; width: 62px; height: 62px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-weight: 700; font-size: 30px; background: var(--cream); color: var(--ink); box-shadow: 0 4px 0 rgba(0,0,0,.25); transition: transform .15s; }
+.step:active .badge { transform: scale(.94); }
+.step h3 { margin: 9px 0 2px; font-family: var(--display); font-weight: 600; font-size: 20px; }
+.step p { margin: 0; font-size: 13px; line-height: 1.3; opacity: .85; max-width: 190px; }
+.step .eg { display: flex; gap: 2px; --tw: 19px; flex-wrap: nowrap; margin: 7px 0 0; justify-content: center; }
+.step .eg .gap { width: 5px; }
+.step .tag { margin-top: 7px; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: rgba(0,0,0,.2); }
+.step.done .badge { background: var(--gold); }
+.step.done .badge::after { content: '✓'; position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: var(--jade); color: #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px var(--felt2); }
+.step.next .badge { background: var(--gold); box-shadow: 0 0 0 5px rgba(242,182,54,.35), 0 4px 0 rgba(0,0,0,.25); animation: pulse 1.6s ease-in-out infinite; }
+.step.next .tag { background: var(--gold); color: var(--ink); }
+.step.locked { cursor: default; }
+.step.locked > * { opacity: .5; }
+.step.locked .badge { background: rgba(255,244,220,.35); font-size: 22px; }
+.mplay { margin-top: auto; display: flex; justify-content: center; gap: 12px; }
+.mplay .big { padding: 13px 40px; font-size: 21px; }
 
 /* ---------- finding a table ---------- */
 #finding { display: none; align-items: center; justify-content: center; flex-direction: column; }
@@ -265,8 +281,11 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 </div>
 
 <div id="ladder" class="screen feltbg">
-  <div class="ltop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><h2>Pick a table</h2><button class="howbtn" id="friendsBtn" hidden>Play with friends</button><button class="howbtn" id="howBtn" style="margin-left:8px">How to play</button><button class="howbtn" id="tipsBtn" style="margin-left:8px">Tips: on</button></div>
-  <div class="steps" id="steps"></div>
+  <div class="mtop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><div class="mark">Mahjong <span>Night</span></div>
+    <div class="chips"><button class="howbtn" id="friendsBtn" hidden>👥 Friends</button><button class="howbtn" id="howBtn">How to play</button><button class="howbtn" id="tipsBtn">Tips: on</button></div></div>
+  <div class="mstats" id="mstats"></div>
+  <div class="path" id="steps"></div>
+  <div class="mplay"><button class="big" id="menuPlay">Play</button></div>
 </div>
 
 <div id="finding" class="screen feltbg">
@@ -342,13 +361,19 @@ const Save = {
     if (!this.d) {
       try { this.d = JSON.parse(localStorage.getItem(this.key)); } catch (e) { this.d = null; }
       if (!this.d || typeof this.d !== 'object') this.d = {};
-      this.d = Object.assign({ unlocked: 1, wins: {}, played: {}, history: {}, hints: true, corners: true, sound: true, name: 'You', targets: {} }, this.d);
+      this.d = Object.assign({ unlocked: FIRST, wins: {}, played: {}, history: {}, hints: true, corners: true, sound: true, name: 'You', targets: {} }, this.d);
+      if (this.d.unlocked < FIRST) this.d.unlocked = FIRST;
     }
     return this.d;
   },
   put() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) { /* private mode */ } },
 };
-const WINS_TO_UNLOCK = 3;
+const WINS_TO_UNLOCK = 1;
+// The ladder starts at Runs (engine step 2); the old triples-only step is gone from the menu.
+// Players see tables numbered from 1: step 2 is Table 1, step 5 is Table 4.
+const FIRST = 2, LAST = 5;
+const tableNo = (step) => step - FIRST + 1;
+const LADDER = [2, 3, 4, 5];
 const target = (step) => (Save.get().targets[step] != null ? Save.get().targets[step] : MJBots.TARGETS[step]);
 
 // ---------- tiles ----------
@@ -414,23 +439,35 @@ const EXAMPLES = {
   4: [[18, 19, 20], [27, 27, 27], [4, 5, 6], [31, 31, 31], [13, 13]],
   5: [[32, 32, 32], [9, 10, 11], [14, 15, 16], [21, 21, 21], [33, 33]],
 };
+const MENU_EG = { 2: [[11, 12, 13], [4, 4, 4]], 3: [[5, 5], [5]], 4: [[27, 27, 27], [31, 31, 31]], 5: [[34, 35], [32, 32, 32]] };
+const TAGS = { 2: 'Two sets and a pair. A run counts as a set.', 3: 'Grab a discard with Pong. Three sets and a pair.',
+  4: 'The full 14-tile hand, with winds and dragons.', 5: 'Real Hong Kong rules: flowers and fan scoring.' };
+// The table to play next: the first one you haven't won yet, or the top table once all are open.
+function nextUp(sv) { return LADDER.find((i) => i <= sv.unlocked && !(sv.wins[i] >= WINS_TO_UNLOCK) && i < LAST) || Math.min(sv.unlocked, LAST); }
 function renderLadder() {
   const sv = Save.get();
   $('tipsBtn').textContent = 'Tips: ' + (sv.hints ? 'on' : 'off');
   const box = $('steps'); box.innerHTML = '';
-  for (let i = 1; i <= 5; i++) {
+  const up = nextUp(sv);
+  for (const i of LADDER) {
     const st = MJ.STEPS[i];
     const locked = i > sv.unlocked && !DEV;
-    const b = document.createElement('button');
-    b.className = 'step' + (locked ? ' locked' : '');
     const wins = sv.wins[i] || 0;
-    const stars = i < 5 ? (wins >= WINS_TO_UNLOCK ? '★★★ cleared' : '★'.repeat(wins) + '☆'.repeat(WINS_TO_UNLOCK - wins) + '  win 3 to open the next table') : (wins ? wins + ' wins' : 'The real game');
-    b.innerHTML = `<span class="num">${i}</span><h3>${st.name}</h3><p>${st.blurb}</p><div class="eg"></div><div class="stars">${stars}</div>`;
+    const done = !locked && i < LAST && wins >= WINS_TO_UNLOCK;
+    const b = document.createElement('button');
+    b.className = 'step' + (locked ? ' locked' : done ? ' done' : '') + (i === up && !locked ? ' next' : '');
+    const tag = locked ? `Win Table ${tableNo(i - 1)} first` : i === LAST ? (wins ? `${wins} win${wins > 1 ? 's' : ''}` : 'The real game') : done ? `Won ${wins}×` : 'Up next';
+    b.innerHTML = `<div class="badge">${locked ? '🔒' : tableNo(i)}</div><h3>${st.name}</h3><p>${TAGS[i]}</p><div class="eg"></div><div class="tag">${tag}</div>`;
     const eg = b.querySelector('.eg');
-    EXAMPLES[i].forEach((g, gi) => { if (gi) { const s = document.createElement('span'); s.className = 'gap'; eg.appendChild(s); } g.forEach((k) => eg.appendChild(tileEl(k))); });
-    b.addEventListener('click', () => { if (!locked) findTable(i); });
+    MENU_EG[i].forEach((g, gi) => { if (gi) { const s = document.createElement('span'); s.className = 'gap'; eg.appendChild(s); } g.forEach((k) => eg.appendChild(tileEl(k))); });
+    b.addEventListener('click', () => { if (!locked) findTable(i); else toast(`Win a round at Table ${tableNo(i - 1)} to open this one.`); });
     box.appendChild(b);
   }
+  const total = LADDER.reduce((a, i) => a + (sv.wins[i] || 0), 0);
+  const open = LADDER.filter((i) => i <= sv.unlocked).length;
+  $('mstats').textContent = `${open} of ${LADDER.length} tables open · ${total} win${total === 1 ? '' : 's'}`;
+  $('menuPlay').textContent = `Play Table ${tableNo(up)} · ${MJ.STEPS[up].name}`;
+  $('menuPlay').onclick = () => findTable(up);
 }
 
 // ---------- intro: mahjong from zero, every screen skippable ----------
@@ -446,20 +483,21 @@ const LESSONS = [
   { h: 'There are four of every tile', p: 'Four 5 Dots, four 2 Bamboo, and so on. That\'s why matching tiles keep turning up.',
     vis: () => row([D(5), D(5), D(5), D(5)]) },
   { h: 'A set is three the same', p: 'Three of the same tile make a <b>set</b>. Tap three tiles that make a set.', task: 'set', tiles: [D(2), BM(4), D(8), BM(4), D(2), BM(4)] },
+  { h: 'Three in a row is a set too', p: 'Three numbers in a row <b>of one suit</b>, like 3-4-5 Dots, also make a set. We call it a <b>run</b>. Tap three tiles that make a run.', task: 'run', tiles: [BM(7), D(4), BM(5), D(9), BM(6), D(5)] },
   { h: 'A pair is two the same', p: 'Two of the same tile make a <b>pair</b>. Tap a pair.', task: 'pair', tiles: [BM(3), D(6), BM(8), D(6), D(1)] },
-  { h: 'A set and a pair wins', p: 'At Table 1 your hand is just 5 tiles. Make <b>one set and one pair</b> and you win. Real mahjong is the same idea with bigger hands, and we\'ll get there one table at a time.',
-    vis: () => `<div class="trow">${grp([D(3), D(3), D(3)])}${grp([BM(6), BM(6)])}</div><div style="font-weight:800">set + pair = Mahjong!</div>` },
-  { h: 'Your turn: draw one, throw one', p: 'Each turn you draw a tile, then throw one away so you\'re back to the same number. You just drew <b>9 Dots</b>. Now <b>6 Bamboo</b> and <b>9 Dots</b> are both loners. Either is fine to throw: tap one twice.', task: 'throw', tiles: [D(3), D(3), D(3), BM(6), D(9)], answers: [BM(6), D(9)] },
-  { h: 'Then wait for your tile', p: () => `Next turn you draw another <b>${MJ.tileName(Intro.kept)}</b>. Now you have a set and a pair. Tap <b>Mahjong!</b>`, task: 'win', tiles: () => [D(3), D(3), D(3), Intro.kept, Intro.kept] },
-  { h: 'You know enough to play', p: 'At Table 1 you\'ll sit with three other players. The coach makes a good tile to throw glow. Win 3 rounds to open Table 2, which adds one new idea.',
-    vis: () => row([D(3), D(3), D(3), BM(6), BM(6)]) },
+  { h: 'Two sets and a pair wins', p: 'At Table 1 your hand is 8 tiles. Make <b>two sets and a pair</b> and you win. Real mahjong is the same idea with a bigger hand, and we\'ll get there one table at a time.',
+    vis: () => `<div class="trow">${grp([D(3), D(4), D(5)])}${grp([BM(2), BM(2), BM(2)])}${grp([BM(6), BM(6)])}</div><div style="font-weight:800">set + set + pair = Mahjong!</div>` },
+  { h: 'Your turn: draw one, throw one', p: 'Each turn you draw a tile, then throw one away so you\'re back to the same number. You just drew <b>9 Dots</b>. Now <b>6 Bamboo</b> and <b>9 Dots</b> are both loners. Either is fine to throw: tap one twice.', task: 'throw', tiles: [D(3), D(4), D(5), BM(2), BM(2), BM(2), BM(6), D(9)], answers: [BM(6), D(9)] },
+  { h: 'Then wait for your tile', p: () => `Next turn you draw another <b>${MJ.tileName(Intro.kept)}</b>. Now you have two sets and a pair. Tap <b>Mahjong!</b>`, task: 'win', tiles: () => [D(3), D(4), D(5), BM(2), BM(2), BM(2), Intro.kept, Intro.kept] },
+  { h: 'You know enough to play', p: 'At Table 1 you\'ll sit with three other players. The coach makes a good tile to throw glow. Win a round to open Table 2, which adds one new idea.',
+    vis: () => `<div class="trow">${grp([D(3), D(4), D(5)])}${grp([BM(2), BM(2), BM(2)])}${grp([BM(6), BM(6)])}</div>` },
 ];
 const Intro = {
   i: 0, done: false, sel: [], kept: 8 + 6,
   open(i = 0) { this.i = i; show('intro'); this.render(); },
   finish(play) {
     const sv = Save.get(); sv.introDone = true; Save.put();
-    if (play) findTable(1); else { renderLadder(); show('ladder'); }
+    if (play) findTable(FIRST); else { renderLadder(); show('ladder'); }
   },
   render() {
     const L = LESSONS[this.i];
@@ -481,7 +519,7 @@ const Intro = {
   ok(msg) { $('say').textContent = msg; this.done = true; $('introNext').disabled = false; },
   tap(j, el) {
     const L = LESSONS[this.i];
-    if (this.done && L.task !== 'set' && L.task !== 'pair') return;
+    if (this.done && L.task !== 'set' && L.task !== 'run' && L.task !== 'pair') return;
     const k = (typeof L.tiles === 'function' ? L.tiles() : L.tiles)[j];
     const els = [...$('pick').children];
     if (L.task === 'find') {
@@ -499,11 +537,18 @@ const Intro = {
     if (L.task === 'win') return;
     // set / pair: pick tiles, check when enough are up
     if (this.done) return;
-    const need = L.task === 'set' ? 3 : 2;
+    const need = L.task === 'pair' ? 2 : 3;
     const i = this.sel.indexOf(j);
     if (i >= 0) { this.sel.splice(i, 1); el.classList.remove('sel'); } else { this.sel.push(j); el.classList.add('sel'); Sound.clack(1.6); }
     if (this.sel.length < need) { $('say').textContent = ''; return; }
     const ks = this.sel.map((x) => L.tiles[x]);
+    if (L.task === 'run') {
+      const r = ks.slice().sort((a, b) => a - b);
+      const ok = r[0] < 27 && Math.floor(r[0] / 9) === Math.floor(r[2] / 9) && r[1] === r[0] + 1 && r[2] === r[0] + 2;
+      if (ok) { this.sel.forEach((x) => els[x].classList.add('good')); this.ok('A run! ' + r.map((x) => x % 9 + 1).join('-') + ' ' + (r[0] < 9 ? 'Dots' : 'Bamboo') + '.'); }
+      else { $('say').textContent = 'A run is three in a row of the same suit. Try again.'; this.sel.forEach((x) => els[x].classList.remove('sel')); this.sel = []; }
+      return;
+    }
     if (ks.every((x) => x === ks[0])) { this.sel.forEach((x) => els[x].classList.add('good')); this.ok(L.task === 'set' ? 'A set of three!' : 'A pair!'); }
     else { $('say').textContent = 'Those aren\'t all the same. Try again.'; this.sel.forEach((x) => els[x].classList.remove('sel')); this.sel = []; }
   },
@@ -517,10 +562,9 @@ function callAt(el, text) {
 
 // ---------- "what's new" card, the first time each table opens ----------
 const NEW_AT = {
-  2: { h: 'New at Table 2: Runs', eg: [[BM(3), BM(4), BM(5)], [D(7), D(8), D(9)]], li: ['A <b>run</b> is three in a row of the same suit, like 3-4-5 Bamboo.', 'Runs count as sets now, just like three the same.', 'Win with <b>2 sets + a pair</b> (8 tiles).', 'Runs can\'t mix suits, and 8-9-1 doesn\'t wrap around.'] },
-  3: { h: 'New at Table 3: Grab it', eg: [[D(5), D(5)], [D(5)]], li: ['When someone throws a tile that matches <b>your pair</b>, tap <b>Pong</b> to grab it and make a set.', 'Your set goes face up on the table, then you throw a tile.', 'If anyone throws the last tile you need, tap <b>Mahjong!</b> to win right away.', 'Win with <b>3 sets + a pair</b> (11 tiles).'] },
-  4: { h: 'New at Table 4: Full hand', eg: [[27, 28, 29, 30], [31, 32, 33]], li: ['The full hand: <b>4 sets + a pair</b> (14 tiles), now with Characters (萬) too.', '<b>Winds</b> (東 East, 南 South, 西 West, 北 North) and <b>Dragons</b> (red 中, green 發, white frame) only make sets of three the same, never runs.', '<b>Chow</b> grabs a tile for a run, but only from the player on your left.', '<b>Kong</b> is four the same. You get an extra tile to make up for it.'] },
-  5: { h: 'New at Table 5: Hong Kong rules', eg: [[34, 35, 38]], li: ['<b>Flowers</b> are bonus tiles. They\'re set aside for you automatically and you draw a replacement.', 'Winning hands score <b>fan</b> (points). For example: drew it yourself 1, all runs 1, a Dragon set 1, one suit plus honors 3, one suit only 7.', 'You need at least <b>1 fan</b> to win. The result screen shows how you scored.', 'The little corner numbers are gone now. You\'ve got this.'] },
+  3: { h: 'New at Table 2: Grab it', eg: [[D(5), D(5)], [D(5)]], li: ['When someone throws a tile that matches <b>your pair</b>, tap <b>Pong</b> to grab it and make a set.', 'Your set goes face up on the table, then you throw a tile.', 'If anyone throws the last tile you need, tap <b>Mahjong!</b> to win right away.', 'Win with <b>3 sets + a pair</b> (11 tiles).'] },
+  4: { h: 'New at Table 3: Full hand', eg: [[27, 28, 29, 30], [31, 32, 33]], li: ['The full hand: <b>4 sets + a pair</b> (14 tiles), now with Characters (萬) too.', '<b>Winds</b> (東 East, 南 South, 西 West, 北 North) and <b>Dragons</b> (red 中, green 發, white frame) only make sets of three the same, never runs.', '<b>Chow</b> grabs a tile for a run, but only from the player on your left.', '<b>Kong</b> is four the same. You get an extra tile to make up for it.'] },
+  5: { h: 'New at Table 4: Hong Kong rules', eg: [[34, 35, 38]], li: ['<b>Flowers</b> are bonus tiles. They\'re set aside for you automatically and you draw a replacement.', 'Winning hands score <b>fan</b> (points). For example: drew it yourself 1, all runs 1, a Dragon set 1, one suit plus honors 3, one suit only 7.', 'You need at least <b>1 fan</b> to win. The result screen shows how you scored.', 'The little corner numbers are gone now. You\'ve got this.'] },
 };
 function maybeNewCard(step, go) {
   const sv = Save.get(); sv.seen = sv.seen || {};
@@ -639,7 +683,7 @@ function enterOnline(step, target, friendly) {
   $('friendBox').hidden = !friendly;
   $('friendLeave').hidden = !friendly;
   $('friendStart').hidden = true;
-  $('stepName').textContent = 'Table ' + step + ' · ' + MJ.STEPS[step].name;
+  $('stepName').textContent = 'Table ' + tableNo(step) + ' · ' + MJ.STEPS[step].name;
   drawSeats([], friendly);
   if (Game.transport) Game.transport.stop();
   Game.sel = null;
@@ -688,10 +732,10 @@ function friendsSheet() {
   const sv = Save.get();
   const box = $('result');
   box.className = 'sheet newcard';
-  const steps = [1, 2, 3, 4, 5].filter((i) => i <= sv.unlocked || DEV);
+  const steps = LADDER.filter((i) => i <= sv.unlocked || DEV);
   box.innerHTML = `<h2>Play with friends</h2>
     <p class="sub">Start a table and send the code, or type a friend's code.</p>
-    <div class="fsec"><b>Start a table at:</b><div class="fsteps">${steps.map((i) => `<button class="ghost" data-step="${i}">${i} · ${MJ.STEPS[i].name}</button>`).join('')}</div></div>
+    <div class="fsec"><b>Start a table at:</b><div class="fsteps">${steps.map((i) => `<button class="ghost" data-step="${i}">${tableNo(i)} · ${MJ.STEPS[i].name}</button>`).join('')}</div></div>
     <div class="fsec"><b>Join with a code:</b><div class="fjoin"><input id="codeIn" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCDE"><button class="big" id="codeGo">Join</button></div></div>
     <button class="ghost" id="fClose">Close</button>`;
   $('resultBg').classList.add('show');
@@ -732,7 +776,7 @@ function startTable(step, seats) {
   if (Game.transport) Game.transport.stop();
   Game.sel = null;
   Game.transport = localTransport(step, seats);
-  $('stepName').textContent = 'Table ' + step + ' · ' + MJ.STEPS[step].name;
+  $('stepName').textContent = 'Table ' + tableNo(step) + ' · ' + MJ.STEPS[step].name;
   show('table');
   Game.transport.start(onView);
 }
@@ -973,7 +1017,7 @@ function coachText(v) {
       const sh = MJ.shanten(c, n, cfg.runs, false);
       c[tip]++;
       if (sh === 0) return `Throw the glowing tile and you're <b>one tile from winning</b>.`;
-      if (v.round === 0 && v.discards[v.you].length < 2) return step === 1 ? 'Tap a tile twice to throw it. Keep tiles that match; throw the loners. The glowing tile is a good throw.' : 'Tap a tile twice to throw it. The glowing tile is a good throw.';
+      if (v.round === 0 && v.discards[v.you].length < 2) return step === FIRST ? 'Tap a tile twice to throw it. Keep tiles that make sets; throw the loners. The glowing tile is a good throw.' : 'Tap a tile twice to throw it. The glowing tile is a good throw.';
       return '';
     }
     return '';
@@ -1006,9 +1050,9 @@ function showResult(v) {
   let prog = '';
   if (r.winner === v.you) {
     sv.wins[step] = (sv.wins[step] || 0) + 1;
-    if (step < 5 && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; prog = `🔓 Table ${step + 1}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; }
+    if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; }
   }
-  if (!prog && step < 5) { const w = Math.min(sv.wins[step] || 0, WINS_TO_UNLOCK); prog = w >= WINS_TO_UNLOCK ? '★★★ Table cleared' : '★'.repeat(w) + '☆'.repeat(WINS_TO_UNLOCK - w) + ` win ${WINS_TO_UNLOCK - w} more to open the next table`; }
+  if (!prog && step < LAST && !(sv.wins[step] >= WINS_TO_UNLOCK)) prog = 'Win a round here to open the next table.';
   Save.put();
   const box = $('result');
   box.className = 'sheet';
@@ -1066,7 +1110,7 @@ function renderDev(v) {
 // For people who already play: no intro, every table open, no what's-new cards.
 $('knowBtn').addEventListener('click', () => {
   const sv = Save.get();
-  sv.introDone = true; sv.unlocked = 5; sv.seen = { 1: true, 2: true, 3: true, 4: true, 5: true };
+  sv.introDone = true; sv.unlocked = LAST; sv.seen = { 1: true, 2: true, 3: true, 4: true, 5: true };
   Save.put(); renderLadder(); show('ladder');
 });
 $('tipsBtn').addEventListener('click', () => { const sv = Save.get(); sv.hints = !sv.hints; Save.put(); renderLadder(); });
