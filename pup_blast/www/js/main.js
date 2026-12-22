@@ -1031,6 +1031,7 @@
       if (res.lines) setTimeout(() => sfx.clear(res.lines, 0), 120);
     } else renderBoard();
     if (res.treated) res.treated.forEach((i) => setTimeout(() => cellEls[i].classList.add('sparkle'), fx.lead + (fx.delays[i] || 0)));
+    if (res.sparkle) setTimeout(() => { floatText(`Squeaky clean! +${Core.CLEAN_POINTS}`, 'praise'); sfx.ding(5); buddyReact('cheer'); }, Math.min(fx.lead, 400) + 500);
     usedPower(fx.done);
   }
 
