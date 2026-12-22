@@ -4,8 +4,8 @@
 *{font-variant-numeric:lining-nums!important;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:var(--wood2);overflow:hidden;overscroll-behavior:none}
 body{font:16px/1.3 'Alegreya Sans',system-ui,sans-serif;font-weight:700;font-variant-numeric:lining-nums;color:var(--ink)}
-#app{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#5c7a34;touch-action:none}
-#app.rot{transform-origin:0 0;transform:rotate(90deg)}
+#app{position:fixed;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;--aw:100vw;--ah:100vh;overflow:hidden;background:#5c7a34;touch-action:none}
+
 [hidden]{display:none!important}
 #cv{position:absolute;left:0;top:0;display:block}
 button{font:800 19px var(--fl);color:var(--ink);background:none;border:3px solid transparent;border-image:var(--plaque) 22 fill / 22px stretch;border-radius:0;min-height:46px;padding:0 20px 4px;cursor:pointer;touch-action:manipulation;letter-spacing:.2px}
@@ -103,10 +103,8 @@ button.danger{border-image-source:var(--plaque-red)}
 
 /* modals */
 .modal{position:absolute;inset:0;background:rgba(30,18,10,.6);display:grid;place-items:center;z-index:20;padding:calc(6px + var(--sat)) calc(10px + var(--sar)) calc(6px + var(--sab)) calc(10px + var(--sal))}
-.panel{position:relative;border:4px solid transparent;border-image:var(--sheet) 40 fill / 40px stretch;padding:14px 26px 22px;text-align:center;min-width:280px;max-width:min(92vw,640px);max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
-.panel.wide{max-width:min(96vw,760px);width:100%}
-#app.rot .panel{max-width:min(92vh,640px)}
-#app.rot .panel.wide{max-width:min(96vh,760px)}
+.panel{position:relative;border:4px solid transparent;border-image:var(--sheet) 40 fill / 40px stretch;padding:14px 26px 22px;text-align:center;min-width:280px;max-width:min(calc(var(--aw) * .92),640px);max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.panel.wide{max-width:min(calc(var(--aw) * .96),760px);width:100%}
 .panel h2{font:40px/1 var(--ft);font-weight:700;margin:0;color:#7e2018}
 .panel h3{font:800 18px var(--fl);margin:0 0 6px;text-align:left;border-bottom:1.5px solid rgba(43,27,20,.35)}
 .panel .blurb{margin:0;font-size:16px;font-weight:500;font-style:italic;max-width:52ch}
@@ -177,8 +175,7 @@ button.danger{border-image-source:var(--plaque-red)}
 #r-reward{gap:6px}
 
 /* v0.4: muster with heroes and difficulty */
-.panel.muster{gap:4px;padding:10px 18px 14px;max-width:min(98vw,860px)}
-#app.rot .panel.muster{max-width:min(98vh,860px)}
+.panel.muster{gap:4px;padding:10px 18px 14px;max-width:min(calc(var(--aw) * .98),860px)}
 .panel.muster h2{font-size:30px}
 .panel.muster .blurb{font-size:14px}
 .panel.muster h3{font-size:15px;margin:2px 0 4px}
@@ -276,7 +273,7 @@ button.danger{border-image-source:var(--plaque-red)}
 .ctrack h3{font-size:22px;margin-bottom:3px}
 .ctrack ol{font-size:13px;margin-bottom:5px}
 .ctrack li{padding:1px 0}
-#foecard{top:auto;bottom:calc(14px + var(--sab));left:calc(50% + 50px);max-width:min(400px,52vw)}
+#foecard{top:auto;bottom:calc(14px + var(--sab));left:calc(50% + 50px);max-width:min(400px,calc(var(--aw) * .52))}
 @keyframes drop{from{transform:translate(-50%,30px);opacity:0}}
 
 /* v0.5: codex screens (Warbands, Almanac): tiles on the left, a big detail card on the right */
@@ -404,3 +401,5 @@ button.danger{border-image-source:var(--plaque-red)}
 #mu-hero{grid-template-columns:repeat(4,1fr)}
 #mu-hero .hp{font-size:9.5px;letter-spacing:-.3px;padding:0 1px 5px}
 #mu-hero .hp i{display:block}
+/* the foe card sits just right of the four power buttons (volley, hero, hero skill, levy) */
+#foecard{left:calc(20px + var(--sal) + 300px);transform:none;max-width:min(400px,calc(var(--aw) - 300px - 40px - var(--sal) - var(--sar)))}

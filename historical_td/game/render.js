@@ -164,6 +164,22 @@ function fieldsSVG(L, paths, T) {
   return out.join('');
 }
 // Scenery positions: scattered away from roads, river, plots and the HUD corners.
+// Scenery for the bands above and below the field on tall screens. mh: band height in world units.
+function marginDecor(L, paths, mh) {
+  const T = THEMES[L.theme] || THEMES.grass; const rnd = rngFrom(L.id * 97 + 3), out = [];
+  const near = (x, y) => paths.some(p => p.pts.some(q => Math.hypot(q[0] - x, q[1] - y) < 70));
+  for (const [y0, y1] of [[-mh + 30, -8], [H + 24, H + mh - 6]]) {
+    if (y1 - y0 < 20) continue;
+    for (let tries = 0; tries < 80 && out.length < 40; tries++) {
+      const x = 20 + rnd() * (W - 40), y = y0 + rnd() * (y1 - y0);
+      const ey = y < 0 ? 4 : H - 4;
+      if (near(x, ey) || inSea(L, x, ey, 0) || (L.river && root.PATH.makePath(L.river).pts.some(q => Math.abs(q[0] - x) < 50 && Math.abs(q[1] - ey) < 60))) continue;
+      if (out.some(o => Math.hypot(o.x - x, o.y - y) < 60)) continue;
+      out.push({x, y, k: T.decor[(rnd() * T.decor.length) | 0], s: 0.55 + rnd() * 0.25, flip: rnd() < 0.5});
+    }
+  }
+  return out.sort((a, c) => a.y - c.y);
+}
 function scatterDecor(L, paths) {
   const T = THEMES[L.theme] || THEMES.grass; const rnd = rngFrom(L.id * 31 + 5);
   const all = paths.flatMap(p => p.pts.filter((_, i) => i % 3 === 0));
@@ -373,7 +389,7 @@ class BattleView {
   }
   toWorld(px, py) { return [(px - this.ox) / this.K, (py - this.oy) / this.K]; }
   toScreen(x, y) { return [x * this.K + this.ox, y * this.K + this.oy]; }
-  setBattle(b) { this.battle = b; this.decor = scatterDecor(b.L, b.paths); this.makeBg(); }
+  setBattle(b) { this.battle = b; this.margin = null; this.decor = scatterDecor(b.L, b.paths); this.makeBg(); }
   makeBg() {
     const b = this.battle; const svg = levelBackgroundSVG(b.L, b.paths);
     const pw = Math.round(W * this.K * this.dpr), ph = Math.round(H * this.K * this.dpr);
@@ -398,8 +414,22 @@ class BattleView {
     ctx.fillStyle = T.ground; ctx.fillRect(0, 0, this.cw, this.ch);
     let sx = 0, sy = 0; if (this.shake > 0) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; }
     ctx.translate(this.ox + sx * K, this.oy + sy * K);
+    if (this.oy > 2 && this.bgReady) { // tall screens (iPad): carry the field's edges out into the bands above and below
+      if (!this.edges || this.edges.src !== this.bg) { // the top and bottom rows, softened so thin details don't streak
+        const e = document.createElement('canvas'); e.width = 160; e.height = 2; const ex = e.getContext('2d'); ex.imageSmoothingQuality = 'high';
+        ex.drawImage(this.bg, 0, 2, this.bg.width, 1, 0, 0, 160, 1); ex.drawImage(this.bg, 0, this.bg.height - 3, this.bg.width, 1, 0, 1, 160, 1);
+        this.edges = {src: this.bg, c: e};
+      }
+      const m = this.oy + 12, E = this.edges.c;
+      ctx.drawImage(E, 0, 0, 160, 1, 0, -m, W * K, m + 1);
+      ctx.drawImage(E, 0, 1, 160, 1, 0, H * K - 1, W * K, m + 1);
+    }
     ctx.drawImage(this.bg, 0, 0, W * K, H * K);
     ctx.scale(K, K);
+    if (this.oy > 2) { // and scatter a little scenery there, clear of roads and water
+      if (!this.margin || this.margin.oy !== this.oy) this.margin = {oy: this.oy, items: marginDecor(b.L, b.paths, this.oy / K)};
+      for (const d of this.margin.items) drawArt(ctx, d.k, d.x, d.y, d.s, this.brs * d.s, d.flip);
+    }
     const t = b.t, brs = this.brs;
     // selection range
     if (ui.sel && ui.sel.tower) {

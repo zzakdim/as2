@@ -42,19 +42,25 @@ function heroLevel(k) { const xp = save.heroXp[k] || 0; let lv = 1; while (lv < 
 // ------------------------------------------------------------ layout (landscape, rotating the app in portrait)
 const cv = $('cv');
 const view = new R.BattleView(cv);
-let rot = false, AW = 0, AH = 0;
+let rot = false, AW = 0, AH = 0, UK = 1;
+// Big screens (iPad): the whole UI is laid out for a phone-sized landscape area, then scaled up,
+// so buttons, panels and text keep their phone proportions instead of shrinking into the corners.
 function layout() {
   const w = root.innerWidth, h = root.innerHeight;
   rot = h > w * 1.05;
-  AW = rot ? h : w; AH = rot ? w : h;
+  const RW = rot ? h : w, RH = rot ? w : h;
+  UK = Math.max(1, Math.min(RW / 780, RH / 440));
+  AW = RW / UK; AH = RH / UK;
   app.classList.toggle('rot', rot);
   app.style.width = AW + 'px'; app.style.height = AH + 'px';
   app.style.left = rot ? w + 'px' : '0px';
-  view.resize(AW, AH, Math.min(root.devicePixelRatio || 1, 2.5));
+  app.style.transform = (rot ? 'rotate(90deg) ' : '') + (UK > 1 ? `scale(${UK})` : '');
+  app.style.setProperty('--aw', AW + 'px'); app.style.setProperty('--ah', AH + 'px');
+  view.resize(AW, AH, Math.min(root.devicePixelRatio || 1, 2.5) * UK);
   placeRing();
 }
 // client (screen) point -> app-local point
-function local(e) { const r = rot; return r ? [e.clientY, root.innerWidth - e.clientX] : [e.clientX, e.clientY]; }
+function local(e) { const r = rot; return (r ? [e.clientY, root.innerWidth - e.clientX] : [e.clientX, e.clientY]).map(v => v / UK); }
 
 // ------------------------------------------------------------ art helpers
 const artUrlCache = {};
