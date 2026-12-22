@@ -14,13 +14,14 @@ const assert = require('assert');
   await p.click('#playBtn');
   assert.ok(await p.isVisible('#intro.show'), 'first Play opens the intro');
   const tapTile = (i) => p.locator('#pick .tile').nth(i).click();
-  for (let n = 0; n < 10; n++) {
+  for (let n = 0; n < 11; n++) {
     const h = await p.textContent('#lesson h2');
     const task = await p.evaluate(() => { const L = window.__mj.Intro; return { i: L.i }; });
     if (h.includes('Quick check')) { await tapTile(0); assert.ok(await p.isDisabled('#introNext'), 'wrong tile does not pass'); await tapTile(2); }
     if (h.includes('three the same')) { await tapTile(0); await tapTile(1); await tapTile(4); assert.ok(await p.isDisabled('#introNext')); await tapTile(1); await tapTile(3); await tapTile(5); }
+    if (h.includes('in a row')) { await tapTile(1); await tapTile(2); await tapTile(5); assert.ok(await p.isDisabled('#introNext'), 'mixed suits are not a run'); await tapTile(0); await tapTile(2); await tapTile(4); }
     if (h.includes('two the same')) { await tapTile(1); await tapTile(3); }
-    if (h.includes('draw one')) { await tapTile(0); assert.ok(await p.isDisabled('#introNext')); await tapTile(3); await tapTile(3); }
+    if (h.includes('draw one')) { await tapTile(0); assert.ok(await p.isDisabled('#introNext')); await tapTile(6); await tapTile(6); }
     if (h.includes('wait for your tile')) await p.click('#introWin', { force: true });
     assert.ok(!(await p.isDisabled('#introNext')), 'lesson ' + task.i + ' done: ' + h);
     if (shots) await p.screenshot({ path: `${shots}/intro-${String(n + 1).padStart(2, '0')}.png` });
