@@ -205,6 +205,7 @@ button.danger{border-image-source:var(--plaque-red)}
 .df.iron{color:#3f4a55}
 .df.iron.on{border-image-source:var(--plaque-dark);color:#dfe5ea}
 .df.stand{color:#5a2470;flex:1.4;white-space:nowrap}.df.stand i{font-style:normal;opacity:.75;font-size:11px}
+.agepanel{max-width:380px;text-align:center}.agepanel select{font:700 20px var(--fb,serif);padding:6px 12px;margin:6px 0 10px;border:2.5px solid var(--ink);border-radius:8px;background:#fff8e6}.agepanel .row{justify-content:center}
 .df.stand.on{border-image-source:var(--plaque-dark);color:#e9d6f5}
 .df.lock{opacity:.5}
 #mu-foes{grid-template-columns:repeat(4,1fr)}
@@ -399,3 +400,7 @@ button.danger{border-image-source:var(--plaque-red)}
 @media (max-height:430px){.row.go button.big{font-size:22px;padding:0 10px 4px}}
 /* four dock buttons: keep the next-battle banner clear of them on small phones */
 @media (max-width:760px){.dock{gap:4px}.dk{width:56px}.map-next{left:calc(14px + var(--sal));font-size:19px;padding:4px 20px 8px}}
+/* four heroes fit one row */
+#mu-hero{grid-template-columns:repeat(4,1fr)}
+#mu-hero .hp{font-size:9.5px;letter-spacing:-.3px;padding:0 1px 5px}
+#mu-hero .hp i{display:block}

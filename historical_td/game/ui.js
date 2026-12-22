@@ -687,6 +687,7 @@ $('b-weekly').addEventListener('click', () => {
 const SKILL_ICON = {
   slam: '<g stroke="#2b1b14" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M20 5 L32 9 V19 C32 27 26 32 20 35 C14 32 8 27 8 19 V9 Z" fill="#c8402e"/><path d="M20 9 V31 M12 17 H28" stroke="#f0dfb6" stroke-width="3"/><path d="M3 30 l4 -3 M37 30 l-4 -3 M5 36 l5 -1 M35 36 l-5 -1" /></g>',
   deadeye: '<g stroke="#2b1b14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="20" cy="20" r="13" fill="#f0dfb6"/><circle cx="20" cy="20" r="7" fill="#c8402e"/><circle cx="20" cy="20" r="2.2" fill="#2b1b14"/><path d="M34 6 L21 19" stroke-width="3"/><path d="M34 6 l-1 6 M34 6 l-6 1" /></g>',
+  horn: '<g stroke="#2b1b14" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 30 Q4 12 22 8 L34 6 L32 14 Q18 16 16 30 Z" fill="#efe3c6"/><path d="M30 6 L33 15" stroke="#b8862a" stroke-width="4"/><path d="M6 30 L16 30" stroke="#b8862a" stroke-width="4"/><path d="M3 20 l-2 -3 M4 14 l-3 -1 M8 9 l-2 -3" stroke-width="2"/></g>',
   whirl: '<g stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M20 20 m-11 0 a11 11 0 1 1 11 11" stroke="#7f8a94" stroke-width="5"/><path d="M20 20 m-11 0 a11 11 0 1 1 11 11"/><path d="M20 20 m-5 0 a5 5 0 1 0 5 -5"/><path d="M20 31 l-5 -3 M20 31 l-3 4"/></g>'
 };
 $('b-skill').addEventListener('click', () => {
@@ -724,6 +725,19 @@ root.MusterNative = {
   entitlements: owned => { const had = !!save.noads; save.noads = (owned || []).includes('noads'); if (had !== save.noads) persist(); refreshShop(); },
   price: (name, price) => { if (name === 'noads') { noAdsPrice = price; refreshShop(); } },
   privacyOptions: required => { $('b-adprivacy').hidden = !required; },
+  // Neutral age screen, asked once before any ad (the app sends this until it has an answer).
+  // No year is suggested and nothing says what an answer changes; only under-13 or not is sent.
+  askAge: () => {
+    const sel = $('age-year');
+    if (sel.options.length < 2) for (let y = new Date().getFullYear(), k = y - 100; y >= k; y--) sel.add(new Option(String(y), String(y)));
+    sel.onchange = () => { $('age-done').disabled = !sel.value; };
+    $('age-done').onclick = () => {
+      if (!sel.value) return; S.play('tap');
+      native({type: 'age', child: +sel.value >= new Date().getFullYear() - 13}); // could still be 12: counts as under 13
+      modal('m-age', false); track('age_gate');
+    };
+    modal('m-age', true);
+  },
   purchaseResult: (product, ok, message) => { if (ok) { save.noads = true; persist(); toast('Ads removed. Thank you!'); track('purchase_done'); } else if (message) toast(message); refreshShop(); }
 };
 

@@ -68,7 +68,8 @@ const UNITS = {
  // heroes: grow with each level they reach in a battle
  marshal:{name:'The Marshal',hp:520,dmg:30,cd:1.1,sc:0.36,resp:18,atk:'bigsweep',armor:0.3,hero:1,spd:62},
  yeoman:{name:'The Yeoman',hp:280,dmg:24,cd:0.8,sc:0.33,resp:18,atk:'shoot',ranged:215,hero:1,spd:70,multi:2},
- shieldmaiden:{name:'The Shieldmaiden',hp:430,dmg:24,cd:0.8,sc:0.34,resp:18,atk:'bashsweep',armor:0.2,hero:1,spd:72,spin:1}
+ shieldmaiden:{name:'The Shieldmaiden',hp:430,dmg:24,cd:0.8,sc:0.34,resp:18,atk:'bashsweep',armor:0.2,hero:1,spd:72,spin:1},
+ chieftain:{name:'The Chieftain',hp:440,dmg:26,cd:1.0,sc:0.35,resp:18,atk:'pike',reach:10,cleave:2,hero:1,spd:68}
 };
 
 // Warbands: the barracks the player builds. Tier drives the collection colours and chest odds.
@@ -136,7 +137,9 @@ const HEROES = {
  yeoman:{unit:'yeoman',name:'The Yeoman',blurb:'A master archer who looses two arrows at once, from anywhere you send him. He does not block.',stars:6,
   skill:{id:'deadeye',name:'Deadeye',blurb:'For 7 s he shoots twice as fast and looses four arrows at once.',cd:28,first:6,dur:7,cdMul:0.5,multi:4}},
  shieldmaiden:{unit:'shieldmaiden',name:'The Shieldmaiden',blurb:'Fast on her feet; every third blow is a spin that hits everything around her.',stars:15,
-  skill:{id:'whirl',name:'Whirlwind',blurb:'Spins nonstop for 4 s, cutting everything around her and shrugging off blows.',cd:26,first:6,dur:4,dmgMul:2.2,armor:0.4}}
+  skill:{id:'whirl',name:'Whirlwind',blurb:'Spins nonstop for 4 s, cutting everything around her and shrugging off blows.',cd:26,first:6,dur:4,dmgMul:2.2,armor:0.4}},
+ chieftain:{unit:'chieftain',name:'The Chieftain',blurb:'A war-leader with a long spear that runs through two foes. Soldiers fighting near her hit 20% harder.',stars:30,rally:{r:110,dmg:0.2},
+  skill:{id:'horn',name:'War Horn',blurb:'Every soldier on the field heals a quarter of their health and hits 50% harder for 6 s.',cd:32,first:8,dur:6,dmg:0.5,heal:0.25}}
 };
 const HERO_XP = [0,30,80,150,250,380,540,740,1000,1300]; // xp to reach level n+1
 const HERO_GROW = 0.09;                                  // +hp and +dmg per hero level

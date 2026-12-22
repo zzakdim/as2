@@ -279,8 +279,8 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
     ctx.save(); ctx.strokeStyle = OUTC; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.ellipse(0, 1, 17, 6.5, 0, 0, TAU); ctx.stroke();
     ctx.strokeStyle = '#f2c84b'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore();
   }
-  if (u.hero && (u.buffT > 0 || u.whirl > 0) && u.state !== 'dying') { // skill active: a pulsing gold halo
-    const k = 0.5 + 0.5 * Math.sin(t * 14), R = u.whirl > 0 ? 34 : 24;
+  if (((u.hero && (u.buffT > 0 || u.whirl > 0)) || u.glow > 0) && u.state !== 'dying') { // skill active: a pulsing gold halo
+    const k = 0.5 + 0.5 * Math.sin(t * 14), R = u.whirl > 0 ? 34 : u.hero ? 24 : 17;
     ctx.save(); ctx.globalAlpha *= 0.35 + 0.3 * k; ctx.fillStyle = '#ffd95a'; ctx.beginPath(); ctx.ellipse(0, 1, R + k * 4, (R + k * 4) * 0.38, 0, 0, TAU); ctx.fill(); ctx.restore();
   }
   ctx.save(); ctx.scale(sc, sc); for (const {part, im} of L.layers) if (part === 'shadow' && im.naturalWidth) dl(im); ctx.restore();

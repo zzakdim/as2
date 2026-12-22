@@ -213,3 +213,15 @@ test('Weekly Orders: same orders all week, valid picks, and the rule changes app
   const e = b.mkEnemy('jackal', 0), k0 = b.gold; b.enemies.push(e); b.hit(e, 9999, {x: 0}); assert.equal(b.gold - k0, D.ENEMIES.jackal.gold + 1);
   const h = new Battle(2, {hero: 'marshal', mods: ['heroic']}); assert.equal(h.heroSk.max, D.HEROES.marshal.skill.cd / 2);
 });
+
+test('the Chieftain: soldiers near her hit harder, and the War Horn heals and boosts everyone', () => {
+  const b = new Battle(0, {hero: 'chieftain', seed: 4}); b.gold = 999; b.build(0, 'levy');
+  const s = b.towers[0].units[0], h = b.hero;
+  s.x = h.x + 500; assert.equal(b.rallyMul(s), 1);
+  s.x = h.x + 30; s.y = h.y; assert.ok(Math.abs(b.rallyMul(s) - 1.2) < 1e-9);
+  s.x = h.x + 500; s.hp = 10;
+  for (let i = 0; i < 60 * D.HEROES.chieftain.skill.first + 2; i++) b.step(1 / 60);
+  assert.ok(b.useHeroSkill()); assert.ok(s.hp > 10, 'healed'); assert.ok(Math.abs(b.rallyMul(s) - 1.5) < 1e-9);
+  for (let i = 0; i < 60 * 7; i++) b.step(1 / 60);
+  s.x = h.x + 500; assert.equal(b.rallyMul(s), 1);
+});

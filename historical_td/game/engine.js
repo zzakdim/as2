@@ -57,7 +57,7 @@ class Battle {
     this.powers = {};
     const pMul = M('powerCd').reduce((a, v) => a * v, 1);
     if (!M('nopower').length) for (const k in POWERS) this.powers[k] = {cd: POWERS[k].first, max: POWERS[k].cd * pMul * (k === 'volley' && (C.volley || 0) >= 3 ? 0.75 : 1)};
-    this.hero = null;
+    this.hero = null; this.hornT = 0;
     if (opts.hero && HEROES[opts.hero]) this.spawnHero(opts.hero, opts.heroXp || 0);
     const HS = this.hero && HEROES[this.hero.hero].skill;
     this.heroSk = HS ? {cd: HS.first, max: HS.cd * M('skillCd').reduce((a, v) => a * v, 1)} : null;
@@ -159,6 +159,14 @@ class Battle {
   }
   // Hero skill: one active ability per hero on its own cooldown. Stronger as the hero levels.
   heroSkillReady() { const h = this.hero; return !!(h && this.heroSk && this.heroSk.cd <= 0 && !this.result && h.state !== 'dying' && h.state !== 'dead'); }
+  // The Chieftain: soldiers near her hit harder; her War Horn makes every soldier hit harder for a while.
+  rallyMul(u) {
+    let m = 1; const h = this.hero; if (!h) return m;
+    if (this.hornT > 0) m += HEROES.chieftain.skill.dmg;
+    const R = HEROES[h.hero].rally;
+    if (R && u !== h && h.state !== 'dying' && h.state !== 'dead' && Math.hypot(u.x - h.x, u.y - h.y) < R.r) m += R.dmg;
+    return m;
+  }
   useHeroSkill() {
     if (!this.heroSkillReady()) return false;
     const h = this.hero, K = HEROES[h.hero].skill, g = 1 + (h.lv - 1) * HERO_GROW;
@@ -170,6 +178,11 @@ class Battle {
       for (let j = 0; j < 12; j++) { const a = this.rnd() * TAU; this.parts.push({k: 'dust', x: h.x + Math.cos(a) * 20, y: h.y + Math.sin(a) * 8, vx: Math.cos(a) * 70, vy: -this.rnd() * 25, life: 0.7, t: 0, r: 4 + this.rnd() * 3}); }
       this.startAtk(h, 'bigsweep');
     } else if (K.id === 'deadeye') h.buffT = K.dur;
+    else if (K.id === 'horn') {
+      this.hornT = K.dur;
+      for (const o of this.soldiers) if (o.state !== 'dying' && o.state !== 'dead') { o.hp = Math.min(o.max, o.hp + o.max * K.heal); o.glow = K.dur; this.parts.push({k: 'heal', x: o.x, y: o.y - 20, life: 0.8, t: 0}); }
+      this.parts.push({k: 'healring', x: h.x, y: h.y, life: 0.7, t: 0, r: 140, gold: 1});
+    }
     else if (K.id === 'whirl') { h.whirl = K.dur; h.atk = null; }
     this.heroSk.cd = this.heroSk.max;
     this.texts.push({x: h.x, y: h.y - 46, s: K.name + '!', t: 0});
@@ -351,7 +364,7 @@ class Battle {
     const A = ATK[u.atk.kind]; u.atk.t += dt / A.dur; const k = u.atk.t;
     A.hits.forEach((h, i) => {
       if (k < h || u.atk.done[i]) return; u.atk.done[i] = 1;
-      const dmg = u.side === 1 ? ENEMIES[u.type].dmg : u.dmg;
+      const dmg = u.side === 1 ? ENEMIES[u.type].dmg : u.dmg * this.rallyMul(u);
       if (A.shot) {
         const U = UNITS[u.type], fx = this.skillFx(u.tower);
         const pierce = U.pierce || fx.pierce ? true : (this.council.bows || 0) >= 3 ? 0.5 : 0;
@@ -409,6 +422,7 @@ class Battle {
     this.t += dt;
     for (const k in this.powers) this.powers[k].cd = Math.max(0, this.powers[k].cd - dt);
     if (this.heroSk) this.heroSk.cd = Math.max(0, this.heroSk.cd - dt);
+    if (this.hornT > 0) this.hornT -= dt;
     if (this.nextWaveAt !== null && this.wave > 0 && this.t >= this.nextWaveAt && this.wave < this.waves) this.startWave();
     while (this.queue.length && this.queue[0].t <= this.t) {
       const q = this.queue.shift(); this.enemies.push(this.mkEnemy(q.type, q.pi));
@@ -520,6 +534,7 @@ class Battle {
         this.parts.push({k: 'healring', x: s.x, y: s.y, life: 0.6, t: 0, r: A.r, gold: 1}); this.events.push({k: 'heal'});
       }
       if (s.buffT > 0) s.buffT -= dt;
+      if (s.glow > 0) s.glow -= dt;
       if (s.whirl > 0) {
         s.whirl -= dt; s.state = 'fight';
         if (!s.atk) this.startAtk(s, 'spin');
