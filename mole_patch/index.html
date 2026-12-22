@@ -344,6 +344,44 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .gift p { margin: 0; color: var(--muted); font-weight: 600; text-align: center; }
 @keyframes giftin { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
 .fine { text-align: center; color: var(--muted); font-size: .75rem; margin: 6px 0 0; }
+.adfree { display: block; margin: 10px auto 0; background: none; border: 0; font: inherit; font-weight: 800; font-size: .85rem;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px; }
+#sRate { display: block; text-align: center; text-decoration: none; margin-top: 12px; }
+/* Mole hats (1.4): one hat per garden, earned by clearing every level in it. Each hat is a group in #mole shown by its own
+   CSS variable, so the board, home and pictures all use the same symbol. Wearing a hat hides the Snowy Mole's beanie. */
+.hat-sprout { --hat-sprout: inline; } .hat-straw { --hat-straw: inline; } .hat-apple { --hat-apple: inline; }
+.hat-miner { --hat-miner: inline; } .hat-acorn { --hat-acorn: inline; } .hat-clover { --hat-clover: inline; }
+.hat-nightcap { --hat-nightcap: inline; } .hat-wreath { --hat-wreath: inline; } .hat-crown { --hat-crown: inline; }
+.hatted { --mole-beanie: none; }
+.hatpic, .snowpic { --hat-sprout: none; --hat-straw: none; --hat-apple: none; --hat-miner: none; --hat-acorn: none; --hat-clover: none;
+  --hat-nightcap: none; --hat-wreath: none; --hat-crown: none; }
+.hatpic { --mole-beanie: none; } .snowpic { --mole-beanie: inline; }
+.hatpic.hp-sprout { --hat-sprout: inline; } .hatpic.hp-straw { --hat-straw: inline; } .hatpic.hp-apple { --hat-apple: inline; }
+.hatpic.hp-miner { --hat-miner: inline; } .hatpic.hp-acorn { --hat-acorn: inline; } .hatpic.hp-clover { --hat-clover: inline; }
+.hatpic.hp-nightcap { --hat-nightcap: inline; } .hatpic.hp-wreath { --hat-wreath: inline; } .hatpic.hp-crown { --hat-crown: inline; }
+.hats { border: 0; margin: 0; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.hats legend { font-weight: 800; padding: 0; }
+.hats legend small { display: block; color: var(--muted); font-weight: 600; font-size: .85rem; }
+.hatgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.hat { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--line);
+  background: var(--bg); cursor: pointer; padding: 0; color: var(--ink); font: inherit; }
+.hat svg { width: 86%; height: 86%; }
+.hat.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
+.hat.locked { cursor: default; }
+.hat.locked svg { filter: grayscale(1) brightness(.35); opacity: .35; }
+.hat.locked::after { content: "?"; position: absolute; font-family: var(--display); font-weight: 700; font-size: 1.1rem; color: var(--muted); }
+.hat .none { font-weight: 800; font-size: .75rem; color: var(--muted); }
+.hatnote { margin: 6px 0 0; color: var(--muted); font-weight: 600; font-size: .85rem; min-height: 1.2em; }
+.gift .hatpic { width: 120px; height: 120px; animation: giftin .7s cubic-bezier(.2, 1.6, .4, 1); }
+/* Remove Ads (1.4) */
+.shopbox { padding: 10px 2px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.shopbox b { font-weight: 800; }
+.shopbox small { display: block; color: var(--muted); font-weight: 600; font-size: .85rem; line-height: 1.35; }
+.shoprow { display: flex; gap: 8px; }
+.shoprow .btn { flex: 1; min-width: 0; padding: 9px 12px; font-size: .95rem; }
+.shopmsg { margin: 0; color: var(--muted); font-weight: 700; font-size: .85rem; }
+.shopmsg:empty { display: none; }
+.badge:empty { display: none; }
 
 .home { position: relative; }
 .home .corner { position: absolute; top: 0; right: 0; }
@@ -582,13 +620,75 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
         <path d="M33 71.5 l0 6 M41 73 l0 6.5 M59 73 l0 6.5 M67 71.5 l0 6" stroke="#fff3f3" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
       </g>
       <path d="M22 78 q-6 -8 2 -12 q8 -2 10 8 Z" fill="#f2b6a6"/><path d="M78 78 q6 -8 -2 -12 q-8 -2 -10 8 Z" fill="#f2b6a6"/>
-      <g style="display: var(--mole-snow, none)">
+      <g style="display: var(--mole-beanie, var(--mole-snow, none))">
         <path d="M30 31 C31 13 69 13 70 31 Z" fill="#5aa9e6" stroke="#2f6f9f" stroke-width="1.3" stroke-linejoin="round"/>
         <path d="M38 17 l2 6 M50 14 v7 M62 17 l-2 6" stroke="#9fd0f5" stroke-width="2" stroke-linecap="round"/>
         <rect x="27" y="28" width="46" height="9" rx="4.5" fill="#fffaf0" stroke="#2f6f9f" stroke-width="1.3"/>
         <path d="M32 32.5 h36" stroke="#d9e8f5" stroke-width="2" stroke-dasharray="2 2.5"/>
         <circle cx="50" cy="11" r="6.5" fill="#fffaf0" stroke="#2f6f9f" stroke-width="1.3"/>
         <circle cx="48" cy="9" r="2" fill="#fff"/>
+      </g>
+      <g style="display: var(--hat-sprout, none)"><!-- Seedlings -->
+        <path d="M50 24 C50 18 50 14 51 9" stroke="#3f8a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M51 13 C44 4 33 6 31 11 C38 16 46 16 51 13 Z" fill="#7ccf4f" stroke="#3f8a2a" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M51 10 C57 1 69 2 71 7 C64 13 56 13 51 10 Z" fill="#9be06a" stroke="#3f8a2a" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M35 11 q8 2 15 1 M56 7 q7 1 13 0" stroke="#3f8a2a" stroke-width="1" fill="none" opacity=".6"/>
+      </g>
+      <g style="display: var(--hat-straw, none)"><!-- Vegetable Rows -->
+        <ellipse cx="50" cy="28" rx="30" ry="6" fill="#f2cf6b" stroke="#a87b22" stroke-width="1.4"/>
+        <path d="M35 28 C35 13 65 13 65 28 Z" fill="#f7da82" stroke="#a87b22" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M35.5 23 C45 26 55 26 64.5 23 L65 27.5 C55 30 45 30 35 27.5 Z" fill="#e9505c"/>
+        <path d="M40 17 l3 5 M47 15 l1 6 M55 15 l-1 6 M61 17 l-3 5" stroke="#d4ad4c" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+      <g style="display: var(--hat-apple, none)"><!-- Orchard -->
+        <path d="M50 14 C44 7 33 10 34 19 C35 27 44 29 50 26 C56 29 65 27 66 19 C67 10 56 7 50 14 Z" fill="#e8434f" stroke="#9e2230" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M40 14 q-3 3 -2 7" stroke="#ff9aa2" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M50 14 C50 10 51 7 53 4" stroke="#6b4423" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M53 8 C57 3 64 4 66 6 C62 10 57 10 53 8 Z" fill="#7ccf4f" stroke="#3f8a2a" stroke-width="1.2" stroke-linejoin="round"/>
+      </g>
+      <g style="display: var(--hat-miner, none)"><!-- Deep Burrows -->
+        <path d="M31 31 C31 11 69 11 69 31 Z" fill="#f5c542" stroke="#a87b10" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M50 12 v19" stroke="#d9a520" stroke-width="3"/>
+        <rect x="26" y="28" width="48" height="6" rx="3" fill="#f5c542" stroke="#a87b10" stroke-width="1.4"/>
+        <circle cx="50" cy="21" r="6" fill="#fff7c2" stroke="#6b5a2a" stroke-width="1.6"/>
+        <circle cx="48.3" cy="19.3" r="1.8" fill="#fff"/>
+      </g>
+      <g style="display: var(--hat-acorn, none)"><!-- Old Roots -->
+        <path d="M29 31 C29 14 71 14 71 31 C64 34 36 34 29 31 Z" fill="#a66a3a" stroke="#5e3a1c" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M34 22 l6 8 M42 18 l7 11 M51 17 l6 12 M60 19 l5 10 M34 28 l9 -9 M43 30 l10 -13 M54 30 l8 -11 M63 30 l4 -6" stroke="#7d4a24" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M50 17 C50 12 52 9 55 7" stroke="#5e3a1c" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+      <g style="display: var(--hat-clover, none)"><!-- Coin Toss Meadow -->
+        <path d="M50 26 C50 23 50 21 50 18" stroke="#2f7a35" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <g fill="#5cc45a" stroke="#2f7a35" stroke-width="1.3">
+          <circle cx="44.5" cy="8.5" r="5.2"/><circle cx="55.5" cy="8.5" r="5.2"/><circle cx="44.5" cy="17" r="5.2"/><circle cx="55.5" cy="17" r="5.2"/>
+        </g>
+        <path d="M42 7 q2 -2 4 -1 M53 7 q2 -2 4 -1" stroke="#a8e890" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <circle cx="50" cy="12.8" r="2.4" fill="#ffd23f" stroke="#c08a10" stroke-width=".8"/>
+      </g>
+      <g style="display: var(--hat-nightcap, none)"><!-- Moonlit Garden -->
+        <path d="M31 30 C30 14 44 8 58 9 C70 10 80 16 86 28 C78 22 70 20 66 22 C68 25 69 28 69 30 Z" fill="#4a5aa8" stroke="#28306a" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M43 18 l1.4 2.8 3 .4 -2.2 2.1 .5 3 -2.7 -1.4 -2.7 1.4 .5 -3 -2.2 -2.1 3 -.4 Z" fill="#ffe27a"/>
+        <circle cx="60" cy="15" r="1.4" fill="#ffe27a"/><circle cx="52" cy="25" r="1.1" fill="#ffe27a"/>
+        <rect x="28" y="27" width="44" height="8" rx="4" fill="#eef0ff" stroke="#28306a" stroke-width="1.3"/>
+        <circle cx="86" cy="29" r="5.5" fill="#eef0ff" stroke="#28306a" stroke-width="1.3"/>
+      </g>
+      <g style="display: var(--hat-wreath, none)"><!-- Tangled Hedge -->
+        <path d="M28 30 C32 20 42 16 50 16 C58 16 68 20 72 30" stroke="#3f8a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g fill="#6fc252" stroke="#2f7a35" stroke-width="1.1">
+          <ellipse cx="30" cy="25" rx="5" ry="3" transform="rotate(-55 30 25)"/><ellipse cx="38" cy="18" rx="5" ry="3" transform="rotate(-30 38 18)"/>
+          <ellipse cx="62" cy="18" rx="5" ry="3" transform="rotate(30 62 18)"/><ellipse cx="70" cy="25" rx="5" ry="3" transform="rotate(55 70 25)"/>
+        </g>
+        <g stroke="#b04a72" stroke-width="1"><circle cx="45" cy="15" r="4" fill="#ff8fb8"/><circle cx="56" cy="15" r="4" fill="#fff0a0"/><circle cx="34" cy="22" r="3.2" fill="#c8a8ff"/><circle cx="66" cy="22" r="3.2" fill="#ff8fb8"/></g>
+        <circle cx="45" cy="15" r="1.3" fill="#ffd23f"/><circle cx="56" cy="15" r="1.3" fill="#e8a020"/>
+      </g>
+      <g style="display: var(--hat-crown, none)"><!-- Grand Garden -->
+        <path d="M32 31 L30 12 L40 20 L50 7 L60 20 L70 12 L68 31 Z" fill="#ffd23f" stroke="#a8740a" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M33 26 h34" stroke="#e0a21c" stroke-width="3"/>
+        <circle cx="50" cy="22" r="3.2" fill="#e8434f" stroke="#8a1a28" stroke-width="1"/>
+        <circle cx="40" cy="25" r="2.2" fill="#5cc2ea" stroke="#22608a" stroke-width=".9"/><circle cx="60" cy="25" r="2.2" fill="#3fc092" stroke="#1d6a4c" stroke-width=".9"/>
+        <circle cx="30" cy="12" r="2" fill="#fff6c4"/><circle cx="50" cy="7" r="2" fill="#fff6c4"/><circle cx="70" cy="12" r="2" fill="#fff6c4"/>
+        <path d="M35 15 l2 10" stroke="#fff6c4" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
       </g>
       <path d="M8 88 q10 -12 22 -4 q8 -8 20 -2 q12 -6 20 2 q12 -8 22 4 Z" fill="var(--soil)"/>
       <path d="M10 87 q10 -11 21 -4 q8 -7 19 -2 q12 -5 20 2 q11 -7 20 4 q-3 2 -8 0 q-6 -4 -12 0 q-8 -5 -20 -1 q-10 -4 -19 1 q-7 -5 -14 0 q-4 2 -7 0 Z" fill="#fbfdff" style="display: var(--mole-snow, none)"/>
@@ -647,7 +747,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
 
 <div class="admodal" id="gift" hidden role="dialog" aria-modal="true" aria-labelledby="giftTitle">
   <div class="adcard gift">
-    <svg class="snowpic" viewBox="0 0 100 100" aria-hidden="true"><use href="#mole"/></svg>
+    <svg class="snowpic" id="giftPic" viewBox="0 0 100 100" aria-hidden="true"><use href="#mole"/></svg>
     <b id="giftTitle">Snowy Mole unlocked!</b>
     <p id="giftText"></p>
     <button class="btn" id="giftOk" type="button">So cozy!</button>
@@ -658,7 +758,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   <div class="sheet-card">
     <div class="sheet-head"><h2 id="setTitle">Settings</h2>
       <button class="iconbtn" id="setClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <label class="switch"><span>Sound</span><input type="checkbox" id="sSound"><i></i></label>
+    <label class="switch"><span>Music</span><input type="checkbox" id="sMusic"><i></i></label>
+    <label class="switch"><span>Sound effects</span><input type="checkbox" id="sSound"><i></i></label>
     <label class="switch" id="rowHaptics"><span>Vibration</span><input type="checkbox" id="sHaptics"><i></i></label>
     <label class="switch"><span>Timer<small>Race the clock on every level</small></span><input type="checkbox" id="sTimer"><i></i></label>
     <label class="switch" id="rowRemind" hidden><span>Daily reminder<small>A nudge when a new Daily Patch is ready</small></span><input type="checkbox" id="sRemind"><i></i></label>
@@ -676,6 +777,15 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       <form class="coderow" id="codeForm" autocomplete="off"><input id="codeIn" maxlength="9" placeholder="Got a friend's code?" autocapitalize="characters" spellcheck="false" aria-label="Friend's invite code"><button class="btn ghost" type="submit">Use</button></form>
       <p class="codemsg" id="codeMsg" aria-live="polite"></p>
     </div>
+    <fieldset class="hats" id="hatBox"><legend>Mole hats<small>Clear every level in a garden to earn its hat.</small></legend>
+      <div class="hatgrid" id="hatGrid"></div>
+      <p class="hatnote" id="hatNote" aria-live="polite"></p>
+    </fieldset>
+    <div class="shopbox" id="shopBox" hidden>
+      <div><b id="shopTitle">Remove Ads</b><small id="shopText">No ads between levels, and extra hints and Sniff out are free, forever. One payment.</small></div>
+      <div class="shoprow" id="shopRow"><button class="btn" id="shopBuy" type="button">Remove Ads</button><button class="btn ghost" id="shopRestore" type="button">Restore</button></div>
+      <p class="shopmsg" id="shopMsg" aria-live="polite"></p>
+    </div>
     <label class="switch"><span>Bed labels<small>A letter on every square, for color-blind play</small></span><input type="checkbox" id="sLabels"><i></i></label>
     <details class="howto"><summary>How to play</summary>
       <p>Every colored bed, row and column hides exactly one mole, and moles never touch, not even diagonally.</p>
@@ -685,6 +795,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       <p>Daily Patch is one new garden a day, the same for everyone: small on Monday, big by the weekend. Solve it on consecutive days to build a streak, and share your time.</p>
       <p class="kbd">Keyboard: arrows move, Space marks, Enter digs.</p>
     </details>
+    <a class="btn ghost" id="sRate" href="https://apps.apple.com/app/id6840511251?action=write-review">Rate Mole Patch</a>
     <button class="btn ghost danger" id="sReset" type="button">Reset progress</button>
     <p class="fine" id="appVersion">Mole Patch</p>
   </div>
@@ -721,6 +832,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
         <p id="ovText"></p>
         <p class="rankline" id="ovRank" hidden></p>
         <div class="btns" id="ovBtns"></div>
+        <button class="adfree" id="ovNoAds" type="button" hidden>An ad plays next. Remove Ads?</button>
       </div>
     </div>
   </div>
@@ -749,6 +861,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
 <script src="daily.js"></script>
 <script src="home-analytics.js"></script>
 <script src="analytics.js"></script>
+<script src="sounds.js"></script>
+<script src="soundbox.js"></script>
 <script>
 (() => {
   const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHIJ", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10, FREE_HINTS_PER_LEVEL = 1;
@@ -769,6 +883,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       // iOS can clear a web view's localStorage, so the app keeps progress in native storage too
       async load(key) { if (!isNative || !P.Preferences) return null; try { return (await P.Preferences.get({ key })).value; } catch { return null; } },
       save(key, value) { if (isNative && P.Preferences) P.Preferences.set({ key, value }).catch(() => {}); },
+      // Apple's own rating sheet; iOS decides whether it actually appears (at most 3 times a year)
+      requestReview() { if (isNative && P.InAppReview) P.InAppReview.requestReview().catch(() => {}); },
     };
   })();
 
@@ -777,60 +893,29 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   function track(event, params) { try { analytics?.track(event, params || {}); } catch { } }
   const lvlTag = level => typeof level === "string" ? "daily" : level;
 
-  // ---------- sound: small synthesized effects (no audio files), quiet and short ----------
+  // ---------- sound: the "Garden morning" set in sounds.js, played by soundbox.js ----------
   const Sfx = (() => {
-    let ctx = null, out = null, noiseBuf = null, unlocked = false, enabled = () => true;
-    // iOS: behave like a game, not a music player: respect the silent switch and let the player's music keep going
-    try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch { }
-    function ready() {
-      if (!unlocked || !enabled()) return null;
-      if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-        ctx = new AC(); out = ctx.createGain(); out.gain.value = .55;
-        const comp = ctx.createDynamicsCompressor(); out.connect(comp); comp.connect(ctx.destination);
-      }
-      if (ctx.state === "suspended") ctx.resume().catch(() => {});
-      return ctx;
+    const box = window.SoundBox && window.SOUND_DATA ? SoundBox(SOUND_DATA, { music: 0.7 }) : null;
+    box?.track("main");
+    const HEART = [1, 4 / 3, 5 / 3]; // three hearts climb a chord
+    // The AdMob calls settle when the ad appears (or pays out). This waits for its "closed" event as well, so neither
+    // the sound nor the next level starts behind the ad.
+    let adEvents = null, adEnd = () => {};
+    async function untilClosed(ad) {
+      const A = Native.plugins.AdMob;
+      adEvents ||= (async () => Promise.all([["interstitialAdDismissed", true], ["interstitialAdFailedToShow", false], ["onRewardedVideoAdDismissed", true], ["onRewardedVideoAdFailedToShow", false]]
+        .map(([e, ok]) => A.addListener(e, () => adEnd(ok)))))().then(() => true, () => false);
+      const heard = await adEvents;
+      let timer = 0;
+      const closed = new Promise(end => { adEnd = end; timer = setTimeout(end, 180000, true); }); // never wait forever if an event goes missing
+      try { const r = await ad(); if (heard && !(await closed)) throw new Error("ad failed to show"); return r; } finally { clearTimeout(timer); }
     }
-    const midi = m => 440 * Math.pow(2, (m - 69) / 12);
-    function tone(f, t, dur, { type = "sine", gain = .15, to = null, attack = .006 } = {}) {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type; o.frequency.setValueAtTime(f, t);
-      if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .03);
-    }
-    function noise(t, dur, { freq = 1000, to = null, q = 1, gain = .15, type = "bandpass" } = {}) {
-      if (!noiseBuf) {
-        noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .6, ctx.sampleRate);
-        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      }
-      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      src.buffer = noiseBuf; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t);
-      if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
-      g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(out); src.start(t); src.stop(t + dur + .02);
-    }
-    const SOUNDS = {
-      ui: t => tone(700, t, .05, { gain: .05 }),
-      mark: t => { tone(1180, t, .05, { type: "triangle", gain: .06 }); noise(t, .03, { freq: 3200, gain: .025 }); },
-      unmark: t => tone(760, t, .06, { type: "triangle", gain: .045, to: 620 }),
-      dig: t => { noise(t, .18, { freq: 900, to: 260, q: .7, gain: .2 }); tone(250, t + .06, .18, { to: 640, gain: .14 }); },
-      wrong: t => { tone(160, t, .28, { to: 78, gain: .22 }); noise(t, .14, { freq: 260, type: "lowpass", gain: .14 }); },
-      hint: t => { tone(midi(88), t, .4, { type: "triangle", gain: .07 }); tone(midi(95), t + .09, .5, { type: "triangle", gain: .06 }); },
-      sniff: t => { [0, .11, .22].forEach((d, i) => noise(t + d, .07, { freq: 1700 + i * 450, q: 2.5, gain: .09 })); tone(midi(79), t + .33, .32, { type: "triangle", gain: .08 }); },
-      undo: t => tone(720, t, .08, { type: "triangle", gain: .05, to: 470 }),
-      start: t => noise(t, .4, { freq: 350, to: 2200, q: .6, gain: .035 }),
-      win: t => { [72, 76, 79, 84].forEach((m, i) => tone(midi(m), t + i * .09, .45, { type: "triangle", gain: .1 })); tone(midi(91), t + .4, .8, { gain: .05 }); },
-      heart: (t, i = 0) => tone(midi(79 + i * 5), t, .28, { gain: .08 }),
-      lose: t => [67, 63, 60].forEach((m, i) => tone(midi(m), t + i * .17, .45, { type: "triangle", gain: .09 })),
-      toggle: t => tone(980, t, .05, { gain: .05 }),
-    };
-    function unlock() { unlocked = true; ready(); }
-    ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
     return {
-      setEnabled(fn) { enabled = fn; },
-      play(name, delay = 0, arg) { const c = ready(); if (c) try { SOUNDS[name](c.currentTime + .01 + delay, arg); } catch { } },
+      setEnabled(sound, music) { box?.setFx(sound); box?.setMusic(music); },
+      play(name, delay = 0, arg) { box?.play(name, { at: delay, rate: name === "heart" ? HEART[arg || 0] || 1 : 1, duck: name === "win" || name === "lose" ? 1.4 : 0 }); },
+      // no music or effects under a video ad
+      quiet(ad) { box?.pause("ad"); return untilClosed(ad).finally(() => box?.resume("ad")); },
+      get state() { return box?.state; },
     };
   })();
 
@@ -944,7 +1029,11 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       track("skin_unlocked", { skin: "snow", via });
       $("giftText").textContent = via === "friend" ? "Thanks for joining your friend! You both get a cozy Snowy Mole. Switch looks any time in Settings."
         : `A friend joined with your code${st().friends > 1 ? ` (that's ${st().friends} now)` : ""}! You both get a cozy Snowy Mole. Switch looks any time in Settings.`;
-      setTimeout(() => { $("gift").hidden = false; Sfx.play("win"); Native.haptic("success"); $("giftOk").focus(); }, via === "friend" ? 1600 : 300);
+      setTimeout(() => {
+        $("giftPic").setAttribute("class", "snowpic"); $("giftTitle").textContent = "Snowy Mole unlocked!"; $("giftOk").textContent = "So cozy!";
+        $("giftOk").onclick = () => { $("gift").hidden = true; Sfx.play("ui"); if (!$("settings").hidden) renderGift(); };
+        $("gift").hidden = false; Sfx.play("win"); Native.haptic("success"); $("giftOk").focus();
+      }, via === "friend" ? 1600 : 300);
     }
     async function refresh() {
       const r = await call("status");
@@ -1140,8 +1229,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       heartsEl.innerHTML = Array.from({ length: LIVES }, (_, i) => `<svg class="${i < S.lives ? "" : "gone"}${lostNow && i === S.lives ? " lost" : ""}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
     }
     // the first hint per level is free; then hints cost an ad and sniffs a long ad
-    $("hintCount").textContent = S.freeHints > 0 ? "FREE" : "AD";
-    $("sniffCount").textContent = "AD";
+    $("hintCount").textContent = S.freeHints > 0 ? "FREE" : progress.noAds ? "" : "AD";
+    $("sniffCount").textContent = progress.noAds ? "" : "AD";
     $("tSniff").disabled = S.over || adBusy;
     $("tHint").disabled = S.over || adBusy;
     $("tUndo").disabled = !S.undo.length || S.over;
@@ -1294,9 +1383,10 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       showOverlay(WIN_TITLES[S.level % WIN_TITLES.length], `All ${S.n} moles found in ${Math.floor(used / 60)}:${String(used % 60).padStart(2, "0")}.`,
         S.level < LAST_LEVEL ? [["Next level", afterAd(game, () => newGame(game.level + 1))], ["Levels", afterAd(game, () => showView("levels")), true]]
                              : [["Levels", afterAd(game, () => showView("levels"))], ["Play again", afterAd(game, () => newGame(game.level)), true]],
-        { kept: S.lives, best: improved });
+        { kept: S.lives, best: improved, noAdsOffer: interstitialDue(game) && (progress.sinceAd || 0) >= INTERSTITIAL.every });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
+      if (!Hats.celebrate(game)) maybeAskForRating(game, before === 0);
     }, wave);
   }
   function winDaily() {
@@ -1337,6 +1427,16 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (ok) { settings.remind = true; saveProgress(); Remind.sync(); if (btn) { btn.textContent = "Reminder on ✓"; btn.disabled = true; } }
     else { say("Notifications are off for Mole Patch. You can turn them on in iPhone Settings."); btn?.remove(); }
   }
+  // Ask for a rating at a happy moment: the first clear of a milestone level with every heart kept.
+  const RATING_LEVELS = [10, 30, 60];
+  function maybeAskForRating(game, firstClear) {
+    if (!firstClear || game.lives < LIVES || !RATING_LEVELS.includes(game.level)) return;
+    progress.asked = Array.isArray(progress.asked) ? progress.asked : [];
+    if (progress.asked.includes(game.level)) return;
+    progress.asked.push(game.level); saveProgress();
+    track("rating_ask", { level: game.level });
+    setTimeout(() => { if (S === game) Native.requestReview(); }, 1500);
+  }
   function lose(t, msg) {
     S.over = true;
     track("level_lose", { ...runStats(), reason: S.lives <= 0 ? "hearts" : "time" });
@@ -1352,6 +1452,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       `<svg class="${i < extra.kept ? "" : "off"}" style="--hd:${.15 + i * .14}s" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
     kept.setAttribute("aria-label", `${extra.kept} of ${LIVES} hearts kept`);
     $("ovRank").textContent = extra.rank || ""; $("ovRank").hidden = !extra.rank;
+    $("ovNoAds").hidden = !extra.noAdsOffer;
     const box = $("ovBtns"); box.innerHTML = "";
     btns.forEach(([label, fn, ghost, keep]) => { // keep: the card stays up (Share)
       const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (ghost ? " ghost" : "");
@@ -1388,7 +1489,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     return interstitialReady;
   }
   function interstitialDue(game) {
-    return Native.isNative && !!Native.plugins.AdMob && !!AD_CONFIG.interstitial.unit && cleared(INTERSTITIAL.fromLevel)
+    return Native.isNative && !!Native.plugins.AdMob && !!AD_CONFIG.interstitial.unit && !progress.noAds && cleared(INTERSTITIAL.fromLevel)
       && !game.adHints && !game.sniffs && (progress.sinceAd || 0) >= INTERSTITIAL.every && Date.now() - (progress.lastAd || 0) >= INTERSTITIAL.gapMs;
   }
   // count a win toward the next between-level ad (only once ads have started)
@@ -1400,7 +1501,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
         let shown = false;
         try {
           await setupAds();
-          if (await (interstitialReady || preloadInterstitial())) { await Native.plugins.AdMob.showInterstitial(); shown = true; }
+          if (await (interstitialReady || preloadInterstitial())) { await Sfx.quiet(() => Native.plugins.AdMob.showInterstitial()); shown = true; }
         } catch { }
         interstitialReady = null; preloadInterstitial();
         if (shown) { progress.sinceAd = 0; progress.lastAd = Date.now(); saveProgress(); }
@@ -1433,7 +1534,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
         const loaded = (await ready) || (await preloadAd(placement));
         adReady = null;
         if (!loaded) return i ? "earned" : "unavailable"; // ran out of ads partway: what was watched counts
-        try { await A.showRewardVideoAd(); }
+        try { await Sfx.quiet(() => A.showRewardVideoAd()); }
         catch (e) { return e?.code === "REWARDED_AD_CANCELLED" ? "cancelled" : (i ? "earned" : "unavailable"); }
       }
       return "earned";
@@ -1464,6 +1565,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   // runs the ad for a placement; returns a note to show ("" normally), or null when the player gets nothing
   let adBusy = false;
   async function payWithAd(placement, label) {
+    if (progress.noAds) { track("ad_rewarded_skipped", { placement, level: lvlTag(S.level) }); return ""; } // Remove Ads: free
     adBusy = true; render();
     track("ad_rewarded_request", { placement, level: lvlTag(S.level) });
     const result = await Ads.rewarded(placement);
@@ -1633,14 +1735,14 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   if (!progress.best || typeof progress.best !== "object") progress.best = {}; // a damaged save can't stop the game
   if (!progress.daily || typeof progress.daily !== "object" || Array.isArray(progress.daily)) progress.daily = {}; // { "2026-12-14": { lives, secs } }
   if (!progress.settings || typeof progress.settings !== "object") delete progress.settings;
-  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, look: "classic", remind: false, snow: true }, progress.settings);
+  const settings = Object.assign({ sound: true, music: true, haptics: true, timer: false, labels: false, look: "classic", remind: false, snow: true, hat: "" }, progress.settings);
   progress.settings = settings;
   // Classic is the default look for everyone (1.3); the wooden planter is the alternative. Saves from 1.1 and 1.2 carry an
   // old "classic" switch that was off by default, so it can't tell who chose the planter: it is dropped.
   delete settings.classic;
   const garden = () => settings.look === "garden";
   document.documentElement.classList.toggle("garden", garden());
-  Sfx.setEnabled(() => settings.sound);
+  Sfx.setEnabled(settings.sound, settings.music);
   Native.allow = () => settings.haptics;
   if (progress.snowy && settings.snow !== false) document.documentElement.classList.add("skin-snow");
   function saveProgress() { const json = JSON.stringify(progress); try { localStorage.setItem(KEY, json); } catch { } Native.save(KEY, json); }
@@ -1655,10 +1757,14 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       Object.assign(settings, data.settings || {}); delete settings.classic;
       if (data.lastAd > (progress.lastAd || 0)) progress.lastAd = data.lastAd;
       if (data.snowy) progress.snowy = true;
+      if (data.noAds) progress.noAds = true;
+      if (Array.isArray(data.asked)) progress.asked = [...new Set([...(Array.isArray(progress.asked) ? progress.asked : []), ...data.asked])];
+      if (Array.isArray(data.hatsSeen)) progress.hatsSeen = [...new Set([...(Array.isArray(progress.hatsSeen) ? progress.hatsSeen : []), ...data.hatsSeen])];
       if (data.invite && typeof data.invite === "object") progress.invite = Object.assign({}, data.invite, progress.invite || {});
     } catch { return; }
     document.documentElement.classList.toggle("garden", garden()); // a restored look applies right away
     document.documentElement.classList.toggle("skin-snow", !!progress.snowy && settings.snow !== false);
+    Hats.apply();
     if (S) requestAnimationFrame(drawBedLines);
     if (S) render();
     if (view === "home") renderHome(); else if (view === "levels") renderLevels();
@@ -1741,15 +1847,147 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     showView("game"); newGame(+t.dataset.level);
   });
 
+
+  // ---------- mole hats: one per garden, earned by clearing every level in it (1.4) ----------
+  const Hats = (() => {
+    const LIST = [ // same order as WORLDS
+      { id: "sprout", name: "Sprout" }, { id: "straw", name: "Straw hat" }, { id: "apple", name: "Apple" },
+      { id: "miner", name: "Miner's helmet" }, { id: "acorn", name: "Acorn cap" }, { id: "clover", name: "Lucky clover" },
+      { id: "nightcap", name: "Nightcap" }, { id: "wreath", name: "Hedge wreath" }, { id: "crown", name: "Garden crown" },
+    ].slice(0, WORLDS.length).map((h, i) => ({ ...h, world: WORLDS[i] }));
+    const earned = h => { for (let l = h.world.from; l <= h.world.to; l++) if (!cleared(l)) return false; return true; };
+    const seen = () => (progress.hatsSeen = Array.isArray(progress.hatsSeen) ? progress.hatsSeen : []);
+    const worn = () => LIST.find(h => h.id === settings.hat && earned(h)) || null;
+    function apply() {
+      const el = document.documentElement, w = worn();
+      for (const h of LIST) el.classList.toggle(`hat-${h.id}`, w === h);
+      el.classList.toggle("hatted", !!w);
+    }
+    function wear(id) { settings.hat = id; saveProgress(); apply(); if (S) render(); track("hat_wear", { hat: id || "none" }); }
+    function show(h, text, extra) {
+      const pic = $("giftPic"); pic.setAttribute("class", `hatpic hp-${h.id}`);
+      $("giftTitle").textContent = `New hat: ${h.name}!`;
+      $("giftText").textContent = text;
+      $("giftOk").textContent = "Wear it";
+      $("giftOk").onclick = () => { $("gift").hidden = true; wear(h.id); Sfx.play("ui"); resetGift(); if (!$("settings").hidden) render_(); };
+      $("gift").hidden = false; Sfx.play("win"); Native.haptic("success"); $("giftOk").focus();
+      if (extra) extra();
+    }
+    function resetGift() { // the card goes back to its Snowy Mole wording
+      $("giftPic").setAttribute("class", "snowpic"); $("giftTitle").textContent = "Snowy Mole unlocked!"; $("giftOk").textContent = "So cozy!";
+      $("giftOk").onclick = () => { $("gift").hidden = true; Sfx.play("ui"); if (!$("settings").hidden) renderGift(); };
+    }
+    // after a win: if it finished a garden, show its hat (returns true so nothing else pops up at the same time)
+    function celebrate(game) {
+      const h = LIST.find(h => game.level >= h.world.from && game.level <= h.world.to);
+      if (!h || seen().includes(h.id) || !earned(h)) return false;
+      seen().push(h.id); saveProgress(); track("hat_unlocked", { hat: h.id, level: game.level });
+      setTimeout(() => { if (S === game) show(h, `You cleared every ${h.world.name} garden. Your moles can wear it now.`); }, 900);
+      return true;
+    }
+    // first launch with hats: players who already cleared gardens get theirs without a card per hat
+    function welcome() {
+      const fresh = LIST.filter(h => earned(h) && !seen().includes(h.id));
+      if (!fresh.length) return;
+      fresh.forEach(h => seen().push(h.id)); saveProgress();
+      const best = fresh[fresh.length - 1];
+      setTimeout(() => show(best, fresh.length === 1 ? `For clearing every ${best.world.name} garden. Find it in Settings > Mole hats.`
+        : `You earned ${fresh.length} hats for gardens you already cleared. Pick any of them in Settings > Mole hats.`), 1200);
+    }
+    function render_() {
+      const grid = $("hatGrid"), w = worn();
+      grid.innerHTML = `<button type="button" class="hat${w ? "" : " on"}" data-hat="" aria-pressed="${!w}" aria-label="No hat"><span class="none">None</span></button>` +
+        LIST.map(h => { const ok = earned(h);
+          return `<button type="button" class="hat${ok ? "" : " locked"}${w === h ? " on" : ""}" data-hat="${h.id}" aria-pressed="${w === h}" aria-label="${ok ? h.name : `Locked: clear every ${h.world.name} level`}"><svg class="hatpic hp-${h.id}" viewBox="0 0 100 100" aria-hidden="true"><use href="#mole"/></svg></button>`; }).join("");
+      $("hatNote").textContent = w ? `Wearing: ${w.name}` : `${LIST.filter(earned).length} of ${LIST.length} hats earned`;
+    }
+    $("hatGrid").addEventListener("click", e => {
+      const b = e.target.closest(".hat"); if (!b) return;
+      const h = LIST.find(h => h.id === b.dataset.hat);
+      if (h && !earned(h)) { $("hatNote").textContent = `${h.name}: clear every ${h.world.name} level (${h.world.from}–${h.world.to}).`; replay(b, "bonk-tile"); Sfx.play("unmark"); return; }
+      wear(h ? h.id : ""); Sfx.play("toggle"); render_();
+    });
+    return { LIST, apply, celebrate, welcome, render: render_, earned };
+  })();
+
+  // ---------- Remove Ads: one non-consumable, StoreKit 2 through @capgo/native-purchases (1.4) ----------
+  // No server: Apple keeps the receipt and getPurchases reads it back. In the browser a stand-in confirm grants it, so the flow can be tested.
+  const Shop = (() => {
+    const PRODUCT = "com.bonepile.molepatch.noads", FALLBACK_PRICE = "$4.99";
+    const NP = Native.isNative ? Native.plugins.NativePurchases : null;
+    let price = FALLBACK_PRICE, busy = false;
+    const msg = t => { $("shopMsg").textContent = t; };
+    function grant(via) {
+      if (progress.noAds) return;
+      progress.noAds = true; saveProgress(); track("remove_ads", { via });
+      if (S) render(); render_();
+    }
+    async function owns() {
+      const { purchases } = await NP.getPurchases({ productType: "inapp", onlyCurrentEntitlements: true });
+      return (purchases || []).some(t => t.productIdentifier === PRODUCT && !t.revocationDate);
+    }
+    const finish = async t => { try { if (t?.transactionId) await NP.finishTransaction({ transactionId: String(t.transactionId) }); } catch { } };
+    async function init() {
+      if (!NP) return;
+      try { NP.addListener("transactionUpdated", t => { if (t?.productIdentifier === PRODUCT && !t.revocationDate) { grant("update"); finish(t); } }); } catch { }
+      try { const { transactions } = await NP.getUnfinishedTransactions(); for (const t of transactions || []) if (t.productIdentifier === PRODUCT) { grant("unfinished"); await finish(t); } } catch { }
+      try { const { products } = await NP.getProducts({ productIdentifiers: [PRODUCT], productType: "inapp" }); const p = (products || [])[0]; if (p?.priceString) price = p.priceString; } catch { }
+      // reconcile the saved flag with StoreKit: a refund or revocation takes it away; a failed check keeps it
+      try {
+        if (await owns()) grant("restore-auto");
+        else if (progress.noAds) { progress.noAds = false; saveProgress(); track("remove_ads_revoked", {}); if (S) render(); render_(); }
+      } catch { }
+    }
+    const confirmStandIn = () => new Promise(resolve => { // browser only
+      const ok = window.confirm(`Remove Ads for ${FALLBACK_PRICE}? (Test purchase: StoreKit handles this in the iOS app.)`); resolve(ok);
+    });
+    async function buy() {
+      if (busy || progress.noAds) return;
+      busy = true; render_(); msg(""); track("remove_ads_tap", {});
+      try {
+        if (!NP) { if (await confirmStandIn()) grant("stand-in"); return; }
+        const t = await NP.purchaseProduct({ productIdentifier: PRODUCT, productType: "inapp", autoAcknowledgePurchases: false });
+        if (t?.productIdentifier === PRODUCT) { grant("purchase"); await finish(t); }
+      } catch (e) {
+        const m = String(e?.message || e);
+        msg(/cancel/i.test(m) ? "" : /pending/i.test(m) ? "Waiting for approval. Ads go away as soon as it's approved." : "The App Store couldn't finish the purchase. Please try again.");
+      } finally { busy = false; render_(); }
+    }
+    async function restore() {
+      if (busy) return;
+      busy = true; render_(); msg("Checking your purchases…");
+      try {
+        if (!NP) { msg("Restore works in the iPhone app."); return; }
+        await NP.restorePurchases();
+        if (await owns()) { grant("restore"); msg("Restored. Ads are gone."); } else msg("No Remove Ads purchase found for this Apple ID.");
+      } catch { msg("Couldn't reach the App Store. Please try again."); }
+      finally { busy = false; render_(); }
+    }
+    function render_() {
+      const have = !!progress.noAds;
+      $("shopBox").hidden = !Native.isNative && !location.search.includes("shop"); // the app only (and ?shop for testing)
+      $("shopTitle").textContent = have ? "Ads removed" : "Remove Ads";
+      $("shopText").textContent = have ? "Thank you for supporting Mole Patch! No ads, and extra hints and Sniff out are free."
+        : "No ads between levels, and extra hints and Sniff out are free, forever. One payment.";
+      $("shopRow").hidden = have;
+      $("shopBuy").textContent = busy ? "…" : `Remove Ads · ${price}`;
+      $("shopBuy").disabled = $("shopRestore").disabled = busy;
+    }
+    $("shopBuy").onclick = buy;
+    $("ovNoAds").onclick = () => { track("remove_ads_offer_tap", {}); openSettings(); $("shopBox").scrollIntoView({ block: "center" }); };
+    $("shopRestore").onclick = restore;
+    return { init, render: render_ };
+  })();
+
   // ---------- settings sheet ----------
-  const SWITCHES = { sSound: "sound", sHaptics: "haptics", sTimer: "timer", sLabels: "labels" };
+  const SWITCHES = { sSound: "sound", sMusic: "music", sHaptics: "haptics", sTimer: "timer", sLabels: "labels" };
   let resetArmed = null;
   function openSettings() {
     for (const [id, key] of Object.entries(SWITCHES)) $(id).checked = settings[key];
     $("rowHaptics").hidden = !Native.isNative;
     $("rowRemind").hidden = !Remind.plugin(); $("sRemind").checked = settings.remind;
     document.querySelectorAll("input[name=look]").forEach(r => r.checked = r.value === settings.look);
-    renderGift();
+    renderGift(); Hats.render(); Shop.render();
     disarmReset();
     $("settings").hidden = false; Sfx.play("ui"); $("setClose").focus();
   }
@@ -1789,7 +2027,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   for (const [id, key] of Object.entries(SWITCHES)) $(id).addEventListener("change", () => {
     settings[key] = $(id).checked; saveProgress(); track("setting_change", { setting: key, on: settings[key] });
     if (key === "timer" && settings.timer && S && !S.over) S.time = S.timeMax;
-    Sfx.play("toggle"); if (key === "haptics") Native.haptic("tick");
+    Sfx.setEnabled(settings.sound, settings.music); Sfx.play("toggle"); if (key === "haptics") Native.haptic("tick");
     if (S) render();
   });
   document.querySelectorAll("input[name=look]").forEach(r => r.addEventListener("change", () => {
@@ -1808,6 +2046,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   const saved = window.claude?.hot?.data;
   if (saved?.S?.n && saved.S.undo && saved.S.level >= 1) { S = saved.S; showView(saved.view || "game"); render(true); }
   else { newGame(nextLevel(), true); showView("home"); }
-  if (Native.isNative && Native.plugins.AdMob) startAds();
+  if (Native.isNative && Native.plugins.AdMob && !progress.noAds) startAds();
+  Shop.init();
+  Hats.apply(); Hats.welcome();
 })();
 </script>

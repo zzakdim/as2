@@ -37,20 +37,25 @@ const NAMES = {
     'Acorn Drop', 'Rake Lines', 'Apple Tree', 'Garden Hose', 'Treehouse', 'Compost Heap', 'Fence Run', 'Scarecrow', 'Windy Day', 'First Gust',
     'Two Squirrels', 'Frosty Morning', 'Wheelbarrow', 'Hay Bales', 'Harvest', 'Mud Kitchen', 'Bird Bath', 'Woodpile', 'Lantern Night', 'Cider Press',
     "They're Back", 'Squirrel Gang', 'Chipmunk Run', 'Gutter Leaves', 'Nut Heist', 'Cold Front', 'Storm Clouds', 'Last Leaves', 'Calm Before', 'The Leaf Blower'],
+  w6: ['First Bath', 'Rubber Duck', 'Bubble Trouble', 'Soap Dish', 'Splish Splash', 'Shampoo', 'Towel Rack', 'Shower Cap', 'Bath Mat', 'Squeaky Clean',
+    'Faucet', 'Foam Party', 'Loofah', 'Toothbrush', 'Wet Dog Shake', 'Hair Dryer', 'Bath Salts', 'Bubble Bath', 'Tile Floor', "Groomer's Table",
+    'Muddy Boots', 'Drip Drop', 'Steamy Mirror', 'Sponge', 'Laundry Basket', 'Bath Toys', 'Rinse Cycle', 'Fluffy Towel', 'Pawdicure', 'Blow-Out',
+    'Bubble Beard', 'Clogged Drain', 'Soap Slide', 'Duck Parade', 'Lather Up', 'Deep Soak', 'Flood Warning', 'Last Rinse', 'Big Splash', 'Grand Grooming'],
 };
-const GIFTS = { w3: ['cocoa', 'duchess'], w4: ['clover', 'merlin'], w5: ['ziggy', 'dj'] };
-const BONES = { w3: [70, 85, 100, 115], w4: [85, 100, 115, 130], w5: [100, 115, 130, 145] };
+const GIFTS = { w3: ['cocoa', 'duchess'], w4: ['clover', 'merlin'], w5: ['ziggy', 'dj'], w6: ['scoop', 'bijou'] };
+const BONES = { w3: [70, 85, 100, 115], w4: [85, 100, 115, 130], w5: [100, 115, 130, 145], w6: [115, 130, 145, 160] };
 const NOTES = {
   w3: { 1: 'Buried bones', 6: 'Puddles', 11: 'Shaped boards' },
   w4: { 1: 'Ice', 6: 'Mud', 11: 'Small boards' },
   w5: { 1: 'Squirrels', 11: 'Acorns', 20: 'Leaf Blower', 31: 'Squirrels come back' },
+  w6: { 1: 'Soap suds', 11: 'Bath water', 21: 'Muddy pups', 31: 'Quick suds' },
 };
 
 // What each level holds: base shape and how many of each cell to scatter.
 function recipe(world, n) {
   const t = (n - 1) / 39;
   const ramp = (a, b) => Math.round(a + (b - a) * t);
-  const r = { shape: null, blocks: ramp(4, 13), buried: 0, buriedUnder: 0, puddles: 0, ice: 0, mud: 0, squirrels: 0 };
+  const r = { shape: null, blocks: ramp(4, 13), buried: 0, buriedUnder: 0, puddles: 0, ice: 0, mud: 0, squirrels: 0, suds: 0 };
   if (world === 'w3') {
     r.buried = n <= 5 ? 2 + n : ramp(4, 8);
     r.buriedUnder = n > 10 ? Math.round(r.buried * 0.3) : 0;
@@ -73,10 +78,21 @@ function recipe(world, n) {
     if (n >= 21) r.ice = ramp(1, 5);
     r.blocks = ramp(4, 12);
   }
+  if (world === 'w6') {
+    // Bath Time: suds from the start, bath water (puddles) from 11, muddy pups (mud) from 21,
+    // suds every 3 moves instead of 4 from 31. A few shaped tubs along the way.
+    r.suds = n <= 5 ? 1 + Math.ceil(n / 2) : ramp(3, 7);
+    r.puddles = n < 11 ? 0 : ramp(1, 4);
+    r.mud = n < 21 ? 0 : ramp(1, 4);
+    r.blocks = ramp(3, 10);
+    if (n >= 12 && n % 4 === 0) r.shape = ['ROUND', 'BONE', 'HEART', 'DONUT', 'CLOVER', 'PLUS', 'ROUND'][(n / 4 | 0) % 7];
+    if (n === 40) Object.assign(r, { shape: null, suds: 8, puddles: 2, mud: 4, blocks: 6 });
+  }
   return r;
 }
 
 function rules(world, n) {
+  if (world === 'w6') return { suds: { every: n >= 31 ? 3 : 4 } };
   if (world !== 'w5') return {};
   const out = { squirrels: { every: 3, acorns: n >= 11, returns: n >= 31 ? 6 : 0 } };
   if (n === 20) out.blower = { every: 4 };
@@ -115,6 +131,7 @@ function build(world, n, attempt) {
   scatter('w', rec.puddles);
   scatter('m', rec.mud, n === 40 && world === 'w4' ? {} : { rows: low, near: true });
   scatter('i', rec.ice, { near: true });
+  scatter('u', rec.suds, { near: true });
   scatter('#', rec.blocks, { rows: low, near: true });
   scatter('S', rec.squirrels, { rows: [0, 1, 2, 3] });
   if (world === 'w4' && n === 40) { // Frozen Fortress: mud walls hug the crate
@@ -153,7 +170,7 @@ function worldRows(world) {
     if (NOTES[world][n]) extra.note = NOTES[world][n];
     for (let attempt = 0; attempt < 400; attempt++) {
       const start = build(world, n, attempt);
-      const opts = { squirrels: extra.squirrels, blower: extra.blower };
+      const opts = { squirrels: extra.squirrels, blower: extra.blower, suds: extra.suds };
       if (!valid(start, opts)) continue;
       if (!fair({ start, helpers: { golden: 1 / 12, ball: 1 / 14 }, ...opts })) continue;
       return { name, reward, start, extra, attempt };

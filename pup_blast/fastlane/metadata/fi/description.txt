@@ -2,9 +2,9 @@ Aseta palikoita, tyhjennä rivejä ja kerää lauma ihania pentuja!
 
 Pup Blast on rento palikkapeli: jokainen esiin kaivamasi pentu liittyy joukkueeseesi omalla erikoisvoimallaan.
 
-• 27 käsin piirrettyä pentua: corgeja, mopseja, huskyja, shiboja ja muita
+• 30 käsin piirrettyä pentua: corgeja, mopseja, huskyja, shiboja ja muita
 • Harvinaisia, Eeppisiä ja Legendaarisia pentuja vahvemmilla voimilla
-• 200 tasoa 5 maailmassa, Olohuoneesta Syyspihaan
+• 240 tasoa 6 maailmassa, Olohuoneesta Syyspihaan
 • Loputon tila: ei ajastinta, rikkoa ennätyksesi Game Centerissä
 • Pelaa ilman nettiä. Vapaaehtoiset palkintomainokset; poista mainokset yhdellä ostolla
 

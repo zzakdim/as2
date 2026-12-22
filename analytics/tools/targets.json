@@ -1,4 +1,13 @@
 {
-  "home-analytics.js": ["pup_blast/www/js", "mole_patch", "good_genes/www/js"],
-  "HomeAnalyticsSink.swift": ["magic_boba/ios/MagicBoba/Sources", "kindred/ios/Kindred/Sources", "historical_td/ios/Muster/Sources"]
+  "home-analytics.js": [
+    "pup_blast/www/js",
+    "mole_patch",
+    "good_genes/www/js",
+    "mahjong/proto"
+  ],
+  "HomeAnalyticsSink.swift": [
+    "magic_boba/ios/MagicBoba/Sources",
+    "kindred/ios/Kindred/Sources",
+    "historical_td/ios/Muster/Sources"
+  ]
 }

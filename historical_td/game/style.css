@@ -84,6 +84,7 @@ button.danger{border-image-source:var(--plaque-red)}
 #mapsvg{width:100%;height:100%}
 #mapsvg .node{cursor:pointer}
 #mapsvg .node.locked{cursor:default}
+#mapsvg .sail{cursor:pointer}#mapsvg .sail.locked{cursor:default;opacity:.85}
 
 #cards{flex:1;overflow-y:auto;grid-auto-rows:max-content;align-content:start;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:4px calc(14px + var(--sar)) calc(16px + var(--sab)) calc(14px + var(--sal))}
 .card{position:relative;border:3px solid transparent;border-image:var(--card) 40 fill / 40px stretch;padding:12px 14px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:230px}
@@ -199,6 +200,8 @@ button.danger{border-image-source:var(--plaque-red)}
 .df.on{border-image-source:var(--plaque-on)}
 .df.iron{color:#3f4a55}
 .df.iron.on{border-image-source:var(--plaque-dark);color:#dfe5ea}
+.df.stand{color:#5a2470;flex:1.4;white-space:nowrap}.df.stand i{font-style:normal;opacity:.75;font-size:11px}
+.df.stand.on{border-image-source:var(--plaque-dark);color:#e9d6f5}
 .df.lock{opacity:.5}
 #mu-foes{grid-template-columns:repeat(4,1fr)}
 .foe{height:62px}

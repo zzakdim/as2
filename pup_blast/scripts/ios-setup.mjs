@@ -24,7 +24,7 @@ if (!existsSync(app)) {
 }
 
 // 1. Native files, copied in and added to the App target (next to AppDelegate.swift).
-const SWIFT = ['GameCenterPlugin.swift', 'ReviewPlugin.swift', 'RemindersPlugin.swift', 'AppViewController.swift'];
+const SWIFT = ['GameCenterPlugin.swift', 'ReviewPlugin.swift', 'RemindersPlugin.swift', 'LinksPlugin.swift', 'AppViewController.swift'];
 for (const f of SWIFT) {
   copyFileSync(join('native', 'ios', f), join(app, f));
   console.log(`copied ${f}`);
@@ -61,6 +61,17 @@ if (existsSync(sdPath)) {
     else { writeFileSync(sdPath, out); console.log('SceneDelegate now uses AppViewController'); }
   }
 }
+// pupblast:// links go to LinksPlugin (see native/ios/LinksPlugin.swift), at launch and while running.
+if (existsSync(sdPath)) {
+  let sd = readFileSync(sdPath, 'utf8');
+  if (sd.includes('LinksPlugin.open')) console.log('SceneDelegate already passes links on');
+  else {
+    sd = sd.replace(/(\n([ \t]+)SceneDelegateProxy\.shared\.scene\(scene, willConnectTo:[^\n]*\n)/, '$1$2connectionOptions.urlContexts.forEach { LinksPlugin.open($0.url) }\n');
+    sd = sd.replace(/(\n([ \t]+)SceneDelegateProxy\.shared\.scene\(scene, openURLContexts:[^\n]*\n)/, '$1$2URLContexts.forEach { LinksPlugin.open($0.url) }\n');
+    if (sd.split('LinksPlugin.open').length === 3) { writeFileSync(sdPath, sd); console.log('SceneDelegate passes pupblast:// links to LinksPlugin'); }
+    else console.warn('! Add `LinksPlugin.open(url)` calls to SceneDelegate.swift by hand (willConnectTo and openURLContexts).');
+  }
+}
 const sbPath = join(app, 'Base.lproj', 'Main.storyboard');
 let sb = readFileSync(sbPath, 'utf8');
 if (sb.includes('customClass="AppViewController"')) console.log('storyboard already set');
@@ -79,6 +90,10 @@ const keys = [
   ['ITSAppUsesNonExemptEncryption', '<false/>'],
   ['UIStatusBarStyle', '<string>UIStatusBarStyleLightContent</string>'], // light text on the dark game
 ];
+// The pupblast:// URL scheme (the App Store's event cards open pupblast://event).
+const urlTypes = `<key>CFBundleURLTypes</key>\n\t<array>\n\t\t<dict>\n\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>com.bonepile.pupblast</string>\n\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n\t\t\t\t<string>pupblast</string>\n\t\t\t</array>\n\t\t</dict>\n\t</array>`;
+if (!plist.includes('<key>CFBundleURLTypes</key>')) plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t${urlTypes}\n</dict>\n</plist>\n`);
+else if (!plist.includes('<string>pupblast</string>')) console.warn('! Info.plist already has CFBundleURLTypes: add the pupblast scheme to it by hand.');
 const added = [];
 // The AdMob app ID is replaced on every run, so running again with the release ID updates it.
 const gad = /(<key>GADApplicationIdentifier<\/key>\s*<string>)[^<]*(<\/string>)/;

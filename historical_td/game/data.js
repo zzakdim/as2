@@ -176,7 +176,15 @@ const ENEMIES = {
  shaman:{name:'Jackal shaman',spr:'jackal',hp:120,spd:27,dmg:6,cd:1.3,sc:0.29,gold:10,lives:1,atk:'jab',heal:{every:4,r:70,amt:35},
   tint:{'#8d7558':'#7d6a58','#7b3f26':'#2f6a4a','#5d3a22':'#1f4a34','#b8342c':'#7bd36a','#b79466':'#c8b48a'}},
  warlord:{name:'The Jackal Khan',spr:'jackal',hp:9000,spd:11,dmg:60,cd:1.6,sc:0.52,gold:400,lives:20,atk:'jab',big:2,armor:0.3,summon:{every:9,type:'jackal',n:3},
-  tint:{'#8d7558':'#3a2e28','#6a553d':'#241c18','#7b3f26':'#d9a838','#5d3a22':'#8a6514','#b8342c':'#e04a2a','#b79466':'#5a4a40','#a88d6c':'#4a3c34','#f6c431':'#ff6a3a'}}
+  tint:{'#8d7558':'#3a2e28','#6a553d':'#241c18','#7b3f26':'#d9a838','#5d3a22':'#8a6514','#b8342c':'#e04a2a','#b79466':'#5a4a40','#a88d6c':'#4a3c34','#f6c431':'#ff6a3a'}},
+ // Act III: the southern marches
+ beetle:{name:'Dune beetle',spr:'scarab',hp:150,spd:26,dmg:9,cd:1.3,sc:0.26,gold:9,lives:1,atk:'jab',armor:0.25,burrow:{first:3,every:7,dur:2.6,spd:1.8},
+  tint:{'#b0782c':'#d4b06a','#8a5a1e':'#a8854a','#3fa6a0':'#c0452a','#5e3e16':'#7a5a30','#6a4414':'#7a5a30','#f1d28a':'#f6e2b0'}},
+ bearer:{name:'Jackal standard-bearer',spr:'jackal',hp:150,spd:27,dmg:6,cd:1.3,sc:0.31,gold:12,lives:1,atk:'jab',ward:{r:85,armor:0.3},
+  tint:{'#b8342c':'#6d2f86','#f6c431':'#f2c84b','#8d7558':'#9a7a52','#6a553d':'#745a3a'}},
+ brood:{name:'The Brood Mother',spr:'scarab',hp:8000,spd:10,dmg:55,cd:1.8,sc:0.6,gold:400,lives:20,atk:'jab',big:2,armor:0.45,
+  summon:{every:8,type:'beetle',n:3},burrow:{first:16,every:24,dur:3,spd:1.4},
+  tint:{'#b0782c':'#5a3f6e','#8a5a1e':'#3e2a4e','#3fa6a0':'#f2c84b','#5e3e16':'#2e2038','#c9963c':'#d9a838','#f1d28a':'#b8a0d0','#6a4414':'#2e2038'}}
 };
 // Short notes shown the first time a foe appears.
 const FOE_TIPS = {
@@ -185,7 +193,10 @@ const FOE_TIPS = {
  imp:'Small clay things. Their slams hit everyone nearby.',colossus:'Huge and slow. Three soldiers can hold one.',
  titan:'The basalt titan. Everything you have.',harpy:'Flies over your soldiers. Only arrows, bolts, heroes and the volley reach it.',
  scarab:'Thick bronze shell: most blows glance off. Crossbows, trebuchets and the volley ignore armor.',
- shaman:'Heals the pack around it. Kill it first.',warlord:'The Jackal Khan. Calls raiders to his side as he walks.'
+ shaman:'Heals the pack around it. Kill it first.',warlord:'The Jackal Khan. Calls raiders to his side as he walks.',
+ beetle:'Dives under the road and slips past your soldiers. Catch it when it surfaces.',
+ bearer:'Its banner hardens every foe nearby. Bring it down first; bolts and boulders ignore the banner.',
+ brood:'The Brood Mother. Burrows, and hatches dune beetles as she crawls.'
 };
 
 const POWERS = {
@@ -382,6 +393,105 @@ const LEVELS = [
    [G('runner',30,0.3,0,0),G('runner',30,0.3,0,1),G('brute',10,1,8,0),G('harpy',20,0.5,6,1)],
    [G('colossus',3,6,0,0),G('colossus',3,6,2,1),G('scarab',10,1.8,6,0),G('shaman',8,2,8,1)],
    [G('warlord',1,0,0,0),G('brute',10,1.2,10,1),G('harpy',20,0.6,14,0),G('colossus',2,10,20,1)]
+  ]},
+ // ---------------------------------------------------------------- Act III: the southern marches
+ {id:13,hp:1.2,name:'The Landing',blurb:'Across the Ember Sea, the jackals have new friends: beetles that dive under the road. Hit them when they come up.',theme:'coast',gold:560,act:3,
+  sea:'M1320,640 L1320,400 C1200,410 1130,470 1020,500 C920,528 840,560 800,640 Z',
+  paths:['M1320,120 C1150,110 1080,220 960,250 C840,280 760,200 640,220 C520,240 500,380 380,400 C260,420 200,330 -30,330'],
+  plots:[[380,320],[654,297],[934,176],[1187,224],[98,420],[265,307],[827,165],[1030,133],[763,310],[566,365]],
+  waves:[
+   [G('jackal',14,0.7),G('beetle',3,2.5,4)],
+   [G('beetle',8,1.6),G('runner',12,0.45,4)],
+   [G('brute',6,1.4),G('beetle',6,1.6,3)],
+   [G('harpy',12,0.7),G('beetle',8,1.4,3)],
+   [G('scarab',4,3),G('shaman',3,3,2),G('beetle',8,1.2,6)],
+   [G('colossus',2,7),G('beetle',12,1,3)],
+   [G('runner',24,0.35),G('brute',8,1.3,6),G('beetle',10,1,8)],
+   [G('beetle',20,0.7),G('shaman',5,2.5,4),G('colossus',2,8,10)],
+   [G('titan',1,0),G('beetle',14,1,4),G('harpy',16,0.6,8)]
+  ]},
+ {id:14,hp:0.9,name:'Salt Flats',blurb:'Standard-bearers march with the packs. Their banners harden every foe nearby: cut them down first.',theme:'sand',gold:580,act:3,
+  paths:['M1320,90 C1180,100 1120,190 1000,210 C860,232 800,300 680,310 C540,322 480,250 360,260 C230,270 180,360 -30,360',
+         'M1320,520 C1160,520 1080,440 960,420 C820,396 760,330 680,310 C540,322 480,250 360,260 C230,270 180,360 -30,360'],
+  plots:[[363,338],[603,229],[95,267],[885,318],[471,354],[679,388],[262,369],[198,227],[496,199],[125,420],[714,226]],
+  waves:[
+   [G('jackal',12,0.8,0,0),G('bearer',1,0,5,0),G('jackal',10,0.8,2,1)],
+   [G('brute',5,1.6,0,1),G('bearer',2,4,2,1),G('runner',14,0.45,3,0)],
+   [G('beetle',8,1.4,0,0),G('beetle',8,1.4,2,1)],
+   [G('scarab',4,3,0,0),G('bearer',2,4,1,0),G('harpy',12,0.7,4,1)],
+   [G('jackal',24,0.45,0,1),G('bearer',3,3,2,1),G('shaman',4,3,6,0)],
+   [G('colossus',2,7,0,0),G('bearer',2,5,2,0),G('beetle',12,1,3,1)],
+   [G('brute',10,1.1,0,1),G('bearer',3,3,2,1),G('runner',20,0.35,6,0)],
+   [G('harpy',20,0.5,0,0),G('scarab',6,2.5,2,1),G('bearer',3,3,4,1)],
+   [G('titan',1,0,0,0),G('bearer',4,3,3,0),G('beetle',16,0.8,6,1)],
+   [G('colossus',3,6,0,1),G('brute',12,1,2,0),G('bearer',4,3,4,0),G('shaman',6,2.5,8,1)]
+  ]},
+ {id:15,name:'Palm Oasis',blurb:'Two caravan roads meet at the only water for days. Both bring trouble.',theme:'sand',gold:600,act:3,
+  river:'M560,-20 C600,120 520,220 560,320 C600,420 540,520 580,640',
+  paths:['M1320,200 C1150,180 1050,120 900,150 C760,180 700,300 560,300 C420,300 380,160 240,180 C120,198 100,280 -30,290',
+         'M1320,450 C1140,470 1020,520 880,480 C760,446 700,300 560,300 C420,300 380,160 240,180 C120,198 100,280 -30,290'],
+  plots:[[270,256],[500,206],[170,291],[367,305],[611,213],[760,303],[96,153],[409,144],[519,375],[630,401],[210,106]],
+  waves:[
+   [G('runner',16,0.45,0,0),G('beetle',6,1.5,2,1)],
+   [G('harpy',10,0.8,0,1),G('bearer',2,4,2,0),G('jackal',14,0.6,3,0)],
+   [G('scarab',5,2.8,0,0),G('shaman',4,3,2,1)],
+   [G('beetle',12,1.1,0,0),G('beetle',12,1.1,0,1)],
+   [G('brute',8,1.3,0,1),G('bearer',3,3,2,1),G('imp',16,0.5,4,0)],
+   [G('colossus',2,8,0,0),G('colossus',2,8,4,1),G('harpy',11,0.8,6,0)],
+   [G('runner',26,0.3,0,0),G('beetle',14,0.9,3,1),G('bearer',3,3,6,0)],
+   [G('scarab',8,2.2,0,1),G('shaman',6,2.5,3,1),G('bearer',3,3,4,0)],
+   [G('titan',1,0,0,1),G('brute',8,1.2,3,0),G('harpy',10,0.8,6,1)],
+   [G('colossus',2,7,0,0),G('beetle',14,0.9,2,1),G('bearer',3,3,4,0),G('shaman',4,3,8,1)]
+  ]},
+ {id:16,hp:0.9,name:'The Sunken Temple',blurb:'One road coils through the drowned temple. Long, slow, and every bend is yours.',theme:'ruins',gold:620,act:3,
+  paths:['M1320,500 C1150,520 1100,400 1180,300 C1250,200 1120,90 980,120 C840,150 880,330 740,360 C600,390 560,140 420,150 C280,160 340,420 200,430 C100,438 60,340 -30,330'],
+  plots:[[444,248],[1089,224],[193,339],[722,270],[979,202],[633,203],[798,190],[525,319],[922,291],[242,246],[377,338],[92,298]],
+  waves:[
+   [G('jackal',20,0.6),G('bearer',2,5,3)],
+   [G('beetle',14,1)],
+   [G('harpy',18,0.55),G('runner',16,0.4,4)],
+   [G('scarab',6,2.6),G('bearer',2,5,2),G('shaman',4,3,4)],
+   [G('brute',12,1.1),G('imp',20,0.45,3)],
+   [G('colossus',3,6),G('beetle',14,0.9,4)],
+   [G('runner',34,0.28),G('harpy',16,0.6,4),G('bearer',3,3,6)],
+   [G('scarab',8,2.2),G('shaman',6,2.5,2),G('beetle',16,0.8,6)],
+   [G('brute',14,0.9),G('bearer',4,3,2),G('colossus',2,8,8)],
+   [G('titan',1,0),G('titan',1,0,14),G('beetle',20,0.7,4),G('harpy',20,0.5,8)]
+  ]},
+ {id:17,hp:0.92,name:'Glass Desert',blurb:'Lightning turned the sand to glass. Three roads cross it, and all of them lead to you.',theme:'sand',gold:660,act:3,
+  paths:['M1320,110 C1150,100 1060,180 930,200 C800,220 720,260 600,270 C460,282 400,200 280,220 C160,240 120,320 -30,320',
+         'M760,-30 C740,80 680,200 600,270 C460,282 400,200 280,220 C160,240 120,320 -30,320',
+         'M1320,470 C1160,480 1060,400 920,390 C780,380 700,320 600,270 C460,282 400,200 280,220 C160,240 120,320 -30,320'],
+  plots:[[543,197],[307,295],[97,210],[203,331],[415,318],[571,343],[443,163],[193,163],[104,377],[310,139],[835,300],[772,155]],
+  waves:[
+   [G('jackal',12,0.7,0,0),G('runner',12,0.45,2,1),G('jackal',12,0.7,3,2)],
+   [G('beetle',10,1.2,0,0),G('harpy',8,0.9,2,1),G('beetle',10,1.2,3,2)],
+   [G('brute',8,1.3,0,2),G('bearer',3,3,2,2),G('scarab',4,3,3,0)],
+   [G('shaman',5,2.5,0,0),G('imp',20,0.45,2,1),G('runner',20,0.35,4,2)],
+   [G('colossus',2,7,0,0),G('colossus',2,7,3,2),G('harpy',10,0.8,4,1)],
+   [G('beetle',16,0.8,0,1),G('bearer',4,3,2,0),G('brute',10,1.1,4,0)],
+   [G('scarab',8,2.2,0,2),G('shaman',6,2.5,2,2),G('runner',26,0.3,6,1)],
+   [G('titan',1,0,0,0),G('bearer',4,3,4,0),G('beetle',18,0.8,6,2)],
+   [G('harpy',12,0.7,0,1),G('brute',9,1.2,3,0),G('brute',9,1.2,3,2)],
+   [G('colossus',2,7,0,0),G('colossus',2,7,2,2),G('bearer',4,3,4,1),G('shaman',5,2.5,8,0)],
+   [G('titan',1,0,0,2),G('beetle',18,0.7,3,0),G('scarab',6,2.4,6,1),G('harpy',10,0.8,10,2)]
+  ]},
+ {id:18,hp:0.95,name:'The Brood Pit',blurb:'The beetles come from one place. The Brood Mother waits at the bottom of it.',theme:'clay',gold:720,act:3,
+  paths:['M1320,170 C1150,150 1080,280 940,290 C800,300 760,170 620,170 C480,170 500,350 360,370 C230,388 200,300 -30,300',
+         'M1320,480 C1170,500 1060,440 940,290 C800,300 760,170 620,170 C480,170 500,350 360,370 C230,388 200,300 -30,300'],
+  plots:[[612,248],[361,290],[895,209],[712,281],[101,392],[255,278],[912,368],[1083,328],[432,209],[803,155],[539,330],[206,426]],
+  waves:[
+   [G('beetle',16,0.8,0,0),G('jackal',16,0.6,2,1)],
+   [G('harpy',16,0.6,0,1),G('bearer',3,3,2,0),G('brute',8,1.3,3,0)],
+   [G('scarab',6,2.5,0,0),G('scarab',6,2.5,2,1),G('shaman',5,2.5,4,0)],
+   [G('runner',30,0.3,0,0),G('beetle',16,0.8,2,1)],
+   [G('colossus',3,6,0,1),G('bearer',4,3,2,1),G('imp',24,0.4,6,0)],
+   [G('brute',14,0.9,0,0),G('harpy',20,0.5,3,1),G('shaman',6,2.5,6,0)],
+   [G('titan',1,0,0,0),G('beetle',20,0.7,4,1),G('bearer',4,3,6,0)],
+   [G('scarab',10,1.8,0,1),G('colossus',3,6,3,0),G('runner',30,0.3,6,1)],
+   [G('harpy',26,0.45,0,0),G('brute',14,0.9,2,1),G('bearer',5,2.5,4,1),G('shaman',8,2,8,0)],
+   [G('titan',1,0,0,1),G('colossus',3,6,4,0),G('beetle',24,0.6,6,0)],
+   [G('brood',1,0,0,0),G('bearer',4,4,8,1),G('harpy',20,0.6,12,1),G('colossus',2,10,18,0)]
   ]}
 ];
 // Unlocks come only from war chests. PITY: a new warband is guaranteed after this many draws without one.
@@ -393,6 +503,7 @@ const THEMES = {
  clay:{ground:'#c79a6a',blobs:['#d2a878','#b88758','#cf9f6e'],tuft:'#8f6a3a',flowers:['#f3ead2'],decor:['redrock','redrock','rock','cactus','olive'],edge:'#8a5e34'},
  ruins:{ground:'#9fb35e',blobs:['#adc06c','#8fa452','#a7ba66'],tuft:'#6f8c3a',flowers:['#f3ead2','#f2c84b'],decor:['column','column_b','cypress','olive','rock','bush'],edge:'#5f7d30'},
  snow:{ground:'#e6ecee',blobs:['#f4f7f8','#d3dde2','#dde5e8'],tuft:'#8aa0a8',flowers:['#ffffff','#b8cad2'],decor:['pine_snow','pine_snow','pine_snow','snowrock','rock'],edge:'#9fb2ba',road:['#a99a84','#c8bba4','#d9cfbd'],snow:1},
+ sand:{ground:'#dcc38a',blobs:['#e6d09a','#cfb377','#e2ca92'],tuft:'#a89458',flowers:['#f3ead2','#e0736b'],decor:['palm','palm','dune','dune','rock','cactus','redrock'],edge:'#a8894a'},
  coast:{ground:'#b9c27a',blobs:['#c8cf8c','#a9b26a','#d8d2a0'],tuft:'#7f8c4a',flowers:['#f3ead2','#e0736b','#9fc4e0'],decor:['cypress','olive','rock','bush','bush'],edge:'#6f7d3a'}
 };
 
