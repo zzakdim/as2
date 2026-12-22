@@ -4,6 +4,7 @@ const Rng = require('../www/js/rng.js');
 const Genes = require('../www/js/genes.js');
 const Rules = require('../www/js/rules.js');
 const { LEAGUES, NEST, START_AURA, LOSS_AURA, GEAR_BY } = Rules;
+const ASC = +(process.argv[4] || 0);
 
 function play(seed, maxDays) {
   const rng = Rng.create(seed), r = () => rng.next();
@@ -17,7 +18,7 @@ function play(seed, maxDays) {
   let aura = START_AURA, league = 0, wins = 0, cap = NEST.start, gearSpent = 0, gigs = 0, gigPay = 0, pickups = 0, landed = 0;
   const rollFormat = () => { if (LEAGUES[league].boss) return 'open'; let x = r(); for (const f of Rules.FORMATS) if ((x -= f.w) < 0) return f.id; return 'open'; };
   let format = rollFormat();
-  const rivalOf = () => { const L = LEAGUES[league]; const sex = format === 'open' ? (r() < 0.5 ? 'm' : 'f') : format; return Genes.phen(Genes.genesInBand(L.band[0], L.band[1], L.boss ? 1 : 0.05, sex, looks())); };
+  const rivalOf = () => { const L = LEAGUES[league]; const sex = format === 'open' ? (r() < 0.5 ? 'm' : 'f') : format; const [lo, hi] = Rules.bandAt(L, ASC); return Genes.phen(Genes.genesInBand(lo, hi, L.boss ? 1 : 0.05, sex, looks())); };
   let rival = rivalOf(), focus = pick(looks());
   const eligible = (m) => format === 'open' || m.ph.sex === format;
   const related = (a, b) => (a.parents && a.parents.includes(b.id)) || (b.parents && b.parents.includes(a.id)) || !!(a.parents && b.parents && a.parents.some((p) => b.parents.includes(p)));
@@ -118,6 +119,7 @@ function play(seed, maxDays) {
 }
 
 const runs = +(process.argv[2] || 20), first = +(process.argv[3] || 1);
+// Optional 4th arg: ascension level (rivals tougher by Rules.ASC_STEP each). The bot doesn't carry a champion, so this is a worst case.
 const out = [];
 for (let s = first; s < first + runs; s++) { const res = play(s, 200); out.push(res); console.log(`seed ${s}: ${res.day ? 'Gigamog beaten day ' + res.day : 'not beaten in 200 days'} · leagues cleared on days ${res.leagueDay.join(', ')} · gear ${res.gearSpent} aura · ${res.gigs} gigs, ${res.gigPay} aura from jobs · pick-ups ${res.landed}/${res.pickups}`); }
 const done = out.filter((x) => x.day).map((x) => x.day).sort((a, b) => a - b);
