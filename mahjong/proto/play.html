@@ -504,7 +504,7 @@ function lookUnlockedBy(before, after) { return LOOKS.find((x) => x.need > befor
 // Quick rules for the table you're at, without leaving it.
 const FAN_LIST = [['Drew the winning tile yourself', 1], ['Concealed hand (nothing grabbed), won on a discard', 1], ['All runs', 1], ['A Dragon set', 1],
   ['Your seat wind set / round wind set', 1], ['No flowers / your own flower', 1], ['Win on the last tile, or right after a kong', 1], ['Full flower set', 2],
-  ['All sets of a kind (no runs)', 3], ['One suit plus winds and dragons', 3], ['Small three dragons', 5], ['One suit only', 7], ['Big three dragons', 8], ['All winds and dragons', 10], ['Thirteen orphans', 13]];
+  ['All sets of a kind (no runs)', 3], ['One suit plus winds and dragons', 3], ['Small three dragons', 5], ['Small four winds', 6], ['One suit only', 7], ['Big three dragons', 8], ['All winds and dragons', 10], ['All 1s and 9s (sets only)', 10], ['Big four winds', 13], ['Thirteen orphans', 13], ['Most you can score: 13', '']];
 function rulesSheet() {
   const step = Game.step, cfg = MJ.STEPS[step];
   const tiles = cfg.sets * 3 + 2;
@@ -535,7 +535,8 @@ const HANDS = [
   ['No Flowers', 'Win without any flowers'], ['Your Flower', 'Hold the flower that matches your seat'], ['All Sets of a Kind', 'No runs at all'],
   ['Mixed One Suit', 'One suit plus winds and dragons'], ['Win on Kong Tile', 'Win with the extra tile after a kong'], ['Last Tile', 'Win on the very last tile'],
   ['Full Flower Set', 'All four flowers, or all four seasons'], ['Small Three Dragons', 'Two dragon sets and a dragon pair'], ['Pure One Suit', 'Every tile from one suit'],
-  ['Big Three Dragons', 'All three dragon sets'], ['All Honors', 'Only winds and dragons'], ['Thirteen Orphans', 'One of each 1, 9, wind and dragon, plus a pair'],
+  ['Big Three Dragons', 'All three dragon sets'], ['Small Four Winds', 'Three wind sets and a wind pair'], ['All Terminals', 'Only 1s and 9s'],
+  ['All Honors', 'Only winds and dragons'], ['Big Four Winds', 'All four wind sets'], ['Thirteen Orphans', 'One of each 1, 9, wind and dragon, plus a pair'],
 ];
 const handKey = (name) => (/Dragon set$/.test(name) ? 'Dragon set' : name);
 function collectHands(sv, items) {
