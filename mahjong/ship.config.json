@@ -1,0 +1,52 @@
+{
+  "_comment": "Mahjong Night. TODO before the first upload: ascAppId (create the app in App Store Connect), admobAppId (create the app in AdMob; this is Google's TEST app id).",
+  "appName": "Mahjong Night",
+  "bundleId": "com.bonepile.mahjongnight",
+  "ascAppId": "TODO",
+  "xcodeproj": "ios/App/App.xcodeproj",
+  "scheme": "App",
+  "outputName": "MahjongNight",
+  "minBuildNumber": 1,
+  "versionFiles": [],
+  "ship": {
+    "test": "npm test --silent",
+    "build": "npm run build",
+    "prepare": [],
+    "afterSync": [
+      "node scripts/ship/ios-setup.mjs >/dev/null"
+    ]
+  },
+  "ios": {
+    "iphoneOnly": true,
+    "landscapeOnly": true,
+    "usesNonExemptEncryption": false,
+    "statusBar": "light",
+    "launchBackground": "#17544a",
+    "gameCenter": false,
+    "swiftFiles": [],
+    "admobAppId": "ca-app-pub-3940256099942544~1458002511",
+    "skadnetworkFile": "native/ios/skadnetwork-items.plist.xml",
+    "languages": ["en"]
+  },
+  "privacy": {
+    "tracking": false,
+    "trackingDomains": [],
+    "collected": [],
+    "apis": [
+      { "type": "UserDefaults", "reasons": ["CA92.1"] }
+    ]
+  },
+  "iaps": {
+    "reviewNote": "Open the menu (Play on the title screen), tap the gear button at the top right to open Settings, then tap Remove Ads. It removes the ads shown between rounds.",
+    "screenshot": "store/iap/remove-ads.png",
+    "products": [
+      {
+        "id": "com.bonepile.mahjongnight.removeads",
+        "ref": "Remove Ads",
+        "type": "NON_CONSUMABLE",
+        "price": "4.99",
+        "names": { "en-US": ["Remove Ads", "No more ads between rounds"] }
+      }
+    ]
+  }
+}
