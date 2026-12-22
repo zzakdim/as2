@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Night Tiles</title>
+<meta name="claude:search" content="Night Tiles is a playable pixel-art mahjong roguelike for phones. Build hands of sets and a pair to pay the tea house rent, throw tiles you do not need, grab tiles that guests throw, and collect charms that bend the rules. Between nights there is a market with charms, new guests and a carver who changes your tiles. A deckbuilding, run-based score game with mahjong tiles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="app" data-screen="title">
+  <header id="top">
+    <div id="night"><small>Night</small><b id="nightN">1</b></div>
+    <div id="rent"><i id="rentF"></i><span id="rentT"></span></div>
+    <div id="purse"><i data-icon="coin"></i><b id="coins">0</b></div>
+    <button id="menuB" aria-label="Menu"><i data-icon="gear"></i></button>
+  </header>
+  <div id="charms" aria-label="Your charms"></div>
+  <section id="main"></section>
+  <div id="sheet" hidden></div>
+  <div id="fx" aria-hidden="true"></div>
+</main>
+<script src="rules.js"></script>
+<script src="run.js"></script>
+<script src="art.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body></html>
