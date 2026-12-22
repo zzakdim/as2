@@ -32,6 +32,7 @@ const SITE_FILES = {
   '/': ['play.html', 'text/html; charset=utf-8'], '/index.html': ['play.html', 'text/html; charset=utf-8'],
   '/engine.js': ['engine.js', 'text/javascript; charset=utf-8'], '/bots.js': ['bots.js', 'text/javascript; charset=utf-8'],
   '/room.js': ['room.js', 'text/javascript; charset=utf-8'], '/tiles.js': ['tiles.js', 'text/javascript; charset=utf-8'],
+  '/native.js': ['native.js', 'text/javascript; charset=utf-8'], '/home-analytics.js': ['home-analytics.js', 'text/javascript; charset=utf-8'],
 };
 async function site(src, type) {
   const r = await fetch(src, { cf: { cacheTtl: 3600, cacheEverything: true } });

@@ -83,6 +83,23 @@ t('step 4: concealed kong draws a replacement from the back', () => {
   assert.ok(s.hands[0].includes(B_(9)), 'replacement came from the back of the wall');
   assert.strictEqual(s.afterKong, true);
 });
+t('step 5: four winds and all terminals score as limit-type hands', () => {
+  const W = (i) => EAST + i;
+  // big four winds: four wind sets + a pair of 5 dots
+  let s = rig(5, [[W(0), W(0), W(0), W(1), W(1), W(1), W(2), W(2), W(2), W(3), W(3), W(3), D(5), D(5)], [], [], []], { drawn: D(5) });
+  let w = MJ.evaluateWin(s, 0, null, { selfDraw: true });
+  assert.ok(w.items.some((x) => x[0] === 'Big Four Winds'), JSON.stringify(w.items));
+  assert.strictEqual(w.fan, 13);
+  // small four winds: three wind sets + wind pair
+  s = rig(5, [[W(0), W(0), W(0), W(1), W(1), W(1), W(2), W(2), W(2), W(3), W(3), D(2), D(3), D(4)], [], [], []], { drawn: D(4) });
+  w = MJ.evaluateWin(s, 0, null, { selfDraw: true });
+  assert.ok(w.items.some((x) => x[0] === 'Small Four Winds'), JSON.stringify(w.items));
+  // all terminals: sets of 1s and 9s only
+  s = rig(5, [[D(1), D(1), D(1), D(9), D(9), D(9), B_(1), B_(1), B_(1), C(9), C(9), C(9), B_(9), B_(9)], [], [], []], { drawn: B_(9) });
+  w = MJ.evaluateWin(s, 0, null, { selfDraw: true });
+  assert.ok(w.items.some((x) => x[0] === 'All Terminals'), JSON.stringify(w.items));
+  assert.strictEqual(w.fan, 13);
+});
 t('step 5: fan scoring reads the best hand', () => {
   const s = rig(5, [[RED, RED, RED, D(1), D(2), D(3), D(4), D(5), D(6), D(7), D(8), D(9), D(9), D(9)], [], [], []]);
   s.flowers[0] = [MJ.FLOWER0]; // flower 1 = East's own flower; seat 0 is East when dealer is 0
