@@ -355,6 +355,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 <script src="room.js"></script>
 <script src="tiles.js"></script>
 <script src="native.js"></script>
+<script src="home-analytics.js"></script>
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -390,6 +391,20 @@ const Save = {
   },
   put() { const str = JSON.stringify(this.d); try { localStorage.setItem(this.key, str); } catch (e) { /* private mode */ } MJNative.SaveMirror.write(this.key, str); },
 };
+// Anonymous play statistics (as2/analytics): only from the iPhone app; the web version sends test data.
+const Stats = (() => {
+  let h = null;
+  try {
+    h = window.HomeAnalytics && location.protocol !== 'file:' && window.HomeAnalytics.create({
+      app: 'mahjongnight', version: '1.0',
+      testMode: () => !MJNative.isNative || DEV,
+      context: () => ({ unlocked: tableNo(Save.get().unlocked), online: !!(Game.transport && Game.transport.online) }),
+      onResume: () => track('app_open'),
+    });
+  } catch (e) { h = null; }
+  const track = (type, params) => { try { if (h) h.track(type, params); } catch (e) { /* never break the game */ } };
+  return { track };
+})();
 const WINS_TO_UNLOCK = 1;
 // The ladder starts at Runs (engine step 2); the old triples-only step is gone from the menu.
 // Players see tables numbered from 1: step 2 is Table 1, step 5 is Table 4.
@@ -602,7 +617,7 @@ const Intro = {
   i: 0, done: false, sel: [], kept: 8 + 6,
   open(i = 0) { this.i = i; show('intro'); this.render(); },
   finish(play) {
-    const sv = Save.get(); sv.introDone = true; Save.put();
+    const sv = Save.get(); if (!sv.introDone) Stats.track('intro_end', { finished: !!play, lesson: this.i + 1 }); sv.introDone = true; Save.put();
     if (play) findTable(FIRST); else { renderLadder(); show('ladder'); }
   },
   render() {
@@ -1186,6 +1201,7 @@ function showResult(v) {
   const hist = sv.history[step];
   if (hist && hist.length > 20) hist.splice(0, hist.length - 20); // trimmed in place: the local table holds this array
   let prog = '';
+  Stats.track('round_end', { table: tableNo(step), won: r.winner === v.you, draw: r.winner === null, fan: r.winner === v.you ? r.fan || 0 : undefined, round: sv.played[step], _value: r.winner === v.you ? 1 : 0 });
   let streakUp = false;
   if (r.winner === v.you) {
     sv.wins[step] = (sv.wins[step] || 0) + 1;
@@ -1194,7 +1210,7 @@ function showResult(v) {
     confetti();
     const nl = lookUnlockedBy(totalWins(sv) - 1, totalWins(sv));
     if (nl) toast(`New table look unlocked: ${nl.name}. Try it in Settings ⚙︎`);
-    if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; }
+    if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; Stats.track('table_open', { table: tableNo(step + 1) }); prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; }
   }
   if (!prog && step < LAST && !(sv.wins[step] >= WINS_TO_UNLOCK)) prog = 'Win a round here to open the next table.';
   Save.put();
@@ -1257,15 +1273,16 @@ function renderDev(v) {
 // For people who already play: no intro, every table open, no what's-new cards.
 $('knowBtn').addEventListener('click', () => {
   const sv = Save.get();
-  sv.introDone = true; sv.unlocked = LAST; sv.seen = { 1: true, 2: true, 3: true, 4: true, 5: true };
+  Stats.track('knows_mahjong'); sv.introDone = true; sv.unlocked = LAST; sv.seen = { 1: true, 2: true, 3: true, 4: true, 5: true };
   Save.put(); renderLadder(); show('ladder');
 });
 $('setBtn').addEventListener('click', settingsSheet);
+Stats.track('app_open');
 // Native app start: bring back the save if iOS cleared the web view's storage, then ads and purchases.
 (async () => {
   if (!MJNative.isNative) return;
   if (await MJNative.SaveMirror.restore(Save.key)) { Save.d = null; applyLook(); }
-  MJNative.Store.init(() => { const sv = Save.get(); if (!sv.noAds) { sv.noAds = true; Save.put(); } });
+  MJNative.Store.init(() => { const sv = Save.get(); if (!sv.noAds) { sv.noAds = true; Save.put(); Stats.track('remove_ads'); } });
   MJNative.Ads.start(Save.get());
 })();
 applyLook();
