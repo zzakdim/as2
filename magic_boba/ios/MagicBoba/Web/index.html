@@ -416,6 +416,30 @@
   /* regulars */
   .guest-intro { color: var(--muted); margin: -4px 0 14px; }
   .guest-list { display: grid; gap: 12px; padding-bottom: 20px; }
+  .book-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin: 0 0 12px; border-radius: 14px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+  .book-tabs button { position: relative; border: none; background: none; font: 700 15px var(--font-display); padding: 7px 4px; border-radius: 10px; color: var(--muted); }
+  .book-tabs button[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+  .book-tabs .badge { position: absolute; top: -4px; right: 8px; }
+  #recipePane[hidden], #guestPane[hidden] { display: none; }
+  .recipe-pages { display: grid; gap: 12px; padding-bottom: 20px; }
+  .rpage { padding: 10px 12px 12px; border-radius: 18px; background: var(--card); border: 1.5px solid var(--panel-edge); }
+  .rpage.done { border-color: color-mix(in srgb, var(--fav) 70%, var(--panel-edge)); }
+  .rpage h3 { margin: 0 0 8px; font: 700 17px var(--font-display); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rpage h3 i { width: 14px; height: 14px; border-radius: 50%; background: var(--fav); box-shadow: 0 0 8px var(--fav); flex: none; }
+  .rpage h3 small { font: 500 13px var(--font-body); color: var(--muted); }
+  .rpage h3 .pdone { margin-left: auto; font: 700 12px var(--font-body); color: var(--good); }
+  .rgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .rpage.wide .rgrid { grid-template-columns: repeat(3, 1fr); }
+  .rcard { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; padding: 6px 2px 4px; border-radius: 12px; background: color-mix(in srgb, var(--fav) 10%, transparent); }
+  .rcard .mini-cup { width: 28px; height: 64px; margin-top: 2px; }
+  .rcard .mini-cup > .slot { transform: translateX(-50%) scale(.38); }
+  .rcard b { font: 700 12px/1.15 var(--font-body); min-height: 2.3em; display: grid; place-items: center; }
+  .rcard small { font-size: 11px; color: var(--muted); }
+  .rcard.locked .mini-cup { filter: grayscale(1) brightness(.35); opacity: .7; }
+  .rcard.locked b { color: var(--muted); }
+  .rcard.fresh { box-shadow: 0 0 0 2px var(--fav), 0 0 14px color-mix(in srgb, var(--fav) 60%, transparent); }
+  .recipe-line { font-size: 14px; font-weight: 600; margin-top: 4px; min-height: 0; }
+  .recipe-line:empty { display: none; }
   .guest { display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; align-items: start; padding: 12px 14px; border-radius: 18px;
     background: var(--card); border: 1.5px solid var(--panel-edge); }
   .guest .gface { grid-row: 1 / span 2; grid-column: 1; font-size: 40px; line-height: 56px; text-align: center; width: 56px; height: 56px; border-radius: 50%;
@@ -741,6 +765,7 @@
   <button id="winShare" hidden style="margin-top:8px">Share result</button>
   <div class="earn">🪙 +<span id="earnN">0</span></div>
   <div class="tip" id="tipLine"></div>
+  <div class="recipe-line" id="winRecipes"></div>
   <button id="winNext">Next level ›</button>
   <div><button id="winLevels" style="margin-top:10px;background:transparent;border:none;color:var(--muted)">Level map</button></div>
 </div></div>
@@ -782,7 +807,7 @@
     <button class="btn daily-card" id="dailyBtn"><span class="dicon" aria-hidden="true">☕</span><span class="dtext"><b>Daily Brew</b><small id="dailySub"></small></span><span class="dnew" id="dailyNew" hidden>NEW</span></button>
     <button class="btn daily-card winter-card" id="winterBtn" hidden><span class="dicon" aria-hidden="true">❄️</span><span class="dtext"><b>Winter Café</b><small id="winterSub"></small></span><span class="dnew" id="winterNew" hidden>NEW</span></button>
     </div>
-    <div class="row three"><button class="btn tile" id="levelsBtn"><span aria-hidden="true">🗺️</span>Levels</button><button class="btn tile" id="guestBtn"><span aria-hidden="true">📖</span>Regulars<i class="badge" id="guestBadge" hidden></i></button><button class="btn tile" id="shopBtn"><span aria-hidden="true">🛍️</span>Shop</button><button class="btn tile" id="endlessBtn"><span aria-hidden="true">♾️</span>Endless<small class="best" id="endlessBest"></small><i class="badge beta" aria-hidden="true">BETA</i></button></div>
+    <div class="row three"><button class="btn tile" id="levelsBtn"><span aria-hidden="true">🗺️</span>Levels</button><button class="btn tile" id="guestBtn"><span aria-hidden="true">📖</span>Book<i class="badge" id="guestBadge" hidden></i></button><button class="btn tile" id="shopBtn"><span aria-hidden="true">🛍️</span>Shop</button><button class="btn tile" id="endlessBtn"><span aria-hidden="true">♾️</span>Endless<small class="best" id="endlessBest"></small><i class="badge beta" aria-hidden="true">BETA</i></button></div>
   </div>
 </section>
 
@@ -791,10 +816,17 @@
   <div id="worlds"></div>
 </section>
 
-<section class="screen" id="guestScreen" aria-label="Regulars">
-  <div class="screen-head"><button class="icon" data-back aria-label="Back">‹</button><h2>Regulars</h2><span class="stars-total" id="guestTotal"></span></div>
-  <p class="guest-intro">Everyone who visits feels a little more at home. Serve them, and they'll tell you about themselves.</p>
-  <div class="guest-list" id="guestList"></div>
+<section class="screen" id="guestScreen" aria-label="Café book">
+  <div class="screen-head"><button class="icon" data-back aria-label="Back">‹</button><h2>Café book</h2><span class="stars-total" id="guestTotal"></span></div>
+  <div class="book-tabs" role="tablist"><button role="tab" id="tabGuests" aria-selected="true">Regulars<i class="badge" id="guestTabBadge" hidden></i></button><button role="tab" id="tabRecipes" aria-selected="false">Recipes<i class="badge" id="recipeTabBadge" hidden></i></button></div>
+  <div id="guestPane">
+    <p class="guest-intro">Everyone who visits feels a little more at home. Serve them, and they'll tell you about themselves.</p>
+    <div class="guest-list" id="guestList"></div>
+  </div>
+  <div id="recipePane" hidden>
+    <p class="guest-intro">Every drink you make goes in the book. Fill a cup with one flavour to collect it, or serve a customer their pearl, soda or layered drink. Endless has the widest menu.</p>
+    <div class="recipe-pages" id="recipeList"></div>
+  </div>
 </section>
 
 <section class="screen" id="shopScreen" aria-label="Shop">
@@ -2113,6 +2145,71 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
 
 </script>
 <script>
+// Recipe book: every drink you make, collected.
+//
+// Four styles for each of the nine café flavours (a plain cup, with pearls, with sparkle soda, and a layered
+// drink built on it), plus the six Winter Café flavours (plain cups, while the event runs). A recipe is
+// collected the first time you make it anywhere in the game: a finished cup on a sort level, or a drink a
+// customer takes (campaign, Daily Brew, Winter Café or Endless). Pure data and rules; play.html draws the book.
+(function (root) {
+  const CLASSIC = ['T', 'M', 'G', 'S', 'B', 'R', 'L', 'K', 'W'];
+  const WINTER = ['C', 'N', 'E', 'U', 'Y', 'Z'];
+  const STYLES = ['classic', 'pearl', 'fizz', 'layer'];
+  // Drink names, per flavour: [plain, with pearls, with soda, layered].
+  const NAMES = {
+    T: ['Taro Dream', 'Taro Pearl Tea', 'Purple Fizz', 'Taro Twilight'],
+    M: ['Matcha Calm', 'Matcha Pearl Latte', 'Matcha Spritz', 'Matcha Meadow'],
+    G: ['Mango Sunshine', 'Mango Pearl Smoothie', 'Mango Sparkler', 'Mango Sunset'],
+    S: ['Strawberry Cloud', 'Strawberry Pearl Milk', 'Strawberry Pop', 'Strawberry Swirl'],
+    B: ['Blueberry Breeze', 'Blueberry Pearl Tea', 'Blue Lagoon Fizz', 'Blueberry Tide'],
+    R: ['Brown Sugar Classic', 'Tiger Pearl Milk', 'Caramel Fizz', 'Brown Sugar Stripe'],
+    L: ['Lychee Blush', 'Lychee Pearl Cooler', 'Lychee Sparkle', 'Lychee Lantern'],
+    K: ['Black Tea Night', 'Classic Pearl Milk Tea', 'Black Tea Tonic', 'Midnight Layer'],
+    W: ['Moon Milk', 'Moon Pearl Milk', 'Moonbeam Fizz', 'Moon Halo'],
+    C: ['Hot Cocoa'], N: ['Peppermint Swirl'], E: ['Snowy Eggnog'], U: ['Spiced Plum'], Y: ['Frost Mint'], Z: ['Snowberry'],
+  };
+  const ID = (style, f) => `${style}:${f}`;
+  // The whole book, in page order: one page per café flavour, then the winter page.
+  const BOOK = [
+    ...CLASSIC.map((f) => ({ page: f, items: STYLES.map((s, k) => ({ id: ID(s, f), style: s, f, name: NAMES[f][k] })) })),
+    { page: 'winter', items: WINTER.map((f) => ({ id: ID('classic', f), style: 'classic', f, name: NAMES[f][0], winter: true })) },
+  ];
+  const ALL = BOOK.flatMap((p) => p.items);
+  const BY_ID = Object.fromEntries(ALL.map((r) => [r.id, r]));
+
+  const liquid = (c) => c !== 'P' && c !== 'F';
+  // What a finished drink (bottom → top) is in the book, or null.
+  function classify(drink) {
+    let m;
+    if ((m = /^(.)\1{3,5}$/.exec(drink)) && liquid(m[1])) return BY_ID[ID('classic', m[1])] || null;  // 4 (or a tall jar's 6) of one flavour
+    if ((m = /^P(.)\1\1$/.exec(drink)) && liquid(m[1])) return BY_ID[ID('pearl', m[1])] || null;
+    if ((m = /^(.)\1{1,2}F{1,2}$/.exec(drink)) && drink.length === 4 && liquid(m[1])) return BY_ID[ID('fizz', m[1])] || null;
+    if ((m = /^(.)\1(.)\2$/.exec(drink)) && m[1] !== m[2] && liquid(m[1]) && liquid(m[2])) return BY_ID[ID('layer', m[1])] || null;
+    return null;
+  }
+  // A short how-to for a recipe not yet made.
+  function hint(r, flavourName) {
+    return r.winter ? `Fill a cup with ${flavourName} at the Winter Café`
+      : r.style === 'classic' ? `Fill a cup with ${flavourName}`
+      : r.style === 'pearl' ? `Serve ${flavourName} with pearls`
+      : r.style === 'fizz' ? `Serve ${flavourName} with sparkle soda`
+      : `Serve a layered drink with ${flavourName} at the bottom`;
+  }
+  // The drink a recipe card shows (bottom → top).
+  function drinkOf(r) {
+    const f = r.f;
+    return r.style === 'pearl' ? 'P' + f + f + f : r.style === 'fizz' ? f + f + f + 'F' : r.style === 'layer' ? f + f + (f === 'W' ? 'K' : 'W') + (f === 'W' ? 'K' : 'W') : f.repeat(4);
+  }
+  // Coins for each new recipe, and for completing a café flavour's page.
+  const REWARD = { recipe: 5, page: 40 };
+
+  const api = { BOOK, ALL, BY_ID, CLASSIC, WINTER, classify, hint, drinkOf, REWARD };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.BobaRecipes = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 // Endless mode: customers keep coming and every drink served brings a delivery.
 //
 // It's an ordinary customer level whose order list keeps growing. When customers take jars, each
@@ -2459,7 +2556,7 @@ function load(i) {
   $('winNext').textContent = i === DAILY ? 'Back to the café' : isWinter(i) ? 'Next winter brew ›' : 'Next level ›';
   hideCoach(); levelStart = Date.now();
   state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0; hinted = false; hintsUsed = 0; undosUsed = 0;
-  streak = 0; quietMoves = 0; busy = false; lastProgress = 0; celebrating = false;
+  streak = 0; quietMoves = 0; busy = false; lastProgress = 0; celebrating = false; newRecipes = []; recipeCoins = 0;
   finishFlight();
   knownOpen = new Set((state.open || []).map((o) => o.i));
   cast = castFor(level); lastServed = null;
@@ -2882,7 +2979,7 @@ async function pour(m) {
   const dstCap = before.caps[j], dstFrom = before.cups[j].length;
   const srcEl = cupEl(i), dstEl = cupEl(j);
   const sealed = new Set();
-  if (!isDone(before, j) && isDone(mid, j)) sealed.add(j);
+  if (!isDone(before, j) && isDone(mid, j)) { sealed.add(j); bookServe(mid.cups[j]); }
 
   history.push(before);
   moves++;
@@ -2994,6 +3091,7 @@ function collectJars(mid) {
   const counterBox = $('counter').getBoundingClientRect();
   const trips = [];
   rounds.forEach((taken, round) => taken.forEach(({ cup, order }) => {
+    bookServe(mid.orders[order]);
     const el = cupEl(cup);
     const k = mid.open.findIndex((o) => o.i === order);
     const custEl = round === 0 && k >= 0 ? slots[k]?.querySelector('.cust') : null;
@@ -3202,6 +3300,9 @@ async function celebrate() {
   shareMoves = daily ? { date: level.date, moves, opt, clean } : null;
   $('earnN').textContent = 0;
   $('tipLine').textContent = ''; $('tipLine').className = 'tip';
+  const nr = newRecipes;
+  $('winRecipes').textContent = !nr.length ? '' : nr.length === 1 ? `📖 New recipe: ${nr[0].name}` : nr.length <= 3 ? `📖 New recipes: ${nr.map((r) => r.name).join(', ')}` : `📖 ${nr.length} new recipes for your book`;
+  if (nr.length) $('winRecipes').textContent += ` (+${recipeCoins} 🪙)`;
   const starEls = [...$('stars').children];
   starEls.forEach((s) => (s.className = ''));
   $('win').classList.add('show');
@@ -3393,7 +3494,7 @@ const SAVE_KEY = 'boba.save.v1';
 const Save = (() => {
   const fresh = () => ({ v: 1, coins: 0, current: 0, stars: {}, skin: 'twilight', straw: 'classic',
     owned: { skins: ['twilight'], straws: ['classic'], decor: [] }, placed: [], settings: { haptics: true, symbols: false, stats: false }, tutorials: {}, wins: 0, best: {},
-    reviewAsked: false, pass: false, sinceAd: 0, stats: { served: 0, golden: 0 }, regulars: {}, daily: {}, dailyBest: {}, dailyRank: {}, notesSeen: {}, endless: { best: 0, runs: 0 }, winter: {} });
+    reviewAsked: false, pass: false, sinceAd: 0, stats: { served: 0, golden: 0 }, regulars: {}, daily: {}, dailyBest: {}, dailyRank: {}, notesSeen: {}, endless: { best: 0, runs: 0 }, winter: {}, recipes: {}, recipesSeen: 0 });
   // Accept whatever is stored, but only keep fields of the right shape: a damaged or hand-edited
   // save can never crash the game, and good fields survive a bad one.
   const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
@@ -3424,6 +3525,8 @@ const Save = (() => {
     if (isObj(raw.stats)) { d.stats.served = nat(raw.stats.served); d.stats.golden = nat(raw.stats.golden); }
     if (isObj(raw.best)) for (const [k, v] of Object.entries(raw.best)) if (LEVELS.some((l) => l.id === k) && nat(v) > 0) d.best[k] = nat(v);
     if (isObj(raw.winter)) for (const [k, v] of Object.entries(raw.winter)) if (/^\d{4}$/.test(k) && Array.isArray(v)) d.winter[k] = [...new Set(v.map((x) => nat(x)).filter((x) => x >= 1 && x <= BobaWinter.COUNT))].sort((a, b) => a - b);
+    if (isObj(raw.recipes)) for (const [k, v] of Object.entries(raw.recipes)) if (BobaRecipes.BY_ID[k] && nat(v) > 0) d.recipes[k] = nat(v);
+    d.recipesSeen = Math.min(nat(raw.recipesSeen), Object.keys(d.recipes).length);
     if (isObj(raw.endless)) { d.endless.best = nat(raw.endless.best); d.endless.runs = nat(raw.endless.runs); }
     d.reviewAsked = !!raw.reviewAsked; d.pass = !!raw.pass; d.sinceAd = Math.min(nat(raw.sinceAd), INTERSTITIAL_EVERY);
     return d;
@@ -3465,6 +3568,8 @@ const Save = (() => {
       for (const k of ['skins', 'straws', 'decor']) m.owned[k] = [...new Set([...m.owned[k], ...rest.owned[k]])];
       m.stats.served = Math.max(m.stats.served, rest.stats.served); m.stats.golden = Math.max(m.stats.golden, rest.stats.golden);
       for (const [k, v] of Object.entries(rest.winter)) m.winter[k] = [...new Set([...(m.winter[k] || []), ...v])].sort((a, b) => a - b);
+      for (const [k, v] of Object.entries(rest.recipes)) m.recipes[k] = Math.max(m.recipes[k] || 0, v);
+      m.recipesSeen = Math.max(mine.recipesSeen, other.recipesSeen);
       m.endless = { best: Math.max(mine.endless.best, other.endless.best), runs: Math.max(mine.endless.runs, other.endless.runs) };
       m.reviewAsked = mine.reviewAsked || other.reviewAsked;
       m.sinceAd = mine.sinceAd;
@@ -3654,6 +3759,7 @@ const SHOP = {
     { id: 'lantern', icon: '🏮', name: 'Paper lantern', price: 100, desc: 'For late-night regulars' },
     { id: 'snowman', icon: '☃️', name: 'Little snowman', price: null, winter: 6, desc: 'Winter Café: 6 brews' },
     { id: 'snow', icon: '❄️', name: 'Snowy window', price: null, winter: 12, desc: 'Winter Café: all 12 brews' },
+    { id: 'trophy', icon: '🏆', name: 'Head brewer trophy', price: null, book: true, desc: 'Fill every café page of the recipe book' },
     ...REGULARS.map((r) => ({ ...r.gift, price: null, from: r, desc: `A gift from ${r.name}` })),
   ],
 };
@@ -3706,7 +3812,7 @@ function showScreen(id) {
   if (id === 'titleScreen') renderTitle();
   if (id === 'levelsScreen') { renderLevels(); requestAnimationFrame(() => $('worlds').querySelector('.lvl.current')?.scrollIntoView({ block: 'center' })); } // 200 levels: open at where you are
   if (id === 'shopScreen') renderShop();
-  if (id === 'guestScreen') renderGuests();
+  if (id === 'guestScreen') setBookTab(bookTab);
   syncCoins();
   track('screen', { id });
 }
@@ -3753,8 +3859,7 @@ function renderTitle() {
   $('endlessBtn').classList.toggle('locked', !eo);
   $('endlessBest').textContent = !eo ? `Level ${BobaEndless.unlockAt}` : sv.endless.best ? `Best ${sv.endless.best}` : 'New!';
   $('endlessBtn').setAttribute('aria-label', !eo ? `Endless, beta: opens after level ${BobaEndless.unlockAt}` : `Endless, beta${sv.endless.best ? ', best ' + sv.endless.best + ' drinks' : ''}`);
-  const unread = REGULARS.reduce((n, r) => n + Math.max(0, heartsOf(r) - (sv.notesSeen[r.name] || 0)), 0);
-  $('guestBadge').hidden = !unread; $('guestBadge').textContent = unread;
+  syncBookBadges();
   // Cups on the counter: the signature drink in the middle, two favourites either side.
   for (const [id, recipe, glow] of [['logoCup', 'PTSS', '#ff94b6'], ['cupL', 'MMWW', '#95e07d'], ['cupR', 'GGFF', '#ffd56a']]) {
     const host = $(id);
@@ -3794,6 +3899,80 @@ $('endlessBtn').onclick = () => {
   A.tap(); closeScreens(); load(ENDLESS);
 };
 
+// ==== Recipe book ==========================================================================
+let newRecipes = [], recipeCoins = 0; // recipes made for the first time on this level, and the coins they paid (the win card lists them)
+const CAFE_RECIPES = BobaRecipes.ALL.filter((r) => !r.winter);
+const recipeCount = () => Object.keys(Save.get().recipes).length;
+function bookServe(drink) {
+  const r = BobaRecipes.classify(drink);
+  if (!r) return;
+  const sv = Save.get(), first = !sv.recipes[r.id];
+  sv.recipes[r.id] = Math.min((sv.recipes[r.id] || 0) + 1, 99999);
+  if (!first) return Save.write();
+  newRecipes.push(r);
+  let coins = BobaRecipes.REWARD.recipe;
+  const page = BobaRecipes.BOOK.find((p) => p.items.includes(r));
+  const pageDone = page.page !== 'winter' && page.items.every((x) => sv.recipes[x.id]);
+  if (pageDone) coins += BobaRecipes.REWARD.page;
+  sv.coins += coins; recipeCoins += coins;
+  const full = CAFE_RECIPES.every((x) => sv.recipes[x.id]);
+  if (full && !sv.owned.decor.includes('trophy')) { sv.owned.decor.push('trophy'); sv.placed.push('trophy'); applyDecor(); }
+  Save.write(); syncCoins();
+  track('recipe_new', { id: r.id, total: recipeCount(), page: pageDone ? page.page : null });
+  // Endless has no win card: say it as it happens. Elsewhere the win card lists the level's new recipes.
+  if (level && level.endless) toast(`📖 New recipe: ${r.name}! +${coins}`, 2400);
+  if (full) later(() => toast('🏆 Recipe book complete! The head brewer trophy is in your café.', 4000), 1500);
+  else if (pageDone && level && level.endless) later(() => toast(`📖 ${FLAVORS[page.page].name} page complete! +${BobaRecipes.REWARD.page}`, 3000), 2600);
+}
+const flavourFan = (f) => REGULARS.find((r) => r.fav === f);
+let bookTab = 'guests';
+function setBookTab(tab) {
+  bookTab = tab;
+  $('tabGuests').setAttribute('aria-selected', tab === 'guests'); $('tabRecipes').setAttribute('aria-selected', tab === 'recipes');
+  $('guestPane').hidden = tab !== 'guests'; $('recipePane').hidden = tab !== 'recipes';
+  if (tab === 'recipes') renderRecipes(); else renderGuests();
+}
+$('tabGuests').onclick = () => { A.tap(); setBookTab('guests'); };
+$('tabRecipes').onclick = () => { A.tap(); setBookTab('recipes'); };
+function renderRecipes() {
+  const sv = Save.get(), got = sv.recipes, fresh = Object.keys(got).length - sv.recipesSeen;
+  // the newest finds glow until the book is next opened
+  const order = Object.keys(got);
+  const freshIds = new Set(fresh > 0 ? newestRecipes(fresh) : []);
+  const pages = BobaRecipes.BOOK.filter((p) => p.page !== 'winter' || BobaWinter.season() || p.items.some((r) => got[r.id]));
+  $('recipeList').innerHTML = pages.map((p) => {
+    const winter = p.page === 'winter', f = winter ? p.items[0].f : p.page, n = p.items.filter((r) => got[r.id]).length;
+    const fan = winter ? null : flavourFan(p.page);
+    const title = winter ? '❄️ Winter specials' : FLAVORS[p.page].name;
+    const sub = winter ? 'Winter Café only' : fan && sv.regulars[fan.name] ? `${fan.emoji} ${fan.name}'s favourite` : '';
+    return `<div class="rpage${n === p.items.length ? ' done' : ''}${winter ? ' wide' : ''}" style="--fav:${FLAVORS[f].color}">
+      <h3><i aria-hidden="true"></i>${title}${sub ? ` <small>${sub}</small>` : ''}<span class="pdone">${n === p.items.length ? '✓ complete' : `${n} / ${p.items.length}`}</span></h3>
+      <div class="rgrid">${p.items.map((r) => {
+        const c = got[r.id];
+        const label = c ? `${r.name}, made ${c} time${c > 1 ? 's' : ''}` : `Not made yet. ${BobaRecipes.hint(r, FLAVORS[r.f].name)}`;
+        return `<div class="rcard${c ? '' : ' locked'}${freshIds.has(r.id) ? ' fresh' : ''}" data-id="${r.id}" style="--fav:${FLAVORS[r.f].color}" role="img" aria-label="${label}">
+          <div class="mini-cup" aria-hidden="true"></div><b>${c ? r.name : '???'}</b><small>${c ? `×${c}` : BobaRecipes.hint(r, FLAVORS[r.f].name).replace(/^(Fill a cup with|Serve a layered drink with|Serve) /, '').replace(/ at the bottom$/, ' layered').replace(/ at the Winter Café$/, '')}</small></div>`;
+      }).join('')}</div></div>`;
+  }).join('');
+  $('recipeList').querySelectorAll('.rcard').forEach((card) => {
+    const r = BobaRecipes.BY_ID[card.dataset.id];
+    miniCup(card.querySelector('.mini-cup'), BobaRecipes.drinkOf(r), FLAVORS[r.f].color);
+  });
+  $('guestTotal').textContent = `${Object.keys(got).filter((k) => !BobaRecipes.BY_ID[k].winter).length} / ${CAFE_RECIPES.length} recipes`;
+  sv.recipesSeen = Object.keys(got).length; Save.write();
+  syncBookBadges();
+}
+// Recipes in the order they were first made (object keys keep insertion order), newest last.
+const newestRecipes = (n) => Object.keys(Save.get().recipes).slice(-n);
+function syncBookBadges() {
+  const sv = Save.get();
+  const notes = REGULARS.reduce((n, r) => n + Math.max(0, heartsOf(r) - (sv.notesSeen[r.name] || 0)), 0);
+  const recipes = Math.max(0, Object.keys(sv.recipes).length - sv.recipesSeen);
+  $('guestTabBadge').hidden = !notes; $('guestTabBadge').textContent = notes;
+  $('recipeTabBadge').hidden = !recipes; $('recipeTabBadge').textContent = recipes;
+  $('guestBadge').hidden = !(notes + recipes); $('guestBadge').textContent = notes + recipes;
+}
+
 function renderGuests() {
   const sv = Save.get();
   for (const r of REGULARS) sv.notesSeen[r.name] = heartsOf(r);
@@ -3812,6 +3991,7 @@ function renderGuests() {
     </div>`;
   }).join('');
   $('guestTotal').textContent = `${met} / ${REGULARS.length} met`;
+  syncBookBadges();
 }
 $('shopBtn').onclick = () => { A.tap(); showScreen('shopScreen'); };
 $('menuBtn').onclick = () => { if (busy) return; A.tap(); screenStack = ['titleScreen']; showScreen('levelsScreen'); };
@@ -3885,12 +4065,13 @@ function renderDecor(sv, grid) {
     const owned = sv.owned.decor.includes(it.id), placed = sv.placed.includes(it.id);
     if (it.from && !owned && !heartsOf(it.from)) return; // gifts from regulars you haven't met stay a surprise
     if (it.winter && !owned && !BobaWinter.season()) return; // Winter Café prizes show while the event is on
+    if (it.book && !owned && !Object.keys(sv.recipes).length) return; // the trophy shows once the book has started
     const card = document.createElement('div');
     card.className = 'item' + (placed ? ' equipped' : '');
-    const label = placed ? 'Put away' : owned ? 'Place' : it.from ? `${it.from.emoji} at ♥♥♥` : it.winter ? `❄️ ${it.winter} brews` : '🪙 ' + it.price;
+    const label = placed ? 'Put away' : owned ? 'Place' : it.from ? `${it.from.emoji} at ♥♥♥` : it.winter ? `❄️ ${it.winter} brews` : it.book ? '📖 Full book' : '🪙 ' + it.price;
     card.innerHTML = `<div class="preview big" aria-hidden="true">${it.icon}</div><b>${it.name}</b><div class="desc">${it.desc}</div><button class="${owned ? 'owned' : 'buy'}">${label}</button>`;
     const btn = card.querySelector('button');
-    btn.disabled = !owned && (!!it.from || !!it.winter);
+    btn.disabled = !owned && (!!it.from || !!it.winter || !!it.book);
     btn.onclick = () => buyDecor(it, card);
     grid.appendChild(card);
   });
