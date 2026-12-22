@@ -394,4 +394,12 @@ MJI18N.add('id', {
   "Mahjong Night · Daily Deal #{0}": "Mahjong Night · Babak Harian #{0}",
   "🀄 Won with {0} fan in {1} turns": "🀄 Menang dengan {0} fan dalam {1} giliran",
   "🀫 {0}": "🀫 {0}",
+  // name prompt
+  "Welcome to Mahjong Night 🀄": "Selamat datang di Mahjong Night 🀄",
+  "What should the table call you?": "Meja harus memanggilmu apa?",
+  "Other players at your table see this. You can change it in Settings.": "Pemain lain di mejamu akan melihat nama ini. Kamu bisa mengubahnya di Pengaturan.",
+  "Pick a name with at least 2 letters.": "Pilih nama dengan minimal 2 huruf.",
+  "Try a different name.": "Coba nama lain.",
+  "Let's play": "Ayo main",
+  "Suggest a name": "Sarankan nama",
 });

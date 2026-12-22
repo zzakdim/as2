@@ -406,4 +406,12 @@ MJI18N.add('zh-Hant', {
   "Mahjong Night · Daily Deal #{0}": "Mahjong Night · 每日一局 #{0}",
   "🀄 Won with {0} fan in {1} turns": "🀄 {1} 巡食糊，{0} 番",
   "🀫 {0}": "🀫 {0}",
+  // name prompt
+  "Welcome to Mahjong Night 🀄": "歡迎來到 Mahjong Night 🀄",
+  "What should the table call you?": "牌桌上要怎麼稱呼你？",
+  "Other players at your table see this. You can change it in Settings.": "同桌的玩家會看到這個名字。之後可以在設定中更改。",
+  "Pick a name with at least 2 letters.": "名字至少要有 2 個字。",
+  "Try a different name.": "換個名字試試。",
+  "Let's play": "開始玩",
+  "Suggest a name": "建議一個名字",
 });

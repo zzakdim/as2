@@ -406,4 +406,12 @@ MJI18N.add('ko', {
   "Mahjong Night · Daily Deal #{0}": "Mahjong Night · 데일리 딜 #{0}",
   "🀄 Won with {0} fan in {1} turns": "🀄 {1}순 만에 {0}판으로 화료",
   "🀫 {0}": "🀫 {0}",
+  // name prompt
+  "Welcome to Mahjong Night 🀄": "Mahjong Night에 오신 걸 환영해요 🀄",
+  "What should the table call you?": "테이블에서 뭐라고 불러 드릴까요?",
+  "Other players at your table see this. You can change it in Settings.": "같은 테이블의 플레이어에게 보여요. 나중에 설정에서 바꿀 수 있어요.",
+  "Pick a name with at least 2 letters.": "2글자 이상으로 정해 주세요.",
+  "Try a different name.": "다른 이름으로 해 주세요.",
+  "Let's play": "시작하기",
+  "Suggest a name": "이름 추천",
 });

@@ -395,4 +395,12 @@ MJI18N.add('pt', {
   "Mahjong Night · Daily Deal #{0}": "Mahjong Night · Rodada do dia nº {0}",
   "🀄 Won with {0} fan in {1} turns": "🀄 Venci com {0} fan em {1} turnos",
   "🀫 {0}": "🀫 {0}",
+  // name prompt
+  "Welcome to Mahjong Night 🀄": "Boas-vindas ao Mahjong Night 🀄",
+  "What should the table call you?": "Como a mesa deve chamar você?",
+  "Other players at your table see this. You can change it in Settings.": "Os outros jogadores da sua mesa veem isso. Dá para mudar em Ajustes.",
+  "Pick a name with at least 2 letters.": "Escolha um nome com pelo menos 2 letras.",
+  "Try a different name.": "Tente outro nome.",
+  "Let's play": "Vamos jogar",
+  "Suggest a name": "Sugerir um nome",
 });

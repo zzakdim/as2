@@ -406,4 +406,12 @@ MJI18N.add('ja', {
   "Mahjong Night · Daily Deal #{0}": "Mahjong Night · デイリーディール #{0}",
   "🀄 Won with {0} fan in {1} turns": "🀄 {1}巡で{0}翻でアガリ",
   "🀫 {0}": "🀫 {0}",
+  // name prompt
+  "Welcome to Mahjong Night 🀄": "Mahjong Night へようこそ 🀄",
+  "What should the table call you?": "卓ではなんと呼ばれたいですか？",
+  "Other players at your table see this. You can change it in Settings.": "同じ卓のプレイヤーに表示されます。あとから設定で変更できます。",
+  "Pick a name with at least 2 letters.": "2文字以上の名前にしてください。",
+  "Try a different name.": "別の名前にしてください。",
+  "Let's play": "はじめる",
+  "Suggest a name": "名前の候補",
 });
