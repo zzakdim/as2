@@ -83,6 +83,7 @@ function castle(s, side) {
 
 const RIM = ['#ff8a78', '#4fd6cf'];
 function unit(s, u) {
+  if (Sim.hidden(u) && u.hurt <= 0) { const w = Art.SIZE[u.type][0]; g.drawImage(Art.sprite(u.type, u.side, Math.floor(u.age * 4) % 4, u.face < 0), X(u.x) - (w >> 1), Y(u.y) - Art.SIZE[u.type][1] + 2); return; } // no outline, so it passes for seaweed
   const d = UNITS[u.type], big = u.big || 1, [w, h] = Art.SIZE[u.type].map(v => Math.ceil(v * big)), wet = flooded(s, u.y) && !sheltered(s, u);
   if (u.type === 'breakwater') { const f = Math.floor(clock * 20) % 2 && u.hurt > 0; g.drawImage(Art.sprite(u.type, u.side, 0, false, f), X(u.x) - (w >> 1), Y(u.y) - 16); bar(X(u.x), Y(u.y) + 9, 24, u.hp / u.max, u.side); return; }
   const pace = u.st === 'swim' ? 12 : 4 + d.speed / 6;
@@ -94,11 +95,12 @@ function unit(s, u) {
     const cut = u.st === 'swept' ? 6 : 4; g.drawImage(rim, 0, 0, w + 2, h - cut + 1, x - (w >> 1) - 1, y - h + cut + 1, w + 2, h - cut + 1); g.drawImage(sp, 0, 0, w, h - cut, x - (w >> 1), y - h + cut + 2, w, h - cut);
     g.fillStyle = '#ffffff'; const k = Math.round(w * 0.36); for (let i = -k; i < k; i++) if ((i + Math.floor(clock * 8)) % 4) g.fillRect(x + i, y + 1 + (i % 2 ? 0 : 1), 1, 1);
   } else { g.drawImage(rim, x - (w >> 1) - 1, y - h + 1); g.drawImage(sp, x - (w >> 1), y - h + 2); }
+  if (u.froze > 0) { g.globalAlpha = 0.55; g.fillStyle = '#bde8f6'; g.fillRect(x - (w >> 1), y - h + 3, w, h); g.globalAlpha = 1; g.fillStyle = '#ffffff'; g.fillRect(x - (w >> 1), y - h + 3, w, 1); g.fillRect(x - (w >> 1), y - h + 3, 1, h); g.fillRect(x - (w >> 1) + 3, y - h + 6, 1, 5); g.fillStyle = INK; g.fillRect(x - (w >> 1) - 1, y - h + 2, w + 2, 1); g.fillRect(x - (w >> 1) - 1, y + 3, w + 2, 1); g.fillRect(x - (w >> 1) - 1, y - h + 3, 1, h); g.fillRect(x + w - (w >> 1), y - h + 3, 1, h); }
   if (u.chill > 0) { g.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) g.fillRect(x - 7 + i * 4 + (u.id + i) % 2, y - 3 - (i * 5 + u.id) % 9, 2, 2); }
 }
 /* Health goes on top of everything, and only where it helps: small creatures show it once they are half gone. */
 function health(s, u) {
-  if (u.type === 'breakwater' || u.hp >= u.max * (UNITS[u.type].cost < 45 && !u.giant ? 0.5 : 1)) return; const h = Math.ceil(Art.SIZE[u.type][1] * (u.big || 1));
+  if (u.type === 'breakwater' || (u.side && Sim.hidden(u)) || u.hp >= u.max * (UNITS[u.type].cost < 45 && !u.giant ? 0.5 : 1)) return; const h = Math.ceil(Art.SIZE[u.type][1] * (u.big || 1));
   bar(X(u.x), Y(u.y) - h - 2, Math.min(20, 8 + (UNITS[u.type].hp / 45 | 0)), u.hp / u.max, u.side);
 }
 
@@ -132,6 +134,9 @@ function bossOver(s, dt) {
   if (b.kind === 'brack' && b.tell > 0 && b.tell < 0.8) for (const q of b.at) { const k = 1 - b.tell / 0.8, a = x + (X(q.x) - x) * k, c = y - 30 + (Y(q.y) - y + 30) * k - Math.sin(k * 3.14) * 50; ring(Math.round(a), Math.round(c), 4, 3, INK); ring(Math.round(a) - 1, Math.round(c) - 1, 1, 1, '#8b86a0'); }
   if (b.kind === 'gale' && (busy || b.last > 0)) { const v = b.last > 0 ? 260 : 60; for (let i = 0; i < (b.last > 0 ? 34 : 12); i++) { const px0 = Math.round(hash(i, 21) * W + Math.sin(clock * 5 + i) * 3), len = b.last > 0 ? 16 + i % 9 : 6, py = Math.round((hash(i, 22) * H + clock * v * (0.7 + hash(i, 23) * 0.6)) % (H + 30)) - 30; g.fillStyle = i % 3 ? '#ffffff' : '#bde8f6'; g.fillRect(px0, py, 1, len); } }
 }
+
+/* The captain watches from beside your castle, and hops when a bucket flies. */
+function captain(s) { const id = s.run && s.run.captain; if (!id || plain) return; const c = Art.captain(id), busy = s.shots.some(q => q.kind === 'bucket' && !q.side), x = X(LANE.cx + 62), y = Y(frontY(0) + 34) - (busy ? Math.abs(Math.round(Math.sin(clock * 12) * 4)) : 0); ring(x, Y(frontY(0) + 34), Math.round(c.width * 0.34), 2, '#8a6a48'); g.drawImage(c, x - (c.width >> 1), y - c.height + 2); }
 
 let pailPic = null;
 function puff(x, y, n, cols, sp, up) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (0.4 + Math.random() * 0.8); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - (up || 0), g: 90, life: 0.3 + Math.random() * 0.35, c: cols[i % cols.length], z: Math.random() < 0.4 ? 2 : 1 }); } if (parts.length > 260) parts.splice(0, parts.length - 260); }
@@ -172,7 +177,7 @@ function draw(s, dt) {
   for (const l of s.loot) { const pop = l.age < 0.25 ? -Math.round(Math.sin(l.age / 0.25 * 3.14) * 6) : 0; if (l.age > 54 && Math.floor(clock * 8) % 2) continue; g.drawImage(Art.bit(l.pearl ? 'pearl' : 'shell' + l.look), X(l.x) - 5, Y(l.y) - 8 + pop); if (l.pearl && Math.floor(clock * 3) % 3 === 0) { g.fillStyle = '#ffffff'; g.fillRect(X(l.x) + 4, Y(l.y) - 9, 1, 3); g.fillRect(X(l.x) + 3, Y(l.y) - 8, 3, 1); } }
   const list = s.units.slice().sort((a, b) => a.y - b.y || a.id - b.id); let front = false;
   for (const u of list) { if (!front && u.y > frontY(0) + 1) { keep(); front = true; } unit(s, u); if (front && u.side === 0) keep(); }
-  if (!front) keep();
+  if (!front) keep(); captain(s); if (s.run && s.run.foe && s.run.foe.bottle && !plain) g.drawImage(Art.prop('bottle'), X(LANE.cx + 44), Y(frontY(1) + 2));
   for (const u of list) health(s, u);
   for (const q of s.shots) { const pail = q.kind === 'bucket', arc = pail ? 46 : q.kind === 'pebble' ? 34 : q.kind === 'jet' ? 8 : 12, z = Math.sin(Math.PI * q.k) * arc, y0 = q.kind === 'pebble' ? 14 * (1 - q.k) : 4;
     if (pail) { ring(X(q.x), Y(q.y), 6, 2, '#8a6a48'); g.drawImage(pailPic = pailPic || Art.icon('mend'), X(q.x) - 7, Y(q.y - z) - 12); continue; }

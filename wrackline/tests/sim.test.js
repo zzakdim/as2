@@ -69,9 +69,17 @@ test('a fiddler can only pinch what has reached it', () => {
   const hit = y => { const s = S.create(1); S.add(s, 0, 'fiddler', 90, 160); const e = S.add(s, 1, 'limpet', 90, y); e.hp = e.max = 9999; for (let i = 0; i < 60 && e.hp === 9999; i++) { e.y = y; S.step(s); } return 9999 - e.hp; };
   assert.ok(Math.abs(hit(140) - S.UNITS.fiddler.dmg * 0.35) < 0.01); assert.equal(hit(110), S.UNITS.fiddler.dmg);
 });
+test('a boxer shoves its target back, a big one less', () => {
+  const go = foe => { const s = S.create(1); S.add(s, 0, 'boxer', 90, 150); const e = S.add(s, 1, foe, 90, 136); e.hp = e.max = S.UNITS[foe].hp; let far = 0; for (let i = 0; i < 40; i++) { const y = e.y; S.step(s); far = Math.max(far, y - e.y); } return far; };
+  assert.ok(go('hermit') > 8); assert.ok(go('oldclaw') > 2 && go('oldclaw') < 6);
+});
+test('a decorator walks past fighters and starts with a shooter, hard', () => {
+  const s = S.create(1), d = S.add(s, 0, 'decor', 90, 190), wall = S.add(s, 1, 'limpet', 90, 170), gun = S.add(s, 1, 'fiddler', 90, 100); s.tide.left = 999; gun.hp = gun.max = 9999; wall.hp = 9999;
+  assert.ok(S.hidden(d)); let saw = 0; for (let i = 0; i < 30 * 12 && !d.seen; i++) { gun.y = 100; S.step(s); if (d.y < 165 && d.hp === d.max) saw = 1; } assert.ok(saw && d.seen); assert.equal(9999 - gun.hp, S.UNITS.decor.dmg * 3);
+});
 test('there are two beaches, and stars are earned separately', () => {
   assert.deepEqual(S.BEACHES.map(b => b.id), ['pail', 'gull']); assert.equal(S.beachOf('gone').id, 'pail'); assert.ok(!S.twistsFor('gull').some(t => ['gull', 'loot'].includes(t.id)));
-  const s = S.create(1); for (let i = 0; i < 40; i++) assert.equal(new Set(S.options(S.create(i), 0)).size, 3); assert.equal(new Set(Array.from({ length: 40 }, (_, i) => S.options(S.create(i), 0)).flat()).size, 4);
+  const s = S.create(1); for (let i = 0; i < 40; i++) assert.equal(new Set(S.options(S.create(i), 0)).size, 3); assert.equal(new Set(Array.from({ length: 40 }, (_, i) => S.options(S.create(i), 0)).flat()).size, 5);
   s.over = { winner: 0 }; s.t = 9999; assert.equal(S.starsFor(s, 190), 3); s.sides[0].hp = 10; s.t = 10; assert.equal(S.starsFor(s, 190), 5); s.over.winner = 1; assert.equal(S.starsFor(s, 190), 0);
 });
 test('bosses warn first, then act on the player only', () => {

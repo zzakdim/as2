@@ -1,0 +1,93 @@
+{
+  "_comment": "Age of Crab. TODO before the first upload: ascAppId (create the app in App Store Connect) and admobAppId (create the app in AdMob; this is Google's TEST app id).",
+  "appName": "Age of Crab",
+  "bundleId": "com.bonepile.ageofcrab",
+  "ascAppId": "TODO",
+  "xcodeproj": "ios/App/App.xcodeproj",
+  "scheme": "App",
+  "outputName": "AgeOfCrab",
+  "minBuildNumber": 1,
+  "versionFiles": [
+    {
+      "file": "game/main.js",
+      "pattern": "app: 'wrackline', version: '([\\d.]+)'"
+    }
+  ],
+  "ship": {
+    "test": "npm test --silent && npm run test:app --silent",
+    "build": "npm run build",
+    "prepare": [],
+    "afterSync": [
+      "node scripts/ship/ios-setup.mjs >/dev/null"
+    ]
+  },
+  "ios": {
+    "iphoneOnly": true,
+    "usesNonExemptEncryption": false,
+    "statusBar": "light",
+    "launchBackground": "#46a9d6",
+    "gameCenter": false,
+    "admobAppId": "ca-app-pub-3940256099942544~1458002511",
+    "skadnetworkFile": "app/skadnetwork-items.plist.xml",
+    "languages": [
+      "en"
+    ],
+    "portraitOnly": true
+  },
+  "privacy": {
+    "tracking": false,
+    "trackingDomains": [],
+    "collected": [
+      {
+        "type": "ProductInteraction",
+        "purposes": [
+          "Analytics"
+        ],
+        "linked": false,
+        "tracking": false
+      },
+      {
+        "type": "DeviceID",
+        "purposes": [
+          "Analytics"
+        ],
+        "linked": false,
+        "tracking": false
+      },
+      {
+        "type": "GameplayContent",
+        "purposes": [
+          "AppFunctionality"
+        ],
+        "linked": false,
+        "tracking": false
+      }
+    ],
+    "apis": [
+      {
+        "type": "UserDefaults",
+        "reasons": [
+          "CA92.1"
+        ]
+      }
+    ]
+  },
+  "iaps": {
+    "reviewNote": "On the title screen tap Settings, then Remove Ads. It removes the ads shown after a match.",
+    "screenshot": "store/iap/remove-ads.png",
+    "products": [
+      {
+        "id": "com.bonepile.ageofcrab.noads",
+        "ref": "Remove Ads",
+        "type": "NON_CONSUMABLE",
+        "price": "4.99",
+        "names": {
+          "en-US": [
+            "Remove Ads",
+            "No more ads after matches"
+          ]
+        }
+      }
+    ]
+  }
+}

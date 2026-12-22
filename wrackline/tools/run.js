@@ -13,6 +13,7 @@ for (let i = 0; i < N; i++) {
   while (s.run.level < 40) {
     if (s.over) { if (s.over.winner) break; lengths.push(s.t); R.advance(s); continue; }
     if (s.run.phase === 'pick') { const o = s.run.offer; let k = Math.floor(S.rnd(dice) * o.cards.length); if (o.kind === 'unit' && s.run.hand.length > 3 && S.rnd(dice) < m.smart) { const j = o.cards.findIndex(c => s.run.hand.includes(c)); if (j >= 0) k = j; } R.choose(s, k); continue; }
+    if (s.run.phase === 'stall') { for (let k = 0; k < s.run.stock.length; k++) if (S.rnd(dice) < 0.6) R.buy(s, k); R.leave(s); continue; }
     if (s.run.phase === 'vs') { if (m.bold) R.path(s, 1); foe = S.brain(s.run.foe); me = S.brain(m); R.ready(s); }
     if (S.count(s, 0) > 2 && R.canChest(s) && S.rnd(dice) < 0.03) { R.chest(s); continue; }
     if (m.mash) { if ((me.wait -= S.DT) <= 0) { me.wait = m.think; const ok = s.sides[0].hand.filter(k => !S.whyNot(s, 0, k)); if (ok.length) S.send(s, 0, ok[Math.floor(S.rnd(dice) * ok.length)]); } } else S.think(s, 0, me); S.think(s, 1, foe); S.step(s); s.ev.length = 0; if (s.t > 900) { stuck++; break; }

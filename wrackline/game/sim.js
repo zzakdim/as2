@@ -15,6 +15,8 @@ const CAP = 14;                          // most creatures a side can field at o
    swept = dragged home and cannot fight, holds = stands firm, swims = faster and stronger.
    wary creatures stand still and stop attacking while they are in deep water
    near: a shooter this close to an enemy can only pinch, for a third of its damage
+   knock: how far a hit shoves whoever it lands on
+   sneak: walks past everyone unnoticed, going for shooters and the castle, until its first pinch
    far and bite: how much of the damage from shots and from close fighting gets through */
 const UNITS = {
   nipper:  { name: 'Nipper',   hp: 62,  dmg: 9,  rate: 0.8, range: 6,  speed: 22, cost: 20,  cd: 1.4, r: 6,  tide: 'swept',
@@ -29,12 +31,18 @@ const UNITS = {
              blurb: 'Hits everyone near it. Hurts to bite.' },
   eel:     { name: 'Eel',      hp: 142, dmg: 17, rate: 0.8, range: 9,  speed: 17, cost: 64,  cd: 5,   r: 7,  tide: 'swims',
              blurb: 'Slow on sand. Fast and fierce in water.' },
-  oldclaw: { name: 'Old Claw', hp: 600, dmg: 40, rate: 1.4, range: 9,  speed: 12, cost: 145, cd: 12,  r: 12, tide: 'holds', siege: 1.8,
+  oldclaw: { name: 'Old Claw', hp: 570, dmg: 40, rate: 1.4, range: 9,  speed: 12, cost: 145, cd: 12,  r: 12, tide: 'holds', siege: 1.8,
              blurb: 'Giant lobster. Breaks castles.' },
-  fiddler: { name: 'Fiddler',  hp: 130, dmg: 30, rate: 2.2, range: 74, speed: 15, cost: 132, cd: 10,  r: 9,  tide: 'holds', wary: true, near: 11, splash: 20, shot: 'pebble',
+  fiddler: { name: 'Fiddler',  hp: 130, dmg: 30, rate: 2.2, range: 74, speed: 15, cost: 122, cd: 9,  r: 9,  tide: 'holds', wary: true, near: 11, splash: 20, shot: 'pebble',
              blurb: 'Slings pebbles at a whole group. Helpless up close or in deep water.' },
-  sponge:  { name: 'Sponge Crab', hp: 170, dmg: 9, rate: 1, range: 6, speed: 17, cost: 48, cd: 4, r: 8, tide: 'holds', far: 0.35, bite: 1.35,
+  sponge:  { name: 'Sponge Crab', hp: 190, dmg: 11, rate: 1, range: 6, speed: 17, cost: 48, cd: 4, r: 8, tide: 'holds', far: 0.35, bite: 1.35,
              blurb: 'Soaks up shots, spray and buckets. Weak to bites.' },
+  boxer:   { name: 'Boxer Crab', hp: 170, dmg: 16, rate: 1, range: 7, speed: 19, cost: 54, cd: 4, r: 7, tide: 'swept', knock: 11,
+             blurb: 'Every punch knocks its target back.' },
+  mantis:  { name: 'Mantis Shrimp', hp: 145, dmg: 98, rate: 2.7, range: 8, speed: 19, cost: 86, cd: 7, r: 7, tide: 'swims',
+             blurb: 'Rare but enormous punches. Fells big creatures.' },
+  decor:   { name: 'Decorator', hp: 95, dmg: 14, rate: 0.9, range: 6, speed: 20, cost: 50, cd: 5, r: 6, tide: 'holds', sneak: true,
+             blurb: 'Dressed as seaweed. Slips past to pinch shooters and castles.' },
   hermit:  { name: 'Hermit',   hp: 155, dmg: 9,  rate: 0.9, range: 6,  speed: 17, cost: 50,  cd: 4,   r: 7,  tide: 'holds', becomes: 'bare',
              blurb: 'Loses its shell and keeps on fighting.' },
   star:    { name: 'Starfish', hp: 130, dmg: 0,  rate: 1.0, range: 20, speed: 17, cost: 68,  cd: 8,   r: 6,  tide: 'holds', heal: 6,
@@ -48,8 +56,8 @@ const UNITS = {
 };
 const START = ['nipper', 'squirt'];
 const GROW = [
-  { name: 'Shell Fort',      cost: 80,  pick: ['limpet', 'runner', 'hermit', 'sponge'] },
-  { name: 'Driftwood Keep',  cost: 140, pick: ['urchin', 'eel', 'star'] },
+  { name: 'Shell Fort',      cost: 80,  pick: ['limpet', 'runner', 'hermit', 'sponge', 'boxer'] },
+  { name: 'Driftwood Keep',  cost: 140, pick: ['urchin', 'eel', 'star', 'mantis', 'decor'] },
   { name: 'Pearl Citadel',   cost: 200, pick: ['oldclaw', 'fiddler', 'turtle'] }
 ];
 const CASTLE = { hp: 620, perTier: 160, range: 60, dmg: 18, splash: 22, dmgTier: 3, rate: 0.9 };
@@ -126,7 +134,7 @@ function count(s, side) { let n = 0; for (const u of s.units) if (u.side === sid
 function whyNot(s, side, type) {
   const p = s.sides[side], d = UNITS[type];
   if (s.over) return 'over';
-  if (type !== 'breakwater' && !p.hand.includes(type)) return 'locked';
+  if (type === 'breakwater' ? s.run && run.noWall(s, side) : !p.hand.includes(type)) return 'locked';
   if ((p.cds[type] || 0) > 0) return 'wait';
   if (p.shells < cost(s, type, side)) return 'shells';
   if (type === 'breakwater') return leader(s, side) ? null : 'empty';
@@ -164,15 +172,17 @@ function send(s, side, type) {
   s.ev.push({ k: 'send', side, type });
   return true;
 }
+/* Seconds of rest a side may owe and still throw again: Captain Bea keeps a second bucket ready. */
+const spare = (s, side) => (s.run ? run.spare(s, side) : 0);
 /* why: null when the bucket can fly there */
-const noBucket = (s, side, y) => s.over || (s.run && s.run.phase !== 'fight') ? 'over' : s.sides[side].bucket > 0 ? 'wait' : (y - frontY(1 - side)) * home(side) < 6 || (y - frontY(side)) * home(side) > 20 ? 'far' : null;
+const noBucket = (s, side, y) => s.over || (s.run && s.run.phase !== 'fight') ? 'over' : s.sides[side].bucket > spare(s, side) ? 'wait' : (y - frontY(1 - side)) * home(side) < 6 || (y - frontY(side)) * home(side) > 20 ? 'far' : null;
 function splash(s, side, x, y) {
-  if (noBucket(s, side, y)) return false; x = Math.max(LANE.x0, Math.min(LANE.x1, x)); s.sides[side].bucket = BUCKET.cd * (s.run ? run.bucket(s, side).cd : 1); s.sides[side].stats.thrown = (s.sides[side].stats.thrown || 0) + 1;
-  s.shots.push({ kind: 'bucket', side, type: null, dmg: BUCKET.dmg, x: LANE.cx, y: frontY(side), sx: LANE.cx, sy: frontY(side), tx: x, ty: y, to: 0, k: 0, dur: BUCKET.fly }); s.ev.push({ k: 'throw', side }); return true;
+  if (noBucket(s, side, y)) return false; x = Math.max(LANE.x0, Math.min(LANE.x1, x)); const B = s.run ? run.bucket(s, side) : { cd: 1 }; s.sides[side].bucket = Math.max(0, s.sides[side].bucket) + BUCKET.cd * B.cd; s.sides[side].stats.thrown = (s.sides[side].stats.thrown || 0) + 1;
+  for (const [off, k] of B.storm ? [[0, 1], [-34, 0.6], [34, 0.6]] : [[0, 1]]) s.shots.push({ kind: 'bucket', side, type: null, dmg: BUCKET.dmg * k, x: LANE.cx, y: frontY(side), sx: LANE.cx, sy: frontY(side), tx: x + off, ty: y, to: 0, k: 0, dur: BUCKET.fly + (off ? 0.12 : 0) }); s.ev.push({ k: 'throw', side }); return true;
 }
 function soak(s, q) {
   const h = home(1 - q.side), B = s.run ? run.bucket(s, q.side) : { dmg: 1, r: 1, chill: 0 }; let n = 0;
-  for (const u of s.units) if (u.side !== q.side && Math.hypot(u.x - q.tx, u.y - q.ty) < BUCKET.r * B.r + UNITS[u.type].r * 0.5) { hurt(s, u, q.dmg * B.dmg, true); n++; if (B.chill) u.chill = B.chill; if (UNITS[u.type].tide === 'swept') { const lim = frontY(u.side); u.y += h * BUCKET.push; if ((u.y - lim) * h > 0) u.y = lim; } }
+  for (const u of s.units) if (u.side !== q.side && Math.hypot(u.x - q.tx, u.y - q.ty) < BUCKET.r * B.r + UNITS[u.type].r * 0.5) { hurt(s, u, q.dmg * B.dmg, true); n++; if (B.chill) u.chill = B.chill; if (B.freeze && flooded(s, u.y) && u.type !== 'breakwater') u.froze = 3; if (UNITS[u.type].tide === 'swept') { const lim = frontY(u.side); u.y += h * BUCKET.push; if ((u.y - lim) * h > 0) u.y = lim; } }
   s.ev.push({ k: 'soak', x: q.tx, y: q.ty, side: q.side, n, big: B.r, ice: !!B.chill });
 }
 function canGrow(s, side) { const p = s.sides[side]; return !s.over && !s.run && p.tier < 3 && p.shells >= growCost(s, side); }
@@ -259,6 +269,7 @@ function stepBoss(s) {
   s.ev.push({ k: 'tell', kind: b.kind });
 }
 const inMud = (s, u) => !!s.boss && s.boss.kind === 'mudge' && s.boss.last > 0 && u.side === 0 && Math.abs(u.y - s.boss.at[0].y) < BOSS.mudge.half;
+const hidden = u => !!UNITS[u.type].sneak && !u.seen;
 const ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 
 function hurt(s, u, dmg, far) { const d = UNITS[u.type]; u.hp -= dmg * (far === undefined ? 1 : (far ? d.far : d.bite) || 1); u.hurt = 0.14; }
@@ -281,7 +292,7 @@ function step(s) {
     for (const k in p.cds) if (p.cds[k] > 0) p.cds[k] -= DT;
     p.squirt -= DT; if (p.bucket > -9) p.bucket -= DT;
     if (p.squirt <= 0) {
-      const far = u => Math.abs(u.y - frontY(i)), reach = CASTLE.range + charm(s, i, 'spout') * 8, near = s.units.filter(u => u.side !== i && far(u) < reach).sort((a, b) => far(a) - far(b));
+      const far = u => Math.abs(u.y - frontY(i)), reach = CASTLE.range + charm(s, i, 'spout') * 8, near = s.units.filter(u => u.side !== i && far(u) < reach && !hidden(u)).sort((a, b) => far(a) - far(b));
       for (const best of near.slice(0, charm(s, i, 'barrel') ? 2 : 1)) {
         p.squirt = CASTLE.rate;
         s.shots.push({ kind: 'jet', side: i, type: null, dmg: CASTLE.dmg + CASTLE.dmgTier * p.tier + charm(s, i, 'spout') * 10, x: LANE.cx, y: frontY(i) + home(i) * 24, sx: LANE.cx, sy: frontY(i) + home(i) * 24, tx: best.x, ty: best.y, to: best.id, k: 0, dur: 0.35 });
@@ -297,6 +308,7 @@ function step(s) {
     const d = UNITS[u.type], h = home(u.side);
     u.age += DT; if (u.hurt > 0) u.hurt -= DT; if (u.act > 0) u.act -= DT; if (u.cd > 0) u.cd -= DT;
     if (u.type === 'breakwater') { u.hp -= u.max / d.life * DT; u.st = 'idle'; continue; }
+    if (u.froze > 0) { u.froze -= DT; u.st = 'wait'; continue; }
     const wet = flooded(s, u.y);
     const tide = s.run ? run.tideOf(s, u) : d.tide;
     if (wet && tide === 'swept' && !sheltered(s, u)) {
@@ -317,7 +329,7 @@ function step(s) {
     if (inMud(s, u)) speed *= BOSS.mudge.slow;
 
     let target = null, bd = Math.max(d.range + 16, 36);
-    for (const e of s.units) if (e.side !== u.side && e.hp > 0) {
+    for (const e of s.units) if (e.side !== u.side && e.hp > 0 && !hidden(e) && !(hidden(u) && !UNITS[e.type].shot)) {
       const gap = Math.hypot(e.x - u.x, e.y - u.y) - d.r - UNITS[e.type].r;
       if (gap < bd) { bd = gap; target = e; }
     }
@@ -336,8 +348,9 @@ function step(s) {
       u.st = 'fight';
       if (target && !hitWall) u.face = target.x < u.x ? -1 : 1;
       if (u.cd <= 0) {
+        const first = hidden(u); u.seen = 1;
         u.cd = rate; u.act = 0.28; if (charm(s, u.side, 'leech')) u.hp = Math.min(u.max, u.hp + d.dmg * power * 0.25);
-        const dmg = d.dmg * power;
+        const dmg = d.dmg * power * (first ? 3 : 1);
         if (hitWall) {
           const w = dmg * (d.siege || 1);
           if (d.shot) s.shots.push({ kind: d.shot, side: u.side, type: u.type, dmg: w, x: u.x, y: u.y, sx: u.x, sy: u.y - 6, tx: u.x, ty: frontY(1 - u.side) - h * 10, to: -1, k: 0, dur: 0.5 });
@@ -348,6 +361,7 @@ function step(s) {
           for (let i = 0; i < (charm(s, u.side, 'twin') ? 2 : 1); i++) s.shots.push({ kind: d.shot, side: u.side, type: u.type, dmg, x: u.x, y: u.y, sx: u.x, sy: u.y - 6, tx: target.x + i * 7, ty: target.y, to: target.id, k: -i * 0.35, dur: d.shot === 'pebble' ? 0.8 : 0.4 });
         } else {
           land(s, u.side, u.type, dmg, d.splash ? u.x : target.x, d.splash ? u.y - h * 6 : target.y, target, false);
+          if (d.knock && target.type !== 'breakwater') { const lim = frontY(target.side) - home(target.side) * 2; target.y -= h * d.knock / (target.max > 260 ? 3 : 1); if ((target.y - lim) * home(target.side) > 0) target.y = lim; }
           const th = (UNITS[target.type].thorns || 0) + charm(s, target.side, 'thorns') * 6; if (th) hurt(s, u, th);
         }
       }
@@ -415,7 +429,7 @@ function step(s) {
     let best = null, bd = 11;
     for (const u of s.units) if (u.type !== 'breakwater' && u.st !== 'swept') { const k = Math.hypot(u.x - l.x, u.y - l.y); if (k < bd) { bd = k; best = u; } }
     if (best) {
-      const p = s.sides[best.side], v = l.val * (UNITS[best.type].loot || 1);
+      const p = s.sides[best.side], v = l.val * (UNITS[best.type].loot || 1) * (s.run ? run.lootMult(s, best.side) : 1);
       p.shells = Math.min(999, p.shells + v); p.stats.loot += v; l.gone = true; if (s.run) run.onPick(s, best.side, l);
       s.ev.push({ k: 'pick', x: l.x, y: l.y, side: best.side, val: v });
     }
@@ -512,7 +526,7 @@ const dailyMatch = key => { const d = daily(key); return { s: create(d.seed, { m
 /* Three separate stars: 1 win, 2 castle at least half standing, 4 inside par. */
 function starsFor(s, par) { if (!s.over || s.over.winner !== 0) return 0; const p = s.sides[0]; return 1 | (p.hp >= p.max / 2 ? 2 : 0) | (s.t <= par ? 4 : 0); }
 
-root.Sim = { BEACHES, beachOf, twistsFor, BOSS, TWISTS, daily, dailyMatch, starsFor, growCost, inMud, RULES, GULL, cost, options, drift, DT, MID, FRONT, LANE, CAP, UNITS, START, GROW, CASTLE, INCOME, TIDE, SHELTER, RIVALS,
+root.Sim = { hidden, spare, BEACHES, beachOf, twistsFor, BOSS, TWISTS, daily, dailyMatch, starsFor, growCost, inMud, RULES, GULL, cost, options, drift, DT, MID, FRONT, LANE, CAP, UNITS, START, GROW, CASTLE, INCOME, TIDE, SHELTER, RIVALS,
   BUCKET, splash, noBucket, create, step, send, grow, canGrow, whyNot, think, brain, flooded, sheltered, isKing, frontY, home, rnd, leader, count, add };
 const run = RunKit.make(root.Sim); root.Sim.run = run;
 if (typeof module !== 'undefined') module.exports = root.Sim;

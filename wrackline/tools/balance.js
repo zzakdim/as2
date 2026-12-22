@@ -30,7 +30,7 @@ if (!PART) {
     c.stdout.on('data', d => { out[i] += d; }); c.on('close', () => { if (!--live) process.stdout.write(out.join('')); }); });
 }
 if (PART === 'even') {
-const zero = () => [0, 0, 0, 0];
+const zero = () => [0, 0, 0, 0, 0];
 const tally = [zero(), zero(), zero()], games = [zero(), zero(), zero()]; let bottom = 0, n = 0, time = [], king = 0, tiers = 0;
 for (let m = 0; m < N * 5; m++) {
   const r = { rng: m * 77 + 3 }, offer = S.GROW.map((g, i) => S.options(S.create(1000 + m * 7), i)), deal = () => S.GROW.map((g, i) => g.pick.indexOf(offer[i][Math.floor(S.rnd(r) * 3)])), a = deal(), b = deal(), name = v => v.map((k, g) => S.GROW[g].pick[k]);

@@ -1,0 +1,13 @@
+/* The app fills the whole screen, so everything keeps clear of the notch and the home bar. --cut and --bar are settable for tests. */
+:root{--cut:env(safe-area-inset-top);--bar:env(safe-area-inset-bottom)}
+#top{padding-top:calc(6px + var(--cut))}
+#dock{padding-bottom:calc(10px + var(--bar))}
+.sheet{padding-top:var(--cut);padding-bottom:var(--bar)}
+.veil{padding-top:calc(16px + var(--cut));padding-bottom:calc(16px + var(--bar))}
+#title{padding-top:calc(max(26px,7vh) + var(--cut));padding-bottom:calc(16px + var(--bar))}
+#set,#age{z-index:7;background:#2a1a2ecc}
+#toSet{display:flex;align-items:center;justify-content:center;gap:8px}
+#shop{display:grid;gap:9px}
+#set a.btn{display:grid;place-items:center;color:inherit;text-decoration:none;min-height:44px}
+#ageY{font:inherit;color:inherit;min-height:44px;padding:0 9px;background:#fff;border:2px solid var(--ink);border-radius:0;width:100%}
+@media(max-height:700px){#title .lead{display:none}#title{padding-top:calc(16px + var(--cut));padding-bottom:calc(12px + var(--bar))}}

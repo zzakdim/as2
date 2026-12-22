@@ -36,7 +36,12 @@ Every creature is open from the start. The old coast of 15 stops, its stars and 
 A roguelite climb (`game/run.js`). Beat an opponent's castle, pick a creature or a rank-up and then a charm, meet the next opponent. The run ends when your castle falls.
 
 - **Opponents** are generated per level: one of seven decks, creature ranks, charms, a beach twist, a castle size and a skill. Every fourth level is a boss with its move; between bosses there is a choice of an ordinary opponent or a tougher one with a prize.
-- **Charms** (`CHARMS`, 27 in three rarities) work for whichever side owns them, so opponents use the same ones. One a level can also be bought in the middle of a fight.
+- **Charms** (`CHARMS`, 29 in three rarities) work for whichever side owns them, so opponents use the same ones. One a level can also be bought in the middle of a fight.
+- **Joined charms** (`FUSIONS`): six pairs become something wilder when one side owns both parts, such as Ice Bucket and Lightning Tide freezing everyone in the water.
+- **Captains** (`CAPTAINS`): picked before a run, each bends one rule for the player: more swaps, two buckets, a free giant turtle, triple shells, or an early storm charm.
+- **Castles in bottles** (`bottle`, `pack`, `unpack`): a finished run's castle can wash up in someone else's run from level 3, in place of the tougher opponent, and the game's bot plays it. They come from friends (a line of text pasted on the Tide Run screen), other people's best runs on the leaderboard, or your own earlier runs, and the card says which. In the app they go through `POST /bottle` on our stats server (`analytics/worker/src/bottle.js`).
+- **The deck:** up to 8 creatures, 5 showing. Past five, a card just sent goes to the back of the line. Every creature adds 25 castle health, and a new one can be turned down for sand dollars.
+- **The beach stall** opens after levels 2, 6, 10 and so on, or as a tougher opponent's prize. Sand dollars from wins buy creatures, ranks, a charm or a patch-up, or let a card go; that costs 2 more each time.
 - **Rally:** from level 3, a castle that loses a third of its health in one fight calls three free creatures, once, on either side.
 - Opponents step up again after the second boss, because a good run stacks charms faster than they do.
 - Castle damage carries over: 35% comes back after a win, 60% after a boss.
@@ -57,3 +62,7 @@ Open `game/index.html` in a browser. Keys: 1-5 send, G grow, B breakwater, V buc
 
 `game/sim.js` holds the rules (deterministic, no drawing), `run.js` the Tide Run and the bots, `board.js` the leaderboard, `art.js` the sprites, `view.js` the beach, `audio.js` the sound, `main.js` the screens.
 Not set up as an app: no ads, purchases or store listing.
+
+## iPhone app
+
+`app/app.js` holds what only the app has (settings, light ads, Remove Ads, a second copy of saves). `npm run build` makes `www/`, `npm run test:app` plays it with stand-in plugins. What is left before a release is in [SHIPPING.md](SHIPPING.md).
