@@ -141,6 +141,39 @@ const HEROES = {
 const HERO_XP = [0,30,80,150,250,380,540,740,1000,1300]; // xp to reach level n+1
 const HERO_GROW = 0.09;                                  // +hp and +dmg per hero level
 
+// Weekly Orders: one shared challenge a week. Same map, warbands and orders for everyone.
+// maps: level indexes in the rotation. hp: health factor per map (later maps are tuned for a stronger council).
+// Warbands are lent at card level 3, so players also get to try ones they have not found yet.
+const WEEKLY = {
+ hp: {1:1.8,2:1.75,3:1.6,4:1.4,5:1.3,6:0.85,7:0.8,8:0.75,9:0.7}, cardLv: 3, draws: 2, starDraws: 1, maps: [1,2,3,4,5,6,7,8,9],
+ mods: {
+  swift:{name:'Forced march',blurb:'Foes move 12% faster.',spd:1.12},
+  armored:{name:'Iron shields',blurb:'Every foe has +10% armor.',armor:0.1},
+  lean:{name:'Lean coffers',blurb:'Start with 30% less gold, but every kill pays +1.',gold:0.7,killGold:1},
+  heroic:{name:'Heroic age',blurb:'Your hero skill recharges twice as fast.',skillCd:0.5},
+  nopower:{name:'No volley, no levy',blurb:'Your arrow volley and the levy stay home.',nopower:1},
+  thick:{name:'Thick hides',blurb:'Foes have 15% more health.',hp:1.15},
+  rich:{name:'Spoils of war',blurb:'Start with 150 more gold.',bonus:150},
+  quick:{name:'Short fuse',blurb:'Powers recharge 40% faster.',powerCd:0.6}
+ }
+};
+
+// The orders for a given week number (weeks since 1970, starting Monday). Pure function of the week.
+function weeklyFor(week) {
+  let x = (week * 2654435761 + 97) >>> 0;
+  const r = () => { x = (x + 0x6D2B79F5) >>> 0; let t = Math.imul(x ^ x >>> 15, 1 | x); t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(r() * a.length)];
+  const level = pick(WEEKLY.maps);
+  const ranged = WARBAND_ORDER.filter(k => WARBANDS[k].kind === 'ranged'), melee = WARBAND_ORDER.filter(k => WARBANDS[k].kind === 'melee');
+  const bands = [pick(ranged), pick(melee)];
+  while (bands.length < 4) { const k = pick(WARBAND_ORDER); if (!bands.includes(k)) bands.push(k); }
+  const clash = [['lean', 'rich'], ['nopower', 'quick'], ['thick', 'armored']];
+  const keys = Object.keys(WEEKLY.mods), mods = [];
+  while (mods.length < 2) { const k = pick(keys); if (!mods.includes(k) && !clash.some(c => c.includes(k) && c.some(o => mods.includes(o)))) mods.push(k); }
+  return {week, level, bands, mods, seed: (week * 7919 + 13) >>> 0};
+}
+const weekNow = (ms = Date.now()) => Math.floor((ms / 86400000 + 3) / 7); // 1970-01-01 was a Thursday
+
 // Difficulty: enemy health multiplier. Iron: one life, unlocked by three stars on a level.
 const DIFF = {casual:{name:'Casual',hp:0.7},normal:{name:'Normal',hp:1},veteran:{name:'Veteran',hp:1.35}};
 
@@ -510,6 +543,6 @@ const THEMES = {
  coast:{ground:'#b9c27a',blobs:['#c8cf8c','#a9b26a','#d8d2a0'],tuft:'#7f8c4a',flowers:['#f3ead2','#e0736b','#9fc4e0'],decor:['cypress','olive','rock','bush','bush'],edge:'#6f7d3a'}
 };
 
-const DATA = {ATK,UNITS,TIERS,WARBANDS,WARBAND_ORDER,STARTER,RANKS,CARD,ENEMIES,POWERS,LEVELS,PITY,THEMES,SKILLS,HEROES,HERO_XP,HERO_GROW,DIFF,COUNCIL,FOE_TIPS};
+const DATA = {ATK,UNITS,TIERS,WARBANDS,WARBAND_ORDER,STARTER,RANKS,CARD,ENEMIES,POWERS,LEVELS,PITY,THEMES,SKILLS,HEROES,HERO_XP,HERO_GROW,DIFF,COUNCIL,FOE_TIPS,WEEKLY,weeklyFor,weekNow};
 if (typeof module !== 'undefined') module.exports = DATA; else root.DATA = DATA;
 })(this);

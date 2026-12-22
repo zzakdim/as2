@@ -196,6 +196,10 @@ button.danger{border-image-source:var(--plaque-red)}
 .hp.on::after{content:'✓';position:absolute;right:-5px;top:-7px;width:20px;height:20px;border-radius:50%;background:#5fa83a;border:2.5px solid var(--ink);color:#fff;font:13px/15px var(--fl);text-align:center}
 .hp.lock canvas{filter:brightness(.2) saturate(0)}
 #mu-diff{display:flex;gap:3px}
+#mu-orders{display:flex;flex-direction:column;gap:5px;margin-top:8px}#mu-orders[hidden]{display:none}
+.ord{background:#f6e7c4;border:2px solid var(--ink);border-radius:8px;padding:4px 10px;font-size:14px;line-height:1.25}.ord b{color:#8c2a20}
+.ord.rw{background:#fff3b0}
+.pk.lent i.t{display:none}.pk.lent::after{content:'Lent';position:absolute;top:3px;right:4px;font:800 10px var(--fl);color:#fff;background:#2f5f9e;border:1.5px solid var(--ink);border-radius:5px;padding:0 4px}
 .df{flex:1;min-height:34px;padding:0 4px 3px;font-size:13px;border-image-width:14px}
 .df.on{border-image-source:var(--plaque-on)}
 .df.iron{color:#3f4a55}
@@ -393,3 +397,5 @@ button.danger{border-image-source:var(--plaque-red)}
 .hp{white-space:nowrap;font-size:10.5px;letter-spacing:-.2px}
 .row.go button.big{white-space:nowrap}
 @media (max-height:430px){.row.go button.big{font-size:22px;padding:0 10px 4px}}
+/* four dock buttons: keep the next-battle banner clear of them on small phones */
+@media (max-width:760px){.dock{gap:4px}.dk{width:56px}.map-next{left:calc(14px + var(--sal));font-size:19px;padding:4px 20px 8px}}

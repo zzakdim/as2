@@ -4,7 +4,7 @@
 'use strict';
 const D = typeof module !== 'undefined' ? require('./data.js') : root.DATA;
 const PATH = typeof module !== 'undefined' ? require('./path.js') : root.PATH;
-const {ATK, UNITS, WARBANDS, RANKS, CARD, ENEMIES, POWERS, LEVELS, SKILLS, HEROES, HERO_XP, HERO_GROW, DIFF} = D;
+const {ATK, UNITS, WARBANDS, RANKS, CARD, ENEMIES, POWERS, LEVELS, SKILLS, HEROES, HERO_XP, HERO_GROW, DIFF, WEEKLY} = D;
 const TAU = Math.PI * 2;
 const TICK = 1 / 60;
 const WAVE_GAP = 18;      // seconds between the end of one wave's spawning and the next wave
@@ -34,8 +34,16 @@ class Battle {
     // council: {track: rank 0..3} from the War Council; diff: casual/normal/veteran; iron: one life
     this.council = opts.council || {}; this.diff = DIFF[opts.diff] ? opts.diff : 'normal'; this.iron = !!opts.iron;
     this.hpMul = (this.iron ? DIFF.veteran.hp : DIFF[this.diff].hp) * (this.L.hp || 1);
+    // Weekly Orders: a list of rule changes (WEEKLY.mods) on Normal, a little tougher.
+    this.mods = (opts.mods || []).filter(k => WEEKLY.mods[k]); this.weekly = !!opts.weekly;
+    const M = k => this.mods.map(m => WEEKLY.mods[m][k]).filter(v => v !== undefined);
+    if (this.weekly) this.hpMul = (WEEKLY.hp[levelIndex] || 1) * (this.L.hp || 1);
+    for (const v of M('hp')) this.hpMul *= v;
+    this.spdMul = M('spd').reduce((a, v) => a * v, 1); this.armorAdd = M('armor').reduce((a, v) => a + v, 0);
+    this.killGold = M('killGold').reduce((a, v) => a + v, 0);
     const C = this.council;
     this.t = 0; this.gold = L.gold + [0, 30, 60, 100][C.coffers || 0] + (opts.bonusGold || 0);
+    this.gold = Math.round(this.gold * M('gold').reduce((a, v) => a * v, 1)) + M('bonus').reduce((a, v) => a + v, 0);
     this.lives = this.iron ? 1 : 20; this.maxLives = this.lives;
     this.seen = new Set(); this.boulders = []; this.javelins = [];
     this.wave = 0; this.waves = L.waves.length;     // wave = number of waves started
@@ -47,11 +55,12 @@ class Battle {
     this.enemies = []; this.soldiers = []; this.towers = []; this.arrows = []; this.stones = []; this.parts = []; this.texts = []; this.rains = [];
     this.events = []; this.result = null; this.nextId = 1; this.kills = 0; this.leaked = 0;
     this.powers = {};
-    for (const k in POWERS) this.powers[k] = {cd: POWERS[k].first, max: POWERS[k].cd * (k === 'volley' && (C.volley || 0) >= 3 ? 0.75 : 1)};
+    const pMul = M('powerCd').reduce((a, v) => a * v, 1);
+    if (!M('nopower').length) for (const k in POWERS) this.powers[k] = {cd: POWERS[k].first, max: POWERS[k].cd * pMul * (k === 'volley' && (C.volley || 0) >= 3 ? 0.75 : 1)};
     this.hero = null;
     if (opts.hero && HEROES[opts.hero]) this.spawnHero(opts.hero, opts.heroXp || 0);
     const HS = this.hero && HEROES[this.hero.hero].skill;
-    this.heroSk = HS ? {cd: HS.first, max: HS.cd} : null;
+    this.heroSk = HS ? {cd: HS.first, max: HS.cd * M('skillCd').reduce((a, v) => a * v, 1)} : null;
   }
 
   // ------------------------------------------------------------ queries
@@ -307,7 +316,7 @@ class Battle {
   }
   hit(u, dmg, src, heavy, pierce) {
     if (u.state === 'dying' || u.state === 'dead') return;
-    const armor = u.side === 1 ? Math.min(0.85, (ENEMIES[u.type].armor || 0) + this.wardOn(u)) : Math.min(0.7, (UNITS[u.type].armor || 0) + (u.tower ? this.skillFx(u.tower).armor : 0) + (u.whirl > 0 ? HEROES[u.hero].skill.armor : 0));
+    const armor = u.side === 1 ? Math.min(0.85, (ENEMIES[u.type].armor || 0) + this.wardOn(u) + this.armorAdd) : Math.min(0.7, (UNITS[u.type].armor || 0) + (u.tower ? this.skillFx(u.tower).armor : 0) + (u.whirl > 0 ? HEROES[u.hero].skill.armor : 0));
     dmg *= 1 - armor * (1 - (pierce === true ? 1 : pierce || 0));
     u.hp -= dmg; u.hurt = 0.28; u.flash = 0.08;
     const dir = Math.sign(u.x - src.x) || 1; u.kb += dir * (heavy ? 9 : 5) * (u.side === 1 && ENEMIES[u.type].big ? 0.3 : 1);
@@ -327,7 +336,7 @@ class Battle {
       if (kr && kr.tower) g += this.skillFx(kr.tower).gold;
       const h = this.hero;
       if (h && h.state !== 'dying' && h.state !== 'dead' && (kr === h || Math.hypot(h.x - u.x, h.y - u.y) < 150)) this.heroXp(ENEMIES[u.type].gold);
-      this.gold += g; this.kills++;
+      g += this.killGold; this.gold += g; this.kills++;
       this.texts.push({x: u.x, y: u.y - 34 * ENEMIES[u.type].sc / 0.3, s: '+' + g, t: 0});
       this.events.push({k: 'kill', big: ENEMIES[u.type].big || 0, x: u.x, y: u.y});
       for (const b of u.blockers) if (b.target === u) b.target = null;
@@ -457,14 +466,14 @@ class Battle {
         this.dust(e.x, e.y, 7); this.events.push({k: 'burrow', x: e.x, y: e.y});
       }
       if (e.under > 0) {
-        e.under -= dt; e.state = 'walk'; e.target = null; e.d += E.spd * E.burrow.spd * dt;
+        e.under -= dt; e.state = 'walk'; e.target = null; e.d += E.spd * this.spdMul * E.burrow.spd * dt;
         if (this.rnd() < dt * 10) this.dust(e.x, e.y, 1);
         if (e.under <= 0) { e.under = 0; this.dust(e.x, e.y, 8); this.events.push({k: 'surface', x: e.x, y: e.y}); }
         if (e.d >= P.len - 4) { e.gone = true; this.lives -= E.lives; this.leaked += E.lives; this.events.push({k: 'leak', n: E.lives}); continue; }
       }
       else if (e.stun > 0) { e.stun -= dt; e.atk = null; e.state = engaged.length ? 'fight' : 'stun'; }
       else if (e.fly) {
-        e.state = 'walk'; e.d += E.spd * dt; e.ph += dt * 9;
+        e.state = 'walk'; e.d += E.spd * this.spdMul * dt; e.ph += dt * 9;
         if (e.d >= P.len - 4) { e.gone = true; this.lives -= E.lives; this.leaked += E.lives; this.events.push({k: 'leak', n: E.lives}); continue; }
       } else if (engaged.length) {
         e.state = 'fight'; const s = engaged[0]; e.target = s; e.face = s.x > e.x ? 1 : -1;
@@ -474,7 +483,7 @@ class Battle {
         // throwing: stands still (handled in slingAt)
       } else {
         e.atk = null; e.state = 'walk'; e.target = null;
-        e.d += E.spd * dt; e.ph += dt * E.spd * 0.32;
+        e.d += E.spd * this.spdMul * dt; e.ph += dt * E.spd * 0.32;
         if (e.d >= P.len - 4) { e.gone = true; this.lives -= E.lives; this.leaked += E.lives; this.events.push({k: 'leak', n: E.lives}); for (const b of e.blockers) b.target = null; continue; }
       }
       const p = P.at(e.d), t = P.tan(e.d);

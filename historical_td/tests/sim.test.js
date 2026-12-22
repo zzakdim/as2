@@ -196,3 +196,20 @@ for (const [hero, check] of [
   for (let i = 0; i < 60 * 5; i++) b.step(1 / 60);
   if (hero === 'shieldmaiden') assert.ok(foes.some(e => e.hp < e.max), 'the whirlwind cut them');
 });
+
+test('Weekly Orders: same orders all week, valid picks, and the rule changes apply', () => {
+  const mon = Date.UTC(2027, 0, 4), sun = Date.UTC(2027, 0, 10, 23), nextMon = Date.UTC(2027, 0, 11);
+  assert.equal(D.weekNow(mon), D.weekNow(sun)); assert.equal(D.weekNow(nextMon), D.weekNow(mon) + 1);
+  for (let w = 2900; w < 3000; w++) {
+    const W = D.weeklyFor(w);
+    assert.deepEqual(W, D.weeklyFor(w));
+    assert.equal(new Set(W.bands).size, 4); assert.ok(W.bands.some(k => D.WARBANDS[k].kind === 'ranged'), 'something that hits fliers');
+    assert.equal(new Set(W.mods).size, 2); assert.ok(D.WEEKLY.maps.includes(W.level));
+    assert.ok(!(W.mods.includes('lean') && W.mods.includes('rich')));
+  }
+  const base = new Battle(2), b = new Battle(2, {weekly: true, mods: ['swift', 'nopower', 'lean']});
+  assert.ok(b.hpMul > base.hpMul); assert.ok(b.gold < base.gold); assert.equal(b.spdMul, 1.12);
+  assert.ok(!b.usePower('volley', 600, 300)); assert.deepEqual(Object.keys(b.powers), []);
+  const e = b.mkEnemy('jackal', 0), k0 = b.gold; b.enemies.push(e); b.hit(e, 9999, {x: 0}); assert.equal(b.gold - k0, D.ENEMIES.jackal.gold + 1);
+  const h = new Battle(2, {hero: 'marshal', mods: ['heroic']}); assert.equal(h.heroSk.max, D.HEROES.marshal.skill.cd / 2);
+});

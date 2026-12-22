@@ -1,7 +1,7 @@
 // Screens, input, save and the main loop.
 (function (root) {
 'use strict';
-const {WARBANDS, WARBAND_ORDER, STARTER, TIERS, LEVELS, PITY, ENEMIES, UNITS, POWERS, CARD, SKILLS, HEROES, HERO_XP, DIFF, COUNCIL, FOE_TIPS} = root.DATA;
+const {WARBANDS, WARBAND_ORDER, STARTER, TIERS, LEVELS, PITY, ENEMIES, UNITS, POWERS, CARD, SKILLS, HEROES, HERO_XP, DIFF, COUNCIL, FOE_TIPS, WEEKLY, weeklyFor, weekNow} = root.DATA;
 const {Battle} = root.ENGINE;
 const R = root.RENDER, S = root.SOUND;
 const $ = id => document.getElementById(id);
@@ -15,7 +15,7 @@ const SAVE_KEY = 'muster_save_v1';
 function freshSave() {
   const cards = {}; for (const k of WARBAND_ORDER) cards[k] = {lv: 1, c: 0};
   return {v: 1, stars: {}, unlocked: [...STARTER], cards, loadout: ['levy', 'archery', 'privateer'], sound: true, haptics: true, hints: {}, chests: 0,
-    hero: 'marshal', heroXp: {}, diff: 'normal', council: {}, iron: {}, stand: {}, seen: []};
+    hero: 'marshal', heroXp: {}, diff: 'normal', council: {}, iron: {}, stand: {}, weekly: {wk: 0, stars: 0}, seen: []};
 }
 function loadSave() {
   let s = null;
@@ -247,6 +247,7 @@ function showMap(sheet) {
   $('m-stars').textContent = totalStars() + '/' + LEVELS.length * 3;
   const nextRank = Math.min(...Object.keys(COUNCIL).map(k => (save.council[k] || 0) < 3 ? (save.council[k] || 0) + 1 : 99));
   $('council-dot').hidden = councilFree() < nextRank;
+  $('weekly-dot').hidden = !standOpen() || (save.weekly.wk === weekNow() && save.weekly.stars > 0);
   $('bands-dot').hidden = !WARBAND_ORDER.some(k => save.unlocked.includes(k) && save.cards[k].lv < CARD.max && save.cards[k].c >= CARD.need[save.cards[k].lv]);
   // hero medallion and the next-battle banner
   const hk = heroUnlocked(save.hero) ? save.hero : 'marshal';
@@ -322,13 +323,15 @@ $('b-reset').addEventListener('click', () => {
 });
 
 // ------------------------------------------------------------ muster (loadout before a level)
-let musterLevel = 0, ironSel = false, standSel = false;
+let musterLevel = 0, ironSel = false, standSel = false, weeklySel = null;
 // Last Stand opens on any cleared map once the Gate of Kings has fallen.
 const STAND_KEY = 6, standOpen = () => (save.stars[STAND_KEY] || 0) > 0;
-function openMuster(i) {
+function openMuster(i, W) {
   musterLevel = i; const L = LEVELS[i];
-  $('mu-name').textContent = L.id + '. ' + L.name;
-  $('mu-blurb').textContent = L.blurb;
+  $('mu-name').textContent = W ? 'Weekly Orders: ' + L.name : L.id + '. ' + L.name;
+  const left = 7 - Math.floor((Date.now() / 86400000 + 3) % 7);
+  $('mu-blurb').textContent = W ? `The same map, warbands and orders for every commander this week. New orders in ${left} day${left > 1 ? 's' : ''}.` : L.blurb;
+  weeklySel = W || null; $('b-gold').hidden = !!W;
   save.loadout = save.loadout.filter(k => save.unlocked.includes(k));
   if (!heroUnlocked(save.hero)) save.hero = 'marshal';
   ironSel = false; standSel = false;
@@ -341,6 +344,12 @@ function openMuster(i) {
   $('mu-foes').querySelectorAll('canvas').forEach((c, k) => addPortrait(c, c.dataset.foe, {zoom: ENEMIES[c.dataset.foe].big ? 0.5 : 0.85, delay: -k * 0.4}));
 }
 function renderPick() {
+  if (weeklySel) {
+    $('mu-count').textContent = '(lent for the week, level ' + WEEKLY.cardLv + ')';
+    $('mu-pick').innerHTML = weeklySel.bands.map(k => `<button class="pk on lent" data-wb="${k}" aria-label="${WARBANDS[k].name}"><img alt="" src="${artURL(WARBANDS[k].bld)}"><span>${WARBANDS[k].name}</span><i class="t"></i></button>`).join('');
+    for (const b of $('mu-pick').querySelectorAll('.pk')) b.addEventListener('click', () => { S.play('tap'); toast(WARBANDS[b.dataset.wb].blurb); });
+    return;
+  }
   $('mu-count').textContent = `(${save.loadout.length} of 4)`;
   $('mu-pick').innerHTML = WARBAND_ORDER.map(k => {
     const W = WARBANDS[k], own = save.unlocked.includes(k), on = save.loadout.includes(k);
@@ -369,6 +378,13 @@ function renderHeroPick() {
   });
 }
 function renderDiff() {
+  $('mu-diff').hidden = $('mu-diff-h').hidden = !!weeklySel; $('mu-orders').hidden = !weeklySel;
+  if (weeklySel) {
+    const W = save.weekly.wk === weeklySel.week ? save.weekly : {stars: 0};
+    $('mu-orders').innerHTML = '<h3>This week\'s orders</h3>' + weeklySel.mods.map(k => `<div class="ord"><b>${WEEKLY.mods[k].name}.</b> ${WEEKLY.mods[k].blurb}</div>`).join('') +
+      `<div class="ord rw">${W.stars ? `Best this week: ${'★'.repeat(W.stars)}${W.stars < 3 ? '. Three stars adds a draw.' : '. Orders complete!'}` : `First win this week: ${WEEKLY.draws} war chest draws, +${WEEKLY.starDraws} for three stars.`}</div>`;
+    return;
+  }
   const L = LEVELS[musterLevel], canIron = (save.stars[L.id] || 0) >= 3, canStand = standOpen() && (save.stars[L.id] || 0) > 0;
   $('mu-diff').innerHTML = Object.keys(DIFF).map(k => `<button class="df${!ironSel && !standSel && save.diff === k ? ' on' : ''}" data-diff="${k}">${DIFF[k].name}</button>`).join('') +
     `<button class="df iron${ironSel ? ' on' : ''}${canIron ? '' : ' lock'}" data-diff="iron" aria-label="Iron challenge">Iron</button>` +
@@ -518,15 +534,20 @@ function startBattle(i) {
   levelIdx = i; speed = 1; paused = false;
   const iron = ironSel && musterLevel === i; ironSel = iron;
   const endless = standSel && musterLevel === i && !iron; standSel = endless;
+  const W = weeklySel && musterLevel === i && !iron && !endless ? weeklySel : null; weeklySel = W;
   const hero = heroUnlocked(save.hero) ? save.hero : 'marshal';
-  battle = new Battle(i, {loadout: save.loadout.slice(), cardLv: Object.fromEntries(Object.entries(save.cards).map(([k, v]) => [k, v.lv])), seed: (Date.now() & 0xffff) + 1,
+  battle = new Battle(i, W ? {loadout: W.bands.slice(), cardLv: Object.fromEntries(W.bands.map(k => [k, WEEKLY.cardLv])), seed: W.seed, mods: W.mods, weekly: true,
+    hero, heroXp: save.heroXp[hero] || 0, council: Object.assign({}, save.council)} :
+    {loadout: save.loadout.slice(), cardLv: Object.fromEntries(Object.entries(save.cards).map(([k, v]) => [k, v.lv])), seed: (Date.now() & 0xffff) + 1,
     hero, heroXp: save.heroXp[hero] || 0, diff: save.diff, iron, endless, council: Object.assign({}, save.council)});
+  battle.orders = W;
+  for (const b of document.querySelectorAll('.power[data-power]')) b.hidden = !battle.powers[b.dataset.power];
   if (bonusGold) { battle.gold += bonusGold; bonusGold = 0; }
   view.setBattle(battle);
   show(null); $('hud').hidden = false; mode = 'battle';
   $('b-speed').textContent = '1×'; $('b-speed').classList.remove('on');
   mapFollow = false; mapSheet = actOf(i);
-  closeRing(); cancelAim(); track('level_start', {level: i + 1, diff: iron ? 'iron' : endless ? 'stand' : save.diff, hero});
+  closeRing(); cancelAim(); track('level_start', {level: i + 1, diff: W ? 'weekly' : iron ? 'iron' : endless ? 'stand' : save.diff, hero});
   $('foecard').hidden = true; hudAnims.length = 0;
   $('b-hero').hidden = !battle.hero;
   $('b-skill').hidden = !battle.heroSk;
@@ -535,7 +556,7 @@ function startBattle(i) {
   $('h-lives').parentElement.classList.toggle('iron', iron);
   hintStep = !save.hints.tutorial && i === 0 ? 'build' : null;
   slowmo = 0; routLog.length = 0; routAt = -9; $('vignette').classList.remove('on');
-  setTimeout(() => { if (battle && mode === 'battle' && battle.wave === 0) banner(LEVELS[i].name, endless ? 'Last Stand · ' + (save.stand[LEVELS[i].id] ? 'best ' + save.stand[LEVELS[i].id] + ' waves' : 'how long can you hold?') : `Battle ${i + 1} · ` + (iron ? 'Iron: one life' : DIFF[save.diff].name), '', 2400); }, 250);
+  setTimeout(() => { if (battle && mode === 'battle' && battle.wave === 0) banner(LEVELS[i].name, W ? 'Weekly Orders · ' + W.mods.map(k => WEEKLY.mods[k].name).join(' · ') : endless ? 'Last Stand · ' + (save.stand[LEVELS[i].id] ? 'best ' + save.stand[LEVELS[i].id] + ' waves' : 'how long can you hold?') : `Battle ${i + 1} · ` + (iron ? 'Iron: one life' : DIFF[save.diff].name), '', 2400); }, 250);
   updateHud(true);
 }
 function closeRing() { ui.sel = null; ui.pick = null; ui.rally = false; $('ring').hidden = true; $('tip').hidden = true; }
@@ -658,6 +679,10 @@ function heroButton() {
   toast('Tap where ' + HEROES[h.hero].name.toLowerCase() + ' should go');
 }
 $('b-hero').addEventListener('click', heroButton);
+$('b-weekly').addEventListener('click', () => {
+  if (!standOpen()) { S.play('leak'); toast('Win the Gate of Kings to receive Weekly Orders'); return; }
+  S.play('tap'); const W = weeklyFor(weekNow()); openMuster(W.level, W);
+});
 // Hero skill icons, drawn in the same chunky ink style as the power buttons.
 const SKILL_ICON = {
   slam: '<g stroke="#2b1b14" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M20 5 L32 9 V19 C32 27 26 32 20 35 C14 32 8 27 8 19 V9 Z" fill="#c8402e"/><path d="M20 9 V31 M12 17 H28" stroke="#f0dfb6" stroke-width="3"/><path d="M3 30 l4 -3 M37 30 l-4 -3 M5 36 l5 -1 M35 36 l-5 -1" /></g>',
@@ -687,6 +712,7 @@ function mergeSave(other) {
   for (const k in other.heroXp || {}) save.heroXp[k] = Math.max(save.heroXp[k] || 0, other.heroXp[k]);
   for (const id in other.iron || {}) save.iron[id] = 1;
   for (const id in other.stand || {}) save.stand[id] = Math.max(save.stand[id] || 0, other.stand[id]);
+  const ow = other.weekly || {wk: 0, stars: 0}; if (ow.wk > save.weekly.wk || (ow.wk === save.weekly.wk && ow.stars > save.weekly.stars)) save.weekly = Object.assign({}, ow);
   for (const k of other.seen || []) if (!save.seen.includes(k)) save.seen.push(k);
   if (councilSpent() < Object.values(other.council || {}).reduce((a, r) => a + r * (r + 1) / 2, 0)) save.council = Object.assign({}, other.council);
   if (councilFree() < 0) save.council = {};
@@ -758,7 +784,7 @@ function updateHud(force) {
     sk.classList.toggle('down', dead); sk.classList.toggle('ready', battle.heroSkillReady());
   }
   for (const b of document.querySelectorAll('.power[data-power]')) {
-    const P = battle.powers[b.dataset.power]; const pct = P.cd > 0 ? (P.cd / P.max * 100) : 0;
+    const P = battle.powers[b.dataset.power]; if (!P) continue; const pct = P.cd > 0 ? (P.cd / P.max * 100) : 0;
     b.querySelector('.cd').style.setProperty('--p', pct.toFixed(1) + '%'); b.classList.toggle('ready', P.cd <= 0 && ui.powerAim !== b.dataset.power);
   }
 }
@@ -930,8 +956,33 @@ function endBattle(kind) {
   { const b = battle, mm = Math.floor(b.t / 60), ss = String(Math.floor(b.t % 60)).padStart(2, '0');
     const cell = (v, l) => `<span><b>${v}</b>${l}</span>`;
     $('r-tally').innerHTML = cell(b.kills || 0, 'foes slain') + cell(b.towers.length, 'warbands') + cell(mm + ':' + ss, 'time') +
-      (b.hero ? cell('Lv ' + b.hero.lv, HEROES[b.hero.hero].name.replace('The ', '')) : '') + cell(b.iron ? 'Iron' : b.endless ? 'Last Stand' : DIFF[b.diff].name, b.endless ? 'mode' : 'difficulty'); }
-  if (kind === 'win') {
+      (b.hero ? cell('Lv ' + b.hero.lv, HEROES[b.hero.hero].name.replace('The ', '')) : '') + cell(b.weekly ? 'Weekly' : b.iron ? 'Iron' : b.endless ? 'Last Stand' : DIFF[b.diff].name, b.endless || b.weekly ? 'mode' : 'difficulty'); }
+  if (kind === 'win' && battle.weekly) {
+    S.play('win'); haptic('success');
+    const W = battle.orders, st = battle.stars, wk = save.weekly.wk === W.week ? save.weekly : {wk: W.week, stars: 0};
+    const draws = (wk.stars ? 0 : WEEKLY.draws) + (st === 3 && wk.stars < 3 ? WEEKLY.starDraws : 0);
+    save.weekly = {wk: W.week, stars: Math.max(wk.stars, st)};
+    $('r-title').textContent = 'Orders carried out!';
+    $('r-sub').textContent = `${battle.lives} of ${battle.maxLives} lives left.` + (st < 3 ? ' Three stars this week adds a war chest draw.' : ' New orders arrive on Monday.');
+    $('r-stars').innerHTML = [0, 1, 2].map(i => i < st ? STAR_SVG : STAR_OFF).join('');
+    $('r-stars').querySelectorAll('svg').forEach((s, i) => setTimeout(() => { s.classList.add('in'); if (i < st) S.play('coin'); }, 250 + i * 280));
+    const done = () => {
+      btns.innerHTML = '<button id="r-again">Replay</button><button class="big" id="r-map">Map</button>';
+      $('r-again').onclick = () => { const i = levelIdx; weeklySel = W; musterLevel = i; leaveResult(() => startBattle(i)); };
+      $('r-map').onclick = () => leaveResult(showMap);
+    };
+    if (draws) {
+      save.pendingChest = (save.pendingChest || 0) + draws; persist();
+      $('r-reward').innerHTML = `<div>${CHEST_SVG}<div class="small">${draws} draw${draws > 1 ? 's' : ''} for your orders</div></div>`;
+      btns.innerHTML = '';
+      $('r-reward').querySelector('.chest').addEventListener('click', () => {
+        S.play('chest'); haptic('success');
+        const res = rollDraws(save.pendingChest || draws); save.pendingChest = 0; persist();
+        $('r-reward').innerHTML = showDraws(res); done();
+      });
+    } else done();
+    track('weekly_win', {week: W.week, stars: st});
+  } else if (kind === 'win') {
     S.play('win'); haptic('success');
     const prev = save.stars[L.id] || 0, st = battle.stars; const first = !prev;
     save.stars[L.id] = Math.max(prev, st);
@@ -1000,13 +1051,14 @@ function endBattle(kind) {
     $('r-title').textContent = 'The road has fallen';
     $('r-sub').textContent = `You held ${Math.max(0, battle.wave - 1)} of ${battle.waves} waves. ` + (battle.iron ? 'Iron allows no leaks at all.' : save.diff !== 'casual' && levelIdx > 0 ? 'Try Casual, spend stars at the War Council, or upgrade before the big waves.' : 'Try more longbowmen early, and upgrade before the big waves.');
     $('r-stars').innerHTML = '';
-    const canRevive = !battle.revived && !battle.iron;
+    const canRevive = !battle.revived && !battle.iron && !battle.weekly;
+    if (battle.weekly) $('r-sub').textContent = `You held ${Math.max(0, battle.wave - 1)} of ${battle.waves} waves. Orders allow no rally, but you can try as often as you like this week.`;
     btns.innerHTML = (canRevive ? `<button class="big" id="r-revive">${noAds() ? '' : '<span class="adtag">▶ Ad: </span>'}Rally! +5 lives</button>` : '') + '<button id="r-map">Map</button><button id="r-retry">Try again</button>';
     if (canRevive) $('r-revive').onclick = () => rewarded('revive').then(ok => {
       if (!ok) { toast('No reward this time'); return; }
       reviveBattle();
     });
-    $('r-retry').onclick = () => { const i = levelIdx; leaveResult(() => startBattle(i)); };
+    $('r-retry').onclick = () => { const i = levelIdx, W = battle.orders; if (W) { weeklySel = W; musterLevel = i; } leaveResult(() => startBattle(i)); };
     $('r-map').onclick = () => leaveResult(showMap);
     track('level_lose', {level: L.id, wave: battle.wave});
   }

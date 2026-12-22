@@ -2,7 +2,7 @@
 const {Battle} = require('../game/engine.js');
 const D = require('../game/data.js');
 function play(levelIndex, loadout, opts = {}) {
-  const b = new Battle(levelIndex, {loadout, seed: opts.seed || 7, cardLv: opts.cardLv, hero: opts.hero, heroXp: opts.heroXp, diff: opts.diff, iron: opts.iron, council: opts.council, endless: opts.endless});
+  const b = new Battle(levelIndex, {loadout, seed: opts.seed || 7, cardLv: opts.cardLv, hero: opts.hero, heroXp: opts.heroXp, diff: opts.diff, iron: opts.iron, council: opts.council, endless: opts.endless, mods: opts.mods, weekly: opts.weekly});
   const melee = loadout.filter(w => D.WARBANDS[w].kind === 'melee'), ranged = loadout.filter(w => D.WARBANDS[w].kind !== 'melee'); let rn = 0;
   let n = 0; let t = 0; const dt = 1 / 30;
   const skill = opts.skill ?? 1; // 0 = builds nothing
@@ -25,6 +25,7 @@ function play(levelIndex, loadout, opts = {}) {
       if (skill > 1) {
         const lead = b.enemies.filter(e => e.state !== 'dying').sort((a, c) => c.d - a.d)[0];
         if (lead) { b.usePower('volley', lead.x, lead.y); b.usePower('levy', lead.x, lead.y); }
+        const h = b.hero; if (h && opts.useSkill !== false && b.heroSkillReady() && b.enemies.filter(e => e.state !== 'dying' && Math.hypot(e.x - h.x, e.y - h.y) < 90).length >= 2) b.useHeroSkill();
       }
     }}
     b.step(dt); b.drainEvents(); t += dt;
