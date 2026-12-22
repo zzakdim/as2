@@ -2091,6 +2091,7 @@ window.BobaNative = {
   cloudSave(raw) {
     if (!Save.merge(raw)) return;
     const sv = Save.get();
+    grantTrophy(); Save.write();
     applySkin(sv.skin, false); applyStraw(sv.straw); applyDecor(); syncCoins();
     const shown = SCREENS.find((id) => $(id).classList.contains('show'));
     if (shown) { screenStack.pop(); showScreen(shown); }
@@ -2391,14 +2392,20 @@ function bookServe(drink) {
   const pageDone = page.page !== 'winter' && page.items.every((x) => sv.recipes[x.id]);
   if (pageDone) coins += BobaRecipes.REWARD.page;
   sv.coins += coins; recipeCoins += coins;
-  const full = CAFE_RECIPES.every((x) => sv.recipes[x.id]);
-  if (full && !sv.owned.decor.includes('trophy')) { sv.owned.decor.push('trophy'); sv.placed.push('trophy'); applyDecor(); }
+  const full = grantTrophy();
   Save.write(); syncCoins();
   track('recipe_new', { id: r.id, total: recipeCount(), page: pageDone ? page.page : null });
   // Endless has no win card: say it as it happens. Elsewhere the win card lists the level's new recipes.
   if (level && level.endless) toast(`📖 New recipe: ${r.name}! +${coins}`, 2400);
   if (full) later(() => toast('🏆 Recipe book complete! The head brewer trophy is in your café.', 4000), 1500);
   else if (pageDone && level && level.endless) later(() => toast(`📖 ${FLAVORS[page.page].name} page complete! +${BobaRecipes.REWARD.page}`, 3000), 2600);
+}
+// The trophy comes with a full café book, however it got full (a brew here, or a merge from another device).
+// Returns true when the book is full. The caller saves.
+function grantTrophy() {
+  const sv = Save.get(), full = CAFE_RECIPES.every((x) => sv.recipes[x.id]);
+  if (full && !sv.owned.decor.includes('trophy')) { sv.owned.decor.push('trophy'); sv.placed.push('trophy'); applyDecor(); }
+  return full;
 }
 const flavourFan = (f) => REGULARS.find((r) => r.fav === f);
 let bookTab = 'guests';

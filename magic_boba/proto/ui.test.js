@@ -594,6 +594,14 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       assert.deepStrictEqual(await r.evaluate(() => [Save.get().recipes, Save.get().recipesSeen]), [{ 'classic:T': 3 }, 1]);
       await r.evaluate(() => Save.merge({ v: 1, wins: 0, recipes: { 'classic:T': 1, 'fizz:B': 2 } }));
       assert.deepStrictEqual(await r.evaluate(() => Save.get().recipes), { 'classic:T': 3, 'fizz:B': 2 });
+      // two half books that make a whole one between them bring the trophy
+      const half = await r.evaluate(() => {
+        const ids = BobaRecipes.ALL.filter((x) => !x.winter).map((x) => x.id);
+        const sv = Save.get(); sv.recipes = Object.fromEntries(ids.slice(0, 18).map((k) => [k, 1])); sv.owned.decor = sv.owned.decor.filter((d) => d !== 'trophy'); Save.write();
+        BobaNative.cloudSave({ v: 1, wins: 0, recipes: Object.fromEntries(ids.slice(18).map((k) => [k, 1])) });
+        return [Object.keys(Save.get().recipes).length, Save.get().owned.decor.includes('trophy')];
+      });
+      assert.deepStrictEqual(half, [36, true]);
     });
     assert.deepStrictEqual(r.errors, []);
     await r.context().close();
