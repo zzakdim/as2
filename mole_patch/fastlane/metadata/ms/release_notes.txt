@@ -1,7 +1,4 @@
 Baharu dalam Mole Patch:
 
-• 50 tahap baharu dalam tiga taman baharu, sehingga 10×10
-• Rupa asal kembali; rupa taman masih ada dalam Tetapan
-• Jemput rakan dengan satu ketikan
-• Tikus Mondok Salji: apabila rakan menyertai dengan kod anda, kamu berdua mendapat tikus mondok musim sejuk yang comel
-• Lihat kedudukan anda: "Anda dalam X% pemain teratas!" Secara peribadi, tanpa papan pendahulu awam
+• Topi tikus mondok: selesaikan semua tahap dalam taman untuk dapatkan topinya, sembilan untuk dikumpul
+• Buang Iklan: sekali bayar, iklan antara tahap hilang dan petunjuk tambahan percuma

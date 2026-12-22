@@ -1,7 +1,4 @@
 Nowości w Mole Patch:
 
-• 50 nowych poziomów w trzech nowych ogrodach, aż do 10×10
-• Wraca oryginalny wygląd; wygląd ogrodu nadal jest w Ustawieniach
-• Zaproś znajomego jednym dotknięciem
-• Śnieżny Kret: gdy znajomy dołączy z Twoim kodem, oboje dostaniecie przytulnego zimowego kreta
-• Sprawdź, jak Ci idzie: „Jesteś w czołowych X% graczy!” Prywatnie, bez publicznego rankingu
+• Kapelusze kreta: ukończ wszystkie poziomy w ogrodzie i zdobądź jego kapelusz, dziewięć do zebrania
+• Usuń reklamy: jeden zakup wyłącza reklamy między poziomami, a dodatkowe podpowiedzi są darmowe
