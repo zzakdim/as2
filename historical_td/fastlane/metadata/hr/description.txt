@@ -1,8 +1,8 @@
 Muster je besplatna tower defense igra u klasičnom stilu, s cijelom kampanjom. Gradi vojarne uz cestu, skupljaj družine iz povijesti, pošalji junaka gdje je borba najžešća i obrani gradska vrata.
 
-• 12 bitaka u dva čina: bez energije, bez mjerača vremena, bez plaćenih razina
+• 18 bitaka u tri čina: bez energije, bez mjerača vremena, bez plaćenih razina
 • 15 družina: vitezovi, samuraji, rimska legija, vikinzi, strijelci i drugi
-• 3 junaka koji jačaju iz bitke u bitku
+• 4 junaka koji jačaju iz bitke u bitku
 • Ništa za kupiti: junake i družine osvajaš igranjem, bez dragulja i pay-to-win
 • Oglasi samo između bitaka; jedna kupnja ih uklanja
 • Radi offline, bez Wi-Fija i bez računa

@@ -1,8 +1,8 @@
 Muster is een gratis tower defense in klassieke stijl, met de volledige campagne erbij. Bouw kazernes langs de weg, verzamel legerbenden uit de geschiedenis, stuur je held naar het heetst van de strijd en houd de stadspoort.
 
-• 12 veldslagen in twee bedrijven: geen energie, geen timers, geen betaalde levels
+• 18 veldslagen in drie bedrijven: geen energie, geen timers, geen betaalde levels
 • 15 legerbenden: ridders, samoerai, Romeins legioen, vikingen, boogschutters en meer
-• 3 helden die na elke veldslag sterker worden
+• 4 helden die na elke veldslag sterker worden
 • Niets te koop: helden en legerbenden verdien je door te spelen, zonder edelstenen of pay-to-win
 • Advertenties alleen tussen veldslagen; één aankoop haalt ze weg
 • Speelt offline, zonder wifi en zonder account

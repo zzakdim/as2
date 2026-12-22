@@ -1,8 +1,8 @@
 Muster là game thủ thành (tower defense) miễn phí theo phong cách cổ điển, có trọn bộ chiến dịch. Xây doanh trại dọc đường, tập hợp các đạo quân trong lịch sử, đưa anh hùng tới nơi trận chiến ác liệt nhất và giữ vững cổng thành.
 
-• 12 trận trong hai hồi: không thể lực, không hẹn giờ, không màn trả phí
+• 18 trận trong ba hồi: không thể lực, không hẹn giờ, không màn trả phí
 • 15 đạo quân: hiệp sĩ, samurai, quân đoàn La Mã, viking, cung thủ và hơn nữa
-• 3 anh hùng mạnh lên sau mỗi trận
+• 4 anh hùng mạnh lên sau mỗi trận
 • Không có gì phải mua: anh hùng và đạo quân đều nhận được khi chơi, không kim cương, không trả tiền để thắng
 • Quảng cáo chỉ giữa các trận; một lần mua là tắt hẳn
 • Chơi offline, không cần Wi-Fi hay tài khoản

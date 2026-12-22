@@ -1,8 +1,8 @@
 Muster é um tower defense grátis no estilo clássico, com a campanha inteira incluída. Constrói quartéis na estrada, reúne tropas da história, envia o teu herói para onde a luta é mais dura e defende o portão da cidade.
 
-• 12 batalhas em dois atos: sem energia, sem temporizadores, sem níveis pagos
+• 18 batalhas em três atos: sem energia, sem temporizadores, sem níveis pagos
 • 15 tropas: cavaleiros, samurais, legião romana, vikings, arqueiros e mais
-• 3 heróis que sobem de nível batalha após batalha
+• 4 heróis que sobem de nível batalha após batalha
 • Nada para comprar: heróis e tropas ganham-se a jogar, sem gemas e sem pay-to-win
 • Anúncios só entre batalhas; uma única compra remove-os
 • Joga-se offline, sem Wi-Fi e sem conta
