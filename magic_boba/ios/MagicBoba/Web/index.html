@@ -113,8 +113,8 @@
     --font-display: "Baloo 2", "Fredoka", ui-rounded, system-ui, sans-serif;
     --font-body: "Baloo 2", "Fredoka", ui-rounded, system-ui, sans-serif;
     --cup-w: 58px; --cup-unit: 33px; --cup-radius: 4px 4px 20px 20px;
-    --cup-bg: rgba(255,255,255,.55); --cup-edge: #ffffff; --cup-border: 3px;
-    --cup-rim: inset 0 4px 0 #ffffff, 0 4px 14px rgba(255,140,170,.25);
+    --cup-bg: rgba(255,255,255,.55); --cup-edge: #f4b8cb; /* a rose outline: plain white vanished on the pink shelf (empty cups) */ --cup-border: 3px;
+    --cup-rim: inset 0 4px 0 #ffffff, 0 0 0 1px rgba(214,110,150,.35), 0 4px 14px rgba(255,140,170,.3);
     --gloss: linear-gradient(90deg, rgba(255,255,255,.35) 0 10%, transparent 30% 74%, rgba(160,80,110,.10));
     --shelf: linear-gradient(180deg, #ffd1de, #f7aec4); --shelf-h: 10px; --shelf-shadow: 0 5px 10px rgba(240,120,160,.25);
     --contact: rgba(214,110,150,.35);
@@ -2880,7 +2880,7 @@ function balanceRows() {
   }
   // Shrink to fit busy levels, but not below a comfortable tap size: beyond that the shelf scrolls
   // (the buttons stay pinned at the bottom).
-  const MIN_SCALE = 0.8;
+  const MIN_SCALE = 0.62; // cups stay about 50px wide (a comfortable tap) even on a 320pt screen
   if (best.scale < MIN_SCALE) {
     const perRowFit = Math.max(1, Math.floor((W + 22) / (w0 * MIN_SCALE + 22)));
     const rowsFit = Math.ceil(n / perRowFit);
