@@ -1048,6 +1048,10 @@ $('stuckUndo').addEventListener('click', () => { sheet('stuckBg', false); Game.r
 $('stuckTray').addEventListener('click', () => { sheet('stuckBg', false); Game.extraTray(); });
 $('stuckRestart').addEventListener('click', () => { sheet('stuckBg', false); Game.restart(); });
 window.addEventListener('resize', () => { if (Game.level && $('game').classList.contains('show')) { Game.layout(); for (const el of Game.els.values()) { el.style.transition = 'none'; } Game.render(); requestAnimationFrame(() => { for (const el of Game.els.values()) el.style.transition = ''; }); } });
+// Also re-measure when the board changes size without a window resize: on a fresh install in the iOS app
+// the first level is laid out before the web view has its final size, which left Undo, Hint and the deck
+// below the bottom of the screen.
+if (window.ResizeObserver) { let lastW = 0, lastH = 0; new ResizeObserver(() => { const T = $('table'); if (T.clientWidth === lastW && T.clientHeight === lastH) return; lastW = T.clientWidth; lastH = T.clientHeight; window.dispatchEvent(new Event('resize')); }).observe($('table')); }
 $('ver').textContent = window.__KINDRED_VERSION__ ? 'v' + window.__KINDRED_VERSION__ : '';
 
 syncSettings();
