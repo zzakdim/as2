@@ -63,6 +63,8 @@ const SFX = {
   tell: t => { for (let i = 0; i < 2; i++) tone(t + i * 0.2, 196, 0.18, 0.28, 'sawtooth', fx, 233); },
   gust: t => { hiss(t, 1.3, 0.35, 900, 0.6, fx); },
   mud: t => { hiss(t, 0.5, 0.4, 260, 0.7, fx, 'lowpass'); tone(t, 110, 0.4, 0.3, 'sine', fx, 45); },
+  throw: t => { hiss(t, 0.16, 0.12, 900, 1, fx); tone(t, 260, 0.3, 0.14, 'triangle', fx, 620); },
+  soak: t => { hiss(t, 0.4, 0.4, 1100, 0.6, fx); hiss(t, 0.12, 0.3, 380, 0.7, fx, 'lowpass'); tone(t, 420, 0.18, 0.14, 'sine', fx, 120); },
   zap: t => { hiss(t, 0.12, 0.3, 3800, 1, fx); tone(t, 1400, 0.12, 0.12, 'sawtooth', fx, 180); },
   gull: t => { for (let i = 0; i < 3; i++) tone(t + i * 0.17, 1500 - i * 90, 0.14, 0.1, 'sawtooth', fx, 950); },
   snatch: t => { hiss(t, 0.18, 0.25, 2200, 1, fx); tone(t, 900, 0.25, 0.12, 'triangle', fx, 1700); },

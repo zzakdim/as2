@@ -12,6 +12,7 @@ const CHARMS = {
   sale:    { tier: 1, max: 3, pic: 'icon:pockets', name: 'Beach Sale',    text: 'Creatures cost 10% less.' },
   drum:    { tier: 1, max: 3, pic: 'icon:drum',    name: 'Loud Drum',     text: 'Creatures are ready again 20% sooner.' },
   spout:   { tier: 1, max: 3, pic: 'icon:spout',   name: 'Strong Spout',  text: 'The castle sprays 10 harder and reaches further.' },
+  pail:    { tier: 1, max: 3, pic: 'icon:mend',    name: 'Bigger Bucket', text: 'The bucket soaks a wider circle and hits 35% harder.' },
   buddy:   { tier: 2, max: 1, pic: 'unit:nipper',  name: 'Buddy System',  text: 'Every Nipper brings a free friend.' },
   twin:    { tier: 2, max: 1, pic: 'unit:squirt',  name: 'Double Spit',   text: 'Squirts and Pelicans fire two shots at a time.' },
   thorns:  { tier: 2, max: 2, pic: 'unit:urchin',  name: 'Spiky Coats',   text: 'Anything that bites these creatures takes 6 damage back.' },
@@ -22,6 +23,8 @@ const CHARMS = {
   gasp:    { tier: 2, max: 2, pic: 'unit:bare',    name: 'Last Laugh',    text: 'Creatures burst when they fall and hurt enemies around them.' },
   barrel:  { tier: 2, max: 1, pic: 'icon:castle',  name: 'Double Barrel', text: 'The castle sprays two enemies at once.' },
   glass:   { tier: 2, max: 1, pic: 'unit:oldclaw', name: 'Glass Claws',   text: 'Hit 50% harder, with 25% less health.' },
+  brigade: { tier: 2, max: 1, pic: 'icon:mend',    name: 'Bucket Brigade', text: 'The bucket is ready again in half the time.' },
+  ice:     { tier: 3, max: 1, pic: 'bit:drop',     name: 'Ice Bucket',    text: 'Whoever the bucket soaks crawls for 4 seconds, and it hits 50% harder.' },
   king:    { tier: 3, max: 1, pic: 'icon:crown',   name: 'Crab King',     text: 'Every fourth creature sent is a giant.' },
   never:   { tier: 3, max: 1, pic: 'unit:hermit',  name: 'Never Say Die', text: 'Half of the fallen come back as Bare Hermits.' },
   bolt:    { tier: 3, max: 1, pic: 'icon:wave',    name: 'Lightning Tide', text: 'High water shocks every enemy standing in it.' },
@@ -49,6 +52,11 @@ const BOSSES = [
   { kind: 'gale',  name: 'Auntie Gale',   deck: 4, buffs: ['feet', 'drum'] }
 ];
 
+/* What a tougher opponent pays when beaten. */
+const PRIZES = { storm: 'a storm charm', unit: 'a second creature pick', mend: 'most of your castle mended' };
+/* Runs are livelier than ordinary matches: both sides earn this much faster. */
+const PACE = 1.25;
+
 function make(S) {
   const U = S.UNITS, DT = S.DT, all = S.GROW.flatMap(g => g.pick).concat('squirt');
   const has = (s, side, id) => (s.run ? s.run.mods[side][id] || 0 : 0);
@@ -56,14 +64,14 @@ function make(S) {
 
   function create(seed) {
     const s = S.create(seed);
-    s.run = { level: 1, phase: 'pick', picks: ['unit'], offer: null, rerolls: 2, chest: false, foe: null, mods: [{}, {}], ranks: [{ nipper: 1 }, {}], hand: ['nipper'], hp: 620, max: 620, tier: 0, time: 0, kills: 0, sent: [0, 0], cannon: [8, 8], gulls: [] };
-    s.run.foe = opponent(s, 1); setup(s); deal(s); return s;
+    s.run = { level: 1, phase: 'pick', picks: ['unit', 'charm'], offer: null, rerolls: 2, chest: false, foe: null, mods: [{}, {}], ranks: [{ nipper: 1 }, {}], hand: ['nipper'], hp: 620, max: 620, tier: 0, time: 0, kills: 0, sent: [0, 0], cannon: [8, 8], gulls: [] };
+    s.run.rivals = [opponent(s, 1)]; s.run.path = 0; s.run.foe = s.run.rivals[0]; setup(s); deal(s); return s;
   }
   /* ---------- the next opponent: a deck, some charms, a beach, and every fourth one a boss ---------- */
-  function opponent(s, level) {
-    const boss = level % BOSS_EVERY === 0 ? BOSSES[(level / BOSS_EVERY - 1) % 3] : null, last = s.run.foe;
+  function opponent(s, level, hard) {
+    const boss = level % BOSS_EVERY === 0 ? BOSSES[(level / BOSS_EVERY - 1) % 3] : null, last = hard || s.run.foe;
     const deck = boss ? DECKS[boss.deck] : any(s, DECKS.filter(d => !last || d.word !== last.style)), skill = Math.min(1, 0.15 + level / 11);
-    const mods = {}, want = Math.floor(level / 2) + (level > 4 && boss ? 1 : 0), give = id => { mods[id] = (mods[id] || 0) + 1; };
+    const mods = {}, want = Math.floor(level / 2) + (level > 4 && boss ? 1 : 0) + (hard ? 2 : 0), give = id => { mods[id] = (mods[id] || 0) + 1; };
     if (boss) boss.buffs.forEach(give);
     const open = level < 6 ? 2 : 3;                              // storm charms only turn up later
     for (let i = boss ? 2 : 0; i < want; i++) {
@@ -73,8 +81,8 @@ function make(S) {
     const hand = deck.cards.slice(0, Math.min(HAND, 2 + Math.floor(level / 3))), ranks = {}; hand.forEach(k => { ranks[k] = 1; });
     for (let i = 0; i < Math.floor((level - 2) / 2); i++) { const l = hand.filter(k => ranks[k] < RANKS); if (l.length) ranks[any(s, l)]++; }
     const twist = !boss && level > 1 && S.rnd(s) < 0.65 ? any(s, S.TWISTS.filter(t => !last || t.id !== last.twist)).id : null;
-    return { name: boss ? boss.name : handle(() => S.rnd(s)), boss: boss && boss.kind, style: deck.word, face: boss ? 'b' + boss.kind : deck.face, hand, ranks, mods, twist, night: S.rnd(s) < 0.2,
-      hp: Math.round((250 + level * 42) * (boss && level > 4 ? 1.2 : 1) * (mods.golden ? 0.75 : 1)), mult: +Math.min(2.2, 0.5 + level * 0.05).toFixed(2), grit: +(1 + Math.pow(Math.max(0, level - 3), 1.6) * 0.026).toFixed(3),
+    return { prize: hard ? any(s, Object.keys(PRIZES)) : null, name: boss ? boss.name : handle(() => S.rnd(s)), boss: boss && boss.kind, style: deck.word, face: boss ? 'b' + boss.kind : deck.face, hand, ranks, mods, twist, night: S.rnd(s) < 0.2,
+      hp: Math.round((250 + level * 42) * (boss && level > 8 ? 1.2 : hard ? 1.2 : 1) * (mods.golden ? 0.75 : 1)), mult: +Math.min(2.2, 0.5 + level * 0.05 + (hard ? 0.06 : 0)).toFixed(2), grit: +(1 + Math.pow(Math.max(0, level - 3), 1.6) * 0.03).toFixed(3),
       think: +(2 - skill * 1.45).toFixed(2), smart: +skill.toFixed(2), greed: deck.greed };
   }
   /* Clears the sand and puts both sides back at their castles. The run itself carries on. */
@@ -83,14 +91,16 @@ function make(S) {
     if (has(s, 0, 'flood') || has(s, 1, 'flood')) rules.low = rules.first = 12;
     delete s.boss; Object.assign(s, S.create(s.rng, { rules, boss: f.boss, mult1: f.mult }));
     const [p, q] = s.sides; r.mods[1] = f.mods; r.ranks[1] = f.ranks;
-    p.hand = r.hand.slice(); p.tier = r.tier; p.hp = r.hp; p.max = r.max; q.hand = f.hand.slice(); q.tier = Math.min(3, Math.floor(r.level / 3)); q.hp = q.max = f.hp;
+    p.shells = q.shells = Math.max(p.shells, 85); p.hand = r.hand.slice(); p.tier = r.tier; p.hp = r.hp; p.max = r.max; q.hand = f.hand.slice(); q.tier = Math.min(3, Math.floor(r.level / 3)); q.hp = q.max = f.hp;
     r.chest = false; r.sent = [0, 0]; r.cannon = [8, 8]; r.gulls = [0, 1].map(() => ({ wait: 9, hover: 0, x: 0, y: 0, to: 0 }));
   }
+  /* Between bosses there are two opponents to choose from: the second is tougher and pays a prize. */
+  function path(s, i) { const r = s.run; if (r.phase !== 'vs' || !r.rivals[i]) return false; r.path = i; r.foe = r.rivals[i]; setup(s); return true; }
   /* Call once a level is won and its castle has finished falling. */
   function advance(s) {
-    const r = s.run; if (!s.over || s.over.winner !== 0) return false; const p = s.sides[0], boss = r.foe.boss;
-    r.time += s.t; r.max = p.max; if (boss) { r.max += 80; r.tier = Math.min(3, r.tier + 1); r.rerolls++; } r.hp = Math.min(r.max, Math.round(Math.max(1, p.hp) + r.max * (boss ? 0.6 : 0.35)));
-    r.level++; r.foe = opponent(s, r.level); r.picks = ['unit', boss ? 'storm' : 'charm']; setup(s); deal(s); return true;
+    const r = s.run; if (!s.over || s.over.winner !== 0) return false; const p = s.sides[0], boss = r.foe.boss, prize = r.foe.prize;
+    r.time += s.t; r.max = p.max; if (boss) { r.max += 80; r.tier = Math.min(3, r.tier + 1); r.rerolls++; } r.hp = Math.min(r.max, Math.round(Math.max(1, p.hp) + r.max * (boss ? 0.6 : prize === 'mend' ? 0.85 : 0.35)));
+    r.level++; r.foe = opponent(s, r.level); r.rivals = r.foe.boss ? [r.foe] : [r.foe, opponent(s, r.level, r.foe)]; r.path = 0; r.picks = ['unit', boss ? 'storm' : 'charm']; if (prize === 'storm' || prize === 'unit') r.picks.push(prize); setup(s); deal(s); return true;
   }
   const ready = s => { if (s.run.phase !== 'vs') return false; s.run.phase = 'fight'; return true; };
   /* ---------- picks ---------- */
@@ -99,7 +109,7 @@ function make(S) {
     for (; r.picks.length && !cards.length; cards.length || r.picks.shift()) {
       kind = r.picks[0];
       if (kind === 'unit') {
-        const own = r.hand.filter(k => r.ranks[0][k] < RANKS), fresh = r.hand.length < HAND ? all.filter(k => !r.hand.includes(k) && (r.level > 1 || (k !== 'star' && U[k].cost < 100))) : [];
+        const own = r.level === 1 && r.hand.length < 2 ? [] : r.hand.filter(k => r.ranks[0][k] < RANKS), fresh = r.hand.length < HAND ? all.filter(k => !r.hand.includes(k) && (r.level > 1 || (k !== 'star' && U[k].cost < 100))) : [];
         while (cards.length < 3 && own.length + fresh.length) { const list = fresh.length && (!own.length || S.rnd(s) < 0.65) ? fresh : own; cards.push(list.splice(Math.floor(S.rnd(s) * list.length), 1)[0]); }
       } else {
         tier = kind === 'storm' ? 3 : S.rnd(s) < 0.28 + r.level * 0.02 ? 2 : 1;
@@ -139,7 +149,8 @@ function make(S) {
     if (has(s, i, 'buddy') && u.type === 'nipper') outfit(s, S.add(s, i, 'nipper', u.x > S.LANE.cx ? u.x - 14 : u.x + 14, u.y + S.home(i) * 4));
   }
   const costMult = (s, i) => Math.pow(0.9, has(s, i, 'sale')) * (has(s, i, 'giants') ? 1.15 : 1);
-  const income = (s, i) => (S.INCOME.base + S.INCOME.tier * s.sides[i].tier + has(s, i, 'magnet')) * (has(s, i, 'golden') ? 1.7 : 1);
+  const income = (s, i) => (S.INCOME.base + S.INCOME.tier * s.sides[i].tier + has(s, i, 'magnet')) * (has(s, i, 'golden') ? 1.7 : 1) * PACE;
+  const bucket = (s, i) => ({ dmg: (1 + s.run.level * 0.06) * (1 + has(s, i, 'pail') * 0.35) * (has(s, i, 'ice') ? 1.5 : 1), r: 1 + has(s, i, 'pail') * 0.18, cd: has(s, i, 'brigade') ? 0.5 : 1, chill: has(s, i, 'ice') ? 4 : 0 });
   const tideOf = (s, u) => { const t = U[u.type].tide; return t !== 'swept' ? t : has(s, u.side, 'legs') ? 'swims' : has(s, u.side, 'flood') ? 'holds' : t; };
 
   /* ---------- charms that act by themselves ---------- */
@@ -168,7 +179,7 @@ function make(S) {
   /* Levels first, then the quicker run. One number, so runs sort simply. */
   const beaten = s => s.run.level - (s.over && s.over.winner === 0 ? 0 : 1);
   const score = s => beaten(s) * 10000 + Math.max(0, 9999 - Math.floor(s.run.time + s.t));
-  return { CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, tideOf, step, onHigh, onPick, onDeath, score, beaten };
+  return { PRIZES, path, CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, bucket, tideOf, step, onHigh, onPick, onDeath, score, beaten };
 }
 
 /* ---------- quick match players ----------
@@ -190,6 +201,6 @@ function player(rand, avoid) {
   const st = STYLES[Math.floor(rand() * STYLES.length)];
   return { id: 'bot', name, style: st.word, face: st.face, level, mult: +(0.68 + level * 0.46).toFixed(2), think: +(2 - level * 1.45).toFixed(2), smart: +Math.min(1, level * 1.15).toFixed(2), greed: st.greed, picks: st.picks };
 }
-root.Run = { CHARMS, TIERS, DECKS, make, handle, player, STYLES };
+root.Run = { PRIZES, CHARMS, TIERS, DECKS, make, handle, player, STYLES };
 if (typeof module !== 'undefined') module.exports = root.Run;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -19,7 +19,7 @@ test('a run repeats from its seed, also through a save', () => {
 });
 test('a run opens with a pick, then shows the opponent, and the beach waits for both', () => {
   const s = R.create(3); assert.equal(s.run.phase, 'pick'); assert.equal(s.run.offer.cards.length, 3); S.step(s); assert.equal(s.t, 0);
-  assert.ok(R.reroll(s)); assert.equal(s.run.rerolls, 1); R.choose(s, 1); assert.equal(s.run.phase, 'vs'); S.step(s); assert.equal(s.t, 0); assert.ok(R.ready(s)); S.step(s); assert.ok(s.t > 0);
+  assert.ok(R.reroll(s)); assert.equal(s.run.rerolls, 1); R.choose(s, 1); assert.equal(s.run.hand.length, 2); assert.equal(s.run.offer.kind, 'charm'); R.choose(s, 0); assert.equal(s.run.phase, 'vs'); S.step(s); assert.equal(s.t, 0); assert.ok(R.ready(s)); S.step(s); assert.ok(s.t > 0);
 });
 test('winning moves on to a harder, different opponent and keeps castle damage', () => {
   const s = fight(); s.sides[0].hp = 100; const old = s.run.foe; beat(s);
@@ -40,7 +40,7 @@ test('picks never offer what is full, and a very long run still deals', () => {
   assert.ok(s.run.hand.length === 5);
 });
 test('one charm a level can be bought mid-fight, and the fight resumes', () => {
-  const s = fight(); assert.ok(!R.chest(s) || s.sides[0].shells >= 60); s.sides[0].shells = 200; const u = put(s, 0, 'nipper', 90, 200); assert.ok(R.chest(s)); assert.equal(s.sides[0].shells, 140); assert.equal(s.run.phase, 'pick'); R.choose(s, 0);
+  const s = fight(); s.sides[0].shells = 59; assert.ok(!R.chest(s)); s.sides[0].shells = 200; const u = put(s, 0, 'nipper', 90, 200); assert.ok(R.chest(s)); assert.equal(s.sides[0].shells, 140); assert.equal(s.run.phase, 'pick'); R.choose(s, 0);
   assert.equal(s.run.phase, 'fight'); assert.ok(s.units.includes(u)); s.sides[0].shells = 500; assert.ok(!R.chest(s));
 });
 test('charms work for whichever side owns them', () => {
@@ -57,6 +57,15 @@ test('legs swim, flood holds, and never-say-die returns only once', () => {
   let s = fight({ legs: 1 }); let u = put(s, 0, 'nipper', 90, 170); s.tide.phase = 'hold'; s.tide.left = 5; s.tide.reach = s.tide.level = 60; secs(s, 1); assert.equal(u.st, 'swim');
   s = fight({ flood: 1 }); u = put(s, 0, 'nipper', 90, 170); s.tide.phase = 'hold'; s.tide.left = 5; s.tide.reach = s.tide.level = 60; secs(s, 1); assert.notEqual(u.st, 'swept');
   s = fight({ never: 1 }); let back = 0; for (let i = 0; i < 60; i++) { const v = put(s, 0, 'nipper', 90, 200); if (R.onDeath(s, v)) { back++; assert.equal(v.type, 'bare'); assert.ok(!R.onDeath(s, v)); } } assert.ok(back > 15 && back < 45);
+});
+test('between bosses you choose an ordinary opponent or a tougher one with a prize', () => {
+  for (let seed = 1; seed < 30; seed++) { const s = fight({}, {}, seed); beat(s); while (s.run.phase === 'pick') R.choose(s, 0);
+    const [easy, hard] = s.run.rivals; assert.ok(hard.hp > easy.hp && !easy.prize && Run.PRIZES[hard.prize]); assert.ok(R.path(s, 1)); assert.equal(s.sides[1].hp, hard.hp); assert.equal(s.run.foe, hard); assert.ok(R.path(s, 0) && R.path(s, 1));
+    R.ready(s); assert.ok(!R.path(s, 0)); s.sides[0].hp = 100; const max = s.sides[0].max; beat(s); if (hard.prize === 'mend') assert.ok(s.sides[0].hp > max * 0.85); else assert.equal(s.run.picks[2], hard.prize); }
+  const s = fight(); beat(s); while (s.run.phase === 'pick') R.choose(s, 0); R.ready(s); beat(s); while (s.run.phase === 'pick') R.choose(s, 0); R.ready(s); beat(s); assert.equal(s.run.rivals.length, 1); assert.ok(s.run.foe.boss);
+});
+test('bucket charms widen, quicken and chill', () => {
+  for (const side of [0, 1]) { const mods = m => (side ? [{}, m] : [m, {}]), s = fight(...mods({ brigade: 1, ice: 1, pail: 1 })), u = put(s, 1 - side, 'turtle', 90, 140), before = u.hp; s.sides[side].bucket = 0; assert.ok(S.splash(s, side, 90, 140)); assert.equal(s.sides[side].bucket, S.BUCKET.cd / 2); secs(s, 1); assert.ok(before - u.hp > S.BUCKET.dmg * 1.9); assert.ok(u.chill > 2.5); }
 });
 test('score ranks levels first, then the quicker run', () => {
   const s = fight(); s.t = 100; const slow = R.score(s); s.t = 50; assert.ok(R.score(s) > slow); s.run.level = 2; s.t = 9e5; assert.ok(R.score(s) > slow);

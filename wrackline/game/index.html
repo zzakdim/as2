@@ -16,6 +16,7 @@
   <div id="stage"><canvas id="sea" role="img" aria-label="The beach between two sandcastles"></canvas>
     <button id="pauseB" class="chip" aria-label="Pause"><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path d="M1 1h2v6H1zM5 1h2v6H5z"/></svg></button>
     <button id="speedB" class="chip">1x</button>
+    <button id="pailB" class="chip" aria-label="Throw the bucket at the nearest crowd"><i></i><span></span></button>
     <div id="bubble" role="status"></div>
   </div>
   <footer id="dock">
@@ -36,7 +37,7 @@
   <section id="runS" class="sheet" hidden><header><button class="btn home">Back</button><b>Tide Run</b><span id="runB"></span></header><div id="runM"><p>Beat a castle, pick an upgrade, meet the next opponent. Every one has its own creatures and charms, and your castle's damage follows you.</p>
     <button class="btn main" id="runGo"></button><button class="btn" id="runNew">Start a new run</button><div id="nick"><span>Playing as <b id="nickN"></b></span><button class="btn" id="nickB">New name</button></div><h2 id="brdT">Leaderboard</h2><p id="brdP"></p><ol id="brd"></ol></div></section>
   <section id="take" class="veil" hidden><div class="panel"><h2 id="tkT"></h2><p id="tkP"></p><div id="tkC" class="three"></div><button class="btn" id="tkR"></button></div></section>
-  <section id="vs" class="veil" hidden><div class="panel"><h2 id="vsT"></h2><div id="vsF" class="foeCard"></div><div id="vsH" class="deck"></div><div id="vsC" class="charms"></div><p id="vsW"></p><div id="vsY"><span>Your castle</span><div class="hp"><i></i></div><b></b></div><button class="btn main" id="vsGo">Fight</button><button class="btn" id="vsNo">Save and leave</button></div></section>
+  <section id="vs" class="veil" hidden><div class="panel"><h2 id="vsT"></h2><div id="vsP" class="two"></div><div id="vsF" class="foeCard"></div><div id="vsH" class="deck"></div><div id="vsC" class="charms"></div><p id="vsW"></p><div id="vsY"><span>Your castle</span><div class="hp"><i></i></div><b></b></div><button class="btn main" id="vsGo">Fight</button><button class="btn" id="vsNo">Save and leave</button></div></section>
   <section id="coast" class="sheet" hidden><header><button class="btn home">Back</button><b>The coast</b><span id="total"></span></header><div id="mapS"><div id="mapW"><canvas id="map" aria-hidden="true"></canvas><div id="nodes"></div></div></div></section>
   <section id="book" class="sheet" hidden><header><button class="btn home">Back</button><b>Creatures</b><button class="btn" id="help">Replay tips</button></header><div id="list"></div></section>
   <section id="keeps" class="sheet" hidden><header><button class="btn home">Back</button><b>Keepsakes</b><span id="keepT"></span></header><div id="shelves"></div></section>

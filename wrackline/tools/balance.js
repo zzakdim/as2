@@ -11,7 +11,11 @@ function tapper(s, m) {
   if (p.tier < 3 && S.count(s, 0) > 5 && p.shells > S.growCost(s, 0) * 0.5) return;
   const ok = p.hand.filter(k => !S.whyNot(s, 0, k)); if (ok.length) S.send(s, 0, S.rnd(s) < 0.5 ? ok[ok.length - 1] : ok[0]);
 }
-const move = (s, side, b) => (b.tap ? tapper(s, b) : S.think(s, side, b));
+/* People throw the bucket a little late and a little wide. */
+function toss(s) {
+  if (s.sides[0].bucket > -1.5) return; const foes = s.units.filter(u => u.side && u.type !== 'breakwater'); if (foes.length < 2) return; const u = foes[Math.floor(S.rnd(s) * foes.length)]; S.splash(s, 0, u.x + (S.rnd(s) - 0.5) * 30, u.y + (S.rnd(s) - 0.2) * 24);
+}
+const move = (s, side, b) => { if (b.tap || !b.smart) toss(s); if (b.tap) tapper(s, b); else S.think(s, side, b); };
 function play(seed, a, b, opt) {
   const s = S.create(seed, opt); let guard = 30 * 900;
   while (!s.over && guard--) { if (seed % 2) { move(s, 0, a); S.think(s, 1, b); } else { S.think(s, 1, b); move(s, 0, a); } S.step(s); s.ev.length = 0; }

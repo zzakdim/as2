@@ -9,6 +9,7 @@ What makes it its own game:
   Small creatures get dragged home, heavy ones hold, eels speed up, pelicans fly over.
 - **The wrack line.** The ebb leaves shells on the sand, and whoever walks over them gets paid.
 - **The Breakwater.** A driftwood wall that keeps the creatures behind it safe from the water.
+- **The bucket.** Tap the beach to lob water at a spot every ten seconds. It lands late, so aim ahead of a crowd. Rivals throw one too.
 - **Castle growth is a choice.** Three growths, each offering two or three creatures.
 - **King tides** from about three minutes in batter both castles, so no match drags on.
 
@@ -28,8 +29,8 @@ Cockle Flats, Quick Waters and Riptide Narrows unlock Hermit, Starfish and Old S
 
 A roguelite climb (`game/run.js`). Beat an opponent's castle, pick a creature or a rank-up and then a charm, meet the next opponent. The run ends when your castle falls.
 
-- **Opponents** are generated per level: one of seven decks, creature ranks, charms, a beach twist, a castle size and a skill. Every fourth level is a boss with its move.
-- **Charms** (`CHARMS`, 24 in three rarities) work for whichever side owns them, so opponents use the same ones. One a level can also be bought in the middle of a fight.
+- **Opponents** are generated per level: one of seven decks, creature ranks, charms, a beach twist, a castle size and a skill. Every fourth level is a boss with its move; between bosses there is a choice of an ordinary opponent or a tougher one with a prize.
+- **Charms** (`CHARMS`, 27 in three rarities) work for whichever side owns them, so opponents use the same ones. One a level can also be bought in the middle of a fight.
 - Castle damage carries over: 35% comes back after a win, 60% after a boss. Keepsakes are off, so runs compare fairly.
 - **Leaderboard** (`game/board.js`): most levels beaten, then the quicker run. On the shared artifact each person keeps one row, their best; elsewhere the game lists this device's runs. Scores come from the player's browser and are not checked, so a public board in an app needs a server.
 - A run is saved every two seconds and continues where it stopped.
@@ -38,7 +39,7 @@ A roguelite climb (`game/run.js`). Beat an opponent's castle, pick a creature or
 
 ## Run
 
-Open `game/index.html` in a browser. Keys: 1-5 send, G grow, B breakwater, P pause.
+Open `game/index.html` in a browser. Keys: 1-5 send, G grow, B breakwater, V bucket, P pause.
 
 - `node --test tests/*.test.js` checks the rules.
 - `node tools/balance.js 60` plays bots against each other and the three rivals, and on every beach (add a part such as `coast1`, `daily` or `keeps` to run only that).

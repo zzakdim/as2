@@ -1,10 +1,10 @@
 /* Draws the beach at one art pixel per canvas pixel; CSS scales it by a whole number of screen pixels. */
 (function (root) {
 'use strict';
-const { MID, LANE, UNITS, TIDE, SHELTER, frontY, home, isKing, flooded, sheltered, GULL, BOSS } = Sim;
+const { MID, LANE, UNITS, TIDE, SHELTER, frontY, home, isKing, flooded, sheltered, GULL, BOSS, BUCKET } = Sim;
 const { INK, R, BAYER, u32 } = Art;
-const TOP = -16, BOTTOM = 280;           // slice of the world that is always on screen
-let cv, g, W = 0, H = 0, ox = 0, oy = 0, img, px, field, sandA, sandB, glint, wetTo = -10, parts = [], shake = 0, clock = 0, fogY = 200;
+const TOP = -16, BOTTOM = 288;           // slice of the world that is always on screen
+let cv, art, soft = 0, g, W = 0, H = 0, ox = 0, oy = 0, img, px, field, sandA, sandB, glint, wetTo = -10, parts = [], shake = 0, clock = 0, fogY = 200;
 const C = { foam: u32('#ffffff'), w1: u32('#bde8f6'), w2: u32('#94dcf6'), w3: u32('#5cc2ea'), w4: u32('#46a9d6'),
   s: ['#e2c283', '#ecd096', '#f4deaa', '#fbecc4'].map(u32), d: ['#b98f5c', '#c79f69', '#d3ae78', '#dcba88'].map(u32), weed: u32('#4f8f4a'), weedD: u32('#2f5b3a'), ink: u32(INK) };
 const DIGITS = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001001010010', 8: '111101111101111', 9: '111101111001111', '+': '000010111010000' };
@@ -15,10 +15,11 @@ function smooth(x, y, k) { const X = Math.floor(x / k), Y = Math.floor(y / k), a
 
 function layout(canvas, box) {
   cv = canvas; const dpr = window.devicePixelRatio || 1, bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
-  const S = Math.max(1, Math.min(Math.floor(bw * dpr / 164), Math.floor(bh * dpr / (BOTTOM - TOP))));
+  // Whole-number pixels when they fill the space. Otherwise draw one size up and let the browser shrink it a little, so the beach never ends up tiny.
+  const fit = Math.max(1, Math.min(bw * dpr / 164, bh * dpr / (BOTTOM - TOP))), whole = Math.floor(fit); soft = fit / whole > 1.12 ? whole + 1 : 0; const S = soft ? fit : whole;
   W = Math.ceil(bw * dpr / S); H = Math.ceil(bh * dpr / S);
-  cv.width = W; cv.height = H; cv.style.width = W * S / dpr + 'px'; cv.style.height = H * S / dpr + 'px';
-  g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  art = soft ? document.createElement('canvas') : cv; cv.width = W * (soft || 1); cv.height = H * (soft || 1); art.width = W; art.height = H; cv.style.imageRendering = soft ? 'auto' : ''; cv.style.width = W * S / dpr + 'px'; cv.style.height = H * S / dpr + 'px';
+  g = art.getContext('2d'); g.imageSmoothingEnabled = false;
   ox = Math.round(W / 2 - LANE.cx); oy = Math.round(-TOP + (H - (BOTTOM - TOP)) / 2);
   img = g.createImageData(W, H); px = new Uint32Array(img.data.buffer);
   field = new Float32Array(W * H); sandA = new Uint32Array(W * H); sandB = new Uint32Array(W * H); glint = new Uint8Array(W * H);
@@ -78,7 +79,7 @@ function unit(s, u) {
   if (u.type === 'breakwater') { const f = Math.floor(clock * 20) % 2 && u.hurt > 0; g.drawImage(Art.sprite(u.type, u.side, 0, false, f), X(u.x) - (w >> 1), Y(u.y) - 16); bar(X(u.x), Y(u.y) + 9, 24, u.hp / u.max, u.side); return; }
   const pace = u.st === 'swim' ? 12 : 4 + d.speed / 6;
   const f = u.st === 'fight' ? (u.act > 0 ? 5 : u.cd < 0.18 ? 4 : 0) : u.st === 'wait' ? Math.floor(u.age * 2) % 2 : Math.floor(u.age * pace) % 4;
-  let x = X(u.x), y = Y(u.y); const sp = Art.sprite(u.type, u.side, f, u.face < 0, u.hurt > 0.07, big);
+  let x = X(u.x), y = Y(u.y); const sp = Art.sprite(u.type, u.side, f, u.face < 0, u.hurt > 0.105, big);
   if (u.st === 'swept') { x += Math.round(Math.sin(u.age * 9 + u.id) * 2); y += Math.round(Math.sin(u.age * 6 + u.id)); }
   if (!wet || fly) { ring(x, y, Math.round(w * 0.36), 2, u.side ? '#1c6476' : '#8f2a40'); }
   if (fly) g.drawImage(sp, x - (w >> 1), y - h - 8 + Math.round(Math.sin(u.age * 5) * 1.5));
@@ -86,6 +87,7 @@ function unit(s, u) {
     const cut = u.st === 'swept' ? 6 : 4; g.drawImage(sp, 0, 0, w, h - cut, x - (w >> 1), y - h + cut + 2, w, h - cut);
     g.fillStyle = '#ffffff'; const k = Math.round(w * 0.36); for (let i = -k; i < k; i++) if ((i + Math.floor(clock * 8)) % 4) g.fillRect(x + i, y + 1 + (i % 2 ? 0 : 1), 1, 1);
   } else g.drawImage(sp, x - (w >> 1), y - h + 2);
+  if (u.chill > 0) { g.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) g.fillRect(x - 7 + i * 4 + (u.id + i) % 2, y - 3 - (i * 5 + u.id) % 9, 2, 2); }
   if (u.hp < u.max) bar(x, y - h - (fly ? 11 : 2), Math.min(20, 8 + (d.hp / 45 | 0)), u.hp / u.max, u.side);
 }
 
@@ -120,6 +122,7 @@ function bossOver(s, dt) {
   if (b.kind === 'gale' && (busy || b.last > 0)) { const v = b.last > 0 ? 260 : 60; for (let i = 0; i < (b.last > 0 ? 34 : 12); i++) { const px0 = Math.round(hash(i, 21) * W + Math.sin(clock * 5 + i) * 3), len = b.last > 0 ? 16 + i % 9 : 6, py = Math.round((hash(i, 22) * H + clock * v * (0.7 + hash(i, 23) * 0.6)) % (H + 30)) - 30; g.fillStyle = i % 3 ? '#ffffff' : '#bde8f6'; g.fillRect(px0, py, 1, len); } }
 }
 
+let pailPic = null;
 function puff(x, y, n, cols, sp, up) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (0.4 + Math.random() * 0.8); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - (up || 0), g: 90, life: 0.3 + Math.random() * 0.35, c: cols[i % cols.length], z: Math.random() < 0.4 ? 2 : 1 }); } if (parts.length > 260) parts.splice(0, parts.length - 260); }
 function events(s) {
   for (const e of s.ev) {
@@ -131,6 +134,7 @@ function events(s) {
     if (e.k === 'snatch') { puff(e.x, e.y - 4, 14, ['#ffffff', '#ead2c4', '#f4d791'], 70, 40); parts.push({ x: e.x, y: e.y - 6, vx: 34, vy: -120, g: 0, life: 1.6, bird: 1, prey: e.type, side: e.side, c: '' }); }
     if (e.k === 'boss') { shake = Math.max(shake, 0.3); if (e.kind === 'mudge') puff(LANE.cx, s.boss.at[0].y, 30, ['#6e4a3c', '#a57a5c', '#8b5a40'], 110, 40); }
     if (e.k === 'mend') puff(LANE.cx, 250, 30, ['#f4d791', '#ffffff', '#c4f7dc'], 90, 60);
+    if (e.k === 'soak') { puff(e.x, e.y - 4, 26, e.ice ? ['#ffffff', '#c4f7dc', '#bde8f6'] : ['#ffffff', '#94dcf6', '#5cc2ea'], 95 * e.big, 45); parts.push({ x: e.x, y: e.y, vx: 0, vy: 0, g: 0, life: 0.35, wave: BUCKET.r * e.big }); if (e.n > 2) shake = Math.max(shake, 0.12); }
     if (e.k === 'zap') { parts.push({ x: e.x, y: e.y, vx: 0, vy: 0, g: 0, life: 0.22, bolt: 1 + Math.floor(Math.random() * 99) }); puff(e.x, e.y - 6, 6, ['#fff6a8', '#ffffff'], 60, 20); }
     if (e.k === 'swept') puff(e.x, e.y - 4, 8, ['#ffffff', '#bde8f6'], 50, 40);
     if (e.k === 'pick') parts.push({ x: e.x, y: e.y - 8, vx: 0, vy: -20, g: 0, life: 0.8, txt: '+' + e.val, c: e.side ? '#66d6c0' : '#ffe27a' });
@@ -149,12 +153,15 @@ function draw(s, dt) {
   const list = s.units.slice().sort((a, b) => a.y - b.y || a.id - b.id); let front = false;
   for (const u of list) { if (!front && u.y > frontY(0) + 1) { castle(s, 0); front = true; } unit(s, u); if (front && u.side === 0) castle(s, 0); }
   if (!front) castle(s, 0);
-  for (const q of s.shots) { const arc = q.kind === 'pebble' ? 34 : q.kind === 'jet' ? 8 : 12, z = Math.sin(Math.PI * q.k) * arc, y0 = q.kind === 'pebble' ? 14 * (1 - q.k) : 4;
+  for (const q of s.shots) { const pail = q.kind === 'bucket', arc = pail ? 46 : q.kind === 'pebble' ? 34 : q.kind === 'jet' ? 8 : 12, z = Math.sin(Math.PI * q.k) * arc, y0 = q.kind === 'pebble' ? 14 * (1 - q.k) : 4;
+    if (pail) { ring(X(q.x), Y(q.y), 6, 2, '#8a6a48'); g.drawImage(pailPic = pailPic || Art.icon('mend'), X(q.x) - 7, Y(q.y - z) - 12); continue; }
     if (q.kind === 'pebble') ring(X(q.x), Y(q.y), 3, 1, '#8a6a48'); g.drawImage(Art.bit(q.kind === 'pebble' ? 'pebble' : 'drop'), X(q.x) - 5, Y(q.y - z - y0) - 5); }
-  for (const p of parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; if (p.life <= 0) continue; if (p.bird) { if (p.prey) g.drawImage(Art.sprite(p.prey, p.side, 1), X(p.x) - (Art.SIZE[p.prey][0] >> 1), Y(p.y)); g.drawImage(Art.sprite('gull', 0, Math.floor(clock * 9) % 2), X(p.x) - 20, Y(p.y) - 16); } else if (p.bolt) { let bx = X(p.x), by = Y(p.y) - 4; for (let i = 0; i < 9; i++) { const nx = bx + Math.round((hash(i, p.bolt) - 0.5) * 9); g.fillStyle = INK; g.fillRect(Math.min(bx, nx) - 1, by - 5, Math.abs(nx - bx) + 4, 6); g.fillStyle = i % 2 ? '#ffffff' : '#fff6a8'; g.fillRect(Math.min(bx, nx), by - 4, Math.abs(nx - bx) + 2, 4); bx = nx; by -= 5; } } else if (p.plus) { g.fillStyle = INK; g.fillRect(X(p.x) - 2, Y(p.y) - 2, 5, 5); g.fillStyle = p.c; g.fillRect(X(p.x) - 1, Y(p.y), 3, 1); g.fillRect(X(p.x), Y(p.y) - 1, 1, 3); } else if (p.txt) num(p.txt, X(p.x), Y(p.y), p.c); else { g.fillStyle = p.c; g.fillRect(X(p.x), Y(p.y), p.z, p.z); } }
+  for (const q of s.shots) if (q.kind === 'bucket') { const x = X(q.tx), y = Y(q.ty), r = Math.round(BUCKET.r * (s.run ? Sim.run.bucket(s, q.side).r : 1)); g.fillStyle = q.side ? '#1c6476' : '#ffffff'; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283 + clock * 3; g.fillRect(x + Math.round(Math.cos(a) * r), y + Math.round(Math.sin(a) * r * 0.75), 2, 1); } }
+  for (const p of parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; if (p.life <= 0) continue; if (p.bird) { if (p.prey) g.drawImage(Art.sprite(p.prey, p.side, 1), X(p.x) - (Art.SIZE[p.prey][0] >> 1), Y(p.y)); g.drawImage(Art.sprite('gull', 0, Math.floor(clock * 9) % 2), X(p.x) - 20, Y(p.y) - 16); } else if (p.wave) { const k = 1 - p.life / 0.35, r = p.wave * (0.4 + k * 0.7); g.fillStyle = '#ffffff'; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; g.fillRect(X(p.x + Math.cos(a) * r), Y(p.y + Math.sin(a) * r * 0.75), k < 0.5 ? 3 : 2, k < 0.5 ? 2 : 1); } } else if (p.bolt) { let bx = X(p.x), by = Y(p.y) - 4; for (let i = 0; i < 9; i++) { const nx = bx + Math.round((hash(i, p.bolt) - 0.5) * 9); g.fillStyle = INK; g.fillRect(Math.min(bx, nx) - 1, by - 5, Math.abs(nx - bx) + 4, 6); g.fillStyle = i % 2 ? '#ffffff' : '#fff6a8'; g.fillRect(Math.min(bx, nx), by - 4, Math.abs(nx - bx) + 2, 4); bx = nx; by -= 5; } } else if (p.plus) { g.fillStyle = INK; g.fillRect(X(p.x) - 2, Y(p.y) - 2, 5, 5); g.fillStyle = p.c; g.fillRect(X(p.x) - 1, Y(p.y), 3, 1); g.fillRect(X(p.x), Y(p.y) - 1, 1, 3); } else if (p.txt) num(p.txt, X(p.x), Y(p.y), p.c); else { g.fillStyle = p.c; g.fillRect(X(p.x), Y(p.y), p.z, p.z); } }
   parts = parts.filter(p => p.life > 0);
   bossOver(s); gull(s.gull); if (s.run) s.run.gulls.forEach(gull); if (s.rules.fog) fog(s, dt);
   if (s.rules.night) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#a6b0ea'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+  if (soft) { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(art, 0, 0, cv.width, cv.height); }
   cv.style.transform = shake > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? `translate(${Math.round(Math.sin(clock * 70) * 3)}px,${Math.round(Math.cos(clock * 55) * 3)}px)` : '';
 }
 /* The coast map: a winding spit of sand, first beach at the bottom. Returns where each beach sits. */
@@ -178,5 +185,7 @@ function map(canvas, cssW, coast) {
     const s = Art.SIZE[k] ? Art.sprite(k, 1, 0, right > 0) : Art.bit(k); c.drawImage(s, x - (s.width >> 1), y - (s.height >> 1) + 6); }); });
   return at.map(p => ({ x: p.x * S / dpr, y: p.y * S / dpr }));
 }
-root.View = { map, layout, draw, events, reset() { parts = []; wetTo = -10; shake = 0; fogY = 200; } };
+/* Where on the beach a screen point is. */
+function at(cx, cy) { const b = cv.getBoundingClientRect(); return { x: (cx - b.left) / b.width * W - ox, y: (cy - b.top) / b.height * H - oy }; }
+root.View = { at, map, layout, draw, events, reset() { parts = []; wetTo = -10; shake = 0; fogY = 200; } };
 })(window);
