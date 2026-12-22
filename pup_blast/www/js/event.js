@@ -10,9 +10,15 @@
   // start and end are [year, month, day], both days included. teaseDays: the home card shows
   // "starts in N days" this long before. claimDays: after the end, rewards already earned can
   // still be claimed this long (nothing new is earned).
+  // theme: the home screen's look while it runs ('winter' snow, 'love' floating hearts). token: what a
+  // line earns, [one, many]. how / over: the sheet's small print while live and after the end.
   const EVENTS = [{
     id: 'winter2026',
     name: 'Winter Pups',
+    theme: 'winter',
+    token: ['snowflake', 'snowflakes'],
+    how: 'Every line you clear, in Adventure or Endless, is one snowflake.',
+    over: 'The snow has melted. Rewards you reached can still be claimed for a few days.',
     start: [2026, 12, 30],
     end: [2027, 1, 18],
     teaseDays: 7,
@@ -33,16 +39,45 @@
       { at: 1150, pup: true },
       { at: 1500, pup: true, bones: 300 },
     ],
+  }, {
+    id: 'love2027',
+    name: 'Puppy Love',
+    theme: 'love',
+    token: ['heart', 'hearts'],
+    how: 'Every line you clear, in Adventure or Endless, is one heart.',
+    over: 'Puppy Love is over. Rewards you reached can still be claimed for a few days.',
+    start: [2027, 2, 7],
+    end: [2027, 2, 21],
+    teaseDays: 7,
+    claimDays: 7,
+    pup: 'cupid',
+    perLine: 1,
+    // 15 days against Winter Pups' 20, so the same track scaled to about three quarters: Cupid after
+    // about 9 bot runs, the full track in about 55.
+    track: [
+      { at: 30, bones: 100 },
+      { at: 90, dig: 1 },
+      { at: 190, pup: true },
+      { at: 300, bones: 250 },
+      { at: 450, pup: true },
+      { at: 640, epic: 1 },
+      { at: 860, pup: true },
+      { at: 1130, pup: true, bones: 300 },
+    ],
   }];
+  // How many of the event's tokens, as words: tokens(ev, 1) is 'heart', tokens(ev, 5) is 'hearts'.
+  const tokens = (ev, n) => ev.token[n === 1 ? 0 : 1];
 
   const DAY = 86400000;
   const startOf = (ymd) => new Date(ymd[0], ymd[1] - 1, ymd[2]).getTime();
   const endOf = (ymd) => new Date(ymd[0], ymd[1] - 1, ymd[2] + 1).getTime(); // midnight after the last day
 
   // Where an event stands at `now`: 'off' | 'soon' | 'live' | 'claim' (ended, rewards still claimable).
-  // `force` (dev builds only) is 'soon', 'live' or 'claim' to preview a phase on any date.
+  // `force` (dev builds only) is 'soon', 'live' or 'claim' to preview a phase on any date, for the first
+  // event; 'live:love2027' previews that event (the others are then off).
   function phase(ev, now, force) {
-    if (force === 'soon' || force === 'live' || force === 'claim') return force;
+    const [fp, fid] = String(force || '').split(':');
+    if (fp === 'soon' || fp === 'live' || fp === 'claim') return !fid || fid === ev.id ? fp : 'off';
     const s = startOf(ev.start), e = endOf(ev.end);
     if (now >= s && now < e) return 'live';
     if (now < s && now >= s - ev.teaseDays * DAY) return 'soon';
@@ -123,7 +158,7 @@
     return !!ev && phase(ev, now, force) !== 'off';
   }
 
-  const Event = { EVENTS, phase, current, daysLeft, record, earn, claimable, nextStep, claim, pupVisible };
+  const Event = { EVENTS, tokens, phase, current, daysLeft, record, earn, claimable, nextStep, claim, pupVisible };
 
   root.PB = root.PB || {};
   root.PB.Event = Event;

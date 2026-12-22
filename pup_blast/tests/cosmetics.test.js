@@ -5,7 +5,7 @@ const State = require('../www/js/state.js');
 
 test('signature items come from the Epic and Legendary pups', () => {
   const ids = Pups.COSMETICS.map((c) => c.id).sort();
-  assert.deepStrictEqual(ids, ['beanie', 'bow', 'cap', 'captain', 'crown', 'halo', 'headphones', 'propeller', 'shades', 'tiara', 'wizard']);
+  assert.deepStrictEqual(ids, ['beanie', 'boppers', 'bow', 'cap', 'captain', 'crown', 'halo', 'headphones', 'propeller', 'shades', 'tiara', 'wizard']);
   for (const c of Pups.COSMETICS) assert.ok(['epic', 'legendary'].includes(Pups.BY_ID[c.from].rarity));
 });
 

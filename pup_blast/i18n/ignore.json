@@ -95,5 +95,8 @@
  "rotate({0} 60 66)",
  "run.doubled || bones",
  "{0} · StoreKit handles this in the iOS build.",
- "{0} · test slot"
+ "{0} · test slot",
+ "event-card {0}",
+ "event-sheet {0}",
+ "+50 event points"
 ]

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const { Core, Pups, Powers, Gacha, State, Event, Ads, Audio, PullFX, PowerFX, Levels, Store, Leaderboards, Analytics, Art } = window.PB;
+  const { Core, Pups, Powers, Gacha, State, Event, Challenge, Ads, Audio, PullFX, PowerFX, Levels, Store, Leaderboards, Analytics, Art } = window.PB;
   const ECON = Gacha.ECONOMY;
   const { sfx, haptic, hapticTick, hapticDrag, rumble, hapticNotify, hapticPattern } = Audio;
   const $ = (sel) => document.querySelector(sel);
@@ -10,6 +10,9 @@
   const BONE_SVG = '<svg class="bone" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" fill="currentColor"/></svg>';
 
   const FLAKE_SVG = '<svg class="flake" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.2 4.2 12 6.6l2.8-2.4M9.2 19.8 12 17.4l2.8 2.4M4.6 10.6l3.5-.9-.9-3.4M19.4 13.4l-3.5.9.9 3.4M4.6 13.4l3.5.9-.9 3.4M19.4 10.6l-3.5-.9.9-3.4"/></g></svg>';
+  const HEART_SVG = '<svg class="flake heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 17.2 2.5 13.6 2.5 8.6 2.5 5.5 4.9 3.2 7.8 3.2c1.8 0 3.3.9 4.2 2.3.9-1.4 2.4-2.3 4.2-2.3 2.9 0 5.3 2.3 5.3 5.4 0 5-4.5 8.6-9.5 12.4Z" fill="currentColor"/><path d="M6.6 6.6c-.9.5-1.4 1.4-1.5 2.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>';
+  // An event's token icon (a snowflake for Winter Pups, a heart for Puppy Love).
+  const tokIcon = (ev) => (ev && ev.theme === 'love' ? HEART_SVG : FLAKE_SVG);
 
   function safeStorage() {
     try { const s = window.localStorage; s.getItem('x'); return s; } catch (e) { return null; }
@@ -115,10 +118,43 @@
   let adsStarted = null;
   let startedAds = () => {};
   const adsReady = new Promise((go) => { startedAds = go; });
+  // The age screen comes first, once: under-13s get child-directed ads and no tracking prompt.
   const startAds = () => {
-    if (!adsStarted) { adsStarted = adProvider.init().catch(() => {}); adsStarted.then(startedAds); }
+    if (!adsStarted) {
+      adsStarted = askAge().then((child) => adProvider.init({ child })).catch(() => {});
+      adsStarted.then(startedAds);
+    }
     return adsStarted;
   };
+  // A neutral "what year were you born?" (no year picked in advance, no hint which answer does what).
+  // Resolves with true for under 13. Only that answer is saved (settings.child), never the year.
+  function askAge() {
+    if (typeof state.settings.child === 'boolean') return Promise.resolve(state.settings.child);
+    return new Promise((done) => {
+      const open = () => {
+        if (!$('#modal').hidden) { setTimeout(open, 600); return; } // after whatever sheet is up now
+        const y = new Date().getFullYear();
+        const years = Array.from({ length: 101 }, (_, k) => y - k).map((v) => `<option value="${v}">${v}</option>`).join('');
+        const sheet = openModal(`<p class="eyebrow">A quick question</p>
+          <p class="detail-name">What year were you born?</p>
+          <select id="age-year" class="age-year" aria-label="Year you were born" data-no-i18n><option value="" selected disabled>----</option>${years}</select>
+          <div class="stack"><button type="button" class="btn" id="age-done" disabled>Continue</button></div>
+          <p class="fine">We ask once, so the game suits you. Your answer stays on this device.</p>`, { cls: 'age-sheet' });
+        const sel = sheet.querySelector('#age-year'), go = sheet.querySelector('#age-done');
+        sel.onchange = () => { go.disabled = !sel.value; };
+        go.onclick = () => {
+          const child = Ads.isChild(sel.value);
+          if (child === null) return;
+          state.settings.child = child;
+          save();
+          closeModal();
+          track('age_gate', {});
+          done(child);
+        };
+      };
+      open();
+    });
+  }
   // The game's own sound stops while an ad is on screen.
   // If an ad never reports back, sound returns after 3 minutes anyway.
   const quietly = (showAd) => {
@@ -169,8 +205,9 @@
     if (totalStars() > 0) boards.submit('stars', totalStars());
   });
   const totalStars = () => Object.entries(state.levels).reduce((a, [id, r]) => a + (Levels.BY_ID[id] ? r.stars || 0 : 0), 0);
-  function submitScores(lvl, score) {
+  function submitScores(lvl, score, chal) {
     if (lvl) boards.submit('stars', totalStars());
+    else if (chal) boards.submit('challenge', score);
     else { boards.submit('endless', score); boards.submit('weekly', score); }
   }
 
@@ -323,6 +360,7 @@
     $('#play-sub').innerHTML = nextLvl ? `<span>${Levels.WORLDS.find((w) => w.id === nextLvl.world).name}</span> <span>${nextLvl.n}</span>` : 'All levels cleared'; // two pieces, so the world name gets translated
     $('#kennel-count').textContent = `${Object.keys(state.pups).length}/${kennelRoster().length}`;
     renderEventCard();
+    renderChallenge();
     const badge = $('#gacha-badge');
     if (state.tokens.dig + state.tokens.epic > 0) { badge.hidden = false; badge.textContent = `Free ${verb().toLowerCase()}`; }
     else if (state.weekly.pullsLeft > 0) { badge.hidden = false; badge.textContent = `Weekly ${verb().toLowerCase()}!`; }
@@ -345,6 +383,41 @@
   });
   $('#btn-play').addEventListener('click', () => { Audio.unlock(); const n = nextLevel(); if (n) mapWorld = n.world; show('worlds'); });
   $('#btn-endless').addEventListener('click', () => { Audio.unlock(); startRun(); });
+  $('#btn-challenge').addEventListener('click', () => { Audio.unlock(); openChallenge(); });
+
+  // ---- Weekly Challenge (challenge.js): one board a week, the same for everyone, on its own leaderboard.
+  function renderChallenge() {
+    const el = $('#btn-challenge');
+    el.hidden = !state.tutorial.done;
+    const now = Date.now(), ch = Challenge.current(now), rec = Challenge.record(state, ch.week);
+    const d = Challenge.daysLeft(now);
+    el.innerHTML = `<span class="ch-icon" aria-hidden="true">🏆</span><span class="ch-text"><b>Weekly Challenge</b><small><span>${ch.twist.name}</span> · <span>${rec.best ? `Best ${rec.best.toLocaleString()}` : d === 1 ? 'Last day!' : `${d} days left`}</span></small></span>${Challenge.prizeWaiting(state, ch.week) ? `<span class="badge">+${Challenge.FIRST_BONES}</span>` : ''}`;
+  }
+  function openChallenge() {
+    const now = Date.now(), ch = Challenge.current(now), rec = Challenge.record(state, ch.week);
+    const d = Challenge.daysLeft(now);
+    const cells = ch.start.join('');
+    const MINI = { '.': 'e', '#': 'b', P: 'p', i: 'i', m: 'm', O: 'bo', u: 'u' };
+    const mini = [...cells].map((x) => `<i class="m-${MINI[x] || 'b'}"></i>`).join('');
+    track('challenge_open', { week: ch.week, twist: ch.twist.id, runs: rec.runs });
+    const sheet = openModal(`<p class="eyebrow"><span>Weekly Challenge</span> · <span>${d === 1 ? 'Last day!' : `${d} days left`}</span></p>
+      <p class="detail-name">${ch.twist.name}</p>
+      <div class="mini-board ch-mini" aria-hidden="true">${mini}</div>
+      <p class="go-sub">${ch.twist.note}</p>
+      <p class="fine">Everyone plays this same board and the same pieces this week. Your best score goes on the weekly leaderboard.</p>
+      ${rec.best ? `<p class="ch-best">Your best: <b>${rec.best.toLocaleString()}</b></p>` : ''}
+      ${Challenge.prizeWaiting(state, ch.week) ? `<p class="ch-prize">${BONE_SVG}<span>Finish it once this week: +${Challenge.FIRST_BONES} bones</span></p>` : ''}
+      <div class="stack"><button type="button" class="btn" data-act="play">Play</button>
+        <button type="button" class="btn ghost small" data-act="boards">Leaderboard</button>
+        <button type="button" class="btn ghost" data-act="close">Close</button></div>`, { cls: 'challenge-sheet' });
+    sheet.onclick = (e) => {
+      const a = e.target.closest('[data-act]');
+      if (!a) return;
+      if (a.dataset.act === 'boards') { track('leaderboard_open', { from: 'challenge' }); boards.show('challenge'); return; }
+      closeModal();
+      if (a.dataset.act === 'play') startRun({ challenge: Challenge.current(Date.now()) });
+    };
+  }
   $('#btn-gacha').addEventListener('click', () => { Audio.unlock(); show('gacha'); });
   $('#btn-kennel').addEventListener('click', () => { Audio.unlock(); show('kennel'); });
   $('#btn-settings').addEventListener('click', openSettings);
@@ -419,6 +492,7 @@
     const pup = o.pup || Pups.BY_ID[state.buddy];
     const level = o.pup ? 1 : state.pups[pup.id].level;
     const lvl = o.level || null;
+    const chal = !lvl && o.challenge ? o.challenge : null; // the Weekly Challenge (challenge.js)
     let gameOpts;
     if (lvl) {
       // A level's crate only appears until its pup has been freed once.
@@ -427,9 +501,11 @@
     }
     const bond = o.pup ? 1 : bondOf(pup.id);
     gameOpts = Object.assign({}, gameOpts, { scoreBonus: Pups.bondBonus(bond), assist: assistFor(lvl) });
+    // Everyone gets the same board and deal: the week's seed, and the plain dealer (no new-player help).
+    if (chal) gameOpts = { start: chal.start, suds: chal.suds, scoreBonus: gameOpts.scoreBonus };
     run = {
-      game: Core.createGame((rng() * 4294967296) >>> 0, gameOpts),
-      pup, level, lvl, bond,
+      game: Core.createGame(chal ? chal.seed : (rng() * 4294967296) >>> 0, gameOpts),
+      pup, level, lvl, bond, chal,
       charges: Pups.chargesFor(pup, level),
       revived: false, doubled: false, over: false, targeting: false, aim: null,
       starsShown: 0, giftResult: null,
@@ -441,6 +517,7 @@
       if (run !== thisRun) return;
       const gs = $('#screen-game');
       if (lvl) gs.dataset.world = lvl.world; else delete gs.dataset.world;
+      gs.classList.toggle('challenge', !!chal);
       show('game');
       $('#level-bar').hidden = !lvl;
       $('#best-line').hidden = !!lvl;
@@ -462,7 +539,7 @@
     } else enter(0);
     run.startedAt = Date.now();
     if (lvl) { state.attempts = state.attempts || {}; state.attempts[lvl.id] = (state.attempts[lvl.id] || 0) + 1; }
-    track('run_start', { buddy: pup.id, level: lvl ? lvl.id : 'endless', attempt: lvl ? state.attempts[lvl.id] : null });
+    track('run_start', { buddy: pup.id, level: lvl ? lvl.id : chal ? 'challenge' : 'endless', attempt: lvl ? state.attempts[lvl.id] : null });
   }
 
   const GOLD_SVG = '<svg class="bone golden-bone" viewBox="0 0 24 24" aria-label="Golden bone"><path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" fill="#ffd04a" stroke="#a87400" stroke-width="1.2"/></svg>';
@@ -1151,25 +1228,30 @@
   function showGameOver(recount) {
     const g = run.game;
     const lvl = run.lvl;
-    const isBest = !lvl && g.score > state.best;
+    const chal = run.chal;
+    const chalBest = chal ? Challenge.record(state, chal.week).best : 0;
+    const isBest = !lvl && (chal ? g.score > chalBest : g.score > state.best);
     const bones = runBones();
     if (run.eventAtEnd === undefined) run.eventAtEnd = evLive(); // snowflakes go by when the game ended, not when it's collected
     const evEnd = run.eventAtEnd;
     const got = lvl ? Levels.starsForScore(lvl, g.score) : 0;
     const t = lvl ? Levels.starsFor(lvl) : null;
-    const nextMilestone = !lvl && MILESTONES.find(([m]) => !state.endless.milestones.includes(m) && g.score < m);
+    const nextMilestone = !lvl && !chal && MILESTONES.find(([m]) => !state.endless.milestones.includes(m) && g.score < m);
     const mood = `<div class="res-buddy ${lvl ? (got ? 'happy' : 'sad') : (isBest ? 'happy' : 'sad')}" aria-hidden="true">${Pups.renderPup(run.pup, { plain: true })}</div>`;
     const head = mood + (lvl
       ? `<p class="eyebrow">Level ${lvl.n} · ${run.perfect ? 'Perfect!' : got ? 'Cleared' : 'Out of room'}</p>${starRow(got)}
          <p class="go-score">${g.score.toLocaleString()}</p>
          <p class="go-sub">${got ? (got < 3 ? `${(t[got] - g.score).toLocaleString()} more for ${'★'.repeat(got + 1)}` : 'Perfect run!') : `${(t[0] - g.score).toLocaleString()} short of ${t[0].toLocaleString()}`}</p>`
+      : chal ? `<p class="eyebrow"><span>Weekly Challenge</span> · <span>${isBest ? 'New best' : 'Out of room'}</span></p>
+         <p class="go-score">${g.score.toLocaleString()}</p>
+         <p class="go-sub">${Challenge.prizeWaiting(state, chal.week) ? `First finish this week: +${Challenge.FIRST_BONES} bones` : `Your best this week: ${Math.max(chalBest, g.score).toLocaleString()}`}</p>`
       : `<p class="eyebrow">${isBest ? 'New best score' : 'Out of room'}</p>
          <p class="go-score">${g.score.toLocaleString()}</p>
          ${nextMilestone ? `<p class="go-sub">Reach ${nextMilestone[0].toLocaleString()} for a ${nextMilestone[1]}-bone prize</p>` : ''}`);
     const sheet = openModal(`
       ${head}
       ${bones > 0 ? `<p class="go-bones">${BONE_SVG}<span>+${bones.toLocaleString()}</span> ${bones === 1 ? 'bone' : 'bones'}</p>` : ''}
-      ${evEnd && g.linesCleared > 0 ? `<p class="go-flakes">${FLAKE_SVG}<span>+${g.linesCleared * evEnd.perLine}</span> ${evEnd.perLine * g.linesCleared === 1 ? 'snowflake' : 'snowflakes'}</p>` : ''}
+      ${evEnd && g.linesCleared > 0 ? `<p class="go-flakes ${evEnd.theme}">${tokIcon(evEnd)}<span>+${g.linesCleared * evEnd.perLine}</span> ${Event.tokens(evEnd, evEnd.perLine * g.linesCleared)}</p>` : ''}
       <div class="stack">
         ${run.revived || run.perfect || !state.tutorial.done ? '' : '<button type="button" class="btn ad" data-act="revive"><span class="ad-chip">AD</span>Keep playing</button>'}
         ${run.doubled || bones <= 0 || !state.tutorial.done ? '' : `<button type="button" class="btn ad alt" data-act="double"><span class="ad-chip">AD</span>Double to ${(bones * 2).toLocaleString()} bones</button>`}
@@ -1177,7 +1259,7 @@
     : `<button type="button" class="btn" data-act="again">Collect &amp; play again</button>
         <button type="button" class="btn ghost" data-act="home">Collect &amp; go home</button>
         ${boards.kind === 'gamecenter' ? '<button type="button" class="btn ghost small" data-act="boards">See the leaderboard</button>' : ''}
-        ${isBest && g.score > 0 ? shareButton() : ''}`}
+        ${isBest && g.score > 0 && !chal ? shareButton() : ''}`}
       </div>`, { cls: 'gameover' });
     if (isBest && g.score > 0) markHappy();
     if (!recount) countUp(sheet.querySelector('.go-score'), g.score);
@@ -1187,7 +1269,7 @@
       const act = e.target.closest('[data-act]');
       if (!act) return;
       const a = act.dataset.act;
-      if (a === 'boards') { track('leaderboard_open', { from: 'gameover' }); boards.show('weekly'); return; }
+      if (a === 'boards') { track('leaderboard_open', { from: chal ? 'challenge' : 'gameover' }); boards.show(chal ? 'challenge' : 'weekly'); return; }
       if (a === 'share') { bragBest(g.score)(act); return; }
       if (a === 'revive') {
         track('ad_rewarded_request', { placement: 'revive' });
@@ -1281,17 +1363,19 @@
     const gift = run.giftResult;
     const bones = runBones();
     state.bones += bones;
-    if (!lvl) state.best = Math.max(state.best, g.score);
+    const chal = run.chal;
+    const chalRes = chal ? Challenge.finish(state, chal.week, g.score) : null;
+    if (!lvl && !chal) state.best = Math.max(state.best, g.score);
     state.stats.games++;
     state.stats.lines += g.linesCleared;
     state.ads.gamesSinceInterstitial++;
     const summary = lvl ? recordLevel(lvl, g.score) : null;
-    const milestones = lvl ? [] : payMilestones(g.score);
+    const milestones = lvl || chal ? [] : payMilestones(g.score);
     const bondNotes = gainBond(run.pup, g.score);
     const evNotes = earnFlakes(g.linesCleared, run.eventAtEnd === undefined ? evLive() : run.eventAtEnd); // a quit run has no result sheet
-    submitScores(lvl, g.score);
+    submitScores(lvl, g.score, chal);
     if (summary) summary.rewards.push(...bondNotes, ...evNotes);
-    track('run_end', { _value: g.score, score: g.score, bones, revived: run.revived, doubled: run.doubled, level: lvl ? lvl.id : 'endless', stars: summary ? summary.got : null,
+    track('run_end', { _value: g.score, score: g.score, bones, revived: run.revived, doubled: run.doubled, level: lvl ? lvl.id : chal ? 'challenge' : 'endless', stars: summary ? summary.got : null,
       newStars: summary ? Math.max(0, summary.got - (summary.prevStars || 0)) : null, seconds: Math.round((Date.now() - (run.startedAt || Date.now())) / 1000), buddy: run.pup.id, powersLeft: run.charges,
       end: run.quit ? 'quit' : summary && summary.got > 0 ? 'cleared' : 'board_full', lines: g.linesCleared, placements: g.placements, treats: g.treatsCollected, attempt: lvl && state.attempts ? state.attempts[lvl.id] : null });
     run = null;
@@ -1304,9 +1388,10 @@
       await ads.interstitial();
     }
     if (lvl) { showLevelResult(lvl, g.score, bones, summary, gift); return; }
-    const notes = [...milestones.map(([m, b]) => `Milestone ${m.toLocaleString()}! +${b} bones`), ...bondNotes.filter((x) => x.includes('Bond ')), ...evNotes.filter((x) => !x.startsWith('+'))];
+    const notes = [...(chalRes && chalRes.bones ? [`Weekly Challenge done! +${chalRes.bones} bones`] : []), ...milestones.map(([m, b]) => `Milestone ${m.toLocaleString()}! +${b} bones`), ...bondNotes.filter((x) => x.includes('Bond ')), ...evNotes.filter((x) => !x.startsWith('+'))];
     notes.forEach((x, k) => setTimeout(() => toast(x), 300 + k * 2700));
-    if (next === 'again') startRun(); else show('home');
+    if (chalRes) renderBones();
+    if (next === 'again') startRun(chal ? { challenge: Challenge.current(Date.now()) } : undefined); else show('home');
   }
 
   function showLevelResult(lvl, score, bones, sum, gift) {
@@ -1992,9 +2077,9 @@
       if (!o && p.limited) {
         // An event pup isn't a mystery: it's the prize, so it shows in full with the event's name.
         const ev = Event.EVENTS.find((x) => x.id === p.limited);
-        return `<button type="button" class="card locked event r-${p.rarity}" data-id="${p.id}">
+        return `<button type="button" class="card locked event ${ev ? ev.theme : ''} r-${p.rarity}" data-id="${p.id}">
           <div class="card-art">${Pups.renderPup(p, { plain: true })}</div>
-          <p class="card-name">${p.name}</p><p class="card-meta">${stars(p.rarity)}</p><p class="card-power">${FLAKE_SVG} ${ev ? ev.name : ''}</p></button>`;
+          <p class="card-name">${p.name}</p><p class="card-meta">${stars(p.rarity)}</p><p class="card-power">${tokIcon(ev)} ${ev ? ev.name : ''}</p></button>`;
       }
       if (!o) {
         return `<button type="button" class="card locked r-${p.rarity}" data-id="${p.id}">
@@ -2182,7 +2267,7 @@
   // reward track on the home screen's event card, and the track's big prize is a limited pup.
   function kennelRoster() { return Pups.ROSTER.filter((p) => Event.pupVisible(p, state, Date.now(), evForce())); }
   // Previews: dev builds use the DEV panel's choice; a browser build also takes ?event=soon|live|claim.
-  const EVENT_URL = !native ? (/[?&]event=(soon|live|claim)\b/.exec(location.search) || [])[1] || null : null;
+  const EVENT_URL = !native ? (/[?&]event=((?:soon|live|claim)(?::[a-z0-9]+)?)/.exec(location.search) || [])[1] || null : null;
   function evForce() { return dev() ? state.settings.devEvent || EVENT_URL : EVENT_URL; }
   function evNow() { return Event.current(Date.now(), evForce()); }
   function evLive() { const c = evNow(); return c && c.phase === 'live' ? c.ev : null; }
@@ -2204,7 +2289,9 @@
   }
   function renderEventCard() {
     const el = $('#event-card'), c = evNow();
-    $('#screen-home').classList.toggle('winter', !!c && c.phase !== 'claim');
+    const theme = c && c.phase !== 'claim' ? c.ev.theme : '';
+    $('#screen-home').classList.toggle('winter', theme === 'winter');
+    $('#screen-home').classList.toggle('love', theme === 'love');
     const ready = c ? Event.claimable(state, c.ev).length : 0;
     if (!c || (c.phase === 'claim' && !ready)) { el.hidden = true; return; }
     const { ev, phase } = c, pup = Pups.BY_ID[ev.pup], pts = Event.record(state, ev).pts;
@@ -2214,10 +2301,10 @@
     const fill = Math.min(100, Math.round((pts / goal) * 100));
     const line = phase === 'soon' ? `Win ${pup.name}, a Legendary pup` : state.pups[pup.id] || pts >= pupAt ? `${pts} / ${goal}` : `${pts} / ${goal} to ${pup.name}`;
     el.hidden = false;
-    el.className = 'event-card' + (ready ? ' ready' : '') + (state.tips['event:' + ev.id] ? '' : ' fresh');
+    el.className = `event-card ${ev.theme}` + (ready ? ' ready' : '') + (state.tips['event:' + ev.id] ? '' : ' fresh');
     el.innerHTML = `<span class="ev-pup">${Pups.renderPup(pup, { plain: true })}</span>
       <span class="ev-text"><span class="ev-name">${ev.name}</span><small>${evSub(ev, phase)}</small>
-      ${phase === 'soon' ? `<small class="ev-count">${line}</small>` : `<span class="ev-bar"><i style="width:${fill}%"></i></span><small class="ev-count">${FLAKE_SVG}<span>${line}</span></small>`}</span>
+      ${phase === 'soon' ? `<small class="ev-count">${line}</small>` : `<span class="ev-bar"><i style="width:${fill}%"></i></span><small class="ev-count">${tokIcon(ev)}<span>${line}</span></small>`}</span>
       ${ready ? '<span class="badge">Claim!</span>' : state.tips['event:' + ev.id] ? '' : '<span class="badge">New!</span>'}`;
   }
   $('#event-card').addEventListener('click', () => { Audio.unlock(); openEvent(); });
@@ -2231,7 +2318,7 @@
     const n = Event.earn(state, ev, lines, Date.now(), 'live');
     if (!n) return [];
     track('event_points', { event: ev.id, _value: n, total: Event.record(state, ev).pts });
-    const out = [`+${n} ${n === 1 ? 'snowflake' : 'snowflakes'}`];
+    const out = [`+${n} ${Event.tokens(ev, n)}`];
     if (Event.claimable(state, ev).length > before) out.push(`${ev.name}: a reward is ready to claim!`);
     return out;
   }
@@ -2247,17 +2334,17 @@
       const cls = rec.claimed.includes(k) ? 'done' : ready.includes(k) ? 'ready' : '';
       const right = rec.claimed.includes(k) ? '<span class="ev-tick" aria-label="Claimed">✓</span>'
         : ready.includes(k) ? `<button type="button" class="btn small" data-claim="${k}">Claim</button>` : '';
-      return `<li class="${cls}${st.pup ? ' pup' : ''}"><span class="ev-at">${FLAKE_SVG}${st.at}</span><span class="ev-prize">${prizeText(ev, st, k)}</span>${right}</li>`;
+      return `<li class="${cls}${st.pup ? ' pup' : ''}"><span class="ev-at">${tokIcon(ev)}${st.at}</span><span class="ev-prize">${prizeText(ev, st, k)}</span>${right}</li>`;
     }).join('');
     const sheet = openModal(`<p class="eyebrow"><span>${ev.name}</span> · <span>${evSub(ev, phase)}</span></p>
       <div class="ev-hero r-${pup.rarity}">${Pups.renderPup(pup)}</div>
       <p class="detail-name">${pup.name} ${stars(pup.rarity)}</p>
-      <p class="ev-only">${FLAKE_SVG}<span>Only in ${ev.name}</span></p>
+      <p class="ev-only">${tokIcon(ev)}<span>Only in ${ev.name}</span></p>
       <p class="go-sub"><b>${pw.name}</b><br>${pw.desc}</p>
-      ${phase === 'soon' ? '' : `<p class="ev-total">${FLAKE_SVG}<b>${rec.pts}</b> ${rec.pts === 1 ? 'snowflake' : 'snowflakes'}</p>`}
-      <p class="fine">${phase === 'claim' ? 'The snow has melted. Rewards you reached can still be claimed for a few days.' : 'Every line you clear, in Adventure or Endless, is one snowflake.'}</p>
+      ${phase === 'soon' ? '' : `<p class="ev-total">${tokIcon(ev)}<b>${rec.pts}</b> ${Event.tokens(ev, rec.pts)}</p>`}
+      <p class="fine">${phase === 'claim' ? ev.over : ev.how}</p>
       <ol class="ev-track">${steps}</ol>
-      <div class="stack">${phase === 'live' ? '<button type="button" class="btn" data-act="play">Play</button>' : ''}<button type="button" class="btn ghost" data-act="close">Close</button></div>`, { cls: 'event-sheet' });
+      <div class="stack">${phase === 'live' ? '<button type="button" class="btn" data-act="play">Play</button>' : ''}<button type="button" class="btn ghost" data-act="close">Close</button></div>`, { cls: `event-sheet ${ev.theme}` });
     sheet.onclick = (e) => {
       const b = e.target.closest('[data-claim]');
       if (b) { claimStep(ev, +b.dataset.claim, b); return; }
@@ -2277,7 +2364,7 @@
     Audio.unlock(); sfx.coin(); haptic('MEDIUM');
     if (!got.pupResult) {
       const li = btn.closest('li');
-      if (li) PullFX.burst(li, '#bfe6ff', 12, 60);
+      if (li) PullFX.burst(li, ev.theme === 'love' ? '#ff8fb3' : '#bfe6ff', 12, 60);
       setTimeout(openEvent, 650);
       return;
     }
@@ -2801,7 +2888,7 @@
         <button type="button" class="btn ghost small" data-dev="perfect">Watch 3-star finish</button>
         <button type="button" class="btn ghost small" data-dev="daily">Next daily treat</button>
         <button type="button" class="btn ghost small" data-dev="event">Event: ${s.devEvent || 'real dates'}</button>
-        <button type="button" class="btn ghost small" data-dev="flakes">+50 snowflakes</button>
+        <button type="button" class="btn ghost small" data-dev="flakes">+50 event points</button>
       </div>
       <p class="eyebrow">Pull a specific rarity</p>
       <div class="dev-grid four">
@@ -2848,8 +2935,8 @@
         save(); closeModal(); openDev(); return;
       }
       // Plays the 3-star celebration on the current board (or a fresh Endless one) without ending the run.
-      if (act === 'event') { const k = ['', 'soon', 'live', 'claim']; s.devEvent = k[(k.indexOf(s.devEvent || '') + 1) % k.length]; if (!s.devEvent) delete s.devEvent; save(); refreshAll(); closeModal(); openDev(); return; }
-      if (act === 'flakes') { const c = Event.current(Date.now(), 'live'); Event.record(state, c.ev).pts += 50; msg = '+50 snowflakes'; }
+      if (act === 'event') { const k = ['', 'soon', 'live', 'claim', 'soon:love2027', 'live:love2027', 'claim:love2027']; s.devEvent = k[(k.indexOf(s.devEvent || '') + 1) % k.length]; if (!s.devEvent) delete s.devEvent; save(); refreshAll(); closeModal(); openDev(); return; }
+      if (act === 'flakes') { const c = evNow() || Event.current(Date.now(), 'live'); Event.record(state, c.ev).pts += 50; msg = `+50 ${Event.tokens(c.ev, 50)}`; }
       if (act === 'daily') { state.daily.date = ''; State.rollDaily(state, Date.now()); save(); closeModal(); run = null; show('home'); return; }
       if (act === 'perfect') {
         closeModal();
@@ -2880,7 +2967,7 @@
   }
 
   // ---------------------------------------------------------------- boot
-  $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal' && !$('#modal-sheet').classList.contains('gameover') && !$('#modal-sheet').classList.contains('reveal') && !$('#modal-sheet').classList.contains('daily')) closeModal(); });
+  $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal' && !$('#modal-sheet').classList.contains('gameover') && !$('#modal-sheet').classList.contains('reveal') && !$('#modal-sheet').classList.contains('daily') && !$('#modal-sheet').classList.contains('age-sheet')) closeModal(); });
   renderGachaTheme();
   show('home');
   renderDevButton();
