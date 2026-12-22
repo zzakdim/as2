@@ -8,6 +8,13 @@ let beach = null, day = null, days = store.get('days', {}), close = store.get('c
 let coast = store.get('coast', {});
 let nick = store.get('nick', ''), saved = store.get('run', null), keepT = 0, met = null;
 if (!nick) store.set('nick', nick = Run.handle(Math.random)); if (saved && !(saved.s && saved.s.v === 2 && saved.s.run)) saved = null;
+// Anonymous play statistics to our own analytics Worker (home-analytics.js, as2/analytics). Only an iPhone build counts as
+// real data; the web prototype sends test data, which the dashboard keeps apart.
+const Stats = (() => { try { const cap = window.Capacitor; return window.HomeAnalytics ? window.HomeAnalytics.create({ app: 'wrackline', version: '0.1',
+  testMode: () => !(cap && cap.isNativePlatform && cap.isNativePlatform()), onResume: () => track('app_open', { resumed: true }),
+  context: () => ({ beachesWon: Object.keys(coast).length, keepsakes: Object.keys(chosen).length }) }) : null; } catch (e) { return null; } })();
+function track(event, params) { try { if (Stats) Stats.track(event, params || {}); } catch (e) { /* never break the game */ } }
+const matchKind = () => (day ? 'daily' : beach === null ? 'quick' : 'beach');
 let s, foe, me, rival, mode = 'title', paused = false, speed = 1, acc = 0, lastT = 0, cards = [], bubbleT = 0, seen = store.get('hints', {});
 
 function pic(canvas, scale) { const c = el('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); c.style.width = canvas.width * scale + 'px'; c.setAttribute('aria-hidden', 'true'); return c; }
@@ -34,6 +41,7 @@ function start(r, b, d) {
   s = day ? Sim.dailyMatch(day).s : beach === null ? Sim.create(newSeed(), { mult1: r.mult, perks: perks(), rules: Object.assign({}, twist && twist.rules, { pool: pool() }) }) : Sim.beachMatch(beach, newSeed(), pool(), perks()).s; foe = Sim.brain(r, r.picks); me = null; mode = 'play'; View.plain = false; paused = false; acc = 0; View.reset();
   document.body.dataset.mode = 'play'; $('foe').textContent = r.name; buildHand(); $('wallC').textContent = Sim.cost(s, 'breakwater', 0); show(null);
   Sound.mood({ play: true, king: false, level: 0 }); hint('start', 'Tap Nipper to send a crab up the beach.');
+  track('match_start', { kind: matchKind(), beach: beach === null ? null : Sim.COAST[beach].id, rival: r.id || 'player', twist: r.twist || null });
   if (beach) say(Sim.COAST[beach].twist, 4.5); if (day) say(`Today: ${Sim.daily(day).twists.join(' and ').toLowerCase()}.`, 4.5); if (twist) say(`${twist.name} on this beach.`, 3.5);
 }
 function finish() {
@@ -44,6 +52,7 @@ function finish() {
   if (here && !won && !coast[here.id] && !close[here.id] && s.sides[1].hp < s.sides[1].max / 2) { near = true; close[here.id] = 1; store.set('close', close); }
   if (here && mask) { if (here.unlock && !coast[here.id]) news = here.unlock; coast[here.id] = (coast[here.id] || 0) | mask; store.set('coast', coast); }
   const quick = beach === null && !day, tally = store.get('quick', { w: 0, l: 0, row: 0, top: 0 }); if (quick) { won ? tally.w++ : tally.l++; tally.row = won ? tally.row + 1 : 0; best = tally.row > tally.top && tally.row > 1; tally.top = Math.max(tally.top, tally.row); store.set('quick', tally); }
+  track('match_end', { kind: matchKind(), beach: here ? here.id : null, won, stars: bits(mask), secs: Math.round(s.t), castle: Math.round(s.sides[0].hp / s.sides[0].max * 100), _value: Math.round(s.t) });
   Sound.play(won ? 'win' : 'lose'); Sound.mood({ play: false, king: false });
   setTimeout(() => { if (mode !== 'over') return;
     $('ovT').textContent = won ? 'The beach is yours' : 'Your castle washed away';
@@ -129,6 +138,7 @@ function keepRun() { if (s && s.run && mode === 'play' && !(s.over && s.over.win
 function dropRun() { saved = null; store.set('run', null); }
 function startRun(old) {
   beach = day = null; me = null; mode = 'play'; View.plain = false; acc = 0; if (old) { s = JSON.parse(JSON.stringify(old.s)); foe = old.foe; for (const p of s.sides) p.bucket = p.bucket || 0; s.run.rivals = s.run.rivals || [s.run.foe]; s.run.path = s.run.path || 0; if (s.over) Q.advance(s); } else { s = Q.create(newSeed()); foe = null; }
+  track('run_start', { resumed: !!old, level: s.run.level });
   document.body.dataset.mode = 'play'; View.reset(); runScene(); keepRun(); if (s.run.phase === 'fight') { paused = false; pause(true); }
 }
 /* Shows whichever part of the run is next: a pick, the opponent, or the beach. */
@@ -162,6 +172,7 @@ const runCard = () => ({ name: nick, levels: Q.beaten(s), secs: Math.round(s.run
 function record(run) { const l = store.get('runs', []); l.push(run); l.sort((a, b) => b.score - a.score); store.set('runs', l.slice(0, 10)); return l.indexOf(run); }
 function runOver() {
   const won = s.over.winner === 0, here = s; mode = 'over'; Sound.play(won ? 'win' : 'lose'); Sound.mood({ play: false, king: false });
+  track(won ? 'run_level_won' : 'run_over', { level: s.run.level, _value: s.run.level });
   if (won) { mode = 'play'; keepRun(); mode = 'over'; say(`Level ${s.run.level} is yours!`, 2); setTimeout(() => { if (s !== here || mode !== 'over') return; mode = 'play'; Q.advance(s); foe = null; View.reset(); runScene(); keepRun(); }, 1900); return; }
   dropRun(); const run = runCard(), place = record(run), f = s.run.foe, sent = run.levels ? Board.post(run) : Promise.resolve('no');
   setTimeout(() => { if (s !== here || mode !== 'over') return;
@@ -311,6 +322,7 @@ new ResizeObserver(() => { View.layout($('sea'), $('stage')); if (!$('coast').hi
 
 /* A new version of the page must not cost anyone their match. */
 function boot(d) {
+  track('app_open', { firstBoot: !localStorage.getItem('wrackline.coast') && !localStorage.getItem('wrackline.runs') });
   if (d && d.run && saved) { startRun(saved); requestAnimationFrame(tick); return; }
   if (d && d.s && d.s.v === 1) { d.s.v = 2; d.s.rules = Object.assign({}, Sim.RULES); d.s.tide.rip = 0; d.s.gull = null; d.beach = null; } // saved before beaches had rules
   if (d && typeof d.beach === 'number') d.beachId = Sim.COAST.filter(c => !c.boss)[d.beach]?.id; // saved before bosses joined the coast

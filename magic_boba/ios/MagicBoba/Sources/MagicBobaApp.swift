@@ -14,6 +14,7 @@ struct MagicBobaApp: App {
                 .statusBarHidden(true)
                 .persistentSystemOverlays(.hidden)
                 .background(Color("LaunchBackground"))
+                .onOpenURL { url in Links.shared.receive(url) }   // boba:// (Links.swift)
         }
     }
 }

@@ -1,4 +1,5 @@
 Neu in Magic Boba:
 
 • Rezeptbuch: Sammle beim Spielen 36 Café-Getränke und Winter-Spezialitäten, mit Münzen für jedes neue Rezept und einem Pokal für das volle Buch
+• Geschichten der Stammgäste: Nach ihrem Geschenk geht die Geschichte jedes Stammgasts in vier neuen Kapiteln weiter
 • Kleine Fehlerbehebungen und Feinschliff
