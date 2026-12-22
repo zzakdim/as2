@@ -52,6 +52,12 @@
     return ready;
   }
   const Ads = {
+    // EEA/UK/Swiss players must be able to change their ad consent later (Google's privacy options form).
+    async privacyRequired() {
+      if (!Ads.available()) return false;
+      try { await setupAds(); const r = await P.AdMob.requestConsentInfo(); return r.privacyOptionsRequirementStatus === 'REQUIRED'; } catch (e) { return false; }
+    },
+    async privacyForm() { try { await setupAds(); await P.AdMob.showPrivacyOptionsForm(); } catch (e) { /* not available */ } },
     available: () => isNative && !!P.AdMob && !!AD_CONFIG.interstitial.unit,
     start(sv) { if (Ads.available() && !sv.noAds && (sv.roundsDone || 0) >= RULES.fromRounds - 2) setupAds().then(preload).catch(() => {}); },
     // count a finished round; returns nothing

@@ -486,13 +486,14 @@ function settingsSheet() {
     const open = tw >= L.need;
     return `<button class="look ${sv.look === L.id || (!sv.look && L.id === 'jade') ? 'cur' : ''} ${open ? '' : 'lockd'}" data-look="${L.id}" style="background:linear-gradient(160deg, ${L.felt[0]}, ${L.felt[1]})"><span class="bk" style="background:${L.back[0]}"></span><span class="bk" style="background:${L.back[0]}"></span><br>${L.name}<small>${open ? (sv.look === L.id ? 'In use' : 'Tap to use') : '🔒 ' + L.need + ' wins'}</small></button>`;
   }).join('');
-  const rows = LADDER.map((i) => { const pl = sv.played[i] || 0, w = sv.wins[i] || 0; return `<span>${tableNo(i)} · ${MJ.STEPS[i].name}</span><span>${pl}</span><span>${w}</span><span>${pl ? Math.round(w / pl * 100) + '%' : '–'}</span>`; }).join('');
+  const rows = LADDER.map((i) => { const pl = sv.played[i] || 0, w = sv.wins[i] || 0; return `<span>${tableNo(i)} · ${MJ.STEPS[i].name}</span><span>${pl}</span><span>${w}</span><span>${pl ? Math.min(100, Math.round(w / pl * 100)) + '%' : '–'}</span>`; }).join('');
   box.innerHTML = `<h2>Settings</h2>
     <div class="srow"><span>Your name<small>Shown to other players at your table</small></span><input type="text" id="setName" maxlength="14" autocomplete="off" spellcheck="false" value="${escapeHTML(sv.name === 'You' ? '' : sv.name)}" placeholder="You"></div>
     ${tog('sound', 'Sound')}
     ${tog('hints', 'Tips', 'The coach, and a glowing tile to throw at the first two tables')}
     ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile (not at Hong Kong)')}
     ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`) + '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>' : ''}
+    <div class="srow" id="adPrivRow" hidden><span>Ad privacy choices</span><button class="ghost" id="adPriv" style="font-size:15px;padding:7px 14px">Change</button></div>
     <h3>Table look</h3><div class="looks">${looks}</div>
     <h3>Your games</h3><div class="stats"><b>Table</b><b>Played</b><b>Won</b><b>Win rate</b>${rows}</div>
     <div class="row2" style="margin-top:14px"><button class="big" id="setDone">Done</button></div>`;
@@ -504,6 +505,8 @@ function settingsSheet() {
     sv.look = L.id; Save.put(); applyLook(); settingsSheet();
   });
   if ($('buyNoAds')) $('buyNoAds').addEventListener('click', async () => { const r = await MJNative.Store.buy(); if (r.ok) settingsSheet(); else if (r.pending) toast('Waiting for approval. Ads will go away once it goes through.'); else if (!r.cancelled) toast('The purchase didn\u2019t go through. Please try again.'); });
+  MJNative.Ads.privacyRequired().then((req) => { if (req && $('adPrivRow')) $('adPrivRow').hidden = false; });
+  $('adPriv').addEventListener('click', () => MJNative.Ads.privacyForm());
   if ($('restoreBuy')) $('restoreBuy').addEventListener('click', async () => { const r = await MJNative.Store.restore(); toast(r.ok ? 'Purchases restored.' : 'No purchases found for this Apple Account.'); settingsSheet(); });
   const saveName = () => { const n = $('setName').value.trim().slice(0, 14); sv.name = n || 'You'; Save.put(); };
   $('setName').addEventListener('change', saveName);
