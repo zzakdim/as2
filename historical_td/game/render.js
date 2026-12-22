@@ -271,6 +271,7 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
     if (d > 0.38 && d < 0.6) fy = -3 * Math.sin(Math.PI * (d - 0.38) / 0.22); if (d > 1.5) alpha = Math.max(0, 1 - (d - 1.5) / 0.7);
   }
   if (u.temp !== undefined && u.temp < 1.5) alpha *= Math.max(0, u.temp / 1.5);
+  if (isFoe && u.under > 0 && u.state !== 'dying') { drawMound(ctx, u, t, sc); return; }
   const P = pose(u, t); const flip = u.face > 0 ? -1 : 1; const spinS = P.spin ? Math.cos(P.spin * TAU) : 1;
   const dl = im => ctx.drawImage(im, VB.x, VB.y, VB.w, VB.h);
   ctx.save(); ctx.translate(u.x + fx, u.y); ctx.globalAlpha = alpha;
@@ -310,6 +311,7 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
   }
   ctx.restore();
   const top = u.y - (key === 'comanche' ? 165 : 130) * sc - 4 - (u.fly ? FLY : 0);
+  if (isFoe && ENEMIES[key].ward && u.state !== 'dying') drawWard(ctx, u, t, top, ENEMIES[key].ward);
   if (!opt.noBar && u.state !== 'dying' && u.state !== 'dead' && (u.hp < u.max || u.hero)) {
     const big = isFoe && ENEMIES[key].big; const bw = big === 2 ? 46 : big ? 30 : u.hero ? 24 : 16; const by = top;
     ctx.fillStyle = OUTC; ctx.fillRect(u.x - bw / 2 - 1, by - 1, bw + 2, 5); ctx.fillStyle = '#5a1f17'; ctx.fillRect(u.x - bw / 2, by, bw, 3);
@@ -322,6 +324,34 @@ function drawUnit(ctx, u, t, rs, opt = {}) {
   if (u.stun > 0 && u.state !== 'dying') { // little circling stars
     for (let i = 0; i < 3; i++) { const a = t * 6 + i * TAU / 3; ctx.fillStyle = '#fff3b0'; ctx.strokeStyle = OUTC; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(u.x + Math.cos(a) * 9, top - 4 + Math.sin(a) * 3, 2.2, 0, TAU); ctx.fill(); ctx.stroke(); }
   }
+}
+
+// A burrowed foe: a moving hump of loose earth with a crack along the top.
+function drawMound(ctx, u, t, sc) {
+  const w = 30 * sc / 0.26, h = 9 * sc / 0.26, wob = Math.sin(t * 14 + u.id) * 1.5;
+  ctx.save(); ctx.translate(u.x, u.y);
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(0, 2, w * 0.62, h * 0.45, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#a5835a'; ctx.strokeStyle = OUTC; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-w / 2, 2); ctx.bezierCurveTo(-w / 3, -h - wob, w / 3, -h + wob, w / 2, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c9a877'; ctx.beginPath(); ctx.ellipse(-w * 0.12, -h * 0.45, w * 0.16, h * 0.18, -0.2, 0, TAU); ctx.fill();
+  ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-w * 0.22, -h * 0.55); ctx.lineTo(-w * 0.05, -h * 0.75); ctx.lineTo(w * 0.08, -h * 0.6); ctx.lineTo(w * 0.22, -h * 0.72); ctx.stroke();
+  for (let i = 0; i < 3; i++) { const a = t * 5 + i * 2.1 + u.id; ctx.fillStyle = '#8a6a44'; ctx.beginPath(); ctx.arc(Math.cos(a) * w * 0.45, -2 - Math.abs(Math.sin(a * 1.3)) * h * 0.6, 1.8, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+// A standard-bearer's banner on a pole, and a faint ring showing who it hardens.
+function drawWard(ctx, u, t, top, W) {
+  ctx.save();
+  ctx.globalAlpha = 0.28 + 0.1 * Math.sin(t * 3); ctx.strokeStyle = '#b48ad0'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.ellipse(u.x, u.y, W.r, W.r * 0.42, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  const px = u.x - u.face * 7, py = top - 2;
+  ctx.strokeStyle = OUTC; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, u.y - 6); ctx.lineTo(px, py - 22); ctx.stroke();
+  ctx.strokeStyle = '#7a5536'; ctx.lineWidth = 2; ctx.stroke();
+  const fl = Math.sin(t * 6 + u.id) * 3, dir = -u.face;
+  ctx.fillStyle = '#6d2f86'; ctx.strokeStyle = OUTC; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(px, py - 22); ctx.quadraticCurveTo(px + dir * 9, py - 24 + fl, px + dir * 18, py - 20); ctx.lineTo(px + dir * 14, py - 13 + fl * 0.5); ctx.lineTo(px + dir * 18, py - 6); ctx.quadraticCurveTo(px + dir * 9, py - 9 + fl, px, py - 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.arc(px + dir * 8, py - 14 + fl * 0.6, 2.6, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.moveTo(px, py - 27); ctx.lineTo(px + 3, py - 22); ctx.lineTo(px - 3, py - 22); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
 }
 
 // ------------------------------------------------------------ battle renderer
