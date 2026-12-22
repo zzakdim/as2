@@ -785,11 +785,20 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const box = window.SoundBox && window.SOUND_DATA ? SoundBox(SOUND_DATA, { music: 0.7 }) : null;
     box?.track("main");
     const HEART = [1, 4 / 3, 5 / 3]; // three hearts climb a chord
+    let adEvents = null, adBack = () => {}, adTimer = 0;
     return {
       setEnabled(sound, music) { box?.setFx(sound); box?.setMusic(music); },
       play(name, delay = 0, arg) { box?.play(name, { at: delay, rate: name === "heart" ? HEART[arg || 0] || 1 : 1, duck: name === "win" || name === "lose" ? 1.4 : 0 }); },
       // no music or effects under a video ad
-      async quiet(ad) { box?.pause("ad"); try { return await ad(); } finally { box?.resume("ad"); } },
+      // The AdMob calls settle when the ad appears (or pays out), so the sound comes back on the "closed" events instead.
+      async quiet(ad) {
+        const back = () => { clearTimeout(adTimer); box?.resume("ad"); }, A = Native.plugins.AdMob;
+        adEvents ||= (async () => Promise.all(["interstitialAdDismissed", "interstitialAdFailedToShow", "onRewardedVideoAdDismissed", "onRewardedVideoAdFailedToShow"].map(e => A.addListener(e, () => adBack()))))().then(() => true, () => false);
+        const heard = await adEvents;
+        adBack = back; clearTimeout(adTimer); box?.pause("ad");
+        adTimer = setTimeout(back, 180000); // never stay silent if an event goes missing
+        try { const r = await ad(); if (!heard) back(); return r; } catch (e) { back(); throw e; }
+      },
       get state() { return box?.state; },
     };
   })();
