@@ -1,0 +1,13 @@
+node_modules/
+www/
+ios/App/output/
+ios/App/App/public/
+ios/DerivedData/
+ios/App/CapApp-SPM/.build/
+fastlane/.env
+
+# Shipping kit: App Store Connect API key, never commit it
+fastlane/asc_api_key.json
+fastlane/*.p8
+fastlane/report.xml
+fastlane/README.md

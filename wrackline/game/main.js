@@ -15,7 +15,7 @@ if (!nick) store.set('nick', nick = Run.handle(Math.random)); if (saved && !(sav
 saved = modern(saved);
 // Anonymous play statistics to our own analytics Worker (home-analytics.js, as2/analytics). Only an iPhone build counts as
 // real data; the web prototype sends test data, which the dashboard keeps apart.
-const Stats = (() => { try { const cap = window.Capacitor; return window.HomeAnalytics ? window.HomeAnalytics.create({ app: 'wrackline', version: '0.1',
+const Stats = (() => { try { const cap = window.Capacitor; return window.HomeAnalytics ? window.HomeAnalytics.create({ app: 'wrackline', version: '1.0',
   testMode: () => !(cap && cap.isNativePlatform && cap.isNativePlatform()), onResume: () => track('app_open', { resumed: true }),
   context: () => ({ beach }) }) : null; } catch (e) { return null; } })();
 function track(event, params) { try { if (Stats) Stats.track(event, params || {}); } catch (e) { /* never break the game */ } }
@@ -46,11 +46,13 @@ function drawBeaches() {
 function start(r, d) {
   day = d ?? null; rival = r; const twist = r.twist && Sim.TWISTS.find(t => t.id === r.twist);
   s = day ? Sim.dailyMatch(day).s : Sim.create(newSeed(), { mult1: r.mult, rules: Object.assign({}, Sim.beachOf(beach).rules, twist && twist.rules) }); foe = Sim.brain(r, r.picks); me = null; mode = 'play'; View.plain = false; paused = false; acc = 0; View.reset();
-  document.body.dataset.mode = 'play'; document.body.dataset.beach = s.rules.night ? 'gull' : 'pail'; $('foe').textContent = r.name; buildHand(); $('wallC').textContent = Sim.cost(s, 'breakwater', 0); show(null);
+  document.body.dataset.mode = 'play'; document.body.dataset.beach = s.rules.night ? 'gull' : 'pail'; $('foe').textContent = r.name; buildHand(); wall(); show(null);
   Sound.mood({ play: true, king: false, level: 0 }); hint('start', 'Tap Nipper to send a crab up the beach.');
   track('match_start', { kind: matchKind(), beach: day ? null : beach, rival: r.id || 'player', twist: r.twist || null });
   if (day) say(`Today: ${Sim.daily(day).twists.join(' and ').toLowerCase()}.`, 4.5); if (twist) say(`${twist.name} on this beach.`, 3.5);
 }
+/* The Breakwater button: its price, and whether this side can build one at all. Captain Bea trades it away for a run. */
+function wall() { const no = !!s.run && Q.noWall(s, 0); $('wallC').textContent = Sim.cost(s, 'breakwater', 0); $('wallB').classList.toggle('none', no); $('wallB').disabled = no; }
 function finish() {
   if (s.run) { runOver(); return; }
   mode = 'over'; const won = s.over.winner === 0, st = s.sides[0].stats; let best = false;
@@ -124,7 +126,7 @@ function startRun(old) {
 }
 /* Shows whichever part of the run is next: a pick, the opponent, or the beach. */
 function runScene() {
-  const r = s.run; rival = { id: 'run', name: r.foe.name }; $('foe').textContent = rival.name; buildHand(); $('wallC').textContent = Sim.cost(s, 'breakwater', 0); $('wallB').classList.toggle('none', Q.noWall(s, 0)); $('wallB').disabled = Q.noWall(s, 0);
+  const r = s.run; rival = { id: 'run', name: r.foe.name }; $('foe').textContent = rival.name; buildHand(); wall();
   if (!foe) foe = Sim.brain(r.foe); paused = r.phase !== 'fight'; Sound.mood({ play: true, king: false, level: Math.min(3, Math.floor(r.level / 3)) });
   if (r.phase === 'pick') openTake(); else if (r.phase === 'stall') openStall(); else if (r.phase === 'vs') openVs(); else show(null);
 }
@@ -179,7 +181,7 @@ function drawBottles(note) {
   const best = myRuns().find(r => r.ranks && r.levels); $('botSend').disabled = !best; $('botT').hidden = true; $('botF').hidden = true;
   $('botP').textContent = note || (mail.length ? `${mail.length === 1 ? `${mail[0].name}'s castle is` : `${mail.length} castles are`} drifting your way. Look for the bottle from level 3.` : 'Castles from finished runs wash up as tougher opponents from level 3. Send yours to a friend, or open one of theirs.');
 }
-function copyText(box, button, text) { box.textContent = text; box.hidden = false; const done = t => { button.textContent = t; }; try { navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Hold the text to copy')); } catch { done('Hold the text to copy'); } }
+function copyText(box, button, text) { if (window.CrabApp && CrabApp.share) { CrabApp.share(text); return; } box.textContent = text; box.hidden = false; const done = t => { button.textContent = t; }; try { navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Hold the text to copy')); } catch { done('Hold the text to copy'); } }
 const runCard = () => ({ beach: s.run.beach, name: nick, levels: Q.beaten(s), secs: Math.round(s.run.time + s.t), score: Q.score(s), captain: s.run.captain, ranks: { ...s.run.ranks[0] }, mods: { ...s.run.mods[0] }, hand: s.run.hand.slice().sort((a, b) => s.run.ranks[0][b] - s.run.ranks[0][a]) });
 function record(run) { const l = myRuns(); l.push(run); l.sort((a, b) => b.score - a.score); store.set('runs', l.slice(0, 10)); return l.indexOf(run); }
 function runOver() {
@@ -189,7 +191,7 @@ function runOver() {
   dropRun(); const run = runCard(), place = record(run), f = s.run.foe, sent = run.levels ? Board.post(run) : Promise.resolve('no');
   setTimeout(() => { if (s !== here || mode !== 'over') return;
     $('ovT').textContent = `You beat ${levelsWord(run.levels)}`; $('ovP').textContent = `${f.name} washed your castle away on level ${s.run.level}. ${advice()}${place === 0 && run.levels ? ' That is your best run yet.' : ''}`;
-    $('ovShare').hidden = true; $('ovBottle').hidden = !run.levels; $('ovBottle').textContent = 'Send it in a bottle'; $('ovBottle').onclick = () => { $('ovShare').hidden = false; $('shareB').hidden = true; copyText($('shareT'), $('ovBottle'), bottleText(run)); }; $('ovStars').replaceChildren(); $('ovS').replaceChildren(...[['Time', clockText(run.secs)], ['Creatures beaten', s.run.kills], ['Charms', Object.values(s.run.mods[0]).reduce((a, b) => a + b, 0)], ['Your best', myRuns()[0].levels]].map(([k, v]) => { const d = el('div'); d.append(el('b', '', v), el('span', '', k)); return d; }));
+    $('ovShare').hidden = true; $('ovBottle').hidden = !run.levels; $('ovBottle').textContent = 'Send it in a bottle'; $('ovBottle').onclick = () => { $('shareB').hidden = true; $('ovShare').hidden = !!(window.CrabApp && CrabApp.share); copyText($('shareT'), $('ovBottle'), bottleText(run)); }; $('ovStars').replaceChildren(); $('ovS').replaceChildren(...[['Time', clockText(run.secs)], ['Creatures beaten', s.run.kills], ['Charms', Object.values(s.run.mods[0]).reduce((a, b) => a + b, 0)], ['Your best', myRuns()[0].levels]].map(([k, v]) => { const d = el('div'); d.append(el('b', '', v), el('span', '', k)); return d; }));
     const deck = el('div', 'deck'); deck.append(...s.run.hand.map(k => { const e = el('div'); e.append(pic(Art.sprite(k, 0, 0), Art.SIZE[k][0] > 38 ? 1 : 1.34), pips(s.run.ranks[0][k])); return e; })); $('ovU').replaceChildren(deck);
     $('ovNext').hidden = true; $('again').textContent = 'Run again'; $('home').textContent = 'Leaderboard'; show('over');
     sent.then(r => { if (r === 'posted' && s === here) $('ovP').textContent += ' It is on the leaderboard.'; }); }, 1900);
@@ -331,7 +333,7 @@ $('pauseB').onclick = () => { Sound.play('tap'); pause(true); }; $('resume').onc
 $('restart').onclick = () => start(rival, day); $('quit').onclick = $('vsNo').onclick = () => { keepRun(); title(); }; $('again').onclick = () => (s.run ? startRun(null) : start(rival, day));
 const leave = to => { title(); to(); }; $('home').onclick = () => leave(s.run ? openRun : day ? openDaily : () => openQuick(true)); $('ovNext').onclick = () => leave(() => openQuick(true));
 $('toQuick').onclick = tapped(() => openQuick()); $('toBook').onclick = openBook; $('toDaily').onclick = openDaily;
-$('shareB').onclick = () => { const done = t => { $('shareB').textContent = t; }; try { navigator.clipboard.writeText($('shareT').textContent).then(() => done('Copied'), () => done('Hold the text to copy it')); } catch { done('Hold the text to copy it'); } };
+$('shareB').onclick = () => { if (window.CrabApp && CrabApp.share) { CrabApp.share($('shareT').textContent); return; } const done = t => { $('shareB').textContent = t; }; try { navigator.clipboard.writeText($('shareT').textContent).then(() => done('Copied'), () => done('Hold the text to copy it')); } catch { done('Hold the text to copy it'); } };
 $('wallB').querySelector('.cost').id = 'wallC';
 document.querySelectorAll('.home').forEach(b => { b.onclick = () => title(); });
 $('later').onclick = () => { paused = false; show(null); };

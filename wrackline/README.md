@@ -62,3 +62,7 @@ Open `game/index.html` in a browser. Keys: 1-5 send, G grow, B breakwater, V buc
 
 `game/sim.js` holds the rules (deterministic, no drawing), `run.js` the Tide Run and the bots, `board.js` the leaderboard, `art.js` the sprites, `view.js` the beach, `audio.js` the sound, `main.js` the screens.
 Not set up as an app: no ads, purchases or store listing.
+
+## iPhone app
+
+`app/app.js` holds what only the app has (settings, light ads, Remove Ads, a second copy of saves). `npm run build` makes `www/`, `npm run test:app` plays it with stand-in plugins. What is left before a release is in [SHIPPING.md](SHIPPING.md).
