@@ -1,0 +1,20 @@
+# Not deployed yet. To try it: npx wrangler dev   (then open play.html?server=http://localhost:8787)
+name = "mahjong-night-tables"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "TABLE"
+class_name = "Table"
+
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "Lobby"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Table", "Lobby"]
+
+[vars]
+# The game page is served from the repo at a pinned commit (set on deploy).
+SITE_BASE = "https://raw.githubusercontent.com/zzakdim/as2/main/mahjong/proto/"

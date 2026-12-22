@@ -208,4 +208,27 @@ t('Winter Café: 12 brews a season, distinct winter colours, every proven soluti
 t('every mechanic, once introduced, comes back within 8 levels, all the way to the end', () => {
   assert.deepStrictEqual(require('./concepts').coverage(L), []);
 });
+t('recipe book: 36 café recipes + 6 winter, unique names, every Endless order and winter brew is collectable', () => {
+  const R = require('./recipes.js'), E = require('./endless.js'), W = require('./winter.js');
+  assert.strictEqual(R.ALL.length, 42);
+  assert.strictEqual(new Set(R.ALL.map((r) => r.name)).size, 42, 'names are unique');
+  for (const r of R.ALL) assert.strictEqual(R.classify(R.drinkOf(r)), r, `${r.id}: its picture is itself`);
+  assert.strictEqual(R.classify('PPPP'), null); assert.strictEqual(R.classify('FFFF'), null); assert.strictEqual(R.classify('TT'), null);
+  assert.strictEqual(R.classify('TTTTTT').id, 'classic:T', 'a full tall jar is a plain drink');
+  assert.strictEqual(R.classify('TTMF'), null, 'a mix is not in the book');
+  // Endless serves every style of every café flavour; a long run's orders are all in the book.
+  const seen = new Set();
+  for (let seed = 1; seed <= 30; seed++) {
+    const { level, run } = E.start(seed);
+    let s = B.initState(level), r = seed; const rnd = () => ((r = (r * 1103515245 + 12345) >>> 0) / 4294967296);
+    for (let step = 0; step < 400; step++) { const ms = B.legalMoves(s); if (!ms.length) break; s = B.applyMove(s, ms[Math.floor(rnd() * ms.length)]); E.deliver(run, s); }
+    for (const o of run.orders) { const x = R.classify(o); assert.ok(x, 'endless order ' + o); seen.add(x.id); }
+  }
+  const ws = new Set();
+  for (const l of W.levels(L, 2026)) {
+    let st = B.initState(l); for (const m of l.solution) st = B.applyMove(st, m);
+    const f = B.finished(st); st.cups.forEach((c, i) => f[i] && R.classify(c) && ws.add(R.classify(c).id));
+  }
+  assert.deepStrictEqual([...ws].sort(), R.WINTER.map((f) => 'classic:' + f).sort(), 'the winter brews fill the winter page');
+});
 console.log(`${n} tests passed`);

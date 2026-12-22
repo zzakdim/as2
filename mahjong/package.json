@@ -1,0 +1,32 @@
+{
+  "name": "mahjong-night",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mahjong Night (working title): real mahjong taught in five steps, 4-player tables with bots. Web game in proto/, online tables in server/.",
+  "scripts": {
+    "test": "node proto/engine.test.js && node proto/room.test.js && node server/hub.test.js",
+    "test:ui": "node proto/ui.test.js && node proto/intro.test.js",
+    "sim": "node proto/sim.js 150",
+    "server": "cd server && npx wrangler dev",
+    "build": "node scripts/build-www.mjs",
+    "ios": "npm run build && npx cap sync ios && npx cap open ios",
+    "ship": "bash scripts/ship/ship.sh",
+    "iaps": "node scripts/ship/make-iaps.mjs",
+    "ios:setup": "node scripts/ship/ios-setup.mjs",
+    "bump": "node scripts/ship/bump-version.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/status-bar": "^8.0.4",
+    "@capgo/native-purchases": "^8.9.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@fontsource/fredoka": "^5.2.0",
+    "@fontsource/nunito": "^5.2.0"
+  }
+}

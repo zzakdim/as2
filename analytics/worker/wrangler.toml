@@ -5,7 +5,7 @@ compatibility_date = "2025-12-01"
 
 # Games that may send events. Anything else is rejected.
 [vars]
-APPS = "pupblast,molepatch,magicboba,kindred,muster,goodgenes"
+APPS = "pupblast,molepatch,magicboba,kindred,muster,goodgenes,mahjongnight"
 KEEP_DAYS = "400"
 
 # Created 2026-12-16 (see README).
