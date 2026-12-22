@@ -167,6 +167,7 @@ final class GameViewController: UIViewController {
             if let json = saves.cloudJSON() { callGame("window.BobaNative && BobaNative.cloudSave(\(json))") }
             callGame("window.BobaNative && BobaNative.privacyOptions && BobaNative.privacyOptions(\(Consent.privacyOptionsRequired))")
             if AgeGate.isChild == nil { callGame("window.BobaNative && BobaNative.askAge && BobaNative.askAge()") }
+            Links.shared.gameReady { [weak self] path in self?.callGame("window.BobaNative && BobaNative.openLink && BobaNative.openLink(\(Self.jsonString(path)))") }
         case "age":
             // The answer to the age screen: only whether the player is under 13 is kept.
             if AgeGate.isChild == nil, let child = body["child"] as? Bool { AgeGate.isChild = child; startAds() }

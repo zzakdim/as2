@@ -1,4 +1,5 @@
 Magic Boba'da yenilikler:
 
 • Tarif defteri: Oynarken 36 kafe içeceğini ve kış özel içeceklerini topla; her yeni tarif için jeton, defteri doldurunca kupa
+• Müdavim hikâyeleri: Hediyelerinden sonra her müdavimin hikâyesi dört yeni bölümle sürüyor
 • Küçük düzeltmeler ve iyileştirmeler
