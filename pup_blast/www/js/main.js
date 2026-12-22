@@ -82,7 +82,7 @@
   devUnlockAll();
 
   // Anonymous play statistics (TelemetryDeck). Browser previews and developer mode count as test data.
-  const APP_VERSION = '1.8'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
+  const APP_VERSION = '1.9'; // keep in step with MARKETING_VERSION in Xcode (a test checks)
   const analytics = Analytics.create({
     version: APP_VERSION,
     testMode: () => !native || dev(),
