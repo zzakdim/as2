@@ -45,7 +45,20 @@ payers and non-payers. No money, prizes or betting at any table.
 
 ## Online (../server)
 
-Cloudflare Worker + Durable Objects, not deployed. `/match?step=N` hands out the table still filling
-for that step; `/table/<id>` is the WebSocket. Real players wait up to 4 s for each other, then bots
-fill the empty seats. Timeouts play for anyone idle (20 s turn, 7 s claim); a leaver's seat goes to a bot.
-The assist only runs when one real person is at the table. `server/hub.test.js` tests it in Node.
+Cloudflare Worker + Durable Objects (`mahjong-night-tables`). Live at
+https://mahjong-night-tables.bonepile-games.workers.dev, which also serves this game page
+(fetched from the repo at the commit in `SITE_BASE`), so playing from there is online by default.
+Elsewhere `?server=URL` turns online on; `?offline` forces solo. If the server can't be reached,
+the game quietly seats you at a solo bot table.
+
+- Public tables: `/match?step=N` hands out the table still filling for that step. Real players wait
+  up to 4 s for each other, then bots fill the empty seats.
+- Friend tables: "Play with friends" on the table list. The host gets a 5-letter code
+  (`POST /friends`), friends join with it (`GET /friends/CODE`), the host taps Start and bots take open seats.
+- Reconnect: each install has a random token. A dropped player's seat is held 90 s (timeouts play for
+  them), then a bot takes over; coming back with the same token returns them to their seat. The page
+  reconnects by itself with backoff and when the app comes back to the foreground.
+- Timeouts: 20 s turn, 7 s claim. A table with nobody connected pauses and is forgotten after 3 min.
+- The assist only runs when one real person is at the table.
+
+Tests: `server/hub.test.js` (Node), `proto/online.test.js` (two browsers against `npx wrangler dev`).

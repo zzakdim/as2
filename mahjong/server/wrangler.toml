@@ -14,3 +14,7 @@ class_name = "Lobby"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Table", "Lobby"]
+
+[vars]
+# The game page is served from the repo at a pinned commit (set on deploy).
+SITE_BASE = "https://raw.githubusercontent.com/zzakdim/as2/main/mahjong/proto/"

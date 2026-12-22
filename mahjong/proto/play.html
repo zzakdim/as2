@@ -206,6 +206,8 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .ibot .back { background: transparent; font-weight: 800; font-size: 16px; padding: 10px 6px; opacity: .85; }
 .ibot .big { padding: 12px 34px; font-size: 21px; }
 .ibot .big:disabled { opacity: .35; }
+.howbtn + .howbtn { margin-left: 8px; }
+#friendsBtn:not([hidden]) + #howBtn { margin-left: 8px !important; }
 .howbtn { margin-left: auto; background: rgba(0,0,0,.22); border-radius: 20px; padding: 9px 16px; font-weight: 800; font-size: 15px; }
 .newcard { padding: 14px 22px; }
 .newcard h2 { font-size: 24px; }
@@ -214,6 +216,23 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .newcard .eg .grp { display: flex; gap: 2px; }
 .newcard ul { text-align: left; margin: 0 auto 10px; padding-left: 20px; max-width: 540px; font-weight: 700; font-size: 14.5px; line-height: 1.35; color: #3d4250; }
 .newcard li + li { margin-top: 3px; }
+
+/* ---------- online ---------- */
+.friendbox { text-align: center; margin: -6px 0 16px; }
+.fcode { font-weight: 800; font-size: 18px; display: flex; gap: 10px; align-items: center; justify-content: center; }
+.fcode b { font-family: var(--display); font-size: 34px; letter-spacing: 4px; color: var(--gold); }
+.fwait { margin-top: 4px; font-weight: 700; opacity: .9; }
+.frow { display: flex; gap: 12px; margin-top: 18px; }
+.ghost2 { background: rgba(0,0,0,.25); border-radius: 20px; padding: 8px 16px; font-weight: 800; font-size: 15px; }
+.reconnecting { position: fixed; top: calc(10px + var(--st)); left: 50%; transform: translateX(-50%); z-index: 40; background: var(--coral); color: #fff; font-weight: 800; padding: 7px 16px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.toast { position: fixed; bottom: calc(18px + var(--sb)); left: 50%; transform: translateX(-50%); z-index: 45; background: rgba(10,20,18,.92); color: var(--cream); font-weight: 800; padding: 10px 18px; border-radius: 16px; max-width: 90vw; text-align: center; }
+.fsec { margin: 10px 0; text-align: left; }
+.fsteps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.fsteps .ghost { font-size: 15px; padding: 8px 14px; }
+.fjoin { display: flex; gap: 8px; margin-top: 6px; }
+.fjoin input { flex: 1; min-width: 0; font: 800 22px var(--display); letter-spacing: 4px; text-transform: uppercase; padding: 8px 14px; border-radius: 14px; border: 2px solid rgba(29,36,51,.25); background: #fff; color: var(--ink); }
+.fjoin .big { font-size: 18px; padding: 10px 24px; }
+#fClose { margin-top: 6px; font-size: 16px; padding: 9px 22px; }
 
 /* ---------- rotate + dev ---------- */
 #rotate { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; padding: 30px; font-weight: 800; font-size: 20px; }
@@ -239,13 +258,18 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 </div>
 
 <div id="ladder" class="screen feltbg">
-  <div class="ltop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><h2>Pick a table</h2><button class="howbtn" id="howBtn">How to play</button></div>
+  <div class="ltop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><h2>Pick a table</h2><button class="howbtn" id="friendsBtn" hidden>Play with friends</button><button class="howbtn" id="howBtn" style="margin-left:8px">How to play</button></div>
   <div class="steps" id="steps"></div>
 </div>
 
 <div id="finding" class="screen feltbg">
   <h2 id="findingTitle">Finding a table…</h2>
+  <div class="friendbox" id="friendBox" hidden>
+    <div class="fcode">Table code <b id="friendCode">·····</b> <button class="ghost2" id="friendCopy">Copy</button></div>
+    <div class="fwait" id="friendWait"></div>
+  </div>
   <div class="seats4" id="seats4"></div>
+  <div class="frow"><button class="ghost2" id="friendLeave" hidden>Leave</button><button class="big" id="friendStart" hidden>Start</button></div>
 </div>
 
 <div id="table" class="screen feltbg">
@@ -273,6 +297,8 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
   </div>
 </div>
 
+<div class="reconnecting" id="reconnecting" hidden>Reconnecting…</div>
+<div class="toast" id="toast" hidden></div>
 <div class="sheetbg" id="resultBg"><div class="sheet" id="result"></div></div>
 <div id="rotate" class="feltbg"><div class="ph"></div>Turn your phone sideways to sit at the table.</div>
 <div id="dev" hidden></div>
@@ -510,58 +536,155 @@ function localTransport(step, seats) {
   };
 }
 
-// Online transport: a table on the Cloudflare server (mahjong/server). ?server=https://...
-const SERVER = Q.get('server');
-function onlineTransport(step, onLobby) {
+// ---------- online ----------
+// The tables server (mahjong/server). Online by default when the game is served from it (or the
+// app sets window.MJ_SERVER); ?server=URL picks one, ?offline forces solo tables.
+const SERVER = Q.has('offline') ? null
+  : (Q.get('server') || (/^https?:$/.test(location.protocol) && location.hostname.endsWith('.workers.dev') ? location.origin : (window.MJ_SERVER || null)));
+const base = () => SERVER.replace(/\/$/, '');
+function myToken() {
   const sv = Save.get();
-  let ws = null, closed = false;
+  if (!sv.token) { sv.token = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); Save.put(); }
+  return sv.token;
+}
+async function getJSON(url, opts, ms = 5000) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts)); return await r.json(); } finally { clearTimeout(t); }
+}
+
+// One connection to one table. Reconnects by itself (same seat, via the token) when the line drops.
+// cb: { onLobby(msg), onFail(why) } ; target: { table, code }
+function onlineTransport(step, target, cb) {
+  const sv = Save.get();
+  let ws = null, closed = false, tries = 0, gotAny = false, onView = null;
+  const url = () => base().replace(/^http/, 'ws') + '/table/' + target.table + '?step=' + step + (target.code ? '&code=' + target.code : '');
+  function connect() {
+    ws = new WebSocket(url());
+    const opened = setTimeout(() => { if (!gotAny && ws.readyState !== 1) { closed = true; ws.close(); cb.onFail('timeout'); } }, 6000);
+    ws.onopen = () => { tries = 0; ws.send(JSON.stringify({ t: 'hello', token: myToken(), name: sv.name || 'You', color: '#e2674f', history: sv.history[step] || [] })); };
+    ws.onmessage = (e) => {
+      clearTimeout(opened);
+      gotAny = true;
+      $('reconnecting').hidden = true;
+      const m = JSON.parse(e.data);
+      if (m.t === 'lobby') cb.onLobby(m);
+      else if (m.t === 'view') { if (!$('table').classList.contains('show')) show('table'); onView(m.v, m.ev && m.ev.type === 'rejoin' ? null : m.ev); }
+      else if (m.t === 'full') { closed = true; cb.onFail('full'); }
+      else if (m.t === 'error') console.warn(m.error);
+    };
+    ws.onclose = () => {
+      clearTimeout(opened);
+      if (closed) return;
+      if (!gotAny) { closed = true; cb.onFail('unreachable'); return; }
+      if (tries >= 8) { closed = true; $('reconnecting').hidden = true; cb.onFail('lost'); return; }
+      $('reconnecting').hidden = false;
+      setTimeout(connect, Math.min(8000, 700 * 2 ** tries++));
+    };
+  }
+  // phones drop sockets when the app is backgrounded: reconnect right away on return
+  const vis = () => { if (document.visibilityState === 'visible' && ws && ws.readyState > 1 && !closed) { tries = 0; connect(); } };
+  document.addEventListener('visibilitychange', vis);
   return {
     online: true,
-    async start(onView) {
-      const base = SERVER.replace(/\/$/, '');
-      const r = await fetch(base + '/match?step=' + step).then((x) => x.json());
-      ws = new WebSocket(base.replace(/^http/, 'ws') + '/table/' + r.table + '?step=' + step);
-      ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', name: sv.name || 'You', color: '#e2674f', history: sv.history[step] || [] }));
-      ws.onmessage = (e) => {
-        const m = JSON.parse(e.data);
-        if (m.t === 'lobby') onLobby(m.players);
-        else if (m.t === 'view') { if (!document.getElementById('table').classList.contains('show')) show('table'); onView(m.v, m.ev); }
-        else if (m.t === 'full') this.start(onView);
-      };
-      ws.onclose = () => { if (!closed) console.warn('table connection closed'); };
-    },
+    start(fn) { onView = fn; connect(); },
     act(a) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'act', a })); },
-    stop() { closed = true; if (ws) ws.close(); },
+    startFriends() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'start' })); },
+    stop() { closed = true; document.removeEventListener('visibilitychange', vis); if (ws) ws.close(); },
+    drop() { if (ws) ws.close(); }, // tests: simulate a dropped connection
     knobs() { return null; },
   };
 }
 
-function findOnline(step) {
+function drawSeats(players, friendly) {
+  const box = $('seats4'); box.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const pl = players[i];
+    const d = document.createElement('div'); d.className = 'seat4' + (pl ? ' in' : '');
+    d.innerHTML = '<div class="av"></div><div class="nm">&nbsp;</div>';
+    if (pl) { d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; }
+    else if (friendly) d.querySelector('.nm').textContent = 'open seat';
+    box.appendChild(d);
+  }
+}
+function enterOnline(step, target, friendly) {
   Game.step = step;
   show('finding');
-  $('findingTitle').textContent = 'Finding a table…';
+  $('findingTitle').textContent = friendly ? 'Friend table' : 'Finding a table…';
+  $('friendBox').hidden = !friendly;
+  $('friendLeave').hidden = !friendly;
+  $('friendStart').hidden = true;
   $('stepName').textContent = 'Table ' + step + ' · ' + MJ.STEPS[step].name;
-  const box = $('seats4');
-  const draw = (players) => {
-    box.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
-      const pl = players[i];
-      const d = document.createElement('div'); d.className = 'seat4' + (pl ? ' in' : '');
-      d.innerHTML = '<div class="av"></div><div class="nm">&nbsp;</div>';
-      if (pl) { d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; }
-      box.appendChild(d);
-    }
-  };
-  draw([]);
+  drawSeats([], friendly);
   if (Game.transport) Game.transport.stop();
   Game.sel = null;
-  Game.transport = onlineTransport(step, draw);
-  Game.transport.start(onView);
+  const t = onlineTransport(step, target, {
+    onLobby(m) {
+      drawSeats(m.players, friendly);
+      if (friendly) {
+        $('friendCode').textContent = m.code;
+        $('friendStart').hidden = !m.host;
+        $('friendWait').textContent = m.host ? 'Send the code to friends. Start when you\u2019re ready: bots take any open seats.' : 'Waiting for the host to start\u2026';
+      }
+    },
+    onFail(why) {
+      if (Game.transport !== t) return;
+      Game.transport = null;
+      $('friendBox').hidden = true;
+      if (friendly) { renderLadder(); show('ladder'); toast(why === 'full' ? 'That table is full or already playing.' : 'Couldn\u2019t reach the friend table. Check your connection.'); return; }
+      if (why === 'lost') { toast('Connection lost. Moved you to a new table.'); }
+      localTable(step); // the server can't be reached: play a solo table instead
+    },
+  });
+  Game.transport = t;
+  t.start(onView);
+}
+async function findOnline(step) {
+  try {
+    const r = await getJSON(base() + '/match?step=' + step);
+    enterOnline(step, { table: r.table }, false);
+  } catch (e) { localTable(step); }
+}
+async function createFriends(step) {
+  try { const r = await getJSON(base() + '/friends?step=' + step, { method: 'POST' }); $('resultBg').classList.remove('show'); enterOnline(r.step, { table: r.table, code: r.code }, true); }
+  catch (e) { toast('Couldn\u2019t start a friend table. Check your connection.'); }
+}
+async function joinFriends(code) {
+  code = String(code || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{5}$/.test(code)) { toast('Codes are 5 letters and numbers.'); return; }
+  try {
+    const r = await getJSON(base() + '/friends/' + code);
+    if (r.error) { toast('No table with that code.'); return; }
+    $('resultBg').classList.remove('show');
+    enterOnline(r.step, { table: r.table, code: r.code }, true);
+  } catch (e) { toast('Couldn\u2019t reach the friend table. Check your connection.'); }
+}
+function friendsSheet() {
+  const sv = Save.get();
+  const box = $('result');
+  box.className = 'sheet newcard';
+  const steps = [1, 2, 3, 4, 5].filter((i) => i <= sv.unlocked || DEV);
+  box.innerHTML = `<h2>Play with friends</h2>
+    <p class="sub">Start a table and send the code, or type a friend's code.</p>
+    <div class="fsec"><b>Start a table at:</b><div class="fsteps">${steps.map((i) => `<button class="ghost" data-step="${i}">${i} · ${MJ.STEPS[i].name}</button>`).join('')}</div></div>
+    <div class="fsec"><b>Join with a code:</b><div class="fjoin"><input id="codeIn" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCDE"><button class="big" id="codeGo">Join</button></div></div>
+    <button class="ghost" id="fClose">Close</button>`;
+  $('resultBg').classList.add('show');
+  for (const b of box.querySelectorAll('[data-step]')) b.addEventListener('click', () => createFriends(+b.dataset.step));
+  $('codeGo').addEventListener('click', () => joinFriends($('codeIn').value));
+  $('codeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinFriends($('codeIn').value); });
+  $('fClose').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 3500);
 }
 
 function findTable(step) {
   if (!Q.has('fast') && NEW_AT[step] && !(Save.get().seen || {})[step]) { renderLadder(); show('ladder'); return maybeNewCard(step, () => findTable(step)); }
   if (SERVER) return findOnline(step);
+  localTable(step);
+}
+function localTable(step) {
   Game.step = step;
   const sv = Save.get();
   const me = { name: sv.name || 'You', color: '#e2674f' };
@@ -807,6 +930,7 @@ function showResult(v) {
   if (!prog && step < 5) { const w = Math.min(sv.wins[step] || 0, WINS_TO_UNLOCK); prog = w >= WINS_TO_UNLOCK ? '★★★ Table cleared' : '★'.repeat(w) + '☆'.repeat(WINS_TO_UNLOCK - w) + ` win ${WINS_TO_UNLOCK - w} more to open the next table`; }
   Save.put();
   const box = $('result');
+  box.className = 'sheet';
   let html = '';
   if (r.winner === null) html += `<h2>Out of tiles</h2><p class="sub">Nobody finished this time.</p>`;
   else {
@@ -833,6 +957,7 @@ function showResult(v) {
   $('resultBg').classList.add('show');
 }
 function leaveTable() {
+  $('friendBox').hidden = true; $('friendLeave').hidden = true; $('friendStart').hidden = true;
   if (Game.transport) Game.transport.stop();
   Game.transport = null;
   $('resultBg').classList.remove('show');
@@ -859,13 +984,18 @@ function renderDev(v) {
 [27, 31, 4, 14].forEach((k) => $('fanrow').appendChild(tileEl(k)));
 $('playBtn').addEventListener('click', () => { if (!Save.get().introDone && !DEV) Intro.open(0); else { renderLadder(); show('ladder'); } });
 $('howBtn').addEventListener('click', () => Intro.open(0));
+$('friendsBtn').hidden = !SERVER;
+$('friendLeave').addEventListener('click', leaveTable);
+$('friendsBtn').addEventListener('click', friendsSheet);
+$('friendStart').addEventListener('click', () => Game.transport && Game.transport.startFriends && Game.transport.startFriends());
+$('friendCopy').addEventListener('click', () => { const c = $('friendCode').textContent; try { navigator.clipboard.writeText('Join my Mahjong Night table! Code: ' + c + (location.origin.startsWith('http') ? '  ' + location.origin : '')).then(() => toast('Copied'), () => toast('Code: ' + c)); } catch (e) { toast('Code: ' + c); } });
 $('introSkip').addEventListener('click', () => Intro.finish(false));
 $('introBack').addEventListener('click', () => { if (Intro.i) { Intro.i--; Intro.render(); } });
 $('introNext').addEventListener('click', () => { if (Intro.i === LESSONS.length - 1) Intro.finish(true); else { Intro.i++; Intro.render(); } });
 $('ladderBack').addEventListener('click', () => show('title'));
 $('tableBack').addEventListener('click', leaveTable);
 addEventListener('resize', render);
-window.__mj = { Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard };
+window.__mj = { Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER };
 </script>
 </body>
 </html>
