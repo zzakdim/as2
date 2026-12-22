@@ -14,7 +14,7 @@ Check the limits in App Store Connect when entering; these were written to the u
 | Publish (promotion) start | Dec 23 2026, so the card shows a week before, like the in-game teaser |
 | Purpose | Appropriate for all users |
 | Priority | Normal |
-| Deep link | none (the event card is on the home screen) |
+| Deep link | `pupblast://event` (from 1.9 on: opens the event sheet; Apple refused the card without a link on 1.8) |
 
 **Event name (30):** Winter Pups
 
