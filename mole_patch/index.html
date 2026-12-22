@@ -8,12 +8,12 @@
   --bg: #eef2e6;
   --panel: #fbfdf6;
   --ink: #2f3a22;
-  --muted: #6b7559;
+  --muted: #5f6950; /* 1.4: darker for 4.5:1 small text */
   --line: #d3dbc2;
   --soil: #7a5236;
   --soil-dark: #4c321f;
   --heart: #e2483d;
-  --accent: #3f8a3a;
+  --accent: #367d32; /* 1.4: white text on it reaches 5:1 */
   --accent-ink: #ffffff;
   --bad: #d9443a;
   --mark: rgba(60, 40, 20, .55);
@@ -31,7 +31,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #171c13; --panel: #222a1c; --ink: #eef3e2; --muted: #a3ad90; --line: #364028;
-    --soil: #8a5f3f; --soil-dark: #2a1b10; --accent: #6cbf5e; --accent-ink: #10200d;
+    --soil: #8a5f3f; --soil-dark: #2a1b10; --accent: #6cbf5e; --accent-ink: #10200d; --bad: #ef6a5f;
     --mark: rgba(30, 18, 8, .7); --shadow: 0 2px 0 rgba(0, 0, 0, .45);
     --soft-shadow: 0 6px 18px -8px rgba(0, 0, 0, .7); --edge: rgba(238, 243, 226, .5); --glow: #222b1a; --hill1: #22301a; --hill2: #2c3d20;
     --r0: #86b556; --r1: #d6a63c; --r2: #d77f44; --r3: #d2899b; --r4: #9886c4;
@@ -41,7 +41,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #171c13; --panel: #222a1c; --ink: #eef3e2; --muted: #a3ad90; --line: #364028;
-  --soil: #8a5f3f; --soil-dark: #2a1b10; --accent: #6cbf5e; --accent-ink: #10200d;
+  --soil: #8a5f3f; --soil-dark: #2a1b10; --accent: #6cbf5e; --accent-ink: #10200d; --bad: #ef6a5f;
   --mark: rgba(30, 18, 8, .7); --shadow: 0 2px 0 rgba(0, 0, 0, .45);
   --soft-shadow: 0 6px 18px -8px rgba(0, 0, 0, .7); --edge: rgba(238, 243, 226, .5); --glow: #222b1a; --hill1: #22301a; --hill2: #2c3d20;
   --r0: #86b556; --r1: #d6a63c; --r2: #d77f44; --r3: #d2899b; --r4: #9886c4;
@@ -90,7 +90,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .home .tag { margin: 0; color: var(--muted); font-weight: 800; max-width: 30ch; }
 .home .btn { font-size: 1.15rem; padding: 12px 28px; min-width: 220px; }
 .home .stack { display: flex; flex-direction: column; gap: 10px; align-items: center; }
-.home .btn small { display: block; font-size: .78rem; opacity: .85; font-weight: 500; }
+.home .btn small { display: block; font-size: .78rem; font-weight: 600; }
 .home .stack .btn { width: 250px; }
 .home .btn.daily { background: var(--r1); color: #3b2a10; }
 .home .btn.daily.done { background: var(--panel); color: var(--ink); }
@@ -100,7 +100,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 @media (max-height: 740px) {
   .home .pair:has(#weekly:not([hidden])) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 250px; }
   .home .pair:has(#weekly:not([hidden])) .btn { width: auto; min-width: 0; padding: 8px 6px; font-size: .95rem; line-height: 1.15; }
-  .home .pair:has(#weekly:not([hidden])) .btn small { font-size: .68rem; margin-top: 2px; }
+  .home .pair:has(#weekly:not([hidden])) .btn small { font-size: .72rem; margin-top: 2px; }
   .home .pair .opt { display: none; }
 }
 .home .btn.weekly { background: #6d4f93; color: #fff; }
@@ -186,8 +186,10 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   display: block; overflow: hidden; font: inherit; color: inherit; min-width: 0; min-height: 0;
 }
 .cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; z-index: 2; }
-.cell .glyph { position: absolute; top: 2px; left: 4px; font-size: .62rem; font-weight: 800; color: rgba(0, 0, 0, .5); display: none; }
+.cell .glyph { position: absolute; top: 2px; left: 4px; font-size: .72rem; line-height: 1; font-weight: 800; color: rgba(0, 0, 0, .62); display: none; }
 .cb .cell .glyph { display: block; }
+/* with bed labels on, the X moves toward the lower right so it never covers the letter */
+.cb .cell.flag::after, .garden .cb .cell.flag::after { left: 36%; top: 36%; width: 50%; height: 50%; }
 .cell.flag::after { content: ""; position: absolute; left: 28%; top: 28%; width: 44%; height: 44%;
   background-image: linear-gradient(45deg, transparent 42%, var(--mark) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--mark) 42% 58%, transparent 58%);
 }
@@ -253,7 +255,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   background: var(--bad); color: #fff; font-size: .7rem; line-height: 1; display: grid; place-items: center; padding: 0 7px; white-space: nowrap;
   box-shadow: 0 0 0 2px var(--bg);
 }
-.badge.ad { background: var(--accent); color: var(--accent-ink); font-size: .62rem; letter-spacing: .05em; }
+.badge.ad { background: var(--accent); color: var(--accent-ink); font-size: .68rem; letter-spacing: .05em; }
 .admodal {
   position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
   background: color-mix(in srgb, #000 55%, transparent);
@@ -393,7 +395,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .hat.locked { cursor: default; }
 .hat.locked svg { filter: grayscale(1) brightness(.35); opacity: .35; }
 .hat.locked::after { content: "?"; position: absolute; font-family: var(--display); font-weight: 700; font-size: 1.1rem; color: var(--muted); }
-.hat .none { font-weight: 800; font-size: .75rem; color: var(--muted); }
+.hat .none { font-weight: 800; font-size: .78rem; color: var(--ink); }
 .hatnote { margin: 6px 0 0; color: var(--muted); font-weight: 600; font-size: .85rem; min-height: 1.2em; }
 .gift .hatpic { width: 120px; height: 120px; animation: giftin .7s cubic-bezier(.2, 1.6, .4, 1); }
 /* Remove Ads (1.4) */
@@ -450,9 +452,9 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
    between them) and timber edging along every bed border. Cards and buttons get the same
    chunky brown outline, like stickers on a seed packet. Off by default since 1.3; Settings > Look > Wooden planter turns it on. */
 :root.garden {
-  --bg: #c9e39f; --panel: #fff8e6; --ink: #3a2a18; --muted: #7d6446; --line: #5a3d24;
+  --bg: #c9e39f; --panel: #fff8e6; --ink: #3a2a18; --muted: #6a5236; --line: #5a3d24;
   --wood: #a5703f; --wood-dark: #5a3d24; --wood-light: #d39d62; --lawn2: #bddb8e;
-  --accent: #4f9a3a; --accent-ink: #fff; --mark: #5a3d24;
+  --accent: #3f8530; --accent-ink: #fff; --mark: #5a3d24;
   --shadow: 0 3px 0 var(--wood-dark); --soft-shadow: 0 6px 0 var(--wood-dark);
   --glow: #f4f8d8; --hill1: #a9d06f; --hill2: #8fbf55;
   --r0: #9fd463; --r1: #ffcf4d; --r2: #ff9b52; --r3: #ff9fbd; --r4: #b79bf0;
