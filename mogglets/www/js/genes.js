@@ -117,7 +117,8 @@
   const optOf = (c, sex) => { const r = rule(c, sex); return r === 'more' ? null : r[1]; };
   // bonus: { jaw: 1 } adds raw steps (gear), kept inside the look's range.
   const rawWith = (ph, id, bonus) => Math.max(0, Math.min(LOOK[id].max, ph[id] + ((bonus && bonus[id]) || 0)));
-  const catScore = (ph, id, bonus) => (pts(LOOK[id], rawWith(ph, id, bonus), ph.sex) / span(LOOK[id], ph.sex)) * 10;
+  // ph.farm: the aura-farming boost (0.03 = +3% to every look), earned by a mogglet, never inherited.
+  const catScore = (ph, id, bonus) => Math.min(10, (pts(LOOK[id], rawWith(ph, id, bonus), ph.sex) / span(LOOK[id], ph.sex)) * 10 * (1 + (ph.farm || 0)));
   // Where a raw value sits: 'low', 'best' or 'high', for labels.
   const catSpot = (c, v, sex) => {
     const o = optOf(c, sex);
@@ -127,10 +128,10 @@
   const AURA_BONUS = 0.8;
   // Every look's points span divides 120, so a looks total is a whole number of 1/120ths: exact, no float drift.
   const UNIT = 120;
-  const finalScore = (t, aura, n) => Math.min(10, Math.round(((t * 10) / (UNIT * n) + (aura ? AURA_BONUS : 0)) * 10) / 10);
+  const finalScore = (t, aura, n, farm) => Math.min(10, Math.round(((t * 10) / (UNIT * n) * (1 + (farm || 0)) + (aura ? AURA_BONUS : 0)) * 10) / 10);
   const lookUnits = (ph, id) => pts(LOOK[id], ph[id], ph.sex) * (UNIT / span(LOOK[id], ph.sex));
   // PSL: the average of the looks being judged (all of them unless a list is given).
-  const mogScore = (ph, looks) => { const ls = looks || ALL; return finalScore(ls.reduce((n, id) => n + lookUnits(ph, id), 0), ph.aura, ls.length); };
+  const mogScore = (ph, looks) => { const ls = looks || ALL; return finalScore(ls.reduce((n, id) => n + lookUnits(ph, id), 0), ph.aura, ls.length, ph.farm); };
 
   // A random genotype. good: how good the genes lean (0.5 is an average mogglet). For each look the odds of a
   // big-letter copy move from a coin flip toward that sex's best: the top for 'more', the optimum for sweet spots.
