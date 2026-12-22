@@ -74,7 +74,7 @@ h3{font:600 16.5px var(--display);margin:0}
 .go.end{background:var(--mint);color:#0d2a18;box-shadow:0 3px 0 #2e8f52}
 .ghost{background:var(--well);color:var(--ink)}
 .ghost.danger{color:var(--accent)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#130f30;border-radius:12.5px;padding:3.2px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#130f30;border-radius:12.5px;padding:3.2px}
 .tabs button{border:0;background:none;border-radius:9.2px;padding:5.5px 4px;font:600 14.2px var(--display);color:var(--muted)}
 .tabs button.on{background:var(--well);color:var(--ink)}
 
@@ -196,3 +196,25 @@ h3{font:600 16.5px var(--display);margin:0}
 .gig b{font-size:12.5px}.gig small{font-size:10.5px;font-weight:800;color:var(--gold)}.gig span{font-size:10.5px;color:var(--muted);line-height:1.25}
 .gig.pay small{color:#7ee0a0}
 .gig:disabled{opacity:.45;cursor:default}
+/* Club and rizz meter */
+.stranger:disabled{opacity:.45}
+.stranger .tier{font-size:9.5px;padding:2px 5px}
+.rizz{position:relative;height:30px;margin:14px 4px 6px;border-radius:999px;background:#130f30;border:2px solid var(--well);overflow:hidden}
+.rizz .zone{position:absolute;top:0;bottom:0;background:var(--mint);opacity:.85}
+.rizz .needle{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;left:0;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.rizz.hit{border-color:var(--mint)}.rizz.miss{border-color:var(--red)}
+/* Rename + aura farming */
+.rn input{flex:1;min-width:0;border:0;border-radius:12px;padding:9px 12px;font:600 15px var(--display);background:var(--well);color:var(--ink)}
+.farm{margin-top:2px}
+/* Family tree */
+.tree{display:grid;gap:4px}
+.tr{display:grid;justify-items:center;gap:2px;position:relative}
+.tr small{color:var(--muted);font-weight:700;font-size:11px}
+.tr+.tr::before{content:'';width:2px;height:10px;background:var(--well);display:block}
+.tg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tn{width:76px;display:grid;justify-items:center;background:var(--panel);border:2px solid transparent;border-radius:12px;padding:2px 2px 4px;font-size:11px;font-weight:700;line-height:1.25;color:inherit}
+.tn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tn.sm{width:62px;font-size:10px}
+.tn.me{width:96px;border-color:var(--gold)}
+.tn.gone{opacity:.6}
+.tn.ghost .q{height:60px;display:grid;place-items:center;font:700 22px var(--display);color:var(--muted)}

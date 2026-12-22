@@ -192,3 +192,17 @@ test('pick-ups are capped by league: no Gigachad strangers in the Basement', () 
     assert.ok(mogScore(phen(genesInBand(a, b, 0.02, 'f', Genes.looksAt(0))), Genes.looksAt(0)) <= 5.3);
   }
 });
+
+test('aura farming: levels add +1% per level to every look, capped, and never reach the eggs', () => {
+  const { farmLevel, farmBoost, FARM_LEVELS } = Rules;
+  assert.equal(farmLevel(0), 0); assert.equal(farmLevel(FARM_LEVELS[0]), 1);
+  assert.equal(farmLevel(10000), FARM_LEVELS.length);
+  assert.equal(farmBoost(10000), 0.08);
+  Genes.setRng(Rng.create(9).next);
+  const g = Genes.randomGenes(0.5, 0, 'm'), base = phen(g), boosted = { ...base, farm: 0.05 };
+  const ls = Genes.looksAt(0);
+  assert.ok(mogScore(boosted, ls) > mogScore(base, ls));
+  assert.ok(mogScore(boosted, ls) <= Math.round(mogScore(base, ls) * 1.05 * 10) / 10 + 0.1);
+  for (const id of ls) assert.ok(catScore(boosted, id) <= 10);
+  assert.ok(!('farm' in phen(g)), 'phen of the genes has no farm: eggs start at zero');
+});

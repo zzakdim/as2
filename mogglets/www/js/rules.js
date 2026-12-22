@@ -37,7 +37,8 @@
     { id: 'smash', kind: 'up', name: 'Bonesmashing', look: 'jaw', cost: 0, cap: 2, botch: 0.3, text: 'Hammer to the jaw. +1 Jaw (up to +2), but 3 in 10 go wrong: -1.' },
     { id: 'cantho', kind: 'up', name: 'Canthoplasty', look: 'eyes', cost: 12, cap: 1, botch: 0.15, text: '+1 canthal tilt, once. 15% botch rate. Past the ★ it\'s alien eyes.' },
     { id: 'turkey', kind: 'up', name: 'Hair transplant in Turkey', look: 'hairline', cost: 10, cap: 2, botch: 0, text: '+1 Hairline (up to +2). Norwood reversal arc.' },
-    { id: 'pickup', kind: 'pickup', name: 'Shoot your shot', text: 'Go out and try to pick up a stranger. The lower they rate next to you, the better your odds. Needs nest room.' },
+    { id: 'pickup', kind: 'pickup', name: 'Shoot your shot', text: 'Hit the club and pick someone to approach. Bet aura on your rizz. Needs nest room.' },
+    { id: 'farm', kind: 'farm', name: 'Aura farming', farm: 2, text: 'Post a mog montage. +2 aura farmed. Aura levels boost every look a little.' },
     { id: 'wage', kind: 'pay', name: 'Wagecage shift', pay: 2, text: 'Anyone can do it. 2 aura. The cage is the cage.' },
     { id: 'buxx', kind: 'pay', name: 'Collect betabuxx', min: 5, text: 'Simps pay for the face. Aura = PSL minus 3, rounded down. Needs 5+ PSL.' },
   ];
@@ -54,6 +55,16 @@
     const hi = Math.min(cap, mine + PICKUP_BAND[1]);
     return [Math.max(2, Math.min(hi - 0.6, mine + PICKUP_BAND[0])), hi];
   }
+
+  // Aura farming: each mogglet farms aura from wins, pick-ups and farming gigs. Every level is +1% to every look,
+  // up to +8%. It's the mogglet's own, never inherited: worth keeping a favorite, but a better egg still wins in the end.
+  const FARM = { win: 3, loss: 1, pickup: 2 };
+  const FARM_LEVELS = [4, 10, 18, 28, 40, 55, 72, 92];
+  const farmLevel = (pts) => FARM_LEVELS.filter((x) => pts >= x).length;
+  const farmBoost = (pts) => farmLevel(pts) * 0.01;
+  // Pick-up minigame: the rizz meter's green zone is this share of the bar times your odds. Bets pay even money.
+  const RIZZ_ZONE = 0.6;
+  const BETS = [0, 2, 5, 10];
 
   // Bodyfat creeps up by 1 on this share of days.
   const WEIGHT_CREEP = 0.25;
@@ -74,7 +85,7 @@
     return { rounds, me, them, win: me > them || (me === them && mine.aura && !theirs.aura) };
   }
 
-  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, RIZZ_ZONE, BETS, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;
