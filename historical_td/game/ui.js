@@ -887,6 +887,7 @@ function handleEvents() {
 
 // big ribbons: battle title, each wave (with what is coming), the boss, victory
 function banner(title, sub, kind, ms) {
+  if (!$('ring').hidden && mode === 'battle') return; // never cover an open build ring
   const b = $('banner'); $('bn-title').textContent = title; $('bn-sub').textContent = sub || '';
   b.className = kind || ''; b.hidden = false; void b.offsetWidth; b.classList.add('in');
   clearTimeout(banner.h); banner.h = setTimeout(() => { b.hidden = true; }, ms || (kind === 'boss' ? 3200 : 2200));
