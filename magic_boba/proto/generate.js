@@ -269,7 +269,10 @@ function campaign() {
     // Fat jar (pairs): it's extra room, so one fewer spare cup, and the deal must punish careless use of it.
     if (has('fat')) { spec.fat = [{ cap: 6, rule: 'pairs' }]; spec.empty = 1; spec.fatTrap = 25; spec.casualCap = debut ? 45 : 75; spec.tries = 600; spec.timeLimitMs = 240000; }   // trappy deals are rare: search wide, within 4 minutes
     // One-way jar: pour in, never out, so whatever lands there must end up a full cup of one flavour.
-    if (has('oneway')) { spec.fat = [{ cap: 4, rule: 'oneway' }]; spec.empty = 1; spec.fatTrap = 25; spec.casualCap = debut ? 45 : 75; spec.tries = 600; spec.timeLimitMs = 240000; }
+    if (has('oneway')) { spec.fat = [{ cap: 4, rule: 'oneway' }]; spec.empty = 1; spec.fatTrap = 25; spec.casualCap = debut ? 45 : 75; spec.tries = 600; spec.timeLimitMs = 240000; if (!debut) Object.assign(spec, { empty: 0, jarChoices: 2 }); }
+    // 1.4: after the lesson the one-way jar is the only spare room, and only one or two flavours may go in it
+    // and still win, so choosing what to commit is the puzzle. (In 1.3 a normal spare cup sat beside it and
+    // almost any flavour worked: the jar was just an extra cup.)
     if (debut) { spec.tutorial = debut.tutorial; }
     if (N === 1) spec.tutorial = 'basics';
     const extras = [...mech].filter((x) => x !== 'customers').map((x) => WORDS[x]);
@@ -314,6 +317,12 @@ const EXPERIMENTS = [
 
 function generate(spec) {
   if (spec.fatTrap) { // fat-jar levels: one 4-minute search; if no deal reaches the bar, take the trappiest fair one
+    if (spec.jarChoices) { // a real choice first; then a little looser; then the 1.3 rules
+      try { return generateWith({ ...spec, minTrap: 0 }); } catch (e) { /* fall through */ }
+      try { const lvl = generateWith({ ...spec, minTrap: 0, jarChoices: spec.jarChoices + 1 }); lvl.stats.jarChoicesRelaxed = true; return lvl; } catch (e) { /* fall through */ }
+      const { jarChoices, ...rest } = spec;
+      const lvl = generate({ ...rest, empty: 1 }); lvl.stats.jarChoiceDropped = true; return lvl;
+    }
     try { return generateWith({ ...spec, minTrap: 0, acceptTrappiest: true }); }
     catch (e) {
       try { const lvl = generateWith({ ...spec, minTrap: 0, casualCap: 90, acceptTrappiest: true }); lvl.stats.casualCapRelaxedTo = 90; return lvl; }
@@ -366,6 +375,32 @@ function generate(spec) {
   }
 }
 
+// One-way jar: how many flavours can be the first poured into it and still win? Looks a few moves ahead
+// for a chance to pour each flavour in; a search that runs out of budget counts as a win (generous).
+function jarChoices(lvl, budget = 30000) {
+  const j = lvl.kind.indexOf('oneway');
+  if (j < 0) return null;
+  const s0 = Boba.initState(lvl), flavours = [...new Set(lvl.cups.join(''))], ok = new Set(), tried = new Set();
+  let frontier = [s0];
+  const seen = new Set([Boba.key(s0)]);
+  for (let depth = 0; depth < 4 && frontier.length && ok.size < flavours.length; depth++) {
+    const next = [];
+    for (const s of frontier) for (const m of Boba.legalMoves(s)) {
+      if (m[1] === j) {
+        const src = s.cups[m[0]], f = src[src.length - 1];
+        if (ok.has(f)) continue;
+        tried.add(f);
+        if (Boba.solveAny(lvl, budget, Boba.applyMove(s, m)).solvable !== false) ok.add(f);
+      } else if (typeof m[1] === 'number') {
+        const n = Boba.applyMove(s, m), k = Boba.key(n);
+        if (!seen.has(k)) { seen.add(k); next.push(n); }
+      }
+    }
+    frontier = next.slice(0, 30);
+  }
+  return ok.size;
+}
+
 // Is the level unsolvable without its locked and cracked spare cups? (If the search can't find a
 // solution within its budget, that counts too: the cup is what makes it reasonable.)
 function needsCups(lvl, budget = 60000) {
@@ -401,6 +436,7 @@ function generateWith(spec) {
       if (fatTrap === null) continue;
       casual = Boba.casualStuckRate(lvl, 60, rng(seed));
       if (casual > cap) continue;
+      if (spec.jarChoices && jarChoices(lvl) > spec.jarChoices) continue;            // the jar must be a real choice
       if (!trappiest || fatTrap > trappiest.fatTrap) trappiest = { score: Math.abs(sol.optimal - spec.target), seed, lvl, sol, fatTrap };
       if (fatTrap < spec.fatTrap) continue;                                           // careless fat-jar pours must be able to lose
     } else {
@@ -419,12 +455,12 @@ function generateWith(spec) {
   if (!best) throw new Error(`No deal for ${spec.id} with casual stuck ≤ ${cap}% and random dead-ends ≥ ${spec.minTrap || 0}%`);
   const trap = Boba.trapRate(best.lvl, 300, rng(best.seed));
   const casual = Boba.casualStuckRate(best.lvl, best.fatTrap != null ? 120 : 400, rng(best.seed + 1));
-  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, casualCap, timeLimitMs, acceptTrappiest, flavourDropped, extra, needCups, ...meta } = spec;
+  const { kind, colors, empty, extraCups, tries, target, jars, minTrap, tall, cracked, lockEmpty, lockDealt, fog, fat, fast, fatTrap, casualCap, timeLimitMs, acceptTrappiest, flavourDropped, extra, needCups, jarChoices: jarCap, ...meta } = spec;
   return {
     ...meta,
     tier,
     ...best.lvl,
-    stats: { optimal: best.sol.optimal, target, branching: best.sol.branching, statesSearched: best.sol.states, casualStuckPct: casual, randomPlayStuckPct: trap, seed: best.seed, ...(best.fatTrap != null ? { carelessFatJarLosesPct: best.fatTrap } : {}), ...(best.belowFatBar ? { belowFatBar: true } : {}), ...(spec.needCups ? { cupNeeded: true } : {}) },
+    stats: { optimal: best.sol.optimal, target, branching: best.sol.branching, statesSearched: best.sol.states, casualStuckPct: casual, randomPlayStuckPct: trap, seed: best.seed, ...(best.fatTrap != null ? { carelessFatJarLosesPct: best.fatTrap } : {}), ...(best.belowFatBar ? { belowFatBar: true } : {}), ...(spec.needCups ? { cupNeeded: true } : {}), ...(jarCap ? { jarFlavoursThatWin: jarChoices(best.lvl) } : {}) },
     solution: best.sol.path,
   };
 }
@@ -440,7 +476,7 @@ if (process.argv[2] === '--probe') { // node generate.js --probe 73 [seeds]: why
     const sol = Boba.solveAny(lvl, 400000);
     const usesFat = sol.solvable && sol.path.some(([a, b]) => (lvl.kind || [])[a] || (lvl.kind || [])[b]);
     const fat = lvl.kind ? Boba.fatTrapRate(lvl, 16, rng(seed + 5)) : '-';
-    console.log(seed, 'casual', casual, 'solvable', sol.solvable, 'moves', sol.optimal, 'usesFat', usesFat, 'fatTrap', fat, 'needs', spec.needCups ? needsCups(lvl) : '-');
+    console.log(seed, 'casual', casual, 'solvable', sol.solvable, 'moves', sol.optimal, 'usesFat', usesFat, 'fatTrap', fat, 'needs', spec.needCups ? needsCups(lvl) : '-', 'jarChoices', sol.solvable && lvl.kind ? jarChoices(lvl) : '-');
   }
   process.exit(0);
 }
