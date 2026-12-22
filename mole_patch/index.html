@@ -228,15 +228,20 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   position: relative;
 }
 .tool svg { width: 30px; height: 30px; }
+/* labels stay on one line and shrink with the button, so "Sniff out" never touches the edges (narrow phones) */
+.tool { container-type: inline-size; }
+.tool .tl { display: block; white-space: nowrap; line-height: 1.1; }
+@container (max-width: 66px) { .tool .tl .opt { display: none; } }
 .tool:active { transform: translateY(2px); box-shadow: none; }
 .tool:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .tool[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .tool:disabled { opacity: .45; cursor: default; }
 .badge {
-  position: absolute; top: -6px; right: -4px; min-width: 22px; height: 22px; border-radius: 11px;
-  background: var(--bad); color: #fff; font-size: .78rem; display: grid; place-items: center; padding: 0 6px;
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%); min-width: 22px; height: 19px; border-radius: 10px;
+  background: var(--bad); color: #fff; font-size: .7rem; line-height: 1; display: grid; place-items: center; padding: 0 7px; white-space: nowrap;
+  box-shadow: 0 0 0 2px var(--bg);
 }
-.badge.ad { background: var(--accent); color: var(--accent-ink); font-size: .68rem; letter-spacing: .04em; }
+.badge.ad { background: var(--accent); color: var(--accent-ink); font-size: .62rem; letter-spacing: .05em; }
 .admodal {
   position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
   background: color-mix(in srgb, #000 55%, transparent);
@@ -459,7 +464,10 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 }
 .garden .rules div + div { border-left: 2px dashed color-mix(in srgb, var(--line) 35%, transparent); }
 .garden .rules div { color: var(--ink); }
-.garden header h1, .garden .home h1 { color: var(--ink); text-shadow: 0 2px 0 rgba(255, 255, 255, .45); }
+/* a full light outline (it used to be a bottom-only glow, which read as an outline with pieces missing) */
+.garden header h1, .garden .home h1 { color: var(--ink);
+  text-shadow: 2px 0 0 var(--panel), -2px 0 0 var(--panel), 0 2px 0 var(--panel), 0 -2px 0 var(--panel),
+    1.5px 1.5px 0 var(--panel), -1.5px 1.5px 0 var(--panel), 1.5px -1.5px 0 var(--panel), -1.5px -1.5px 0 var(--panel), 0 4px 0 rgba(0, 0, 0, .12); }
 .garden .sub { color: var(--muted); }
 .garden .btn { border: 2.5px solid var(--line); box-shadow: 0 4px 0 var(--wood-dark); }
 .garden .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--wood-dark); }
@@ -515,6 +523,9 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .garden .home { padding-bottom: 14vh; } /* keep the buttons and progress clear of the fence */
 .garden .tile { border: 2.5px solid var(--line); box-shadow: 0 3px 0 var(--wood-dark), inset 0 -4px 0 rgba(0, 0, 0, .12);
   background-image: radial-gradient(circle at 30% 35%, rgba(255, 255, 255, .28) 0 1.6px, transparent 2.2px); background-size: 11px 11px; }
+/* level numbers get the same light outline as the titles, so they read on every garden color */
+.garden .tile:not(.locked) { text-shadow: 1.5px 0 0 var(--panel), -1.5px 0 0 var(--panel), 0 1.5px 0 var(--panel), 0 -1.5px 0 var(--panel),
+  1px 1px 0 var(--panel), -1px 1px 0 var(--panel), 1px -1px 0 var(--panel), -1px -1px 0 var(--panel); }
 .garden .tile.locked { opacity: .55; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12); border-style: dashed; }
 .garden .tile.next { box-shadow: 0 3px 0 var(--wood-dark), 0 0 0 3px var(--panel), 0 0 0 6px var(--wood-dark); animation: none; }
 .garden .world h2 { color: var(--ink); }
@@ -840,17 +851,17 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
 
   <section class="tray">
     <button class="tool" id="tUndo" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Undo</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="tl">Undo</span></button>
     <button class="tool" id="tClear" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Clear X's</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span class="tl">Clear<span class="opt"> X's</span></span></button>
     <button class="tool" id="tHint" type="button">
       <span class="badge ad" id="hintCount">AD</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>Hint</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg><span class="tl">Hint</span></button>
     <button class="tool" id="tSniff" type="button">
       <span class="badge ad" id="sniffCount">AD</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg>Sniff out</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg><span class="tl">Sniff<span class="opt"> out</span></span></button>
     <button class="tool" id="tRestart" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Restart</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span class="tl">Restart</span></button>
   </section>
   <p class="tip" id="tip" hidden>Drag across squares to mark several at once. Settings has the full how-to.</p>
 </main>
