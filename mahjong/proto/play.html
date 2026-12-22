@@ -323,6 +323,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
     <button class="round-btn" id="tableBack" aria-label="Leave table">‹</button>
     <span class="stepname" id="stepName"></span>
     <span class="spacer"></span>
+    <button class="round-btn" id="rulesBtn" aria-label="Rules for this table" style="font-family:var(--display);font-weight:700">?</button>
   </div>
   <div class="player p-top" id="p2"></div>
   <div class="player p-left" id="p3"></div>
@@ -478,6 +479,33 @@ function applyLook() {
   r.setProperty('--jade', L.back[0]); r.setProperty('--jade2', L.back[1]);
 }
 function lookUnlockedBy(before, after) { return LOOKS.find((x) => x.need > before && x.need <= after); }
+
+// Quick rules for the table you're at, without leaving it.
+const FAN_LIST = [['Drew the winning tile yourself', 1], ['Concealed hand (nothing grabbed), won on a discard', 1], ['All runs', 1], ['A Dragon set', 1],
+  ['Your seat wind set / round wind set', 1], ['No flowers / your own flower', 1], ['Win on the last tile, or right after a kong', 1], ['Full flower set', 2],
+  ['All sets of a kind (no runs)', 3], ['One suit plus winds and dragons', 3], ['Small three dragons', 5], ['One suit only', 7], ['Big three dragons', 8], ['All winds and dragons', 10], ['Thirteen orphans', 13]];
+function rulesSheet() {
+  const step = Game.step, cfg = MJ.STEPS[step];
+  const tiles = cfg.sets * 3 + 2;
+  const li = [
+    `<b>Win:</b> ${cfg.sets} set${cfg.sets > 1 ? 's' : ''} and a pair (${tiles} tiles), then tap <b>Mahjong!</b>`,
+    `<b>A set</b> is three the same${cfg.runs ? ', or three in a row of one suit (a run)' : ''}. A <b>pair</b> is two the same.`,
+    '<b>Your turn:</b> you draw a tile, then tap a tile twice to throw it.',
+  ];
+  if (cfg.pong) li.push('<b>Pong:</b> when someone throws a tile matching your pair, grab it to make a set.');
+  if (cfg.chow) li.push('<b>Chow:</b> grab a tile for a run, only from the player on your left.');
+  if (cfg.kong) li.push('<b>Kong:</b> four the same. You draw an extra tile to make up for it.');
+  if (cfg.ron) li.push('You can win on the tile someone throws, too.');
+  if (cfg.honors) li.push('<b>Winds and dragons</b> only make sets of three the same, never runs.');
+  if (cfg.flowers) li.push('<b>Flowers</b> are set aside for you automatically; you draw a replacement.');
+  const box = $('result');
+  box.className = 'sheet set';
+  box.innerHTML = `<h2>Table ${tableNo(step)} · ${cfg.name}</h2><ul style="text-align:left;line-height:1.5;padding-left:20px;margin:6px 0">${li.map((x) => `<li>${x}</li>`).join('')}</ul>`
+    + (cfg.scoring ? `<h3>Fan (points) · you need ${cfg.minFan}+ to win</h3><div class="stats" style="grid-template-columns:1fr auto">${FAN_LIST.map(([n, f]) => `<span>${n}</span><span><b style="color:#8a6a1c">${f}</b></span>`).join('')}</div>` : '')
+    + '<div class="row2" style="margin-top:12px"><button class="big" id="rulesDone">Back to the game</button></div>';
+  $('resultBg').classList.add('show');
+  $('rulesDone').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
+}
 
 function settingsSheet() {
   const sv = Save.get();
@@ -1254,6 +1282,7 @@ $('introBack').addEventListener('click', () => { if (Intro.i) { Intro.i--; Intro
 $('introNext').addEventListener('click', () => { if (Intro.i === LESSONS.length - 1) Intro.finish(true); else { Intro.i++; Intro.render(); } });
 $('ladderBack').addEventListener('click', () => show('title'));
 $('tableBack').addEventListener('click', leaveTable);
+$('rulesBtn').addEventListener('click', rulesSheet);
 addEventListener('resize', () => { applyScale(); render(); });
 window.__mj = { Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER };
 </script>
