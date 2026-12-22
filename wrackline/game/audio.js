@@ -1,4 +1,4 @@
-/* Wrackline sound: everything is synthesized. An original lilting 6/8 beach tune on
+/* Age of Crab sound: everything is synthesized. An original lilting 6/8 beach tune on
    marimba and bass that adds parts as the match grows and turns minor under a king tide. */
 (function (root) {
 'use strict';

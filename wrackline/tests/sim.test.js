@@ -32,8 +32,8 @@ test('orders are refused when they should be', () => {
   s.sides[0].shells = 0; assert.equal(S.whyNot(s, 0, 'squirt'), 'shells'); assert.ok(!S.grow(s, 0, 0));
 });
 test('growing adds the chosen creature and castle health', () => {
-  const s = S.create(1); s.sides[0].shells = 80; assert.ok(S.grow(s, 0, 1));
-  assert.deepEqual(s.sides[0].hand, ['nipper', 'squirt', 'runner']); assert.equal(s.sides[0].hp, S.CASTLE.hp + S.CASTLE.perTier);
+  const s = S.create(1); s.sides[0].shells = 80; const k = S.options(s, 0)[1]; assert.ok(S.grow(s, 0, 1));
+  assert.deepEqual(s.sides[0].hand, ['nipper', 'squirt', k]); assert.equal(s.sides[0].hp, S.CASTLE.hp + S.CASTLE.perTier);
 });
 test('the sea leaves shells, and king tides always end a stalemate', () => {
   const s = S.create(1); let loot = 0;
@@ -57,11 +57,22 @@ test('a gull only ever takes small creatures', () => {
   const s = S.create(3, { rules: { gull: true } }); S.add(s, 0, 'limpet', 90, 140).hp = 9999; run(s, 17); assert.equal(s.units.length, 1);
   const q = S.create(3, { rules: { gull: true } }); S.add(q, 0, 'nipper', 90, 175); q.units[0].hp = 9999; let took = false; for (let i = 0; i < 900 && !took; i++) { for (const u of q.units) u.y = 150; S.step(q); took = q.ev.some(e => e.k === 'snatch' && e.type); q.ev.length = 0; } assert.ok(took);
 });
-test('beaches unlock creatures and stars are earned separately', () => {
-  assert.equal(new Set(S.COAST.map(c => c.id)).size, 15);
-  assert.ok(!S.poolFor([]).includes('hermit')); assert.ok(S.poolFor(['cockle']).includes('hermit'));
-  const { s } = S.beachMatch(0, 1, S.poolFor([])); assert.deepEqual(S.options(s, 0), ['limpet', 'runner']);
-  s.over = { winner: 0 }; s.t = 9999; assert.equal(S.stars(s, 0), 3); s.sides[0].hp = 10; s.t = 10; assert.equal(S.stars(s, 0), 5); s.over.winner = 1; assert.equal(S.stars(s, 0), 0);
+test('a fiddler stands still and holds fire in deep water, unless a breakwater shelters it', () => {
+  const go = (wet, wall) => { const s = S.create(1), f = S.add(s, 0, 'fiddler', 90, 160); S.add(s, 1, 'limpet', 90, 110).hp = 9999; if (wall) S.add(s, 0, 'breakwater', 90, 150); if (wet) { s.tide.phase = 'hold'; s.tide.left = 9; s.tide.reach = s.tide.level = 80; } run(s, 3); return [s.units[1].hp < 9999, f.y]; };
+  assert.ok(go(false)[0]); assert.deepEqual(go(true), [false, 160]); assert.ok(go(true, true)[0]);
+});
+test('a sponge crab shrugs off shots and minds bites', () => {
+  const lost = (foe, y) => { const s = S.create(1), u = S.add(s, 0, 'sponge', 90, 150), v = S.add(s, 0, 'nipper', 90, 230); v.hp = 1; u.hp = u.max = 900; S.add(s, 1, foe, 90, y).hp = 9999; run(s, 4); return 900 - u.hp; };
+  const d = S.UNITS.squirt.dmg; assert.ok(lost('squirt', 112) > 0 && Math.abs(lost('squirt', 112) / (d * 0.35) - Math.round(lost('squirt', 112) / (d * 0.35))) < 0.01); assert.ok(lost('nipper', 136) >= S.UNITS.nipper.dmg * 1.35 * 3);
+});
+test('a fiddler can only pinch what has reached it', () => {
+  const hit = y => { const s = S.create(1); S.add(s, 0, 'fiddler', 90, 160); const e = S.add(s, 1, 'limpet', 90, y); e.hp = e.max = 9999; for (let i = 0; i < 60 && e.hp === 9999; i++) { e.y = y; S.step(s); } return 9999 - e.hp; };
+  assert.ok(Math.abs(hit(140) - S.UNITS.fiddler.dmg * 0.35) < 0.01); assert.equal(hit(110), S.UNITS.fiddler.dmg);
+});
+test('there are two beaches, and stars are earned separately', () => {
+  assert.deepEqual(S.BEACHES.map(b => b.id), ['pail', 'gull']); assert.equal(S.beachOf('gone').id, 'pail'); assert.ok(!S.twistsFor('gull').some(t => ['gull', 'loot'].includes(t.id)));
+  const s = S.create(1); for (let i = 0; i < 40; i++) assert.equal(new Set(S.options(S.create(i), 0)).size, 3); assert.equal(new Set(Array.from({ length: 40 }, (_, i) => S.options(S.create(i), 0)).flat()).size, 4);
+  s.over = { winner: 0 }; s.t = 9999; assert.equal(S.starsFor(s, 190), 3); s.sides[0].hp = 10; s.t = 10; assert.equal(S.starsFor(s, 190), 5); s.over.winner = 1; assert.equal(S.starsFor(s, 190), 0);
 });
 test('bosses warn first, then act on the player only', () => {
   for (const kind of ['mudge', 'brack', 'gale']) {
@@ -77,11 +88,6 @@ test('a breakwater stops the gust', () => {
 test('the Daily Tide depends on the date alone', () => {
   assert.deepEqual(S.daily('2026-12-22'), S.daily('2026-12-22')); assert.equal(JSON.stringify(S.dailyMatch('2027-01-05').s), JSON.stringify(S.dailyMatch('2027-01-05').s));
   const days = Array.from({ length: 60 }, (_, i) => S.daily('2027-01-' + i)); assert.ok(new Set(days.map(d => d.twists.join())).size > 25); for (const d of days) assert.notEqual(d.twists[0], d.twists[1]);
-});
-test('keepsakes do what they say, for the player only', () => {
-  const s = S.create(1, { perks: ['pockets', 'thick', 'cork', 'trowel', 'mend', 'friend'] }), p = s.sides[0];
-  assert.equal(p.shells, 70); assert.equal(p.max, 690); assert.equal(S.cost(s, 'breakwater', 0), 33); assert.equal(S.cost(s, 'breakwater', 1), 45); assert.equal(S.growCost(s, 0), 72); assert.equal(S.growCost(s, 1), 80); assert.equal(s.units[0].type, 'limpet');
-  p.hp = 100; S.step(s); assert.ok(p.hp > 205); p.hp = 100; S.step(s); assert.ok(p.hp <= 100);
 });
 test('the bucket soaks a crowd where it lands, pushes small ones back, and needs a rest', () => {
   for (const side of [0, 1]) { const s = S.create(3), h = S.home(1 - side); s.tide.left = 99; s.sides[side].bucket = 0; const a = S.add(s, 1 - side, 'nipper', 80, 140), b = S.add(s, 1 - side, 'limpet', 96, 140), far = S.add(s, 1 - side, 'limpet', 90, 140 + h * 60), mine = S.add(s, side, 'limpet', 40, 140 - h * 60);

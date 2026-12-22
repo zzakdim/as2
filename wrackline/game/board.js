@@ -6,7 +6,7 @@ let runs = null, id = null, rows = null, state = 'loading', tell = () => {};
 const set = v => { state = v; tell(); };
 const num = (v, max) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 /* Rows come from other people's browsers, so only known fields in sane sizes get through. */
-const tidy = d => { const v = d.data() || {}; return { me: d.id === id, name: String(v.name || 'someone').slice(0, 16), levels: num(v.levels, 999), secs: num(v.secs, 99999), score: num(v.score, 9999999), hand: (Array.isArray(v.hand) ? v.hand : []).filter(k => Object.hasOwn(Sim.UNITS, k)).slice(0, 5) }; };
+const tidy = d => { const v = d.data() || {}; return { me: d.id === id, name: String(v.name || 'someone').slice(0, 16), levels: num(v.levels, 999), secs: num(v.secs, 99999), score: num(v.score, 9999999), hand: (Array.isArray(v.hand) ? v.hand : []).map(k => (k === 'pelican' ? 'fiddler' : k)).filter(k => Object.hasOwn(Sim.UNITS, k)).slice(0, 5) }; };
 async function open() {
   const use = root.claude && root.claude.use; if (!use) return set('off');
   const wait = setTimeout(() => { if (state === 'loading') set('off'); }, 10000);

@@ -1,13 +1,13 @@
 /* Drives the real page in a phone-sized browser: taps cards like a person and saves screenshots.
-   node tools/play.js <out dir> [beach 1-12] [width] [height] */
+   node tools/play.js <out dir> [pail or gull] [width] [height] */
 const { chromium } = require('playwright'), path = require('path');
-const [out, r = 1, w = 390, h = 700] = process.argv.slice(2);
+const [out, r = 'pail', w = 390, h = 700] = process.argv.slice(2);
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/ERR_|Failed to load/.test(m.text()) && errs.push(m.text()));
   const shot = n => p.screenshot({ path: path.join(out, `${n}.png`) });
   await p.goto('file://' + path.resolve(__dirname, '../game/index.html')); await p.waitForTimeout(2500); await shot('0-title');
-  await p.evaluate(n => localStorage.setItem('wrackline.coast', JSON.stringify(Object.fromEntries(Sim.COAST.slice(0, n - 1).map(c => [c.id, 1])))), +r); await p.reload(); await p.waitForTimeout(800); await p.locator('#next').tap(); await p.locator('#brGo').tap(); await p.waitForTimeout(700); await shot('1-start');
+  await p.evaluate(n => localStorage.setItem('wrackline.beach', JSON.stringify(n)), r); await p.reload(); await p.waitForTimeout(800); await p.locator('#toQuick').tap(); await p.locator('#qGo').tap(); await p.waitForTimeout(700); await shot('1-start');
   await p.evaluate(() => { Wrackline.speed = 7; });
   const did = {}, t0 = Date.now(); let grows = 0;
   const once = async (k, c) => { if (c && !did[k]) { did[k] = 1; await shot(k); } };
