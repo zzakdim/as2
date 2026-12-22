@@ -46,6 +46,10 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.puzzle-games
+        # boba:// links (Links.swift), e.g. boba://winter for the Winter Café In-App Event card.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.bonepile.magicboba
+            CFBundleURLSchemes: [boba]
         # IDs and links below are written by scripts/ship/apply-config.mjs from ../ship.config.json: edit them there.
         # Links shown in Settings (the pages are magic_boba/site/).
         BobaPrivacyURL: https://zzakdim.github.io/magicboba/privacy.html

@@ -1,6 +1,6 @@
 # Winter Café: App Store In-App Event (Magic Boba 1.3)
 
-Set up in App Store Connect ▸ Magic Boba ▸ In-App Events ▸ Create (needs 1.3 approved first, since the event is in that build).
+Set up in App Store Connect ▸ Magic Boba ▸ In-App Events ▸ Create. Apple asks every event for a deep link, so it needs a build with boba:// links (1.4 and later, `ios/MagicBoba/Sources/Links.swift`).
 
 | Field | Value | Limit |
 |---|---|---|
@@ -12,6 +12,7 @@ Set up in App Store Connect ▸ Magic Boba ▸ In-App Events ▸ Create (needs 1
 | Event start | as soon as approved (the game runs it 1 Dec to 18 Jan, player's local date) | — |
 | Event end | 18 January 2027, 23:59 | — |
 | Publish start | up to 14 days before start | — |
+| Event deep link | `boba://winter` (opens the Winter Café, or says why it can't) | — |
 | Purchase requirement | None | — |
 | Primary locale | English (U.S.) | — |
 | Priority | High | — |
