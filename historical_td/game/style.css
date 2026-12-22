@@ -407,3 +407,6 @@ button.danger{border-image-source:var(--plaque-red)}
 #mu-hero .hp i{display:block}
 /* the foe card sits just right of the four power buttons (volley, hero, hero skill, levy) */
 #foecard{left:calc(20px + var(--sal) + 300px);transform:none;max-width:min(400px,calc(var(--aw) - 300px - 40px - var(--sal) - var(--sar)))}
+/* readability pass: four wider warband tiles a row so names fit; owned bands first, the rest scroll */
+#mu-pick{grid-template-columns:repeat(4,minmax(0,1fr));overflow-y:auto;max-height:calc(var(--ah) - 140px);padding:8px 6px 2px 2px;touch-action:pan-y}
+#mu-pick .pk{padding:2px 1px 6px}#mu-pick .pk span{letter-spacing:-.01em}
