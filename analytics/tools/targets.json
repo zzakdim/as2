@@ -3,7 +3,9 @@
     "pup_blast/www/js",
     "mole_patch",
     "good_genes/www/js",
-    "mahjong/proto"
+    "mahjong/proto",
+    "mogglets/www/js",
+    "wrackline/game"
   ],
   "HomeAnalyticsSink.swift": [
     "magic_boba/ios/MagicBoba/Sources",

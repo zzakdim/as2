@@ -11,6 +11,13 @@
   const $ = (s) => document.querySelector(s);
   const app = $('#app'), bar = $('#bar'), sheet = $('#sheet'), hud = $('#hud');
   const SAVE = 'mg-run', BEST = 'mg-best', TIPS = 'mg-tips', DEX_KEY = 'mg-dex', VERSION = 4;
+  // Anonymous play statistics to our own analytics Worker (home-analytics.js, as2/analytics). Browser previews count as test data.
+  const Stats = window.HomeAnalytics ? window.HomeAnalytics.create({
+    app: 'mogglets', version: '0.9', testMode: () => !Native.native,
+    onResume: () => track('app_open', { resumed: true }),
+    context: () => (S ? { day: S.day, league: S.league, asc: S.asc, nest: S.nest.length } : {}),
+  }) : null;
+  function track(event, params) { try { if (Stats) Stats.track(event, params || {}); } catch (e) { /* never break the game */ } }
 
   const TIER_LINE = {
     m: {
@@ -182,6 +189,7 @@
     }
     newDay();
     save();
+    track('run_start', { asc: S.asc, carry: !!carry });
   }
   function newDay() {
     S.focus = pick(looks());
@@ -238,6 +246,7 @@
     }
     mom.laid = true; dad.sired = (dad.sired || 0) + 1;
     S.record.eggs += n;
+    track('lay', { eggs: n, day: S.day });
     sel = [];
     Sfx.lay(n);
     toast(`${mom.name} laid ${n} egg${n > 1 ? 's' : ''} with ${dad.name}. They hatch tonight.`);
@@ -252,6 +261,7 @@
       m.laid = false; m.fought = false; m.gig = null; m.sired = 0;
       if (r() < WEIGHT_CREEP && ph(m).weight < LOOK.weight.max) m.bulk = (m.bulk || 0) + 1;
     });
+    track('day_end', { day: S.day, hatched: born.length });
     S.day += 1;
     newDay();
     sel = []; pickedFighter = null; equipped.clear();
@@ -312,6 +322,7 @@
   }
 
   function buy(id) {
+    track('buy_tap', { item: id });
     if (CARE_BY[id]) {
       const c = CARE_BY[id];
       if (S.aura < c.cost) return toast('Not enough aura.');
@@ -438,6 +449,7 @@
     if (g.kind === 'pickup') { clubWing = m.id; tab = 'club'; closeSheet(); render(); window.scrollTo(0, 0); return; }
     const why = gigProblem(m, g);
     if (why) return toast(`${m.name}: ${why}.`);
+    track('gig', { gig: id });
     m.gig = id; S.record.gigN = (S.record.gigN || 0) + 1;
     if (g.kind === 'up') {
       S.aura -= gigCost(g);
@@ -492,6 +504,7 @@
       }
       if (!S.won) newRival();
     } else S.record.l += 1;
+    track('mog_off', { league: result.league, win, me, them, format: S.format, promoted: result.promoted, champion: result.champion, gear: Object.keys(bonus).length, fraud: Object.keys(caught).length });
     equipped.clear(); pickedFighter = null;
     save();
     showFight(result);
@@ -778,6 +791,7 @@
   // ------------------------------------------------------------------ start
   const params = new URLSearchParams(location.search);
   const seedParam = params.get('seed');
+  track('app_open', { firstBoot: !localStorage.getItem(SAVE) });
   if (seedParam || !load()) newRun(seedParam ? +seedParam >>> 0 : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
   const sb = document.querySelector('[data-act="snd"]');
   sb.setAttribute('aria-pressed', String(Sfx.isOn())); sb.classList.toggle('off', !Sfx.isOn());
