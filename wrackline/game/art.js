@@ -185,6 +185,28 @@ const DRAW = {
     for (const d of [-1, 1]) { S.cap(cx + d * 6, cy - 1, cx + d * 10, cy - 3, 1, 1.2, team); S.ell(cx + d * 10.5 + (d > 0 ? r : 0), cy - 3 + b, 2.4, 2.6, team); }
     S.ell(cx, cy - 1 + b, 7.4, 4.8, team); for (const d of [-1, 1]) { S.ell(cx + d * 2.8, cy - 4 + b, 2, 2.2, 'shell'); S.rect(cx + d * 2.8 - 0.5, cy - 5 + b, 2, 3, INK); } S.rect(cx - 1, cy + 1 + b, 3, 1, INK);
   },
+  boxer(S, team, f) { // an anemone in each claw, like pom-poms
+    const cx = 16, cy = 13, b = f < 4 && f % 2 ? 1 : 0, jab = f === 5 ? 5 : f === 4 ? -3 : 0;
+    for (let i = 0; i < 3; i++) for (const d of [-1, 1]) S.cap(cx + d * 4, cy + 1, cx + d * (9 - i * 2), cy + 5 + i * 0.7 - ((f + i + (d > 0 ? 1 : 0)) % 2 && f < 4 ? 1 : 0), 0.8, 0.7, team);
+    for (const d of [-1, 1]) { const x = cx + d * 9 + (d > 0 ? jab : -jab * 0.4), y = cy - 4 - (d > 0 ? 0 : b); S.cap(cx + d * 5, cy - 1, x, y + 2, 1.2, 1.2, team);
+      for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + f * 0.3; S.cap(x, y, x + Math.cos(a) * 4.6, y + Math.sin(a) * 4.4, 1, 0.9, 'pearl'); } S.ell(x, y, 2.6, 2.6, 'plum', { line: false }); }
+    S.ell(cx, cy + b, 6.8, 4.8, team); for (const d of [-1, 1]) { S.cap(cx + d * 2.5, cy - 4 + b, cx + d * 2.5, cy - 6 + b, 1.5, 1.8, 'shell'); S.rect(cx + d * 2.5 - 0.5, cy - 7 + b, 2, 3, INK); }
+    S.cap(cx - 5, cy - 9 + b, cx - 1.5, cy - 8 + b, 0.5, 0.5, INK, { line: false }); S.cap(cx + 5, cy - 9 + b, cx + 1.5, cy - 8 + b, 0.5, 0.5, INK, { line: false }); S.rect(cx - 1, cy + 2 + b, 3, 1, INK);
+  },
+  mantis(S, team, f) { // a mantis shrimp: striped tail, periscope eyes, two clubs
+    const b = f < 4 && f % 2 ? 1 : 0, r = f === 5 ? 8 : f === 4 ? -3 : 0, y = 16;
+    S.poly([[1, y - 7], [6, y - 4], [6, y + 2], [1, y + 4]], 'gold'); for (let i = 0; i < 5; i++) S.ell(7 + i * 3.6, y - 1 - Math.sin(i / 4 * 3.14) * 2 + (i % 2 ? b : 0), 3.6, 4.2, i % 2 ? 'weed' : team);
+    for (let i = 0; i < 4; i++) S.cap(9 + i * 3.4, y + 2, 8.6 + i * 3.4 + ((f + i) % 2 && f < 4 ? 1.4 : 0), y + 6, 0.7, 0.6, 'gold');
+    S.ell(24, y - 5 + b, 4.6, 5, team); for (const d of [0, 4]) { S.cap(23 + d, y - 9 + b, 23.6 + d, y - 12 + b, 0.8, 0.8, team); S.ell(23.8 + d, y - 13 + b, 2.1, 2.1, 'plum'); S.rect(23.5 + d, y - 14 + b, 1, 2, '#ffffff'); }
+    for (const d of [0, 4]) { S.cap(25, y - 3 + d * 0.6, 28 + r * 0.6, y - 4 + d, 1, 1.1, 'gold'); S.ell(29 + r * 0.75, y - 5 + d, 2.4, 2, 'coral'); }
+  },
+  decor(S, team, f) { // a decorator crab under a heap of weed and shells
+    const cx = 14, cy = 17, b = f < 4 && f % 2 ? 1 : 0, r = f === 5 ? 3 : 0;
+    for (let i = 0; i < 3; i++) for (const d of [-1, 1]) S.cap(cx + d * 5, cy, cx + d * (11 - i * 2), cy + 4 + i * 0.7 - ((f + i + (d > 0 ? 1 : 0)) % 2 && f < 4 ? 1 : 0), 0.8, 0.7, team);
+    for (const [x, h, w] of [[-7, 6, 1.5], [-4, 10, 1.7], [0, 8, 1.7], [4, 11, 1.7], [7, 5, 1.5]]) S.cap(cx + x, cy - 3 + b, cx + x + Math.sin(f * 1.57 + x) * 1.6, cy - 3 - h + b, w + 0.5, w * 0.6, 'weed');
+    S.ell(cx, cy - 2 + b, 8.6, 5, 'weed'); S.ell(cx - 4, cy - 5 + b, 1.8, 1.7, 'coral'); S.ell(cx + 5, cy - 4 + b, 1.7, 1.6, 'gold');
+    for (const d of [-1, 1]) { S.ell(cx + d * 2.6, cy - 2 + b, 1.9, 2, 'shell'); S.rect(cx + d * 2.6 - 0.5, cy - 3 + b, 2, 3, INK); S.ell(cx + d * 9.5 + (d > 0 ? r : 0), cy - 1 + b, 2.2, 2.1, team); }
+  },
   hermit(S, team, f) {
     const cx = 13, by = 21, b = f < 4 && f % 2 ? 1 : 0, r = f === 5 ? 3 : f === 4 ? -1 : 0;
     for (let i = 0; i < 3; i++) S.cap(cx + 2 + i * 2.5, by - 5, cx + 4 + i * 3.2, by - 1 - ((f + i) % 2 && f < 4 ? 1 : 0), 0.8, 0.6, team);
@@ -242,7 +264,7 @@ Object.assign(DRAW, {
   bgale(S, team, f) { const B = big(S, 1.45); DRAW.bird(B, team, f); // rain bonnet and shawl
     B.ell(22.5, 3.2, 5, 2.9, 'gold'); B.cap(17.5, 5, 28.5, 5, 1.1, 0.9, 'gold'); B.cap(19.5, 6, 21, 10.5, 0.8, 0.8, 'gold'); B.poly([[17, 11], [25, 12], [22, 17.5]], team); }
 });
-const SIZE = { bmudge: [50, 41], bbrack: [61, 56], bgale: [60, 45],  nipper: [27, 20], squirt: [19, 22], limpet: [29, 23], runner: [31, 22], urchin: [27, 26], eel: [30, 21], oldclaw: [42, 38], fiddler: [40, 30], breakwater: [66, 24], hermit: [30, 23], sponge: [30, 26], bare: [18, 17], star: [24, 25], turtle: [46, 31], gull: [41, 22] };
+const SIZE = { bmudge: [50, 41], bbrack: [61, 56], bgale: [60, 45],  nipper: [27, 20], squirt: [19, 22], limpet: [29, 23], runner: [31, 22], urchin: [27, 26], eel: [30, 21], oldclaw: [42, 38], fiddler: [40, 30], breakwater: [66, 24], hermit: [30, 23], sponge: [30, 26], boxer: [34, 22], mantis: [38, 25], decor: [30, 25], bare: [18, 17], star: [24, 25], turtle: [46, 31], gull: [41, 22] };
 const cache = new Map();
 function sprite(type, side, f, flip, white, k) {
   const key = type + side + f + (flip ? 'l' : 'r') + (white ? 'w' : '') + (k > 1 ? k : '');
@@ -295,6 +317,7 @@ function bit(name) {
   if (name === 'pearl') { S.ell(5.5, 5.5, 4.2, 4.2, 'pearl'); S.rect(3, 3, 2, 2, '#ffffff'); }
   if (name === 'star' || name === 'nostar') { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 2.3 : 5; pts.push([5.5 + Math.cos(a) * q, 6 + Math.sin(a) * q]); } S.poly(pts, name === 'star' ? 'gold' : 'empty'); }
   if (name === 'heart') { S.poly([[5.5, 9], [1, 4.5], [2.5, 2], [5.5, 4], [8.5, 2], [10, 4.5]], 'coral'); }
+  if (name === 'dollar') { S.ell(5.5, 5.5, 4.4, 4.2, 'shell'); for (const [x, y] of [[5, 2], [2, 4], [8, 4], [3, 8], [7, 8]]) S.rect(x, y, 1, 1, R.shell[0]); S.rect(5, 5, 1, 1, R.brown[1]); S.put(5, 3, R.shell[0]); S.put(3, 5, R.shell[0]); S.put(7, 5, R.shell[0]); }
   if (name === 'pebble') { S.ell(5.5, 5.5, 3.2, 2.8, 'rock'); }
   if (name === 'drop') { S.ell(5.5, 5.5, 2, 2, 'water'); }
   const c = S.canvas(); cache.set(name, c); return c;
@@ -311,6 +334,19 @@ function logo(word, k) {
   each((x, y) => S.rect(x, y + k, k, 2, R.coral[0]));
   each((x, y, r) => { S.rect(x, y, k, k, r < 2 ? '#fffbe6' : r < 5 ? '#ffe27a' : '#ffb02e'); if (r === 2 || r === 5) for (let i = 0; i < k; i++) if ((x + i) % 2) S.put(x + i, y, r === 2 ? '#fffbe6' : '#ffe27a'); });
   return S.canvas();
+}
+/* The captains: a creature with a hat of its own. */
+const HATS = {
+  pip(S) { S.poly([[9, 7], [18, 7], [17, 2], [10, 2]], 'shell'); S.rect(9, 5, 9, 2, R.teal[1]); S.cap(7, 8, 20, 8, 0.8, 0.8, 'shell'); },
+  bea(S) { S.poly([[4, 9], [14, 9], [12.5, 2], [5.5, 2]], 'gold'); S.cap(3, 9.5, 15, 9.5, 0.9, 0.9, 'gold'); S.rect(5, 6, 8, 2, R.coral[1]); },
+  shelly(S) { S.ell(37, 13, 4.4, 3, 'pearl'); S.ell(39, 10.5, 2, 1.6, 'coral'); S.ell(34, 11, 1.8, 1.6, 'gold'); S.cap(31, 15.5, 43, 15.5, 0.8, 0.8, 'pearl'); },
+  mo(S) { S.poly([[14, 9], [25, 9], [23, 3], [16, 3]], 'weed'); S.rect(15, 6, 9, 2, R.gold[1]); S.cap(12, 9.5, 27, 9.5, 0.9, 0.9, 'weed'); },
+  gus(S) { S.poly([[13, 9], [13, 2], [17, 6], [20.5, 0.5], [24, 6], [28, 2], [28, 9]], 'gold'); S.rect(20, 5, 2, 2, R.coral[1]); }
+};
+const FACES = { pip: 'nipper', bea: 'squirt', shelly: 'turtle', mo: 'hermit', gus: 'oldclaw' };
+function captain(id, f) {
+  const key = 'captain ' + id + (f || 0); if (cache.has(key)) return cache.get(key); const face = FACES[id], [w, h] = SIZE[face], up = 7, body = sprite(face, 0, f || 0), S = sheet(w, h + up), c = document.createElement('canvas'); c.width = w; c.height = h + up;
+  HATS[id](S); const g = c.getContext('2d'); g.drawImage(body, 0, up); g.drawImage(S.canvas(), 0, f % 2 ? 1 : 0); cache.set(key, c); return c;
 }
 /* Things left on the sand at the edges of a beach. */
 function prop(name) {
@@ -340,5 +376,5 @@ function icon(name, size) {
   return S.canvas();
 }
 
-root.Art = { INK, R, TEAM, SIZE, BAYER, sprite, rim, castle, bit, prop, logo, icon, u32, hex };
+root.Art = { INK, R, TEAM, SIZE, BAYER, sprite, rim, castle, bit, prop, captain, logo, icon, u32, hex };
 })(window);

@@ -36,7 +36,11 @@ Every creature is open from the start. The old coast of 15 stops, its stars and 
 A roguelite climb (`game/run.js`). Beat an opponent's castle, pick a creature or a rank-up and then a charm, meet the next opponent. The run ends when your castle falls.
 
 - **Opponents** are generated per level: one of seven decks, creature ranks, charms, a beach twist, a castle size and a skill. Every fourth level is a boss with its move; between bosses there is a choice of an ordinary opponent or a tougher one with a prize.
-- **Charms** (`CHARMS`, 27 in three rarities) work for whichever side owns them, so opponents use the same ones. One a level can also be bought in the middle of a fight.
+- **Charms** (`CHARMS`, 29 in three rarities) work for whichever side owns them, so opponents use the same ones. One a level can also be bought in the middle of a fight.
+- **Joined charms** (`FUSIONS`): six pairs become something wilder when one side owns both parts, such as Ice Bucket and Lightning Tide freezing everyone in the water.
+- **Captains** (`CAPTAINS`): picked before a run, each bends one rule for the player: more swaps, two buckets, a free giant turtle, triple shells, or an early storm charm.
+- **The deck:** up to 8 creatures, 5 showing. Past five, a card just sent goes to the back of the line. Every creature adds 25 castle health, and a new one can be turned down for sand dollars.
+- **The beach stall** opens after levels 2, 6, 10 and so on, or as a tougher opponent's prize. Sand dollars from wins buy creatures, ranks, a charm or a patch-up, or let a card go; that costs 2 more each time.
 - **Rally:** from level 3, a castle that loses a third of its health in one fight calls three free creatures, once, on either side.
 - Opponents step up again after the second boss, because a good run stacks charms faster than they do.
 - Castle damage carries over: 35% comes back after a win, 60% after a boss.
