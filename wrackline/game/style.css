@@ -109,3 +109,4 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 #vsY{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}#vsY .hp i{background:var(--coral)}
 .two.one{grid-template-columns:1fr}
 @media(max-height:640px){#take .art{height:52px}#take .pick{padding:6px 8px}.foeCard{min-height:66px;padding:5px}.deck>div{height:46px}}
+@media(max-height:600px){.card canvas{max-height:36px;object-fit:contain}}
