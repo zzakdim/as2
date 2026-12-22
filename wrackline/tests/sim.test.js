@@ -91,3 +91,7 @@ test('the bucket soaks a crowd where it lands, pushes small ones back, and needs
 test('the bucket cannot reach the rival doorstep or fly after the match', () => {
   const s = S.create(3); s.sides[0].bucket = 0; assert.equal(S.noBucket(s, 0, S.frontY(1)), 'far'); assert.equal(S.noBucket(s, 0, S.frontY(1) + 10), null); s.over = { winner: 0 }; assert.equal(S.noBucket(s, 0, 140), 'over');
 });
+test('a rival aims at a crowd it can reach, not a bigger one on the doorstep', () => {
+  const s = S.create(3), b = S.brain({ think: 0.01, smart: 1, greed: 0 }); for (let i = 0; i < 6; i++) S.add(s, 0, 'nipper', 60 + i * 6, S.frontY(0) + 8); for (let i = 0; i < 3; i++) S.add(s, 0, 'limpet', 84 + i * 6, 150);
+  s.sides[1].bucket = 0; s.sides[1].shells = 0; for (let i = 0; i < 60 && !s.shots.length; i++) { b.wait = 0; S.think(s, 1, b); } assert.equal(s.shots[0].kind, 'bucket'); assert.ok(Math.abs(s.shots[0].ty - 150) < 20);
+});

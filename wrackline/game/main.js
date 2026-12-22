@@ -203,7 +203,7 @@ function toss(x, y) {
   Sim.splash(s, 0, x, y); seen.pail = 1; store.set('hints', seen); if (navigator.vibrate) navigator.vibrate(8);
 }
 function autoToss() {
-  let best = null, most = 0; for (const u of s.units) if (u.side && u.type !== 'breakwater') { const n = s.units.filter(e => e.side && Math.hypot(e.x - u.x, e.y - u.y) < Sim.BUCKET.r).length + u.y / 200; if (n > most) { most = n; best = u; } }
+  let best = null, most = 0; for (const u of s.units) if (u.side && u.type !== 'breakwater' && Sim.noBucket(s, 0, u.y) !== 'far') { const n = s.units.filter(e => e.side && Math.hypot(e.x - u.x, e.y - u.y) < Sim.BUCKET.r).length + u.y / 200; if (n > most) { most = n; best = u; } }
   if (best) toss(best.x, best.y); else nope($('pailB'));
 }
 function openGrow() {

@@ -448,7 +448,7 @@ function think(s, side, b) {
   }
   // Throw the bucket at a crowd, leading it a little.
   if (b.smart && !(p.bucket > 0) && rnd(s) < 0.25 + b.smart * 0.5) {
-    let best = null, most = danger > 40 ? 1 : 2; for (const u of s.units) if (u.side !== side && u.type !== 'breakwater') { let n = 0; for (const e of s.units) if (e.side !== side && e.type !== 'breakwater' && Math.hypot(e.x - u.x, e.y - u.y) < BUCKET.r) n++; if (n > most) { most = n; best = u; } }
+    let best = null, most = danger > 40 ? 1 : 2; for (const u of s.units) if (u.side !== side && u.type !== 'breakwater' && !noBucket(s, side, u.y)) { let n = 0; for (const e of s.units) if (e.side !== side && e.type !== 'breakwater' && Math.hypot(e.x - u.x, e.y - u.y) < BUCKET.r) n++; if (n > most) { most = n; best = u; } }
     if (best && splash(s, side, best.x + (rnd(s) - 0.5) * 24 * (1 - b.smart), best.y + (best.st === 'walk' ? h * UNITS[best.type].speed * BUCKET.fly * b.smart : 0))) return;
   }
   // Shelter a crowd that the coming tide would sweep away.
