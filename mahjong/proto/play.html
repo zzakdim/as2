@@ -1544,7 +1544,8 @@ const GameCenter = {
   available() { return !!this.plugin(); },
   ready() {
     const P = this.plugin(); if (!P) return Promise.resolve(false);
-    return this._r || (this._r = P.signIn().then((r) => !!(r && r.authenticated), () => false));
+    // a "not signed in" answer isn't kept: the player may sign in from the Settings app and come back
+    return this._r || (this._r = P.signIn().then((r) => !!(r && r.authenticated), () => false).then((ok) => { if (!ok) this._r = null; return ok; }));
   },
   // Achievements are remembered on this phone first, then sent whenever Game Center is signed in.
   achieve(id) {
@@ -1663,15 +1664,16 @@ const Drills = {
 const DAILY0 = Date.UTC(2026, 11, 22);
 const DAILY_LINK = 'https://mahjong-night-tables.bonepile-games.workers.dev';
 const Daily = {
-  key(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
-  no(d = new Date()) { return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAILY0) / 864e5) + 1; },
+  // days run on UTC, like the Game Center daily board, so everyone everywhere gets the same deal number and seed
+  key(d = new Date()) { return d.toISOString().slice(0, 10); },
+  no(d = new Date()) { return Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - DAILY0) / 864e5) + 1; },
   seed(key) { let h = 2166136261; for (const ch of 'mj-daily:' + key) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h | 0; },
   get(sv) { return (sv.daily || {})[this.key()]; },
   // days in a row with a Daily Deal played, counting today or (if not yet played) yesterday
   streak(sv) {
     const d = new Date(); let n = 0;
-    if (!(sv.daily || {})[this.key(d)]) d.setDate(d.getDate() - 1);
-    while ((sv.daily || {})[this.key(d)]) { n++; d.setDate(d.getDate() - 1); }
+    if (!(sv.daily || {})[this.key(d)]) d.setUTCDate(d.getUTCDate() - 1);
+    while ((sv.daily || {})[this.key(d)]) { n++; d.setUTCDate(d.getUTCDate() - 1); }
     return n;
   },
   score(rec) { return rec && rec.won ? rec.fan * 1000 + Math.max(0, 200 - rec.turns) : 0; },
@@ -1715,7 +1717,7 @@ const Daily = {
     const st = this.streak(Save.get());
     return `${head}\n${body}${st >= 2 ? `\n${T(`🔥 ${st} days in a row`)}` : ''}\n${DAILY_LINK}`;
   },
-  untilNext() { const d = new Date(), t = new Date(d); t.setHours(24, 0, 0, 0); const m = Math.max(1, Math.round((t - d) / 60000)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; },
+  untilNext() { const d = new Date(), t = new Date(d); t.setUTCHours(24, 0, 0, 0); const m = Math.max(1, Math.round((t - d) / 60000)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; },
 };
 async function shareText(text, what) {
   Stats.track('share', { what });
@@ -1980,6 +1982,7 @@ $('hkDrills').addEventListener('click', () => Drills.open());
 $('drBack').addEventListener('click', () => goMenu());
 $('drNext').addEventListener('click', () => Drills.next());
 $('gcBtn').addEventListener('click', () => GameCenter.open('dashboard'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && GameCenter.available()) GameCenter.sync(); });
 $('tableBack').addEventListener('click', leaveTable);
 $('rulesBtn').addEventListener('click', rulesSheet);
 addEventListener('resize', () => { applyScale(); render(); });
