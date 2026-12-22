@@ -742,7 +742,7 @@ function localTransport(step, seats) {
   const room = new MJRoom.Room({
     step, seed: (Date.now() ^ (Math.random() * 1e9)) | 0, seats,
     assist: { seat: 0, target: target(step), history: sv.history[step] },
-    botMs: Q.has('fast') ? [20, 40] : [650, 1150],
+    botMs: Q.has('fast') ? [20, 40] : DEV ? [150, 300] : [650, 1150],
   });
   return {
     room,
@@ -1394,7 +1394,7 @@ Stats.track('app_open');
 // Native app start: bring back the save if iOS cleared the web view's storage, then ads and purchases.
 (async () => {
   if (!MJNative.isNative) return;
-  if (await MJNative.SaveMirror.restore(Save.key)) { Save.d = null; applyLook(); }
+  if (await MJNative.SaveMirror.restore(Save.key)) { Save.d = null; if (Save.get().dev && !DEV) { location.reload(); return; } applyLook(); }
   MJNative.Store.init(() => { const sv = Save.get(); if (!sv.noAds) { sv.noAds = true; Save.put(); Stats.track('remove_ads'); } });
   MJNative.Ads.start(Save.get());
 })();
