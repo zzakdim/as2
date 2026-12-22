@@ -88,6 +88,37 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .step.locked { cursor: default; }
 .step.locked > * { opacity: .5; }
 .step.locked .badge { background: rgba(255,244,220,.35); font-size: 22px; }
+/* ---------- Hong Kong home: the real game gets its own menu ---------- */
+#home { overflow-y: auto; flex-direction: column; padding: calc(14px + var(--st)) calc(18px + var(--sr)) calc(16px + var(--sb)) calc(18px + var(--sl)); }
+#home.show { display: flex; }
+.hk { flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: center; margin-top: 6px; }
+.hkmain { display: flex; flex-direction: column; align-items: flex-start; }
+.hkmain .eg { display: flex; gap: 3px; --tw: 30px; margin-bottom: 10px; }
+.hkmain .eg .gap { width: 8px; }
+.hkmain h1 { font-family: var(--display); font-weight: 700; font-size: 34px; margin: 0; line-height: 1.05; }
+.hkmain p { margin: 6px 0 14px; font-weight: 700; opacity: .85; font-size: 15px; max-width: 360px; line-height: 1.35; }
+.hkbtns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.hkbtns .big { padding: 13px 44px; font-size: 22px; }
+.hkside { display: flex; flex-direction: column; gap: 9px; }
+.hkcard { display: block; text-align: left; background: rgba(0,0,0,.22); color: var(--cream); border-radius: 16px; padding: 9px 14px; font-size: 14px; }
+.hkcard b { display: block; font-family: var(--display); font-weight: 600; font-size: 17px; }
+.hkcard small { display: block; opacity: .75; font-weight: 700; margin-top: 2px; }
+.hkcard .go { float: right; font-size: 20px; opacity: .7; margin-top: 6px; }
+.shop h3 { text-align: left; margin: 14px 0 6px; }
+.shop .note { font-size: 13px; color: #5a5f6b; font-weight: 700; margin: 0 0 4px; }
+.items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.item { border-radius: 14px; padding: 8px; background: rgba(29,36,51,.07); color: var(--ink); font-weight: 800; font-size: 13px; text-align: center; position: relative; }
+.item.cur { box-shadow: inset 0 0 0 3px var(--gold); }
+.item .pv { height: 46px; display: flex; align-items: center; justify-content: center; gap: 3px; --tw: 24px; margin-bottom: 4px; font-size: 28px; }
+.item small { display: block; font-size: 11.5px; color: #8a8f9b; margin-top: 2px; }
+.item.soon { opacity: .8; }
+.item.soon small { color: #b9811a; }
+.skin-jadestone .tile { background: linear-gradient(180deg, #e6f4ea, #bfe0cb 60%, #9fcdb2); }
+.skin-bone .tile { background: linear-gradient(180deg, #fbf3e2, #ead9b8 60%, #d8c095); }
+.skin-night .tile { background: linear-gradient(180deg, #3a4560, #2a3248 60%, #1f2538); }
+.skin-sakura .tile { background: linear-gradient(180deg, #fff3f6, #f8d9e2 60%, #efbfcf); }
+@media (max-height: 420px) { .hkmain h1 { font-size: 30px; } .hkmain .eg { --tw: 26px; } .hkcard { padding: 7px 12px; } .items { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 600px) { .hk { grid-template-columns: 1fr; } .items { grid-template-columns: repeat(2, 1fr); } }
 .mplay { margin-top: auto; display: flex; justify-content: center; gap: 12px; }
 .mplay .big { padding: 13px 40px; font-size: 21px; }
 
@@ -312,10 +343,28 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 
 <div id="ladder" class="screen feltbg">
   <div class="mtop"><button class="round-btn" id="ladderBack" aria-label="Back">‹</button><div class="mark">Mahjong <span>Night</span></div>
-    <div class="chips"><button class="howbtn" id="friendsBtn" hidden>👥 Friends</button><button class="howbtn" id="howBtn">How to play</button><button class="howbtn" id="tipsBtn">Tips: on</button><button class="howbtn" id="setBtn" aria-label="Settings">⚙︎</button></div></div>
+    <div class="chips"><button class="howbtn" id="friendsBtn" hidden>👥 Friends</button><button class="howbtn" id="howBtn">How to play</button><button class="howbtn" id="tipsBtn">Tips: on</button><button class="howbtn" id="ladderShop">Shop</button><button class="howbtn" id="setBtn" aria-label="Settings">⚙︎</button></div></div>
   <div class="mstats" id="mstats"></div>
   <div class="path" id="steps"></div>
   <div class="mplay"><button class="big" id="menuPlay">Play</button></div>
+</div>
+
+<div id="home" class="screen feltbg">
+  <div class="mtop"><button class="round-btn" id="homeBack" aria-label="Back">‹</button><div class="mark">Mahjong <span>Night</span></div>
+    <div class="chips"><button class="howbtn" id="learnBtn">Learning tables</button><button class="howbtn" id="shopBtn">Shop</button><button class="howbtn" id="homeSet" aria-label="Settings">⚙︎</button></div></div>
+  <div class="hk">
+    <div class="hkmain">
+      <div class="eg" id="hkEg"></div>
+      <h1>Hong Kong Mahjong</h1>
+      <p>The real game: 14-tile hands, flowers and fan scoring. You need 1 fan to win.</p>
+      <div class="hkbtns"><button class="big" id="hkPlay">Play</button><button class="ghost2" id="hkFriends" hidden>👥 Play with friends</button></div>
+    </div>
+    <div class="hkside">
+      <button class="hkcard" id="hkHands"><span class="go">›</span><b>Hands</b><span id="hkHandsN"></span><small id="hkHandsNext"></small></button>
+      <div class="hkcard"><b>Your record</b><span id="hkRec"></span><small id="hkRec2"></small></div>
+      <button class="hkcard" id="hkShop"><span class="go">›</span><b>Shop</b><small>Table looks, tile skins, win screens</small></button>
+    </div>
+  </div>
 </div>
 
 <div id="finding" class="screen feltbg">
@@ -557,11 +606,6 @@ function settingsSheet() {
   const box = $('result');
   box.className = 'sheet set';
   const tog = (key, label, hint) => `<div class="srow"><span>${label}${hint ? `<small>${hint}</small>` : ''}</span><button class="tog ${sv[key] ? 'on' : ''}" data-key="${key}" role="switch" aria-checked="${!!sv[key]}" aria-label="${label}"></button></div>`;
-  const tw = totalWins(sv);
-  const looks = LOOKS.map((L) => {
-    const open = tw >= L.need;
-    return `<button class="look ${sv.look === L.id || (!sv.look && L.id === 'jade') ? 'cur' : ''} ${open ? '' : 'lockd'}" data-look="${L.id}" style="background:linear-gradient(160deg, ${L.felt[0]}, ${L.felt[1]})"><span class="bk" style="background:${L.back[0]}"></span><span class="bk" style="background:${L.back[0]}"></span><br>${L.name}<small>${open ? (sv.look === L.id ? 'In use' : 'Tap to use') : '🔒 ' + L.need + ' wins'}</small></button>`;
-  }).join('');
   const rows = LADDER.map((i) => { const pl = sv.played[i] || 0, w = sv.wins[i] || 0; return `<span>${tableNo(i)} · ${MJ.STEPS[i].name}</span><span>${pl}</span><span>${w}</span><span>${pl ? Math.min(100, Math.round(w / pl * 100)) + '%' : '–'}</span>`; }).join('');
   box.innerHTML = `<h2>Settings</h2>
     <div class="srow"><span>Your name<small>Shown to other players at your table</small></span><input type="text" id="setName" maxlength="14" autocomplete="off" spellcheck="false" value="${escapeHTML(sv.name === 'You' ? '' : sv.name)}" placeholder="You"></div>
@@ -570,24 +614,87 @@ function settingsSheet() {
     ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile (not at Hong Kong)')}
     ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`) + '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>' : ''}
     <div class="srow" id="adPrivRow" hidden><span>Ad privacy choices</span><button class="ghost" id="adPriv" style="font-size:15px;padding:7px 14px">Change</button></div>
-    <h3>Table look</h3><div class="looks">${looks}</div>
-    <h3>Hong Kong hands · ${Object.keys(sv.hands || {}).length} of ${HANDS.length}</h3><div class="hands">${HANDS.map(([n, d]) => `<span class="hand1 ${(sv.hands || {})[n] ? 'got' : ''}" title="${d}">${(sv.hands || {})[n] ? '★ ' : ''}${n}<small>${d}</small></span>`).join('')}</div>
     <h3>Your games</h3><div class="stats"><b>Table</b><b>Played</b><b>Won</b><b>Win rate</b>${rows}</div>
     <div class="row2" style="margin-top:14px"><button class="big" id="setDone">Done</button></div>`;
   $('resultBg').classList.add('show');
   for (const t of box.querySelectorAll('.tog')) t.addEventListener('click', () => { sv[t.dataset.key] = !sv[t.dataset.key]; Save.put(); t.classList.toggle('on', sv[t.dataset.key]); t.setAttribute('aria-checked', sv[t.dataset.key]); Sound.clack(1.3); });
-  for (const b of box.querySelectorAll('[data-look]')) b.addEventListener('click', () => {
-    const L = LOOKS.find((x) => x.id === b.dataset.look);
-    if (tw < L.need) { toast(`Win ${L.need - tw} more round${L.need - tw > 1 ? 's' : ''} to unlock ${L.name}.`); return; }
-    sv.look = L.id; Save.put(); applyLook(); settingsSheet();
-  });
   if ($('buyNoAds')) $('buyNoAds').addEventListener('click', async () => { const r = await MJNative.Store.buy(); if (r.ok) settingsSheet(); else if (r.pending) toast('Waiting for approval. Ads will go away once it goes through.'); else if (!r.cancelled) toast('The purchase didn\u2019t go through. Please try again.'); });
   MJNative.Ads.privacyRequired().then((req) => { if (req && $('adPrivRow')) $('adPrivRow').hidden = false; });
   $('adPriv').addEventListener('click', () => MJNative.Ads.privacyForm());
   if ($('restoreBuy')) $('restoreBuy').addEventListener('click', async () => { const r = await MJNative.Store.restore(); toast(r.ok ? 'Purchases restored.' : 'No purchases found for this Apple Account.'); settingsSheet(); });
   const saveName = () => { const n = $('setName').value.trim().slice(0, 14); sv.name = n || 'You'; Save.put(); };
   $('setName').addEventListener('change', saveName);
-  $('setDone').addEventListener('click', () => { saveName(); $('resultBg').classList.remove('show'); box.className = 'sheet'; renderLadder(); });
+  $('setDone').addEventListener('click', () => { saveName(); $('resultBg').classList.remove('show'); box.className = 'sheet'; refreshMenu(); });
+}
+
+// ---------- Hong Kong home ----------
+// Once Table 4 (Hong Kong) is open, it's the main menu; the learning tables sit behind a button.
+const hkOpen = (sv) => sv.unlocked >= LAST || DEV;
+function goMenu(prefer) {
+  const sv = Save.get();
+  if (prefer !== 'ladder' && hkOpen(sv)) { renderHome(); show('home'); } else { renderLadder(); show('ladder'); }
+}
+function refreshMenu() { if ($('home').classList.contains('show')) renderHome(); else renderLadder(); }
+function renderHome() {
+  const sv = Save.get();
+  const eg = $('hkEg'); eg.innerHTML = '';
+  [[34, 35], [27, 27, 27], [31, 31, 31]].forEach((g, gi) => { if (gi) { const s = document.createElement('span'); s.className = 'gap'; eg.appendChild(s); } g.forEach((k) => eg.appendChild(tileEl(k))); });
+  const got = HANDS.filter(([n]) => (sv.hands || {})[n]);
+  const next = HANDS.find(([n]) => !(sv.hands || {})[n]);
+  $('hkHandsN').textContent = `${got.length} of ${HANDS.length} collected`;
+  $('hkHandsNext').textContent = next ? `Next: ${next[0]}. ${next[1]}.` : 'You have them all!';
+  const pl = sv.played[LAST] || 0, w = sv.wins[LAST] || 0, st = liveStreak(sv);
+  $('hkRec').textContent = pl ? `${w} won of ${pl} played (${Math.min(100, Math.round(w / pl * 100))}%)` : 'No rounds yet';
+  $('hkRec2').textContent = (sv.bestFan ? `Best hand: ${sv.bestFan} fan` : 'Win a hand to set your best') + (st >= 2 ? ` · 🔥 ${st}-day streak` : '');
+  $('hkFriends').hidden = !SERVER;
+}
+function handsSheet() {
+  const sv = Save.get();
+  const box = $('result');
+  box.className = 'sheet set';
+  box.innerHTML = `<h2>Hong Kong hands</h2><p class="sub">${Object.keys(sv.hands || {}).length} of ${HANDS.length}. Win with a pattern to collect it.</p>
+    <div class="hands">${HANDS.map(([n, d]) => `<span class="hand1 ${(sv.hands || {})[n] ? 'got' : ''}" title="${d}">${(sv.hands || {})[n] ? '★ ' : ''}${n}<small>${d}</small></span>`).join('')}</div>
+    <div class="row2" style="margin-top:14px"><button class="big" id="handsDone">Done</button></div>`;
+  $('resultBg').classList.add('show');
+  $('handsDone').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
+}
+
+// ---------- shop ----------
+// Table looks are real (unlocked by wins). The rest are previews of what's coming: nothing here costs money yet.
+const SHOP_SOON = {
+  skins: { h: 'Tile skins', items: [['classic', 'Classic Ivory', 1], ['jadestone', 'Jade Stone'], ['bone', 'Bone & Bamboo'], ['night', 'Night Ink'], ['sakura', 'Sakura']] },
+  wins: { h: 'Win screens', items: [['classic', 'Gold Burst', 1, '✨'], ['fireworks', 'Fireworks', 0, '🎆'], ['dragon', 'Golden Dragon', 0, '🐉'], ['lanterns', 'Lantern Rain', 0, '🏮']] },
+  calls: { h: 'Pong & Mahjong calls', items: [['classic', 'Tile Clack', 1, '🀄'], ['bell', 'Tea House Bell', 0, '🔔'], ['gong', 'Big Gong', 0, '🥁'], ['voice', 'Table Voices', 0, '🗣️']] },
+};
+function shopSheet() {
+  const sv = Save.get();
+  const tw = totalWins(sv);
+  const box = $('result');
+  box.className = 'sheet set shop';
+  const looks = LOOKS.map((L) => {
+    const open = tw >= L.need;
+    return `<button class="look ${sv.look === L.id || (!sv.look && L.id === 'jade') ? 'cur' : ''} ${open ? '' : 'lockd'}" data-look="${L.id}" style="background:linear-gradient(160deg, ${L.felt[0]}, ${L.felt[1]})"><span class="bk" style="background:${L.back[0]}"></span><span class="bk" style="background:${L.back[0]}"></span><br>${L.name}<small>${open ? (sv.look === L.id ? 'In use' : 'Tap to use') : '🔒 ' + L.need + ' wins'}</small></button>`;
+  }).join('');
+  const sec = (key) => {
+    const S = SHOP_SOON[key];
+    return `<h3>${S.h}</h3><div class="items">${S.items.map(([id, name, own, icon]) => {
+      const pv = key === 'skins' ? `<span class="skin-${id}" style="display:flex;gap:3px">${[4, 31].map((k) => tileEl(k).outerHTML).join('')}</span>` : icon;
+      return `<button class="item ${own ? 'cur' : 'soon'}" data-soon="${own ? '' : name}"><div class="pv">${pv}</div>${name}<small>${own ? 'In use' : 'Coming soon'}</small></button>`;
+    }).join('')}</div>`;
+  };
+  box.innerHTML = `<h2>Shop</h2><p class="note">Table looks open as you win. The rest are on the way.</p>
+    <h3>Table looks · ${tw} win${tw === 1 ? '' : 's'}</h3><div class="looks">${looks}</div>
+    ${sec('skins')}${sec('wins')}${sec('calls')}
+    <div class="row2" style="margin-top:14px"><button class="big" id="shopDone">Done</button></div>`;
+  $('resultBg').classList.add('show');
+  for (const b of box.querySelectorAll('[data-look]')) b.addEventListener('click', () => {
+    const L = LOOKS.find((x) => x.id === b.dataset.look);
+    if (tw < L.need) { toast(`Win ${L.need - tw} more round${L.need - tw > 1 ? 's' : ''} to unlock ${L.name}.`); return; }
+    sv.look = L.id; Save.put(); applyLook(); shopSheet();
+  });
+  for (const b of box.querySelectorAll('[data-soon]')) b.addEventListener('click', () => { if (b.dataset.soon) toast(`${b.dataset.soon} is coming soon.`); });
+  Stats.track('shop_open');
+  $('shopDone').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
 }
 
 const MENU_EG = { 2: [[11, 12, 13], [4, 4, 4]], 3: [[5, 5], [5]], 4: [[27, 27, 27], [31, 31, 31]], 5: [[34, 35], [32, 32, 32]] };
@@ -649,7 +756,7 @@ const Intro = {
   open(i = 0) { this.i = i; show('intro'); this.render(); },
   finish(play) {
     const sv = Save.get(); if (!sv.introDone) Stats.track('intro_end', { finished: !!play, lesson: this.i + 1 }); sv.introDone = true; Save.put();
-    if (play) findTable(FIRST); else { renderLadder(); show('ladder'); }
+    if (play) findTable(FIRST); else goMenu();
   },
   render() {
     const L = LESSONS[this.i];
@@ -852,7 +959,7 @@ function enterOnline(step, target, friendly) {
       if (Game.transport !== t) return;
       Game.transport = null;
       $('friendBox').hidden = true;
-      if (friendly) { renderLadder(); show('ladder'); toast(why === 'full' ? 'That table is full or already playing.' : 'Couldn\u2019t reach the friend table. Check your connection.'); return; }
+      if (friendly) { goMenu(); toast(why === 'full' ? 'That table is full or already playing.' : 'Couldn\u2019t reach the friend table. Check your connection.'); return; }
       if (why === 'lost') { toast('Connection lost. Moved you to a new table.'); }
       localTable(step); // the server can't be reached: play a solo table instead
     },
@@ -902,7 +1009,7 @@ function toast(msg) {
 }
 
 function findTable(step) {
-  if (!Q.has('fast') && NEW_AT[step] && !(Save.get().seen || {})[step]) { renderLadder(); show('ladder'); return maybeNewCard(step, () => findTable(step)); }
+  if (!Q.has('fast') && NEW_AT[step] && !(Save.get().seen || {})[step]) { goMenu(step < LAST ? 'ladder' : null); return maybeNewCard(step, () => findTable(step)); }
   if (SERVER) return findOnline(step);
   localTable(step);
 }
@@ -1236,6 +1343,7 @@ function showResult(v) {
   let streakUp = false;
   if (r.winner === v.you) {
     sv.wins[step] = (sv.wins[step] || 0) + 1;
+    if (r.fan) sv.bestFan = Math.max(sv.bestFan || 0, Math.min(13, r.fan));
     streakUp = bumpStreak(sv);
     MJNative.askForRating(sv, totalWins(sv));
     if (MJ.STEPS[step].scoring) { const got = collectHands(sv, r.items); if (got.length) setTimeout(() => toast(`New hand collected: ${got.join(', ')}! See them all in Settings ⚙︎`), 1200); }
@@ -1281,7 +1389,7 @@ function leaveTable() {
   if (Game.transport) Game.transport.stop();
   Game.transport = null;
   $('resultBg').classList.remove('show');
-  renderLadder(); show('ladder');
+  goMenu(Game.step < LAST ? 'ladder' : null);
 }
 
 // ---------- dev panel: tune the target win rate ----------
@@ -1318,7 +1426,7 @@ const Dev = {
   },
   nextDrawer() { const r = this.room(); return r && r.s ? (r.s.turn + 1) % 4 : 1; },
   wall(n) { const room = this.room(); if (!room || !room.s) return; room.s.wall = n ? room.s.wall.slice(-n) : []; room.emit({ type: 'dev' }); toast(`Dev: ${n} tiles left`); },
-  progress(fn) { const sv = Save.get(); fn(sv); Save.put(); renderLadder(); toast('Dev: saved'); },
+  progress(fn) { const sv = Save.get(); fn(sv); Save.put(); if (Game.transport) refreshMenu(); else goMenu(); toast('Dev: saved'); },
 };
 function devPanelHTML(atTable) {
   const b = (id, label) => `<button data-dev="${id}">${label}</button>`;
@@ -1347,7 +1455,8 @@ $('dev').addEventListener('click', (e) => {
   ({
     close: () => devPanel(false),
     winme: () => Dev.rig(0, $('devHand').value),
-    winbot: () => { const q = Dev.nextDrawer(); Dev.rig(q === 0 ? 1 : q, 'Any win'); },
+    // A bot on its turn wins at once; otherwise the next bot to draw wins on that draw.
+    winbot: () => { const r = Dev.room(), s = r && r.s; const now = s && s.phase === 'turn' && s.turn !== 0; const q = now ? s.turn : Dev.nextDrawer(); Dev.rig(q === 0 ? 1 : q, 'Any win'); if (s && s.phase === 'turn' && s.turn === 0) toast('Dev: throw a tile, then the next player wins'); },
     wall8: () => Dev.wall(8), wall0: () => Dev.wall(0),
     all: () => Dev.progress((sv) => { sv.unlocked = LAST; sv.introDone = true; sv.seen = { 2: 1, 3: 1, 4: 1, 5: 1 }; LADDER.forEach((i) => { sv.wins[i] = Math.max(sv.wins[i] || 0, 1); sv.played[i] = Math.max(sv.played[i] || 0, 1); }); }),
     fresh: () => Dev.progress((sv) => { sv.unlocked = FIRST; sv.wins = {}; sv.played = {}; sv.history = {}; sv.introDone = false; sv.seen = {}; sv.hands = {}; sv.streak = 0; sv.winDay = null; sv.look = null; }),
@@ -1387,7 +1496,7 @@ function renderDev(v) {
 $('knowBtn').addEventListener('click', () => {
   const sv = Save.get();
   Stats.track('knows_mahjong'); sv.introDone = true; sv.unlocked = LAST; sv.seen = { 1: true, 2: true, 3: true, 4: true, 5: true };
-  Save.put(); renderLadder(); show('ladder');
+  Save.put(); goMenu();
 });
 $('setBtn').addEventListener('click', settingsSheet);
 Stats.track('app_open');
@@ -1400,7 +1509,7 @@ Stats.track('app_open');
 })();
 applyLook();
 $('tipsBtn').addEventListener('click', () => { const sv = Save.get(); sv.hints = !sv.hints; Save.put(); renderLadder(); });
-$('playBtn').addEventListener('click', () => { if (!Save.get().introDone && !DEV) Intro.open(0); else { renderLadder(); show('ladder'); } });
+$('playBtn').addEventListener('click', () => { if (!Save.get().introDone && !DEV) Intro.open(0); else goMenu(); });
 $('howBtn').addEventListener('click', () => Intro.open(0));
 $('friendsBtn').hidden = !SERVER;
 $('friendLeave').addEventListener('click', leaveTable);
@@ -1410,7 +1519,16 @@ $('friendCopy').addEventListener('click', () => { const c = $('friendCode').text
 $('introSkip').addEventListener('click', () => Intro.finish(false));
 $('introBack').addEventListener('click', () => { if (Intro.i) { Intro.i--; Intro.render(); } });
 $('introNext').addEventListener('click', () => { if (Intro.i === LESSONS.length - 1) Intro.finish(true); else { Intro.i++; Intro.render(); } });
-$('ladderBack').addEventListener('click', () => show('title'));
+$('ladderBack').addEventListener('click', () => { if (hkOpen(Save.get())) goMenu(); else show('title'); });
+$('homeBack').addEventListener('click', () => show('title'));
+$('learnBtn').addEventListener('click', () => goMenu('ladder'));
+$('shopBtn').addEventListener('click', shopSheet);
+$('hkShop').addEventListener('click', shopSheet);
+$('ladderShop').addEventListener('click', shopSheet);
+$('homeSet').addEventListener('click', settingsSheet);
+$('hkHands').addEventListener('click', handsSheet);
+$('hkPlay').addEventListener('click', () => findTable(LAST));
+$('hkFriends').addEventListener('click', friendsSheet);
 $('tableBack').addEventListener('click', leaveTable);
 $('rulesBtn').addEventListener('click', rulesSheet);
 addEventListener('resize', () => { applyScale(); render(); });
