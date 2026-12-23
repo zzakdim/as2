@@ -130,6 +130,10 @@ test('a guest’s card lists the thrown tiles that would help', () => {
   const s = start(); rack(s, [5, 6, 10, 10, 13, 17, 1, 1, 3, 15, 31, 32, 33, 0]); s.guests = ['pearl', 'regular', 'regular']; const l = Run.hopes(s, 0), r = Run.hopes(s, 1), before = JSON.stringify(s);
   assert.strictEqual(l.pool, 9); assert.ok(l.kinds.includes(1) && l.kinds.includes(4) && l.kinds.includes(7) && l.kinds.every(k => k < 9)); assert.ok(r.kinds.includes(10) && !r.kinds.includes(4)); assert.strictEqual(JSON.stringify(s), before);
 });
+test('Grandma’s card counts your pairs, even when a house rule narrows what guests throw', () => {
+  const s = start(); rack(s, [5, 6, 10, 10, 13, 17, 1, 1, 3, 15, 31, 32, 33, 0]); s.rule = 'storm'; s.guests = ['grandma', 'regular', 'regular']; const g = Run.hopes(s, 0);
+  assert.strictEqual(g.pool, 6); assert.ok(g.kinds.includes(1) && g.kinds.includes(10)); assert.strictEqual(Run.hopes(s, 1).pool, 4);
+});
 test('tiles a landlord makes worthless pay nothing, in a set or loose in the soup', () => {
   const pays = (ks, dem, on = []) => R.best({ rack: T(ks), laid: [] }, C(on, { dem })).p; assert.strictEqual(pays([0, 1, 2], { dots: 1 }), 0); assert.strictEqual(pays([10, 10, 0, 4, 8], { dots: 1 }, ['soup']), 4); assert.strictEqual(pays([10, 10, 0, 4, 8, 13], { dots: 1 }, ['soup']), 9);
   assert.strictEqual(pays([0, 1, 2, 10, 10], { dots: 1 }, ['soup']), 4); assert.strictEqual(pays([10, 10, 27, 32], { ash: 1 }, ['soup']), 4); assert.ok(pays([10, 10, 0, 4, 8], {}, ['soup']) > 4);

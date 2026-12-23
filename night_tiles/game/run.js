@@ -135,10 +135,12 @@ function drop(s, id) { const n = s.n, i = n.rack.findIndex(t => t.id === id); if
 const seats = s => s.guests.slice(0, has(s, 'stool') || s.rule === 'crowd' ? 4 : 3).map((g, i) => (s.ghost && i === 2 ? null : g));
 const mine = s => [...new Set(s.wall.map(t => t.k))].sort((a, b) => a - b);
 function poolOf(s, g) { const G = GUESTS[g], m = mine(s); if (s.rule === 'storm') return [27, 28, 29, 30]; if (!G.pool) return m; const l = G.pool.filter(k => m.includes(k)); return l.length ? l : G.pool; }
+/* The kinds you hold exactly two of: what Grandma likes to throw, whatever her usual tiles are. */
+function twos(n) { const two = []; for (let q = 0; q < 34; q++) if (n.rack.filter(t => t.k === q).length === 2) two.push(q); return two; }
 function offer(s) {
   const n = s.n, set = s.guide !== null && s.guide !== undefined && FIRST.throws[n.tossed - 1]; n.offers = seats(s).map((g, seat) => {
     if (!g) return { seat, guest: null, gone: true }; const G = GUESTS[g]; let k = set ? set[seat] : roll(s, poolOf(s, g));
-    if (G.kind && rnd(s) < 0.5) { const two = []; for (let q = 0; q < 34; q++) if (n.rack.filter(t => t.k === q).length === 2) two.push(q); if (two.length) k = roll(s, two); }
+    if (G.kind && rnd(s) < 0.5) { const two = twos(n); if (two.length) k = roll(s, two); }
     return { seat, guest: g, k, n: G.two ? 2 : 1, id: s.id++, gone: false };
   });
 }
@@ -157,7 +159,7 @@ function options(s, i, now) {
 }
 /* The tiles guest i might throw that would help the hand right now, out of everything they throw. */
 function hopes(s, i) {
-  const g = seats(s)[i]; if (!g || s.n.dem.hush || s.n.ready) return null; const pool = poolOf(s, g), now = view(s), two = GUESTS[g].two ? 2 : 1;
+  const g = seats(s)[i]; if (!g || s.n.dem.hush || s.n.ready) return null; const usual = poolOf(s, g), pool = GUESTS[g].kind ? [...new Set(usual.concat(twos(s.n)))].sort((a, b) => a - b) : usual, now = view(s), two = GUESTS[g].two ? 2 : 1;
   return { pool: pool.length, kinds: pool.filter(k => { const offers = s.n.offers.slice(); offers[i] = { seat: i, guest: g, k, n: two, id: -5, gone: false }; return options({ ...s, n: { ...s.n, offers } }, i, now).some(q => q.better); }) };
 }
 function after(n, q, o, t) {
