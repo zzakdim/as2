@@ -95,6 +95,29 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     assert.equal(saved.ageChild, true); assert.ok(!JSON.stringify(saved).includes(String(y - 10)), "the year is not kept");
     await done(p);
   }]);
+  jobs.push(["auto-cross marks a found mole's row, column, bed and neighbors, and Undo takes the X's back", async () => {
+    const p = await open({ cleared: 20 });
+    await p.click("#play"); await p.waitForTimeout(200);
+    const st = () => p.evaluate(() => { const { S } = window.__state(); return { n: S.n, sol: S.sol, beds: S.beds, cells: S.cells.map(r => r.join(",")) }; });
+    const x0 = (await st()).sol[0]; await p.locator(".cell").nth(x0).dblclick(); await p.waitForTimeout(150);
+    let s1 = await st(); const cells = s1.cells.map(r => r.split(","));
+    assert.equal(cells[0][x0], "mole");
+    for (let r = 0; r < s1.n; r++) for (let c = 0; c < s1.n; c++) {
+      const should = !(r === 0 && c === x0) && (r === 0 || c === x0 || s1.beds[r][c] === s1.beds[0][x0] || (Math.abs(r) <= 1 && Math.abs(c - x0) <= 1));
+      assert.equal(cells[r][c] === "flag", should, `square ${r},${c}`);
+    }
+    assert.match(await p.textContent("#status"), /Auto-cross/);
+    assert.equal(await p.evaluate(() => window.__state().S.lives), 3, "auto X's never cost a heart");
+    await p.click("#tUndo"); await p.waitForTimeout(100);
+    const s2 = (await st()).cells.map(r => r.split(","));
+    assert.equal(s2[0][x0], "mole", "the mole stays"); assert.ok(s2.flat().every(v => v !== "flag"), "the X's are gone");
+    await done(p);
+    const q = await open({ cleared: 20, settings: { autoX: false } });
+    await q.click("#play"); await q.waitForTimeout(200);
+    const y0 = await q.evaluate(() => window.__state().S.sol[0]); await q.locator(".cell").nth(y0).dblclick(); await q.waitForTimeout(150);
+    assert.ok((await q.evaluate(() => window.__state().S.cells.flat())).every(v => v !== "flag"), "off: no X's");
+    await done(q);
+  }]);
   jobs.push(["Remove Ads makes extra hints free and hides the AD badges", async () => {
     const p = await open({ cleared: 20, extra: { noAds: true } });
     await p.click("#play"); await p.waitForTimeout(200);
