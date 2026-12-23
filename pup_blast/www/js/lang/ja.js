@@ -846,7 +846,7 @@ PB.I18N.add('ja', {
   "{0} of {1}": "{0} / {1}",
   "{0} suds left": "残りの泡：{0}",
   "1 move left: +{0}": "残り1手：+{0}",
-  "Balloon Pop": "風船わり",
+  "Splash Party": "水あそびパーティー",
   "Big Surprise": "ビッグサプライズ",
   "Bone Cake": "ホネケーキ",
   "bones dug": "掘ったホネ",
@@ -898,4 +898,6 @@ PB.I18N.add('ja', {
   "Wash away all the soap": "泡をぜんぶ洗い流す",
   "Watch your moves: every piece you place uses one. Reach the goal with moves to spare for bonus points and more stars!": "手数に注意：ピースを1つ置くごとに1手使います。手数を残して目標を達成すると、ボーナスポイントと星がもらえます！",
   "Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.": "パーティーへようこそ！ここでは各レベルに目標があります。このレベルは、上に出ている本数のラインを消そう。",
+  "You left this run": "このプレイをやめました",
+  "Next star target": "次の星の目標",
 });

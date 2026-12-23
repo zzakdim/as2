@@ -846,7 +846,7 @@ PB.I18N.add('id', {
   "{0} of {1}": "{0} dari {1}",
   "{0} suds left": "Sisa busa: {0}",
   "1 move left: +{0}": "Sisa 1 langkah: +{0}",
-  "Balloon Pop": "Letusan Balon",
+  "Splash Party": "Pesta Ciprat",
   "Big Surprise": "Kejutan Besar",
   "Bone Cake": "Kue Tulang",
   "bones dug": "tulang digali",
@@ -898,4 +898,6 @@ PB.I18N.add('id', {
   "Wash away all the soap": "Bersihkan semua busa",
   "Watch your moves: every piece you place uses one. Reach the goal with moves to spare for bonus points and more stars!": "Perhatikan langkahmu: setiap keping yang kamu taruh memakai satu. Capai tujuan dengan langkah tersisa untuk poin bonus dan lebih banyak bintang!",
   "Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.": "Selamat datang di pesta! Di sini setiap level punya tujuan. Yang ini: hapus baris sebanyak yang tertulis di atas.",
+  "You left this run": "Kamu keluar dari permainan ini",
+  "Next star target": "Target bintang berikutnya",
 });

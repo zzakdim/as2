@@ -846,7 +846,7 @@ PB.I18N.add('ko', {
   "{0} of {1}": "{0} / {1}",
   "{0} suds left": "남은 거품: {0}",
   "1 move left: +{0}": "1번 남음: +{0}",
-  "Balloon Pop": "풍선 터뜨리기",
+  "Splash Party": "첨벙 파티",
   "Big Surprise": "깜짝 선물",
   "Bone Cake": "뼈다귀 케이크",
   "bones dug": "캐낸 뼈다귀",
@@ -898,4 +898,6 @@ PB.I18N.add('ko', {
   "Wash away all the soap": "거품 모두 씻어 내기",
   "Watch your moves: every piece you place uses one. Reach the goal with moves to spare for bonus points and more stars!": "이동 횟수를 조심하세요: 조각을 하나 놓을 때마다 하나씩 써요. 이동을 남기고 목표를 달성하면 보너스 점수와 별을 더 받아요!",
   "Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.": "파티에 온 걸 환영해요! 여기서는 레벨마다 목표가 있어요. 이번 목표: 위에 보이는 만큼 줄을 지우세요.",
+  "You left this run": "이번 판을 그만뒀어요",
+  "Next star target": "다음 별 목표",
 });
