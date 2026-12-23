@@ -1746,12 +1746,15 @@ function renderHand(v) {
 // Last check after layout: if the row still runs past the screen edge (many flowers, a long name,
 // a small phone), shrink the tiles just enough that the drawn tile stays tappable.
 function fitHand() {
-  const last = $('hand').lastElementChild; if (!last) return;
-  const r = unzoom(last.getBoundingClientRect()), lim = W() - 6;
-  if (r.right <= lim) return;
-  const tw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tw')) || 30;
-  const next = Math.max(22, Math.floor(tw - (r.right - lim) / ($('hand').children.length + 0.6)) - 1);
-  if (next < tw) document.documentElement.style.setProperty('--tw', next + 'px');
+  for (let pass = 0; pass < 3; pass++) {
+    const last = $('hand').lastElementChild; if (!last) return;
+    const r = unzoom(last.getBoundingClientRect()), right = r.left + r.width, lim = W() - 8;
+    if (!(right > lim)) return;
+    const tw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tw')) || 30;
+    const next = Math.max(22, Math.floor(tw - (right - lim) / ($('hand').children.length + 0.6)) - 1);
+    if (!(next < tw)) return;
+    document.documentElement.style.setProperty('--tw', next + 'px');
+  }
 }
 
 function onTileTap(i, k) {
