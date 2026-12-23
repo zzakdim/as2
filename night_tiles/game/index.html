@@ -1,26 +1,22 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#14304a">
 <title>Night Tiles</title>
-<meta name="claude:search" content="Night Tiles is a playable pixel-art mahjong roguelike for phones. Build hands of sets and a pair to pay the tea house rent, throw tiles you do not need, grab tiles that guests throw, and collect charms that bend the rules. Between nights there is a market with charms, new guests and a carver who changes your tiles. A deckbuilding, run-based score game with mahjong tiles.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap">
+<meta name="claude:search" content="Night Tiles is a mahjong roguelike for phones, drawn like old matchbox labels. Build hands of mahjong tiles, throw what does not help, grab what the guests throw, and pay the rent with points times fan. Between tables a night market sells charms that bend the rules. A single-player deck-building puzzle game.">
 <link rel="stylesheet" href="style.css">
-</head><body>
-<main id="app" data-screen="title">
-  <header id="top">
-    <div id="night"><small>Night</small><b id="nightN">1</b></div>
-    <div id="rent"><i id="rentF"></i><span id="rentT"></span></div>
-    <div id="purse"><i data-icon="coin"></i><b id="coins">0</b></div>
-    <button id="menuB" aria-label="Menu"><i data-icon="gear"></i></button>
-  </header>
-  <div id="charms" aria-label="Your charms"></div>
-  <section id="main"></section>
-  <div id="sheet" hidden></div>
-  <div id="fx" aria-hidden="true"></div>
-</main>
+</head>
+<body>
+<div id="stage"><main id="scr"></main><div id="fx" aria-hidden="true"></div><div id="veil" hidden></div><section id="sheet" role="dialog" aria-modal="true" hidden></section><div id="say" role="status"></div></div>
+<script src="data.js"></script>
 <script src="rules.js"></script>
 <script src="run.js"></script>
-<script src="art.js"></script>
+<script src="img.js"></script>
 <script src="audio.js"></script>
+<script src="ui.js"></script>
+<script src="screens.js"></script>
 <script src="main.js"></script>
-</body></html>
+</body>
+</html>

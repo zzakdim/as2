@@ -11,97 +11,20 @@ const name = k => (k < 27 ? `${rank(k)} ${SUITS[suit(k)]}` : HONOR[k - 27]);
 const worth = k => (k < 27 ? rank(k) : 10);
 const WHITE = 33;
 
-/* What each kind of set pays before charms. */
-const BASE = { run: { p: 10, f: 1 }, three: { p: 20, f: 2 }, four: { p: 60, f: 6 }, pair: { p: 0, f: 0 } };
-const FULL = { p: 40, f: 3 };
-
-/* Patterns only count on a full hand. Every time one is paid it becomes more of a house special: +GROW fan next time. */
-const GROW = 1;
-const PATTERNS = {
-  quiet:    { f: 2,  name: 'Quiet hand',        text: 'Nothing grabbed from a guest.' },
-  simple:   { f: 2,  name: 'Middle tiles',      text: 'Only 2 to 8. No 1s, 9s, winds or dragons.' },
-  runs:     { f: 3,  name: 'All runs',          text: 'Four runs and a pair.' },
-  straight: { f: 5,  name: 'Long road',         text: '1 to 9 of one suit, as three runs.' },
-  mixed:    { f: 6,  name: 'One suit and honors', text: 'One suit plus winds or dragons.' },
-  pairs:    { f: 7,  name: 'Seven pairs',       text: 'Seven different pairs and nothing else.' },
-  threes:   { f: 8,  name: 'All threes',        text: 'Four threes (or fours) of a kind and a pair.' },
-  dragons:  { f: 10, name: 'Dragon court',      text: 'Two sets of dragons and a pair of the third, or all three sets.' },
-  pure:     { f: 13, name: 'One suit',          text: 'Every tile from the same suit.' },
-  honors:   { f: 20, name: 'All honors',        text: 'Only winds and dragons.' },
-  orphans:  { f: 26, name: 'Thirteen orphans',  text: 'One of every 1, 9, wind and dragon, and a second of any of them.' }
-};
-
-/* Charms. tier 1 common, 2 fine, 3 rare. The numbers live here so the text and the maths stay together. */
-const CHARMS = {
-  kettle:   { tier: 1, name: 'Big Kettle',     text: '3 more cups of tea every night.' },
-  warm:     { tier: 1, name: 'Warm Pot',       text: 'The first throw of every hand costs no tea.' },
-  lantern:  { tier: 1, name: 'Paper Lantern',  text: 'Runs pay 2 more fan each.' },
-  lion:     { tier: 1, name: 'Stone Lion',     text: 'Threes and fours of a kind pay 4 more fan each.' },
-  pearls:   { tier: 1, name: 'Pearl String',   text: 'Dots sets pay 35 more points each.' },
-  whisk:    { tier: 1, name: 'Bamboo Whisk',   text: 'Bamboo sets pay 4 more fan each.' },
-  brush:    { tier: 1, name: 'Ink Brush',      text: 'Characters sets pay 25 more points and 1 coin each.' },
-  chime:    { tier: 1, name: 'Wind Chime',     text: 'Sets and pairs of winds pay 6 more fan each.' },
-  slippers: { tier: 1, name: 'Soft Slippers',  text: '8 more fan if you grabbed nothing this hand.' },
-  radio:    { tier: 1, name: 'Loud Radio',     text: 'Sets you grabbed pay 5 more fan each.' },
-  sleeves:  { tier: 1, name: 'Long Sleeves',   text: 'Throw up to 7 tiles at a time.' },
-  buns:     { tier: 1, name: 'Sweet Buns',     text: '12 more points for every cup of tea left.' },
-  abacus:   { tier: 1, name: 'Bent Abacus',    text: 'Every tile in a run pays as much as its highest tile.' },
-  cat:      { tier: 1, name: 'Lucky Cat',      text: 'Every grab pays 2 coins.' },
-  tips:     { tier: 1, name: 'Tip Jar',        text: 'Make double the rent and earn 6 coins.' },
-  bowl:     { tier: 1, name: 'Cracked Bowl',   text: 'Unfinished hands pay 6 more fan.' },
-  thread:   { tier: 2, name: 'Red Thread',     text: 'Your pair adds its number to the fan. A pair of 9s adds 9. Winds and dragons add 5.' },
-  stones:   { tier: 2, name: 'Stepping Stones', text: 'Runs can climb by twos, like 2-4-6.' },
-  bridge:   { tier: 2, name: 'Moon Bridge',    text: 'Runs can go around the end, like 8-9-1.' },
-  rug:      { tier: 3, name: 'Patchwork Rug',  text: 'Runs can mix suits.' },
-  topsy:    { tier: 2, name: 'Topsy Cup',      text: 'A 6 can be a 9, and a 9 can be a 6.' },
-  stool:    { tier: 2, name: 'Folding Stool',  text: 'A fourth guest sits at your table.' },
-  ears:     { tier: 2, name: 'Big Ears',       text: 'Grab runs from any guest, not only the one on your left.' },
-  magpie:   { tier: 2, name: 'Magpie',         text: 'Tiles you grab stay in your wall for good.' },
-  stamps:   { tier: 2, name: 'Stamp Book',     text: '3 more fan for every different pattern you have paid with.' },
-  gong:     { tier: 2, name: 'Brass Gong',     text: 'Double fan when a guest\u2019s tile finishes a full hand.' },
-  cracker:  { tier: 2, name: 'Firecracker',    text: 'Double fan, but 3 fewer cups of tea a night.' },
-  envelope: { tier: 2, name: 'Red Envelope',   text: 'Dragons you pay with give 2 coins each.' },
-  kite:     { tier: 2, name: 'Long Kite',      text: 'Fours of a kind pay 10 more fan and pour 2 cups of tea.' },
-  license:  { tier: 2, name: 'Late License',   text: 'One more hand every night.' },
-  slate:    { tier: 3, name: 'Clean Slate',    text: 'White Dragons stand in for any tile.' },
-  jade:     { tier: 3, name: 'Jade Dragon',    text: 'Every set of dragons doubles the fan.' },
-  fish:     { tier: 3, name: 'Twin Fish',      text: 'Threes and fours of a kind pay twice.' },
-  loom:     { tier: 3, name: 'Silk Loom',      text: 'Double fan with three runs or more.' },
-  empty:    { tier: 3, name: 'Empty Pot',      text: 'Triple fan when there is no tea left.' },
-  moon:     { tier: 3, name: 'Growing Moon',   text: 'Multiplies fan. Starts at 1.2 and grows by 0.2 with every full hand you pay.' }
-};
-
-const FINS = {
-  jade:    { name: 'Jade',    text: '3 more fan when it pays.' },
-  gold:    { name: 'Gold',    text: '2 coins when it pays.' },
-  lacquer: { name: 'Lacquer', text: '30 more points when it pays.' },
-  glass:   { name: 'Glass',   text: 'Counts as any suit.' }
-};
-
-/* The landlord comes every third night with a demand. */
-const DEMANDS = {
-  dots:   { name: 'Landlord Grubb',  text: 'Dots sets pay nothing.', nice: 'No dots' },
-  bamboo: { name: 'Madam Thorne',    text: 'Bamboo sets pay nothing.' },
-  chars:  { name: 'Inspector Quill', text: 'Characters sets pay nothing.' },
-  hush:   { name: 'Mister Hush',     text: 'No grabbing from the guests.' },
-  dry:    { name: 'The Plumber',     text: '3 fewer cups of tea.' },
-  short:  { name: 'Tight Cuffs',     text: 'Throw at most 3 tiles at a time.' },
-  toll:   { name: 'Penny Pike',      text: 'Every throw also costs a coin, if you have one.' },
-  full:   { name: 'Judge Marrow',    text: 'Only full hands pay.' },
-  nap:    { name: 'Doctor Doze',     text: 'One of your charms sleeps through each hand.' }
-};
+const { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, FINS } = root.Data || require('./data.js');
 
 /* ---------- which tiles can act as which ---------- */
+/* c: the charms that are on, as { id: how many times }. It also carries c._wind (the round's wind) and c._soot. */
 const memoActs = {};
 function acts(t, c) {
-  const key = t.k + (t.fin === 'glass' ? 'g' : '') + (c.topsy ? 't' : '') + (c.slate ? 's' : '');
+  const glass = t.fin === 'glass' && !c._soot, key = t.k + (glass ? 'g' : '') + (c.topsy ? 't' : '') + (c.slate ? 's' : '') + (c.vane && t.k > 26 && t.k < 31 ? 'v' + c._wind : '');
   if (memoActs[key]) return memoActs[key];
   let l = [t.k];
   if (c.slate && t.k === WHITE) { l = []; for (let i = 0; i < KINDS; i++) l.push(i); }
   else if (t.k < 27) {
     const r = t.k % 9, rs = c.topsy && (r === 5 || r === 8) ? [r, r === 5 ? 8 : 5] : [r];
-    l = []; for (const x of rs) if (t.fin === 'glass') l.push(x, x + 9, x + 18); else l.push(t.k - r + x);
-  }
+    l = []; for (const x of rs) if (glass) l.push(x, x + 9, x + 18); else l.push(t.k - r + x);
+  } else if (c.vane && t.k < 31 && c._wind && t.k !== c._wind) l.push(c._wind);
   return (memoActs[key] = l);
 }
 const memoRuns = {};
@@ -117,56 +40,94 @@ function runShapes(c) {
   return (memoRuns[key] = out);
 }
 
-/* ---------- what one set pays. as: the kinds its tiles act as, fins: their finishes ---------- */
+/* ---------- what one set pays. as: the kinds its tiles act as, fins: their glazes ----------
+   ctx: { on, order, dem, cups, level, paid, once, moon, owl, photo, first, last, ready, ghost, dealt } */
+const VOID = { p: 0, f: 0, coins: 0, china: 0, void: true };
 function paySet(type, as, fins, grabbed, ctx, log) {
-  const c = ctx.on, b = BASE[type], s = suit(as[0]), one = as.every(k => suit(k) === s); let p = b.p, f = b.f, coins = 0;
-  if (ctx.demand && one && ((ctx.demand === 'dots' && s === 0) || (ctx.demand === 'bamboo' && s === 1) || (ctx.demand === 'chars' && s === 2))) return { p: 0, f: 0, coins: 0, void: true };
+  const c = ctx.on, d = ctx.dem, b = BASE[type], s = suit(as[0]), one = as.every(k => suit(k) === s); let p = b.p, f = b.f, coins = 0, china = 0;
+  if ((d.dots && one && s === 0) || (d.bamboo && one && s === 1) || (d.chars && one && s === 2) || (d.ash && s > 2)) return VOID;
   const top = type === 'run' && c.abacus ? Math.max(...as.map(worth)) : 0; let plain = 0;
   for (const k of as) { plain += worth(k); p += top || worth(k); }
   const hit = (id, dp, df, dc) => { p += dp; f += df; coins += dc || 0; if (log) log.push({ id, p: dp, f: df, coins: dc || 0 }); };
+  const by = (id, dp, df, dc) => { for (let i = 0; i < c[id]; i++) hit(id, dp, df, dc); };
   if (log) { log.base = { p: b.p + plain, f: b.f }; if (top) log.push({ id: 'abacus', p: p - b.p - plain, f: 0, coins: 0 }); }
-  for (const x of fins) { if (x === 'jade') hit('fin:jade', 0, 3); else if (x === 'gold') hit('fin:gold', 0, 0, 2); else if (x === 'lacquer') hit('fin:lacquer', 30, 0); }
-  const kindSet = type === 'three' || type === 'four';
-  if (type === 'run' && c.lantern) hit('lantern', 0, 2);
-  if (kindSet && c.lion) hit('lion', 0, 4);
-  if (type !== 'pair' && one) { if (s === 0 && c.pearls) hit('pearls', 35, 0); if (s === 1 && c.whisk) hit('whisk', 0, 4); if (s === 2 && c.brush) hit('brush', 25, 0, 1); }
-  if (s === 3 && c.chime) hit('chime', 0, 6);
-  if (type === 'four' && c.kite) hit('kite', 0, 10);
-  if (grabbed && c.radio) hit('radio', 0, 5);
-  if (type === 'pair' && c.thread) hit('thread', 0, s < 3 ? worth(as[0]) : 5);
-  if (s === 4 && c.envelope) hit('envelope', 0, 0, 2 * as.length);
-  if (kindSet && c.fish) hit('fish', p, f, coins);
-  return { p, f, coins };
+  if (!d.soot) for (let i = 0; i < (c.kiln ? 2 : 1); i++) for (const x of fins) { if (x === 'jade') hit('fin:jade', 0, 3); else if (x === 'gold') hit('fin:gold', 0, 0, 2); else if (x === 'lacquer') hit('fin:lacquer', 30, 0); else if (x === 'china') china++; }
+  const same = type === 'three' || type === 'four';
+  if (same && as[0] === c._wind) hit('wind', WIND.p, WIND.f);
+  if (type === 'run') by('lantern', 0, 2);
+  if (same) by('lion', 0, 4);
+  if (type !== 'pair' && one) { if (s === 0) by('pearls', 35, 0); if (s === 1) by('whisk', 0, 4); if (s === 2) by('brush', 25, 0, 1); }
+  if (s === 3) by('chime', 0, 6);
+  if (type === 'four') by('kite', 0, 10);
+  if (grabbed) by('radio', 0, 5);
+  if (type === 'pair') { by('thread', 0, s < 3 ? worth(as[0]) : 5); by('thimble', 15, 0); }
+  if (c.cap || c.jar) { let e = 0, m = 0; for (const k of as) if (k < 27) { const r = k % 9; if (r === 0 || r === 8) e++; else if (r > 2 && r < 6) m++; } if (e) by('cap', 20 * e, 0); if (m) by('jar', 0, m); }
+  if (s === 4) by('envelope', 0, 0, 2 * as.length);
+  if (same && c.fish) for (let i = 0; i < c.fish; i++) hit('fish', p, f, coins);
+  if (grabbed && ctx.ghost) hit('ghost', p, f, coins);
+  if (d.ruler && type === 'run') hit('ruler', -Math.floor(p / 2), -Math.floor(f / 2));
+  return { p, f, coins, china };
 }
 
 /* The patterns in a full hand, given its sets and pair. */
-function patterns(sets, pair, grabbed) {
-  const out = [], all = sets.concat(pair ? [pair] : []); let mask = 0, ends = false, runs = 0, dr = 0;
-  for (const s of all) for (const k of s.as) { mask |= 1 << suit(k); if (k >= 27 || k % 9 === 0 || k % 9 === 8) ends = true; }
-  for (const s of sets) { if (s.type === 'run') runs++; else if (suit(s.as[0]) === 4) dr++; }
+const GREENS = new Set([10, 11, 12, 14, 16, 32]);
+function patterns(sets, pair, grabbed, ctx) {
+  const out = [], all = sets.concat(pair ? [pair] : []); let mask = 0, ends = false, runs = 0, dr = 0, wi = 0, green = true;
+  for (const s of all) for (const k of s.as) { mask |= 1 << suit(k); if (k >= 27 || k % 9 === 0 || k % 9 === 8) ends = true; if (!GREENS.has(k)) green = false; }
+  for (const s of sets) { if (s.type === 'run') runs++; else if (suit(s.as[0]) === 4) dr++; else if (suit(s.as[0]) === 3) wi++; }
+  const line = (a) => sets.some(q => q.type === 'run' && q.as[0] === a && q.as[1] === a + 1 && q.as[2] === a + 2);
+  if (ctx.dealt) out.push('heaven'); if (green) out.push('green'); if (wi === 4) out.push('winds');
   if (!grabbed) out.push('quiet'); if (!ends) out.push('simple');
   if (runs === 4) out.push('runs'); if (runs === 0) out.push('threes');
-  if (runs >= 3) for (let s = 0; s < 3; s++) if ([0, 3, 6].every(r => sets.some(q => q.type === 'run' && q.as[0] === s * 9 + r && q.as[1] === s * 9 + r + 1 && q.as[2] === s * 9 + r + 2))) { out.push('straight'); break; }
+  if (matching(sets)) out.push('twins');
+  if (runs >= 3) {
+    for (let s = 0; s < 3; s++) if (line(s * 9) && line(s * 9 + 3) && line(s * 9 + 6)) { out.push('straight'); break; }
+    for (let r = 0; r < 7; r++) if (line(r) && line(r + 9) && line(r + 18)) { out.push('echoes'); break; }
+  }
   if (dr === 3 || (dr === 2 && pair && suit(pair.as[0]) === 4)) out.push('dragons');
-  suits(mask, out); return out;
+  suits(mask, out);
+  if (out.includes('pure') && !grabbed) { const n = new Array(9).fill(0); for (const s of all) for (const k of s.as) n[k % 9]++; if (n[0] > 2 && n[8] > 2 && n.every(x => x)) out.push('gates'); }
+  return out;
 }
 function suits(mask, out) { const m = mask & 7, h = mask & 24, one = m && !(m & (m - 1)); if (one) out.push(h ? 'mixed' : 'pure'); if (!m) out.push('honors'); }
+/* How many pairs of runs are the same run. */
+function matching(sets) { let n = 0; const seen = {}; for (const s of sets) if (s.type === 'run') { const k = s.as.slice().sort((a, b) => a - b).join(); if (seen[k]) { n++; seen[k] = 0; } else seen[k] = 1; } return n; }
+const patFan = (id, level) => (PATTERNS[id] ? PATTERNS[id].f + PATTERNS[id].up * ((level && level[id]) || 0) : LEGENDS[id].f);
 
-/* Charms that look at the whole hand, then everything that multiplies. */
-function payHand(h, ctx, log) {
-  const c = ctx.on; let p = 0, f = 1, x = 1;
-  const add = (id, dp, df) => { p += dp; f += df; if (log) log.push({ id, p: dp, f: df }); }, mul = (id, m) => { x *= m; if (log) log.push({ id, x: m }); };
-  if (h.full) { add('full', FULL.p, FULL.f); for (const q of h.pats) add('pat:' + q, 0, PATTERNS[q].f + GROW * (ctx.special[q] || 0)); }
-  if (h.any) {
-    if (c.slippers && !h.grabbed) add('slippers', 0, 8); if (c.buns && ctx.cups) add('buns', 12 * ctx.cups, 0);
-    if (c.bowl && !h.full) add('bowl', 0, 6);
-    if (c.stamps) { const n = new Set(Object.keys(ctx.special).concat(h.pats)).size; if (n) add('stamps', 0, 3 * n); }
-    if (c.cracker) mul('cracker', 2); if (c.gong && h.full && h.finish) mul('gong', 2);
-    if (c.jade) for (let i = 0; i < h.dragons; i++) mul('jade', 2);
-    if (c.loom && h.runs >= 3) mul('loom', 2); if (c.empty && !ctx.cups) mul('empty', 3); if (c.moon) mul('moon', ctx.moon);
+/* The whole hand: the full-hand bonus and its patterns first, then the charms from left to right. */
+function payHand(h, P, F, ctx, log) {
+  const c = ctx.on, w = { p: P, f: F };
+  const add = (id, dp, df) => { w.p += dp; w.f += df; if (log) log.push({ id, p: dp, f: df }); }, mul = (id, m) => { w.f *= m; if (log) log.push({ id, x: m }); };
+  if (h.full) { add('full', FULL.p, FULL.f); for (const q of h.pats) if (!(ctx.dem.echo && ctx.once && ctx.once[q])) add('pat:' + q, 0, patFan(q, ctx.level)); }
+  if (!h.any) return w;
+  for (let i = 0; i < h.china; i++) mul('fin:china', 2);
+  for (const o of ctx.order) {
+    const id = o.id, fire = HAND_CHARMS[id];
+    if (fire) for (let i = 0; i < (c[id] || 0); i++) fire(h, ctx, add, mul);
+    if (o.fin === 'shiny') add('shiny:' + id, 40, 0);
   }
-  return { p, f, x };
+  if (ctx.ready) mul('ready', ctx.ready);
+  return w;
 }
+const HAND_CHARMS = {
+  slippers: (h, x, add) => { if (!h.grabbed) add('slippers', 0, 8); },
+  buns: (h, x, add) => { if (x.cups) add('buns', 12 * x.cups, 0); },
+  bowl: (h, x, add) => { if (!h.full) add('bowl', 0, 6); },
+  match: (h, x, add) => { if (x.first) add('match', 0, 6); },
+  soup: (h, x, add) => { if (h.rest) add('soup', h.rest, 0); },
+  stamps: (h, x, add) => { const n = new Set(Object.keys(x.paid).concat(h.pats)).size; if (n) add('stamps', 0, 3 * n); },
+  owl: (h, x, add) => { if (x.owl) add('owl', 0, 4 * x.owl); },
+  photo: (h, x, add) => { if (x.photo) add('photo', 0, 2 * x.photo); },
+  gostones: (h, x, add) => { if (h.two) add('gostones', 0, 10); },
+  cracker: (h, x, add, mul) => mul('cracker', 2),
+  gong: (h, x, add, mul) => { if (h.full && h.finish) mul('gong', 2); },
+  jade: (h, x, add, mul) => { for (let i = 0; i < h.dragons; i++) mul('jade', 2); },
+  loom: (h, x, add, mul) => { if (h.runs >= 3) mul('loom', 2); },
+  bowls: (h, x, add, mul) => { for (let i = 0; i < h.match; i++) mul('bowls', 2); },
+  empty: (h, x, add, mul) => { if (!x.cups) mul('empty', 3); },
+  moon: (h, x, add, mul) => mul('moon', x.moon),
+  train: (h, x, add, mul) => { if (x.last) mul('train', 3); }
+};
 
 const ORPHANS = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
 /* ---------- the best way to read a hand ----------
@@ -174,7 +135,7 @@ const ORPHANS = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
    Returns { total, p, f, x, coins, full, pats, sets, pair, loose, steps }. */
 function best(st, ctx) {
   const c = ctx.on, types = [], at = {};
-  for (const t of st.rack) { const key = t.k * 8 + ['', 'jade', 'gold', 'lacquer', 'glass'].indexOf(t.fin || ''); if (!(key in at)) { at[key] = types.length; types.push({ k: t.k, fin: t.fin || '', n: 0, tiles: [] }); } const y = types[at[key]]; y.n++; y.tiles.push(t); }
+  for (const t of st.rack) { const key = t.k * 8 + ['', 'jade', 'gold', 'lacquer', 'glass', 'china', 'paper'].indexOf(t.fin || ''); if (!(key in at)) { at[key] = types.length; types.push({ k: t.k, fin: t.fin || '', n: 0, tiles: [] }); } const y = types[at[key]]; y.n++; y.tiles.push(t); }
   const can = Array.from({ length: KINDS }, () => []); types.forEach((t, i) => { for (const k of acts(t, c)) can[k].push(i); });
   const cands = [], seen = new Set(), wild = i => (c.slate && types[i].k === WHITE ? 1 : 0);
   function put(type, as, use) {
@@ -189,15 +150,17 @@ function best(st, ctx) {
   const pairs = []; for (let k = 0; k < KINDS; k++) { const l = can[k]; for (let a = 0; a < l.length; a++) for (let b = a; b < l.length; b++) if ((a !== b || types[l[a]].n > 1) && (wild(l[a]) + wild(l[b]) < 2 || k === WHITE)) pairs.push(Object.assign({ type: 'pair', as: [k, k], use: [l[a], l[b]] }, paySet('pair', [k, k], [types[l[a]].fin, types[l[b]].fin], false, ctx))); }
 
   const laid = st.laid.map(s => Object.assign({}, s, paySet(s.type, s.as, s.tiles.map(t => t.fin || ''), s.grabbed, ctx)));
-  const grabbed = st.laid.some(s => s.grabbed) || st.rack.some(t => t.guest), room = 4 - laid.length, left = types.map(t => t.n), pick = []; let top = null, steps = 0;
+  const grabbed = st.laid.some(s => s.grabbed) || st.rack.some(t => t.guest), room = 4 - laid.length, left = types.map(t => t.n), pick = [], held = st.rack.reduce((a, t) => a + worth(t.k), 0); let top = null, steps = 0;
   function judge(sets, pair, special) {
-    const all = laid.concat(sets), full = !!special || (all.length === 4 && !!pair); let p = 0, f = 0, coins = 0, runs = 0, dragons = 0;
-    for (const s of all) { p += s.p; f += s.f; coins += s.coins; if (s.type === 'run') runs++; else if (suit(s.as[0]) === 4) dragons++; }
-    if (pair) { p += pair.p; f += pair.f; coins += pair.coins; } if (special) { p += special.p; f += special.f; coins += special.coins; }
-    const pats = !full ? [] : special ? special.pats : patterns(all, pair, grabbed), any = all.length > 0 || !!pair || !!special;
-    const h = { full, pats, grabbed, finish: st.rack.some(t => t.guest && t.finish) || !!st.finish, runs, dragons, any }, w = payHand(h, ctx);
-    const P = p + w.p, F = f + w.f, dead = ctx.demand === 'full' && !full, total = dead ? 0 : Math.round(P * F * w.x);
-    if (!top || total > top.total || (total === top.total && all.length + (pair ? 0.5 : 0) > top.weight)) top = { total, p: P, f: F, x: w.x, coins: dead ? 0 : coins, full, pats, sets: sets.slice(), pair, special, h, dead, weight: all.length + (pair ? 0.5 : 0) };
+    const all = laid.concat(sets), full = !!special || (all.length === 4 && !!pair); let p = 0, f = 1, coins = 0, runs = 0, dragons = 0, china = 0, used = 0;
+    for (const s of all) { p += s.p; f += s.f; coins += s.coins; china += s.china; if (s.type === 'run') runs++; else if (suit(s.as[0]) === 4 && !s.void) dragons++; }
+    if (pair) { p += pair.p; f += pair.f; coins += pair.coins; china += pair.china; } if (special) { p += special.p; f += special.f; coins += special.coins; china += special.china; }
+    const pats = !full ? [] : special ? special.pats : patterns(all, pair, grabbed, ctx), any = all.length > 0 || !!pair || !!special;
+    if (c.soup) { for (const s of sets) for (const i of s.use) used += worth(types[i].k); if (pair) for (const i of pair.use) used += worth(types[i].k); if (special) for (const t of special.tiles) used += worth(t.k); }
+    let two = false; if (c.gostones) { let m = 0; for (const s of all.concat(pair ? [pair] : [])) for (const k of s.as) if (k < 27) m |= 1 << suit(k); if (special) for (const t of special.tiles) if (t.k < 27) m |= 1 << suit(t.k); two = m === 3 || m === 5 || m === 6; }
+    const h = { full, pats, grabbed, finish: st.rack.some(t => t.guest && t.finish) || !!st.finish, runs, dragons, china, two, match: c.bowls ? matching(all) : 0, rest: held - used, any }, w = payHand(h, p, f, ctx);
+    const dead = !!ctx.dem.full && !full, total = dead ? 0 : Math.round(w.p * w.f), weight = all.length + (pair ? 0.5 : 0);
+    if (!top || total > top.total || (total === top.total && weight > top.weight)) top = { total, p: w.p, f: w.f, coins: dead ? 0 : coins, full, pats, sets: sets.slice(), pair, special, h, dead, weight };
   }
   (function dig(from) {
     if (++steps > 6000) return;
@@ -212,10 +175,11 @@ function best(st, ctx) {
   if (!laid.length) {
     const n = new Array(KINDS).fill(0); for (const t of st.rack) n[t.k]++;
     const two = []; for (let k = 0; k < KINDS; k++) if (n[k] >= 2) two.push(k);
+    const bare = { ...ctx, on: { envelope: c.envelope || 0, kiln: c.kiln || 0, cap: c.cap || 0, jar: c.jar || 0 } };   // single tiles: only charms that look at tiles
     const whole = (ks, id) => {                                  // hands that are not made of sets
-      const s = { ks, pats: [id], p: 0, f: 0, coins: 0, tiles: [] }; let mask = 0, ends = false; const pool = st.rack.slice();
-      for (const k of ks) { const i = pool.findIndex(t => t.k === k); s.tiles.push(pool[i]); const y = paySet('pair', [k], [pool[i].fin || ''], false, Object.assign({}, ctx, { on: c.envelope ? { envelope: 1 } : {} })); s.p += y.p; s.f += y.f; s.coins += y.coins; pool.splice(i, 1); mask |= 1 << suit(k); if (k >= 27 || k % 9 % 8 === 0) ends = true; }
-      if (!grabbed) s.pats.push('quiet'); if (id === 'pairs') { if (!ends) s.pats.push('simple'); suits(mask, s.pats); } judge([], null, s);
+      const s = { ks, pats: [id], p: 0, f: 0, coins: 0, china: 0, tiles: [] }; let mask = 0, ends = false; const pool = st.rack.slice();
+      for (const k of ks) { const i = pool.findIndex(t => t.k === k); s.tiles.push(pool[i]); const y = paySet('pair', [k], [pool[i].fin || ''], false, bare); s.p += y.p; s.f += y.f; s.coins += y.coins; s.china += y.china; pool.splice(i, 1); mask |= 1 << suit(k); if (k >= 27 || k % 9 % 8 === 0) ends = true; }
+      if (ctx.dealt) s.pats.push('heaven'); if (!grabbed) s.pats.push('quiet'); if (id === 'pairs') { if (!ends) s.pats.push('simple'); suits(mask, s.pats); } judge([], null, s);
     };
     if (two.length >= 7) whole(two.sort((a, b) => worth(b) - worth(a)).slice(0, 7).flatMap(k => [k, k]), 'pairs');
     if (ORPHANS.every(k => n[k]) && ORPHANS.some(k => n[k] > 1)) whole(ORPHANS.concat(ORPHANS.find(k => n[k] > 1)), 'orphans');
@@ -232,7 +196,30 @@ function explain(r, ctx) {
   const out = [], one = (s, i, where) => { const log = []; paySet(s.type, s.as, s.tiles.map(t => t.fin || ''), s.grabbed, ctx, log); out.push(s.void ? { kind: 'set', where, i, ids: s.tiles.map(t => t.id), p: 0, f: 0, void: true } : { kind: 'set', where, i, ids: s.tiles.map(t => t.id), p: log.base.p, f: log.base.f, type: s.type }); for (const l of log) out.push(Object.assign({ kind: l.id.startsWith('fin:') ? 'fin' : 'charm', ids: s.tiles.map(t => t.id) }, l)); };
   r.laid.forEach((s, i) => one(s, i, 'laid')); r.sets.forEach((s, i) => one(s, i, 'rack')); if (r.pair) one(r.pair, 0, 'rack');
   if (r.special) out.push({ kind: 'set', where: 'rack', ids: r.special.tiles.map(t => t.id), p: r.special.p, f: r.special.f, type: 'pair' });
-  const log = []; payHand(r.h, ctx, log); for (const l of log) out.push(Object.assign({ kind: l.id === 'full' ? 'full' : l.id.startsWith('pat:') ? 'pat' : 'charm' }, l)); return out;
+  const P = out.reduce((a, q) => a + (q.p || 0), 0), F = 1 + out.reduce((a, q) => a + (q.f || 0), 0), log = []; payHand(r.h, P, F, ctx, log);
+  for (const l of log) { const [a, b] = l.id.split(':'); out.push(Object.assign({ kind: a === 'full' ? 'full' : a === 'pat' ? 'pat' : a === 'fin' ? 'china' : a === 'ready' ? 'ready' : 'charm' }, l, a === 'shiny' ? { id: b, shiny: true } : {})); }
+  return out;
+}
+
+/* Would these tiles make a full hand? need: sets still to make. Much quicker than best(), for spotting hands that are one tile away. */
+function complete(tiles, need, c) {
+  if (tiles.length !== need * 3 + 2) return false; const ks = tiles.map(t => t.k);
+  if (need === 4) { const n = {}; for (const k of ks) n[k] = (n[k] || 0) + 1; const v = Object.values(n); if (v.length === 7 && v.every(x => x === 2)) return true; if (v.length === 13 && ORPHANS.every(k => n[k])) return true; }
+  const types = [], at = {}; for (const t of tiles) { const l = acts(t, c), key = l.join(); if (!(key in at)) { at[key] = types.length; types.push({ l: new Set(l), n: 0 }); } types[at[key]].n++; }
+  const n = types.map(t => t.n), dead = new Set(), shapes = runShapes(c);
+  const go = (sets, pair) => {
+    const a = n.findIndex(x => x); if (a < 0) return !sets && !pair; const key = n.join() + sets + pair; if (dead.has(key)) return false; n[a]--;
+    for (const k of types[a].l) {
+      for (let b = a; b < types.length; b++) if (n[b] && types[b].l.has(k)) {
+        n[b]--; if (pair && go(sets, false)) return true;
+        if (sets) for (let d = b; d < types.length; d++) if (n[d] && types[d].l.has(k)) { n[d]--; if (go(sets - 1, pair)) return true; n[d]++; } n[b]++;
+      }
+      if (sets && k < 27) for (const q of shapes) { const i = q.indexOf(k); if (i < 0) continue; const x = q[(i + 1) % 3], y = q[(i + 2) % 3];
+        for (let b = a; b < types.length; b++) if (n[b] && types[b].l.has(x)) { n[b]--; for (let d = a; d < types.length; d++) if (n[d] && types[d].l.has(y)) { n[d]--; if (go(sets - 1, pair)) return true; n[d]++; } n[b]++; } }
+    }
+    n[a]++; dead.add(key); return false;
+  };
+  return go(need, true);
 }
 
 /* Ways to take one of a guest's tiles with what is on the rack. n: how many copies the guest threw. */
@@ -249,6 +236,6 @@ function grabs(st, t, n, ctx, runsToo) {
   return out;
 }
 
-const Rules = { KINDS, HAND, SUITS, FULL, BASE, GROW, PATTERNS, CHARMS, FINS, DEMANDS, WHITE, ORPHANS, suit, rank, name, worth, best, explain, grabs, acts };
+const Rules = { KINDS, HAND, SUITS, FULL, BASE, WHITE, ORPHANS, suit, rank, name, worth, patFan, best, explain, grabs, acts, complete };
 root.Rules = Rules; if (typeof module !== 'undefined') module.exports = Rules;
 })(typeof window !== 'undefined' ? window : globalThis);

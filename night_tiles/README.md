@@ -1,15 +1,19 @@
 # Night Tiles (placeholder name): mahjong roguelike
 
-**Paused on 2026-12-22.** Lin asked for the design and art direction first ("dont bother prototyping yet"). The rules below work
-and are balanced with bots, and `game/index.html` is a rough playable page in the studio pixel style. The look is not decided.
+You run a tea house. Every table has a rent. Build mahjong hands (four sets and a pair) from your own case of tiles, throw what you
+don't need at the cost of a cup of tea, grab tiles the guests throw, and pay with points times fan. The night market between tables
+sells charms, tins, carving, guests and house upgrades. Three tables make a round, the third belongs to a landlord with a rule.
+Eight rounds win. Design: the "Full list" tab of Lin's design doc. Look: "Matchbox", picked by Lin on 2026-12-22.
 
-You run a tea house. Each night has a rent. Build mahjong hands (four sets and a pair) from your own wall of tiles, throw what you
-don't need at the cost of a cup of tea, grab tiles the guests at your table throw, and pay with points times fan. Between nights the
-market sells charms (rule benders), new guests, and carving for your tiles. Every third night a landlord brings a demand.
+- `game/data.js`: everything there is to find, with its text and prices. `game/rules.js`: what a hand pays. `game/run.js`: a run,
+  deterministic from its seed, plain JSON state (`Run.wake` after loading a save).
+- `game/ui.js`, `screens.js`, `main.js`, `audio.js`: parts, screens, taps and saving, sound made by code.
+- `art/`: the drawings, as code. `node tools/bake.js [sheet]` prints them to `game/img` (seven inks, see `ink.js`). Change art there, never in `game/img`.
+- `node --test tests/*.test.js`: rules. `node tests/ui.check.js`: the page, needs Playwright.
+- `node tools/play.js <out dir> 390 844 7 5 garden`: taps through a run, takes screenshots, checks for overflow and small buttons.
+- `node tools/balance.js 40 sharp garden`: bots. `node tools/charms.js 24 0/4`: what each charm is worth.
+- `node tools/build.js`: one HTML file in `dist/`.
+- Testing switch: tap the title picture seven times (or `?dev`). It opens everything and adds test buttons to Settings.
+- Saves: `localStorage` key `nighttiles.v2`. No stats are sent yet; add the Cloudflare hook with the app.
 
-- `game/rules.js`: what a hand pays. Best reading of any hand, 35 charms, patterns, tile finishes, landlord demands.
-- `game/run.js`: a run. Nights, tea, guests and grabbing, market, carver. Deterministic from its seed, plain JSON state.
-- `game/art.js`, `audio.js`, `main.js`: pixel art and sound made by code, and the screens.
-- `node --test tests/*.test.js` checks the rules.
-- `node tools/balance.js 100 sharp garden` plays bots; `tools/charms.js` measures what each charm is worth.
-- `node tools/play.js <out dir> 390 700` taps through a run in Chromium.
+Fonts (SIL Open Font License): Alfa Slab One, Oswald, and a small subset of Noto Serif TC. If new Chinese characters are added, subset the font again.

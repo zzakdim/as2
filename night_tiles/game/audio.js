@@ -33,6 +33,7 @@ const SFX = {
   slam: t => { hiss(t, 0.3, 0.45, 380, 0.6, 'lowpass'); tone(t, 130, 0.35, 0.5, 'sine', fx, 45); [0, 2, 4, 7].forEach(d => tone(t, f(deg(d + 5)), 0.6, 0.09, 'triangle')); },
   coin: t => { tone(t, 1320, 0.06, 0.12, 'square', fx); tone(t + 0.06, 1760, 0.18, 0.11, 'square', fx); }, buy: t => { tone(t, 880, 0.06, 0.13, 'square', fx); tone(t + 0.06, 1175, 0.06, 0.12, 'square', fx); tone(t + 0.12, 1568, 0.16, 0.11, 'square', fx); },
   win: t => [0, 2, 4, 5, 7, 9, 10].forEach((d, i) => tone(t + i * 0.09, f(deg(d + 5)), 0.45, 0.17, 'triangle')), lose: t => [7, 5, 4, 2, 0].forEach((d, i) => tone(t + i * 0.2, f(deg(d) - 3), 0.5, 0.18, 'triangle')),
+  match: t => { hiss(t, 0.1, 0.5, 2600, 1.2); hiss(t + 0.09, 0.45, 0.3, 900, 0.5, 'lowpass'); tone(t + 0.08, 210, 0.3, 0.1, 'sawtooth', fx, 90); }, stamp: t => { hiss(t, 0.09, 0.6, 260, 0.6, 'lowpass'); tone(t, 105, 0.16, 0.55, 'sine', fx, 50); }, box: t => { hiss(t, 0.16, 0.24, 1500, 0.8); clack(t + 0.15, 0.7); },
   boss: t => { for (let i = 0; i < 3; i++) { tone(t + i * 0.3, 98, 0.28, 0.4, 'sawtooth', fx, 82); hiss(t + i * 0.3, 0.2, 0.3, 300, 0.7, 'lowpass'); } }, gong: t => { [110, 167, 221, 293].forEach(q => tone(t, q, 1.6, 0.14, 'sine')); }
 };
 root.Sound = { boot, get on() { return on; }, toggle() { on = !on; try { localStorage.setItem('nighttiles.mute', on ? '0' : '1'); } catch { /* fine */ } if (master) master.gain.setTargetAtTime(on ? 0.8 : 0, ac.currentTime, 0.03); return on; },
