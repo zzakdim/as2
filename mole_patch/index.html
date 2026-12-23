@@ -294,6 +294,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .adbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .adbar i { display: block; height: 100%; width: 0; background: var(--accent); }
 .native .kbd { display: none; }
+.langrow select { font: inherit; font-weight: 700; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); max-width: 55%; }
 .tip { text-align: center; color: var(--muted); font-size: .82rem; margin: 0 auto; position: relative; z-index: 2; width: fit-content; max-width: 100%; padding: 3px 10px; border-radius: 10px; background: color-mix(in srgb, var(--bg, #fff) 78%, transparent); } /* sits over the meadow art, so it gets a soft backing */
 .status { min-height: 2.6em; text-align: center; font-weight: 800; font-size: .92rem; margin: 0; display: grid; place-items: center; text-wrap: balance; }
 .status.warn { color: var(--bad); }
@@ -818,6 +819,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       <button class="iconbtn" id="setClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <label class="switch"><span>Sound</span><input type="checkbox" id="sSound"><i></i></label>
     <label class="switch" id="rowHaptics"><span>Vibration</span><input type="checkbox" id="sHaptics"><i></i></label>
+    <label class="switch langrow"><span>Language</span><select id="sLang"><option value="">Automatic</option></select></label>
     <label class="switch"><span>Timer<small>Beat the clock on every level, or lose the level</small></span><input type="checkbox" id="sTimer"><i></i></label>
     <label class="switch" id="rowRemind" hidden><span>Daily reminder<small>A nudge when a new Daily Patch is ready</small></span><input type="checkbox" id="sRemind"><i></i></label>
     <fieldset class="looks"><legend>Look</legend>
@@ -919,11 +921,41 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
 <script src="levels.js"></script>
 <script src="daily.js"></script>
 <script src="weekly.js"></script>
+<script src="i18n.js"></script>
 <script src="home-analytics.js"></script>
 <script src="analytics.js"></script>
 <script>
 (() => {
   const D4 = [[1,0],[-1,0],[0,1],[0,-1]], GLYPHS = "ABCDEFGHIJ", LIVES = 3, DOUBLE_TAP_MS = 350, DRAG_START_PX = 10, FREE_HINTS_PER_LEVEL = 1;
+
+  // ---------- language: the English text is the key; i18n.js holds the other languages ----------
+  // Settings > Language can pin one (settings.lang); otherwise the phone's language list picks, falling back to English.
+  const LANGS = window.MOLE_I18N || {};
+  const LANG = (() => {
+    let pin = ""; try { pin = JSON.parse(localStorage.getItem("molepatch.progress.v1") || "{}").settings?.lang || ""; } catch {}
+    for (const l of pin ? [pin] : (navigator.languages?.length ? navigator.languages : [navigator.language || "en"])) {
+      const k = String(l).toLowerCase();
+      if (k.startsWith("en")) return "en";
+      if (k.startsWith("zh")) { if (/hant|tw|hk|mo/.test(k)) continue; if (LANGS.zh) return "zh"; }
+      const hit = Object.keys(LANGS).find(c => k === c || k.startsWith(c + "-"));
+      if (hit) return hit;
+    }
+    return "en";
+  })();
+  const T = LANG === "en" ? {} : LANGS[LANG].strings;
+  const t = (s, v) => { const r = T[s] ?? s; return v ? r.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "") : r; };
+  const LOCALE = LANG === "en" ? "en-US" : LANGS[LANG].locale;
+  if (window.MoleEngine) window.MoleEngine.tr = t;
+  document.documentElement.lang = LANG === "zh" ? "zh-Hans" : LANG;
+  // the page's own text (buttons, Settings, how-to): swap each text node and label that has a translation
+  if (LANG !== "en") {
+    const swap = v => { const k = v.trim().replace(/\s+/g, " "); return k && T[k] != null ? v.replace(v.trim(), T[k]) : null; };
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("script, style") ? 2 : 1 });
+    for (let n; (n = walk.nextNode());) { const r = swap(n.nodeValue); if (r != null) n.nodeValue = r; }
+    for (const el of document.querySelectorAll("[aria-label], [placeholder]")) for (const a of ["aria-label", "placeholder"]) {
+      const v = el.getAttribute(a); if (v) { const r = swap(v); if (r != null) el.setAttribute(a, r); }
+    }
+  }
 
   // ---------- native layer (iOS app via Capacitor); every call is a safe no-op in a browser ----------
   const Native = (() => {
@@ -1021,7 +1053,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   const pad2 = v => String(v).padStart(2, "0");
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   const keyDate = key => new Date(key + "T12:00:00");
-  const dayLabel = key => keyDate(key).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const dayLabel = key => keyDate(key).toLocaleDateString(LOCALE, { weekday: "short", month: "short", day: "numeric" });
   function dailyBoard(key) {
     const days = Math.round((Date.parse(key + "T00:00:00Z") - Date.parse(DAILY.start + "T00:00:00Z")) / 864e5), m = DAILY.boards.length;
     const s = DAILY.boards[((days % m) + m) % m], n = Math.round((Math.sqrt(1 + 4 * s.length) - 1) / 2);
@@ -1037,12 +1069,12 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const s = WEEKLY.boards[((weeks % m) + m) % m], n = WEEKLY.n;
     return { n, beds: Array.from({ length: n }, (_, y) => s.slice(y * n, y * n + n)), sol: s.slice(n * n) };
   }
-  const weekLabel = key => `Week of ${keyDate(key).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+  const weekLabel = key => t("Week of {d}", { d: keyDate(key).toLocaleDateString(LOCALE, { month: "short", day: "numeric" }) });
   const daysLeftInWeek = () => 7 - (new Date().getDay() + 6) % 7; // Monday 7 … Sunday 1
   function weeklyShareText(key) {
     const r = progress.weekly[key], rk = rankFor(`weekly:${key}`);
-    return `Mole Patch Weekly Hard Garden · ${weekLabel(key)}\n🌳 10×10 in ${fmtTime(r.secs)} ${"❤️".repeat(r.lives)}${"🤍".repeat(LIVES - r.lives)}` +
-      (rk?.top ? `\n🏅 Top ${rk.top}% this week` : "") + `\n${APP_URL}`;
+    return `${t("Mole Patch Weekly Hard Garden")} · ${weekLabel(key)}\n🌳 ${t("10×10 in {t}", { t: fmtTime(r.secs) })} ${"❤️".repeat(r.lives)}${"🤍".repeat(LIVES - r.lives)}` +
+      (rk?.top ? `\n🏅 ${t("Top {p}% this week", { p: rk.top })}` : "") + `\n${APP_URL}`;
   }
   // consecutive days solved, ending today (or yesterday, while today is still open)
   function dailyStreak() {
@@ -1054,29 +1086,29 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   // Spoiler-free result for the share sheet: day, size, time, hearts, streak and the App Store link.
   function dailyShareText(key) {
     const r = progress.daily[key], n = dailyBoard(key).n, streak = key === dayKey() ? dailyStreak() : 0;
-    return `Mole Patch Daily · ${dayLabel(key)}\n🌱 ${n}×${n} in ${fmtTime(r.secs)} ${"❤️".repeat(r.lives)}${"🤍".repeat(LIVES - r.lives)}` +
-      (streak > 1 ? `\n🔥 ${streak}-day streak` : "") + (rankFor(`daily:${key}`)?.top ? `\n🏅 Top ${rankFor(`daily:${key}`).top}% today` : "") + `\n${APP_URL}`;
+    return `${t("Mole Patch Daily")} · ${dayLabel(key)}\n🌱 ${t("{n}×{n} in {t}", { n, t: fmtTime(r.secs) })} ${"❤️".repeat(r.lives)}${"🤍".repeat(LIVES - r.lives)}` +
+      (streak > 1 ? `\n🔥 ${t("{n}-day streak", { n: streak })}` : "") + (rankFor(`daily:${key}`)?.top ? `\n🏅 ${t("Top {p}% today", { p: rankFor(`daily:${key}`).top })}` : "") + `\n${APP_URL}`;
   }
   // The home screen's "Invite a friend": the App Store link, with today's Daily Patch time as a challenge once it's solved.
   function inviteText() {
     const today = progress.daily[dayKey()], code = Gift.state().code;
     return (today
-      ? `I found all the moles in today's Mole Patch Daily in ${fmtTime(today.secs)} 🌱 Can you beat me?`
-      : `Try Mole Patch, a cozy logic puzzle: work out where the moles hide in the garden beds, no guessing 🌱 There's a new Daily Patch every day.`) +
-      (code ? `\n❄️ Enter my code ${code} in Settings and we both get the Snowy Mole!` : "") + `\n${APP_URL}`;
+      ? t("I found all the moles in today's Mole Patch Daily in {t} 🌱 Can you beat me?", { t: fmtTime(today.secs) })
+      : t("Try Mole Patch, a cozy logic puzzle: work out where the moles hide in the garden beds, no guessing 🌱 There's a new Daily Patch every day.")) +
+      (code ? `\n❄️ ${t("Enter my code {c} in Settings and we both get the Snowy Mole!", { c: code })}` : "") + `\n${APP_URL}`;
   }
   // The phone's share sheet in the app (Capacitor Share), the Web Share API in a browser, else copy to the clipboard.
   async function shareText(text, kind = "daily") {
     const P = Native.plugins;
     track("share_open", { kind });
     try {
-      if (Native.isNative && P.Share) { const r = await P.Share.share({ text, dialogTitle: kind === "invite" ? "Invite a friend" : "Share your result" }); track("share_done", { kind, activity: r?.activityType || "" }); return; }
+      if (Native.isNative && P.Share) { const r = await P.Share.share({ text, dialogTitle: kind === "invite" ? t("Invite a friend") : t("Share your result") }); track("share_done", { kind, activity: r?.activityType || "" }); return; }
       if (navigator.share) { await navigator.share({ text }); track("share_done", { kind, activity: "web" }); return; }
     } catch (e) { if (e?.name === "AbortError" || /cancel/i.test(e?.message || "")) { track("share_cancel", { kind }); return; } }
-    const done = kind === "invite" ? "Invite copied. Paste it to a friend." : "Result copied. Paste it anywhere to share.";
-    const note = msg => { if (view === "game") return say(msg); const b = $("invite"), label = b.lastChild; label.textContent = msg; clearTimeout(note.t); note.t = setTimeout(() => { label.textContent = "Invite a friend"; }, 2600); };
-    try { await navigator.clipboard.writeText(text); note(kind === "invite" ? "Invite copied, paste it to a friend" : done); }
-    catch { note("Sharing isn't available here"); }
+    const done = kind === "invite" ? t("Invite copied. Paste it to a friend.") : t("Result copied. Paste it anywhere to share.");
+    const note = msg => { if (view === "game") return say(msg); const b = $("invite"), label = b.lastChild; label.textContent = msg; clearTimeout(note.t); note.t = setTimeout(() => { label.textContent = t("Invite a friend"); }, 2600); };
+    try { await navigator.clipboard.writeText(text); note(done); }
+    catch { note(t("Sharing isn't available here")); }
   }
 
   // ---------- private ranking: "You're in the top 12% of players!" ----------
@@ -1087,9 +1119,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   const rankFor = board => progress.ranks?.[board] || null;
   function rankText(r, daily) { // daily: true for today's board, "week" for this week's
     if (!r || r.top == null) return "";
-    const who = daily === "week" ? "this week's players" : "today's players";
-    if (r.top <= 50) return `You're in the top ${r.top}% of ${daily ? who : "players"}!`;
-    if (r.beat >= 5) return daily ? `Faster than ${r.beat}% of ${who}` : `You've cleared more levels than ${r.beat}% of players`;
+    const wk = daily === "week";
+    if (r.top <= 50) return t(!daily ? "You're in the top {p}% of players!" : wk ? "You're in the top {p}% of this week's players!" : "You're in the top {p}% of today's players!", { p: r.top });
+    if (r.beat >= 5) return t(!daily ? "You've cleared more levels than {p}% of players" : wk ? "Faster than {p}% of this week's players" : "Faster than {p}% of today's players", { p: r.beat });
     return "";
   }
   async function submitRank(board, score) {
@@ -1114,7 +1146,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   function dailyRecordText(key) {
     const r = progress.daily[key], n = dailyBoard(key).n;
     const others = Object.keys(progress.daily).filter(k => k !== key && dailyBoard(k).n === n).map(k => progress.daily[k].secs);
-    return others.length && r.secs < Math.min(...others) ? `Your fastest ${n}×${n} Daily Patch yet!` : "";
+    return others.length && r.secs < Math.min(...others) ? t("Your fastest {n}×{n} Daily Patch yet!", { n }) : "";
   }
   function showRankLine(el, text) {
     el.textContent = text; el.hidden = !text;
@@ -1136,10 +1168,11 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       if (unlocked()) return;
       progress.snowy = true; settings.snow = true; saveProgress(); apply(); if (S) render();
       track("skin_unlocked", { skin: "snow", via });
-      $("giftText").textContent = via === "friend" ? "Thanks for joining your friend! You both get a cozy Snowy Mole. Switch looks any time in Settings."
-        : `A friend joined with your code${st().friends > 1 ? ` (that's ${st().friends} now)` : ""}! You both get a cozy Snowy Mole. Switch looks any time in Settings.`;
+      $("giftText").textContent = via === "friend" ? t("Thanks for joining your friend! You both get a cozy Snowy Mole. Switch looks any time in Settings.")
+        : st().friends > 1 ? t("A friend joined with your code (that's {n} now)! You both get a cozy Snowy Mole. Switch looks any time in Settings.", { n: st().friends })
+        : t("A friend joined with your code! You both get a cozy Snowy Mole. Switch looks any time in Settings.");
       setTimeout(() => {
-        $("giftPic").setAttribute("class", "snowpic"); $("giftTitle").textContent = "Snowy Mole unlocked!"; $("giftOk").textContent = "So cozy!";
+        $("giftPic").setAttribute("class", "snowpic"); $("giftTitle").textContent = t("Snowy Mole unlocked!"); $("giftOk").textContent = t("So cozy!");
         $("giftOk").onclick = () => { $("gift").hidden = true; Sfx.play("ui"); if (!$("settings").hidden) renderGift(); };
         $("gift").hidden = false; Sfx.play("win"); Native.haptic("success"); $("giftOk").focus();
       }, via === "friend" ? 1600 : 300);
@@ -1173,12 +1206,13 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     // the friend's side: the code waits until Level 1 is cleared, so the reward goes to players who actually play
     async function enter(raw) {
       const code = clean(raw), s = st();
-      if (!/^[A-Z2-9]{6}$/.test(code)) return "That code should be 6 letters and numbers.";
+      if (!/^[A-Z2-9]{6}$/.test(code)) return t("That code should be 6 letters and numbers.");
       if (code === s.code) return "That's your own code. Send it to a friend!";
-      if (!cleared(1)) { s.pending = code; saveProgress(); track("invite_redeem", { result: "pending" }); return "Saved! Clear Level 1 and the Snowy Mole is yours (and your friend's)."; }
+      if (!cleared(1)) { s.pending = code; saveProgress(); track("invite_redeem", { result: "pending" }); return t("Saved! Clear Level 1 and the Snowy Mole is yours (and your friend's)."); }
       const r = await redeem(code);
-      return { ok: "", offline: "Couldn't reach the garden. We'll try again next time you open the game.", "unknown code": "That code doesn't match anyone. Check the letters?",
+      const m = { ok: "", offline: "Couldn't reach the garden. We'll try again next time you open the game.", "unknown code": "That code doesn't match anyone. Check the letters?",
         "own code": "That's your own code. Send it to a friend!", "already redeemed": "You've already used a friend's code." }[r] ?? "Something went wrong. Try again later.";
+      return m && t(m);
     }
     return { state: st, live, unlocked, apply, refresh, myCode, enter, redeem };
   })();
@@ -1204,8 +1238,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
         for (let d = 0; d < 7; d++) {
           const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, hour, 0, 0);
           if (at <= now || progress.daily[dayKey(at)]) continue;
-          list.push({ id: d + 1, title: "Today's Daily Patch is ready 🌱", schedule: { at },
-            body: !list.length && streak > 0 ? `Keep your ${streak}-day streak going. A new garden is waiting.` : "A new garden is waiting, the same for everyone today." });
+          list.push({ id: d + 1, title: t("Today's Daily Patch is ready 🌱"), schedule: { at },
+            body: !list.length && streak > 0 ? t("Keep your {n}-day streak going. A new garden is waiting.", { n: streak }) : t("A new garden is waiting, the same for everyone today.") });
         }
         if (list.length) await P.schedule({ notifications: list });
       } catch { }
@@ -1219,7 +1253,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const w = WORLDS.find(w => level >= w.from && level <= w.to);
     return { n: L.n, guesses: L.guesses, world: w };
   }
-  const levelName = level => isWeekly(level) ? "Hard Garden" : isDaily(level) ? "Daily Patch" : `Level ${level}`;
+  const levelName = level => isWeekly(level) ? t("Hard Garden") : isDaily(level) ? t("Daily Patch") : t("Level {n}", { n: level });
   function makeLevel(level) {
     const L = isWeekly(level) ? weeklyBoard(level.slice(1)) : isDaily(level) ? dailyBoard(level) : LEVELS[level];
     return { n: L.n, sol: [...L.sol].map(Number), beds: L.beds.map(r => [...r].map(c => GLYPHS.indexOf(c))) };
@@ -1248,7 +1282,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (pending) { clearTimeout(pending.timer); pending = null; }
     drag = null; lastTap = null;
     hideOverlay();
-    say(isFirstGame() ? "Tap a square to mark it empty. Double-tap a square to dig for a mole." : "");
+    say(isFirstGame() ? t("Tap a square to mark it empty. Double-tap a square to dig for a mole.") : "");
     render(true);
     if (view === "game") Sfx.play("start");
   }
@@ -1316,15 +1350,16 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       const has = b.querySelector("svg.mole");
       if (m && !has) b.insertAdjacentHTML("beforeend", `<svg class="mole" viewBox="0 0 100 100" style="--bd:${(1 + Math.random() * 4).toFixed(2)}s"><use href="#mole"/></svg>`);
       if (!m && has) has.remove();
-      b.setAttribute("aria-label", `Row ${y + 1}, column ${x + 1}, bed ${GLYPHS[S.beds[y][x]]}${m ? ", mole" : st === "flag" ? ", X" : ""}`);
+      b.setAttribute("aria-label", t("Row {r}, column {c}, bed {b}", { r: y + 1, c: x + 1, b: GLYPHS[S.beds[y][x]] }) + (m ? `, ${t("mole")}` : st === "flag" ? ", X" : ""));
     });
-    if (broken.size && !S.over && !$("status").dataset.hint) say(`${brokenNames[0]}${brokenNames.length > 1 ? ` (and ${brokenNames.length - 1} more)` : ""} has no room left for its mole. One of your X's is wrong.`, true, true);
+    if (broken.size && !S.over && !$("status").dataset.hint) say(brokenNames.length > 1 ? t("{u} (and {k} more) has no room left for its mole. One of your X's is wrong.", { u: brokenNames[0], k: brokenNames.length - 1 })
+      : t("{u} has no room left for its mole. One of your X's is wrong.", { u: brokenNames[0] }), true, true);
     else if (!broken.size && $("status").dataset.broken) say("");
     $("title").textContent = levelName(S.level);
-    $("toLevels").textContent = isSpecial(S.level) ? "‹ Home" : "‹ Levels";
+    $("toLevels").textContent = isSpecial(S.level) ? t("‹ Home") : t("‹ Levels");
     const w = levelInfo(S.level).world;
     const flips = levelInfo(S.level).guesses;
-    $("worldName").textContent = `${w.name} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? "one 50/50" : flips + " 50/50s"}` : ""}`;
+    $("worldName").textContent = `${t(w.name)} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? t("one 50/50") : t("{n} 50/50s", { n: flips })}` : ""}`;
     const left = n - S.cells.flat().filter(v => v === "mole").length, leftEl = $("left"); // shown answers don't count as found
     if (leftEl.textContent !== String(left)) { leftEl.textContent = left; if (!rebuild) replay(leftEl, "bump"); }
     const was = S.pipsOn || new Set(); S.pipsOn = new Set(doneBeds); // a bed that just filled gets a little bump in the HUD
@@ -1342,8 +1377,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       heartsEl.innerHTML = Array.from({ length: LIVES }, (_, i) => `<svg class="${i < S.lives ? "" : "gone"}${lostNow && i === S.lives ? " lost" : ""}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
     }
     // the first hint per level is free; then hints cost an ad and sniffs a long ad
-    $("hintCount").textContent = S.freeHints > 0 ? "FREE" : progress.noAds ? "" : "AD";
-    $("sniffCount").textContent = progress.noAds ? "" : "AD";
+    $("hintCount").textContent = S.freeHints > 0 ? t("FREE") : progress.noAds ? "" : t("AD");
+    $("sniffCount").textContent = progress.noAds ? "" : t("AD");
     $("tSniff").disabled = S.over || adBusy;
     $("tHint").disabled = S.over || adBusy;
     $("tUndo").disabled = !S.undo.length || S.over;
@@ -1420,7 +1455,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     S.elapsed++;
     if (!settings.timer) return;
     S.time--; $("time").textContent = fmtTime(Math.max(0, S.time));
-    if (S.time <= 0) lose("Time's up", "The moles tunneled away before you found them all.");
+    if (S.time <= 0) lose(t("Time's up"), t("The moles tunneled away before you found them all."));
   }, 1000);
 
   // ---------- actions ----------
@@ -1430,14 +1465,14 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const cell = boardEl.children[y * S.n + x];
     if (S.sol[y] === x) {
       S.cells[y][x] = "mole"; S.autoXNote = false; autoCross(y, x);
-      say(S.autoXNote ? "Auto-cross marked the squares that can't hold a mole. You can turn it off in Settings." : ""); render(); digFx(y, x); Native.haptic("dig"); Sfx.play("dig");
+      say(S.autoXNote ? t("Auto-cross marked the squares that can't hold a mole. You can turn it off in Settings.") : ""); render(); digFx(y, x); Native.haptic("dig"); Sfx.play("dig");
       if (found() === S.n) win();
     } else {
       S.lives--; S.mistakes++; S.cells[y][x] = "flag"; track("mistake", { kind: "dig", level: lvlTag(S.level), livesLeft: S.lives });
       cell.classList.remove("bonk"); void cell.offsetWidth; cell.classList.add("bonk"); Native.haptic("error"); Sfx.play("wrong");
-      say(S.lives ? "Empty hole! That cost a heart." : "", true);
+      say(S.lives ? t("Empty hole! That cost a heart.") : "", true);
       render();
-      if (S.lives <= 0) lose("Out of hearts", "Three mistakes. The moles are laughing underground.");
+      if (S.lives <= 0) lose(t("Out of hearts"), t("Three mistakes. The moles are laughing underground."));
     }
   }
   // Auto-cross (Settings, on by default): a found mole crosses out every open square that can't hold a mole now,
@@ -1474,9 +1509,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const cell = boardEl.children[y * S.n + x];
     cell.classList.remove("bonk"); void cell.offsetWidth; cell.classList.add("bonk");
     Native.haptic("error"); Sfx.play("wrong");
-    say(S.lives ? "There's a mole under that one! That X cost a heart, so here it is." : "", true);
+    say(S.lives ? t("There's a mole under that one! That X cost a heart, so here it is.") : "", true);
     render(); if (S.lives > 0) digFx(y, x);
-    if (S.lives <= 0) lose("Out of hearts", "Three mistakes. The moles are laughing underground.");
+    if (S.lives <= 0) lose(t("Out of hearts"), t("Three mistakes. The moles are laughing underground."));
     else if (found() === S.n) win();
     return true;
   }
@@ -1518,9 +1553,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const used = S.elapsed, game = S; // skip the card if the player already moved to another level
     setTimeout(() => {
       if (S !== game) return;
-      showOverlay(WIN_TITLES[S.level % WIN_TITLES.length], `All ${S.n} moles found in ${Math.floor(used / 60)}:${String(used % 60).padStart(2, "0")}.`,
-        S.level < LAST_LEVEL ? [["Next level", afterAd(game, () => newGame(game.level + 1))], ["Levels", afterAd(game, () => showView("levels")), true]]
-                             : [["Levels", afterAd(game, () => showView("levels"))], ["Play again", afterAd(game, () => newGame(game.level)), true]],
+      showOverlay(t(WIN_TITLES[S.level % WIN_TITLES.length]), t("All {n} moles found in {t}.", { n: S.n, t: fmtTime(used) }),
+        S.level < LAST_LEVEL ? [[t("Next level"), afterAd(game, () => newGame(game.level + 1))], [t("Levels"), afterAd(game, () => showView("levels")), true]]
+                             : [[t("Levels"), afterAd(game, () => showView("levels"))], [t("Play again"), afterAd(game, () => newGame(game.level)), true]],
         { kept: S.lives, best: improved, noAdsOffer: interstitialDue(game) && (progress.sinceAd || 0) >= INTERSTITIAL.every });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
@@ -1546,9 +1581,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     setTimeout(() => {
       if (S !== game) return;
       const streak = key === dayKey() ? dailyStreak() : 0;
-      showOverlay("Daily Patch solved!", `All ${S.n} moles found in ${fmtTime(used)}.${streak > 1 ? ` 🔥 ${streak}-day streak!` : " Come back tomorrow for a new garden."}`,
-        [["Share", () => shareText(dailyShareText(key)), false, true],
-         ...(offerRemind ? [["Remind me", askRemind, true, true]] : []),
+      showOverlay(t("Daily Patch solved!"), t("All {n} moles found in {t}.", { n: S.n, t: fmtTime(used) }) + " " + (streak > 1 ? `🔥 ${t("{n}-day streak!", { n: streak })}` : t("Come back tomorrow for a new garden.")),
+        [[t("Share"), () => shareText(dailyShareText(key)), false, true],
+         ...(offerRemind ? [[t("Remind me"), askRemind, true, true]] : []),
          ["Home", afterAd(game, () => showView("home")), true]],
         { kept: S.lives, best: improved, rank: rankText(rankFor(`daily:${key}`), true) || dailyRecordText(key) });
       petals();
@@ -1572,9 +1607,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     Sfx.play("win");
     setTimeout(() => {
       if (S !== game) return;
-      showOverlay("Hard Garden cleared!", `All ${S.n} moles found in ${fmtTime(used)}.` +
-        (solved > 1 ? ` That's ${solved} weekly gardens solved.` : " A new one grows every Monday."),
-        [["Share", () => shareText(weeklyShareText(key), "weekly"), false, true], ["Home", afterAd(game, () => showView("home")), true]],
+      showOverlay(t("Hard Garden cleared!"), t("All {n} moles found in {t}.", { n: S.n, t: fmtTime(used) }) + " " +
+        (solved > 1 ? t("That's {n} weekly gardens solved.", { n: solved }) : t("A new one grows every Monday.")),
+        [[t("Share"), () => shareText(weeklyShareText(key), "weekly"), false, true], [t("Home"), afterAd(game, () => showView("home")), true]],
         { kept: S.lives, best: improved, rank: rankText(rankFor(`weekly:${key}`), "week") });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
@@ -1586,9 +1621,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     progress.remindAsked = true; saveProgress(); track("reminder_ask", {});
     const ok = await Remind.allowed(true);
     track("reminder_answer", { granted: ok });
-    const btn = [...$("ovBtns").children].find(b => b.textContent === "Remind me");
-    if (ok) { settings.remind = true; saveProgress(); Remind.sync(); if (btn) { btn.textContent = "Reminder on ✓"; btn.disabled = true; } }
-    else { say("Notifications are off for Mole Patch. You can turn them on in iPhone Settings."); btn?.remove(); }
+    const btn = [...$("ovBtns").children].find(b => b.textContent === t("Remind me"));
+    if (ok) { settings.remind = true; saveProgress(); Remind.sync(); if (btn) { btn.textContent = t("Reminder on ✓"); btn.disabled = true; } }
+    else { say(t("Notifications are off for Mole Patch. You can turn them on in iPhone Settings.")); btn?.remove(); }
   }
   // Ask for a rating at a happy moment: the first clear of a milestone level with every heart kept.
   const RATING_LEVELS = [10, 30, 60];
@@ -1600,12 +1635,12 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     track("rating_ask", { level: game.level });
     setTimeout(() => { if (S === game) Native.requestReview(); }, 1500);
   }
-  function lose(t, msg) {
+  function lose(title, msg) {
     S.over = true;
     track("level_lose", { ...runStats(), reason: S.lives <= 0 ? "hearts" : "time" });
     for (let y = 0; y < S.n; y++) if (S.cells[y][S.sol[y]] !== "mole") S.cells[y][S.sol[y]] = "reveal";
     say(""); render(); Sfx.play("lose", .25);
-    showOverlay(t, msg, [["Try again", () => newGame(S.level)], ["See answer", () => { hideOverlay(); say("Here's where the moles were. Tap Restart to try again."); }, true]]);
+    showOverlay(title, msg, [[t("Try again"), () => newGame(S.level)], [t("See answer"), () => { hideOverlay(); say(t("Here's where the moles were. Tap Restart to try again.")); }, true]]);
   }
   function showOverlay(title, text, btns, extra = {}) {
     $("ovTitle").textContent = title; $("ovText").textContent = text;
@@ -1613,7 +1648,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     kept.hidden = extra.kept === undefined; $("ovBest").hidden = !extra.best;
     kept.innerHTML = kept.hidden ? "" : Array.from({ length: LIVES }, (_, i) =>
       `<svg class="${i < extra.kept ? "" : "off"}" style="--hd:${.15 + i * .14}s" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("");
-    kept.setAttribute("aria-label", `${extra.kept} of ${LIVES} hearts kept`);
+    kept.setAttribute("aria-label", t("{n} of {m} hearts kept", { n: extra.kept, m: LIVES }));
     $("ovRank").textContent = extra.rank || ""; $("ovRank").hidden = !extra.rank;
     $("ovNoAds").hidden = !extra.noAdsOffer;
     const box = $("ovBtns"); box.innerHTML = "";
@@ -1733,17 +1768,17 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   }
   const STAND_IN_SECONDS = { hint: 5, sniff: 15 };
   function standInRewardedAd(placement) {
-    const seconds = STAND_IN_SECONDS[placement], reward = placement === "sniff" ? "Sniff out" : "Get hint";
+    const seconds = STAND_IN_SECONDS[placement], reward = placement === "sniff" ? t("Sniff out") : t("Get hint");
     return new Promise(resolve => {
       const modal = $("ad"), btn = $("adBtn"), bar = $("adBar"), count = $("adCount");
       let left = seconds, earned = false;
       const prevFocus = document.activeElement;
-      $("adTitle").textContent = placement === "sniff" ? "Long rewarded ad" : "Rewarded ad";
-      $("adText").textContent = `Stand-in for a real video ad. Watch to the end to ${placement === "sniff" ? "sniff out a mole" : "get your hint"}.`;
+      $("adTitle").textContent = placement === "sniff" ? t("Long rewarded ad") : t("Rewarded ad");
+      $("adText").textContent = placement === "sniff" ? t("Stand-in for a real video ad. Watch to the end to sniff out a mole.") : t("Stand-in for a real video ad. Watch to the end to get your hint.");
       const tick = () => {
-        count.textContent = earned ? "Reward earned" : `Reward in ${left}s`;
+        count.textContent = earned ? t("Reward earned") : t("Reward in {n}s", { n: left });
         bar.style.width = `${(seconds - left) / seconds * 100}%`;
-        btn.textContent = earned ? reward : `Skip, no ${placement === "sniff" ? "sniff" : "hint"}`;
+        btn.textContent = earned ? reward : placement === "sniff" ? t("Skip, no sniff") : t("Skip, no hint");
         btn.className = earned ? "btn" : "btn ghost";
       };
       const timer = setInterval(() => { if (--left <= 0) { earned = true; clearInterval(timer); } tick(); }, 1000);
@@ -1761,8 +1796,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const result = await Ads.rewarded(placement);
     adBusy = false; render();
     track("ad_rewarded_result", { placement, result, level: lvlTag(S.level) });
-    if (result === "cancelled") { say(`No ${label} this time. Watch the ad to the end to get one.`); return null; }
-    return result === "unavailable" ? `No ad available right now, so this ${label} is free. ` : "";
+    if (result === "cancelled") { say(label === "sniff" ? t("No sniff this time. Watch the ad to the end to get one.") : t("No hint this time. Watch the ad to the end to get one.")); return null; }
+    return result === "unavailable" ? (label === "sniff" ? t("No ad available right now, so this sniff is free.") : t("No ad available right now, so this hint is free.")) + " " : "";
   }
 
   // ---------- hint: the next deduction from what's on the board (X's are always correct) ----------
@@ -1773,24 +1808,24 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     // first offer the squares already ruled out by a mole you found
     const ruled = [];
     for (let c = 0; c < n * n; c++) if (S.cells[Math.floor(c / n)][c % n] === "" && !open[c] && !mole[c]) ruled.push(c);
-    if (ruled.length) return { type: "elim", cells: ruled, whyCells: [...Array(n * n).keys()].filter(c => mole[c]), text: ruled.length === 1 ? "This square shares a row, column, bed or corner with a mole you found, so it's empty."
-      : "These squares share a row, column, bed or corner with a mole you found, so they're empty." };
+    if (ruled.length) return { type: "elim", cells: ruled, whyCells: [...Array(n * n).keys()].filter(c => mole[c]), text: ruled.length === 1 ? t("This square shares a row, column, bed or corner with a mole you found, so it's empty.")
+      : t("These squares share a row, column, bed or corner with a mole you found, so they're empty.") };
     const step = logicStep({ n, beds: S.beds, open, mole });
     if (step && step.type !== "stuck") return step;
     // logic has run out: on coin-flip levels this is the designed 50/50
     const flip = !step && E.findCoinFlip({ n, beds: S.beds, open, mole }, S.sol);
     if (flip) return { type: "flip", cells: [flip.real, flip.decoy].sort((a, b) => a - b), why: [flip.unit],
-      text: `Logic runs out here. ${flip.unit.name} has two open squares and either one completes the garden. It's a true 50/50, so pick one.` };
+      text: t("Logic runs out here. {u} has two open squares and either one completes the garden. It's a true 50/50, so pick one.", { u: flip.unit.name }) };
     return null;
   }
   async function useHint() {
     if (S.over || adBusy) return;
     let freeNote = "";
-    if (!planHint()) { say("No step found. Try Sniff out to reveal a mole."); return; }
+    if (!planHint()) { say(t("No step found. Try Sniff out to reveal a mole.")); return; }
     const sig = S.cells.map(r => r.join(",")).join("|");
-    if (S.lastHint && S.lastHint.sig === sig) { showStep(S.lastHint.step, "Same hint as before: "); return; } // nothing changed: no charge
+    if (S.lastHint && S.lastHint.sig === sig) { showStep(S.lastHint.step, t("Same hint as before:") + " "); return; } // nothing changed: no charge
     const free = S.freeHints > 0;
-    if (free) { S.freeHints--; freeNote = "Free hint used. "; }
+    if (free) { S.freeHints--; freeNote = t("Free hint used.") + " "; }
     else { freeNote = await payWithAd("hint", "hint"); if (freeNote === null) return; }
     const step = S.over ? null : planHint();
     if (!step) return;
@@ -1912,7 +1947,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (S.over) return;
     const changes = [];
     for (let y = 0; y < S.n; y++) for (let x = 0; x < S.n; x++) { const ch = setMark(y, x, false); if (ch) changes.push(ch); }
-    pushUndo(changes); say(changes.length ? "Cleared all X's. Undo brings them back." : ""); render(); if (changes.length) Sfx.play("undo");
+    pushUndo(changes); say(changes.length ? t("Cleared all X's. Undo brings them back.") : ""); render(); if (changes.length) Sfx.play("undo");
   };
   $("tHint").onclick = useHint;
   $("tSniff").onclick = async () => {
@@ -1924,12 +1959,12 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const y = rows[Math.floor(Math.random() * rows.length)];
     S.sniffs++; track("sniff_used", { level: lvlTag(S.level), found: found(), size: S.n });
     S.started = true; S.cells[y][S.sol[y]] = "mole"; S.autoXNote = false; autoCross(y, S.sol[y]);
-    say(note + "Sniffed out a mole." + (S.autoXNote ? " Auto-cross marked the squares that can't hold a mole (Settings can turn it off)." : "")); render(); digFx(y, S.sol[y]); Sfx.play("sniff"); Native.haptic("dig");
+    say(note + t("Sniffed out a mole.") + (S.autoXNote ? " " + t("Auto-cross marked the squares that can't hold a mole (Settings can turn it off).") : "")); render(); digFx(y, S.sol[y]); Sfx.play("sniff"); Native.haptic("dig");
     if (found() === S.n) win();
   };
   $("tRestart").onclick = () => {
     const moves = S.cells.flat().filter(v => v).length;
-    if (!S.over && moves >= 6 && !(S.restartArmed > Date.now())) { S.restartArmed = Date.now() + 3000; say("Tap Restart again to clear the board and start over."); return; }
+    if (!S.over && moves >= 6 && !(S.restartArmed > Date.now())) { S.restartArmed = Date.now() + 3000; say(t("Tap Restart again to clear the board and start over.")); return; }
     if (!S.over && S.started) track("level_restart", runStats()); newGame(S.level);
   };
   $("toLevels").onclick = () => {
@@ -1963,6 +1998,10 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   if (!progress.settings || typeof progress.settings !== "object") delete progress.settings;
   const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, autoX: true, look: "classic", remind: false, snow: true, hat: "" }, progress.settings);
   progress.settings = settings;
+  // Language: pinning one (or going back to Automatic) reloads, so every screen is built in it
+  $("sLang").append(...[["en", "English"], ...Object.entries(LANGS).map(([c, l]) => [c, l.name])].map(([c, name]) => new Option(name, c)));
+  $("sLang").value = settings.lang || "";
+  $("sLang").onchange = () => { settings.lang = $("sLang").value; saveProgress(); track("language_pick", { lang: settings.lang || "auto" }); location.reload(); };
   // Classic is the default look for everyone (1.3); the wooden planter is the alternative. Saves from 1.1 and 1.2 carry an
   // old "classic" switch that was off by default, so it can't tell who chose the planter: it is dropped.
   delete settings.classic;
@@ -2034,43 +2073,43 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   }
   function renderHome() {
     const n = nextLevel(), done = Object.keys(progress.best).filter(l => +l > 0 && cleared(+l)).length;
-    $("playSub").textContent = `Level ${n} · ${levelInfo(n).world.name}`;
+    $("playSub").textContent = `${t("Level {n}", { n })} · ${t(levelInfo(n).world.name)}`;
     const w = levelInfo(n).world, inWorld = worldDone(w), size = w.to - w.from + 1;
     $("progress").hidden = !done;
-    $("progWorld").textContent = `${w.icon} ${w.name}`; $("progHearts").textContent = `${inWorld}/${size}`;
+    $("progWorld").textContent = `${w.icon} ${t(w.name)}`; $("progHearts").textContent = `${inWorld}/${size}`;
     $("progBar").style.width = `${inWorld / size * 100}%`;
-    $("progAll").textContent = `${done} of ${LAST_LEVEL} levels cleared`;
+    $("progAll").textContent = t("{n} of {m} levels cleared", { n: done, m: LAST_LEVEL });
     const rt = done ? rankText(rankFor("levels"), false) : "", line = rt ? `🏅 ${rt}` : "";
     if (line !== $("homeRank").textContent) showRankLine($("homeRank"), line);
     const today = progress.daily[dayKey()], streak = dailyStreak();
     $("daily").classList.toggle("done", !!today);
     $("daily").hidden = !cleared(2); // after two levels teach the rules
-    $("dailySub").innerHTML = today ? `Solved in ${fmtTime(today.secs)} · ${streak > 1 ? `<span class="streak">🔥 ${streak} days</span>` : "back tomorrow"}`
-      : streak ? `${dayLabel(dayKey())} · <span class="streak">🔥 ${streak}-day streak</span>` : `${dayLabel(dayKey())} · new every day`;
+    $("dailySub").innerHTML = today ? `${t("Solved in {t}", { t: fmtTime(today.secs) })} · ${streak > 1 ? `<span class="streak">🔥 ${t("{n} days", { n: streak })}</span>` : t("back tomorrow")}`
+      : streak ? `${dayLabel(dayKey())} · <span class="streak">🔥 ${t("{n}-day streak", { n: streak })}</span>` : `${dayLabel(dayKey())} · ${t("new every day")}`;
     const wk = weekKey(), week = progress.weekly[wk], left = daysLeftInWeek(), wr = rankFor(`weekly:${wk}`);
     $("weekly").hidden = !cleared(WEEKLY_FROM);
     $("weekly").classList.toggle("done", !!week);
-    $("weeklySub").textContent = week ? `Solved in ${fmtTime(week.secs)}${wr?.top && wr.top <= 50 ? ` · top ${wr.top}%` : ""} · new ${left === 1 ? "tomorrow" : "Monday"}`
-      : `10×10 · ${left === 1 ? "last day" : `${left} days left`}`;
+    $("weeklySub").textContent = week ? `${t("Solved in {t}", { t: fmtTime(week.secs) })}${wr?.top && wr.top <= 50 ? ` · ${t("top {p}%", { p: wr.top })}` : ""} · ${left === 1 ? t("new tomorrow") : t("new Monday")}`
+      : `10×10 · ${left === 1 ? t("last day") : t("{n} days left", { n: left })}`;
   }
   const worldDone = w => { let d = 0; for (let l = w.from; l <= w.to; l++) if (cleared(l)) d++; return d; };
   const heartsRow = lives => `<span class="stars">${[0, 1, 2].map(i => `<svg class="${i < lives ? "" : "off"}" viewBox="0 0 24 24"><use href="#heart"/></svg>`).join("")}</span>`;
   function tile(level, extra = "") {
     const open = unlocked(level), best = progress.best[level] || 0, isNext = level === nextLevel() && !cleared(level);
     return `<button class="tile${open ? "" : " locked"}${isNext ? " next" : ""}${extra}" type="button" data-level="${level}" ${open ? "" : "aria-disabled=\"true\""}
-      aria-label="${levelName(level)}${open ? (best ? `, cleared with ${best} hearts` : "") : ", locked"}">
+      aria-label="${levelName(level)}${open ? (best ? `, ${t("cleared with {n} hearts", { n: best })}` : "") : `, ${t("locked")}`}">
       ${level}${open ? (best ? heartsRow(best) : "") : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>`}</button>`;
   }
   function renderLevels() {
     let html = "", hearts = 0;
     for (let l = 1; l <= LAST_LEVEL; l++) hearts += progress.best[l] || 0;
-    $("total").innerHTML = `<span><b>${levelsCleared()}</b> of ${LAST_LEVEL} cleared</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg><b>${hearts}</b> of ${LAST_LEVEL * LIVES}</span>`;
+    $("total").innerHTML = `<span>${t("{n} of {m} cleared", { n: `<b>${levelsCleared()}</b>`, m: LAST_LEVEL })}</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg>${t("{n} of {m}", { n: `<b>${hearts}</b>`, m: LAST_LEVEL * LIVES })}</span>`;
     for (const w of WORLDS) {
       const d = worldDone(w), size = w.to - w.from + 1;
-      const sizes = [...new Set(w.sizes)], range = sizes.length > 1 ? `${sizes[0]}×${sizes[0]} to ${sizes.at(-1)}×${sizes.at(-1)}` : `${sizes[0]}×${sizes[0]}`;
+      const sizes = [...new Set(w.sizes)], range = sizes.length > 1 ? t("{a} to {b}", { a: `${sizes[0]}×${sizes[0]}`, b: `${sizes.at(-1)}×${sizes.at(-1)}` }) : `${sizes[0]}×${sizes[0]}`;
       const tiles = [];
       for (let l = w.from; l <= w.to; l++) tiles.push(tile(l));
-      html += `<div class="world" style="--wc:var(${w.color})"><div class="whead"><span class="wicon" aria-hidden="true">${w.icon}</span><div><h2>${w.name}</h2><small>Levels ${w.from}–${w.to} · ${range}</small></div><span class="wcount">${d === size ? "✓ " : ""}${d}/${size}</span><div class="bar"><i style="width:${d / size * 100}%"></i></div></div><p>${w.desc}</p><div class="tiles">${tiles.join("")}</div></div>`;
+      html += `<div class="world" style="--wc:var(${w.color})"><div class="whead"><span class="wicon" aria-hidden="true">${w.icon}</span><div><h2>${t(w.name)}</h2><small>${t("Levels {a}–{b}", { a: w.from, b: w.to })} · ${range}</small></div><span class="wcount">${d === size ? "✓ " : ""}${d}/${size}</span><div class="bar"><i style="width:${d / size * 100}%"></i></div></div><p>${t(w.desc)}</p><div class="tiles">${tiles.join("")}</div></div>`;
     }
     $("worlds").innerHTML = html;
     requestAnimationFrame(() => $("worlds").querySelector(".tile.next")?.scrollIntoView({ block: "center" }));
@@ -2100,15 +2139,15 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     function wear(id) { settings.hat = id; saveProgress(); apply(); if (S) render(); track("hat_wear", { hat: id || "none" }); }
     function show(h, text, extra, title) {
       const pic = $("giftPic"); pic.setAttribute("class", `hatpic hp-${h.id}`);
-      $("giftTitle").textContent = title || `New hat: ${h.name}!`;
+      $("giftTitle").textContent = title || t("New hat: {h}!", { h: t(h.name) });
       $("giftText").textContent = text;
-      $("giftOk").textContent = "Wear it";
+      $("giftOk").textContent = t("Wear it");
       $("giftOk").onclick = () => { $("gift").hidden = true; wear(h.id); Sfx.play("ui"); resetGift(); if (!$("settings").hidden) render_(); };
       $("gift").hidden = false; Sfx.play("win"); Native.haptic("success"); $("giftOk").focus();
       if (extra) extra();
     }
     function resetGift() { // the card goes back to its Snowy Mole wording
-      $("giftPic").setAttribute("class", "snowpic"); $("giftTitle").textContent = "Snowy Mole unlocked!"; $("giftOk").textContent = "So cozy!";
+      $("giftPic").setAttribute("class", "snowpic"); $("giftTitle").textContent = t("Snowy Mole unlocked!"); $("giftOk").textContent = t("So cozy!");
       $("giftOk").onclick = () => { $("gift").hidden = true; Sfx.play("ui"); if (!$("settings").hidden) renderGift(); };
     }
     // after a win: if it finished a garden, show its hat (returns true so nothing else pops up at the same time)
@@ -2116,7 +2155,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       const h = LIST.find(h => game.level >= h.world.from && game.level <= h.world.to);
       if (!h || seen().includes(h.id) || !earned(h)) return false;
       seen().push(h.id); saveProgress(); track("hat_unlocked", { hat: h.id, level: game.level });
-      setTimeout(() => { if (S === game) show(h, `You cleared every ${h.world.name} garden. Your moles can wear it now.`); }, 900);
+      setTimeout(() => { if (S === game) show(h, t("You cleared every {w} garden. Your moles can wear it now.", { w: t(h.world.name) })); }, 900);
       return true;
     }
     // first launch with hats: players who already cleared gardens get theirs without a card per hat
@@ -2125,20 +2164,20 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       if (!fresh.length) return;
       fresh.forEach(h => seen().push(h.id)); saveProgress();
       const best = fresh[fresh.length - 1];
-      setTimeout(() => show(best, fresh.length === 1 ? `For clearing every ${best.world.name} garden. Find it in Settings > Mole hats.`
-        : `You earned ${fresh.length} hats for gardens you already cleared. Pick any of them in Settings > Mole hats.`, null, fresh.length > 1 ? `${fresh.length} new hats!` : ""), 1200);
+      setTimeout(() => show(best, fresh.length === 1 ? t("For clearing every {w} garden. Find it in Settings > Mole hats.", { w: t(best.world.name) })
+        : t("You earned {n} hats for gardens you already cleared. Pick any of them in Settings > Mole hats.", { n: fresh.length }), null, fresh.length > 1 ? t("{n} new hats!", { n: fresh.length }) : ""), 1200);
     }
     function render_() {
       const grid = $("hatGrid"), w = worn();
-      grid.innerHTML = `<button type="button" class="hat${w ? "" : " on"}" data-hat="" aria-pressed="${!w}" aria-label="No hat"><span class="none">None</span></button>` +
+      grid.innerHTML = `<button type="button" class="hat${w ? "" : " on"}" data-hat="" aria-pressed="${!w}" aria-label="${t("No hat")}"><span class="none">${t("None")}</span></button>` +
         LIST.map(h => { const ok = earned(h);
-          return `<button type="button" class="hat${ok ? "" : " locked"}${w === h ? " on" : ""}" data-hat="${h.id}" aria-pressed="${w === h}" aria-label="${ok ? h.name : `Locked: clear every ${h.world.name} level`}"><svg class="hatpic hp-${h.id}" viewBox="0 0 100 100" aria-hidden="true"><use href="#mole"/></svg></button>`; }).join("");
-      $("hatNote").textContent = w ? `Wearing: ${w.name}` : `${LIST.filter(earned).length} of ${LIST.length} hats earned`;
+          return `<button type="button" class="hat${ok ? "" : " locked"}${w === h ? " on" : ""}" data-hat="${h.id}" aria-pressed="${w === h}" aria-label="${ok ? t(h.name) : t("Locked: clear every {w} level", { w: t(h.world.name) })}"><svg class="hatpic hp-${h.id}" viewBox="0 0 100 100" aria-hidden="true"><use href="#mole"/></svg></button>`; }).join("");
+      $("hatNote").textContent = w ? t("Wearing: {h}", { h: t(w.name) }) : t("{n} of {m} hats earned", { n: LIST.filter(earned).length, m: LIST.length });
     }
     $("hatGrid").addEventListener("click", e => {
       const b = e.target.closest(".hat"); if (!b) return;
       const h = LIST.find(h => h.id === b.dataset.hat);
-      if (h && !earned(h)) { $("hatNote").textContent = `${h.name}: clear every ${h.world.name} level (${h.world.from}–${h.world.to}).`; replay(b, "bonk-tile"); Sfx.play("unmark"); return; }
+      if (h && !earned(h)) { $("hatNote").textContent = t("{h}: clear every {w} level ({a}–{b}).", { h: t(h.name), w: t(h.world.name), a: h.world.from, b: h.world.to }); replay(b, "bonk-tile"); Sfx.play("unmark"); return; }
       wear(h ? h.id : ""); Sfx.play("toggle"); render_();
     });
     return { LIST, apply, celebrate, welcome, render: render_, earned };
@@ -2180,31 +2219,31 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       busy = true; render_(); msg(""); track("remove_ads_tap", {});
       try {
         if (!NP) { if (await confirmStandIn()) grant("stand-in"); return; }
-        const t = await NP.purchaseProduct({ productIdentifier: PRODUCT, productType: "inapp", autoAcknowledgePurchases: false });
-        if (t?.productIdentifier === PRODUCT) { grant("purchase"); await finish(t); }
+        const tx = await NP.purchaseProduct({ productIdentifier: PRODUCT, productType: "inapp", autoAcknowledgePurchases: false });
+        if (tx?.productIdentifier === PRODUCT) { grant("purchase"); await finish(tx); }
       } catch (e) {
         const m = String(e?.message || e);
-        msg(/cancel/i.test(m) ? "" : /pending/i.test(m) ? "Waiting for approval. Ads go away as soon as it's approved." : "The App Store couldn't finish the purchase. Please try again.");
+        msg(/cancel/i.test(m) ? "" : /pending/i.test(m) ? t("Waiting for approval. Ads go away as soon as it's approved.") : t("The App Store couldn't finish the purchase. Please try again."));
       } finally { busy = false; render_(); }
     }
     async function restore() {
       if (busy) return;
-      busy = true; render_(); msg("Checking your purchases…");
+      busy = true; render_(); msg(t("Checking your purchases…"));
       try {
-        if (!NP) { msg("Restore works in the iPhone app."); return; }
+        if (!NP) { msg(t("Restore works in the iPhone app.")); return; }
         await NP.restorePurchases();
-        if (await owns()) { grant("restore"); msg("Restored. Ads are gone."); } else msg("No Remove Ads purchase found for this Apple ID.");
+        if (await owns()) { grant("restore"); msg(t("Restored. Ads are gone.")); } else msg(t("No Remove Ads purchase found for this Apple ID."));
       } catch { msg("Couldn't reach the App Store. Please try again."); }
       finally { busy = false; render_(); }
     }
     function render_() {
       const have = !!progress.noAds;
       $("shopBox").hidden = !Native.isNative && !location.search.includes("shop"); // the app only (and ?shop for testing)
-      $("shopTitle").textContent = have ? "Ads removed" : "Remove Ads";
-      $("shopText").textContent = have ? "Thank you for supporting Mole Patch! No ads, and extra hints and Sniff out are free."
-        : "No ads between levels, and extra hints and Sniff out are free, forever. One payment.";
+      $("shopTitle").textContent = have ? t("Ads removed") : t("Remove Ads");
+      $("shopText").textContent = have ? t("Thank you for supporting Mole Patch! No ads, and extra hints and Sniff out are free.")
+        : t("No ads between levels, and extra hints and Sniff out are free, forever. One payment.");
       $("shopRow").hidden = have;
-      $("shopBuy").textContent = busy ? "…" : `Remove Ads · ${price}`;
+      $("shopBuy").textContent = busy ? "…" : `${t("Remove Ads")} · ${price}`;
       $("shopBuy").disabled = $("shopRestore").disabled = busy;
     }
     $("shopBuy").onclick = buy;
@@ -2233,12 +2272,12 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     $("codeForm").hidden = have || !!g.redeemed;
     $("myCodeRow").hidden = !g.code; $("myCode").textContent = g.code || "";
     if (!have && Gift.live() && !g.code) Gift.myCode().then(c => { if (c) { $("myCodeRow").hidden = false; $("myCode").textContent = c; } });
-    $("codeMsg").textContent = !have && g.pending ? "Code saved. Clear Level 1 to get your Snowy Mole." : "";
+    $("codeMsg").textContent = !have && g.pending ? t("Code saved. Clear Level 1 to get your Snowy Mole.") : "";
   }
   $("codeForm").addEventListener("submit", async e => {
     e.preventDefault();
     const msg = await Gift.enter($("codeIn").value);
-    $("codeMsg").textContent = msg; if (!msg || /Saved/.test(msg)) $("codeIn").value = "";
+    $("codeMsg").textContent = msg; if (!msg || msg === t("Saved! Clear Level 1 and the Snowy Mole is yours (and your friend's).")) $("codeIn").value = "";
     renderGift(); if (msg) $("codeMsg").textContent = msg;
   });
   $("sSnow").addEventListener("change", () => {
@@ -2247,12 +2286,12 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   });
   $("giftOk").onclick = () => { $("gift").hidden = true; Sfx.play("ui"); if (!$("settings").hidden) renderGift(); };
   function closeSettings() { $("settings").hidden = true; disarmReset(); }
-  function disarmReset() { clearTimeout(resetArmed); resetArmed = null; $("sReset").textContent = "Reset progress"; }
+  function disarmReset() { clearTimeout(resetArmed); resetArmed = null; $("sReset").textContent = t("Reset progress"); }
   ["gearHome", "gearLevels", "gearGame"].forEach(id => $(id).onclick = openSettings);
   $("setClose").onclick = closeSettings;
   $("sRemind").addEventListener("change", async () => {
     const on = $("sRemind").checked;
-    if (on && !(await Remind.allowed(true))) { $("sRemind").checked = false; say("Turn on notifications for Mole Patch in iPhone Settings first."); return; }
+    if (on && !(await Remind.allowed(true))) { $("sRemind").checked = false; say(t("Turn on notifications for Mole Patch in iPhone Settings first.")); return; }
     settings.remind = on; progress.remindAsked = true; saveProgress(); Remind.sync(); Sfx.play("toggle");
     track("setting_change", { setting: "remind", on });
   });
@@ -2270,9 +2309,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (S) { render(); requestAnimationFrame(drawBedLines); }
   }));
   $("sReset").onclick = () => {
-    if (!resetArmed) { $("sReset").textContent = "Tap again to erase all progress"; resetArmed = setTimeout(disarmReset, 4000); return; }
+    if (!resetArmed) { $("sReset").textContent = t("Tap again to erase all progress"); resetArmed = setTimeout(disarmReset, 4000); return; }
     disarmReset(); track("progress_reset", {}); progress.best = {}; progress.daily = {}; progress.weekly = {}; saveProgress(); Sfx.play("undo");
-    $("sReset").textContent = "Progress erased";
+    $("sReset").textContent = t("Progress erased");
     if (view === "home") renderHome(); else if (view === "levels") renderLevels();
   };
 
