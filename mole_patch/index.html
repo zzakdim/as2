@@ -199,6 +199,9 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .board.dead .cell { cursor: default; }
 .cell.broken { box-shadow: inset 0 0 0 3px var(--bad); }
 .cell.hint { animation: glow .5s ease-in-out 2; z-index: 1; }
+.board .cell { transition: opacity .25s, filter .25s; }
+.board.explain .cell:not(.why) { opacity: .38; filter: saturate(.5); }
+.garden .board.explain .cell:not(.why) { opacity: .6; filter: saturate(.25) brightness(1.12); }
 @keyframes glow { 50% { box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 3px var(--ink); } }
 .cell.reveal svg.mole { opacity: .55; }
 .cell.settled { filter: saturate(.55) brightness(1.05); }
@@ -214,7 +217,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 /* ---- short feedback animations (transform/opacity only, so the grid never resizes) ---- */
 .board.intro .cell { animation: cellIn .26s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d); }
 @keyframes cellIn { from { transform: scale(.4); opacity: 0; } }
-.cell.flag::after { animation: xIn .14s ease-out; }
+.cell.flag::after { animation: xIn .14s ease-out both; animation-delay: var(--xd, 0ms); }
+.pips i.new { animation: bump .35s ease-out; }
 @keyframes xIn { from { transform: scale(1.6) rotate(-20deg); opacity: 0; } }
 .cell.ripple { animation: ripple .32s ease-out both; animation-delay: var(--rd); }
 @keyframes ripple { 45% { transform: scale(.9); filter: brightness(1.18); } }
@@ -1275,6 +1279,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
 
   // ---------- render ----------
   function render(rebuild) {
+    boardEl.classList.remove("explain");
     const n = S.n;
     if (rebuild) {
       boardEl.innerHTML = "";
@@ -1294,8 +1299,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const doneBeds = new Set();
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (isMole(S.cells[y][x])) doneBeds.add(S.beds[y][x]);
     // rule check: a row/column/bed with every square X'd out means one of the X's is wrong
-    const broken = new Set();
-    for (const u of openUnits()) if (!u.open.length) u.sq.forEach(([y, x]) => broken.add(y * n + x));
+    const broken = new Set(), brokenNames = [];
+    for (const u of openUnits()) if (!u.open.length) { brokenNames.push(u.name); u.sq.forEach(([y, x]) => broken.add(y * n + x)); }
     [...boardEl.children].forEach(b => {
       const y = +b.dataset.y, x = +b.dataset.x, st = S.cells[y][x], m = isMole(st);
       b.classList.toggle("flag", st === "flag");
@@ -1307,7 +1312,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       if (!m && has) has.remove();
       b.setAttribute("aria-label", `Row ${y + 1}, column ${x + 1}, bed ${GLYPHS[S.beds[y][x]]}${m ? ", mole" : st === "flag" ? ", X" : ""}`);
     });
-    if (broken.size && !S.over && !$("status").dataset.hint) say("A row, column or bed has no room left. One of your X's is wrong.", true, true);
+    if (broken.size && !S.over && !$("status").dataset.hint) say(`${brokenNames[0]}${brokenNames.length > 1 ? ` (and ${brokenNames.length - 1} more)` : ""} has no room left for its mole. One of your X's is wrong.`, true, true);
     else if (!broken.size && $("status").dataset.broken) say("");
     $("title").textContent = levelName(S.level);
     $("toLevels").textContent = isSpecial(S.level) ? "‹ Home" : "‹ Levels";
@@ -1316,7 +1321,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     $("worldName").textContent = `${w.name} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? "one 50/50" : flips + " 50/50s"}` : ""}`;
     const left = n - found(), leftEl = $("left");
     if (leftEl.textContent !== String(left)) { leftEl.textContent = left; if (!rebuild) replay(leftEl, "bump"); }
-    $("pips").innerHTML = Array.from({ length: n }, (_, k) => `<i class="${doneBeds.has(k) ? "on" : ""}" style="--c:var(--r${k})"></i>`).join("");
+    const was = S.pipsOn || new Set(); S.pipsOn = new Set(doneBeds); // a bed that just filled gets a little bump in the HUD
+    $("pips").innerHTML = Array.from({ length: n }, (_, k) => `<i class="${doneBeds.has(k) ? (was.has(k) ? "on" : "on new") : ""}" style="--c:var(--r${k})"></i>`).join("");
     $("time").textContent = S.time;
     $("app").classList.toggle("timed", settings.timer);
     $("timePill").hidden = !settings.timer;
@@ -1434,7 +1440,12 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const ch = [], bed = S.beds[y][x];
     for (let r = 0; r < S.n; r++) for (let c = 0; c < S.n; c++) {
       if ((r === y && c === x) || S.cells[r][c] !== "") continue;
-      if (r === y || c === x || S.beds[r][c] === bed || (Math.abs(r - y) <= 1 && Math.abs(c - x) <= 1)) ch.push(setMark(r, c, true));
+      if (r === y || c === x || S.beds[r][c] === bed || (Math.abs(r - y) <= 1 && Math.abs(c - x) <= 1)) {
+        ch.push(setMark(r, c, true));
+        // the X's spread outward from the mole instead of all landing at once
+        const el = boardEl.children[r * S.n + c]; el.style.setProperty("--xd", `${120 + Math.max(Math.abs(r - y), Math.abs(c - x)) * 35}ms`);
+        clearTimeout(el._xd); el._xd = setTimeout(() => el.style.removeProperty("--xd"), 900);
+      }
     }
     pushUndo(ch);
     if (ch.length && !progress.autoXTold) { progress.autoXTold = true; saveProgress(); S.autoXNote = true; }
@@ -1750,12 +1761,12 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     // first offer the squares already ruled out by a mole you found
     const ruled = [];
     for (let c = 0; c < n * n; c++) if (S.cells[Math.floor(c / n)][c % n] === "" && !open[c] && !mole[c]) ruled.push(c);
-    if (ruled.length) return { type: "elim", cells: ruled, text: "These squares share a row, column, bed or corner with a mole you found, so they're empty." };
+    if (ruled.length) return { type: "elim", cells: ruled, whyCells: [...Array(n * n).keys()].filter(c => mole[c]), text: "These squares share a row, column, bed or corner with a mole you found, so they're empty." };
     const step = logicStep({ n, beds: S.beds, open, mole });
     if (step && step.type !== "stuck") return step;
     // logic has run out: on coin-flip levels this is the designed 50/50
     const flip = !step && E.findCoinFlip({ n, beds: S.beds, open, mole }, S.sol);
-    if (flip) return { type: "flip", cells: [flip.real, flip.decoy].sort((a, b) => a - b),
+    if (flip) return { type: "flip", cells: [flip.real, flip.decoy].sort((a, b) => a - b), why: [flip.unit],
       text: `Logic runs out here. ${flip.unit.name} has two open squares and either one completes the garden. It's a true 50/50, so pick one.` };
     return null;
   }
@@ -1776,6 +1787,19 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     say(freeNote + step.text); $("status").dataset.hint = "1";
     boardEl.querySelectorAll(".hint").forEach(el => el.classList.remove("hint"));
     step.cells.forEach(c => { const el = boardEl.children[c]; el.classList.remove("hint"); void el.offsetWidth; el.classList.add("hint"); });
+    showWhy(step);
+  }
+  // While a hint is up, the rows, columns and beds its sentence talks about stay bright and the rest of the board dims,
+  // so "Bed C fits only in row 3" points at bed C and row 3. The next move (any render) clears it.
+  function showWhy(step) {
+    const n = S.n, keep = new Set([...step.cells, ...(step.whyCells || [])]);
+    for (const u of step.why || []) for (let j = 0; j < n * n; j++) {
+      const y = Math.floor(j / n), x = j % n;
+      if ((u.kind === "row" && y === u.i) || (u.kind === "col" && x === u.i) || (u.kind === "bed" && S.beds[y][x] === u.i)) keep.add(j);
+    }
+    if (keep.size >= n * n) return;
+    [...boardEl.children].forEach((el, j) => el.classList.toggle("why", keep.has(j)));
+    boardEl.classList.add("explain");
   }
 
   // ---------- input: tap/drag = X, double-tap = dig ----------
