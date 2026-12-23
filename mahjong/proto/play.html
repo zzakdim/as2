@@ -126,6 +126,34 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .hkcard b { display: block; font-family: var(--display); font-weight: 600; font-size: 17px; }
 .hkcard small { display: block; opacity: .75; font-weight: 700; margin-top: 2px; }
 .hkcard .go { float: right; font-size: 20px; opacity: .7; margin-top: 6px; }
+.rbar { display: block; height: 7px; border-radius: 4px; background: rgba(255,244,220,.18); margin: 5px 0 2px; overflow: hidden; }
+.rbar i { display: block; height: 100%; border-radius: 4px; background: var(--gold); }
+.ricon { margin-right: 3px; font-size: .9em; }
+.evbanner { background: linear-gradient(90deg, #b3262a, #d4452c); color: #ffe9b0; font-weight: 800; font-size: 13.5px; padding: 5px 12px; border-radius: 12px; margin-bottom: 8px; box-shadow: 0 0 0 2px rgba(242,182,54,.6); }
+.rprog { display: flex; align-items: center; gap: 10px; justify-content: center; font-weight: 800; font-size: 14px; color: #6a5a2c; margin: 0 0 10px; }
+.rprog .rbar { flex: 0 1 160px; background: rgba(29,36,51,.12); margin: 0; }
+.rprog.big { flex-direction: column; gap: 4px; } .rprog.big .rbar { width: 100%; flex: none; height: 10px; }
+.sheet .note { font-size: 13px; color: #5a5f6b; font-weight: 700; margin: 4px 0; text-align: left; }
+.sheet h3 { text-align: left; }
+.ranks, .tiers { display: flex; justify-content: space-between; gap: 6px; margin: 8px 0 4px; }
+.ranks span, .tiers span { flex: 1; text-align: center; font-size: 24px; opacity: .35; filter: grayscale(1); }
+.ranks span.got, .tiers span.got, .tiers span.cur { opacity: 1; filter: none; }
+.tiers span.cur { background: rgba(242,182,54,.25); border-radius: 12px; }
+.ranks small, .tiers small { display: block; font-size: 11.5px; font-weight: 800; color: var(--ink); }
+.statgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.stat1 { background: rgba(29,36,51,.06); border-radius: 12px; padding: 6px 4px; text-align: center; }
+.stat1 b { display: block; font-family: var(--display); font-size: 20px; font-weight: 600; color: var(--ink); }
+.stat1 span { font-size: 11.5px; font-weight: 800; color: #6a6f7b; }
+.badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.badge1 { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left; border-radius: 12px; padding: 6px 9px; background: rgba(29,36,51,.06); color: #8a8f9b; }
+.badge1 .bi { grid-row: span 2; font-size: 22px; opacity: .5; }
+.badge1 b { font-size: 13px; font-weight: 800; } .badge1 small { font-size: 11.5px; font-weight: 700; }
+.badge1.got { background: rgba(242,182,54,.22); color: var(--ink); } .badge1.got .bi { opacity: 1; } .badge1.got small { color: #6a6f7b; }
+.lboard { display: flex; flex-direction: column; gap: 2px; max-height: 42vh; overflow-y: auto; margin: 6px 0; border-radius: 12px; }
+.lrow { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; padding: 4px 10px; font-weight: 700; font-size: 14px; background: rgba(29,36,51,.05); border-radius: 8px; text-align: left; }
+.lrow .n { color: #8a8f9b; font-weight: 800; } .lrow .p { font-weight: 800; }
+.lrow.up { box-shadow: inset 4px 0 0 #3fa36b; } .lrow.down { box-shadow: inset 4px 0 0 #d0604c; }
+.lrow.you { background: rgba(242,182,54,.35); font-weight: 800; }
 .shop h3 { text-align: left; margin: 14px 0 6px; }
 .shop .note { font-size: 13px; color: #5a5f6b; font-weight: 700; margin: 0 0 4px; }
 .items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -394,15 +422,16 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
   <div class="hk">
     <div class="hkmain">
       <div class="eg" id="hkEg"></div>
+      <div class="evbanner" id="hkEvent" hidden></div>
       <h1>Hong Kong Mahjong</h1>
       <p>The real game: 14-tile hands, flowers and fan scoring. You need 1 fan to win.</p>
       <div class="hkbtns"><button class="big" id="hkPlay">Play</button><button class="ghost2" id="hkFriends" hidden>👥 Play with friends</button></div>
       <div class="hkmodes"><button class="hkmode" id="hkDaily"><b>📅 Daily Deal</b><span id="hkDailyT"></span></button><button class="hkmode" id="hkDrills"><b>🎯 Throw drills</b><span id="hkDrillsT"></span></button></div>
     </div>
     <div class="hkside">
+      <button class="hkcard" id="hkRank"><span class="go">›</span><b id="hkRankT"></b><span class="rbar"><i id="hkRankBar"></i></span><small id="hkRankS"></small></button>
+      <button class="hkcard" id="hkLeague"><span class="go">›</span><b id="hkLeagueT"></b><span id="hkLeagueP"></span><small id="hkLeagueS"></small></button>
       <button class="hkcard" id="hkHands"><span class="go">›</span><b>Hands</b><span id="hkHandsN"></span><small id="hkHandsNext"></small></button>
-      <div class="hkcard"><b>Your record</b><span id="hkRec"></span><small id="hkRec2"></small></div>
-      <button class="hkcard" id="hkShop"><span class="go">›</span><b>Shop</b><small>Table looks, tile skins, win screens</small></button>
     </div>
   </div>
 </div>
@@ -472,6 +501,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 <script src="engine.js"></script>
 <script src="bots.js"></script>
 <script src="room.js"></script>
+<script src="meta.js"></script>
 <script src="tiles.js"></script>
 <script src="native.js"></script>
 <script src="home-analytics.js"></script>
@@ -507,6 +537,10 @@ const Save = {
       if (!this.d || typeof this.d !== 'object') this.d = {};
       this.d = Object.assign({ unlocked: FIRST, wins: {}, played: {}, history: {}, hints: true, corners: true, sound: true, name: 'You', targets: {} }, this.d);
       if (this.d.unlocked < FIRST) this.d.unlocked = FIRST;
+      if (!this.d.installSeed) this.d.installSeed = 1 + Math.floor(Math.random() * 2147483646);
+      MJMeta.backfill(this.d);
+      // badges already earned before badges existed are filed quietly, without a pile of pop-ups
+      if (!this.d.badges) { this.d.badges = {}; MJMeta.newBadges(this.d); }
     }
     return this.d;
   },
@@ -698,7 +732,7 @@ function settingsSheet() {
 const hkOpen = (sv) => sv.unlocked >= LAST || DEV;
 function goMenu(prefer) {
   const sv = Save.get();
-  if (prefer !== 'ladder' && hkOpen(sv)) { renderHome(); show('home'); } else { renderLadder(); show('ladder'); }
+  if (prefer !== 'ladder' && hkOpen(sv)) { renderHome(); show('home'); setTimeout(maybeLeagueResult, 350); } else { renderLadder(); show('ladder'); }
 }
 function refreshMenu() { if ($('home').classList.contains('show')) renderHome(); else renderLadder(); }
 function renderHome() {
@@ -709,12 +743,20 @@ function renderHome() {
   const next = HANDS.find(([n]) => !(sv.hands || {})[n]);
   $('hkHandsN').textContent = `${got.length} of ${HANDS.length} collected`;
   $('hkHandsNext').textContent = next ? `Next: ${next[0]}. ${next[1]}.` : 'You have them all!';
-  const pl = sv.played[LAST] || 0, w = sv.wins[LAST] || 0, st = liveStreak(sv);
-  $('hkRec').textContent = pl ? `${w} won of ${pl} played (${Math.min(100, Math.round(w / pl * 100))}%)` : 'No rounds yet';
-  $('hkRec2').textContent = (sv.bestFan ? `Best hand: ${sv.bestFan} fan` : 'Win a hand to set your best') + (st >= 2 ? ` · 🔥 ${st}-day streak` : '');
+  const rk = MJMeta.rankOf(sv.rp), st = liveStreak(sv);
+  $('hkRankT').textContent = `${rk.icon} ${rk.title}`;
+  $('hkRankBar').style.width = Math.round(rk.progress * 100) + '%';
+  $('hkRankS').textContent = (rk.next ? `${rk.toNext} points to ${rk.next}` : `${rk.toNext} points to the next star`) + (st >= 2 ? ` · 🔥 ${st}-day streak` : '');
+  const lg = MJMeta.leagueView(sv), ch = MJMeta.challengeFor();
+  $('hkLeagueT').textContent = `${lg.tier.icon} ${lg.tier.name} league`;
+  $('hkLeagueP').textContent = `#${lg.place} of ${lg.group} · ${lg.pts} pts · ${lg.left} left`;
+  $('hkLeagueS').textContent = MJMeta.challengeDone(sv) ? `✓ This week's challenge is done` : `This week: ${ch.goal}`;
+  const ev = MJMeta.activeEvent(Date.now(), sv);
+  $('hkEvent').hidden = !ev;
+  if (ev) $('hkEvent').textContent = ev.before ? `🧧 Lunar New Year in ${ev.daysTo} day${ev.daysTo > 1 ? 's' : ''} · Fortune Deals pay double` : `🧧 Happy Lunar New Year! Fortune Deals pay double`;
   $('hkFriends').hidden = !SERVER;
   const drec = Daily.get(sv);
-  $('hkDailyT').textContent = drec ? Daily.line(drec) : `#${Daily.no()} is ready`;
+  $('hkDailyT').textContent = drec ? Daily.line(drec) : ev ? `🧧 Fortune Deal #${Daily.no()}` : `#${Daily.no()} is ready`;
   $('hkDaily').classList.toggle('fresh', !drec);
   const dr = (sv.drills || {})[Daily.key()], dn = dr ? dr.answers.filter(Boolean).length : 0;
   $('hkDrillsT').textContent = dn >= Drills.N ? 'Done for today' : `${Drills.N - dn} puzzle${Drills.N - dn > 1 ? 's' : ''} today`;
@@ -731,6 +773,75 @@ function handsSheet() {
   $('handsDone').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
 }
 
+// ---------- rank, stats and badges ----------
+// The other players' ranks: steady per name, mostly Regulars and Sharks like a real lounge.
+function botRankIcon(name) { const h = MJMeta.hash('rank:' + name) % 100; return MJMeta.RANKS[h < 18 ? 0 : h < 55 ? 1 : h < 85 ? 2 : h < 97 ? 3 : 4].icon; }
+function profileSheet() {
+  const sv = Save.get(), box = $('result');
+  box.className = 'sheet set';
+  const rk = MJMeta.rankOf(sv.rp), S = MJMeta.statsView(sv), st = liveStreak(sv);
+  const cell = (label, val) => `<div class="stat1"><b>${val == null ? '–' : val}</b><span>${label}</span></div>`;
+  const got = MJMeta.BADGES.filter((b) => (sv.badges || {})[b.id]).length;
+  box.innerHTML = `<h2>${rk.icon} ${rk.title}</h2>
+    <div class="rprog big"><span class="rbar"><i style="width:${Math.round(rk.progress * 100)}%"></i></span><span>${sv.rp} points${rk.next ? ` · ${rk.toNext} to ${rk.next}` : ''}</span></div>
+    <p class="note">Every round earns points, wins most of all, and bigger hands earn more. Points never go down.</p>
+    <div class="ranks">${MJMeta.RANKS.map((R, i) => `<span class="${i <= rk.i ? 'got' : ''}">${R.icon}<small>${R.name}</small></span>`).join('')}</div>
+    <h3>Hong Kong stats</h3>
+    <div class="statgrid">${cell('Rounds played', S.played)}${cell('Win rate', S.winRate == null ? null : S.winRate + '%')}${cell('Average fan', S.avgFan)}${cell('Best hand', S.bestFan ? S.bestFan + ' fan' : null)}
+      ${cell('Dealt into a win', S.dealInRate == null ? null : S.dealInRate + '%')}${cell('Won self-drawn', S.selfDrawnRate == null ? null : S.selfDrawnRate + '%')}${cell('Best streak', sv.bestStreak ? `${sv.bestStreak} day${sv.bestStreak > 1 ? 's' : ''}` : null)}${cell('Now', st >= 2 ? `🔥 ${st} days` : null)}</div>
+    ${S.topHand ? `<p class="note">Your most-won hand: <b>${escapeHTML(S.topHand.name)}</b> (${S.topHand.n}×)${S.bestItems ? `. Best hand: ${S.bestItems.map(escapeHTML).join(' · ')}` : ''}</p>` : ''}
+    <h3>Badges · ${got} of ${MJMeta.BADGES.length}</h3>
+    <div class="badges">${MJMeta.BADGES.map((b) => { const has = (sv.badges || {})[b.id]; return `<div class="badge1 ${has ? 'got' : ''}"><span class="bi">${has ? b.icon : '🔒'}</span><b>${b.name}</b><small>${b.how}</small></div>`; }).join('')}</div>
+    <div class="row2" style="margin-top:14px"><button class="big" id="profDone">Done</button></div>`;
+  $('resultBg').classList.add('show');
+  sheetX(box, 'profDone');
+  $('profDone').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
+  Stats.track('profile_open');
+}
+
+// ---------- weekly league ----------
+function leagueSheet() {
+  const sv = Save.get(), box = $('result');
+  const lg = MJMeta.leagueView(sv), ch = MJMeta.challengeFor(), chDone = MJMeta.challengeDone(sv);
+  box.className = 'sheet set';
+  const zone = (i) => (i < lg.up && !lg.top ? 'up' : lg.down && i >= lg.group - lg.down ? 'down' : '');
+  const rows = lg.board.map((x, i) => `<div class="lrow ${zone(i)} ${x.you ? 'you' : ''}"><span class="n">${i + 1}</span><span class="nm" data-no-i18n>${escapeHTML(x.you ? (x.name === 'You' ? MJI18N.t('You') : x.name) : x.name)}</span><span class="p">${x.pts}</span></div>`).join('');
+  const line = lg.top ? (lg.place === 1 ? 'You lead the top league!' : `Finish first to be this week's champion.`)
+    : lg.place <= lg.up ? `You're in the top ${lg.up}: you move up to ${MJMeta.TIERS[lg.tierNo + 1].name} on Monday.`
+    : `${lg.toUp} more point${lg.toUp > 1 ? 's' : ''} to reach the top ${lg.up} and move up.`;
+  box.innerHTML = `<h2>${lg.tier.icon} ${lg.tier.name} league</h2>
+    <p class="sub">${line} Ends in ${lg.left}.</p>
+    <div class="tiers">${MJMeta.TIERS.map((T, i) => `<span class="${i === lg.tierNo ? 'cur' : i < lg.tierNo ? 'got' : ''}">${T.icon}<small>${T.name}</small></span>`).join('')}</div>
+    <div class="lboard">${rows}</div>
+    <p class="note">You and 19 table regulars, all week. Points come from every round you play. The top ${lg.up} move up on Monday${lg.down ? `, the bottom ${lg.down} move down (only if you played)` : ''}.</p>
+    <h3>🗓️ Weekly challenge: ${ch.name}</h3>
+    <p class="note">${chDone ? '✓ Done! A new one starts Monday.' : `${ch.goal} at the Hong Kong table.`}</p>
+    <div class="row2" style="margin-top:12px"><button class="big" id="lgDone">Done</button></div>`;
+  $('resultBg').classList.add('show');
+  sheetX(box, 'lgDone');
+  $('lgDone').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
+  const me = box.querySelector('.lrow.you'), lb = box.querySelector('.lboard'); if (me) lb.scrollTop = me.offsetTop - lb.offsetTop - lb.clientHeight / 2 + me.clientHeight / 2;
+  Stats.track('league_open', { tier: lg.tierNo, place: lg.place });
+}
+// Last week's result, shown once when the menu opens on a new week.
+function maybeLeagueResult() {
+  const sv = Save.get(), last = MJMeta.leagueView(sv).last;
+  if (!last || $('resultBg').classList.contains('show')) return;
+  sv.league.last.seen = true; Save.put();
+  const T = MJMeta.TIERS, box = $('result');
+  box.className = 'sheet';
+  const head = last.move > 0 ? `⬆️ Up to ${T[last.tier + 1].name}!` : last.move < 0 ? `Down to ${T[last.tier - 1].name}` : last.place === 1 ? '👑 Week champion!' : `You stay in ${T[last.tier].name}`;
+  box.innerHTML = `<h2>${head}</h2><p class="sub">Last week you finished #${last.place} of 20 in the ${T[last.tier].icon} ${T[last.tier].name} league with ${last.pts} points.</p>
+    <p class="note" style="text-align:center">${last.move > 0 ? 'The regulars are tougher up here. Good luck!' : last.move < 0 ? 'A few more rounds this week will win it back.' : 'A new week has started. Everyone begins at 0.'}</p>
+    <div class="row2"><button class="big" id="lrOk">Let's play</button></div>`;
+  $('resultBg').classList.add('show');
+  if (last.move > 0) confetti();
+  const badges = MJMeta.newBadges(sv); Save.put();
+  badges.forEach((b, i) => setTimeout(() => toast(`Badge earned: ${b.icon} ${b.name}`), 1200 + i * 2600));
+  $('lrOk').addEventListener('click', () => { $('resultBg').classList.remove('show'); renderHome(); });
+  Stats.track('league_week', { tier: last.tier, place: last.place, move: last.move });
+}
+
 // ---------- shop ----------
 // Table looks are real (unlocked by wins). The rest are previews of what's coming: nothing here costs money yet.
 const SHOP_SOON = {
@@ -743,6 +854,7 @@ function sheetX(box, doneId) {
   const x = document.createElement('button'); x.className = 'sheetx'; x.textContent = '✕'; x.setAttribute('aria-label', MJI18N.t('Done'));
   x.addEventListener('click', () => $(doneId).click());
   box.prepend(x);
+  box.scrollTop = 0;
 }
 
 function shopSheet() {
@@ -1315,7 +1427,8 @@ function playerHTML(v, p, el, side) {
   av.innerHTML += `<span class="wind ${pl.wind === 0 ? 'east' : ''}">${'ESWN'[pl.wind]}</span>`;
   const meta = document.createElement('div'); meta.className = 'meta';
   const thinking = v.phase === 'turn' && v.turn === p && p !== v.you ? '<span class="thinking"><i></i><i></i><i></i></span>' : '';
-  meta.innerHTML = `<span class="pname"><span data-no-i18n>${escapeHTML(p === v.you && pl.name === 'You' ? MJI18N.t('You') : pl.name)}</span>${thinking}</span><span class="pscore">${pl.score >= 0 ? '' : '−'}${Math.abs(pl.score)} pts</span>`;
+  const ricon = v.step === LAST ? `<span class="ricon" aria-hidden="true">${p === v.you ? MJMeta.rankOf(Save.get().rp).icon : botRankIcon(pl.name)}</span>` : '';
+  meta.innerHTML = `<span class="pname">${ricon}<span data-no-i18n>${escapeHTML(p === v.you && pl.name === 'You' ? MJI18N.t('You') : pl.name)}</span>${thinking}</span><span class="pscore">${pl.score >= 0 ? '' : '−'}${Math.abs(pl.score)} pts</span>`;
   const who = document.createElement('div'); who.className = 'who'; who.style.display = 'flex'; who.style.gap = '8px'; who.style.alignItems = 'center';
   who.append(av, meta);
   el.appendChild(who);
@@ -1809,6 +1922,11 @@ function showResult(v) {
     if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; Stats.track('table_open', { table: tableNo(step + 1) }); prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; opened = step + 1; }
   }
   if (!prog && step < LAST && !(sv.wins[step] >= WINS_TO_UNLOCK)) prog = 'Win a round here to open the next table.';
+  const won = r.winner === v.you;
+  const meta = MJMeta.recordRound(sv, { won, draw: r.winner === null, dealtIn: !won && r.winner !== null && !r.selfDraw && r.from === v.you, selfDraw: won && r.selfDraw,
+    fan: won ? r.fan || 0 : 0, items: won ? r.items || [] : [], hk: step === LAST, daily: !!Game.daily });
+  const badges = MJMeta.newBadges(sv);
+  badges.forEach((b, i) => setTimeout(() => toast(`Badge earned: ${b.icon} ${b.name}`), 2200 + i * 2600));
   Save.put();
   const box = $('result');
   box.className = 'sheet';
@@ -1822,6 +1940,10 @@ function showResult(v) {
     if (r.items && r.items.length) html += '<div class="fanlist">' + r.items.map((x) => `<span>${escapeHTML(x[0])}</span><span class="f">${x[1]} fan</span>`).join('') + `<span><b>Total</b></span><span class="f"><b>${r.fan} fan</b></span></div>`;
   }
   html += '<div class="scores">' + v.players.map((pl, i) => { const d = r.pay ? r.pay[i] : 0; return `<span>${escapeHTML(i === v.you ? 'You' : pl.name)} <span class="d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + -d : '±0'}</span></span>`; }).join('') + '</div>';
+  const rk = MJMeta.rankOf(sv.rp);
+  html += `<div class="rprog"><span>+${meta.pts} point${meta.pts === 1 ? '' : 's'}</span><span class="rbar"><i style="width:${Math.round(rk.progress * 100)}%"></i></span><span>${rk.icon} ${rk.title}</span></div>`;
+  if (meta.rankUp) html += `<div class="prog">⬆️ New rank: <b>${meta.rankUp.icon} ${meta.rankUp.title}</b>!</div>`;
+  if (meta.challenge) html += `<div class="prog">🗓️ Weekly challenge done: ${meta.challenge.goal}!</div>`;
   if (streakUp && sv.streak >= 2) html += `<div class="prog">🔥 ${sv.streak}-day win streak! Win a round tomorrow to keep it going.</div>`;
   if (prog) html += `<div class="prog">${prog}</div>`;
   Review.end(v);
@@ -2008,7 +2130,8 @@ $('ladderBack').addEventListener('click', () => { if (hkOpen(Save.get())) goMenu
 $('homeBack').addEventListener('click', () => show('title'));
 $('learnBtn').addEventListener('click', () => goMenu('ladder'));
 $('shopBtn').addEventListener('click', shopSheet);
-$('hkShop').addEventListener('click', shopSheet);
+$('hkRank').addEventListener('click', () => profileSheet());
+$('hkLeague').addEventListener('click', () => leagueSheet());
 $('ladderShop').addEventListener('click', shopSheet);
 $('homeSet').addEventListener('click', settingsSheet);
 $('hkHands').addEventListener('click', handsSheet);
@@ -2021,7 +2144,7 @@ $('drNext').addEventListener('click', () => Drills.next());
 $('tableBack').addEventListener('click', leaveTable);
 $('rulesBtn').addEventListener('click', rulesSheet);
 addEventListener('resize', () => { applyScale(); render(); });
-window.__mj = { coachText, ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, nameSheet, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
+window.__mj = { leaveTable, profileSheet, leagueSheet, coachText, ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, nameSheet, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
 </script>
 </body>
 </html>
