@@ -1,7 +1,7 @@
 // Worlds and levels. Every level is plain data, so adding level 41 is one more entry here.
 // start: 8 rows of 8 ('.' empty, '#' block, 'b' block with a bone treat, 'C' crate holding a gift pup,
 // 'P' fence post, 'x' off the board, 'o' buried bone, 'O' block over a buried bone, 'w' puddle,
-// 'i' ice, 'm' mud, 'S' squirrel, 'u' soap suds). Rules for each live in www/js/core.js.
+// 'i' ice, 'm' mud, 'S' squirrel, 'u' soap suds, 'Q' block with a lost pup under it). Rules for each live in www/js/core.js.
 (function (root) {
   'use strict';
 
@@ -18,12 +18,16 @@
   ];
   const round50 = (n) => Math.round(n / 50) * 50;
 
+  // Goal levels (level.goal) give their first star for reaching the goal, whatever the score; the
+  // other two are score targets that include the bonus for moves left. Their stars read [0, two, three].
   function starsFor(level) {
     if (level.stars) return level.stars;
     const band = STAR_BANDS.find((b) => level.n <= b.upTo) || STAR_BANDS.at(-1);
     return [level.target, round50(level.target * band.two), round50(level.target * band.three)];
   }
-  function starsForScore(level, score) {
+  // done: whether a goal level's goal was reached (ignored on score levels).
+  function starsForScore(level, score, done) {
+    if (level.goal) return done ? 1 + starsFor(level).slice(1).filter((t) => score >= t).length : 0;
     return starsFor(level).filter((t) => score >= t).length;
   }
 
@@ -318,6 +322,33 @@
     // </gen w6>
   ];
 
+  // World 7, Pup Party: goal levels. Each asks for something other than a score, within a move limit
+  // (goal: { type, n, moves }; types in Core.GOAL_COUNTERS). Moves left when the goal is met pay a
+  // bonus, and that's what the 2nd and 3rd stars are about. Hand-made; moves set with tools/bot.mjs goals.
+  const G = (type, n, moves) => ({ helpers: HELP_BOTH, goal: { type, n, moves } });
+  const W7 = [
+    ['Party Invites', 0, 130, [E, E, E, E, E, '#......#', '##....##', '###..###'], Object.assign(G('lines', 6, 20), { note: 'Goals' })],
+    ['Bone Cake', 0, 130, [E, E, '..b..b..', E, '.##..##.', '.#b..b#.', '.######.', E], G('treats', 6, 22)],
+    ['Hide and Seek', 0, 130, [E, E, E, E, E, '..Q..Q..', '.##..##.', '###Q.###'], Object.assign(G('pups', 3, 16), { note: 'Lost pups' })],
+    ['Balloon Pop', 0, 130, [E, E, '.u....u.', E, '...uu...', E, '#u....u#', '##....##'], Object.assign(G('clean', 0, 20), { suds: { every: 5 } })],
+    ['Gift Wrap', 0, 'dig', ['#......#', E, '..####..', E, E, '..####..', E, '#......#'], G('lines', 10, 30)],
+    ['Treasure Map', 0, 150, [E, '.o....o.', E, '...##...', '..#..#..', '.O....O.', E, '#......#'], G('dig', 4, 26)],
+    ['Pass the Parcel', 0, 150, [E, E, '.Q....Q.', '.##..##.', E, '..#QQ#..', '..####..', E], G('pups', 4, 20)],
+    ['Party Crashers', 0, 150, ['.S....S.', E, E, '#......#', E, '..#..#..', '.##..##.', E], Object.assign(G('chase', 3, 26), { squirrels: { every: 3, acorns: false, returns: 5 } })],
+    ['Streamers', 0, 150, ['b......b', '.#....#.', '..#..#..', E, E, '..#..#..', '.#....#.', 'b......b'], G('treats', 8, 30)],
+    ['Big Surprise', 0, 'dig', [E, '.Q.##.Q.', '.##..##.', E, E, '.##..##.', '.Q.##.Q.', E], G('pups', 4, 26)],
+    ['Musical Chairs', 0, 170, ['P......P', E, '..P..P..', E, E, '..P..P..', E, 'P......P'], G('lines', 12, 32)],
+    ['Bubble Party', 0, 170, [E, '.u.uu.u.', E, '..#..#..', 'u......u', '.##..##.', E, '..u..u..'], Object.assign(G('clean', 0, 26), { suds: { every: 4 } })],
+    ['Party Games', 0, 170, [E, '.o.ii.o.', E, 'i......i', '..o..o..', E, '.i.##.i.', '#O....O#'], G('dig', 6, 20)],
+    ['Pinata', 0, 170, ['..m..m..', '.b....b.', E, 'm..bb..m', E, '.#....#.', '.b.mm.b.', E], G('treats', 8, 24)],
+    ['Sleepover', 0, 'dig', [E, E, '.QQ..QQ.', '.##..##.', E, '..#QQ#..', '.######.', '#.#..#.#'], G('pups', 6, 16)],
+    ['Cake Crumbs', 0, 190, ['x......x', '.b....b.', E, '..b##b..', '..b##b..', E, '.b....b.', 'x......x'], G('treats', 12, 32)],
+    ['Uninvited Guests', 0, 190, ['..S..S..', E, '.#....#.', E, 'S......S', '..#..#..', '.##..##.', E], Object.assign(G('chase', 5, 18), { squirrels: { every: 3, acorns: true, returns: 6 } })],
+    ['Pillow Fort', 0, 190, [E, '.iQ..Qi.', '.ii..ii.', E, E, '..iQQi..', '..iiii..', E], G('pups', 4, 16)],
+    ['Foam Party', 0, 190, ['u......u', E, '..uuuu..', '.#....#.', '.#....#.', '..uuuu..', E, 'u......u'], Object.assign(G('clean', 0, 22), { suds: { every: 4 } })],
+    ['Last Dance', 0, 'dig', ['Q......Q', '.m....m.', '..#..#..', '...QQ...', '...QQ...', '..#..#..', '.m....m.', 'Q......Q'], Object.assign(G('pups', 8, 24), { note: 'Finale' })],
+  ];
+
   function buildWorld(id, name, rows, extra) {
     return {
       id, name, unlockAfter: null, ...extra,
@@ -337,6 +368,7 @@
     buildWorld('w4', 'Snowy Hill', W4, { unlockAfter: 'w3-10' }),
     buildWorld('w5', 'Autumn Backyard', W5, { unlockAfter: 'w4-10' }),
     buildWorld('w6', 'Bath Time', W6, { unlockAfter: 'w5-10' }),
+    buildWorld('w7', 'Pup Party', W7, { unlockAfter: 'w6-10' }),
   ];
   const LEVELS = WORLDS.flatMap((w) => w.levels);
   const BY_ID = Object.fromEntries(LEVELS.map((l) => [l.id, l]));

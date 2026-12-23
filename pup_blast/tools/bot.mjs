@@ -9,7 +9,7 @@
 // World 4 on, even 1 star assumes a leveled rare.
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
-import { play } from './botlib.mjs';
+import { play, playGoal } from './botlib.mjs';
 const require = createRequire(import.meta.url);
 const Levels = require('../www/js/levels.js');
 const Tuning = require('../www/js/tuning.js');
@@ -46,12 +46,24 @@ const at = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.fl
 const r50 = (x) => Math.max(50, Math.round(x / 50) * 50);
 const runs = (level, kind) => Array.from({ length: N }, (_, k) => play(level, kind, 1000 + k * 7919).score).sort((a, b) => a - b);
 const rate = (arr, t) => Math.round((100 * arr.filter((x) => x >= t).length) / arr.length);
+// Goal levels (World 7): 1 star is reaching the goal at all; stars 2 and 3 are scores (with the
+// moves-left bonus) among runs that reached it. 2 stars: a typical starter win. 3 stars: a good
+// win with a leveled pup. Failed runs count as 0.
+const goalRuns = (level, kind) => Array.from({ length: N }, (_, k) => { const r = playGoal(level, kind, 1000 + k * 7919); return r.done ? r.score : 0; }).sort((a, b) => a - b);
+function goalStars(level) {
+  const s = goalRuns(level, 'starter'), m = goalRuns(level, 'mid');
+  const won = (arr) => arr.filter((x) => x > 0);
+  const two = r50(at(won(s), 0.5)), three = Math.max(r50(at(won(m), 0.8)), two + 100);
+  return { stars: [0, two, three], s, m };
+}
+const goalLine = (level, g) => `${String(level.n).padStart(2)} ${level.name.padEnd(22)} ${level.goal.type.padEnd(6)} ${String(level.goal.moves).padStart(2)} moves  2★ ${String(g.stars[1]).padStart(5)} 3★ ${String(g.stars[2]).padStart(5)}  starter win ${String(rate(g.s, 1)).padStart(3)}% 3★ ${String(rate(g.s, g.stars[2])).padStart(3)}%  mid win ${String(rate(g.m, 1)).padStart(3)}% 3★ ${String(rate(g.m, g.stars[2])).padStart(3)}%`;
 
 if (TUNE) {
   const out = Object.assign({}, Tuning);
   for (const world of Levels.WORLDS.filter((w) => TUNE_WORLDS.includes(w.id))) {
     console.log(`== ${world.name}`);
     for (const level of world.levels) {
+      if (level.goal) { const g = goalStars(level); out[level.id] = g.stars; console.log(goalLine(level, g)); continue; }
       const q = quantiles(level);
       const scores = {};
       for (const kind of new Set([q.oneFrom, q.threeFrom, 'starter'])) scores[kind] = runs(level, kind);
@@ -87,6 +99,7 @@ if (!reportWorld) {
   process.exit(1);
 }
 for (const level of reportWorld.levels.slice(FROM - 1, TO)) {
+  if (level.goal) { const g = goalStars(level); g.stars = Levels.starsFor(level); console.log(goalLine(level, g)); continue; }
   const [t1, , t3] = Levels.starsFor(level);
   const cols = ['starter', 'mid', 'maxBond'].map((kind) => {
     const s = runs(level, kind);
