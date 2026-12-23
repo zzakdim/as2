@@ -226,6 +226,8 @@
     screens.forEach((s) => { $('#screen-' + s).hidden = s !== name; });
     if (state.tutorial.done && coachOpts) coachHide(); // the goodbye bubble doesn't follow you around
     if (name === 'home') setTimeout(maybeDaily, 450);
+    document.body.classList.toggle('in-game', name === 'game'); // in-game toasts sit by the tray, off the score
+    if (name !== 'game') flushLaterToast();
     // Music follows the place: each world has its own tune, everywhere else plays the home one.
     Audio.setTheme(name === 'map' ? mapWorld : name === 'game' && run && run.lvl ? run.lvl.world : 'home');
     const el = $('#screen-' + name);
@@ -286,9 +288,10 @@
   // A news toast (the weekly dig is ready) that would land on top of an open sheet, like the daily
   // calendar at launch, waits until the sheet closes instead of covering it.
   let laterToast = '';
-  function toastWhenFree(text) { if ($('#modal').hidden) toast(text); else laterToast = text; }
+  // News waits for a quiet moment too: not over a sheet, and not in the middle of a game.
+  function toastWhenFree(text) { if ($('#modal').hidden && $('#screen-game').hidden) toast(text); else laterToast = text; }
   function flushLaterToast() {
-    if (!laterToast) return;
+    if (!laterToast || !$('#screen-game').hidden) return;
     const text = laterToast;
     setTimeout(() => { if ($('#modal').hidden && laterToast === text) { laterToast = ''; toast(text); } }, 1200);
   }
@@ -613,10 +616,19 @@
     el.hidden = false;
   }
 
+  // A quick punch on a HUD number when it goes up, so the eye catches what just changed.
+  const hudLast = {};
+  function hudBump(sel, value) {
+    const el = $(sel);
+    if (hudLast[sel] !== undefined && value > hudLast[sel] && !reducedMotion()) { el.classList.remove('hud-bump'); void el.offsetWidth; el.classList.add('hud-bump'); }
+    hudLast[sel] = value;
+  }
   function renderScore() {
     const gs = Core.goalState(run.game);
+    if (run.hudFor !== run) { run.hudFor = run; Object.keys(hudLast).forEach((k) => delete hudLast[k]); } // a new run starts quiet
     if (gs) {
       $('#lb-name').textContent = `Level ${run.lvl.n} · ${run.lvl.name}`;
+      $('#lb-next').textContent = '';
       $('#gb-icon').innerHTML = goalIcon(gs.type);
       $('#gb-have').textContent = gs.type === 'clean' ? `${gs.need - gs.have}` : `${gs.have}/${gs.need}`;
       $('#gb-what').textContent = GOAL_SHORT[gs.type];
@@ -634,8 +646,14 @@
         el.style.left = (t / t3) * 100 + '%';
         el.classList.toggle('on', sc >= t);
       });
+      // The next star's target, right by the level name: the bar's stars alone don't say how far.
+      const nx = [t1, t2, t3].findIndex((t) => sc < t);
+      $('#lb-next').textContent = nx < 0 ? '' : `${'★'.repeat(nx + 1)} ${[t1, t2, t3][nx].toLocaleString()}`;
     }
     $('#score').textContent = run.game.score.toLocaleString();
+    hudBump('#score', run.game.score);
+    hudBump('.bones-pill.earned', Core.bonesForRun(run.game));
+    if (gs) { hudBump('#gb-have', gs.have); }
     $('#game-best').textContent = Math.max(run.chal ? Challenge.record(state, run.chal.week).best : state.best, run.game.score).toLocaleString();
     $('#run-bones').textContent = Core.bonesForRun(run.game).toLocaleString();
   }

@@ -31,6 +31,8 @@ const SHOTS = [
     setup: async (p) => { await p.evaluate(() => { const sv = window.__kindred.Save.get(); sv.settings.xl = true; }); await p.evaluate(() => document.body.classList.add('xl')); await playUntil(p, 33, 10); } },
   { file: '6-fair.png', title: 'No move limits.\nFree undo.', sub: 'Stuck? Hint shows a good next move',
     setup: async (p) => { await p.evaluate(() => { window.__kindred.Save.get().settings.xl = false; document.body.classList.remove('xl'); }); await playUntil(p, 45, 8); await p.evaluate(() => [...document.querySelectorAll('.tool')][1].click()); await p.waitForTimeout(900); } },
+  { file: '7-weekly.png', title: 'A themed trip\nevery week', sub: 'Pizza Night, Movie Night, Pet Show and more',
+    setup: async (p) => { await p.evaluate(async () => { const { Game, E } = window.__kindred; document.getElementById('winBg').classList.remove('show'); await Game.start(window.Weekly.level('2027-01-04', 1)); for (let i = 0; i < 9 && !E.isWon(Game.st); i++) { const r = E.solve({ ...Game.level, trays: Game.st.trays.length }, 80000, Game.st); for (const m of E.realMoves(Game.st, r.path[0])) { if (m[0] === 'draw') Game.draw(); else Game.move(m); } } }); await p.waitForTimeout(1200); } },
 ];
 
 (async () => {
@@ -41,7 +43,7 @@ const SHOTS = [
   await p.evaluate(() => { localStorage.clear(); });
   await p.reload();
   // hide the simulated-ad toast and the AD badge text from test runs
-  await p.addStyleTag({ content: '.toast{display:none!important} .tool .ad{display:none!important}' });
+  await p.addStyleTag({ content: '.toast{display:none!important} .tool .ad{display:none!important} #remindBtn{display:none!important}' });
   const raw = [];
   for (const s of SHOTS) {
     await s.setup(p);
