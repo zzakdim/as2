@@ -199,21 +199,28 @@ function runOver() {
     $('ovNext').hidden = true; $('again').textContent = 'Run again'; $('home').textContent = 'Leaderboard'; show('over');
     sent.then(r => { if (r === 'posted' && s === here) $('ovP').textContent += ' It is on the leaderboard.'; }); }, 1900);
 }
-function openRun() {
-  const l = myRuns(); $('runGo').textContent = saved ? `Continue level ${saved.s.run.level}` : `Start on ${Sim.beachOf(beach).name}`; if (saved) $('runGo').textContent += ` on ${Sim.beachOf(saved.s.run.beach).name}`; $('runNew').hidden = !saved; $('nickN').textContent = nick; drawCaps(); drawMuts(); drawBottles(); $('botSend').textContent = 'Send my best'; $('runB').textContent = l[0] ? `Best ${l[0].levels}` : ''; drawBoard(); show('runS');
+/* With a run waiting, this shows that run. Setting up a new one opens every choice again, and the old run stays until the new one starts. */
+let anew = false;
+const waiting = () => (anew ? null : saved);
+function openRun(setup) {
+  anew = setup === true && !!saved; const l = myRuns(), old = waiting(); $('runGo').textContent = old ? `Continue level ${old.s.run.level} on ${Sim.beachOf(old.s.run.beach).name}` : 'Start the run'; $('runNew').hidden = !saved; $('runNew').textContent = anew ? `Keep my run on level ${saved.s.run.level}` : 'Set up a new run'; $('nickN').textContent = nick; drawCaps(); drawMuts(); drawCoast(); drawBottles(); $('botSend').textContent = 'Send my best'; $('runB').textContent = l[0] ? `Best ${l[0].levels}` : ''; drawBoard(); show('runS');
 }
 /* A run keeps the captain it left with, so the choice only shows between runs. */
 function drawCaps() {
-  const now = saved ? saved.s.run.captain : captain, c = now && Run.CAPTAINS[now]; $('caps').replaceChildren(...Object.entries(Run.CAPTAINS).map(([id, q]) => { const b = el('button', 'cap' + (id === now ? ' on' : '')), box = el('div', 'art'); box.append(pic(Art.captain(id), Art.SIZE[q.face][0] > 38 ? 1 : 1.67)); b.append(box, el('b', '', q.name.replace('Old ', ''))); b.disabled = !!saved; b.setAttribute('aria-pressed', id === now);
+  const old = waiting(), now = old ? old.s.run.captain : captain, c = now && Run.CAPTAINS[now]; $('caps').replaceChildren(...Object.entries(Run.CAPTAINS).map(([id, q]) => { const b = el('button', 'cap' + (id === now ? ' on' : '')), box = el('div', 'art'); box.append(pic(Art.captain(id), Art.SIZE[q.face][0] > 38 ? 1 : 1.67)); b.append(box, el('b', '', q.name.replace('Old ', ''))); b.disabled = !!old; b.setAttribute('aria-pressed', id === now);
     b.onclick = () => { Sound.boot(); Sound.play('tap'); captain = id; store.set('captain', id); drawCaps(); }; return b; }));
-  $('capT').textContent = c ? `${saved ? 'Captain ' : ''}${c.name}${saved ? ':' : '.'} ${c.text}` : 'This run set out before captains came along.';
+  $('capT').textContent = c ? `${old ? 'Captain ' : ''}${c.name}${old ? ':' : '.'} ${c.text}` : 'This run set out before captains came along.';
 }
 /* How hard the next run is. Each mutation keeps the rules of the ones before it. */
 function drawMuts() {
-  const now = saved ? saved.s.run.heat || 0 : heat, M = Run.MUTATIONS, on = M.slice(0, now); $('muts').hidden = !open;
-  $('muts').replaceChildren(...[0, ...M.map((m, i) => i + 1)].map(n => { const b = el('button', n === now ? 'on' : '', n || 'None'); b.disabled = !!saved || n > open; b.setAttribute('aria-pressed', n === now); b.setAttribute('aria-label', n ? `Mutation ${n}: ${M[n - 1].name}${n > open ? ', not open yet' : ''}` : 'No mutations'); b.onclick = () => { Sound.boot(); Sound.play('tap'); heat = n; store.set('mutation', n); drawMuts(); }; return b; }));
+  const old = waiting(), now = old ? old.s.run.heat || 0 : heat, M = Run.MUTATIONS, on = M.slice(0, now); $('muts').hidden = !open;
+  $('muts').replaceChildren(...[0, ...M.map((m, i) => i + 1)].map(n => { const b = el('button', n === now ? 'on' : '', n || 'None'); b.disabled = !!old || n > open; b.setAttribute('aria-pressed', n === now); b.setAttribute('aria-label', n ? `Mutation ${n}: ${M[n - 1].name}${n > open ? ', not open yet' : ''}` : 'No mutations'); b.onclick = () => { Sound.boot(); Sound.play('tap'); heat = n; store.set('mutation', n); drawMuts(); }; return b; }));
   const next = open < M.length ? (open ? `Beat Captain Brack on level 8 at mutation ${open} to open mutation ${open + 1}.` : 'Beat Mudge on level 4 to open the first mutation, a harder kind of run.') : '';
-  $('mutT').replaceChildren(...on.map(m => { const e = el('span'); e.append(el('b', '', m.name + '. '), m.text); return e; }), ...(!now && open ? [el('span', '', 'Each mutation adds a rule, makes opponents a little stronger and is worth 15% more score.')] : []), ...(next && (!open || now === open) && !saved ? [el('span', 'next', next)] : [])); $('mutT').hidden = !$('mutT').firstChild;
+  $('mutT').replaceChildren(...on.map(m => { const e = el('span'); e.append(el('b', '', m.name + '. '), m.text); return e; }), ...(!now && open ? [el('span', '', 'Each mutation adds a rule, makes opponents a little stronger and is worth 15% more score.')] : []), ...(next && (!open || now === open) && !old ? [el('span', 'next', next)] : [])); $('mutT').hidden = !$('mutT').firstChild;
+}
+function drawCoast() {
+  $('coast').hidden = !!waiting(); $('coast').replaceChildren(...Sim.BEACHES.map(q => { const b = el('button', 'btn' + (q.id === beach ? ' on' : ''), q.name); b.setAttribute('aria-pressed', q.id === beach);
+    b.onclick = () => { Sound.boot(); Sound.play('tap'); if (q.id === beach) return; beach = q.id; store.set('beach', beach); demo(); drawBeaches(); drawCoast(); }; return b; }));
 }
 function drawBoard() {
   const on = Board.state === 'on', mine = myRuns().map(r => ({ ...r, me: false })), list = on ? Board.rows : mine; $('brdT').textContent = on ? 'Leaderboard' : 'Your best runs';
@@ -330,18 +337,18 @@ function tick(now) {
 $('logo').append(pic(Art.logo('AGE OF', 3), 2), pic(Art.logo('CRAB', 6), 2), pic(Art.sprite('oldclaw', 0, 0), 2)); $('wallB').prepend(spritePic('breakwater')); $('shellI').append(pic(Art.bit('shell0'), 2)); $('tideI').append(pic(Art.icon('wave'), 1.34));
 document.querySelectorAll('.cost,#grK').forEach(e => e.classList.add('cost'));
 const tapped = f => () => { Sound.boot(); Sound.play('tap'); f(); };
-$('qGo').onclick = tapped(() => start(met)); $('qNew').onclick = tapped(() => openQuick(true)); $('toRun').onclick = tapped(openRun); $('runGo').onclick = tapped(() => startRun(saved)); $('nickB').onclick = tapped(() => { nick = Run.handle(Math.random); store.set('nick', nick); $('nickN').textContent = nick; });
+$('qGo').onclick = tapped(() => start(met)); $('qNew').onclick = tapped(() => openQuick(true)); $('toRun').onclick = tapped(openRun); $('runGo').onclick = tapped(() => { if (waiting()) { startRun(saved); return; } if (saved) { s = saved.s; const run = runCard(); if (run.levels) { record(run); Board.post(run); } dropRun(); } startRun(null); }); $('nickB').onclick = tapped(() => { nick = Run.handle(Math.random); store.set('nick', nick); $('nickN').textContent = nick; });
 $('botSend').onclick = tapped(() => copyText($('botT'), $('botSend'), bottleText(myRuns().find(r => r.ranks && r.levels))));
 $('botAsk').onclick = tapped(() => { $('botT').hidden = true; $('botF').hidden = !$('botF').hidden; if (!$('botF').hidden) $('botI').focus(); });
 $('botF').onsubmit = e => { e.preventDefault(); const b = Run.unpack($('botI').value); if (!b) { Sound.play('no'); $('botP').textContent = 'No bottle in that text. Copy the whole message and try again.'; return; } $('botI').value = ''; const code = Run.pack(b); if (!mail.some(m => Run.pack(m) === code)) mail = [b, ...mail].slice(0, 12); store.set('mail', mail); Sound.play('pick'); drawBottles(); };
-$('runNew').onclick = tapped(() => { s = saved.s; const run = runCard(); if (run.levels) { record(run); Board.post(run); } dropRun(); startRun(null); });
+$('runNew').onclick = tapped(() => { openRun(!anew); $('runM').scrollTop = $('runS').scrollTop = 0; });
 $('vsGo').onclick = tapped(() => { Q.ready(s); foe = Sim.brain(s.run.foe); runScene(); keepRun(); say(`Level ${s.run.level}: ${s.run.foe.name}`, 2.5); });
 $('pailB').lastChild.append(pic(Art.icon('mend'), 3)); $('pailB').onclick = () => { if (mode === 'play' && !paused) autoToss(); };
 $('sea').addEventListener('pointerdown', e => { const q = View.at(e.clientX, e.clientY); toss(q.x, q.y); });
 $('growB').onclick = openGrow; $('wallB').onclick = () => order('breakwater', $('wallB'));
 $('pauseB').onclick = () => { Sound.play('tap'); pause(true); }; $('resume').onclick = () => pause(false);
-$('restart').onclick = () => start(rival, day); $('quit').onclick = $('vsNo').onclick = () => { keepRun(); title(); }; $('again').onclick = () => (s.run ? startRun(null) : start(rival, day));
-const leave = to => { title(); to(); }; $('home').onclick = () => leave(s.run ? openRun : day ? openDaily : () => openQuick(true)); $('ovNext').onclick = () => leave(() => openQuick(true));
+$('restart').onclick = () => start(rival, day); $('quit').onclick = $('vsNo').onclick = () => { keepRun(); title(); }; 
+const leave = to => { title(); to(); }; $('again').onclick = () => (s.run ? leave(openRun) : start(rival, day)); $('home').onclick = () => leave(s.run ? () => { openRun(); $('brdT').scrollIntoView(); } : day ? openDaily : () => openQuick(true)); $('ovNext').onclick = () => leave(() => openQuick(true));
 $('toQuick').onclick = tapped(() => openQuick()); $('toBook').onclick = openBook; $('toDaily').onclick = openDaily;
 $('shareB').onclick = () => { if (window.CrabApp && CrabApp.share) { CrabApp.share($('shareT').textContent); return; } const done = t => { $('shareB').textContent = t; }; try { navigator.clipboard.writeText($('shareT').textContent).then(() => done('Copied'), () => done('Hold the text to copy it')); } catch { done('Hold the text to copy it'); } };
 $('wallB').querySelector('.cost').id = 'wallC';
