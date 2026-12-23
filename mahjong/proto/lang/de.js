@@ -643,4 +643,8 @@ MJI18N.add('de', {
   "The host picks these.": "Das legt der Gastgeber fest.",
   "Everyone tied. Rematch to settle it!": "Alle gleichauf. Eine Revanche entscheidet!",
   "📖 New hand collected:": "📖 Neue Hand gesammelt:",
+  "Small numbers in the corner of each tile": "Kleine Zahlen in der Ecke jedes Steins",
+  "Numbers at Hong Kong too": "Zahlen auch bei Hongkong",
+  "Keep them on at the real game while you learn the characters and winds": "Lass sie im echten Spiel an, während du Zeichen und Winde lernst",
+  "Table looks open as you win.": "Tischlooks schalten sich frei, wenn du gewinnst.",
 });

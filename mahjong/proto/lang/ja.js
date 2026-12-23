@@ -653,4 +653,8 @@ MJI18N.add('ja', {
   "The host picks these.": "ホストが決めます。",
   "Everyone tied. Rematch to settle it!": "全員同点。もう一戦で決着を！",
   "📖 New hand collected:": "📖 新しい役を集めました：",
+  "Small numbers in the corner of each tile": "牌の角に小さな数字",
+  "Numbers at Hong Kong too": "香港麻雀でも数字",
+  "Keep them on at the real game while you learn the characters and winds": "萬子と風牌を覚えるまで、本番でも表示",
+  "Table looks open as you win.": "テーブルの見た目は勝つたびに開きます。",
 });
