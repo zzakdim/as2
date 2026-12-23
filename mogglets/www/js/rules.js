@@ -72,6 +72,18 @@
   const NEST = { start: 8, max: 14, step: 2, cost: 20 };
   const SWAB_COST = 3, START_AURA = 10, LOSS_AURA = 1;
 
+  // Upgrades: permanent for the run, bought with earned aura only. Each unlocks with a league, so the late
+  // leagues (the Mog Summit especially) always have something new to save up for. costs: one price per level.
+  const UPGRADES = [
+    { id: 'kit', name: 'Maxxing kit', unlock: 0, costs: [20, 45], text: 'Every maxxing gig can go one point further per level.' },
+    { id: 'light', name: 'Ring light', unlock: 1, costs: [25, 55], text: 'Aura farming +50% per level.' },
+    { id: 'incub', name: 'Lucky incubator', unlock: 2, costs: [35, 75], text: 'Egg mutations (halos and glitches) twice as likely per level. Glitches can still go down.' },
+    { id: 'vip', name: 'VIP list', unlock: 3, costs: [50, 100], text: 'Club strangers rate up to 0.3 higher and one more shows up each day, per level.' },
+    { id: 'scout', name: 'Scouting report', unlock: 4, costs: [40], text: 'See the rival\'s score on every look before you mog off.' },
+  ];
+  const UPGRADES_BY = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
+  const VIP_STEP = 0.3, VIP_MAX = 9.1;
+
   // Daily events: some days (never day 1, never the boss) bend one rule. Small and readable, one at a time.
   const EVENTS = [
     { id: 'influencer', name: 'Looksmax influencer in town', text: 'Gene swabs are free today.' },
@@ -136,7 +148,7 @@
     return { rounds, me, them, win: me > them || (me === them && mine.aura && !theirs.aura) };
   }
 
-  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, betPay, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, betPay, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, UPGRADES, UPGRADES_BY, VIP_STEP, VIP_MAX, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;

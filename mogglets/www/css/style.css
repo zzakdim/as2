@@ -266,3 +266,7 @@ button:not(:disabled):active{transform:scale(.97)}
 .armed{background:var(--red)!important;color:#fff!important;text-decoration:none!important}
 .card.kin .pick>*{opacity:.5}
 .card.kin .pick::after{content:"family";position:absolute;left:6px;top:6px;font:700 11px var(--display);background:var(--red);color:#fff;border-radius:999px;padding:1px 7px}
+.item.upg{border-left:3px solid var(--gold)}
+.item.locked{opacity:.6}
+.lock{font:700 12px var(--display);color:var(--muted);background:var(--well);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.lock.done{color:var(--mint)}

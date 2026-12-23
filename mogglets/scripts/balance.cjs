@@ -16,6 +16,8 @@ function play(seed, maxDays) {
   const sc = (m) => Genes.mogScore(m.ph, looks());
   let nest = [[3.4, 4.2, 'f'], [3.8, 4.6, 'm'], [4.4, 5.2, 'm'], [4.6, 5.4, 'f']].map(([lo, hi, sex]) => mk(Genes.genesInBand(lo, hi, 0, sex, Genes.looksAt(0)), null));
   let aura = START_AURA, league = 0, wins = 0, cap = NEST.start, gearSpent = 0, gigs = 0, gigPay = 0, pickups = 0, landed = 0;
+  const ups = Object.fromEntries((process.env.UPS || 'incub,vip').split(',').map((k) => [k, 0])); let upSpent = 0;
+  const NOUPS = process.env.NOUPS === '1';
   let boss = false; const rule = () => (boss ? Rules.BOSSES[league].rule : null);
   const rollFormat = () => { if (LEAGUES[league].boss || boss) return 'open'; let x = r(); for (const f of Rules.FORMATS) if ((x -= f.w) < 0) return f.id; return 'open'; };
   let format = rollFormat();
@@ -52,13 +54,19 @@ function play(seed, maxDays) {
       if (boss || wins >= LEAGUES[league].need) {
         boss = false;
         leagueDay.push(day);
-        if (LEAGUES[league].boss) return { day, leagueDay, aura, gearSpent, gigs, gigPay, pickups, landed };
+        if (LEAGUES[league].boss) return { day, leagueDay, aura, gearSpent, gigs, gigPay, pickups, landed, upSpent };
         league++; wins = 0;
         if (LEAGUES[league].boss) format = 'open';
       }
       rival = rivalOf();
     }
     if (cap < NEST.max && aura >= NEST.cost + 10) { aura -= NEST.cost; cap += NEST.step; }
+    // Upgrades: buy the cheapest open one when there's a cushion left (NOUPS=1 turns this off; UPS=kit,incub,vip picks
+    // which. The kit is off by default: this greedy bot then spends its days on gigs instead of pick-ups and gets slower).
+    if (!NOUPS) {
+      const open = Rules.UPGRADES.filter((u) => ups[u.id] != null && league >= u.unlock && u.costs[ups[u.id]] != null).sort((a, b) => a.costs[ups[a.id]] - b.costs[ups[b.id]]);
+      if (open.length && aura >= open[0].costs[ups[open[0].id]] + 20) { aura -= open[0].costs[ups[open[0].id]]; upSpent += open[0].costs[ups[open[0].id]]; ups[open[0].id] += 1; }
+    }
     // Breed: best unrelated ♀/♂ pairs first; keep both sexes; release the worst to make room for eggs.
     nest.sort((a, b) => sc(b) - sc(a));
     // Hypergamy: each ♀ lays once, but one ♂ can sire with all of them, so every top ♀ gets the best unrelated ♂.
@@ -76,13 +84,13 @@ function play(seed, maxDays) {
       gigs += 1;
       m.up = m.up || {};
       const up = (g) => { aura -= g.cost; const d = r() < g.botch ? -1 : 1; m.up[g.look] = (m.up[g.look] || 0) + 1; m.ph = { ...m.ph, [g.look]: Math.max(0, Math.min(Genes.LOOK[g.look].max, m.ph[g.look] + d)) }; if (g.burn) m.ph = { ...m.ph, weight: Math.max(0, m.ph.weight - g.burn) }; };
-      const helps = (g) => looks().includes(g.look) && (m.up[g.look] || 0) < g.cap && aura >= g.cost + 6 && Genes.catScore({ ...m.ph, [g.look]: Math.min(Genes.LOOK[g.look].max, m.ph[g.look] + 1) }, g.look) > Genes.catScore(m.ph, g.look);
+      const helps = (g) => looks().includes(g.look) && (m.up[g.look] || 0) < g.cap + (ups.kit || 0) && aura >= g.cost + 6 && Genes.catScore({ ...m.ph, [g.look]: Math.min(Genes.LOOK[g.look].max, m.ph[g.look] + 1) }, g.look) > Genes.catScore(m.ph, g.look);
       const g = ['gym', 'smash', 'turkey', 'cantho'].map((id) => Rules.GIGS_BY[id]).find(helps);
       if (g) { up(g); continue; }
       // Shoot your shot when there's room and the stranger would be a keeper (fresh, unrelated blood).
       {
         const sex = m.ph.sex === 'm' ? 'f' : 'm', mine = sc(m);
-        const [plo, phi] = Rules.pickupBand(mine, league); const tg = Genes.genesInBand(plo, phi, 0.02, sex, looks());
+        const [plo, phi0] = Rules.pickupBand(mine, league); const phi = Math.min(Math.max(Rules.VIP_MAX, phi0), phi0 + Rules.VIP_STEP * (ups.vip || 0)); const tg = Genes.genesInBand(plo, phi, 0.02, sex, looks());
         const t = mk(tg, null), ts = sc(t);
         const med = nest.map(sc).sort((a, b) => a - b)[Math.floor(nest.length / 2)];
         if (ts >= med && Rules.pickupChance(mine, ts) >= 0.35) { pickups++; if (r() < Rules.pickupChance(mine, ts)) {
@@ -106,7 +114,7 @@ function play(seed, maxDays) {
       }
       const n = Math.min(cap - nest.length - eggs.length, 2 + (r() < 0.35 ? 1 : 0));
       const [mom, dad] = a.ph.sex === 'f' ? [a, b] : [b, a];
-      for (let i = 0; i < n; i++) eggs.push({ g: Genes.inherit(mom.g, dad.g).g, parents: [mom.id, dad.id] });
+      for (let i = 0; i < n; i++) eggs.push({ g: Genes.inherit(mom.g, dad.g, 1 + (ups.incub || 0)).g, parents: [mom.id, dad.id] });
     }
     nest.push(...eggs.map((e) => mk(e.g, e.parents)));
     nest.forEach((m) => {
