@@ -8,7 +8,7 @@
 // generator could have made, and checks every creature and charm again, so nothing else can be passed along in one.
 
 const USER_RE = /^[0-9a-f]{64}$/;
-const CODE_RE = /^CRAB1~[A-Za-z0-9_.]{1,16}~([1-9]\d{0,2})~[0-9]~[0-9-]~(?:[0-9a-z][1-3]){2,8}~(?:-|(?:[0-9a-z][1-9]){1,36})~[0-9a-z]{2}$/;
+const CODE_RE = /^CRAB1~[A-Za-z0-9_.]{1,16}~([1-9]\d{0,2})~[0-9]~[0-9-]~(?:[0-9a-z][1-3]){2,8}~(?:-|(?:[0-9a-zA-Z][1-9]){1,62})~[0-9a-z]{2}$/;
 export const BOTTLE_APPS = ['wrackline'];
 export const GIVE = 12, POOL = 200, KEEP_BOTTLE_DAYS = 120;
 

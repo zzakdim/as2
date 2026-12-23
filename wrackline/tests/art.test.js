@@ -10,7 +10,7 @@ function load() {
 /* A creature that can't be drawn stops the whole picture while the fight runs on. A big Sponge Crab once did. */
 test('every creature draws in every pose, at every size a charm can make it', () => {
   const Art = load(), types = Object.keys(Sim.UNITS);
-  for (const type of types) for (const k of [1, 1.25, 1.5]) for (const side of [0, 1]) for (let f = 0; f < 6; f++) for (const flip of [false, true]) {
+  for (const type of types) for (const k of [1, 1.1, 1.25, 1.3, 1.5, 1.7, 2, 2.2, 2.6]) for (const side of [0, 1]) for (let f = 0; f < 6; f++) for (const flip of [false, true]) {
     const c = Art.sprite(type, side, f, flip, false, k); Art.rim(type, side, f, flip, k, '#ffffff');
     assert.ok(c.pixels.some(v => v), `${type} at ${k} came out empty`);
   }

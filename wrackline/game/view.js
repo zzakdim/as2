@@ -88,13 +88,15 @@ function unit(s, u) {
   if (u.type === 'breakwater') { const f = Math.floor(clock * 20) % 2 && u.hurt > 0; g.drawImage(Art.sprite(u.type, u.side, 0, false, f), X(u.x) - (w >> 1), Y(u.y) - 16); bar(X(u.x), Y(u.y) + 9, 24, u.hp / u.max, u.side); return; }
   const pace = u.st === 'swim' ? 12 : 4 + d.speed / 6;
   const f = u.st === 'fight' ? (u.act > 0 ? 5 : u.cd < 0.18 ? 4 : 0) : u.st === 'wait' ? Math.floor(u.age * 2) % 2 : Math.floor(u.age * pace) % 4;
-  let x = X(u.x), y = Y(u.y); const sp = Art.sprite(u.type, u.side, f, u.face < 0, false, big), rim = Art.rim(u.type, u.side, f, u.face < 0, big, u.hurt > 0.06 ? '#ffffff' : RIM[u.side]);
+  let x = X(u.x), y = Y(u.y); const sp = Art.sprite(u.type, u.side, f, u.face < 0, false, big), rim = Art.rim(u.type, u.side, f, u.face < 0, big, u.hurt > 0.06 ? '#ffffff' : u.fate ? '#ffd23e' : RIM[u.side]);
   if (u.st === 'swept') { x += Math.round(Math.sin(u.age * 9 + u.id) * 2); y += Math.round(Math.sin(u.age * 6 + u.id)); }
   if (!wet) { ring(x, y, Math.round(w * 0.36), 2, u.side ? '#1c6476' : '#8f2a40'); }
   if (wet) {
     const cut = u.st === 'swept' ? 6 : 4; g.drawImage(rim, 0, 0, w + 2, h - cut + 1, x - (w >> 1) - 1, y - h + cut + 1, w + 2, h - cut + 1); g.drawImage(sp, 0, 0, w, h - cut, x - (w >> 1), y - h + cut + 2, w, h - cut);
     g.fillStyle = '#ffffff'; const k = Math.round(w * 0.36); for (let i = -k; i < k; i++) if ((i + Math.floor(clock * 8)) % 4) g.fillRect(x + i, y + 1 + (i % 2 ? 0 : 1), 1, 1);
   } else { g.drawImage(rim, x - (w >> 1) - 1, y - h + 1); g.drawImage(sp, x - (w >> 1), y - h + 2); }
+  if (u.fate) g.drawImage(Art.bit('star'), x - 5, y - h - 13 + Math.round(Math.sin(clock * 4) * 1.4)); // the chosen one
+  if (u.pep > 0) for (let i = 0; i < 4; i++) { const a = x - (w >> 1) + Math.round(hash(i, u.id) * w), b = y + 3 + (Math.floor(clock * 20 + i * 5) % 9); g.fillStyle = INK; g.fillRect(a - 1, b, 3, 5); g.fillStyle = '#ffe27a'; g.fillRect(a, b, 1, 4); } // hurrying
   if (u.froze > 0) { g.globalAlpha = 0.55; g.fillStyle = '#bde8f6'; g.fillRect(x - (w >> 1), y - h + 3, w, h); g.globalAlpha = 1; g.fillStyle = '#ffffff'; g.fillRect(x - (w >> 1), y - h + 3, w, 1); g.fillRect(x - (w >> 1), y - h + 3, 1, h); g.fillRect(x - (w >> 1) + 3, y - h + 6, 1, 5); g.fillStyle = INK; g.fillRect(x - (w >> 1) - 1, y - h + 2, w + 2, 1); g.fillRect(x - (w >> 1) - 1, y + 3, w + 2, 1); g.fillRect(x - (w >> 1) - 1, y - h + 3, 1, h); g.fillRect(x + w - (w >> 1), y - h + 3, 1, h); }
   if (u.chill > 0) { g.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) g.fillRect(x - 7 + i * 4 + (u.id + i) % 2, y - 3 - (i * 5 + u.id) % 9, 2, 2); }
 }
@@ -147,6 +149,8 @@ function events(s) {
     if (e.k === 'die') puff(e.x, e.y - 6, 12, [R[Art.TEAM[e.side]][1], R[Art.TEAM[e.side]][3], '#ffffff'], 60, 30);
     if (e.k === 'heal' && Math.random() < 0.7) parts.push({ x: e.x + Math.random() * 10 - 5, y: e.y - 14, vx: 0, vy: -16, g: 0, life: 0.6, c: '#c4f7dc', plus: 1 });
     if (e.k === 'crack') puff(e.x, e.y - 8, 14, ['#ffb02e', '#ffe27a', '#c9781c'], 80, 40);
+    if (e.k === 'chosen1' || e.k === 'bigger') puff(e.x, e.y - 10, e.k === 'bigger' ? 8 : 22, ['#ffe27a', '#ffffff', '#ffb02e'], 60, 40);
+    if (e.k === 'house') puff(e.x, e.y - 8, 12, ['#ead2c4', '#ffffff', '#f4d791'], 50, 30);
     if (e.k === 'snatch') { puff(e.x, e.y - 4, 14, ['#ffffff', '#ead2c4', '#f4d791'], 70, 40); parts.push({ x: e.x, y: e.y - 6, vx: 34, vy: -120, g: 0, life: 1.6, bird: 1, prey: e.type, side: e.side, c: '' }); }
     if (e.k === 'boss') { shake = Math.max(shake, 0.3); if (e.kind === 'mudge') puff(LANE.cx, s.boss.at[0].y, 30, ['#6e4a3c', '#a57a5c', '#8b5a40'], 110, 40); }
     if (e.k === 'mend') puff(LANE.cx, 250, 30, ['#f4d791', '#ffffff', '#c4f7dc'], 90, 60);

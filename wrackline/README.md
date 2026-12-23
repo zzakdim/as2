@@ -36,8 +36,8 @@ Every creature is open from the start. The old coast of 15 stops, its stars and 
 A roguelite climb (`game/run.js`). Beat an opponent's castle, pick a creature or a rank-up and then a charm, meet the next opponent. The run ends when your castle falls.
 
 - **Opponents** are generated per level: one of seven decks, creature ranks, charms, a beach twist, a castle size and a skill. Every fourth level is a boss with its move; between bosses there is a choice of an ordinary opponent or a tougher one with a prize.
-- **Charms** (`CHARMS`, 29 in three rarities) work for whichever side owns them, so opponents use the same ones. One a level can also be bought in the middle of a fight.
-- **Joined charms** (`FUSIONS`): six pairs become something wilder when one side owns both parts, such as Ice Bucket and Lightning Tide freezing everyone in the water.
+- **Charms** (`CHARMS`, 42 in three rarities) work for whichever side owns them, so opponents use the same ones. Charms with `needs` are only offered to a side that has that creature (`suits`). The Crab of Destiny (`u.fate`) grows from 2 to 12 and keeps half between fights. One a level can also be bought in the middle of a fight.
+- **Joined charms** (`FUSIONS`): eleven pairs become something wilder when one side owns both parts, such as Ice Bucket and Lightning Tide freezing everyone in the water.
 - **Captains** (`CAPTAINS`): picked before a run, each bends one rule for the player: more swaps, two buckets, a free Shellback, triple shells, or an early storm charm.
 - **Opponents keep few charms** and grow by a boost instead (`boost`), shown on their card: +6% health and damage a level, then much steeper from level 7. Charm combinations stay the player's trick. The mid-fight charm costs 30 more shells for each one bought before. Against raised Nippers, opponents often bring an Urchin.
 - **Mutations** (`MUTATIONS`): harder runs that add up, 1 to 5. Mudge opens the first; beating Captain Brack at the highest one opens the next. Each is worth 15% more score.

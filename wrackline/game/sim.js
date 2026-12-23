@@ -167,7 +167,7 @@ function send(s, side, type) {
     add(s, side, type, LANE.cx, y);
   } else {
     const u = add(s, side, type, LANE.x0 + 14 + rnd(s) * (LANE.x1 - LANE.x0 - 28), frontY(side) + home(side) * 8);
-    p.stats.sent++; if (s.run) run.onSend(s, u);
+    p.stats.sent++; if (s.run) run.onSend(s, u, true);
   }
   s.ev.push({ k: 'send', side, type });
   return true;
@@ -183,6 +183,7 @@ function splash(s, side, x, y) {
 function soak(s, q) {
   const h = home(1 - q.side), B = s.run ? run.bucket(s, q.side) : { dmg: 1, r: 1, chill: 0 }; let n = 0;
   for (const u of s.units) if (u.side !== q.side && Math.hypot(u.x - q.tx, u.y - q.ty) < BUCKET.r * B.r + UNITS[u.type].r * 0.5) { hurt(s, u, q.dmg * B.dmg, true); n++; if (B.chill) u.chill = B.chill; if (B.freeze && flooded(s, u.y) && u.type !== 'breakwater') u.froze = 3; if (UNITS[u.type].tide === 'swept') { const lim = frontY(u.side); u.y += h * BUCKET.push; if ((u.y - lim) * h > 0) u.y = lim; } }
+  if (B.wake) for (const u of s.units) if (u.side === q.side && u.type !== 'breakwater' && Math.hypot(u.x - q.tx, u.y - q.ty) < BUCKET.r * B.r + 6) { u.pep = B.wake; if (B.heal) u.hp = Math.min(u.max, u.hp + u.max / 3); }
   s.ev.push({ k: 'soak', x: q.tx, y: q.ty, side: q.side, n, big: B.r, ice: !!B.chill });
 }
 function canGrow(s, side) { const p = s.sides[side]; return !s.over && !s.run && p.tier < 3 && p.shells >= growCost(s, side); }
@@ -272,7 +273,7 @@ const inMud = (s, u) => !!s.boss && s.boss.kind === 'mudge' && s.boss.last > 0 &
 const hidden = u => !!UNITS[u.type].sneak && !u.seen;
 const ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 
-function hurt(s, u, dmg, far) { const d = UNITS[u.type]; u.hp -= dmg * (far === undefined ? 1 : (far ? d.far : d.bite) || 1); u.hurt = 0.14; }
+function hurt(s, u, dmg, far) { const d = UNITS[u.type]; if (s.run && far && d.far) run.soaked(s, u, dmg * (1 - d.far)); u.hp -= dmg * (far === undefined ? 1 : (far ? d.far : d.bite) || 1); u.hurt = 0.14; }
 
 function land(s, side, type, dmg, x, y, target, far) {
   const d = UNITS[type];
@@ -307,7 +308,7 @@ function step(s) {
     if (u.hp <= 0) continue;
     const d = UNITS[u.type], h = home(u.side);
     u.age += DT; if (u.hurt > 0) u.hurt -= DT; if (u.act > 0) u.act -= DT; if (u.cd > 0) u.cd -= DT;
-    if (u.type === 'breakwater') { u.hp -= u.max / d.life * DT; u.st = 'idle'; continue; }
+    if (u.type === 'breakwater') { u.hp -= u.max / d.life * DT * (s.run ? run.lasting(s, u.side) : 1); if (s.run) run.lookout(s, u); u.st = 'idle'; continue; }
     if (u.froze > 0) { u.froze -= DT; u.st = 'wait'; continue; }
     const wet = flooded(s, u.y);
     const tide = s.run ? run.tideOf(s, u) : d.tide;
@@ -318,6 +319,7 @@ function step(s) {
       const far = frontY(1 - u.side) + h * (d.r + 1); if ((u.y - far) * h < 0) u.y = far;
       continue;
     }
+    if (u.st === 'swept' && charm(s, u.side, 'surf')) u.pep = 8;
     if (d.wary && wet && !charm(s, u.side, 'flood') && !sheltered(s, u)) { u.st = 'wait'; continue; }
     let speed = d.speed * (u.sp || 1), power = u.pw || 1; const rate = d.rate * (u.rt || 1);
     if (charm(s, 1 - u.side, 'sticky') && (u.y - MID) * h < 0) speed *= 0.7;
@@ -325,6 +327,8 @@ function step(s) {
     if (wet && tide === 'holds') speed *= 0.5;
     if (wet && tide === 'swims') { speed *= d.tide === 'swims' ? 2.6 : 1.6; power *= 1.5; }
 
+    if (s.run) power *= run.nerve(s, u.side);
+    if (u.pep > 0) { u.pep -= DT; speed *= 1.7; power *= 1.25; if (u.cd > 0) u.cd -= DT * 0.6; }
     if (u.chill > 0) { u.chill -= DT; speed *= 0.4; }
     if (inMud(s, u)) speed *= BOSS.mudge.slow;
 
@@ -361,8 +365,8 @@ function step(s) {
           for (let i = 0; i < (charm(s, u.side, 'twin') ? 2 : 1); i++) s.shots.push({ kind: d.shot, side: u.side, type: u.type, dmg, x: u.x, y: u.y, sx: u.x, sy: u.y - 6, tx: target.x + i * 7, ty: target.y, to: target.id, k: -i * 0.35, dur: d.shot === 'pebble' ? 0.8 : 0.4 });
         } else {
           land(s, u.side, u.type, dmg, d.splash ? u.x : target.x, d.splash ? u.y - h * 6 : target.y, target, false);
-          if (d.knock && target.type !== 'breakwater') { const lim = frontY(target.side) - home(target.side) * 2; target.y -= h * d.knock / (target.max > 260 ? 3 : 1); if ((target.y - lim) * home(target.side) > 0) target.y = lim; }
-          const th = (UNITS[target.type].thorns || 0) + charm(s, target.side, 'thorns') * 6; if (th) hurt(s, u, th);
+          if (d.knock && target.type !== 'breakwater') { const lim = frontY(target.side) - home(target.side) * 2; target.y -= h * d.knock * (s.run ? run.knock(s, u.side) : 1) / (target.max > 260 ? 3 : 1); if ((target.y - lim) * home(target.side) > 0) target.y = lim; if (s.run) run.crash(s, u, target, dmg); }
+          const th = (UNITS[target.type].thorns || 0) + charm(s, target.side, 'thorns') * 6; if (th) hurt(s, u, th); if (s.run && target.hp <= 0) run.onFell(s, u);
         }
       }
     } else if (edge) {
@@ -428,7 +432,8 @@ function step(s) {
     l.age += DT;
     let best = null, bd = 11;
     for (const u of s.units) if (u.type !== 'breakwater' && u.st !== 'swept') { const k = Math.hypot(u.x - l.x, u.y - l.y); if (k < bd) { bd = k; best = u; } }
-    if (best) {
+    if (best && s.run && run.moveIn(s, best)) l.gone = true;
+    else if (best) {
       const p = s.sides[best.side], v = l.val * (UNITS[best.type].loot || 1) * (s.run ? run.lootMult(s, best.side) : 1);
       p.shells = Math.min(999, p.shells + v); p.stats.loot += v; l.gone = true; if (s.run) run.onPick(s, best.side, l);
       s.ev.push({ k: 'pick', x: l.x, y: l.y, side: best.side, val: v });

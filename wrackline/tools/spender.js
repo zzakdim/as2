@@ -4,23 +4,24 @@
      BUILD=nipper node tools/spender.js crabs 24 lin       raises and spams Nippers
      CAP=shelly BUILD=squirt,mantis node tools/spender.js shelly 24 lin
      node tools/spender.js average 24 avg                  an average player
+     GIVE=destiny node tools/spender.js one 24 lin       starts with that charm, to weigh it
      K='{"heat":3}' node tools/spender.js hard 24 lin      with three mutations
    Prints levels beaten (tenth, half, nine tenths of runs), then per band of levels: wins, wins with under 5% castle lost ("walk"),
    castle lost, fights with a bought charm and when, seconds, charms (own v theirs), shells at the start, and the lead on the sand. */
 const [,,label,N0,who]=process.argv,S=require('../game/sim.js');const R=S.run,N=+N0;
-const BEST=['king','giants','golden','cannon','never','flood','leech','buddy','glass','twin','sticky','shells','claws','magnet','sale','feet','drum','gasp','thorns','barrel','legs','bolt','gull','brigade','ice','shock','spout','pail','crew','patch','tight'];
+const BEST=['destiny','king','giants','golden','cannon','never','pairs','flood','leech','buddy','combo','home','bowl','full','vanish','glass','twin','sticky','shower','shells','claws','magnet','sale','feet','drum','gasp','brink','surf','nest','thorns','barrel','legs','bolt','gull','brigade','ice','shock','spout','pail','crew','patch','tight'];
 const avg=who==='avg',m=avg?{think:1,smart:.6,greed:.3}:{think:.2,smart:1,greed:.2},L={},got=[],lin=who.startsWith('lin'),noc=who==='lin-nochest'||who==='lin-nocharm',none=who==='lin-nocharm';
 const PREF=(process.env.BUILD||'').split(',').filter(Boolean),IDLE=process.env.IDLE,MAXL=+process.env.MAXL||30;const KN=JSON.parse(process.env.K||'{}');const val=u=>S.UNITS[u.type].cost*(.4+.6*u.hp/u.max);
-for(let i=0;i<N;i++){const s=R.create(i*211+77,undefined,process.env.CAP,+KN.heat||0),d={rng:i*7+1};let me=S.brain(m),foe=null,a=null;
+for(let i=0;i<N;i++){const s=R.create(i*211+77,undefined,process.env.CAP,+KN.heat||0),d={rng:i*7+1};let me=S.brain(m),foe=null,a=null;for(const k of (process.env.GIVE||'').split(',').filter(Boolean))s.run.mods[0][k]=1;
  const close=w=>{const l=L[s.run.level]=L[s.run.level]||{n:0,w:0,lost:0,easy:0,t:0,buy:0,ch:0,fch:0,lead:0,at:0,atn:0};l.n++;l.w+=w;const lost=Math.max(0,(a.hp-s.sides[0].hp)/s.sides[0].max);l.lost+=lost;l.sh=(l.sh||0)+a.sh;if(w&&lost<.05)l.easy++;l.t+=s.t;l.buy+=a.buy;if(a.buy){l.at+=a.at;l.atn++}l.ch+=a.ch;l.fch+=a.fch;l.lead+=a.lead/a.tk};
  while(s.run.level<=MAXL){
   if(s.over){if(a){close(s.over.winner===0?1:0);a=null}if(s.over.winner)break;R.advance(s,[]);continue}
   if(s.run.phase==='pick'){const o=s.run.offer;let k=0;
    if(o.kind==='charm'){if(none){s.run.picks.shift();s.run.offer=null;const pk=s.run.picks;if(pk.length&&pk[0]==='unit'){s.run.picks=['unit'];}else s.run.picks=[];/* deal again without a charm */ s.run.rerolls++;s.run.phase='pick';R.reroll(s);continue}
-     if(avg){R.choose(s,Math.floor(S.rnd(d)*o.cards.length));continue}const c=s.sides[0].hp<s.sides[0].max*.35&&o.cards.includes('patch')?'patch':o.cards.slice().sort((x,y)=>BEST.indexOf(x)-BEST.indexOf(y))[0];k=o.cards.indexOf(c);if(s.run.rerolls>0&&BEST.indexOf(c)>9){R.reroll(s);continue}}
+     if(avg){R.choose(s,Math.floor(S.rnd(d)*o.cards.length));continue}const c=s.sides[0].hp<s.sides[0].max*.35&&o.cards.includes('patch')?'patch':o.cards.slice().sort((x,y)=>BEST.indexOf(x)-BEST.indexOf(y))[0];k=o.cards.indexOf(c);if(s.run.rerolls>0&&BEST.indexOf(c)>15){R.reroll(s);continue}}
    else if(PREF.length){const h=s.run.hand;let j=o.cards.findIndex(c=>PREF.includes(c));if(j<0&&s.run.rerolls>0&&s.run.level<4){R.reroll(s);continue}if(j<0&&h.length>=4)j=o.cards.findIndex(c=>h.includes(c));if(j<0&&h.length>=4&&R.canSkip(s)){R.skip(s);continue}k=Math.max(0,j)}
    else{const j=o.cards.findIndex(c=>s.run.hand.includes(c));if(s.run.hand.length>3&&j>=0)k=j}R.choose(s,k);continue}
-  if(s.run.phase==='stall'){const r=s.run;let done=0;while(!done){done=1;const o=r.stock.map((c,j)=>[c,j]).filter(([c,j])=>R.canBuy(s,j)&&!(none&&c.kind==='charm')).map(([c,j])=>[c.kind==='mend'?(r.hp<r.max*.45?9:0):c.kind==='charm'?7-BEST.indexOf(c.id)/8:r.hand.includes(c.id)?6:(r.hand.length<5?5:0),j]).sort((x,y)=>y[0]-x[0]);if(o.length&&o[0][0]>1){R.buy(s,o[0][1]);done=0}}R.leave(s);continue}
+  if(s.run.phase==='stall'){const r=s.run;let done=0;while(!done){done=1;const o=r.stock.map((c,j)=>[c,j]).filter(([c,j])=>R.canBuy(s,j)&&!(none&&c.kind==='charm')).map(([c,j])=>[c.kind==='mend'?(r.hp<r.max*.45?9:0):c.kind==='charm'?7-BEST.indexOf(c.id)/10:r.hand.includes(c.id)?6:(r.hand.length<5?5:0),j]).sort((x,y)=>y[0]-x[0]);if(o.length&&o[0][0]>1){R.buy(s,o[0][1]);done=0}}R.leave(s);continue}
   if(s.run.phase==='vs'){R.path(s,avg?0:1);foe=S.brain(s.run.foe);me=S.brain(m);R.ready(s)}
   if(!a){const c=o=>Object.values(o).reduce((x,y)=>x+y,0);a={sh:s.sides[0].shells,hp:s.sides[0].hp,buy:0,at:0,tk:0,lead:0,ch:c(s.run.mods[0]),fch:c(s.run.mods[1])}}
   let mine=0,theirs=0,danger=0;for(const u of s.units)if(u.type!=='breakwater'){const v=val(u);if(u.side)theirs+=v;else mine+=v;if(u.side&&Math.abs(u.y-S.frontY(0))<110)danger+=v}
