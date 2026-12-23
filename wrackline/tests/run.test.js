@@ -207,3 +207,32 @@ test('a Lookout Post spits, and a Sea Fort lasts', () => {
   const left = m => { const s = fight(m), b = S.add(s, 0, 'breakwater', 90, 150), e = put(s, 1, 'limpet', 90, 105); s.run.foe.grit = 1; e.froze = 99; secs(s, 3); return [e.max - e.hp, b.hp]; };
   const [a, x] = left({}), [b] = left({ nest: 1 }), [c, z] = left({ nest: 1, spout: 1 }); assert.equal(a, 0); assert.ok(b > 20 && c > b && z > x); const s = R.create(4, 'pail', 'bea'); assert.ok(!R.suits(s, 0, 'nest', [], {}));
 });
+
+/* ---------- powers ---------- */
+const armed = (id, mods = {}, seed = 5) => { const s = fight(mods, {}, seed); s.run.power = id; s.sides[0].bucket = 0; return s; };
+test('a run keeps the power it was given, old saves get the bucket, and opponents always have the bucket', () => {
+  for (const id of Object.keys(Run.POWERS)) { const s = R.create(4, 'pail', null, 0, id); assert.equal(S.powerOf(s, 0), id); assert.equal(S.powerOf(s, 1), 'bucket'); }
+  assert.equal(R.create(4, 'pail', null, 0, 'laser').run.power, 'bucket'); const s = fight(); delete s.run.power; delete s.balls; delete s.snacks; R.adopt(s); assert.equal(s.run.power, 'bucket'); secs(s, 0.2); s.sides[0].bucket = 0; assert.ok(S.power(s, 0, 90, 140)); assert.equal(s.shots[0].kind, 'bucket');
+});
+test('every power rests after use, twice as briefly with the brigade charm, and Bea may use hers twice', () => {
+  for (const id of Object.keys(Run.POWERS)) for (const half of [0, 1]) { const s = armed(id, half ? { brigade: 1 } : {}); put(s, 0, 'limpet', 90, 200); assert.ok(S.power(s, 0, 90, 140), id); assert.equal(s.sides[0].bucket, Run.POWERS[id].cd / (half ? 2 : 1)); assert.ok(!S.power(s, 0, 90, 140)); }
+  const s = armed('ball'); s.run.captain = 'bea'; assert.ok(S.power(s, 0, 90, 140) && S.power(s, 0, 90, 140) && !S.power(s, 0, 90, 140));
+});
+test('the Beach Ball hits each enemy in its way once, knocks it back, and ends at the castle', () => {
+  const s = armed('ball'), a = put(s, 1, 'limpet', 90, 150), b = put(s, 1, 'limpet', 140, 150), mine = put(s, 0, 'limpet', 92, 215), hp = s.sides[1].hp; for (const u of [a, b, mine]) u.froze = 99; S.power(s, 0, 90, 140); secs(s, 1.2); const once = a.max - a.hp; assert.ok(once > 20 && a.y < 145); assert.equal(b.hp, b.max); assert.equal(mine.hp, mine.max); secs(s, 2); assert.equal(a.max - a.hp, once); assert.ok(s.sides[1].hp < hp); assert.equal(s.balls.length, 0);
+  const t = armed('ball', { pail: 1, brigade: 1, ice: 1 }), c = put(t, 1, 'turtle', 90, 150); S.power(t, 0, 90, 140); assert.equal(t.balls.length, 3); secs(t, 1); assert.ok(c.chill > 0);
+});
+test('the Whistle needs creatures, and makes them charge', () => {
+  const s = armed('whistle'); assert.equal(S.noPower(s, 0, 140), 'empty'); const u = put(s, 0, 'limpet', 90, 200), y = u.y; assert.ok(S.power(s, 0, 90, 140)); secs(s, 1); const fast = y - u.y; const t = armed('whistle'), v = put(t, 0, 'limpet', 90, 200); secs(t, 1); assert.ok(fast > (200 - v.y) * 1.5);
+  assert.ok(!R.suits(s, 0, 'ice', [], {}) && !R.suits(s, 0, 'shower', [], {}) && R.suits(armed('bucket'), 0, 'shower', [], {})); const w = armed('whistle', { pail: 1, brigade: 1 }); put(w, 0, 'limpet', 90, 200); S.power(w, 0, 90, 140); assert.equal(S.count(w, 0), 3);
+});
+test('enemies near an Ice Cream walk to it and do not fight until it is gone', () => {
+  const s = armed('snack', { ice: 1 }), e = put(s, 1, 'limpet', 90, 130), far = put(s, 1, 'limpet', 40, 60), u = put(s, 0, 'limpet', 90, 150); assert.ok(S.power(s, 0, 110, 140)); secs(s, 3); assert.equal(u.hp, u.max); assert.ok(Math.hypot(e.x - 110, e.y - 140) < 20 && e.hp < e.max); assert.ok(!S.treat(s, far)); secs(s, 1.2); assert.equal(s.snacks.length, 0); assert.ok(e.chill > 0); secs(s, 4); assert.ok(u.hp < u.max);
+});
+test('the Moon Call brings the tide in at once, sweeps only their side, and is not counted towards the king tide', () => {
+  const s = armed('moon'), u = put(s, 0, 'nipper', 60, 150), e = put(s, 1, 'nipper', 120, 130); assert.ok(S.power(s, 0, 90, 140)); assert.equal(s.tide.phase, 'rise'); s.sides[0].bucket = 0; assert.equal(S.noPower(s, 0, 140), 'tide'); let swept = false; for (let i = 0; i < 240; i++) { S.step(s); assert.notEqual(u.st, 'swept'); swept = swept || e.st === 'swept'; } assert.ok(swept); secs(s, 4); assert.equal(s.tide.phase, 'low'); assert.equal(s.tide.n, 0); assert.ok(!s.tide.called);
+});
+test('the button knows where a power is useful', () => {
+  for (const id of Object.keys(Run.POWERS)) { const s = armed(id); assert.equal(S.aim(s, 0), null, id); for (const x of [80, 90, 100]) put(s, 1, 'nipper', x, 130); put(s, 0, 'nipper', 90, 150).st = 'fight'; put(s, 0, 'nipper', 80, 150).st = 'fight'; const a = S.aim(s, 0); assert.ok(a.n > 1, id); assert.ok(S.power(s, 0, a.x, a.y), id); }
+  for (const id of Object.keys(Run.POWERS)) for (const k in Run.POWERS[id].charms) assert.ok(Run.CHARMS[k]); for (const id of Object.keys(Run.POWERS)) for (const k in Run.POWERS[id].joined) assert.ok(Run.FUSIONS[k]);
+});

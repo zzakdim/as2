@@ -5,6 +5,7 @@
      CAP=shelly BUILD=squirt,mantis node tools/spender.js shelly 24 lin
      node tools/spender.js average 24 avg                  an average player
      GIVE=destiny node tools/spender.js one 24 lin       starts with that charm, to weigh it
+     POWER=ball node tools/spender.js ball 24 lin       with another power than the bucket
      K='{"heat":3}' node tools/spender.js hard 24 lin      with three mutations
    Prints levels beaten (tenth, half, nine tenths of runs), then per band of levels: wins, wins with under 5% castle lost ("walk"),
    castle lost, fights with a bought charm and when, seconds, charms (own v theirs), shells at the start, and the lead on the sand. */
@@ -12,7 +13,7 @@ const [,,label,N0,who]=process.argv,S=require('../game/sim.js');const R=S.run,N=
 const BEST=['destiny','king','giants','golden','cannon','never','pairs','flood','leech','buddy','combo','home','bowl','full','vanish','glass','twin','sticky','shower','shells','claws','magnet','sale','feet','drum','gasp','brink','surf','nest','thorns','barrel','legs','bolt','gull','brigade','ice','shock','spout','pail','crew','patch','tight'];
 const avg=who==='avg',m=avg?{think:1,smart:.6,greed:.3}:{think:.2,smart:1,greed:.2},L={},got=[],lin=who.startsWith('lin'),noc=who==='lin-nochest'||who==='lin-nocharm',none=who==='lin-nocharm';
 const PREF=(process.env.BUILD||'').split(',').filter(Boolean),IDLE=process.env.IDLE,MAXL=+process.env.MAXL||30;const KN=JSON.parse(process.env.K||'{}');const val=u=>S.UNITS[u.type].cost*(.4+.6*u.hp/u.max);
-for(let i=0;i<N;i++){const s=R.create(i*211+77,undefined,process.env.CAP,+KN.heat||0),d={rng:i*7+1};let me=S.brain(m),foe=null,a=null;for(const k of (process.env.GIVE||'').split(',').filter(Boolean))s.run.mods[0][k]=1;
+for(let i=0;i<N;i++){const s=R.create(i*211+77,undefined,process.env.CAP,+KN.heat||0,process.env.POWER),d={rng:i*7+1};let me=S.brain(m),foe=null,a=null;for(const k of (process.env.GIVE||'').split(',').filter(Boolean))s.run.mods[0][k]=1;
  const close=w=>{const l=L[s.run.level]=L[s.run.level]||{n:0,w:0,lost:0,easy:0,t:0,buy:0,ch:0,fch:0,lead:0,at:0,atn:0};l.n++;l.w+=w;const lost=Math.max(0,(a.hp-s.sides[0].hp)/s.sides[0].max);l.lost+=lost;l.sh=(l.sh||0)+a.sh;if(w&&lost<.05)l.easy++;l.t+=s.t;l.buy+=a.buy;if(a.buy){l.at+=a.at;l.atn++}l.ch+=a.ch;l.fch+=a.fch;l.lead+=a.lead/a.tk};
  while(s.run.level<=MAXL){
   if(s.over){if(a){close(s.over.winner===0?1:0);a=null}if(s.over.winner)break;R.advance(s,[]);continue}
@@ -29,7 +30,7 @@ for(let i=0;i<N;i++){const s=R.create(i*211+77,undefined,process.env.CAP,+KN.hea
   if(!noc&&R.canChest(s)&&(lin?1:S.count(s,0)>2&&S.rnd(d)<.03)){a.buy=1;a.at=s.t;R.chest(s);continue}
   // Lin's way: hold a lead first, save the shells for the charm, then pour everything out
   const save=lin&&!noc&&!s.run.chest&&s.run.level%(JSON.parse(process.env.K||'{}').chestEvery||1)===0&&!JSON.parse(process.env.K||'{}').nochest&&danger<20&&mine>=theirs*1.1&&mine>50;
-  if(save){const p=s.sides[0];if(!(p.bucket>0)){let b=null,mx=1;for(const u of s.units)if(u.side&&u.type!=='breakwater'&&!S.noBucket(s,0,u.y)){let n=0;for(const e of s.units)if(e.side&&e.type!=='breakwater'&&Math.hypot(e.x-u.x,e.y-u.y)<S.BUCKET.r)n++;if(n>mx){mx=n;b=u}}if(b)S.splash(s,0,b.x,b.y)}}else if(IDLE){}else{if(PREF.length&&me.wait<=.05&&S.rnd(d)<.6){const ok=PREF.filter(k=>s.sides[0].hand.includes(k)&&!S.whyNot(s,0,k));if(ok.length)S.send(s,0,ok[Math.floor(S.rnd(d)*ok.length)])}S.think(s,0,me)}
+  if(save){const p=s.sides[0];if(S.powerOf(s,0)!=='bucket'){const a=S.aim(s,0);if(a&&a.n>1)S.power(s,0,a.x,a.y)}else if(!(p.bucket>0)){let b=null,mx=1;for(const u of s.units)if(u.side&&u.type!=='breakwater'&&!S.noBucket(s,0,u.y)){let n=0;for(const e of s.units)if(e.side&&e.type!=='breakwater'&&Math.hypot(e.x-u.x,e.y-u.y)<S.BUCKET.r)n++;if(n>mx){mx=n;b=u}}if(b)S.splash(s,0,b.x,b.y)}}else if(IDLE){}else{if(PREF.length&&me.wait<=.05&&S.rnd(d)<.6){const ok=PREF.filter(k=>s.sides[0].hand.includes(k)&&!S.whyNot(s,0,k));if(ok.length)S.send(s,0,ok[Math.floor(S.rnd(d)*ok.length)])}S.think(s,0,me)}
   if(KN.foechest&&!a.fb&&s.t>8&&s.run.phase==='fight'){const q=s.sides[1],c=50+s.run.level*10,f=s.run.foe;a.fsave=(a.fsave||0);if(s.t>KN.foechest){const L0=Object.keys(R.CHARMS).filter(k=>!['patch','crew','tight','golden'].includes(k)&&R.CHARMS[k].tier<=(s.run.level<6?2:3)&&(f.mods[k]||0)<R.CHARMS[k].max);const k=L0[Math.floor(S.rnd(d)*L0.length)];f.mods[k]=(f.mods[k]||0)+1;q.shells=Math.max(0,q.shells-c*.5);a.fb=1;a.fch++;for(const u of s.units)if(u.side)R.outfit(s,u)}}
   S.think(s,1,foe);S.step(s);s.ev.length=0;if(s.t>900)break}
  got.push(R.beaten(s))}

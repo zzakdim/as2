@@ -94,7 +94,8 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 .two.one{grid-template-columns:1fr}
 @media(max-height:640px){#take .art{height:52px}#take .pick{padding:6px 8px}.foeCard{min-height:66px;padding:5px}.deck>div{height:46px}}
 @media(max-height:600px){.card canvas{max-height:36px;object-fit:contain}}
-#pailB{top:auto;bottom:12px;right:11px;width:60px;height:58px;background:#ffc83d;overflow:hidden;touch-action:none}#pailB i{position:absolute;inset:auto 0 0;background:#2a1a2e8c;z-index:1}#pailB:not(.ready){background:#d9c9ad}#sea{cursor:crosshair;touch-action:none}
+#pailB b{position:absolute;inset:auto 0 3px;font-size:17px;line-height:1;z-index:2;color:var(--ink)}#pailB span{display:grid;place-items:center;height:56px}#pailB.ready.go{animation:beckon .7s steps(4) infinite alternate;outline:3px solid #fff}@keyframes beckon{to{transform:scale(1.12)}}@media(prefers-reduced-motion:reduce){#pailB.ready.go{animation:none}}
+#pailB{top:auto;bottom:12px;right:11px;width:84px;height:80px;padding:0;background:#ffc83d;overflow:hidden;touch-action:none}#pailB i{position:absolute;inset:auto 0 0;background:#2a1a2e8c;z-index:1}#pailB:not(.ready){background:#d9c9ad}#sea{cursor:crosshair;touch-action:none}
 .btn.path b,.btn.path span{display:block;line-height:1.05}.btn.path span{font-size:17px;font-weight:400}.btn.path.on{background:var(--gold)}
 @media(max-height:640px){#vs .charms{max-height:19vh}#vs .foeCard{min-height:54px}#vs h2{font-size:24px}}
 /* Readability */
@@ -112,6 +113,7 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 @media(max-width:380px){#logo{zoom:.9}}
 @media(max-height:640px){#logo{zoom:.72}.beach{grid-template-rows:44px auto}.beach span{display:none}.beach .art{height:44px}#title{padding-top:10px;padding-bottom:12px}}
 /* Captains, the stall and joined charms */
+#pows{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#pows button{display:grid;place-items:center;height:54px;background:var(--cream);border:2px solid var(--ink);box-shadow:inset 2px 2px #fff,inset -2px -2px var(--shade),3px 3px var(--ink)}#pows .on{background:#94dcf6}#pows button:disabled:not(.on){opacity:.55}
 #caps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.cap{display:grid;grid-template-rows:54px auto;justify-items:center;align-items:end;padding:3px 2px 5px;background:var(--cream);border:2px solid var(--ink);box-shadow:inset 2px 2px #fff,inset -2px -2px var(--shade),2px 2px var(--edge),4px 4px var(--ink);overflow:hidden}.cap.on{background:var(--gold)}.cap:disabled{cursor:default}.cap:disabled:not(.on){opacity:.55}.cap .art{display:grid;place-items:end center}.cap b{font-size:19px;line-height:1}
 #stC{display:grid;gap:8px}.ware{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:7px;min-height:52px;padding:4px 8px 4px 5px;text-align:left;line-height:1.05;background:#fff;border:2px solid var(--ink);box-shadow:2px 2px var(--edge)}.ware .art{display:grid;place-items:center;overflow:hidden}.ware b{display:block;font-size:20px}.ware span{font-size:17px}.ware:disabled{cursor:default;background:#e6d8bd}.ware:disabled .art{opacity:.6}.ware.sold{box-shadow:none}
 .price,#stP,#stCut,#tkS{display:flex;align-items:center;justify-content:center;gap:4px}.ware .price{font-size:23px}.ware.sold .price{visibility:hidden}#stP b{font-size:23px}
@@ -126,5 +128,5 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 /* Mutations: how hard the next run is */
 #muts{display:grid;grid-template-columns:1.5fr repeat(5,1fr);gap:8px}#muts button{height:44px;background:var(--cream);border:2px solid var(--ink);box-shadow:inset 2px 2px #fff,inset -2px -2px var(--shade),3px 3px var(--ink)}#muts .on{background:#b6e3a0}#muts button:disabled:not(.on){background:#a89a90;color:#4a3a40;box-shadow:none}
 #coast .btn.on{background:#b6e3a0}
-#mutT{display:grid;gap:3px}#mutT b{color:#ffd76a}#mutT .next{color:#a5e2f6}
+#mutT{display:grid;gap:3px}#mutT b,#powT b{color:#ffd76a}#mutT .next{color:#a5e2f6}
 #vsB{color:#8f2a40}

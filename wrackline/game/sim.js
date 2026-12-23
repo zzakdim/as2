@@ -101,7 +101,7 @@ function create(seed, opts) {
   const R = Object.assign({}, RULES, opts.rules);
   const side = mult => ({ shells: R.shells, tier: 0, hand: START.slice(), hp: CASTLE.hp, max: CASTLE.hp, cds: {}, squirt: 0, bucket: BUCKET.first,
     mult: mult || 1, stats: { sent: 0, lost: 0, loot: 0, swept: 0 } });
-  const s = { v: 2, rules: R, rng: seed | 0, t: 0, id: 1, sides: [side(opts.mult0), side(opts.mult1)], units: [], loot: [], shots: [],
+  const s = { v: 2, rules: R, rng: seed | 0, t: 0, id: 1, sides: [side(opts.mult0), side(opts.mult1)], units: [], loot: [], shots: [], balls: [], snacks: [],
     tide: { phase: 'low', left: R.first, level: -10, reach: R.reach[0], n: 0, mark: 0, rip: R.rip ? -1 : 0 }, gull: R.gull ? { wait: GULL.every, hover: 0, x: 0, y: 0, to: 0 } : null, over: null, ev: [] };
   // Each growth offers three of its creatures, the same three to both sides, drawn apart from the match's own dice.
   const draw = { rng: (seed | 0) ^ 0x5bd1e995 }; s.deal = GROW.map(g => { const l = g.pick.slice(); while (l.length > 3) l.splice(Math.floor(rnd(draw) * l.length), 1); return l; });
@@ -176,13 +176,48 @@ function send(s, side, type) {
 const spare = (s, side) => (s.run ? run.spare(s, side) : 0);
 /* why: null when the bucket can fly there */
 const noBucket = (s, side, y) => s.over || (s.run && s.run.phase !== 'fight') ? 'over' : s.sides[side].bucket > spare(s, side) ? 'wait' : (y - frontY(1 - side)) * home(side) < 6 || (y - frontY(side)) * home(side) > 20 ? 'far' : null;
+/* Which power a side has: the bucket, unless its Tide Run picked another. p.bucket is the rest it still owes, whichever it is. */
+const powerOf = (s, side) => (s.run ? run.powerOf(s, side) : 'bucket');
+const rest = (s, side) => run.POWERS[powerOf(s, side)].cd * (s.run ? run.bucket(s, side).cd : 1);
+/* why: null when the power would do something there */
+function noPower(s, side, y) {
+  const id = powerOf(s, side), why = noBucket(s, side, id === 'bucket' || id === 'snack' ? y : MID); if (why) return why;
+  if (id === 'whistle' && !count(s, side)) return 'empty'; return id === 'moon' && s.tide.phase !== 'low' ? 'tide' : null;
+}
+function power(s, side, x, y) {
+  const id = powerOf(s, side), p = s.sides[side]; if (id === 'bucket') return splash(s, side, x, y); if (noPower(s, side, y)) return false;
+  s.balls = s.balls || []; s.snacks = s.snacks || []; p.bucket = Math.max(0, p.bucket) + rest(s, side); p.stats.thrown = (p.stats.thrown || 0) + 1; s.ev.push({ k: 'power', id, side, x, y }); run.act(s, side, id, Math.max(LANE.x0, Math.min(LANE.x1, x)), y); return true;
+}
+/* Where a side's power does most right now: {x, y, n}, n being how many creatures it would touch. Null when it would do nothing. */
+function aim(s, side) {
+  const id = powerOf(s, side), foes = s.units.filter(u => u.side !== side && u.type !== 'breakwater' && !hidden(u)), mine = s.units.filter(u => u.side === side && u.type !== 'breakwater');
+  if (id === 'whistle') return mine.length ? { x: LANE.cx, y: MID, n: mine.filter(u => u.st === 'fight').length } : null;
+  if (id === 'moon') { const n = foes.filter(u => run.tideOf(s, u) === 'swept' && Math.abs(u.y - MID) < Math.max(s.tide.reach, 60) - 4 && !sheltered(s, u)).length; return s.tide.phase === 'low' && n ? { x: LANE.cx, y: MID, n } : null; }
+  let best = null, top = 0; for (const u of foes) { if ((id === 'bucket' || id === 'snack') && noBucket(s, side, u.y) === 'far') continue; const r = id === 'snack' ? 44 : BUCKET.r, n = foes.filter(e => (id === 'ball' ? Math.abs(e.x - u.x) < 20 : Math.hypot(e.x - u.x, e.y - u.y) < r)).length, w = n + Math.abs(u.y - frontY(1 - side)) / 200; if (w > top) { top = w; best = { x: u.x, y: u.y, n }; } }
+  return best;
+}
+function stepPowers(s) {
+  for (const b of s.balls || []) {
+    b.y -= home(b.side) * 78 * DT; const far = frontY(1 - b.side);
+    for (const u of s.units) if (u.side !== b.side && !b.hit.includes(u.id) && Math.hypot(u.x - b.x, u.y - b.y) < b.r + UNITS[u.type].r * 0.6) {
+      const h = home(u.side), wood = u.type === 'breakwater', dmg = b.dmg * (wood ? 4 : 1); b.hit.push(u.id); hurt(s, u, dmg, true); s.ev.push({ k: 'num', x: u.x, y: u.y, val: Math.round(dmg) }, { k: 'hit', x: u.x, y: u.y, type: 'ball' });
+      if (wood) continue; u.y += h * (u.max > 260 ? 14 : 30); if ((u.y - frontY(u.side)) * h > 0) u.y = frontY(u.side); if (b.ice) u.chill = 4; if (b.freeze && flooded(s, u.y)) u.froze = 3;
+    }
+    if ((b.y - far) * home(b.side) <= 4) { b.gone = true; hitCastle(s, 1 - b.side, b.dmg, b.x); }
+  }
+  if (s.balls && s.balls.length) s.balls = s.balls.filter(b => !b.gone);
+  for (const c of s.snacks || []) if ((c.left -= DT) <= 0 && c.ice) for (const u of s.units) if (u.side !== c.side && u.type !== 'breakwater' && Math.hypot(u.x - c.x, u.y - c.y) < c.r) u.chill = 4;
+  if (s.snacks && s.snacks.length) s.snacks = s.snacks.filter(c => c.left > 0);
+}
+const treat = (s, u) => (s.snacks && s.snacks.length ? s.snacks.find(c => c.side !== u.side && Math.hypot(u.x - c.x, u.y - c.y) < c.r) : null);
 function splash(s, side, x, y) {
+  if (powerOf(s, side) !== 'bucket') return power(s, side, x, y);
   if (noBucket(s, side, y)) return false; x = Math.max(LANE.x0, Math.min(LANE.x1, x)); const B = s.run ? run.bucket(s, side) : { cd: 1 }; s.sides[side].bucket = Math.max(0, s.sides[side].bucket) + BUCKET.cd * B.cd; s.sides[side].stats.thrown = (s.sides[side].stats.thrown || 0) + 1;
   for (const [off, k] of B.storm ? [[0, 1], [-34, 0.6], [34, 0.6]] : [[0, 1]]) s.shots.push({ kind: 'bucket', side, type: null, dmg: BUCKET.dmg * k, x: LANE.cx, y: frontY(side), sx: LANE.cx, sy: frontY(side), tx: x + off, ty: y, to: 0, k: 0, dur: BUCKET.fly + (off ? 0.12 : 0) }); s.ev.push({ k: 'throw', side }); return true;
 }
 function soak(s, q) {
   const h = home(1 - q.side), B = s.run ? run.bucket(s, q.side) : { dmg: 1, r: 1, chill: 0 }; let n = 0;
-  for (const u of s.units) if (u.side !== q.side && Math.hypot(u.x - q.tx, u.y - q.ty) < BUCKET.r * B.r + UNITS[u.type].r * 0.5) { hurt(s, u, q.dmg * B.dmg, true); n++; if (B.chill) u.chill = B.chill; if (B.freeze && flooded(s, u.y) && u.type !== 'breakwater') u.froze = 3; if (UNITS[u.type].tide === 'swept') { const lim = frontY(u.side); u.y += h * BUCKET.push; if ((u.y - lim) * h > 0) u.y = lim; } }
+  for (const u of s.units) if (u.side !== q.side && Math.hypot(u.x - q.tx, u.y - q.ty) < BUCKET.r * B.r + UNITS[u.type].r * 0.5) { const had = u.hp; hurt(s, u, q.dmg * B.dmg, true); s.ev.push({ k: 'num', x: u.x, y: u.y, val: Math.round(had - u.hp) }); n++; if (B.chill) u.chill = B.chill; if (B.freeze && flooded(s, u.y) && u.type !== 'breakwater') u.froze = 3; if (UNITS[u.type].tide === 'swept') { const lim = frontY(u.side); u.y += h * BUCKET.push; if ((u.y - lim) * h > 0) u.y = lim; } }
   if (B.wake) for (const u of s.units) if (u.side === q.side && u.type !== 'breakwater' && Math.hypot(u.x - q.tx, u.y - q.ty) < BUCKET.r * B.r + 6) { u.pep = B.wake; if (B.heal) u.hp = Math.min(u.max, u.hp + u.max / 3); }
   s.ev.push({ k: 'soak', x: q.tx, y: q.ty, side: q.side, n, big: B.r, ice: !!B.chill });
 }
@@ -207,7 +242,7 @@ function stepTide(s) {
   else if (t.phase === 'rise') t.level = -10 + (t.reach + 10) * ease(1 - t.left / TIDE.rise);
   else if (t.phase === 'hold') {
     t.level = t.reach + Math.sin(s.t * 3) * 1.5;
-    if (isKing(s)) {
+    if (isKing(s) && !t.called) {
       const dps = TIDE.kingDps * (1 + (t.n - TIDE.king) * 0.8);
       for (const p of s.sides) p.hp -= dps * DT;
     }
@@ -226,7 +261,7 @@ function stepTide(s) {
       dropLoot(s, LANE.cx + dx, MID + dy, v, false, true); dropLoot(s, LANE.cx - dx, MID - dy, v, false, true);
     }
     dropLoot(s, LANE.cx + (rnd(s) - 0.5) * 50, MID, Math.round(20 * s.rules.loot), true, true);
-    t.n++; t.phase = 'low'; t.left = s.rules.low; t.rip = -t.rip;
+    if (t.called) t.called = 0; else t.n++; t.phase = 'low'; t.left = s.rules.low; t.rip = -t.rip;
     t.reach = isKing(s) ? TIDE.kingReach : s.rules.reach[t.n % s.rules.reach.length];
     s.ev.push({ k: 'loot' });
   }
@@ -286,7 +321,7 @@ function land(s, side, type, dmg, x, y, target, far) {
 function step(s) {
   if (s.over || (s.run && s.run.phase !== 'fight')) return;
   s.t += DT; if (s.run) run.step(s);
-  stepTide(s); if (s.gull) stepGull(s); if (s.boss) stepBoss(s);
+  stepTide(s); if (s.gull) stepGull(s); if (s.boss) stepBoss(s); stepPowers(s);
   for (let i = 0; i < 2; i++) {
     const p = s.sides[i];
     p.shells = Math.min(999, p.shells + (s.run ? run.income(s, i) : INCOME.base + INCOME.tier * p.tier) * p.mult * DT);
@@ -320,7 +355,7 @@ function step(s) {
       continue;
     }
     if (u.st === 'swept' && charm(s, u.side, 'surf')) u.pep = 8;
-    if (d.wary && wet && !charm(s, u.side, 'flood') && !sheltered(s, u)) { u.st = 'wait'; continue; }
+    if (d.wary && wet && tide !== 'swims' && !charm(s, u.side, 'flood') && !sheltered(s, u)) { u.st = 'wait'; continue; }
     let speed = d.speed * (u.sp || 1), power = u.pw || 1; const rate = d.rate * (u.rt || 1);
     if (charm(s, 1 - u.side, 'sticky') && (u.y - MID) * h < 0) speed *= 0.7;
     if (wet && charm(s, u.side, 'flood')) power *= 1.3;
@@ -332,6 +367,11 @@ function step(s) {
     if (u.chill > 0) { u.chill -= DT; speed *= 0.4; }
     if (inMud(s, u)) speed *= BOSS.mudge.slow;
 
+    const bait = treat(s, u);
+    if (bait) { // nothing else matters while there is ice cream
+      const dx = bait.x - u.x, dy = bait.y - u.y, k = Math.hypot(dx, dy); u.st = k > 11 ? 'walk' : 'wait';
+      if (k > 11) { u.x += dx / k * speed * 1.5 * DT; u.y += dy / k * speed * 1.5 * DT; if (Math.abs(dx) > 3) u.face = dx < 0 ? -1 : 1; } continue;
+    }
     let target = null, bd = Math.max(d.range + 16, 36);
     for (const e of s.units) if (e.side !== u.side && e.hp > 0 && !hidden(e) && !(hidden(u) && !UNITS[e.type].shot)) {
       const gap = Math.hypot(e.x - u.x, e.y - u.y) - d.r - UNITS[e.type].r;
@@ -470,8 +510,9 @@ function think(s, side, b) {
     if (u.side === side) { mine += v; if (UNITS[u.type].range > 20) back++; else front++; if (UNITS[u.type].heal) healers++; }
     else { theirs += v; if (UNITS[u.type].shot) shooters += v; if (UNITS[u.type].far) sponges += v; if (Math.abs(u.y - frontY(side)) < 75) danger += v; }
   }
-  // Throw the bucket at a crowd, leading it a little.
-  if (b.smart && !(p.bucket > 0) && rnd(s) < 0.25 + b.smart * 0.5) {
+  // Use the power on a crowd. The bucket flies a while, so it leads its target a little.
+  if (b.smart && powerOf(s, side) !== 'bucket') { if (!(p.bucket > spare(s, side)) && rnd(s) < 0.25 + b.smart * 0.5) { const a = aim(s, side); if (a && a.n > (danger > 40 ? 0 : 1) && power(s, side, a.x, a.y)) return; } }
+  else if (b.smart && !(p.bucket > 0) && rnd(s) < 0.25 + b.smart * 0.5) {
     let best = null, most = danger > 40 ? 1 : 2; for (const u of s.units) if (u.side !== side && u.type !== 'breakwater' && !noBucket(s, side, u.y)) { let n = 0; for (const e of s.units) if (e.side !== side && e.type !== 'breakwater' && Math.hypot(e.x - u.x, e.y - u.y) < BUCKET.r) n++; if (n > most) { most = n; best = u; } }
     if (best && splash(s, side, best.x + (rnd(s) - 0.5) * 24 * (1 - b.smart), best.y + (best.st === 'walk' ? h * UNITS[best.type].speed * BUCKET.fly * b.smart : 0))) return;
   }
@@ -532,7 +573,7 @@ const dailyMatch = key => { const d = daily(key); return { s: create(d.seed, { m
 function starsFor(s, par) { if (!s.over || s.over.winner !== 0) return 0; const p = s.sides[0]; return 1 | (p.hp >= p.max / 2 ? 2 : 0) | (s.t <= par ? 4 : 0); }
 
 root.Sim = { hidden, spare, BEACHES, beachOf, twistsFor, BOSS, TWISTS, daily, dailyMatch, starsFor, growCost, inMud, RULES, GULL, cost, options, drift, DT, MID, FRONT, LANE, CAP, UNITS, START, GROW, CASTLE, INCOME, TIDE, SHELTER, RIVALS,
-  BUCKET, splash, noBucket, create, step, send, grow, canGrow, whyNot, think, brain, flooded, sheltered, isKing, frontY, home, rnd, leader, count, add };
+  BUCKET, powerOf, rest, noPower, power, aim, treat, splash, noBucket, create, step, send, grow, canGrow, whyNot, think, brain, flooded, sheltered, isKing, frontY, home, rnd, leader, count, add };
 const run = RunKit.make(root.Sim); root.Sim.run = run;
 if (typeof module !== 'undefined') module.exports = root.Sim;
 })(typeof window !== 'undefined' ? window : globalThis);

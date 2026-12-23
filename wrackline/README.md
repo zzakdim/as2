@@ -39,6 +39,7 @@ A roguelite climb (`game/run.js`). Beat an opponent's castle, pick a creature or
 - **Charms** (`CHARMS`, 42 in three rarities) work for whichever side owns them, so opponents use the same ones. Charms with `needs` are only offered to a side that has that creature (`suits`). The Crab of Destiny (`u.fate`) grows from 2 to 12 and keeps half between fights. One a level can also be bought in the middle of a fight.
 - **Joined charms** (`FUSIONS`): eleven pairs become something wilder when one side owns both parts, such as Ice Bucket and Lightning Tide freezing everyone in the water.
 - **Captains** (`CAPTAINS`): picked before a run, each bends one rule for the player: more swaps, two buckets, a free Shellback, triple shells, or an early storm charm.
+- **Powers** (`POWERS`): one is picked before a run and sits on the big button. Bucket (soaks and slows), Beach Ball (rolls up the lane), Whistle (your creatures charge), Ice Cream (enemies stop fighting to eat it) or Moon Call (brings the tide in now). Charms tied to the bucket are renamed and reworked for the power held, and one that would do nothing isn't offered. Opponents always have the bucket.
 - **Opponents keep few charms** and grow by a boost instead (`boost`), shown on their card: +6% health and damage a level, then much steeper from level 7. Charm combinations stay the player's trick. The mid-fight charm costs 30 more shells for each one bought before. Against raised Nippers, opponents often bring an Urchin.
 - **Mutations** (`MUTATIONS`): harder runs that add up, 1 to 5. Mudge opens the first; beating Captain Brack at the highest one opens the next. Each is worth 15% more score.
 - **Castles in bottles** (`bottle`, `pack`, `unpack`): a finished run's castle can wash up in someone else's run from level 3, in place of the tougher opponent, and the game's bot plays it. They come from friends (a line of text pasted on the Tide Run screen), other people's best runs on the leaderboard, or your own earlier runs, and the card says which. In the app they go through `POST /bottle` on our stats server (`analytics/worker/src/bottle.js`).
@@ -54,7 +55,7 @@ A roguelite climb (`game/run.js`). Beat an opponent's castle, pick a creature or
 
 ## Run
 
-Open `game/index.html` in a browser. Keys: 1-5 send, G grow, B breakwater, V bucket, P pause.
+Open `game/index.html` in a browser. Keys: 1-5 send, G grow, B breakwater, V your power, P pause.
 
 - `node --test tests/*.test.js` checks the rules.
 - `node tools/balance.js 60` plays bots against each other and the three rivals, and on both beaches (add a part such as `at-gull` or `daily` to run only that).
