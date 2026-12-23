@@ -121,3 +121,7 @@ test('a first run starts softer, and still climbs', () => {
   const l = [{ gentle: true, know: 1 }, {}].map(o => { const s = Run.create(4, o); return Array.from({ length: 6 }, (_, i) => Run.rentFor(s, Math.floor(i / 3), i % 3)); });
   for (const q of l) for (let i = 1; i < q.length; i++) assert.ok(q[i] > q[i - 1], q.join()); assert.ok(l[0].every((x, i) => x < l[1][i]));
 });
+test('the odds for Ready only count tiles that can still be drawn', () => {
+  const s = start(); rack(s, [1, 2, 3, 3, 4, 5, 6, 7, 8, 10, 10, 12, 13, 31]); s.n.dem = { hush: 1 }; s.n.cups = 4; const all = s.n.pile, wait = t => [11, 14].includes(t.k); s.n.pile = all.filter(t => !wait(t)); s.n.thrown = all.filter(wait);
+  assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 0); s.n.pile = s.n.pile.slice(0, 2); assert.ok(Run.readyOdds(s, Run.waits(s)).odds > 0.5); s.n.pile = all.filter(wait).slice(0, 1); assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 1);
+});

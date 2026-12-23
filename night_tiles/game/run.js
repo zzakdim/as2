@@ -214,8 +214,10 @@ function waits(s, v) {
 }
 /* How likely "Ready!" is to land with the tea that is left. */
 function readyOdds(s, w) {
-  const n = s.n, tiles = n.pile.length + n.thrown.length + 1, draws = n.cups + (awake(s, 'stick') ? 2 : 0); let miss = 1; for (const g of n.dem.hush ? [] : seats(s)) if (g) { const p = poolOf(s, g); miss *= 1 - p.filter(k => w.kinds.includes(k)).length / p.length; }
-  return { draws, live: w.live, tiles, odds: 1 - Math.pow((1 - w.live / tiles) * miss, draws) };
+  const n = s.n, draws = n.cups + (awake(s, 'stick') ? 2 : 0); let miss = 1, none = 1; for (const g of n.dem.hush ? [] : seats(s)) if (g) { const p = poolOf(s, g); miss *= 1 - p.filter(k => w.kinds.includes(k)).length / p.length; }
+  // Draws come off the pile first. Thrown tiles only return once it is empty.
+  const count = l => l.filter(t => t.id !== w.id && w.kinds.includes(t.k)).length, off = (hits, size, k) => { for (let i = 0; i < k; i++) none *= Math.max(0, size - hits - i) / (size - i); }, first = Math.min(draws, n.pile.length), rest = Math.min(draws - first, n.thrown.length + 1);
+  off(count(n.pile), n.pile.length, first); off(count(n.thrown), n.thrown.length + 1, rest); return { draws, odds: 1 - none * Math.pow(miss, draws) };
 }
 function callReady(s, w) {
   w = w || waits(s); if (!w) return false; const n = s.n; drop(s, w.id); n.dealt = false; n.hid = []; n.offers = []; n.ready = { kinds: w.kinds, extra: awake(s, 'stick') ? 2 : 0, draws: 0, saw: [] }; s.stats.ready++; return true;
