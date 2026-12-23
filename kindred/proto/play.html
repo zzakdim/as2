@@ -283,6 +283,7 @@ button { font-family: inherit; color: inherit; }
   <div class="row">Vibration <button class="switch" data-set="haptics" aria-label="Vibration"></button></div>
   <div class="row">Extra large words <button class="switch" data-set="xl" aria-label="Extra large words"></button></div>
   <div class="row" id="remindRow"><span>Daily puzzle reminder<br><small style="color:var(--ink2); font-size:14px" id="remindSub">One note a day, only if you haven't played it yet.</small></span> <button class="switch" data-set="remind" aria-label="Daily puzzle reminder"></button></div>
+  <div class="row" id="langRow">Language <button class="btn ghost small" id="langBtn" style="min-width:120px"></button></div>
   <div class="row" id="noadsRow"><span>Remove Ads<br><small style="color:var(--ink2); font-size:14px">No ads between levels. Hints and extra trays become free.</small></span> <button class="btn small" id="buyNoads">$4.99</button></div>
   <div class="stack" style="margin-top:14px">
     <button class="btn ghost small" id="restoreBtn">Restore purchases</button>
@@ -308,11 +309,15 @@ button { font-family: inherit; color: inherit; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="i18n.js"></script>
 <script src="engine.js"></script>
 <script src="levels.js"></script>
+<script src="levels_es.js"></script>
 <script src="decks.js"></script>
+<script src="decks_es.js"></script>
 <script src="levelgen.js"></script>
 <script src="daily.js"></script>
+<script src="weekly_es.js"></script>
 <script src="weekly.js"></script>
 <script src="postcards.js"></script>
 <script src="sound.js"></script>
@@ -321,6 +326,8 @@ button { font-family: inherit; color: inherit; }
 const E = window.WordEngine;
 const PACK = window.KINDRED_PACK;
 const $ = (id) => document.getElementById(id);
+const T = I18n.T; // interface text in the player's language (i18n.js); English is the key
+I18n.translatePage();
 const INKS = ['#8c2f39', '#2f4b7c', '#4f6d3a', '#a46b12', '#6a4c7d', '#2f6f6f', '#a14d2a', '#4a4a58'];
 const ADS_FROM_LEVEL = 10; // no forced ads before this level is won
 const AD_EVERY = 3; // at most one between-level ad every 3 wins
@@ -402,8 +409,8 @@ window.KindredNative = {
   resume() { Sound.resume(); Reminder.sync(); },
   entitlements(owned) { const sv = Save.get(); const had = sv.noads; sv.noads = owned.includes('noads'); if (had !== sv.noads) { Save.write(); if (Game.level) Game.render(); } syncSettings(); },
   purchaseResult(product, ok, message) {
-    if (ok && product === 'noads') { Save.get().noads = true; Save.write(); toast('Ads removed. Thank you!'); if (Game.level) Game.render(); }
-    else if (message) toast(message);
+    if (ok && product === 'noads') { Save.get().noads = true; Save.write(); toast(T('Ads removed. Thank you!')); if (Game.level) Game.render(); }
+    else if (message) toast(T(message));
     syncSettings(); track(ok ? 'purchase_done' : 'purchase_failed', { product });
   },
   price(product, text) { if (product === 'noads') { window.__KINDRED_PRICE__ = text; syncSettings(); } },
@@ -424,11 +431,11 @@ window.KindredNative = {
   },
   // answer to the notification permission prompt
   reminderPermission(granted) {
-    if (granted) { const sv = Save.get(); toast(`We'll remind you around ${fmtHour(sv.settings.remindHour)}.`); Reminder.sync(); }
-    else { Save.get().settings.remind = false; Save.write(); syncSettings(); toast('Notifications are off for Kindred. You can allow them in iPhone Settings.'); }
+    if (granted) { const sv = Save.get(); toast(T("We'll remind you around {time}.", { time: fmtHour(sv.settings.remindHour) })); Reminder.sync(); }
+    else { Save.get().settings.remind = false; Save.write(); syncSettings(); toast(T('Notifications are off for Kindred. You can allow them in iPhone Settings.')); }
   },
   privacyOptions(required) { $('adPrivacyBtn').hidden = !required; },
-  cloudSave(raw) { if (Save.merge(raw)) { toast('Synced with your other devices'); if ($('title').classList.contains('show')) renderTitle(); } },
+  cloudSave(raw) { if (Save.merge(raw)) { toast(T('Synced with your other devices')); if ($('title').classList.contains('show')) renderTitle(); } },
 };
 window.KindredHaptics = (kind) => { if (!Save.get().settings.haptics) return; if (Native.has) Native.post('haptic', { kind }); else if (navigator.vibrate) navigator.vibrate(kind === 'error' ? [20, 40, 20] : 10); };
 const haptic = (k) => window.KindredHaptics(k);
@@ -486,7 +493,27 @@ const SPLITS = Object.fromEntries(('light-house gree-ting type-writer screen-wri
   + 'cross-word laugh-ter light-ing bi-athlon mistle-toe sketch-book sketch-ing switch-back phrase-book high-lighter dough-nut grass-hopper '
   + 'flower-pot dragon-fly hedge-hog round-about ombuds-man Pe-trushka coup-ling chem-istry sharp-ener sta-tioner brides-maid '
   + 'photo-grapher choc-olate pass-port scis-sors bal-loons squir-rel brow-nies carou-sel').split(' ').map((x) => [x.replace('-', '').toLowerCase(), x.indexOf('-')]));
+// Spanish splits at syllables: before a lone consonant between vowels (ca-sa), between two
+// consonants (cam-po) unless they open a syllable together (li-bro, co-che), never between vowels.
+const ES_ONSET = new Set(['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'kl', 'kr', 'pl', 'pr', 'tr', 'ch', 'll', 'rr', 'tl']);
+const ES_V = /[aeiouáéíóúü]/;
+function hyphenateEs(word) {
+  if (word.length < 8 || /[^A-Za-zÀ-ÿñÑ]/.test(word)) return null;
+  const w = word.toLowerCase(), V = (i) => ES_V.test(w[i] || '');
+  let best = null;
+  for (let i = 3; i <= w.length - 3; i++) {
+    let ok = false;
+    if (V(i - 1) && !V(i) && V(i + 1)) ok = true; // a-ma
+    else if (V(i - 1) && !V(i) && !V(i + 1) && ES_ONSET.has(w[i] + w[i + 1]) && V(i + 2)) ok = true; // li-bro
+    else if (!V(i - 1) && !V(i) && V(i - 2) && !ES_ONSET.has(w[i - 1] + w[i]) && (V(i + 1) || (ES_ONSET.has(w[i] + w[i + 1]) && V(i + 2)))) ok = true; // cam-po, hom-bre
+    if (!ok) continue;
+    const score = Math.abs(i - w.length / 2);
+    if (!best || score < best.score) best = { i, score };
+  }
+  return best ? [word.slice(0, best.i) + '-', word.slice(best.i)] : null;
+}
 function hyphenate(word) {
+  if (I18n.lang() === 'es') return hyphenateEs(word);
   if (word.length < 8 || /[^A-Za-zÀ-ÿ]/.test(word)) return null;
   const at = SPLITS[word.toLowerCase()];
   if (at) return [word.slice(0, at) + '-', word.slice(at)];
@@ -544,31 +571,31 @@ const Game = {
   weeklyStep(sv = Save.get(), key = Weekly.weekKey()) { const got = (sv.weekly || {})[key] || []; for (let i = 0; i < Weekly.LEVELS; i++) if (got[i] == null) return i; return null; },
   async startWeekly(step = this.weeklyStep()) {
     const key = Weekly.weekKey();
-    if (step == null) return toast(`All ${Weekly.LEVELS} stamped! A new trip comes on Monday.`);
-    if (!Weekly.ready(key, step)) { toast('Dealing the cards…'); await new Promise((r) => setTimeout(r, 60)); }
+    if (step == null) return toast(T('All {n} stamped! A new trip comes on Monday.', { n: Weekly.LEVELS }));
+    if (!Weekly.ready(key, step)) { toast(T('Dealing the cards…')); await new Promise((r) => setTimeout(r, 60)); }
     const lv = Weekly.level(key, step);
-    if (!lv) return toast('No weekly trip right now. Try again later.');
+    if (!lv) return toast(T('No weekly trip right now. Try again later.'));
     return this.start(lv);
   },
   startDaily() {
     const lv = Daily.level();
-    if (!lv) return toast('No daily puzzle today. Try again later.');
+    if (!lv) return toast(T('No daily puzzle today. Try again later.'));
     return this.start(lv);
   },
 
   title() {
     const n = this.level.n;
-    const sl = this.slips ? ` · ${this.slips} slip${this.slips > 1 ? 's' : ''}` : '';
-    if (this.isDaily()) { $('lvTitle').innerHTML = `Daily puzzle<small>${prettyDay(this.level.daily)} · ${this.level.cats.length} categories${sl}</small>`; return; }
-    if (this.isWeekly()) { $('lvTitle').innerHTML = `${this.level.themeName}<small>Weekly trip · ${this.level.step + 1} of ${Weekly.LEVELS} · ${this.level.cats.length} categories${sl}</small>`; return; }
+    const sl = this.slips ? (this.slips > 1 ? T(' · {n} slips', { n: this.slips }) : T(' · 1 slip')) : '';
+    if (this.isDaily()) { $('lvTitle').innerHTML = `${T('Daily puzzle')}<small>${T('{date} · {c} categories', { date: prettyDay(this.level.daily), c: this.level.cats.length })}${sl}</small>`; return; }
+    if (this.isWeekly()) { $('lvTitle').innerHTML = `${this.level.themeName}<small>${T('Weekly trip · {step} of {total} · {c} categories', { step: this.level.step + 1, total: Weekly.LEVELS, c: this.level.cats.length })}${sl}</small>`; return; }
     const ch = chapterOf(n);
-    $('lvTitle').innerHTML = `${ch.name}<small>Level ${n} · ${this.level.cats.length} categories${sl}</small>`;
+    $('lvTitle').innerHTML = `${ch.name}<small>${T('Level {n} · {c} categories', { n, c: this.level.cats.length })}${sl}</small>`;
   },
 
   // ---- layout ----
   layout() {
-    const T = $('table');
-    const W = T.clientWidth, H = T.clientHeight;
+    const tbl = $('table');
+    const W = tbl.clientWidth, H = tbl.clientHeight;
     const pad = 8, gap = 6, nCol = this.level.cols.length;
     // The last limit keeps room in the dock for undo, hint, three fanned cards and the deck on small phones.
     const cw = Math.min(104, Math.floor((W - 2 * pad - (nCol - 1) * gap) / nCol), Math.floor((W - 2 * pad - gap - 36 - 114) / 2));
@@ -612,8 +639,8 @@ const Game = {
     if (E.isCat(card)) {
       el.classList.add('cat');
       const fs = fitFont(cat.name, this.dims.cw - 14, 15.5, 700);
-      el.innerHTML = `<div class="band" style="background:${ink}; --cfs:${fs}px">${cat.name}</div><div class="n">${cat.words.length} words</div>${this.dims.ch >= 104 ? `<div class="mark" style="color:${ink}"></div>` : ''}`;
-      el.dataset.label = `Category card: ${cat.name}, ${cat.words.length} words`;
+      el.innerHTML = `<div class="band" style="background:${ink}; --cfs:${fs}px">${cat.name}</div><div class="n">${T('{n} words', { n: cat.words.length })}</div>${this.dims.ch >= 104 ? `<div class="mark" style="color:${ink}"></div>` : ''}`;
+      el.dataset.label = T('Category card: {name}, {n} words', { name: cat.name, n: cat.words.length });
     } else {
       const word = cat.words[+card.split('.')[1]];
       const fw = fitWord(word, this.dims.cw - 14, 20);
@@ -633,9 +660,9 @@ const Game = {
   place(el, x, y, z) { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.zIndex = z; el.style.width = this.dims.cw + 'px'; el.style.height = this.dims.ch + 'px'; },
 
   render(first) {
-    const T = $('table'), d = this.dims, st = this.st;
+    const tbl = $('table'), d = this.dims, st = this.st;
     // static furniture
-    T.querySelectorAll('.slot,.tray,.deckbtn,.tool').forEach((n) => n.remove());
+    tbl.querySelectorAll('.slot,.tray,.deckbtn,.tool').forEach((n) => n.remove());
     st.trays.forEach((t, i) => {
       const r = this.trayRect(i);
       const box = document.createElement('div');
@@ -645,25 +672,25 @@ const Game = {
       box.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.tapTarget({ tray: i }); });
       if (!t) {
         box.className = 'slot' + (i >= this.level.trays ? ' extra' : '');
-        box.textContent = this.level.n <= 3 ? 'Category card goes here' : '';
-        box.setAttribute('aria-label', 'Empty tray. Place a category card here.');
+        box.textContent = this.level.n <= 3 ? T('Category card goes here') : '';
+        box.setAttribute('aria-label', T('Empty tray. Place a category card here.'));
       } else {
         const cat = this.level.cats[t.c], ink = INKS[t.c % INKS.length];
         box.className = 'tray' + (i >= this.level.trays ? ' extra' : '');
-        box.setAttribute('aria-label', `Tray ${cat.name}: ${t.n} of ${cat.words.length} filed${t.last ? ', last ' + t.last : ''}`);
+        box.setAttribute('aria-label', T('Tray {name}: {n} of {total} filed', { name: cat.name, n: t.n, total: cat.words.length }) + (t.last ? ', ' + t.last : ''));
         box.innerHTML = `<div class="band" style="background:${ink}; font-size:${fitFont(cat.name, r.w - 12, 15, 700) * (Save.get().settings.xl ? 1.14 : 1)}px">${cat.name}</div><div class="count">${t.n} / ${cat.words.length}</div><div class="last">${t.last || ''}</div>`;
       }
-      T.appendChild(box);
+      tbl.appendChild(box);
     });
     st.cols.forEach((col, i) => {
       if (col.length) return;
       const s = document.createElement('div');
       s.className = 'slot col'; s.dataset.col = i;
-      s.setAttribute('role', 'button'); s.setAttribute('aria-label', 'Empty pile. Only a category card can start it.');
+      s.setAttribute('role', 'button'); s.setAttribute('aria-label', T('Empty pile. Only a category card can start it.'));
       s.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.tapTarget({ col: i }); });
       Object.assign(s.style, { left: this.colX(i) + 'px', top: d.colY + 'px', width: d.cw + 'px', height: d.ch + 'px' });
-      s.textContent = this.level.n <= 4 ? 'Only a category card starts a pile' : '';
-      T.appendChild(s);
+      s.textContent = this.level.n <= 4 ? T('Only a category card starts a pile') : '';
+      tbl.appendChild(s);
     });
     // dock: undo, hint | waste, deck
     // Three-pile levels are narrow: the dock uses the full width there, or the drawn cards would cover Hint.
@@ -674,12 +701,12 @@ const Game = {
     Object.assign(deck.style, { left: deckX + 'px', top: d.dockY + 'px', width: d.cw + 'px', height: d.ch + 'px' });
     deck.textContent = st.deck.length ? st.deck.length : '↻';
     deck.setAttribute('role', 'button');
-    deck.setAttribute('aria-label', st.deck.length ? `Deck, ${st.deck.length} cards. Draw.` : 'Deck empty. Turn the drawn cards over.');
+    deck.setAttribute('aria-label', st.deck.length ? T('Deck, {n} cards. Draw.', { n: st.deck.length }) : T('Deck empty. Turn the drawn cards over.'));
     deck.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.deselect(); this.draw(); });
-    T.appendChild(deck);
+    tbl.appendChild(deck);
     const tools = [
-      { id: 'undo', label: 'Undo', svg: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>', on: this.hist.length > 0, fn: () => this.undo() },
-      { id: 'hint', label: 'Hint', svg: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>', on: true, fn: () => this.hint(), ad: this.helpCostsAd() },
+      { id: 'undo', label: T('Undo'), svg: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>', on: this.hist.length > 0, fn: () => this.undo() },
+      { id: 'hint', label: T('Hint'), svg: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>', on: true, fn: () => this.hint(), ad: this.helpCostsAd() },
     ];
     const fanLeft = deckX - d.gap - d.cw - 2 * 18;
     const tw = Math.max(48, Math.min(64, Math.floor((fanLeft - dockX - 22) / 2)));
@@ -687,9 +714,10 @@ const Game = {
       const b = document.createElement('button');
       b.className = 'tool'; b.disabled = !t.on;
       Object.assign(b.style, { left: dockX + k * (tw + 10) + 'px', top: d.dockY + (d.ch - tw - 14) / 2 + 'px', width: tw + 'px', height: tw + 14 + 'px' });
-      b.innerHTML = `<svg viewBox="0 0 24 24">${t.svg}</svg>${t.label}${t.ad ? '<span class="ad">AD</span>' : ''}`;
+      b.style.fontSize = t.label.length > 6 ? 'calc(11px * var(--fs))' : ''; // Deshacer
+      b.innerHTML = `<svg viewBox="0 0 24 24">${t.svg}</svg>${t.label}${t.ad ? `<span class="ad">${T('AD')}</span>` : ''}`;
       b.addEventListener('click', t.fn);
-      T.appendChild(b);
+      tbl.appendChild(b);
     });
     // cards
     const live = new Set();
@@ -701,7 +729,7 @@ const Game = {
         const wasDown = el.classList.contains('down');
         const isDown = k < st.down[i];
         el.classList.remove('dealing'); el.classList.toggle('down', isDown);
-        if (isDown) el.setAttribute('aria-label', 'Face-down card'); else el.setAttribute('aria-label', el.dataset.label);
+        if (isDown) el.setAttribute('aria-label', T('Face-down card')); else el.setAttribute('aria-label', el.dataset.label);
         if (wasDown && !isDown && !first) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
         this.place(el, this.colX(i), ys[k], 10 + k);
       });
@@ -720,7 +748,7 @@ const Game = {
     });
     st.deck.forEach((card) => {
       const el = this.cardEl(card); live.add(card);
-      el.classList.add('down'); el.style.visibility = 'hidden'; el.setAttribute('aria-label', 'Face-down card');
+      el.classList.add('down'); el.style.visibility = 'hidden'; el.setAttribute('aria-label', T('Face-down card'));
       this.place(el, deckX, d.dockY, 1);
     });
     for (const [card, el] of this.els) {
@@ -896,7 +924,7 @@ const Game = {
     return '';
   },
   nope(cards, why) {
-    if (why) { this.render(); toast(why); if (this.level) this.coach(); }
+    if (why) { this.render(); toast(T(why)); if (this.level) this.coach(); }
     for (const c of cards) { const el = this.els.get(c); if (!el) continue; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
     Sound.play('nope'); haptic('error');
   },
@@ -959,7 +987,7 @@ const Game = {
     if (this.busy) return;
     this.clearHint();
     const lv = this.level;
-    if (this.helpCostsAd()) { const r = await Native.rewarded('hint'); if (!r.ok) return toast('No hint this time'); }
+    if (this.helpCostsAd()) { const r = await Native.rewarded('hint'); if (!r.ok) return toast(T('No hint this time')); }
     if (this.level !== lv) return; // left the level while the ad played
     this.hints++; track('hint', { level: this.level.n });
     const lvl = { ...this.level, trays: this.st.trays.length };
@@ -977,7 +1005,7 @@ const Game = {
         const back = this.hist.length - k;
         this.st = this.hist[k]; this.hist.length = k;
         this.render();
-        toast(`Went back ${back} move${back > 1 ? 's' : ''} to where it can still be won.`);
+        toast(back > 1 ? T('Went back {n} moves to where it can still be won.', { n: back }) : T('Went back 1 move to where it can still be won.'));
         if (withHint && rr.path.length) this.showHint(E.realMoves(this.st, rr.path[0])[0]);
         this.rewinds++; track('rewind', { level: this.level.n, back });
         return;
@@ -986,13 +1014,13 @@ const Game = {
     this.restart();
   },
   showHint(m, targetOnly) {
-    const T = $('table');
-    if (m[0] === 'draw') { const d = T.querySelector('.deckbtn'); if (d) { d.classList.add('hint'); this.hintEls.push(d); } return; }
+    const tbl = $('table');
+    if (m[0] === 'draw') { const d = tbl.querySelector('.deckbtn'); if (d) { d.classList.add('hint'); this.hintEls.push(d); } return; }
     if (!targetOnly) for (const c of this.runCards(m[0])) { const el = this.els.get(c); el.classList.add('hint'); this.hintEls.push(el); }
     if (m[1] === 'T') {
       const c = E.catOf(this.runCards(m[0])[0]);
       let t = this.st.trays.findIndex((x) => x && x.c === c); if (t < 0) t = this.st.trays.findIndex((x) => !x);
-      const box = T.querySelector(`[data-tray="${t}"]`); if (box) { box.classList.add('hint'); this.hintEls.push(box); }
+      const box = tbl.querySelector(`[data-tray="${t}"]`); if (box) { box.classList.add('hint'); this.hintEls.push(box); }
     } else {
       const col = this.st.cols[m[1]];
       if (col.length) { const el = this.els.get(col[col.length - 1]); el.classList.add('hint'); this.hintEls.push(el); }
@@ -1001,7 +1029,7 @@ const Game = {
   clearHint() { for (const el of this.hintEls) el.classList.remove('hint'); this.hintEls = []; },
   stuck() {
     if (E.hasPlay(this.st) || E.isWon(this.st)) return;
-    $('stuckTrayAd').textContent = freeHelp() || !this.adsOn() ? '' : '(watch an ad)';
+    $('stuckTrayAd').textContent = freeHelp() || !this.adsOn() ? '' : T('(watch an ad)');
     // offer an extra tray only if it would actually unblock something
     const t = E.clone(this.st); t.trays.push(null);
     $('stuckTray').hidden = this.extra >= 1 || !E.hasPlay(t);
@@ -1021,8 +1049,8 @@ const Game = {
 
   // ---- tutorial coach (levels 1-3) ----
   coach() {
-    const T = $('table');
-    let box = T.querySelector('.coach');
+    const tbl = $('table');
+    let box = tbl.querySelector('.coach');
     const n = this.level.n, st = this.st, sv = Save.get();
     let text = '';
     if (n === 1) {
@@ -1043,8 +1071,8 @@ const Game = {
       else { sv.seen.undo = 1; Save.write(); }
     }
     if (!text) { if (box) box.remove(); return; }
-    if (!box) { box = document.createElement('div'); box.className = 'coach'; T.appendChild(box); }
-    box.innerHTML = text;
+    if (!box) { box = document.createElement('div'); box.className = 'coach'; tbl.appendChild(box); }
+    box.innerHTML = T(text);
     box.style.top = this.dims.dockY - 78 + 'px';
     if (n === 1 && !this.hintEls.length) {
       const lvl = { ...this.level, trays: st.trays.length };
@@ -1076,17 +1104,17 @@ const Game = {
     const ch = chapterOf(n);
     const idx = (n - 1) % 10;
     const got = PACK.levels.filter((l) => l.chapter === ch.id && sv.done[l.n]).length;
-    $('winTitle').textContent = ['Lovely!', 'Well sorted!', 'Splendid!', 'Neatly done!', 'Bravo!'][n % 5]; replay($('winTitle'));
+    $('winTitle').textContent = T(['Lovely!', 'Well sorted!', 'Splendid!', 'Neatly done!', 'Bravo!'][n % 5]); replay($('winTitle'));
     $('winCard').innerHTML = Postcards.svg(ch.id, PACK.levels.filter((l) => l.chapter === ch.id).map((l) => !!sv.done[l.n]), firstTime ? got - 1 : -1) +
-      `<div class="cap"><b>${ch.name}</b><span>${got} of 10 stamps</span></div>` +
-      `<div class="postmark t${tier}" aria-hidden="true"><b>${n}</b><small>${['SORTED', 'SILVER', 'GOLD'][tier]}</small></div>`;
+      `<div class="cap"><b>${ch.name}</b><span>${T('{n} of 10 stamps', { n: got })}</span></div>` +
+      `<div class="postmark t${tier}" aria-hidden="true"><b>${n}</b><small>${T(['SORTED', 'SILVER', 'GOLD'][tier])}</small></div>`;
     setTimeout(() => Sound.play('stamp'), 520);
-    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips. Fewer than 3 earns silver.`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}. No slips earns gold.`, 'Gold stamp · no slips!'][tier];
+    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [T('Plain stamp · {n} slips. Fewer than 3 earns silver.', { n: this.slips }), this.slips > 1 ? T('Silver stamp · {n} slips. No slips earns gold.', { n: this.slips }) : T('Silver stamp · 1 slip. No slips earns gold.'), T('Gold stamp · no slips!')][tier];
     const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
-    $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
+    $('tricky').innerHTML = tricks.length ? T('Tricky ones: ') + tricks.join(' · ') : '';
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
     $('shareBtn').hidden = true; $('remindBtn').hidden = true;
-    $('nextBtn').textContent = n >= PACK.levels.length ? 'Back to trips' : got === 10 && firstTime && idx === 9 ? 'Next trip' : 'Next level';
+    $('nextBtn').textContent = T(n >= PACK.levels.length ? 'Back to trips' : got === 10 && firstTime && idx === 9 ? 'Next trip' : 'Next level');
     if (n === 6 && !sv.reviewAsked) { sv.reviewAsked = true; Save.write(); Native.post('requestReview'); }
     sheet('winBg', true);
   },
@@ -1101,13 +1129,13 @@ const Game = {
     track('level_win', { level: 'daily', day: key, slips: this.slips, streak: k, hints: this.hints, rewinds: this.rewinds, stamp: ['plain', 'silver', 'gold'][tier],
       secs: Math.round((Date.now() - this.t0) / 1000), _value: Math.round((Date.now() - this.t0) / 1000) });
     Sound.play('win'); haptic('win');
-    $('winTitle').textContent = 'Daily puzzle solved!'; replay($('winTitle'));
+    $('winTitle').textContent = T('Daily puzzle solved!'); replay($('winTitle'));
     $('winCard').innerHTML = dailyCard(sv, k);
-    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}`, 'Gold stamp · no slips!'][tier];
+    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [T('Plain stamp · {n} slips', { n: this.slips }), this.slips > 1 ? T('Silver stamp · {n} slips', { n: this.slips }) : T('Silver stamp · 1 slip'), T('Gold stamp · no slips!')][tier];
     const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
-    $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
+    $('tricky').innerHTML = tricks.length ? T('Tricky ones: ') + tricks.join(' · ') : '';
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
-    $('nextBtn').textContent = 'Continue the trips';
+    $('nextBtn').textContent = T('Continue the trips');
     $('shareBtn').hidden = false; this.shareText = dailyShareText(sv, key, tier, this.slips, k);
     $('remindBtn').hidden = !!(sv.settings.remind || sv.seen.remindOffer); if (!sv.seen.remindOffer) { sv.seen.remindOffer = 1; Save.write(); }
     Reminder.sync();
@@ -1127,17 +1155,17 @@ const Game = {
       secs: Math.round((Date.now() - this.t0) / 1000), _value: Math.round((Date.now() - this.t0) / 1000) });
     if (all && first) track('weekly_done', { day: key, theme: this.level.theme });
     Sound.play('win'); haptic('win');
-    $('winTitle').textContent = all ? `${this.level.themeName}: trip done!` : `${this.level.themeName}: ${got.filter((t) => t != null).length} of ${Weekly.LEVELS}`; replay($('winTitle'));
+    $('winTitle').textContent = all ? T('{theme}: trip done!', { theme: this.level.themeName }) : T('{theme}: {n} of {total}', { theme: this.level.themeName, n: got.filter((t) => t != null).length, total: Weekly.LEVELS }); replay($('winTitle'));
     const trips = Object.values(sv.weekly).filter((a) => Array.isArray(a) && a.every((t) => t != null)).length;
-    $('winCard').innerHTML = `<div class="dweek" style="grid-template-columns:repeat(${Weekly.LEVELS},1fr)">${got.map((t, i) => `<div class="dday${i === step ? ' today' : ''}"><span>Level ${i + 1}</span><i class="tier ${t == null ? 'none' : 't' + t}"></i></div>`).join('')}</div><div class="cap"><b>${all ? `${trips} weekly trip${trips === 1 ? '' : 's'} stamped` : 'New theme every Monday'}</b><span>${all ? 'New theme Monday' : `${Weekly.LEVELS - got.filter((t) => t != null).length} to go`}</span></div>`;
-    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}`, 'Gold stamp · no slips!'][tier];
+    $('winCard').innerHTML = `<div class="dweek" style="grid-template-columns:repeat(${Weekly.LEVELS},1fr)">${got.map((t, i) => `<div class="dday${i === step ? ' today' : ''}"><span>${T('Level {n}', { n: i + 1 })}</span><i class="tier ${t == null ? 'none' : 't' + t}"></i></div>`).join('')}</div><div class="cap"><b>${all ? T(trips === 1 ? '{n} weekly trip stamped' : '{n} weekly trips stamped', { n: trips }) : T('New theme every Monday')}</b><span>${all ? T('New theme Monday') : T('{n} to go', { n: Weekly.LEVELS - got.filter((t) => t != null).length })}</span></div>`;
+    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [T('Plain stamp · {n} slips', { n: this.slips }), this.slips > 1 ? T('Silver stamp · {n} slips', { n: this.slips }) : T('Silver stamp · 1 slip'), T('Gold stamp · no slips!')][tier];
     const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
-    $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
+    $('tricky').innerHTML = tricks.length ? T('Tricky ones: ') + tricks.join(' · ') : '';
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
     $('shareBtn').hidden = !all; $('remindBtn').hidden = true;
-    if (all) this.shareText = `Kindred weekly trip: ${this.level.themeName}\n${got.map((t) => ['\uD83D\uDFEB', '\u26AA', '\uD83D\uDFE1'][t]).join('')} \u00B7 ${got.filter((t) => t === 2).length} of ${Weekly.LEVELS} gold\nhttps://apps.apple.com/app/id6847948185`;
+    if (all) this.shareText = `${T('Kindred weekly trip: {theme}', { theme: this.level.themeName })}\n${got.map((t) => ['\uD83D\uDFEB', '\u26AA', '\uD83D\uDFE1'][t]).join('')} \u00B7 ${T('{n} of {total} gold', { n: got.filter((t) => t === 2).length, total: Weekly.LEVELS })}\nhttps://apps.apple.com/app/id6847948185`;
     this.nextWeekly = this.weeklyStep(sv, key);
-    $('nextBtn').textContent = this.nextWeekly != null ? 'Next weekly level' : 'Continue the trips';
+    $('nextBtn').textContent = T(this.nextWeekly != null ? 'Next weekly level' : 'Continue the trips');
     sheet('winBg', true);
   },
   async next() {
@@ -1164,21 +1192,21 @@ const Game = {
 // ==== daily puzzle ===========================================================================
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-function prettyDay(key) { const [y, m, d] = key.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; }
+function prettyDay(key) { const [y, m, d] = key.split('-').map(Number); return I18n.lang() === 'es' ? `${d} de ${I18n.months()[m - 1]}` : `${d} ${MONTHS[m - 1]}`; }
 // the last 7 days, each with its stamp (or an empty circle), and the streak
 // Wordle-style result to share: no spoilers, just the stamp, slips, streak and the last 7 days.
 function dailyShareText(sv, key, tier, slips, k) {
   const dot = (t) => (t == null ? '\u25AB\uFE0F' : ['\uD83D\uDFEB', '\u26AA', '\uD83D\uDFE1'][t]); // none, plain, silver, gold
   const today = new Date(), days = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i); days.push(dot((sv.daily || {})[Daily.dayKey(d)])); }
-  const stamp = ['Plain', 'Silver', 'Gold'][tier] + ' stamp';
-  return `Kindred daily, ${prettyDay(key)}\n${stamp} \u00B7 ${slips} slip${slips === 1 ? '' : 's'}${k >= 2 ? ` \u00B7 ${k}-day streak` : ''}\n${days.join('')}\nhttps://apps.apple.com/app/id6847948185`;
+  const stamp = T(['Plain stamp', 'Silver stamp', 'Gold stamp'][tier]);
+  return `${T('Kindred daily, {date}', { date: prettyDay(key) })}\n${stamp} \u00B7 ${slips === 1 ? T('1 slip') : T('{n} slips', { n: slips })}${k >= 2 ? ` \u00B7 ${T('{k}-day streak', { k })}` : ''}\n${days.join('')}\nhttps://apps.apple.com/app/id6847948185`;
 }
 function shareResult(text) {
   track(Game.isWeekly() ? 'weekly_share' : 'daily_share', {});
   if (Native.has) return Native.post('share', { text });
   if (navigator.share) return navigator.share({ text }).catch(() => {});
-  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard'), () => toast(text));
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(T('Copied to clipboard')), () => toast(text));
   else toast(text);
 }
 // ==== daily reminder ===========================================================================
@@ -1198,7 +1226,7 @@ const Reminder = {
       if (at <= now || daily[key] != null) continue;
       // the streak still alive on that morning if every day before it gets solved
       const run = i === 0 ? k : Daily.streak([...Object.keys(daily), ...Array.from({ length: i }, (_, j) => Daily.dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + j)))], Daily.dayKey(new Date(at.getFullYear(), at.getMonth(), at.getDate() - 1)));
-      const body = run >= 2 ? `Keep your ${run}-day streak going. Today's puzzle is waiting.` : "Today's daily puzzle is ready. A few minutes, one stamp.";
+      const body = run >= 2 ? T("Keep your {k}-day streak going. Today's puzzle is waiting.", { k: run }) : T("Today's daily puzzle is ready. A few minutes, one stamp.");
       out.push({ at: Math.floor(at.getTime() / 1000), title: 'Kindred', body });
     }
     return out;
@@ -1218,10 +1246,10 @@ function dailyCard(sv, k) {
   for (let i = 6; i >= 0; i--) {
     const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
     const key = Daily.dayKey(d), t = (sv.daily || {})[key];
-    cells.push(`<div class="dday${i === 0 ? ' today' : ''}"><span>${DOW[d.getDay()]}</span><i class="tier ${t == null ? 'none' : 't' + t}"></i><span>${d.getDate()}</span></div>`);
+    cells.push(`<div class="dday${i === 0 ? ' today' : ''}"><span>${(I18n.dow() || DOW)[d.getDay()]}</span><i class="tier ${t == null ? 'none' : 't' + t}"></i><span>${d.getDate()}</span></div>`);
   }
-  const msg = k >= 2 ? `${k}-day streak` : k === 1 ? 'Streak started' : 'Solve today to start a streak';
-  return `<div class="dweek">${cells.join('')}</div><div class="cap"><b>${msg}</b><span>A new puzzle every day</span></div>`;
+  const msg = k >= 2 ? T('{k}-day streak', { k }) : T(k === 1 ? 'Streak started' : 'Solve today to start a streak');
+  return `<div class="dweek">${cells.join('')}</div><div class="cap"><b>${msg}</b><span>${T('A new puzzle every day')}</span></div>`;
 }
 
 // ==== title, trips, settings =====================================================================
@@ -1232,25 +1260,25 @@ function renderTitle() {
   const dk = Daily.dayKey(), dd = (sv.daily || {})[dk], k = Daily.streak(Object.keys(sv.daily || {}), dk);
   const dailyOpen = sv.unlocked > DAILY_FROM || isDev() || isWeb();
   $('dailyBtn').disabled = !dailyOpen;
-  if (!dailyOpen) $('dailySub').textContent = `Unlocks after level ${DAILY_FROM}`;
-  else $('dailySub').textContent = dd != null ? `Solved${k >= 2 ? ` · ${k}-day streak` : ' today'}` : k >= 1 ? `Keep your ${k}-day streak` : `${prettyDay(dk)}`;
+  if (!dailyOpen) $('dailySub').textContent = T('Unlocks after level {n}', { n: DAILY_FROM });
+  else $('dailySub').textContent = dd != null ? (k >= 2 ? T('Solved · {k}-day streak', { k }) : T('Solved today')) : k >= 1 ? T('Keep your {k}-day streak', { k }) : `${prettyDay(dk)}`;
   $('weeklyBtn').disabled = !dailyOpen;
-  if (!dailyOpen) $('weeklySub').textContent = `Unlocks after level ${DAILY_FROM}`;
+  if (!dailyOpen) $('weeklySub').textContent = T('Unlocks after level {n}', { n: DAILY_FROM });
   else {
     const wk = Weekly.weekKey(), step = Game.weeklyStep(sv, wk), th = Weekly.themeFor(wk);
-    $('weeklySub').textContent = step == null ? `${th.name}: done! New trip Monday` : `${th.name} · ${step} of ${Weekly.LEVELS}`;
+    $('weeklySub').textContent = step == null ? T('{theme}: done! New trip Monday', { theme: th.name }) : T('{theme} · {step} of {total}', { theme: th.name, step, total: Weekly.LEVELS });
   }
-  $('playSub').textContent = allDone ? 'Every trip finished. More on the way!' : `${chapterOf(n).name} · Level ${n}`;
+  $('playSub').textContent = allDone ? T('Every trip finished. More on the way!') : T('{chapter} · Level {n}', { chapter: chapterOf(n).name, n });
   const fan = $('fan');
   if (!fan.childElementCount) {
-    const words = [['Birds', 0], ['owl', -1], ['wren', -1], ['robin', -1]];
+    const words = I18n.lang() === 'es' ? [['Aves', 0], ['búho', -1], ['garza', -1], ['cisne', -1]] : [['Birds', 0], ['owl', -1], ['wren', -1], ['robin', -1]];
     const rot = [-14, -5, 5, 14], dx = [-75, -25, 25, 75];
     words.forEach(([w, cat], k) => {
       const el = document.createElement('div');
       el.className = 'card' + (cat === 0 ? ' cat' : '');
       el.style.transform = `translateX(${dx[k]}px) rotate(${rot[k]}deg)`; el.style.transition = 'none'; el.style.cursor = 'default';
       el.style.animationDelay = `${-k * 0.45}s`; el.setAttribute('aria-hidden', 'true');
-      el.innerHTML = cat === 0 ? `<div class="band" style="background:${INKS[0]}">${w}</div><div class="n">3 words</div>` : `<div class="w">${w}</div>`;
+      el.innerHTML = cat === 0 ? `<div class="band" style="background:${INKS[0]}">${w}</div><div class="n">${T('3 words')}</div>` : `<div class="w">${w}</div>`;
       fan.appendChild(el);
     });
   }
@@ -1265,7 +1293,7 @@ function renderTrips() {
   const weeks = Object.values(sv.weekly || {}).filter((a) => Array.isArray(a) && a.every((t) => t != null)).length;
   if (done) {
     const st = document.createElement('div'); st.className = 'stats';
-    st.innerHTML = [[done, 'levels done'], [gold, 'gold stamps'], [best, 'best daily streak'], [weeks, 'weekly trips']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+    st.innerHTML = [[done, 'levels done'], [gold, 'gold stamps'], [best, 'best daily streak'], [weeks, 'weekly trips']].map(([v, l]) => `<div><b>${v}</b><span>${T(l)}</span></div>`).join('');
     list.appendChild(st);
   }
   PACK.chapters.forEach((ch) => {
@@ -1275,16 +1303,17 @@ function renderTrips() {
     const div = document.createElement('div');
     div.className = 'trip' + (open ? '' : ' locked');
     div.innerHTML = Postcards.svg(ch.id, lv.map((l) => !!sv.done[l.n]), -1, !open) +
-      `<div class="meta"><b>${ch.name}</b><span>${open ? got + ' / 10' : isWeb() && lv[0].n > WEB_FREE ? 'In the app' : 'Locked'}</span></div>` +
+      `<div class="meta"><b>${ch.name}</b><span>${open ? got + ' / 10' : T(isWeb() && lv[0].n > WEB_FREE ? 'In the app' : 'Locked')}</span></div>` +
       (open ? `<div class="levels">${lv.map((l) => `<button class="lv ${sv.done[l.n] ? 'done g' + ((sv.stamps || {})[l.n] ?? 0) : l.n === sv.unlocked ? 'next' : ''}" data-n="${l.n}" ${l.n > sv.unlocked && !isDev() ? 'disabled' : ''}>${l.n}</button>`).join('')}</div>` : '');
     list.appendChild(div);
   });
   list.querySelectorAll('.lv').forEach((b) => b.addEventListener('click', () => Game.start(+b.dataset.n)));
 }
-const fmtHour = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? 'AM' : 'PM'}`;
+const fmtHour = (h) => (I18n.lang() === 'en' ? `${((h + 11) % 12) + 1} ${h < 12 ? 'AM' : 'PM'}` : `${h}:00`);
 function syncSettings() {
   const sv = Save.get();
-  $('remindSub').textContent = sv.settings.remind ? `Around ${fmtHour(sv.settings.remindHour)}, only if you haven't played it yet.` : "One note a day, only if you haven't played it yet.";
+  $('remindSub').textContent = sv.settings.remind ? T("Around {time}, only if you haven't played it yet.", { time: fmtHour(sv.settings.remindHour) }) : T("One note a day, only if you haven't played it yet.");
+  $('langBtn').textContent = langLabel(sv.settings.lang || 'auto');
   document.querySelectorAll('[data-set]').forEach((b) => { const on = !!sv.settings[b.dataset.set]; b.classList.toggle('on', on); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); });
   document.body.classList.toggle('xl', !!sv.settings.xl);
   $('noadsRow').hidden = sv.noads;
@@ -1292,6 +1321,16 @@ function syncSettings() {
   Sound.enabled = sv.settings.sound;
 }
 
+// Language: Automatic (the phone's), English, Español. The level pack and decks load per language, so it reloads.
+const LANG_ORDER = ['auto', 'en', 'es'];
+function langLabel(v) { return v === 'auto' ? `${T('Automatic')} (${I18n.LANGS[I18n.lang()]})` : I18n.LANGS[v]; }
+$('langBtn').addEventListener('click', () => {
+  const sv = Save.get(), cur = sv.settings.lang || 'auto';
+  sv.settings.lang = LANG_ORDER[(LANG_ORDER.indexOf(cur) + 1) % LANG_ORDER.length];
+  Save.write(); $('langBtn').textContent = langLabel(sv.settings.lang);
+  track('language', { lang: sv.settings.lang });
+  setTimeout(() => location.reload(), 350); // give the native save a moment to land
+});
 document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => {
   const sv = Save.get();
   if (b.dataset.set === 'remind') return sv.settings.remind ? Reminder.disable() : Reminder.enable();
@@ -1312,7 +1351,7 @@ $('buyNoads').addEventListener('click', () => { if (Native.has) Native.post('pur
 $('appClose').addEventListener('click', () => sheet('appBg', false));
 $('appGo').addEventListener('click', () => track('web_app_click', {}));
 if (isWeb()) { $('webApp').hidden = false; for (const id of ['noadsRow', 'remindRow', 'restoreBtn']) $(id).style.display = 'none'; }
-$('restoreBtn').addEventListener('click', () => { if (Native.has) Native.post('restore'); else toast('Nothing to restore'); });
+$('restoreBtn').addEventListener('click', () => { if (Native.has) Native.post('restore'); else toast(T('Nothing to restore')); });
 $('adPrivacyBtn').addEventListener('click', () => Native.post('privacyChoices'));
 document.querySelectorAll('[data-link]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
@@ -1329,12 +1368,12 @@ $('stuckUndo').addEventListener('click', () => { sheet('stuckBg', false); Game.r
 $('stuckTray').addEventListener('click', () => { sheet('stuckBg', false); Game.extraTray(); });
 $('stuckRestart').addEventListener('click', () => { sheet('stuckBg', false); Game.restart(); });
 window.addEventListener('resize', () => { if (Game.level && $('game').classList.contains('show')) {
-  const T = $('table'); if (Game.dims && Game.dims.W === T.clientWidth && Game.dims.H === T.clientHeight) return; // same size: nothing to redo (keeps the deal-in animation)
+  const tbl = $('table'); if (Game.dims && Game.dims.W === tbl.clientWidth && Game.dims.H === tbl.clientHeight) return; // same size: nothing to redo (keeps the deal-in animation)
   Game.layout(); for (const el of Game.els.values()) { el.style.transition = 'none'; } Game.render(); requestAnimationFrame(() => { for (const el of Game.els.values()) el.style.transition = ''; }); } });
 // Also re-measure when the board changes size without a window resize: on a fresh install in the iOS app
 // the first level is laid out before the web view has its final size, which left Undo, Hint and the deck
 // below the bottom of the screen.
-if (window.ResizeObserver) { let lastW = 0, lastH = 0; new ResizeObserver(() => { const T = $('table'); if (T.clientWidth === lastW && T.clientHeight === lastH) return; lastW = T.clientWidth; lastH = T.clientHeight; window.dispatchEvent(new Event('resize')); }).observe($('table')); }
+if (window.ResizeObserver) { let lastW = 0, lastH = 0; new ResizeObserver(() => { const tbl = $('table'); if (tbl.clientWidth === lastW && tbl.clientHeight === lastH) return; lastW = tbl.clientWidth; lastH = tbl.clientHeight; window.dispatchEvent(new Event('resize')); }).observe($('table')); }
 $('ver').textContent = window.__KINDRED_VERSION__ ? 'v' + window.__KINDRED_VERSION__ : '';
 
 syncSettings();

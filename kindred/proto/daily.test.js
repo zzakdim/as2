@@ -1,5 +1,7 @@
 // Daily puzzle: same date gives the same winnable level; streaks count right.
 // Run: node kindred/proto/daily.test.js
+// KINDRED_LANG=es runs the same checks on the Spanish decks and weekly themes
+if (process.env.KINDRED_LANG === 'es') { globalThis.WordDecks = require('./decks_es'); globalThis.KINDRED_WEEKLY_THEMES = require('./weekly_es'); }
 const assert = require('assert');
 const E = require('./engine');
 const D = require('./daily');

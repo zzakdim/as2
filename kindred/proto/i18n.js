@@ -52,7 +52,7 @@
     'Silver stamp · {n} slips. No slips earns gold.': 'Sello de plata · {n} fallos. Sin fallos ganas oro.',
     'Gold stamp · no slips!': 'Sello de oro · ¡sin fallos!', 'Plain stamp · {n} slips': 'Sello sencillo · {n} fallos',
     'Silver stamp · 1 slip': 'Sello de plata · 1 fallo', 'Silver stamp · {n} slips': 'Sello de plata · {n} fallos',
-    'Tricky ones: ': 'Las trampas: ', '{n} of 10 stamps': '{n} de 10 sellos',
+    'Tricky ones: ': 'Las trampas: ', 'SORTED': 'HECHO', 'SILVER': 'PLATA', 'GOLD': 'ORO', '{n} of 10 stamps': '{n} de 10 sellos',
     'Next level': 'Siguiente nivel', 'Next trip': 'Siguiente viaje', 'Back to trips': 'Volver a los viajes', 'Home': 'Inicio',
     'Share result': 'Compartir resultado', 'Remind me each day': 'Recuérdamelo cada día', 'Continue the trips': 'Seguir con los viajes',
     'Next weekly level': 'Siguiente nivel semanal', 'Daily puzzle solved!': '¡Reto diario resuelto!',
@@ -103,7 +103,8 @@
   let lang = 'en';
   function detect(pref) {
     if (pref && pref !== 'auto' && LANGS[pref]) return pref;
-    const list = (typeof navigator !== 'undefined' && (navigator.languages || [navigator.language])) || [];
+    const nav = typeof navigator !== 'undefined' ? navigator.languages || [navigator.language] : [];
+    const list = (typeof window !== 'undefined' && Array.isArray(window.__KINDRED_LANGS__) && window.__KINDRED_LANGS__.length ? window.__KINDRED_LANGS__ : nav) || [];
     for (const l of list) { const k = String(l || '').slice(0, 2).toLowerCase(); if (LANGS[k]) return k; }
     return 'en';
   }
@@ -123,5 +124,16 @@
   }
   const api = { T, setLang, translatePage, LANGS, lang: () => lang, months: () => MONTHS[lang], dow: () => DOW[lang], ES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.I18n = api;
+  else {
+    root.I18n = api;
+    // pick the language before the level and deck scripts load: ?lang=es (testing), then the saved
+    // Settings choice, then the phone's languages
+    let pref = 'auto';
+    try {
+      const q = new URLSearchParams(location.search).get('lang');
+      const sv = root.__KINDRED_SAVE__ || JSON.parse(localStorage.getItem('kindred.save.v1') || 'null');
+      pref = q || (sv && sv.settings && sv.settings.lang) || 'auto';
+    } catch (e) {}
+    setLang(pref);
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
