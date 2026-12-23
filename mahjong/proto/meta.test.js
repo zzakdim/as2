@@ -1,0 +1,90 @@
+// node mahjong/proto/meta.test.js — rank, league, challenge, events and badges
+const assert = require('assert');
+const M = require('./meta.js');
+let n = 0; const t = (name, fn) => { fn(); n++; console.log('  ✓ ' + name); };
+
+t('rank climbs with points and never skips a tier', () => {
+  assert.equal(M.rankOf(0).title, 'Newcomer I');
+  assert.equal(M.rankOf(M.RANKS[1].at).title, 'Regular I');
+  assert.equal(M.rankOf(M.RANKS[4].at).name, 'Grandmaster');
+  let last = '';
+  for (let p = 0; p < 4000; p += 7) { const r = M.rankOf(p); assert(r.progress >= 0 && r.progress <= 1, p); assert(r.toNext > 0, p); last = r.title; }
+  assert(/Grandmaster/.test(last));
+});
+t('round points: wins beat losses, big hands beat small, learning tables count half', () => {
+  assert(M.roundPoints({ hk: true, won: true, fan: 5 }) > M.roundPoints({ hk: true, won: true, fan: 1 }));
+  assert.equal(M.roundPoints({ hk: true, dealtIn: true }), 0);
+  assert.equal(M.roundPoints({ hk: false, won: true, fan: 0 }), 5);
+});
+t('backfill credits old progress once', () => {
+  const sv = { played: { 2: 3, 5: 4 }, wins: { 2: 1, 5: 2 } };
+  assert(M.backfill(sv)); const rp = sv.rp; assert(rp > 0); assert(!M.backfill(sv)); assert.equal(sv.rp, rp);
+});
+t('recordRound adds points, stats and league points', () => {
+  const now = Date.parse('2027-01-06T12:00:00Z');
+  const sv = { installSeed: 5 };
+  const r = M.recordRound(sv, { hk: true, won: true, fan: 3, selfDraw: true, items: [['Self-drawn', 1], ['All Runs', 1], ['Dragon set', 1]] }, now);
+  assert.equal(r.pts, 16); assert.equal(sv.rp, 16); assert.equal(sv.league.pts, 16);
+  M.recordRound(sv, { hk: true, dealtIn: true }, now);
+  const S = M.statsView(sv);
+  assert.equal(S.played, 2); assert.equal(S.winRate, 50); assert.equal(S.dealInRate, 50); assert.equal(S.avgFan, 3);
+});
+t('league board is steady, grows through the week, and has 20 players', () => {
+  const sv = { installSeed: 9, name: 'Lin' };
+  const a = Date.parse('2027-01-05T10:00:00Z'), b = Date.parse('2027-01-09T22:00:00Z');
+  const v1 = M.leagueView(sv, a), v2 = M.leagueView(sv, a);
+  assert.deepEqual(v1.board, v2.board); assert.equal(v1.board.length, 20);
+  const sum = (v) => v.board.reduce((x, y) => x + y.pts, 0);
+  assert(sum(M.leagueView(sv, b)) > sum(v1));
+});
+t('a big week moves you up, a played bad week moves you down, a skipped week keeps you', () => {
+  const wk = Date.parse('2027-01-06T12:00:00Z'), next = wk + 7 * M.DAY;
+  const up = { installSeed: 3, league: { week: M.weekKey(wk), tier: 1, pts: 999 } };
+  M.league(up, next); assert.equal(up.league.tier, 2); assert.equal(up.league.last.move, 1); assert.equal(up.league.pts, 0);
+  const down = { installSeed: 3, league: { week: M.weekKey(wk), tier: 2, pts: 1 } };
+  M.league(down, next); assert.equal(down.league.tier, 1);
+  const idle = { installSeed: 3, league: { week: M.weekKey(wk), tier: 2, pts: 0 } };
+  M.league(idle, next); assert.equal(idle.league.tier, 2); assert.equal(idle.league.last, null);
+  const bronze = { installSeed: 3, league: { week: M.weekKey(wk), tier: 0, pts: 1 } };
+  M.league(bronze, next); assert.equal(bronze.league.tier, 0);
+});
+t('weekly challenge rotates and completes once', () => {
+  const a = Date.parse('2027-01-06T12:00:00Z');
+  assert.notEqual(M.challengeFor(a).id, M.challengeFor(a + 7 * M.DAY).id);
+  const c = M.challengeFor(a); const sv = { installSeed: 1 };
+  const winning = { hk: true, won: true, fan: 13, selfDraw: true, concealed: true,
+    items: ['Dragon set', 'All Sets of a Kind', 'Your Flower', 'Concealed Hand', 'All Runs', 'Your Seat Wind', 'Mixed One Suit'].map((x) => [x, 1]) };
+  assert.equal(M.recordRound(sv, winning, a).challenge.id, c.id);
+  assert.equal(M.recordRound(sv, winning, a).challenge, null);
+});
+t('Lunar New Year event window and double Fortune Deal points', () => {
+  assert.equal(M.activeEvent(Date.parse('2027-01-10T00:00:00Z')), null);
+  const ev = M.activeEvent(Date.parse('2027-02-01T00:00:00Z'));
+  assert.equal(ev.kind, 'lny'); assert(ev.before);
+  assert(M.activeEvent(Date.parse('2027-02-20T00:00:00Z')));
+  assert.equal(M.activeEvent(Date.parse('2027-02-21T00:00:00Z')), null);
+  const sv = { installSeed: 1 }; const now = Date.parse('2027-02-07T12:00:00Z');
+  assert.equal(M.recordRound(sv, { hk: true, won: true, fan: 1, daily: true }, now).pts, 24);
+  assert.equal(sv.events.lny2027.wins, 1);
+  assert(M.newBadges(sv).some((b) => b.id === 'lny'));
+});
+t('badges are awarded once', () => {
+  const sv = { wins: { 5: 1 }, unlocked: 5 };
+  const first = M.newBadges(sv).map((b) => b.id);
+  assert(first.includes('first') && first.includes('hk1') && first.includes('ladder'));
+  assert.equal(M.newBadges(sv).length, 0);
+});
+t('every fan lesson has a working quiz, checked by the real scoring', () => {
+  global.MJ = require('./engine.js');
+  const L = require('./lessons.js');
+  const names = ['Self-drawn', 'Concealed Hand', 'All Runs', 'Dragon set', 'Your Seat Wind', 'Round Wind', 'No Flowers', 'Your Flower', 'All Sets of a Kind', 'Mixed One Suit', 'Win on Kong Tile', 'Last Tile', 'Full Flower Set', 'Small Three Dragons', 'Pure One Suit', 'Big Three Dragons', 'Small Four Winds', 'All Terminals', 'All Honors', 'Big Four Winds', 'Thirteen Orphans'];
+  assert.deepEqual(Object.keys(L.LESSONS).sort(), names.slice().sort());
+  for (const [name, l] of Object.entries(L.LESSONS)) {
+    if (!l.hand) { assert((l.opts || l.pick.tiles).length === 3, name); continue; }
+    assert.equal(l.hand.length, 13, name);
+    const q = L.quiz(global.MJ, name, l);
+    assert(q && q.opts.length === 3, name);
+    q.opts.forEach((o, i) => { const has = !!(o.w && o.w.items.some(([x]) => x === name || / Dragon set$/.test(x) && name === 'Dragon set')); assert.equal(has, i === q.right, name + ' choice ' + i); });
+  }
+});
+console.log(n + ' meta tests passed');
