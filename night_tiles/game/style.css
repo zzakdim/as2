@@ -171,3 +171,15 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 #sheet p.sum{font:400 21px/1.2 Slab;text-align:center;padding:4px 0}
 .trio{display:flex;gap:2px}.su{display:flex;flex-direction:column;align-items:center;gap:9px}
 .play.tipped .seats{height:calc(90px + 40px*var(--k))}.play.tipped.lorded .seats{height:calc(76px + 54px*var(--k))}.play.tipped .mid2{gap:calc(1px + 5px*var(--k))}.play.tipped .rack{padding-top:9px}
+/* motion */
+.banner{position:absolute;left:-12px;right:-12px;top:41%;background:var(--red);border:3px solid var(--ink);border-width:3px 0;color:var(--cream);text-align:center;padding:8px 20px 10px;display:flex;flex-direction:column;gap:3px;font-size:18px;line-height:1.15;box-shadow:0 5px 0 rgba(10,26,40,.5)}.banner .big{font-size:37px}.banner.lordy{background:var(--must);color:var(--ink)}
+.puff{position:absolute;width:17px;height:17px;border-radius:50%;background:#8fa6b8}
+.dead{position:relative;width:30px;height:78px;margin:0 auto -4px}.dead i{position:absolute;left:12px;top:30px;width:7px;height:48px;background:#e9c98b;border:1.6px solid var(--ink)}.dead i:before{content:'';position:absolute;left:-3px;top:-8px;width:10px;height:13px;border-radius:5px;background:var(--ink)}.dead .flame{position:absolute;left:0;top:-8px;width:32px;height:42px;opacity:.999}
+.sign .new{font:600 15px/1.1 Osw;background:var(--red);color:var(--cream);border:2px solid var(--ink);padding:0 6px;margin-left:9px;vertical-align:2px}
+#sheet p.last{border-top:2px dashed var(--ink);padding-top:6px}
+/* what a hand gets on top of its sets */
+.plus{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 14px;color:#dfe9f0;font-size:15.5px;line-height:1.2}.plus b{color:#7fd0b0;font-weight:600}
+.saw{--tw:27px;gap:5px}.saw:before{display:none}.banner.miss{background:var(--ink)}
+#sheet .x{background:var(--cream);border-radius:50%}.counting .tip{visibility:hidden}
+.short .tipped:not(.coach) .plus .st{display:none}.short .tipped .plus{font-size:15px;margin-bottom:-6px}
+.short .lorded .plus{margin:-3px 0 -8px}

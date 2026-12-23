@@ -77,7 +77,7 @@ const CHARMS = {
   fortune:  { tier: 2, name: 'Fortune Cup',    cn: '籤筒', text: 'Beat a table with a hand to spare and get a fortune stick.' },
   owl:      { tier: 2, name: 'Night Owl',      cn: '夜貓', text: 'Each table you beat adds 4 fan until the round ends.' },
   gostones: { tier: 2, name: 'Go Stones',      cn: '圍棋', text: '10 more fan when a hand uses exactly two suits.' },
-  stick:    { tier: 2, name: 'Walking Stick',  cn: '手杖', text: '2 extra draws when you call “Ready!”' },
+  stick:    { tier: 2, name: 'Walking Stick',  cn: '手杖', text: '2 extra draws when you call “Ready!”. A miss gives the hand back, once a table.' },
   puppet:   { tier: 2, name: 'Marionette',     cn: '木偶', text: 'Once a table, choose what one guest throws. Tap the guest.' },
   fish:     { tier: 3, name: 'Twin Fish',      cn: '雙魚', text: 'Threes and fours of a kind pay twice.' },
   loom:     { tier: 3, name: 'Silk Loom',      cn: '織機', text: 'Double fan with three runs, triple with four.' },
@@ -132,14 +132,14 @@ const LANDLORDS = {
   short:  { name: 'Tight Cuffs',     text: 'Swap at most 3 tiles at a time.' },
   toll:   { name: 'Penny Pike',      text: 'Every swap also costs a coin.' },
   full:   { name: 'Judge Marrow',    text: 'Only full hands pay.' },
-  nap:    { name: 'Doctor Doze',     text: 'One of your charms sleeps through each hand.' },
+  nap:    { name: 'Doctor Doze',     text: 'One charm sleeps through each hand.' },
   ash:    { name: 'Widow Ash',       text: 'Winds and dragons pay nothing.' },
   ruler:  { name: 'Captain Ruler',   text: 'Runs pay half.' },
   echo:   { name: 'Miss Echo',       text: 'Each pattern pays only once at this table.' },
   soot:   { name: 'Baron Soot',      text: 'Glazes and chop marks do nothing.' },
-  creep:  { name: 'Baroness Creep',  text: 'Rent grows a tenth with every hand you pay.' },
+  creep:  { name: 'Baroness Creep',  text: 'Rent grows 10% with every hand you pay.' },
   frost:  { name: 'Colonel Frost',   text: 'Half your tiles start face down.' },
-  movers: { name: 'The Movers',      text: 'Your charms change places before every hand.' }
+  movers: { name: 'The Movers',      text: 'Charms change places before every hand.' }
 };
 const OWNER = { name: 'The Owner', text: 'Two landlords’ rules at once.' };
 

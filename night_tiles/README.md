@@ -25,3 +25,7 @@ Fonts (SIL Open Font License): Alfa Slab One, Oswald, and a small subset of Noto
 - On the table: `advice` picks the tiles marked ✕, `helping` says what each charm does for the hand (reasons are in `IDLE` in `game/data.js`), and `why` in `game/screens.js` is the line-by-line breakdown.
 - Players "swap" tiles. Guests "throw" them. Keep the two words apart.
 - `tools/builds.js`: how far a bot gets when it commits to one way of building. Rerun it with `tools/charms.js` after changing charms.
+
+## Playtests
+
+2026-12-23, a first-time player (an agent told to know neither mahjong nor Balatro): learned sets, points times fan and charms in three tables, then lost a hand to "Ready!" without knowing a miss pays nothing. So "Ready!" now shows the chances and the cost before the call, each drawn tile stays visible, and a player can give up part way and keep the tea. The line under the score (`extras`) lists what a hand gets on top of its sets, so the labels add up to the total.

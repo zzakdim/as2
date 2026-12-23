@@ -29,7 +29,7 @@ function table(s, sharp, log, plan) {
   let guard = 0; while (s.phase === 'play' && guard++ < 400) {
     if (s.n.ready && !s.n.landed) { Run.readyDraw(s); continue; }
     if (s.n.landed) { log(s, Run.view(s)); Run.pay(s); continue; }
-    const f = Run.fours(s); if (f.length && s.n.laid.length < 4) { Run.layFour(s, f[0][0].k); continue; }
+    const f = Run.fours(s); if (f.length) { Run.layFour(s, f[0][0].k); continue; }
     let v = Run.view(s), did = false;
     for (let i = 0; i < s.n.offers.length && !v.full; i++) { const o = Run.options(s, i, v).filter(q => q.better && !(st === 'quiet' && s.n.cups > 2 && !q.view.full) && !(st === 'threes' && q.type === 'run' && s.n.cups > 4) && !(st === 'pairs' && !q.view.full && v.sets.length < 2)); if (o.length) { Run.grab(s, i, o[0]); did = true; break; } }
     if (did) continue;
