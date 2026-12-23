@@ -146,6 +146,11 @@
       out.push(`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="180"><rect width="140" height="180" fill="#fff"/>${cut}</mask><g mask="url(#${id})">${hairParts.join('')}</g>`);
       if (!fem && rec >= 3) out.push(`<path d="M${cx - 6} ${f(T + 7)} Q${cx + 3} ${f(T + 3)} ${cx + 12} ${f(T + 7)}" stroke="#fff" stroke-width="1.5" opacity=".3" fill="none"/>`);
     }
+    // League bosses wear a small tilted crown.
+    if (o.crown) {
+      const by = cy - R - 2;
+      out.push(`<g transform="rotate(-12 ${cx} ${f(by)})"><path d="M${cx - 13} ${f(by)} L${cx - 15} ${f(by - 12)} L${cx - 6} ${f(by - 5)} L${cx} ${f(by - 15)} L${cx + 6} ${f(by - 5)} L${cx + 15} ${f(by - 12)} L${cx + 13} ${f(by)} Z" fill="#ffd04a" stroke="#a87a00" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${cx}" cy="${f(by - 4)}" r="2.2" fill="#ff6b6b"/><circle cx="${cx - 8}" cy="${f(by - 3)}" r="1.5" fill="#62bdff"/><circle cx="${cx + 8}" cy="${f(by - 3)}" r="1.5" fill="#62bdff"/></g>`);
+    }
     const title = o.title ? `<title>${o.title}</title>` : '';
     return `<svg class="mog" viewBox="0 0 140 180" role="img"${o.title ? '' : ' aria-hidden="true"'}>${title}${out.join('')}</svg>`;
   }

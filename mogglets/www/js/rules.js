@@ -85,13 +85,42 @@
   const ASC_STEP = 0.25;
   const bandAt = (L, asc) => [Math.min(9.5, L.band[0] + (asc || 0) * ASC_STEP), Math.min(9.8, L.band[1] + (asc || 0) * ASC_STEP)];
 
+  // League bosses: once you have a league's wins, its boss stands between you and the next league. Each has one
+  // signature rule. Boss days are open (anyone can step up), have no daily event, and the boss stays until beaten.
+  // rule: nogear = gear can't be used; legday = Clavs and Height count ×2, no focus; curve = your worst look counts ×3,
+  // no focus; angles = your best look counts ×3, no focus; hidden = the focus counts ×3 and isn't shown until the reveal.
+  const BOSSES = [
+    { name: 'Mewcus', title: 'Lord of the Basement', sex: 'm', rule: 'nogear', ruleName: 'Natural only', ruleText: 'Gear is banned. He can smell shoulder pads.', quote: 'I mew 22 hours a day. Lifts are a war crime.' },
+    { name: 'Gymnastacia', title: 'Queen of the Squat Rack', sex: 'f', rule: 'legday', ruleName: 'Leg day', ruleText: 'Clavs (shoulders) and Height count ×2. The judges skip their focus.', quote: 'Never skipped leg day. Never skipped a mog.' },
+    { name: 'Dr. Canthia Tilt', title: 'Tenured Mogger', sex: 'f', rule: 'curve', ruleName: 'Graded on a curve', ruleText: 'Your worst look counts ×3. She reads the whole transcript.', quote: 'Your weakest feature is your final grade.' },
+    { name: 'Lux Ringlight', title: 'The City\'s Main Character', sex: 'm', rule: 'angles', ruleName: 'Good angles', ruleText: 'Your best look counts ×3. Find your light.', quote: 'Everyone has one angle. Most people never find it.' },
+    { name: 'The Hooded Mogger', title: 'Hermit of the Summit', sex: 'm', rule: 'hidden', ruleName: 'Silent judges', ruleText: 'One hidden look counts ×3. Nobody knows which until the reveal.', quote: '...' },
+  ];
+  const BOSS_PRIZE = 2; // a boss pays this many times the league prize
+  // Bosses stand at the top of their league's band, a bit past it.
+  const bossBand = (L, asc) => { const [, hi] = bandAt(L, asc); return [Math.max(2, hi - 0.2), Math.min(9.8, hi + 0.3)]; };
+  // How a boss rule changes the round weights. mineScores: { lookId: my score } for the looks judged.
+  function ruleWeights(rule, ids, mineScores) {
+    if (rule === 'legday') return Object.fromEntries(ids.map((id) => [id, id === 'clav' || id === 'height' ? 2 : 1]));
+    if (rule === 'curve' || rule === 'angles') {
+      const pickId = ids.reduce((best, id) => (best == null || (rule === 'curve' ? mineScores[id] < mineScores[best] : mineScores[id] > mineScores[best]) ? id : best), null);
+      return Object.fromEntries(ids.map((id) => [id, id === pickId ? 3 : 1]));
+    }
+    return null;
+  }
+
   // One round per look. The judges' focus counts double (triple on a Hungover judges day: focusW). bonus: raw points from gear; caught: looks zeroed for fraud.
   // looks: the ids being judged (the ones unlocked so far), defaulting to all of them.
-  function judge(mine, theirs, focus, bonus, caught, looks, focusW) {
-    const rounds = (looks || Genes.ALL).map((id) => Genes.LOOK[id]).map((c) => {
-      const a = caught && caught[c.id] ? 0 : Genes.catScore(mine, c.id, bonus), b = Genes.catScore(theirs, c.id);
+  // rule: a boss rule (see BOSSES); it can replace the focus weights.
+  function judge(mine, theirs, focus, bonus, caught, looks, focusW, rule) {
+    const ids = looks || Genes.ALL;
+    const score = Object.fromEntries(ids.map((id) => [id, caught && caught[id] ? 0 : Genes.catScore(mine, id, bonus)]));
+    const rw = ruleWeights(rule, ids, score);
+    const fw = rule === 'hidden' ? 3 : focusW || 2;
+    const rounds = ids.map((id) => Genes.LOOK[id]).map((c) => {
+      const a = score[c.id], b = Genes.catScore(theirs, c.id);
       const res = a > b + 1e-9 ? 'win' : b > a + 1e-9 ? 'lose' : 'tie';
-      return { cat: c, a, b, w: c.id === focus ? focusW || 2 : 1, res, caught: (caught && caught[c.id]) || null };
+      return { cat: c, a, b, w: rw ? rw[c.id] : c.id === focus ? fw : 1, res, caught: (caught && caught[c.id]) || null };
     });
     const me = rounds.reduce((n, x) => n + (x.res === 'win' ? x.w : 0), 0);
     const them = rounds.reduce((n, x) => n + (x.res === 'lose' ? x.w : 0), 0);
@@ -99,7 +128,7 @@
     return { rounds, me, them, win: me > them || (me === them && mine.aura && !theirs.aura) };
   }
 
-  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;

@@ -16,9 +16,10 @@ function play(seed, maxDays) {
   const sc = (m) => Genes.mogScore(m.ph, looks());
   let nest = [[3.4, 4.2, 'f'], [3.8, 4.6, 'm'], [4.4, 5.2, 'm'], [4.6, 5.4, 'f']].map(([lo, hi, sex]) => mk(Genes.genesInBand(lo, hi, 0, sex, Genes.looksAt(0)), null));
   let aura = START_AURA, league = 0, wins = 0, cap = NEST.start, gearSpent = 0, gigs = 0, gigPay = 0, pickups = 0, landed = 0;
-  const rollFormat = () => { if (LEAGUES[league].boss) return 'open'; let x = r(); for (const f of Rules.FORMATS) if ((x -= f.w) < 0) return f.id; return 'open'; };
+  let boss = false; const rule = () => (boss ? Rules.BOSSES[league].rule : null);
+  const rollFormat = () => { if (LEAGUES[league].boss || boss) return 'open'; let x = r(); for (const f of Rules.FORMATS) if ((x -= f.w) < 0) return f.id; return 'open'; };
   let format = rollFormat();
-  const rivalOf = () => { const L = LEAGUES[league]; const sex = format === 'open' ? (r() < 0.5 ? 'm' : 'f') : format; const [lo, hi] = Rules.bandAt(L, ASC); return Genes.phen(Genes.genesInBand(lo, hi, L.boss ? 1 : 0.05, sex, looks())); };
+  const rivalOf = () => { const L = LEAGUES[league]; if (boss) { const [lo, hi] = Rules.bossBand(L, ASC); return Genes.phen(Genes.genesInBand(lo, hi, 0.05, Rules.BOSSES[league].sex, looks())); } const sex = format === 'open' ? (r() < 0.5 ? 'm' : 'f') : format; const [lo, hi] = Rules.bandAt(L, ASC); return Genes.phen(Genes.genesInBand(lo, hi, L.boss ? 1 : 0.05, sex, looks())); };
   let rival = rivalOf(), focus = pick(looks());
   const eligible = (m) => format === 'open' || m.ph.sex === format;
   const related = (a, b) => (a.parents && a.parents.includes(b.id)) || (b.parents && b.parents.includes(a.id)) || !!(a.parents && b.parents && a.parents.some((p) => b.parents.includes(p)));
@@ -27,26 +28,29 @@ function play(seed, maxDays) {
     // Fight: anyone who wins outright, then try mewing on the closest loss.
     for (const m of nest.slice().sort((a, b) => sc(b) - sc(a))) {
       if (m.fought || !eligible(m)) continue;
-      let res = Rules.judge(m.ph, rival, focus, null, null, looks());
-      if (!res.win) {
+      let res = Rules.judge(m.ph, rival, focus, null, null, looks(), 2, rule());
+      if (!res.win && rule() !== 'nogear') {
         // Try the cheapest set of gear that would win, then roll for fraud like the game does.
         const sets = [['mew'], ['pads'], ['shades'], ['lifts'], ['mew', 'pads'], ['mew', 'shades'], ['mew', 'lifts'], ['mew', 'pads', 'shades', 'lifts']].filter((set) => set.every((g) => looks().includes(GEAR_BY[g].cat)));
         for (const set of sets) {
           const cost = set.reduce((n, g) => n + GEAR_BY[g].cost, 0);
           if (aura < cost) continue;
           const bonus = Object.fromEntries(set.map((g) => [GEAR_BY[g].cat, 1]));
-          if (!Rules.judge(m.ph, rival, focus, bonus, null, looks()).win) continue;
+          if (!Rules.judge(m.ph, rival, focus, bonus, null, looks(), 2, rule()).win) continue;
           aura -= cost; gearSpent += cost;
           const caught = {};
           set.forEach((g) => { if (r() < GEAR_BY[g].fraud) caught[GEAR_BY[g].cat] = g; });
-          res = Rules.judge(m.ph, rival, focus, bonus, caught, looks());
+          res = Rules.judge(m.ph, rival, focus, bonus, caught, looks(), 2, rule());
           if (!res.win) { m.fought = true; aura += LOSS_AURA; }
           break;
         }
       }
       if (!res.win) continue;
-      m.fought = true; aura += LEAGUES[league].prize; wins++;
-      if (wins >= LEAGUES[league].need) {
+      m.fought = true; aura += LEAGUES[league].prize * (boss ? Rules.BOSS_PRIZE : 1);
+      if (!boss) wins++;
+      if (!boss && wins >= LEAGUES[league].need && Rules.BOSSES[league]) { boss = true; format = 'open'; rival = rivalOf(); continue; }
+      if (boss || wins >= LEAGUES[league].need) {
+        boss = false;
         leagueDay.push(day);
         if (LEAGUES[league].boss) return { day, leagueDay, aura, gearSpent, gigs, gigPay, pickups, landed };
         league++; wins = 0;

@@ -232,3 +232,14 @@ h3{font:600 16.5px var(--display);margin:0}
 .panel img.card{display:block;width:100%;max-width:360px;margin:0 auto 8px;border-radius:14px}
 .age{text-align:center;padding:10px 0}.age select{font:600 18px var(--display);padding:8px 14px;border-radius:12px;background:var(--well);color:var(--ink);border:0;margin:8px 0}
 .info::after{content:"";position:absolute;inset:-8px}
+/* League bosses */
+.pips i.crown{border:0;border-radius:0;width:14px;height:12px;background:var(--red);clip-path:polygon(0 100%,0 20%,25% 55%,50% 0,75% 55%,100% 20%,100% 100%)}
+.bossk{color:var(--red);letter-spacing:.6px}
+.bossbar{margin:0 0 6px;font-size:13.5px;line-height:1.35;color:var(--ink);text-align:center;background:linear-gradient(#4a1f3a,#3a1840);border:1.5px solid var(--red);border-radius:12px;padding:7px 10px}
+.bossbar span{display:block;color:var(--gold);font-weight:800;margin:2px 0}
+.bossin{text-align:center}.bossin .kick{margin:0;font:700 13px var(--display);letter-spacing:1px;text-transform:uppercase;color:var(--red)}
+.bossin .hero{width:150px;margin:0 auto;animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
+.bossin h2{justify-content:center;margin:4px 0 0;font-size:23px}.bossin .ttl{margin:0 0 4px;color:var(--muted);font-weight:700}
+.bossin .quote{font-style:italic;color:var(--ink);margin:6px 0}
+.bossin .rule{display:grid;gap:2px;background:var(--well);border:1.5px solid var(--gold);border-radius:12px;padding:8px 10px;margin:8px 0}
+.bossin .rule b{font:700 16px var(--display);color:var(--gold)}
