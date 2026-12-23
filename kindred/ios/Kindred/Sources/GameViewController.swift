@@ -41,7 +41,9 @@ final class GameViewController: UIViewController {
             "support": Bundle.main.object(forInfoDictionaryKey: "KindredSupportURL") as? String ?? "",
         ])
         let boot = "window.__KINDRED_SAVE__ = \(saves.loadJSON() ?? "null"); window.__KINDRED_VERSION__ = '\(Bundle.main.appVersion)'; "
-            + "window.__KINDRED_BUILD__ = '\(build)'; window.__KINDRED_LINKS__ = \(links);"
+            + "window.__KINDRED_BUILD__ = '\(build)'; window.__KINDRED_LINKS__ = \(links); "
+            // the phone's languages in order: a web view only reports the languages the app bundle lists
+            + "window.__KINDRED_LANGS__ = \(Self.jsonString(Locale.preferredLanguages));"
         content.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         let config = WKWebViewConfiguration()

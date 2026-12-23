@@ -1,0 +1,322 @@
+// Spanish category decks. Written for Spanish, not translated: the same ten trips (same ids, so the
+// postcards match), with categories and trick words that work in Spanish (pimienta / pimiento,
+// la llama del fuego / la llama de los Andes, verde oliva / el olivo). Neutral Spanish: words that
+// read the same in Spain and Latin America where possible.
+// Same shape and rules as decks.js: id, name, words (8+), clash; FAIR below adds avoid/lures/hard.
+(function (root) {
+  const c = (id, name, words, extra = {}) => ({ id, name, words, ...extra });
+  const CHAPTERS = [
+    { id: 'seaside', name: 'Pueblo costero', cats: [
+      c('playa', 'En la playa', ['arena', 'toalla', 'cubo', 'pala', 'sombrilla', 'chanclas', 'hamaca', 'crema solar', 'castillo de arena', 'visera']),
+      c('marinos', 'Animales marinos', ['cangrejo', 'pulpo', 'medusa', 'foca', 'delfín', 'langosta', 'calamar', 'caballito de mar', 'ballena', 'tortuga'], { clash: ['peces'] }),
+      c('helados', 'Sabores de helado', ['vainilla', 'chocolate', 'fresa', 'limón', 'pistacho', 'coco', 'mango', 'turrón', 'dulce de leche', 'menta']),
+      c('barcos', 'Barcos', ['canoa', 'yate', 'ferri', 'kayak', 'velero', 'balsa', 'lancha', 'góndola', 'remolcador', 'barca']),
+      c('tiempo', 'El tiempo', ['soleado', 'lluvia', 'viento', 'niebla', 'nublado', 'tormenta', 'llovizna', 'calor', 'brisa', 'granizo']),
+      c('aves', 'Aves', ['gaviota', 'pelícano', 'garza', 'gorrión', 'búho', 'águila', 'cuervo', 'cisne', 'golondrina', 'paloma']),
+      c('colores', 'Colores', ['azul', 'verde', 'amarillo', 'rojo', 'morado', 'gris', 'turquesa', 'celeste', 'naranja', 'blanco']),
+      c('peces', 'Peces', ['atún', 'sardina', 'merluza', 'bacalao', 'trucha', 'lenguado', 'dorada', 'anchoa', 'mero', 'rape']),
+      c('feria', 'En la feria', ['noria', 'carrusel', 'montaña rusa', 'tómbola', 'globo', 'entrada', 'premio', 'tiro al blanco', 'casa del terror', 'payaso']),
+      c('conchas', 'Conchas', ['mejillón', 'vieira', 'berberecho', 'navaja', 'caracola', 'lapa', 'cauri', 'bígaro', 'nácar', 'concha fina'], { clash: ['marinos'] }),
+      c('puerto', 'En el puerto', ['ancla', 'boya', 'faro', 'muelle', 'grúa', 'red', 'cuerda', 'mástil', 'lonja', 'amarre']),
+      c('postal', 'En una postal', ['sello', 'dirección', 'saludo', 'foto', 'firma', 'mensaje', 'matasellos', 'código postal', 'recuerdos', 'besos']),
+      c('islas', 'Islas', ['Mallorca', 'Ibiza', 'Tenerife', 'Cuba', 'Capri', 'Creta', 'Sicilia', 'Bali', 'Galápagos', 'Menorca']),
+      c('vientos', 'Vientos', ['tramontana', 'siroco', 'levante', 'poniente', 'mistral', 'alisio', 'monzón', 'céfiro', 'cierzo', 'terral'], { clash: ['tiempo'] }),
+    ] },
+    { id: 'kitchen', name: 'La cocina de la abuela', cats: [
+      c('hierbas', 'Hierbas', ['albahaca', 'perejil', 'tomillo', 'romero', 'salvia', 'eneldo', 'orégano', 'cilantro', 'laurel', 'hierbabuena']),
+      c('reposteria', 'Repostería', ['harina', 'azúcar', 'mantequilla', 'huevos', 'levadura', 'vainilla', 'cacao', 'leche', 'miel', 'almendra molida']),
+      c('utensilios', 'Utensilios', ['cucharón', 'espátula', 'pinzas', 'pelador', 'rallador', 'colador', 'rodillo', 'mortero', 'embudo', 'abrelatas']),
+      c('ollas', 'Ollas y sartenes', ['sartén', 'olla', 'cazuela', 'paellera', 'wok', 'cacerola', 'olla exprés', 'cazo', 'plancha', 'fuente de horno']),
+      c('verduras', 'Verduras', ['zanahoria', 'cebolla', 'puerro', 'berenjena', 'pepino', 'apio', 'espinaca', 'coliflor', 'brócoli', 'rábano', 'pimiento']),
+      c('frutas', 'Frutas', ['manzana', 'pera', 'ciruela', 'cereza', 'naranja', 'uva', 'sandía', 'melón', 'higo', 'mandarina']),
+      c('desayuno', 'Desayuno', ['tostada', 'café con leche', 'cereales', 'magdalena', 'yogur', 'mermelada', 'galletas', 'cruasán', 'huevo frito', 'pan con tomate']),
+      c('postres', 'Postres', ['flan', 'natillas', 'arroz con leche', 'torrija', 'tarta', 'bizcocho', 'crema catalana', 'tres leches', 'merengue', 'buñuelo']),
+      c('tapas', 'Tapas', ['croquetas', 'bravas', 'aceitunas', 'gambas', 'calamares', 'jamón', 'chorizo', 'boquerones', 'pinchos', 'ensaladilla']),
+      c('legumbres', 'Granos y legumbres', ['lentejas', 'garbanzos', 'frijoles', 'habas', 'soja', 'arroz', 'maíz', 'trigo', 'avena', 'quinoa']),
+      c('quesos', 'Quesos', ['manchego', 'cabrales', 'idiazábal', 'tetilla', 'mahón', 'oaxaca', 'cotija', 'gouda', 'roquefort', 'parmesano']),
+      c('especias', 'Especias', ['pimentón', 'comino', 'canela', 'azafrán', 'clavo', 'nuez moscada', 'pimienta', 'cúrcuma', 'jengibre', 'anís']),
+      c('infusiones', 'Infusiones', ['manzanilla', 'poleo', 'tila', 'menta', 'té verde', 'té negro', 'rooibos', 'hierbaluisa', 'hibisco', 'cola de caballo']),
+      c('medidas', 'Medidas', ['pizca', 'taza', 'cucharada', 'cucharadita', 'gramo', 'litro', 'kilo', 'onza', 'puñado', 'chorrito']),
+      c('guisos', 'Guisos', ['cocido', 'fabada', 'puchero', 'pozole', 'sancocho', 'ajiaco', 'menestra', 'locro', 'mole', 'potaje']),
+      c('panes', 'Panes', ['barra', 'hogaza', 'bolillo', 'pan de molde', 'chapata', 'rosca', 'bollo', 'telera', 'pan dulce', 'mollete']),
+    ] },
+    { id: 'library', name: 'La vieja biblioteca', cats: [
+      c('generos', 'Géneros literarios', ['novela', 'poesía', 'ensayo', 'cuento', 'fábula', 'biografía', 'misterio', 'terror', 'fantasía', 'crónica']),
+      c('puntuacion', 'Puntuación', ['coma', 'punto', 'guion', 'comillas', 'paréntesis', 'dos puntos', 'punto y coma', 'interrogación', 'exclamación', 'corchetes']),
+      c('autores', 'Autores en español', ['Cervantes', 'Lorca', 'Neruda', 'Borges', 'Cortázar', 'García Márquez', 'Allende', 'Machado', 'Quevedo', 'Unamuno', 'Octavio Paz']),
+      c('dioses', 'Dioses griegos', ['Zeus', 'Hera', 'Atenea', 'Apolo', 'Afrodita', 'Hermes', 'Poseidón', 'Hades', 'Deméter', 'Artemisa', 'Dioniso']),
+      c('planetas', 'Planetas', ['Mercurio', 'Venus', 'Tierra', 'Marte', 'Júpiter', 'Saturno', 'Urano', 'Neptuno', 'Plutón', 'Ceres']),
+      c('criaturas', 'Criaturas míticas', ['dragón', 'unicornio', 'grifo', 'fénix', 'sirena', 'centauro', 'minotauro', 'duende', 'quimera', 'chupacabras', 'basilisco']),
+      c('escritura', 'Para escribir', ['pluma', 'lápiz', 'tinta', 'goma', 'sacapuntas', 'cuaderno', 'papel', 'regla', 'tiza', 'pergamino']),
+      c('ajedrez', 'Ajedrez', ['rey', 'dama', 'torre', 'alfil', 'caballo', 'peón', 'jaque', 'enroque', 'tablero', 'gambito']),
+      c('pintores', 'Pintores', ['Velázquez', 'Goya', 'Picasso', 'Dalí', 'Miró', 'Frida Kahlo', 'Diego Rivera', 'Murillo', 'El Greco', 'Sorolla', 'Botero']),
+      c('compositores', 'Compositores', ['Albéniz', 'Falla', 'Granados', 'Rodrigo', 'Piazzolla', 'Chopin', 'Bach', 'Mozart', 'Beethoven', 'Vivaldi']),
+      c('instrumentos', 'Instrumentos', ['guitarra', 'violín', 'piano', 'flauta', 'trompeta', 'arpa', 'tambor', 'bandoneón', 'charango', 'castañuelas', 'maracas']),
+      c('biblioteca', 'En la biblioteca', ['estante', 'ficha', 'carné', 'préstamo', 'atlas', 'diccionario', 'enciclopedia', 'silencio', 'lámpara', 'mostrador']),
+      c('idiomas', 'Idiomas', ['inglés', 'francés', 'alemán', 'italiano', 'portugués', 'catalán', 'euskera', 'gallego', 'quechua', 'guaraní', 'náhuatl']),
+      c('cuentos', 'Cuentos', ['Caperucita', 'Cenicienta', 'Blancanieves', 'Pulgarcito', 'Rapunzel', 'Pinocho', 'Aladino', 'Peter Pan', 'Patito Feo', 'Ratoncito Pérez']),
+      c('filosofos', 'Filósofos', ['Séneca', 'Kant', 'Descartes', 'Ortega', 'Nietzsche', 'Hegel', 'Confucio', 'Averroes', 'Maimónides', 'Spinoza']),
+      c('musas', 'Las nueve musas', ['Calíope', 'Clío', 'Erato', 'Euterpe', 'Melpómene', 'Polimnia', 'Talía', 'Terpsícore', 'Urania'], { clash: ['dioses'] }),
+      c('latin', 'Latinismos', ['ad hoc', 'alter ego', 'carpe diem', 'grosso modo', 'in situ', 'ipso facto', 'per cápita', 'statu quo', 'vox populi', 'a priori']),
+      c('quijote', 'En el Quijote', ['Sancho', 'Dulcinea', 'Rocinante', 'el Rucio', 'molinos', 'La Mancha', 'hidalgo', 'escudero', 'yelmo', 'Barataria']),
+    ] },
+    { id: 'garden', name: 'Jardín de campo', cats: [
+      c('flores', 'Flores', ['rosa', 'margarita', 'tulipán', 'girasol', 'clavel', 'lirio', 'amapola', 'jazmín', 'orquídea', 'dalia']),
+      c('arboles', 'Árboles', ['roble', 'olivo', 'encina', 'haya', 'abedul', 'sauce', 'chopo', 'castaño', 'nogal', 'ciprés', 'almendro']),
+      c('herramientas', 'Herramientas', ['pala', 'rastrillo', 'azada', 'tijeras de podar', 'regadera', 'carretilla', 'manguera', 'guantes', 'hoz', 'pico']),
+      c('bichos', 'Bichos sin alas', ['araña', 'caracol', 'gusano', 'babosa', 'ciempiés', 'lombriz', 'cochinilla', 'garrapata', 'pulga', 'escorpión']),
+      c('alas', 'Con alas', ['mariposa', 'abeja', 'avispa', 'mosca', 'libélula', 'mosquito', 'polilla', 'murciélago', 'luciérnaga', 'mariquita']),
+      c('granja', 'Animales de granja', ['vaca', 'oveja', 'cabra', 'cerdo', 'caballo', 'burro', 'gallina', 'pato', 'conejo', 'pavo']),
+      c('crias', 'Crías', ['ternero', 'cordero', 'potro', 'cachorro', 'pollito', 'lechón', 'gatito', 'cabrito', 'cervatillo', 'osezno']),
+      c('bosque', 'Frutos del bosque', ['fresa', 'frambuesa', 'mora', 'arándano', 'grosella', 'zarzamora', 'madroño', 'saúco', 'endrina', 'guinda']),
+      c('pajaros', 'Pájaros del jardín', ['gorrión', 'mirlo', 'petirrojo', 'jilguero', 'golondrina', 'colibrí', 'carbonero', 'verderón', 'urraca', 'abubilla']),
+      c('verdes', 'Tonos de verde', ['oliva', 'esmeralda', 'menta', 'pistacho', 'lima', 'musgo', 'jade', 'verde botella', 'verde manzana', 'pino']),
+      c('meses', 'Meses y estaciones', ['enero', 'marzo', 'abril', 'mayo', 'julio', 'octubre', 'diciembre', 'primavera', 'verano', 'otoño']),
+      c('cobertizo', 'En el cobertizo', ['maceta', 'saco', 'escalera', 'telaraña', 'bicicleta', 'semillas', 'abono', 'trapo', 'cajón', 'lata de pintura']),
+      c('huerto', 'En el huerto', ['tomate', 'lechuga', 'calabaza', 'haba', 'ajo', 'acelga', 'alcachofa', 'calabacín', 'judía verde', 'col']),
+      c('estanque', 'Junto al estanque', ['rana', 'sapo', 'renacuajo', 'nenúfar', 'junco', 'carpa', 'garza', 'tortuga', 'nutria', 'cisne']),
+      c('setas', 'Setas', ['champiñón', 'níscalo', 'boletus', 'rebozuelo', 'colmenilla', 'trufa', 'amanita', 'shiitake', 'portobello', 'huitlacoche']),
+      c('rapaces', 'Aves rapaces', ['halcón', 'águila', 'búho', 'lechuza', 'cernícalo', 'milano', 'buitre', 'cóndor', 'gavilán', 'azor']),
+      c('cereales', 'Cereales', ['trigo', 'cebada', 'avena', 'centeno', 'maíz', 'arroz', 'mijo', 'sorgo', 'espelta', 'alpiste']),
+      c('silvestres', 'Plantas silvestres', ['brezo', 'cardo', 'retama', 'malva', 'diente de león', 'trébol', 'ortiga', 'lavanda', 'jara', 'hinojo']),
+    ] },
+    { id: 'lodge', name: 'Refugio de montaña', cats: [
+      c('bebidas', 'Bebidas calientes', ['café', 'chocolate', 'té', 'mate', 'atole', 'ponche', 'caldo', 'capuchino', 'cortado', 'leche con miel']),
+      c('abrigo', 'Ropa de abrigo', ['abrigo', 'bufanda', 'gorro', 'guantes', 'botas', 'poncho', 'chaqueta', 'orejeras', 'calcetines', 'forro polar']),
+      c('nieve', 'Deportes de nieve', ['esquí', 'snowboard', 'trineo', 'patinaje', 'curling', 'biatlón', 'eslalon', 'raquetas', 'salto de esquí', 'hockey']),
+      c('bosque', 'Animales del bosque', ['oso', 'lobo', 'zorro', 'ciervo', 'jabalí', 'ardilla', 'lince', 'tejón', 'erizo', 'corzo']),
+      c('acampada', 'De acampada', ['tienda', 'saco de dormir', 'linterna', 'brújula', 'mochila', 'cantimplora', 'hornillo', 'esterilla', 'navaja', 'mapa']),
+      c('fuego', 'Junto al fuego', ['leña', 'brasas', 'chispa', 'atizador', 'manta', 'mecedora', 'ceniza', 'cerillas', 'fuelle', 'castañas']),
+      c('juegos', 'Noche de juegos', ['parchís', 'oca', 'dominó', 'damas', 'ajedrez', 'dados', 'lotería', 'bingo', 'tres en raya', 'adivinanzas']),
+      c('montana', 'En la montaña', ['cumbre', 'ladera', 'glaciar', 'valle', 'cueva', 'cascada', 'sendero', 'refugio', 'cresta', 'barranco', 'sierra']),
+      c('herramientas', 'Caja de herramientas', ['martillo', 'destornillador', 'llave inglesa', 'alicates', 'clavo', 'tornillo', 'taladro', 'cinta métrica', 'nivel', 'serrucho']),
+      c('costura', 'Cesta de costura', ['aguja', 'hilo', 'ovillo', 'lana', 'dedal', 'botón', 'tijeras', 'alfiler', 'cremallera', 'ganchillo']),
+      c('cartas', 'Juegos de cartas', ['mus', 'tute', 'brisca', 'chinchón', 'escoba', 'solitario', 'póker', 'truco', 'cinquillo', 'burro']),
+      c('constelaciones', 'Constelaciones', ['Orión', 'Osa Mayor', 'Casiopea', 'Andrómeda', 'Pegaso', 'Tauro', 'Escorpio', 'Géminis', 'Cruz del Sur', 'Lira']),
+      c('gemas', 'Piedras preciosas', ['rubí', 'zafiro', 'esmeralda', 'diamante', 'ópalo', 'topacio', 'amatista', 'granate', 'ámbar', 'aguamarina']),
+      c('cordilleras', 'Cordilleras', ['Andes', 'Pirineos', 'Alpes', 'Himalaya', 'Rocosas', 'Urales', 'Atlas', 'Cárpatos', 'Apeninos', 'Sierra Nevada']),
+      c('andes', 'Animales de los Andes', ['llama', 'alpaca', 'vicuña', 'guanaco', 'cóndor', 'chinchilla', 'vizcacha', 'taruca', 'oso de anteojos', 'puma']),
+    ] },
+    { id: 'market', name: 'Plaza del mercado', cats: [
+      c('tenderos', 'Tenderos', ['panadero', 'carnicero', 'pescadero', 'frutero', 'florista', 'librero', 'zapatero', 'relojero', 'quiosquero', 'joyero']),
+      c('joyas', 'Joyas', ['anillo', 'collar', 'pulsera', 'pendientes', 'broche', 'colgante', 'gemelos', 'diadema', 'medallón', 'tobillera']),
+      c('callejera', 'Comida callejera', ['taco', 'empanada', 'churro', 'arepa', 'tamal', 'bocadillo', 'elote', 'pupusa', 'choripán', 'quesadilla']),
+      c('sombreros', 'Sombreros', ['boina', 'gorra', 'chistera', 'bombín', 'panamá', 'pamela', 'fedora', 'montera', 'txapela', 'canotier']),
+      c('zapatos', 'Zapatos', ['sandalia', 'bota', 'zapatilla', 'alpargata', 'mocasín', 'tacón', 'pantufla', 'botín', 'huarache', 'bailarina']),
+      c('artistas', 'Artistas callejeros', ['mimo', 'malabarista', 'payaso', 'estatua humana', 'músico', 'titiritero', 'mago', 'acróbata', 'cuentacuentos', 'zanquero']),
+      c('tropicales', 'Frutas tropicales', ['mango', 'papaya', 'piña', 'guayaba', 'maracuyá', 'coco', 'lichi', 'chirimoya', 'pitahaya', 'guanábana']),
+      c('cafe', 'Pedidos en el café', ['cortado', 'café solo', 'capuchino', 'americano', 'carajillo', 'descafeinado', 'manchado', 'expreso', 'con hielo', 'bombón']),
+      c('dulces', 'Dulces', ['caramelo', 'turrón', 'mazapán', 'alfajor', 'cocada', 'piruleta', 'chicle', 'regaliz', 'nube', 'dulce de leche']),
+      c('hora', 'La hora', ['mediodía', 'medianoche', 'minuto', 'segundo', 'cuarto', 'y media', 'en punto', 'madrugada', 'alarma', 'manecilla']),
+      c('puesto', 'En el puesto', ['balanza', 'toldo', 'caja', 'cesta', 'bolsa', 'cartel', 'precio', 'cambio', 'mostrador', 'regateo']),
+      c('rojos', 'Tonos de rojo', ['carmín', 'granate', 'escarlata', 'bermellón', 'burdeos', 'carmesí', 'rubí', 'cereza', 'teja', 'coral']),
+      c('telas', 'Telas', ['algodón', 'lana', 'seda', 'lino', 'pana', 'terciopelo', 'raso', 'encaje', 'tul', 'franela']),
+      c('monedas', 'Monedas del mundo', ['peso', 'euro', 'dólar', 'sol', 'colón', 'bolívar', 'quetzal', 'libra', 'yen', 'lempira']),
+      c('antiguas', 'Monedas antiguas', ['maravedí', 'peseta', 'duro', 'doblón', 'escudo', 'ducado', 'florín', 'real', 'dracma', 'sestercio'], { clash: ['monedas'] }),
+      c('oficios', 'Oficios de antes', ['herrero', 'aguador', 'sereno', 'afilador', 'tonelero', 'alfarero', 'curtidor', 'cestero', 'deshollinador', 'pregonero'], { clash: ['tenderos'] }),
+    ] },
+    { id: 'train', name: 'El tren nocturno', cats: [
+      c('equipaje', 'Equipaje', ['maleta', 'mochila', 'bolso', 'neceser', 'baúl', 'maletín', 'etiqueta', 'candado', 'portatrajes', 'bolsa de viaje']),
+      c('estacion', 'En la estación', ['andén', 'vía', 'taquilla', 'horario', 'sala de espera', 'revisor', 'silbato', 'vagón', 'locomotora', 'consigna']),
+      c('litera', 'En el coche cama', ['litera', 'almohada', 'sábana', 'pijama', 'cortina', 'escalerilla', 'manta', 'lamparita', 'antifaz', 'tapones']),
+      c('meriendas', 'Para el viaje', ['bocadillo', 'galletas', 'termo', 'chicle', 'frutos secos', 'botella de agua', 'caramelos', 'magdalenas', 'manzana', 'chocolatina']),
+      c('ventana', 'Por la ventanilla', ['campo', 'río', 'puente', 'túnel', 'vacas', 'pueblo', 'molino', 'viñedo', 'olivar', 'estrellas']),
+      c('paises', 'Países', ['Chile', 'Perú', 'Cuba', 'Japón', 'Italia', 'Francia', 'Egipto', 'Brasil', 'Canadá', 'Grecia']),
+      c('cartera', 'En la cartera', ['moneda', 'tarjeta', 'carné', 'foto', 'recibo', 'entrada', 'cupón', 'billete', 'llave', 'nota']),
+      c('pasatiempos', 'Para pasar el rato', ['leer', 'dormir', 'crucigrama', 'sudoku', 'cartas', 'escuchar música', 'tejer', 'dibujar', 'charlar', 'escribir']),
+      c('capitales', 'Capitales', ['Lima', 'Quito', 'Bogotá', 'Caracas', 'Santiago', 'La Paz', 'Montevideo', 'Asunción', 'Madrid', 'Lisboa', 'Roma']),
+      c('rios', 'Ríos', ['Amazonas', 'Orinoco', 'Paraná', 'Ebro', 'Tajo', 'Duero', 'Guadalquivir', 'Nilo', 'Danubio', 'Magdalena']),
+      c('ferrocarril', 'Palabras del tren', ['traviesa', 'catenaria', 'agujas', 'apeadero', 'cercanías', 'maquinista', 'fogonero', 'ancho de vía', 'furgón', 'convoy']),
+      c('detectives', 'Detectives de ficción', ['Poirot', 'Holmes', 'Miss Marple', 'Maigret', 'Columbo', 'Carvalho', 'Dupin', 'Montalbano', 'Padre Brown', 'Watson']),
+      c('alfabeto', 'Alfabeto de radio', ['Alfa', 'Bravo', 'Charlie', 'Delta', 'Eco', 'Foxtrot', 'Golf', 'Hotel', 'Tango', 'Zulú']),
+      c('cuando', 'Palabras de tiempo', ['ayer', 'mañana', 'anoche', 'pronto', 'tarde', 'temprano', 'ahora', 'nunca', 'siempre', 'todavía']),
+    ] },
+    { id: 'theatre', name: 'El viejo teatro', cats: [
+      c('teatro', 'En el teatro', ['telón', 'escenario', 'butaca', 'palco', 'foco', 'programa', 'bambalinas', 'platea', 'foso', 'camerino']),
+      c('bailes', 'Bailes', ['flamenco', 'tango', 'salsa', 'vals', 'cumbia', 'bachata', 'jota', 'sevillanas', 'merengue', 'pasodoble']),
+      c('vestuario', 'Baúl de disfraces', ['capa', 'corona', 'peluca', 'antifaz', 'máscara', 'espada', 'sombrero', 'armadura', 'varita', 'abanico']),
+      c('maquillaje', 'Maquillaje', ['base', 'polvos', 'colorete', 'rímel', 'pintalabios', 'purpurina', 'sombra de ojos', 'delineador', 'pestañas', 'desmaquillante']),
+      c('publico', 'El público', ['aplauso', 'ovación', 'bravo', 'risa', 'silbido', 'abucheo', 'bis', 'suspiro', 'grito', 'lágrimas']),
+      c('espectaculos', 'Tipos de espectáculo', ['comedia', 'drama', 'tragedia', 'zarzuela', 'circo', 'monólogo', 'títeres', 'magia', 'revista', 'pantomima']),
+      c('equipo', 'Detrás del telón', ['director', 'apuntador', 'tramoyista', 'iluminador', 'sastre', 'regidor', 'maquillador', 'acomodador', 'taquillero', 'escenógrafo']),
+      c('entreacto', 'En el entreacto', ['bar', 'refresco', 'cola', 'timbre', 'pasillo', 'vestíbulo', 'guardarropa', 'aseos', 'caramelos', 'café']),
+      c('operas', 'Óperas', ['Carmen', 'Aida', 'Tosca', 'Otelo', 'Rigoletto', 'La traviata', 'Nabucco', 'Turandot', 'Norma', 'Don Giovanni']),
+      c('pasos', 'Pasos de ballet', ['plié', 'pirueta', 'arabesco', 'jeté', 'relevé', 'tendu', 'fouetté', 'pas de deux', 'port de bras', 'grand jeté']),
+      c('dramaturgos', 'Dramaturgos', ['Lope de Vega', 'Calderón', 'Tirso', 'Valle-Inclán', 'Buero Vallejo', 'Zorrilla', 'Moratín', 'Shakespeare', 'Molière', 'Chéjov']),
+      c('musicales', 'Musicales', ['Cats', 'Evita', 'Grease', 'Annie', 'Chicago', 'Cabaret', 'Mamma Mia', 'El rey león', 'Los miserables', 'Hamilton']),
+      c('personajes', 'Personajes de comedia', ['Arlequín', 'Colombina', 'Pierrot', 'Polichinela', 'Pantalone', 'gracioso', 'galán', 'villano', 'bufón', 'Pulcinella']),
+      c('ballets', 'Ballets', ['El lago de los cisnes', 'Giselle', 'Coppélia', 'Don Quijote', 'El cascanueces', 'La bella durmiente', 'Petrushka', 'Bolero', 'El amor brujo', 'Romeo y Julieta'], { clash: ['pasos'] }),
+    ] },
+    { id: 'museum', name: 'El gran museo', cats: [
+      c('enmuseo', 'En el museo', ['vitrina', 'guía', 'cuadro', 'estatua', 'sala', 'plano', 'audioguía', 'vigilante', 'cordón', 'pedestal']),
+      c('dinosaurios', 'Dinosaurios', ['tiranosaurio', 'triceratops', 'velocirraptor', 'diplodocus', 'estegosaurio', 'braquiosaurio', 'pterodáctilo', 'iguanodonte', 'anquilosaurio', 'argentinosaurio']),
+      c('egipto', 'Antiguo Egipto', ['pirámide', 'faraón', 'momia', 'esfinge', 'papiro', 'jeroglífico', 'escarabajo', 'sarcófago', 'obelisco', 'Cleopatra']),
+      c('dibujo', 'Material de pintura', ['pincel', 'lienzo', 'caballete', 'paleta', 'carboncillo', 'acuarela', 'óleo', 'témpera', 'cuaderno de bocetos', 'pastel']),
+      c('esculpir', 'Para esculpir', ['mármol', 'bronce', 'arcilla', 'granito', 'madera', 'yeso', 'cera', 'alabastro', 'cincel', 'hierro']),
+      c('fosiles', 'Fósiles y rocas', ['amonite', 'trilobites', 'ámbar', 'cuarzo', 'basalto', 'pizarra', 'sílex', 'obsidiana', 'coprolito', 'geoda']),
+      c('inventos', 'Inventos', ['rueda', 'imprenta', 'brújula', 'telescopio', 'bombilla', 'teléfono', 'submarino', 'fregona', 'futbolín', 'microscopio']),
+      c('espacio', 'Sala del espacio', ['cohete', 'astronauta', 'satélite', 'cometa', 'meteorito', 'galaxia', 'nebulosa', 'agujero negro', 'órbita', 'eclipse']),
+      c('movimientos', 'Movimientos artísticos', ['cubismo', 'barroco', 'rococó', 'impresionismo', 'surrealismo', 'dadaísmo', 'pop art', 'muralismo', 'románico', 'gótico']),
+      c('escultores', 'Escultores', ['Rodin', 'Miguel Ángel', 'Bernini', 'Donatello', 'Chillida', 'Gargallo', 'Berruguete', 'Giacometti', 'Canova', 'Oteiza']),
+      c('armadura', 'Armadura', ['yelmo', 'visera', 'peto', 'guantelete', 'cota de malla', 'escudo', 'greba', 'hombrera', 'gola', 'celada']),
+      c('antiguos', 'Instrumentos antiguos', ['laúd', 'clavicordio', 'lira', 'vihuela', 'zanfona', 'chirimía', 'rabel', 'salterio', 'cítara', 'dulzaina']),
+      c('roma', 'Antigua Roma', ['toga', 'foro', 'acueducto', 'gladiador', 'cuadriga', 'mosaico', 'legión', 'senado', 'anfiteatro', 'termas']),
+      c('tienda', 'Tienda del museo', ['postal', 'póster', 'marcapáginas', 'imán', 'bolsa de tela', 'llavero', 'taza', 'puzle', 'lápiz', 'bola de nieve'], { clash: ['enmuseo'] }),
+    ] },
+    { id: 'winter', name: 'Pueblo de invierno', cats: [
+      c('nieve', 'Día de nieve', ['trineo', 'muñeco de nieve', 'bola de nieve', 'carámbano', 'copo', 'ventisca', 'iglú', 'huellas', 'escarcha', 'aguanieve']),
+      c('dulces', 'Dulces de invierno', ['turrón', 'mazapán', 'polvorón', 'roscón', 'panettone', 'buñuelos', 'mantecado', 'pan de jengibre', 'rosca de reyes', 'tronco de Navidad']),
+      c('adornos', 'Adornos', ['espumillón', 'bola', 'guirnalda', 'corona', 'luces', 'estrella', 'ángel', 'campana', 'muérdago', 'acebo']),
+      c('envolver', 'Envolver regalos', ['papel', 'cinta adhesiva', 'lazo', 'etiqueta', 'caja', 'tijeras', 'cinta', 'pegatina', 'papel de seda', 'cordel']),
+      c('artico', 'Animales del Ártico', ['oso polar', 'morsa', 'narval', 'zorro ártico', 'reno', 'buey almizclero', 'beluga', 'armiño', 'lemming', 'liebre ártica']),
+      c('ropa', 'Ropa de invierno', ['parka', 'gorro', 'bufanda', 'manoplas', 'botas', 'forro polar', 'jersey', 'calentadores', 'pasamontañas', 'abrigo']),
+      c('cena', 'Cena de fiesta', ['pavo', 'jamón', 'langostinos', 'tamales', 'pernil', 'hallacas', 'las doce uvas', 'besugo', 'bacalao', 'puré']),
+      c('juegos', 'Juegos de fiesta', ['mímica', 'sillas musicales', 'escondite', 'gallinita ciega', 'búsqueda del tesoro', 'bingo', 'amigo invisible', 'adivinanzas', 'veo veo', 'lotería']),
+      c('acogedor', 'Cosas acogedoras', ['manta', 'zapatillas', 'chocolate caliente', 'bolsa de agua', 'edredón', 'cojín', 'vela', 'sillón', 'calcetines gordos', 'chimenea']),
+      c('fiestas', 'Fiestas de invierno', ['Navidad', 'Nochebuena', 'Nochevieja', 'Reyes', 'Hanukkah', 'Diwali', 'Kwanzaa', 'Las Posadas', 'Candelaria', 'Año Nuevo chino']),
+      c('avesinvierno', 'Aves de invierno', ['camachuelo', 'pinzón', 'lúgano', 'zorzal', 'reyezuelo', 'herrerillo', 'cardenal', 'petirrojo', 'jilguero', 'carbonero']),
+      c('nordicas', 'Palabras nórdicas', ['hygge', 'fika', 'sauna', 'fiordo', 'lagom', 'troll', 'saga', 'vikingo', 'runa', 'sisu']),
+      c('villancicos', 'Villancicos', ['Noche de paz', 'Campana sobre campana', 'Los peces en el río', 'El tamborilero', 'Arre borriquito', 'Mi burrito sabanero', 'Blanca Navidad', 'Feliz Navidad', 'Ya vienen los Reyes', 'Riu riu chiu']),
+    ] },
+  ];
+
+  // Same meaning as in decks.js: avoid (words the other category could honestly claim), lures
+  // (decoys that only look like the other category, with the reason shown), hard (knowledge topics).
+  const FAIR = {
+    // seaside
+    colores: { avoid: { helados: ['naranja'] }, lures: { peces: [['salmón', 'aquí es un color, no el pez']], marinos: [['coral', 'aquí es un color, no el del arrecife']] } },
+    marinos: { lures: { playa: [['manta', 'una raya gigante, no una manta para la arena']] } },
+    conchas: { hard: true, lures: { peces: [['almeja', 'una concha, no un pez'], ['ostra', 'una concha, no un pez']] } },
+    puerto: { avoid: { aves: [] }, lures: { marinos: [['sirena', 'la bocina del barco, no un ser del mar']] } },
+    feria: { lures: { barcos: [['barco pirata', 'una atracción de feria, no un barco de verdad']] } },
+    helados: { avoid: { colores: ['menta'] } },
+    islas: { hard: true },
+    vientos: { hard: true },
+    tiempo: { avoid: { vientos: ['viento', 'brisa'] } },
+    // kitchen
+    especias: { avoid: { reposteria: ['canela'] }, lures: { verduras: [['pimienta', 'una especia; la verdura es el pimiento']] } },
+    infusiones: { avoid: { hierbas: ['menta'] }, lures: { frutas: [['manzanilla', 'una infusión, no una manzana pequeña']] } },
+    medidas: { hard: true, lures: { utensilios: [['taza', 'una medida aquí, no un utensilio']] } },
+    reposteria: { avoid: { desayuno: ['leche', 'huevos', 'miel'] }, lures: { postres: [['nata', 'un ingrediente, no un postre']] } },
+    desayuno: { avoid: { panes: ['tostada'] } },
+    postres: { avoid: { desayuno: ['buñuelo'] } },
+    quesos: { hard: true },
+    guisos: { hard: true },
+    tapas: { avoid: { panes: ['pinchos'] } },
+    // library
+    generos: { lures: { idiomas: [['romance', 'un género aquí, no una lengua']] } },
+    autores: { hard: true },
+    planetas: { avoid: { dioses: ['Urano'] }, lures: { dioses: [['Júpiter', 'romano, no griego: un planeta'], ['Marte', 'romano, no griego: un planeta'], ['Neptuno', 'romano, no griego: un planeta'], ['Saturno', 'romano, no griego: un planeta'], ['Mercurio', 'romano, no griego: un planeta']] } },
+    dioses: { hard: true, lures: { planetas: [['Apolo', 'un dios (y una misión a la Luna), no un planeta']] } },
+    idiomas: { lures: { dioses: [['griego', 'una lengua, no un dios']] } },
+    filosofos: { hard: true, lures: { dioses: [['Platón', 'un filósofo, no un dios'], ['Sócrates', 'un filósofo, no un dios'], ['Aristóteles', 'un filósofo, no un dios']] } },
+    pintores: { hard: true },
+    compositores: { hard: true },
+    musas: { hard: true },
+    latin: { hard: true },
+    quijote: { hard: true, lures: { ajedrez: [['Clavileño', 'el caballo de madera del Quijote, no una pieza']] } },
+    biblioteca: { avoid: { dioses: ['atlas'] } },
+    // garden
+    verdes: { avoid: { flores: [] }, lures: { arboles: [['pino', 'verde pino aquí, no el árbol']], frutas: [] } },
+    arboles: {},
+    pajaros: { lures: { verdes: [['verderón', 'un pájaro, no un tono de verde']] } },
+    crias: { avoid: { estanque: ['renacuajo'] } },
+    cobertizo: { lures: { bichos: [['telaraña', 'está en el cobertizo, no es un bicho']] } },
+    alas: { avoid: { bichos: [] } },
+    estanque: { avoid: { granja: ['pato'], pajaros: [] } },
+    setas: { hard: true },
+    rapaces: { hard: true, clash: ['pajaros'] },
+    cereales: { hard: true, avoid: { huerto: [] } },
+    silvestres: { hard: true, avoid: { flores: ['amapola'] } },
+    // lodge
+    montana: { lures: { herramientas: [['sierra', 'una cordillera aquí, no una herramienta']] } },
+    andes: { hard: true, lures: { fuego: [['llama', 'un animal de los Andes, no la llama del fuego']] } },
+    cartas: { hard: true, lures: { bosque: [['burro', 'un juego de cartas aquí, no un animal']], fuego: [['escoba', 'un juego de cartas, no la escoba de la chimenea']] } },
+    constelaciones: { hard: true, lures: { bosque: [['Osa Mayor', 'una constelación, no un oso del bosque']] } },
+    gemas: { hard: true },
+    cordilleras: { hard: true, avoid: { montana: [] } },
+    abrigo: { avoid: { acampada: [] } },
+    // market
+    tenderos: { lures: { joyas: [['joyero', 'el que vende joyas (o su caja), no una joya']] } },
+    zapatos: { lures: { artistas: [['bailarina', 'un zapato plano, no una artista']] } },
+    cafe: { lures: { dulces: [['bombón', 'un café con leche condensada, no un chocolate']] } },
+    rojos: { hard: true, lures: { joyas: [['rubí', 'un tono de rojo aquí, no una joya']] } },
+    telas: { hard: true, lures: { dulces: [['algodón', 'una tela, no el algodón de azúcar']] } },
+    monedas: { hard: true, lures: { hora: [['sol', 'la moneda de Perú, no la hora del día']] } },
+    antiguas: { hard: true },
+    oficios: { hard: true },
+    callejera: { avoid: { dulces: ['churro'] } },
+    sombreros: { lures: { tropicales: [] } },
+    // train
+    paises: { lures: { capitales: [['Chile', 'un país: su capital es Santiago'], ['Perú', 'un país: su capital es Lima']] } },
+    capitales: { hard: true },
+    rios: { hard: true, lures: { paises: [['Amazonas', 'un río, no un país']], meriendas: [['Magdalena', 'un río de Colombia, no un bollo']] } },
+    ferrocarril: { hard: true },
+    detectives: { hard: true },
+    alfabeto: { hard: true, lures: { pasatiempos: [['Golf', 'una letra (la G), no un pasatiempo']], ventana: [['Hotel', 'una letra (la H), no algo que se ve']] } },
+    cuando: { avoid: { meriendas: [] } },
+    cartera: { avoid: { estacion: ['billete'] } },
+    // theatre
+    vestuario: { avoid: { maquillaje: ['máscara'] } },
+    operas: { hard: true, lures: { bailes: [['Carmen', 'una ópera, no un baile']] } },
+    pasos: { hard: true, lures: { bailes: [['pirueta', 'un paso de ballet, no un baile']] } },
+    dramaturgos: { hard: true },
+    musicales: { hard: true },
+    personajes: { hard: true },
+    ballets: { hard: true },
+    bailes: { lures: { entreacto: [['salsa', 'un baile, no algo para picar']] } },
+    espectaculos: { avoid: { operas: [] } },
+    // museum
+    egipto: { lures: { fosiles: [['escarabajo', 'un amuleto egipcio, no un fósil']] } },
+    dibujo: { avoid: { esculpir: ['carboncillo'] }, lures: { enmuseo: [['caballete', 'para pintar, no un mueble del museo']] } },
+    fosiles: { hard: true, avoid: { esculpir: ['pizarra', 'sílex'] }, lures: { esculpir: [['ámbar', 'resina fósil, no piedra para esculpir']] } },
+    inventos: { lures: { espacio: [['telescopio', 'un invento para mirar el espacio, no algo que está en él']] } },
+    movimientos: { hard: true },
+    escultores: { hard: true },
+    armadura: { hard: true, avoid: { enmuseo: [] } },
+    antiguos: { hard: true },
+    roma: { hard: true, lures: { egipto: [['mosaico', 'arte romano, no egipcio']] } },
+    tienda: { lures: { enmuseo: [['postal', 'algo para comprar, no una pieza expuesta']] } },
+    // winter
+    nieve: { avoid: { ropa: [] } },
+    ropa: { avoid: { nieve: [] } },
+    adornos: { avoid: { envolver: [] } },
+    envolver: { avoid: { adornos: ['cinta', 'lazo'] } },
+    dulces: { lures: { acogedor: [['tronco de Navidad', 'un pastel de chocolate, no leña para el fuego']] } },
+    artico: { lures: { ropa: [['armiño', 'un animal con su pelaje de invierno, no un abrigo']] } },
+    juegos: { lures: { cena: [['gallinita ciega', 'un juego, no un plato']] } },
+    fiestas: { hard: true },
+    avesinvierno: { hard: true },
+    nordicas: { hard: true, lures: { acogedor: [['hygge', 'la palabra danesa para lo acogedor, no una cosa']] } },
+    villancicos: { hard: true },
+  };
+  // FAIR ids repeat across chapters (bosque, juegos, dulces, herramientas): an entry applies to every
+  // category with that id, so lures name only categories that exist in that same chapter.
+  const DECOYS_FROM = 15;
+  const HARD_FROM = 15;
+  for (const ch of CHAPTERS) for (const k of ch.cats) {
+    const f = FAIR[k.id];
+    if (!f) continue;
+    const here = (id) => ch.cats.some((x) => x.id === id);
+    if (f.clash) k.clash = [...new Set([...(k.clash || []), ...f.clash])];
+    if (f.avoid) k.avoid = f.avoid;
+    if (f.lures) {
+      const lures = {};
+      for (const [other, list] of Object.entries(f.lures)) if (list.length && here(other)) lures[other] = list;
+      if (Object.keys(lures).length) k.lures = lures;
+    }
+    if (f.hard) k.hard = true;
+    for (const list of Object.values(k.lures || {})) for (const [w] of list) if (!k.words.includes(w)) k.words.push(w);
+  }
+  for (const ch of CHAPTERS) for (const k of ch.cats) for (const o of k.clash || []) {
+    const other = ch.cats.find((x) => x.id === o);
+    if (other && !(other.clash || []).includes(k.id)) other.clash = [...(other.clash || []), k.id];
+  }
+
+  const api = { CHAPTERS, FAIR, DECOYS_FROM, HARD_FROM, lang: 'es' };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else {
+    root.WordDecksES = api;
+    if (root.I18n && root.I18n.lang() === 'es') root.WordDecks = api; // the game, daily and weekly read WordDecks
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
