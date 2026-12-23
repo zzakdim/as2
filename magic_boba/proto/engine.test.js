@@ -237,4 +237,20 @@ t('one-way jar: after the lesson, choosing what goes in the jar matters (only 1-
   assert.ok(tight.length >= ow.length - 3, `${tight.length} of ${ow.length} jar levels are a real choice`);
   for (const l of tight) assert.ok(!l.cups.some((c, i) => !c && l.kind[i] !== 'oneway' && !(l.lock && l.lock[i]) && !(l.uses && l.uses[i] >= 0)), `${l.id}: the jar is the only free spare`);
 });
+t('hard badges: only measured levels past the lessons, ~1 in 5 Hard and a few Super Hard, harder in both player models', () => {
+  const G = require('./badges.js'), byId = Object.fromEntries(L.map((l) => [l.id, l]));
+  const ids = Object.keys(G).filter((k) => k !== 'BONUS');
+  for (const id of ids) {
+    const l = byId[id];
+    assert.ok(l && !l.tutorial && +id >= 20 && ['hard', 'super'].includes(G[id]), `${id}: a badge only on a real non-lesson level from 20 on`);
+  }
+  const hard = ids.filter((id) => G[id] === 'hard').length, sup = ids.length - hard;
+  assert.ok(hard >= 20 && hard <= 45 && sup >= 5 && sup <= 20, `${hard} Hard, ${sup} Super Hard`);
+  // the badge is backed by a second, independent model too: random play dead-ends more often
+  const avg = (ls) => ls.reduce((s, l) => s + l.stats.randomPlayStuckPct, 0) / ls.length;
+  const late = L.filter((l) => +l.id >= 60 && !l.tutorial);
+  const plain = late.filter((l) => !G[l.id]), hardL = late.filter((l) => G[l.id] === 'hard'), supL = late.filter((l) => G[l.id] === 'super');
+  assert.ok(avg(plain) + 10 < avg(hardL) && avg(hardL) + 5 < avg(supL), `random dead-ends ${avg(plain) | 0}% / ${avg(hardL) | 0}% / ${avg(supL) | 0}%`);
+  assert.ok(G.BONUS.super > G.BONUS.hard && G.BONUS.hard > 0);
+});
 console.log(`${n} tests passed`);

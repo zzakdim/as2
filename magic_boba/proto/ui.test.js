@@ -257,7 +257,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     }
     const served = await p.evaluate(() => endless.served);
     assert.match(await p.textContent('#lvlTitle'), new RegExp(`· ${served} served`));
-    assert.strictEqual(await p.evaluate(() => Save.get().coins), coins + served, 'a coin per drink');
+    assert.strictEqual(await p.evaluate(() => Save.get().coins), coins + served + await p.evaluate(() => recipeCoins), 'a coin per drink (plus 5 for any drink new to the recipe book)');
     assert.strictEqual(await p.evaluate(() => Save.get().endless.best), served);
     // jam the shelf: no pour left ends the run, with a rescue vial on offer
     await p.evaluate(() => { state.cups = state.cups.map(() => 'TMTM'); render(); });
@@ -646,6 +646,41 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       assert.match(await z.locator('.toast').last().textContent(), /closed for now/);
     });
     await z.context().close();
+  }
+  // ---------------------------------------------------------------------------------------
+  // Hard / Super Hard levels (badges.js): chilli on the map, a chip by the note, bonus coins once
+  {
+    const h = await open({ save: { ...owned, coins: 0, current: 199, tutorials: allTips } });
+    await step('hard levels: chillies on the map and a chip on the level', async () => {
+      await h.evaluate(() => { showScreen('levelsScreen'); }); await h.waitForTimeout(300);
+      const tile = (id) => h.locator('.lvl').nth(id - 1);
+      assert.strictEqual(await tile(74).locator('.spice').textContent(), '🌶️🌶️');
+      assert.strictEqual(await tile(79).locator('.spice').textContent(), '🌶️');
+      assert.strictEqual(await tile(75).locator('.spice').count(), 0);
+      assert.match(await tile(74).getAttribute('aria-label'), /Super Hard/);
+      const [n, listed] = await h.evaluate(() => [LEVELS.filter((l) => gradeOf(l)).length, Object.keys(BobaBadges).filter((k) => k !== 'BONUS').length]);
+      assert.strictEqual(n, listed);
+      assert.ok(await h.evaluate(() => LEVELS.every((l) => !gradeOf(l) || (!l.tutorial && +l.id >= 20))), 'no badge on lessons or early levels');
+      await h.evaluate(() => { closeScreens(); load(74); }); await h.waitForTimeout(900); // level 75
+      assert.strictEqual(await h.locator('#meta .grade').count(), 0);
+      await h.evaluate(() => { closeScreens(); load(73); }); await h.waitForTimeout(900); // level 74
+      assert.match(await h.textContent('#meta .grade'), /Super Hard/);
+      assert.match(await h.locator('.toast').last().textContent(), /Super Hard level! First clear pays \+60/);
+    });
+    await step('hard levels: the first clear pays the bonus, a replay does not', async () => {
+      const before = await h.evaluate(() => Save.get().coins);
+      await solveCurrent(h);
+      assert.match(await h.textContent('#winBonus'), /Super Hard level bonus: \+60/);
+      const paid = await h.evaluate(() => Save.get().coins) - before;
+      assert.ok(paid >= 60 + 15 + 1, 'base + tip + 60: ' + paid);
+      assert.strictEqual(+(await h.textContent('#earnN')), paid - (await h.evaluate(() => recipeCoins)));
+      await h.evaluate(() => $('winNext').click()); await h.waitForTimeout(500);
+      await h.evaluate(() => { closeScreens(); load(73); }); await h.waitForTimeout(900);
+      await solveCurrent(h);
+      assert.strictEqual(await h.textContent('#winBonus'), '');
+    });
+    assert.deepStrictEqual(h.errors, []);
+    await h.context().close();
   }
   await browser.close();
   console.log(`${passed} UI checks passed`);
