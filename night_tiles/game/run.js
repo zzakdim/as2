@@ -155,6 +155,11 @@ function options(s, i, now) {
   if (!now.full) { const v = R.best({ rack: n.rack.concat({ ...t, finish: true }), laid: n.laid }, c); if (v.full && !out.some(q => q.view.full && q.view.total >= v.total)) out.push({ type: 'finish', as: [o.k], use: [], view: v, better: true }); }
   return out.sort((a, b) => b.view.total - a.view.total);
 }
+/* The tiles guest i might throw that would help the hand right now, out of everything they throw. */
+function hopes(s, i) {
+  const g = seats(s)[i]; if (!g || s.n.dem.hush || s.n.ready) return null; const pool = poolOf(s, g), now = view(s), two = GUESTS[g].two ? 2 : 1;
+  return { pool: pool.length, kinds: pool.filter(k => { const offers = s.n.offers.slice(); offers[i] = { seat: i, guest: g, k, n: two, id: -5, gone: false }; return options({ ...s, n: { ...s.n, offers } }, i, now).some(q => q.better); }) };
+}
 function after(n, q, o, t) {
   if (q.type === 'finish') return { rack: n.rack.concat({ ...t, finish: true }), laid: n.laid };
   const ids = new Set(q.use.map(x => x.id)), own = q.use.slice(), tiles = [t]; if (o.n === 2) tiles.push({ ...t, id: t.id + 0.5 });
@@ -386,6 +391,6 @@ function change(s, S, id, l) {
   else if (id === 'chisel' || id === 'clean') { const gone = new Set(l); s.wall = s.wall.filter(t => !gone.has(t)); if (s.n) for (const key of ['rack', 'pile', 'thrown']) s.n[key] = s.n[key].filter(t => !gone.has(t)); }
 }
 
-const Run = { TEA, SOFT, withCharm, knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyOdds, readyDraw, canFold, foldReady, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
+const Run = { hopes, TEA, SOFT, withCharm, knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyOdds, readyDraw, canFold, foldReady, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
 root.Run = Run; if (typeof module !== 'undefined') module.exports = Run;
 })(typeof window !== 'undefined' ? window : globalThis);

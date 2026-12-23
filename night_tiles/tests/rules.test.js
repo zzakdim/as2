@@ -126,3 +126,7 @@ test('the odds for Ready only count tiles that can still be drawn', () => {
   assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 0); s.n.pile = s.n.pile.slice(0, 2); assert.ok(Run.readyOdds(s, Run.waits(s)).odds > 0.5); s.n.pile = all.filter(t => !wait(t)).slice(0, 3); s.n.thrown = all.filter(wait).slice(0, 1); assert.ok(Math.abs(Run.readyOdds(s, Run.waits(s)).odds - 1 / 5) < 1e-9);
   s.n.pile = all.filter(wait).slice(0, 1); assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 1);
 });
+test('a guest’s card lists the thrown tiles that would help', () => {
+  const s = start(); rack(s, [5, 6, 10, 10, 13, 17, 1, 1, 3, 15, 31, 32, 33, 0]); s.guests = ['pearl', 'regular', 'regular']; const l = Run.hopes(s, 0), r = Run.hopes(s, 1), before = JSON.stringify(s);
+  assert.strictEqual(l.pool, 9); assert.ok(l.kinds.includes(1) && l.kinds.includes(4) && l.kinds.includes(7) && l.kinds.every(k => k < 9)); assert.ok(r.kinds.includes(10) && !r.kinds.includes(4)); assert.strictEqual(JSON.stringify(s), before);
+});
