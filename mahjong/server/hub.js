@@ -12,6 +12,10 @@ const { TARGETS } = require('../proto/bots.js');
 const FILL_MS = 4000;
 const GRACE_MS = 90000;
 const TURN_MS = 20000, CLAIM_MS = 7000, NEXT_MS = 9000;
+// Friend-table host options, set in the lobby before Start.
+const TIMERS = { relaxed: [40000, 12000], normal: [TURN_MS, CLAIM_MS], quick: [10000, 4000] };
+const ROUNDS = [0, 4, 8, 16]; // 0 = open play, no set length
+const EMOTE_COUNT = 6, EMOTE_GAP_MS = 1500;
 const SEAT_COLORS = ['#e2674f', '#4f86d9', '#3f9c6b', '#c98a1e']; // real players, by order joined
 const IDLE_CLOSE_MS = 3 * 60000; // forget a table nobody is connected to after this long
 
@@ -25,6 +29,7 @@ class TableHub {
     this.room = null;
     this.fillAt = null;
     this.emptySince = null;
+    this.opts = { timer: 'normal', bots: true, rounds: 0 };
   }
   get started() { return !!this.room; }
   get open() { return !this.room && this.players.length < 4; }
@@ -83,13 +88,17 @@ class TableHub {
   // Starts the round: by the fill timer (public), the host's Start (friends), or a full table.
   start() {
     if (this.room || !this.players.length) return;
+    if (this.friends && !this.opts.bots && this.players.length < 4) return; // friends only: wait for four
     const taken = this.players.map((p) => p.name);
     const bots = pickBots(this.seed, 4 - this.players.length, taken);
     const seats = this.players.map((p) => ({ name: p.name, color: p.color })).concat(bots);
     const solo = this.players.length === 1;
+    const [turnMs, claimMs] = this.friends ? TIMERS[this.opts.timer] : TIMERS.normal;
     this.room = new Room({
       step: this.step, seed: this.seed, seats, now: this.now,
-      turnTimeoutMs: TURN_MS, claimTimeoutMs: CLAIM_MS, nextRoundMs: NEXT_MS,
+      turnTimeoutMs: turnMs, claimTimeoutMs: claimMs, nextRoundMs: NEXT_MS,
+      // friend tables keep the same faces all match; an optional set length ends with final scores
+      churn: !this.friends, matchRounds: this.friends && this.opts.rounds ? this.opts.rounds : null,
       // the confidence assist only runs when one real person sits with bots
       assist: solo ? { seat: 0, target: TARGETS[this.step], history: this.players[0].history, rigFirst: this.players[0].first } : null,
     });
@@ -102,6 +111,8 @@ class TableHub {
     const pl = this.players.find((x) => x.socket === socket);
     if (!pl) return;
     if (m.t === 'start') { if (pl.seat === 0) this.start(); return; }
+    if (m.t === 'opts') { if (pl.seat === 0) this.setOpts(m.o); return; }
+    if (m.t === 'emote') { this.emote(pl, m.e); return; }
     if (m.t === 'bye') { pl.left = true; this.leave(socket); return; } // tapped Leave: don't make the table wait
     if (m.t === 'act' && this.room) {
       const err = this.room.act(pl.seat, m.a);
@@ -123,12 +134,30 @@ class TableHub {
       if (!this.empty) this.room.tick();
     }
   }
+  // The host picks the turn timer, whether bots may sit in, and the match length (lobby only).
+  setOpts(o) {
+    if (this.room || !this.friends || !o || typeof o !== 'object') return;
+    if (Object.prototype.hasOwnProperty.call(TIMERS, o.timer)) this.opts.timer = o.timer;
+    if (typeof o.bots === 'boolean') this.opts.bots = o.bots;
+    if (ROUNDS.includes(o.rounds)) this.opts.rounds = o.rounds;
+    this.broadcastLobby();
+  }
+  // A quick reaction from a player, passed on to everyone at the table (no free text, rate-limited).
+  emote(pl, e) {
+    if (!this.room || !Number.isInteger(e) || e < 0 || e >= EMOTE_COUNT) return;
+    const t = this.now();
+    if (pl.emoteAt != null && t - pl.emoteAt < EMOTE_GAP_MS) return;
+    pl.emoteAt = t;
+    const msg = JSON.stringify({ t: 'emote', seat: pl.seat, e });
+    for (const p of this.players) if (p.socket) p.socket.send(msg);
+  }
+
   // True once nobody has been connected for IDLE_CLOSE_MS: the host can drop this table.
   get dead() { return this.empty && this.emptySince != null && this.now() - this.emptySince >= IDLE_CLOSE_MS; }
 
   broadcastLobby() {
     const players = this.players.map((p) => ({ name: p.name, color: p.color }));
-    for (const p of this.players) if (p.socket) p.socket.send(JSON.stringify({ t: 'lobby', players, code: this.code, host: p.seat === 0, step: this.step }));
+    for (const p of this.players) if (p.socket) p.socket.send(JSON.stringify({ t: 'lobby', players, code: this.code, host: p.seat === 0, step: this.step, opts: this.opts }));
   }
   broadcast(ev) {
     for (const p of this.players) if (p.socket) p.socket.send(JSON.stringify({ t: 'view', v: this.room.view(p.seat), ev }));
@@ -136,4 +165,4 @@ class TableHub {
   get empty() { return this.players.every((p) => !p.socket); }
 }
 
-module.exports = { TableHub, FILL_MS, GRACE_MS, IDLE_CLOSE_MS };
+module.exports = { TableHub, FILL_MS, GRACE_MS, IDLE_CLOSE_MS, TIMERS, ROUNDS };

@@ -36,15 +36,29 @@ final class Store {
         }
     }
 
+    /// Loads the products, trying up to 3 times (the App Store can answer with an empty list or an
+    /// error on the first try, notably right after install and in App Review's sandbox).
     func loadProducts() async {
+        for attempt in 0..<3 {
+            if attempt > 0 { try? await Task.sleep(nanoseconds: UInt64(attempt) * 1_500_000_000) }
+            await loadProductsOnce()
+            if productIDs.keys.allSatisfy({ products[$0] != nil }) { return }
+        }
+    }
+
+    private(set) var lastLoadError: String?
+
+    private func loadProductsOnce() async {
         do {
             let list = try await Product.products(for: Array(productIDs.values))
+            if list.isEmpty { lastLoadError = "empty product list" }
             for product in list {
                 guard let name = productIDs.first(where: { $0.value == product.id })?.key else { continue }
                 products[name] = product
                 onPrice?(name, product.displayPrice)
             }
         } catch {
+            lastLoadError = error.localizedDescription
             print("StoreKit products failed to load: \(error.localizedDescription)")
         }
     }

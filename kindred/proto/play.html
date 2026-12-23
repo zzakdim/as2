@@ -62,9 +62,14 @@ button { font-family: inherit; color: inherit; }
 @keyframes postmark { to { transform: rotate(-12deg) scale(1); opacity: .92; } }
 #winTitle { animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 360px); }
+.pair .btn { min-width: 0; width: 100%; padding: 0 8px; }
+.pair .sub { min-height: 2.6em; }
 .fan { flex: none; } /* never squeezed: a squeezed fan spills its cards over the Play button */
 @media (max-height: 600px) { /* iPhone SE with Display Zoom and other short screens */
-  .wordmark { font-size: 52px; }
+  #title { padding-top: calc(52px + var(--safe-top)); justify-content: flex-start; }
+  .wordmark { font-size: 48px; }
+  .tagline { white-space: nowrap; font-size: 16px !important; }
   .tagline { font-size: 17px; margin: 6px 0 12px; }
   .fan { height: 128px; margin: 0 auto 10px; }
   .fan .card { top: 4px; }
@@ -126,8 +131,8 @@ button { font-family: inherit; color: inherit; }
 }
 .card .w { font-size: calc(var(--wfs, 19px) * var(--fs)); font-weight: 600; line-height: 1.12; padding: 6px 5px 0; text-align: center; overflow-wrap: normal; hyphens: manual; }
 .card.cat .band { color: #fff; font-weight: 700; font-size: calc(var(--cfs, 15px) * var(--fs)); line-height: 1.12; padding: 6px 5px 6px; text-align: center; }
-.card.cat .n { text-align: center; color: var(--ink2); font-size: calc(13px * var(--fs)); padding-top: 6px; }
-.card.cat .mark { margin: auto auto 8px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; opacity: .5; }
+.card.cat .n { text-align: center; color: var(--ink2); font-size: calc(14px * var(--fs)); padding-top: 6px; }
+.card.cat .mark { margin: auto auto 8px; width: 26px; height: 26px; flex: none; aspect-ratio: 1; border-radius: 50%; border: 2px solid currentColor; opacity: .5; }
 .card.down { background: var(--back); border-color: #1d2a44; cursor: default; }
 .card.down > * { visibility: hidden; }
 .card.down::after { content: ''; position: absolute; inset: 5px; border-radius: 6px; border: 1.5px solid rgba(255,250,240,.35);
@@ -158,7 +163,12 @@ button { font-family: inherit; color: inherit; }
 
 /* ---------- sheets ---------- */
 .sheet-bg { position: fixed; inset: 0; background: rgba(35,34,43,.45); z-index: 900; display: none; align-items: flex-end; justify-content: center; }
-.sheet-bg.show { display: flex; }
+.sheet-bg.show { display: flex; animation: fadein .2s ease; }
+.sheet-bg.show > .sheet { animation: sheetup .32s cubic-bezier(.2,.9,.3,1.05); }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes sheetup { from { transform: translateY(40%); opacity: .4; } }
+.screen.show { animation: fadein .22s ease; }
+#ageYear { font: inherit; font-size: 20px; padding: 8px 14px; min-width: 9em; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper, #fffaf0); color: inherit; }
 .sheet { width: 100%; max-width: 520px; background: var(--paper); border-radius: 20px 20px 0 0; padding: 20px 20px calc(24px + var(--safe-bot)); border-top: 2px solid var(--line); text-align: center; max-height: 92vh; overflow-y: auto; }
 .sheet h3 { font-family: var(--display); font-size: calc(26px * var(--fs)); margin: 4px 0 8px; }
 .sheet p { font-size: calc(17px * var(--fs)); color: var(--ink2); margin: 0 0 16px; line-height: 1.35; }
@@ -190,7 +200,7 @@ button { font-family: inherit; color: inherit; }
 .tier.none { background: transparent; border-style: dashed; opacity: .5; }
 .learned { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 16px; }
 .learned span { border: 2px solid; border-radius: 999px; padding: 3px 10px; font-size: calc(14px * var(--fs)); font-weight: 700; }
-.toast { position: fixed; left: 50%; top: calc(64px + var(--safe-top)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; z-index: 1000; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center; }
+.toast { position: fixed; left: 50%; top: calc(64px + var(--safe-top)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; z-index: 1000; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; width: max-content; max-width: min(90vw, 380px); text-align: center; line-height: 1.35; }
 .toast.show { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 .piece { opacity: .13; filter: grayscale(1); }
@@ -209,8 +219,10 @@ button { font-family: inherit; color: inherit; }
   <div class="stack">
     <button class="btn" id="playBtn">Play</button>
     <div class="sub" id="playSub"></div>
-    <button class="btn ghost small" id="dailyBtn">Daily puzzle</button>
-    <div class="sub" id="dailySub"></div>
+    <div class="pair">
+      <div><button class="btn ghost small" id="dailyBtn">Daily puzzle</button><div class="sub" id="dailySub"></div></div>
+      <div><button class="btn ghost small" id="weeklyBtn">Weekly trip</button><div class="sub" id="weeklySub"></div></div>
+    </div>
     <button class="btn ghost small" id="tripsBtn">Trips &amp; postcards</button>
   </div>
   <button class="icon" id="titleSettings" style="position:absolute; top:calc(10px + var(--safe-top)); right:12px" aria-label="Settings">
@@ -245,7 +257,7 @@ button { font-family: inherit; color: inherit; }
   <div class="stampline" id="stampLine"></div>
   <div class="learned" id="learned"></div>
   <div class="tricky" id="tricky"></div>
-  <div class="stack"><button class="btn" id="nextBtn">Next level</button><button class="btn ghost small" id="winHome">Home</button></div>
+  <div class="stack"><button class="btn" id="nextBtn">Next level</button><button class="btn ghost small" id="shareBtn" hidden>Share result</button><button class="btn ghost small" id="remindBtn" hidden>Remind me each day</button><button class="btn ghost small" id="winHome">Home</button></div>
 </div></div>
 
 <div class="sheet-bg" id="stuckBg"><div class="sheet">
@@ -263,6 +275,7 @@ button { font-family: inherit; color: inherit; }
   <div class="row">Sound <button class="switch" data-set="sound" aria-label="Sound"></button></div>
   <div class="row">Vibration <button class="switch" data-set="haptics" aria-label="Vibration"></button></div>
   <div class="row">Extra large words <button class="switch" data-set="xl" aria-label="Extra large words"></button></div>
+  <div class="row" id="remindRow"><span>Daily puzzle reminder<br><small style="color:var(--ink2); font-size:14px" id="remindSub">One note a day, only if you haven't played it yet.</small></span> <button class="switch" data-set="remind" aria-label="Daily puzzle reminder"></button></div>
   <div class="row" id="noadsRow"><span>Remove Ads<br><small style="color:var(--ink2); font-size:14px">No ads between levels. Hints and extra trays become free.</small></span> <button class="btn small" id="buyNoads">$4.99</button></div>
   <div class="stack" style="margin-top:14px">
     <button class="btn ghost small" id="restoreBtn">Restore purchases</button>
@@ -272,6 +285,14 @@ button { font-family: inherit; color: inherit; }
   <div class="links"><a href="#" data-link="privacy">Privacy</a><a href="#" data-link="support">Help &amp; contact</a><span id="ver" style="color:var(--ink2)"></span></div>
 </div></div>
 
+<div class="sheet-bg" id="ageBg" style="z-index:950" role="dialog" aria-modal="true" aria-labelledby="ageTitle"><div class="sheet">
+  <h3 id="ageTitle">A quick question</h3>
+  <p>What year were you born?</p>
+  <select id="ageYear" aria-label="Year you were born"><option value="" selected disabled>Year</option></select>
+  <div class="stack" style="margin-top:14px"><button class="btn" id="ageDone" disabled>Continue</button></div>
+  <p style="color:var(--ink2); font-size:14px; margin-top:10px">We ask once, so the ads in the game are right for your age. Your answer stays on this device.</p>
+</div></div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="engine.js"></script>
@@ -279,6 +300,7 @@ button { font-family: inherit; color: inherit; }
 <script src="decks.js"></script>
 <script src="levelgen.js"></script>
 <script src="daily.js"></script>
+<script src="weekly.js"></script>
 <script src="postcards.js"></script>
 <script src="sound.js"></script>
 <script>
@@ -298,7 +320,7 @@ const isDev = () => /[?&]dev\b/.test(location.search);
 // before the page loads and stores every update; in a browser it lives in localStorage.
 const SAVE_KEY = 'kindred.save.v1';
 const Save = (() => {
-  const fresh = () => ({ v: 1, unlocked: 1, done: {}, sinceAd: 0, lastAd: 0, noads: false, hintsUsed: 0, settings: { sound: true, haptics: true, xl: false }, seen: {} });
+  const fresh = () => ({ v: 1, unlocked: 1, done: {}, sinceAd: 0, lastAd: 0, noads: false, hintsUsed: 0, settings: { sound: true, haptics: true, xl: false, remind: false, remindHour: 18 }, seen: {} });
   let data = null;
   return {
     get() {
@@ -312,6 +334,7 @@ const Save = (() => {
       data.seen = obj(data.seen) || {};
       data.done = obj(data.done) || {};
       if (data.daily !== undefined && !obj(data.daily)) data.daily = {};
+      if (data.weekly !== undefined && !obj(data.weekly)) data.weekly = {};
       data.unlocked = Math.max(1, Number.isFinite(+data.unlocked) ? Math.floor(+data.unlocked) : 1);
       return data;
     },
@@ -330,6 +353,8 @@ const Save = (() => {
       for (const k of Object.keys(other.done || {})) mine.done[k] = true;
       mine.daily = mine.daily || {};
       for (const [k, v] of Object.entries(other.daily || {})) mine.daily[k] = Math.max(v, mine.daily[k] ?? -1);
+      mine.weekly = mine.weekly || {};
+      for (const [k, v] of Object.entries(other.weekly || {})) if (Array.isArray(v)) mine.weekly[k] = Array.from({ length: Weekly.LEVELS }, (_, i) => (v[i] == null && (mine.weekly[k] || [])[i] == null ? null : Math.max(v[i] ?? -1, (mine.weekly[k] || [])[i] ?? -1)));
       if (JSON.stringify(mine) === before) return false;
       this.write();
       return true;
@@ -356,7 +381,7 @@ const Native = {
 window.KindredNative = {
   adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason }); },
   pause() { Sound.pause(); },
-  resume() { Sound.resume(); },
+  resume() { Sound.resume(); Reminder.sync(); },
   entitlements(owned) { const sv = Save.get(); const had = sv.noads; sv.noads = owned.includes('noads'); if (had !== sv.noads) { Save.write(); if (Game.level) Game.render(); } syncSettings(); },
   purchaseResult(product, ok, message) {
     if (ok && product === 'noads') { Save.get().noads = true; Save.write(); toast('Ads removed. Thank you!'); if (Game.level) Game.render(); }
@@ -364,6 +389,26 @@ window.KindredNative = {
     syncSettings(); track(ok ? 'purchase_done' : 'purchase_failed', { product });
   },
   price(product, text) { if (product === 'noads') { window.__KINDRED_PRICE__ = text; syncSettings(); } },
+  // Neutral age screen, asked once before any ad (the app sends this until it has an answer).
+  // No year is suggested and no hint is given about what an answer changes; only under-13 or not is sent.
+  askAge() {
+    const sel = $('ageYear');
+    if (sel.options.length < 2) for (let y = new Date().getFullYear(), k = y - 100; y >= k; y--) sel.add(new Option(String(y), String(y)));
+    sel.onchange = () => { $('ageDone').disabled = !sel.value; };
+    $('ageDone').onclick = () => {
+      if (!sel.value) return;
+      const child = +sel.value >= new Date().getFullYear() - 13; // could still be 12: counts as under 13
+      Native.post('age', { child });
+      sheet('ageBg', false);
+      track('age_gate', {});
+    };
+    sheet('ageBg', true);
+  },
+  // answer to the notification permission prompt
+  reminderPermission(granted) {
+    if (granted) { const sv = Save.get(); toast(`We'll remind you around ${fmtHour(sv.settings.remindHour)}.`); Reminder.sync(); }
+    else { Save.get().settings.remind = false; Save.write(); syncSettings(); toast('Notifications are off for Kindred. You can allow them in iPhone Settings.'); }
+  },
   privacyOptions(required) { $('adPrivacyBtn').hidden = !required; },
   cloudSave(raw) { if (Save.merge(raw)) { toast('Synced with your other devices'); if ($('title').classList.contains('show')) renderTitle(); } },
 };
@@ -381,7 +426,7 @@ function track(name, props = {}) {
 let toastT = 0;
 document.addEventListener('selectstart', (e) => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });
 function replay(el) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
-function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+function toast(text, ms = 2200) { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 const SCREENS = ['title', 'trips', 'game'];
 let shownScreen = null;
 function show(id) {
@@ -413,6 +458,38 @@ function fitFont(text, maxW, base, weight = 600) {
   }
   fitLines = 2; return 11;
 }
+// A long single word that would get small on one line ("smorgasbord", "portobello") is split over
+// two lines with a hyphen instead, at a syllable-like break near the middle, if that reads bigger.
+const VOW = /[aeiouy]/i;
+const KEEP = new Set(['ch', 'sh', 'th', 'ph', 'gh', 'ck', 'wh', 'qu']); // never split these
+const ONSET = new Set(['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'sc', 'sk', 'sl', 'sm', 'sn', 'sp', 'st', 'sw', 'tr', 'tw', 'ch', 'sh', 'th', 'ph', 'wh']);
+function hyphenate(word) {
+  if (word.length < 8 || /[^A-Za-zÀ-ÿ]/.test(word)) return null;
+  const w = word.toLowerCase(), V = (i) => VOW.test(w[i] || '');
+  let best = null;
+  for (let i = 3; i <= w.length - 3; i++) {
+    const a = w[i - 1], b = w[i], pair = a + b, next = w[i + 1] || '';
+    let ok = false;
+    if (!V(i - 1) && !V(i)) ok = !KEEP.has(pair) && !ONSET.has(pair) && (V(i + 1) || ONSET.has(b + next)); // con|sonant
+    else if (V(i - 1) && !V(i)) ok = V(i + 1) || (ONSET.has(b + next) && b !== 's') || (KEEP.has(b + next) && b + next !== 'ck'); // vowel|consonant
+    if (!ok) continue;
+    const score = Math.abs(i - w.length / 2);
+    if (!best || score < best.score) best = { i, score };
+  }
+  return best ? [word.slice(0, best.i) + '-', word.slice(best.i)] : null;
+}
+function fitWord(word, maxW, base, weight = 600) {
+  const px = fitFont(word, maxW, base, weight), lines = fitLines;
+  const fsMul = Save.get().settings.xl ? 1.14 : 1;
+  fitCtx.font = `${weight} ${px * fsMul}px Literata, Georgia, serif`;
+  const tooWide = fitCtx.measureText(word).width > maxW;
+  if (word.includes(' ') || (px >= Math.max(15, base * 0.75) && !tooWide)) return { px, html: word, lines };
+  const parts = hyphenate(word);
+  if (!parts) return { px, html: word, lines };
+  const px2 = Math.min(base, fitOne(parts[0], maxW, weight, fsMul), fitOne(parts[1], maxW, weight, fsMul));
+  if (px2 < px + 2 && !tooWide) return { px, html: word, lines };
+  return { px: px2, html: parts[0] + '<br>' + parts[1], lines: 2 };
+}
 function fitOne(text, maxW, weight, fsMul) {
   for (let px = 30; px > 11; px -= 0.5) { fitCtx.font = `${weight} ${px * fsMul}px Literata, Georgia, serif`; if (fitCtx.measureText(text).width <= maxW) return px; }
   return 11;
@@ -432,11 +509,22 @@ const Game = {
     $('table').innerHTML = ''; this.els.clear();
     this.title();
     show('game');
-    this.layout(); this.render(true); this.coach();
+    this.layout(); this.render(true); this.dealIn(); this.coach();
     const sv0 = Save.get();
-    track('level_start', { level: lv.daily ? 'daily' : n, day: lv.daily, replay: lv.daily ? (sv0.daily || {})[lv.daily] != null : !!sv0.done[n] });
+    track('level_start', { level: lv.daily ? 'daily' : lv.weekly ? 'weekly' : n, day: lv.daily || lv.weekly, step: lv.weekly ? lv.step + 1 : undefined, replay: lv.daily ? (sv0.daily || {})[lv.daily] != null : lv.weekly ? ((sv0.weekly || {})[lv.weekly] || [])[lv.step] != null : !!sv0.done[n] });
   },
   isDaily() { return !!(this.level && this.level.daily); },
+  isWeekly() { return !!(this.level && this.level.weekly); },
+  // the first level of this week's trip not yet stamped (null once all three are)
+  weeklyStep(sv = Save.get(), key = Weekly.weekKey()) { const got = (sv.weekly || {})[key] || []; for (let i = 0; i < Weekly.LEVELS; i++) if (got[i] == null) return i; return null; },
+  async startWeekly(step = this.weeklyStep()) {
+    const key = Weekly.weekKey();
+    if (step == null) return toast(`All ${Weekly.LEVELS} stamped! A new trip comes on Monday.`);
+    if (!Weekly.ready(key, step)) { toast('Dealing the cards…'); await new Promise((r) => setTimeout(r, 60)); }
+    const lv = Weekly.level(key, step);
+    if (!lv) return toast('No weekly trip right now. Try again later.');
+    return this.start(lv);
+  },
   startDaily() {
     const lv = Daily.level();
     if (!lv) return toast('No daily puzzle today. Try again later.');
@@ -447,6 +535,7 @@ const Game = {
     const n = this.level.n;
     const sl = this.slips ? ` · ${this.slips} slip${this.slips > 1 ? 's' : ''}` : '';
     if (this.isDaily()) { $('lvTitle').innerHTML = `Daily puzzle<small>${prettyDay(this.level.daily)} · ${this.level.cats.length} categories${sl}</small>`; return; }
+    if (this.isWeekly()) { $('lvTitle').innerHTML = `${this.level.themeName}<small>Weekly trip · ${this.level.step + 1} of ${Weekly.LEVELS} · ${this.level.cats.length} categories${sl}</small>`; return; }
     const ch = chapterOf(n);
     $('lvTitle').innerHTML = `${ch.name}<small>Level ${n} · ${this.level.cats.length} categories${sl}</small>`;
   },
@@ -495,12 +584,13 @@ const Game = {
     if (E.isCat(card)) {
       el.classList.add('cat');
       const fs = fitFont(cat.name, this.dims.cw - 14, 15.5, 700);
-      el.innerHTML = `<div class="band" style="background:${ink}; --cfs:${fs}px">${cat.name}</div><div class="n">${cat.words.length} words</div><div class="mark" style="color:${ink}"></div>`;
+      el.innerHTML = `<div class="band" style="background:${ink}; --cfs:${fs}px">${cat.name}</div><div class="n">${cat.words.length} words</div>${this.dims.ch >= 104 ? `<div class="mark" style="color:${ink}"></div>` : ''}`;
       el.dataset.label = `Category card: ${cat.name}, ${cat.words.length} words`;
     } else {
       const word = cat.words[+card.split('.')[1]];
-      el.innerHTML = `<div class="w" style="--wfs:${fitFont(word, this.dims.cw - 14, 20)}px">${word}</div>`;
-      el.dataset.lines = fitLines;
+      const fw = fitWord(word, this.dims.cw - 14, 20);
+      el.innerHTML = `<div class="w" style="--wfs:${fw.px}px">${fw.html}</div>`;
+      el.dataset.lines = fw.lines;
       el.dataset.label = word;
     }
     el.style.width = this.dims.cw + 'px'; el.style.height = this.dims.ch + 'px';
@@ -582,7 +672,7 @@ const Game = {
         const el = this.cardEl(card); live.add(card);
         const wasDown = el.classList.contains('down');
         const isDown = k < st.down[i];
-        el.classList.toggle('down', isDown);
+        el.classList.remove('dealing'); el.classList.toggle('down', isDown);
         if (isDown) el.setAttribute('aria-label', 'Face-down card'); else el.setAttribute('aria-label', el.dataset.label);
         if (wasDown && !isDown && !first) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
         this.place(el, this.colX(i), ys[k], 10 + k);
@@ -592,7 +682,9 @@ const Game = {
     const shown = st.waste.slice(-3);
     st.waste.forEach((card) => {
       const el = this.cardEl(card); live.add(card);
+      const fromDeck = el.classList.contains('down');
       el.classList.remove('down'); el.setAttribute('aria-label', el.dataset.label);
+      if (fromDeck && !first) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
       const k = shown.indexOf(card);
       if (k < 0) { this.place(el, wx - 2 * 18, d.dockY, 1); el.style.visibility = 'hidden'; return; }
       el.style.visibility = '';
@@ -617,8 +709,31 @@ const Game = {
     }
   },
 
+  // level start: the pile cards fly out from the deck, one after another (skipped with Reduce Motion)
+  dealIn() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const d = this.dims, st = this.st;
+    const dockX = this.level.cols.length < 4 ? Math.min(d.x0, d.pad) : d.x0, deckX = d.W - dockX - d.cw;
+    const order = [];
+    const depth = Math.max(...st.cols.map((c) => c.length));
+    for (let k = 0; k < depth; k++) st.cols.forEach((col) => { if (col[k]) order.push(col[k]); });
+    const targets = order.map((card) => { const el = this.els.get(card); return [el, el.style.left, el.style.top]; });
+    for (const [el] of targets) { el.style.transition = 'none'; el.style.left = deckX + 'px'; el.style.top = d.dockY + 'px'; }
+    void document.body.offsetWidth;
+    targets.forEach(([el, l, t], i) => {
+      const delay = Math.min(i * 28, 600), up = !el.classList.contains('down');
+      if (up) el.classList.add('down', 'dealing'); // fly face down, turn over on landing
+      el.style.transition = ''; el.style.transitionDelay = delay + 'ms';
+      el.style.left = l; el.style.top = t;
+      setTimeout(() => {
+        el.style.transitionDelay = '';
+        if (up && el.classList.contains('dealing')) { el.classList.remove('down', 'dealing', 'flip'); void el.offsetWidth; el.classList.add('flip'); }
+      }, delay + 260);
+    });
+  },
+
   // ads (rewarded help, between-level ads) only once the player has won level ADS_FROM_LEVEL
-  adsOn() { return this.isDaily() ? Save.get().unlocked > ADS_FROM_LEVEL : this.level && this.level.n > ADS_FROM_LEVEL; },
+  adsOn() { return this.isDaily() || this.isWeekly() ? Save.get().unlocked > ADS_FROM_LEVEL : this.level && this.level.n > ADS_FROM_LEVEL; },
   helpCostsAd() { return this.level && this.adsOn() && !freeHelp(); },
 
   // ---- input ----
@@ -730,7 +845,19 @@ const Game = {
     this.render();
     this.nope(cards);
     this.title();
-    track('slip', { level: this.level.n });
+    // a decoy that fooled the player gets its one-line reason at once, not only on the win screen
+    const why = this.decoyWhy(cards);
+    if (why) toast(why, 3200);
+    track('slip', { level: this.level.n, decoy: !!why });
+  },
+  decoyWhy(cards) {
+    for (const card of cards) {
+      if (E.isCat(card)) continue;
+      const cat = this.level.cats[E.catOf(card)], word = cat.words[+card.split('.')[1]];
+      const t = (cat.tricky || []).find((x) => x.w === word);
+      if (t) return `${word}: ${t.why}`;
+    }
+    return '';
   },
   nope(cards, why) {
     if (why) { this.render(); toast(why); }
@@ -789,7 +916,7 @@ const Game = {
     Sound.play('undo'); haptic('select');
     this.render();
   },
-  restart() { if (this.isDaily()) this.startDaily(); else this.start(this.level.n); },
+  restart() { if (this.isDaily()) this.startDaily(); else if (this.isWeekly()) this.start(this.level); else this.start(this.level.n); },
 
   // ---- help ----
   async hint() {
@@ -892,6 +1019,7 @@ const Game = {
   // ---- win ----
   async win() {
     if (this.isDaily()) return this.winDaily();
+    if (this.isWeekly()) return this.winWeekly();
     const n = this.level.n, sv = Save.get();
     const firstTime = !sv.done[n];
     const tier = this.slips === 0 ? 2 : this.slips <= 2 ? 1 : 0; // gold, silver, plain
@@ -916,6 +1044,7 @@ const Game = {
     const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
     $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
+    $('shareBtn').hidden = true; $('remindBtn').hidden = true;
     $('nextBtn').textContent = n >= PACK.levels.length ? 'Back to trips' : got === 10 && firstTime && idx === 9 ? 'Next trip' : 'Next level';
     if (n === 6 && !sv.reviewAsked) { sv.reviewAsked = true; Save.write(); Native.post('requestReview'); }
     sheet('winBg', true);
@@ -938,11 +1067,48 @@ const Game = {
     $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
     $('nextBtn').textContent = 'Continue the trips';
+    $('shareBtn').hidden = false; this.shareText = dailyShareText(sv, key, tier, this.slips, k);
+    $('remindBtn').hidden = !!(sv.settings.remind || sv.seen.remindOffer); if (!sv.seen.remindOffer) { sv.seen.remindOffer = 1; Save.write(); }
+    Reminder.sync();
+    sheet('winBg', true);
+  },
+  winWeekly() {
+    const sv = Save.get(), key = this.level.weekly, step = this.level.step;
+    const tier = this.slips === 0 ? 2 : this.slips <= 2 ? 1 : 0;
+    sv.weekly = sv.weekly || {};
+    const got = sv.weekly[key] = Array.from({ length: Weekly.LEVELS }, (_, i) => (sv.weekly[key] || [])[i] ?? null);
+    const first = got[step] == null;
+    got[step] = Math.max(tier, got[step] ?? -1);
+    const all = got.every((t) => t != null);
+    if (sv.unlocked > ADS_FROM_LEVEL) sv.sinceAd = (sv.sinceAd || 0) + 1;
+    Save.write();
+    track('level_win', { level: 'weekly', day: key, step: step + 1, theme: this.level.theme, slips: this.slips, hints: this.hints, rewinds: this.rewinds, stamp: ['plain', 'silver', 'gold'][tier],
+      secs: Math.round((Date.now() - this.t0) / 1000), _value: Math.round((Date.now() - this.t0) / 1000) });
+    if (all && first) track('weekly_done', { day: key, theme: this.level.theme });
+    Sound.play('win'); haptic('win');
+    $('winTitle').textContent = all ? `${this.level.themeName}: trip done!` : `${this.level.themeName}: ${got.filter((t) => t != null).length} of ${Weekly.LEVELS}`; replay($('winTitle'));
+    const trips = Object.values(sv.weekly).filter((a) => Array.isArray(a) && a.every((t) => t != null)).length;
+    $('winCard').innerHTML = `<div class="dweek" style="grid-template-columns:repeat(${Weekly.LEVELS},1fr)">${got.map((t, i) => `<div class="dday${i === step ? ' today' : ''}"><span>Level ${i + 1}</span><i class="tier ${t == null ? 'none' : 't' + t}"></i></div>`).join('')}</div><div class="cap"><b>${all ? `${trips} weekly trip${trips === 1 ? '' : 's'} stamped` : 'New theme every Monday'}</b><span>${all ? 'New theme Monday' : `${Weekly.LEVELS - got.filter((t) => t != null).length} to go`}</span></div>`;
+    $('stampLine').innerHTML = `<span class="tier t${tier}"></span>` + [`Plain stamp · ${this.slips} slips`, `Silver stamp · ${this.slips} slip${this.slips > 1 ? 's' : ''}`, 'Gold stamp · no slips!'][tier];
+    const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
+    $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
+    $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
+    $('shareBtn').hidden = true; $('remindBtn').hidden = true;
+    this.nextWeekly = this.weeklyStep(sv, key);
+    $('nextBtn').textContent = this.nextWeekly != null ? 'Next weekly level' : 'Continue the trips';
     sheet('winBg', true);
   },
   async next() {
     sheet('winBg', false);
-    const sv = Save.get(), wasDaily = this.isDaily(), n = wasDaily ? Math.min(sv.unlocked, PACK.levels.length) - 1 : this.level.n;
+    if (this.isWeekly() && this.nextWeekly != null && this.level.weekly === Weekly.weekKey()) {
+      const sv = Save.get();
+      if (this.adsOn() && !sv.noads && sv.sinceAd >= AD_EVERY && Date.now() - (sv.lastAd || 0) >= AD_GAP_MS) {
+        const r = await Native.interstitial('between_levels');
+        if (r.ok) { sv.sinceAd = 0; sv.lastAd = Date.now(); Save.write(); }
+      }
+      return this.startWeekly(this.nextWeekly);
+    }
+    const sv = Save.get(), wasDaily = this.isDaily() || this.isWeekly(), n = wasDaily ? Math.min(sv.unlocked, PACK.levels.length) - 1 : this.level.n;
     if (this.adsOn() && !sv.noads && sv.sinceAd >= AD_EVERY && Date.now() - (sv.lastAd || 0) >= AD_GAP_MS) {
       const r = await Native.interstitial('between_levels');
       if (r.ok) { sv.sinceAd = 0; sv.lastAd = Date.now(); Save.write(); }
@@ -957,6 +1123,52 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function prettyDay(key) { const [y, m, d] = key.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; }
 // the last 7 days, each with its stamp (or an empty circle), and the streak
+// Wordle-style result to share: no spoilers, just the stamp, slips, streak and the last 7 days.
+function dailyShareText(sv, key, tier, slips, k) {
+  const dot = (t) => (t == null ? '\u25AB\uFE0F' : ['\uD83D\uDFEB', '\u26AA', '\uD83D\uDFE1'][t]); // none, plain, silver, gold
+  const today = new Date(), days = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i); days.push(dot((sv.daily || {})[Daily.dayKey(d)])); }
+  const stamp = ['Plain', 'Silver', 'Gold'][tier] + ' stamp';
+  return `Kindred daily, ${prettyDay(key)}\n${stamp} \u00B7 ${slips} slip${slips === 1 ? '' : 's'}${k >= 2 ? ` \u00B7 ${k}-day streak` : ''}\n${days.join('')}\nhttps://apps.apple.com/app/id6847948185`;
+}
+function shareResult(text) {
+  track('daily_share', {});
+  if (Native.has) return Native.post('share', { text });
+  if (navigator.share) return navigator.share({ text }).catch(() => {});
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard'), () => toast(text));
+  else toast(text);
+}
+// ==== daily reminder ===========================================================================
+// Opt-in only (offered once on the daily win sheet, and in Settings). The game hands the app the
+// next 7 days of one-off notes at the player's chosen hour, skipping a day whose puzzle is already
+// solved, so the text can mention the streak and a solved day never nags. Re-sent on every launch,
+// resume and daily win.
+const Reminder = {
+  plan(sv, now = new Date()) {
+    if (!sv.settings.remind) return [];
+    const hour = Math.max(0, Math.min(23, Math.floor(+sv.settings.remindHour) || 18));
+    const daily = sv.daily || {}, out = [];
+    let k = Daily.streak(Object.keys(daily), Daily.dayKey(now));
+    for (let i = 0; i < 7; i++) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, hour, 0, 0);
+      const key = Daily.dayKey(at);
+      if (at <= now || daily[key] != null) continue;
+      // the streak still alive on that morning if every day before it gets solved
+      const run = i === 0 ? k : Daily.streak([...Object.keys(daily), ...Array.from({ length: i }, (_, j) => Daily.dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + j)))], Daily.dayKey(new Date(at.getFullYear(), at.getMonth(), at.getDate() - 1)));
+      const body = run >= 2 ? `Keep your ${run}-day streak going. Today's puzzle is waiting.` : "Today's daily puzzle is ready. A few minutes, one stamp.";
+      out.push({ at: Math.floor(at.getTime() / 1000), title: 'Kindred', body });
+    }
+    return out;
+  },
+  sync() { Native.post('reminders', { items: this.plan(Save.get()) }); },
+  // turn on: ask the system once (app), remember the hour the player is here now
+  enable() {
+    const sv = Save.get(); sv.settings.remind = true; sv.settings.remindHour = new Date().getHours(); Save.write(); syncSettings();
+    track('reminder_on', { hour: sv.settings.remindHour });
+    if (Native.has) Native.post('reminderPermission'); else { toast(`(test) reminder at ${sv.settings.remindHour}:00`); this.sync(); }
+  },
+  disable() { const sv = Save.get(); sv.settings.remind = false; Save.write(); syncSettings(); this.sync(); track('reminder_off', {}); },
+};
 function dailyCard(sv, k) {
   const today = new Date();
   const cells = [];
@@ -978,7 +1190,13 @@ function renderTitle() {
   const dailyOpen = sv.unlocked > DAILY_FROM || isDev();
   $('dailyBtn').disabled = !dailyOpen;
   if (!dailyOpen) $('dailySub').textContent = `Unlocks after level ${DAILY_FROM}`;
-  else $('dailySub').textContent = dd != null ? `Solved today${k >= 2 ? ` · ${k}-day streak` : ''}. New one tomorrow.` : k >= 1 ? `Keep your ${k}-day streak going` : `${prettyDay(dk)}`;
+  else $('dailySub').textContent = dd != null ? `Solved${k >= 2 ? ` · ${k}-day streak` : ' today'}` : k >= 1 ? `Keep your ${k}-day streak` : `${prettyDay(dk)}`;
+  $('weeklyBtn').disabled = !dailyOpen;
+  if (!dailyOpen) $('weeklySub').textContent = `Unlocks after level ${DAILY_FROM}`;
+  else {
+    const wk = Weekly.weekKey(), step = Game.weeklyStep(sv, wk), th = Weekly.themeFor(wk);
+    $('weeklySub').textContent = step == null ? `${th.name}: done! New trip Monday` : `${th.name} · ${step} of ${Weekly.LEVELS}`;
+  }
   $('playSub').textContent = allDone ? 'Every trip finished. More on the way!' : `${chapterOf(n).name} · Level ${n}`;
   const fan = $('fan');
   if (!fan.childElementCount) {
@@ -1010,8 +1228,10 @@ function renderTrips() {
   });
   list.querySelectorAll('.lv').forEach((b) => b.addEventListener('click', () => Game.start(+b.dataset.n)));
 }
+const fmtHour = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? 'AM' : 'PM'}`;
 function syncSettings() {
   const sv = Save.get();
+  $('remindSub').textContent = sv.settings.remind ? `Around ${fmtHour(sv.settings.remindHour)}, only if you haven't played it yet.` : "One note a day, only if you haven't played it yet.";
   document.querySelectorAll('[data-set]').forEach((b) => { const on = !!sv.settings[b.dataset.set]; b.classList.toggle('on', on); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); });
   document.body.classList.toggle('xl', !!sv.settings.xl);
   $('noadsRow').hidden = sv.noads;
@@ -1020,11 +1240,14 @@ function syncSettings() {
 }
 
 document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => {
-  const sv = Save.get(); sv.settings[b.dataset.set] = !sv.settings[b.dataset.set]; Save.write(); syncSettings();
+  const sv = Save.get();
+  if (b.dataset.set === 'remind') return sv.settings.remind ? Reminder.disable() : Reminder.enable();
+  sv.settings[b.dataset.set] = !sv.settings[b.dataset.set]; Save.write(); syncSettings();
   if (b.dataset.set === 'xl' && Game.level) { for (const el of Game.els.values()) el.remove(); Game.els.clear(); Game.layout(); Game.render(true); }
 }));
 $('playBtn').addEventListener('click', () => { Sound.unlock(); const sv = Save.get(); Game.start(Math.min(sv.unlocked, PACK.levels.length)); });
 $('dailyBtn').addEventListener('click', () => { Sound.unlock(); Game.startDaily(); });
+$('weeklyBtn').addEventListener('click', () => { Sound.unlock(); Game.startWeekly(); });
 $('tripsBtn').addEventListener('click', () => { Sound.unlock(); renderTrips(); show('trips'); });
 document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { renderTitle(); show('title'); }));
 $('homeBtn').addEventListener('click', () => { Game.level = null; renderTitle(); show('title'); });
@@ -1043,11 +1266,15 @@ document.querySelectorAll('[data-link]').forEach((a) => a.addEventListener('clic
 }));
 $('nextBtn').addEventListener('click', () => Game.next());
 $('table').addEventListener('pointerdown', (e) => { if (e.target === $('table')) Game.deselect(); });
+$('remindBtn').addEventListener('click', () => { $('remindBtn').hidden = true; Reminder.enable(); });
+$('shareBtn').addEventListener('click', () => shareResult(Game.shareText || ''));
 $('winHome').addEventListener('click', () => { sheet('winBg', false); Game.level = null; renderTitle(); show('title'); });
 $('stuckUndo').addEventListener('click', () => { sheet('stuckBg', false); Game.rewind(); });
 $('stuckTray').addEventListener('click', () => { sheet('stuckBg', false); Game.extraTray(); });
 $('stuckRestart').addEventListener('click', () => { sheet('stuckBg', false); Game.restart(); });
-window.addEventListener('resize', () => { if (Game.level && $('game').classList.contains('show')) { Game.layout(); for (const el of Game.els.values()) { el.style.transition = 'none'; } Game.render(); requestAnimationFrame(() => { for (const el of Game.els.values()) el.style.transition = ''; }); } });
+window.addEventListener('resize', () => { if (Game.level && $('game').classList.contains('show')) {
+  const T = $('table'); if (Game.dims && Game.dims.W === T.clientWidth && Game.dims.H === T.clientHeight) return; // same size: nothing to redo (keeps the deal-in animation)
+  Game.layout(); for (const el of Game.els.values()) { el.style.transition = 'none'; } Game.render(); requestAnimationFrame(() => { for (const el of Game.els.values()) el.style.transition = ''; }); } });
 // Also re-measure when the board changes size without a window resize: on a fresh install in the iOS app
 // the first level is laid out before the web view has its final size, which left Undo, Hint and the deck
 // below the bottom of the screen.
@@ -1060,6 +1287,7 @@ show('title');
 // First launch: straight into level 1 (the coach explains the rest), so a new player is playing within a second.
 if (!navigator.webdriver && !Object.keys(Save.get().done || {}).length && !Object.keys(Save.get().daily || {}).length) Game.start(1);
 Native.post('ready');
+Reminder.sync();
 track('app_open');
 // test hooks
 window.__kindred = { Game, Save, E, PACK };
