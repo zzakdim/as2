@@ -12,6 +12,7 @@ artifact) and inside the iOS app (`../ios`, a native Swift shell around a web vi
 | `concepts.js` | Which mechanics a level uses, and the "introduced mechanics keep coming back" coverage check |
 | `daily.js` | Daily Brew: picks and recolours a campaign level from the UTC date (always solvable) |
 | `winter.js` | Winter Café event (1 Dec to 18 Jan, local date): 12 campaign levels a season, recoloured into six winter flavours (always solvable); prizes at 6 and 12 |
+| `grade.js` / `badges.js` | Hard and Super Hard badges: `node grade.js` replays every level with the casual-player model (careful with fat and one-way jars) and writes `badges.js` (50%+ of runs stuck = Hard, 70%+ = Super Hard; never on lessons or before level 20). Rerun it after regenerating levels |
 | `endless.js` | Endless mode: the opening shelf, the order queue and the delivery after each drink (always fair) |
 | `playthrough.test.js` | Taps every level's solution through the real UI: `node playthrough.test.js [from] [to]` |
 | `audio.js` / `fx.js` | Synthesized sound, music and rain ambience / particles and floating text |
