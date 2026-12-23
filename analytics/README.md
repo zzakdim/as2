@@ -64,6 +64,12 @@ Settings; the game redeems it once the friend has cleared Level 1, and the invit
 open. Both then unlock the Snowy Mole skin. A player can redeem one code, never their own. Only install hashes are
 stored. While the routes aren't deployed (status answers 404) the game hides all of it. Games allowed: `INVITE_APPS`.
 
+## Castles in bottles (Age of Crab)
+
+`POST /bottle` (`worker/src/bottle.js`, table `bottles`). The app leaves the castle from its best run and gets up to 12 other
+players' castles back, which its bot then plays as opponents. A bottle holds a made-up name, creatures and charms, under a random
+ID of its own. **Not deployed yet:** it needs `npm run db:init` for the table and a redeploy, with Lin's OK.
+
 ## Live setup (done 2026-12-16)
 
 - Worker `game-stats` on Lin's Cloudflare account: https://game-stats.bonepile-games.workers.dev/ (dashboard), `/e` (ingest).

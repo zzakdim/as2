@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Wrackline</title>
+<title>Age of Crab</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="Wrackline is a playable pixel-art beach battle game. Two sandcastles send crabs, eels, urchins and pelicans up one strip of sand while the tide rolls in, sweeps creatures home and leaves shells to spend. Tap cards to send creatures, raise a breakwater, and grow the castle. Includes a coast of beaches, quick matches against bots, and Tide Run, a roguelite climb with a leaderboard. A one-lane strategy or tug-of-war game for phones.">
+<meta name="claude:search" content="Age of Crab is a playable pixel-art beach battle game. Two sandcastles send crabs, lobsters, eels and urchins up one strip of sand while the tide rolls in, sweeps creatures home and leaves shells to spend. Tap cards to send creatures, raise a breakwater, and grow the castle. Two beaches, quick matches against bots, a daily match, and Tide Run, a roguelite climb with a leaderboard. Once called Wrackline. A one-lane strategy or tug-of-war game for phones.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -16,7 +16,8 @@
   <div id="stage"><canvas id="sea" role="img" aria-label="The beach between two sandcastles"></canvas>
     <button id="pauseB" class="chip" aria-label="Pause"><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path d="M1 1h2v6H1zM5 1h2v6H5z"/></svg></button>
     <button id="speedB" class="chip">1x</button>
-    <button id="pailB" class="chip" aria-label="Throw the bucket at the nearest crowd"><i></i><span></span></button>
+    <span id="next" hidden></span><span id="crowd" aria-label="Creatures on the beach" hidden></span>
+    <button id="pailB" class="chip"><i></i><span></span><b></b></button>
     <div id="bubble" role="status"></div>
   </div>
   <footer id="dock">
@@ -29,23 +30,21 @@
   </footer>
 
   <section id="title" class="veil">
-    <h1 id="logo" aria-label="Wrackline"></h1>
+    <h1 id="logo" aria-label="Age of Crab"></h1>
     <p class="lead">Two sandcastles, one beach. The tide sweeps small creatures home and leaves shells behind.</p>
-    <div class="panel"><button class="btn main" id="next"><b id="nextN">Play</b><span id="nextS"></span></button><button class="btn run" id="toRun"><b>Tide Run</b><span id="runN"></span></button><div class="two"><button class="btn" id="toCoast">Coast map</button><button class="btn" id="toQuick">Quick match</button><button class="btn" id="toDaily"><b>Daily Tide</b><span id="dayS"></span></button><button class="btn" id="toKeeps"><b>Keepsakes</b><span id="keepS"></span></button><button class="btn" id="toBook">Creatures</button><button class="btn snd">Sound on</button></div></div>
+    <div class="panel"><button class="btn main" id="toRun"><b>Tide Run</b><span id="runN"></span></button><div id="beaches" class="two" role="group" aria-label="Pick a beach"></div><div class="two"><button class="btn" id="toQuick"><b>Quick match</b><span>One castle, one fight</span></button><button class="btn" id="toDaily"><b>Daily Tide</b><span id="dayS"></span></button><button class="btn" id="toBook">Creatures</button><button class="btn snd">Sound on</button></div></div>
   </section>
   <section id="quick" class="veil" hidden><div class="panel"><h2>Quick match</h2><div id="qFoe" class="foeCard"></div><p id="qT"></p><p id="qR"></p><button class="btn main" id="qGo">Start</button><div class="two"><button class="btn" id="qNew">Someone else</button><button class="btn home">Back</button></div></div></section>
-  <section id="runS" class="sheet" hidden><header><button class="btn home">Back</button><b>Tide Run</b><span id="runB"></span></header><div id="runM"><p>Beat a castle, pick an upgrade, meet the next opponent. Every one has its own creatures and charms, and your castle's damage follows you.</p>
-    <button class="btn main" id="runGo"></button><button class="btn" id="runNew">Start a new run</button><div id="nick"><span>Playing as <b id="nickN"></b></span><button class="btn" id="nickB">New name</button></div><h2 id="brdT">Leaderboard</h2><p id="brdP"></p><ol id="brd"></ol><h2>Charms you can find</h2><div id="chs" class="charms"></div></div></section>
-  <section id="take" class="veil" hidden><div class="panel"><h2 id="tkT"></h2><p id="tkP"></p><div id="tkC" class="three"></div><button class="btn" id="tkR"></button></div></section>
-  <section id="vs" class="veil" hidden><div class="panel"><h2 id="vsT"></h2><div id="vsP" class="two"></div><div id="vsF" class="foeCard"></div><div id="vsH" class="deck"></div><div id="vsC" class="charms"></div><p id="vsW"></p><div id="vsY"><span>Your castle</span><div class="hp"><i></i></div><b></b></div><button class="btn main" id="vsGo">Fight</button><button class="btn" id="vsNo">Save and leave</button></div></section>
-  <section id="coast" class="sheet" hidden><header><button class="btn home">Back</button><b>The coast</b><span id="total"></span></header><div id="mapS"><div id="mapW"><canvas id="map" aria-hidden="true"></canvas><div id="nodes"></div></div></div></section>
+  <section id="runS" class="sheet" hidden><header><button class="btn home">Back</button><b>Tide Run</b><span id="runB"></span></header><div id="runM"><p id="runP">Beat a castle, pick an upgrade, meet the next opponent. Damage to your castle carries over.</p>
+    <div id="caps" role="group" aria-label="Pick a captain"></div><p id="capT"></p><div id="pows" role="group" aria-label="Pick a power"></div><p id="powT"></p><div id="muts" role="group" aria-label="Mutations"></div><p id="mutT"></p><div id="coast" class="two" role="group" aria-label="Pick a beach"></div><button class="btn main" id="runGo"></button><button class="btn" id="runNew">Start a new run</button><div id="nick"><span>Playing as <b id="nickN"></b></span><button class="btn" id="nickB">New name</button></div><h2 id="botH">Castles in bottles</h2><div id="bot"><p id="botP"></p><div class="two"><button class="btn" id="botSend">Send my best</button><button class="btn" id="botAsk">Open a bottle</button></div><form id="botF" hidden><input id="botI" aria-label="Paste a bottle" placeholder="Paste the message here" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn main">Open</button></form><pre id="botT" hidden></pre></div><h2 id="brdT">Leaderboard</h2><p id="brdP"></p><ol id="brd"></ol><h2>Pairs that join</h2><div id="fus" class="charms"></div><h2>Charms you can find</h2><div id="chs" class="charms"></div></div></section>
+  <section id="take" class="veil" hidden><div class="panel"><h2 id="tkT"></h2><p id="tkP"></p><div id="tkC" class="three"></div><div class="two" id="tkB"><button class="btn" id="tkR"></button><button class="btn" id="tkS"></button></div></div></section>
+  <section id="stall" class="veil" hidden><div class="panel"><h2>Beach stall</h2><p id="stP"></p><div id="stC"></div><p id="stH"></p><div id="stD" class="deck"></div><div class="two" id="stB"><button class="btn" id="stCut"></button><button class="btn main" id="stGo">Leave</button></div></div></section>
+  <section id="vs" class="veil" hidden><div class="panel"><h2 id="vsT"></h2><div id="vsP" class="two"></div><div id="vsF" class="foeCard"></div><div id="vsH" class="deck"></div><p id="vsB"></p><div id="vsC" class="charms"></div><p id="vsW"></p><div id="vsY"><span>Your castle</span><div class="hp"><i></i></div><b></b></div><button class="btn main" id="vsGo">Fight</button><button class="btn" id="vsNo">Save and leave</button></div></section>
   <section id="book" class="sheet" hidden><header><button class="btn home">Back</button><b>Creatures</b><button class="btn" id="help">Replay tips</button></header><div id="list"></div></section>
-  <section id="keeps" class="sheet" hidden><header><button class="btn home">Back</button><b>Keepsakes</b><span id="keepT"></span></header><div id="shelves"></div></section>
   <section id="daily" class="veil" hidden><div class="panel"><h2 id="dyT"></h2><p id="dyD"></p><div id="dyF"></div><ul id="dyW"></ul><p id="dyB"></p><div id="week"></div><button class="btn main" id="dyGo">Start</button><button class="btn home">Back</button></div></section>
-  <section id="brief" class="veil" hidden><div class="panel"><h2 id="brT"></h2><p id="brP"></p><div id="brF"></div><ul id="brS"></ul><p id="brU"></p><button class="btn main" id="brGo">Start</button><button class="btn" id="brNo">Back to the map</button></div></section>
   <section id="grow" class="veil" hidden><div class="panel"><h2 id="grT">Raise your castle</h2><p>One new creature joins you for this match. Your castle gets tougher too.</p><div id="grC"></div><button class="btn" id="later">Not yet</button></div></section>
   <section id="pause" class="veil" hidden><div class="panel"><h2>Paused</h2><div id="build" class="charms"></div><button class="btn main" id="resume">Keep playing</button><div class="two" id="pzT"><button class="btn snd">Sound on</button><button class="btn" id="restart">Start over</button></div><button class="btn" id="quit">Leave match</button></div></section>
-  <section id="over" class="veil" hidden><div class="panel"><div id="ovStars"></div><h2 id="ovT">The beach is yours</h2><p id="ovP"></p><div id="ovU"></div><div id="ovS"></div><div id="ovShare"><pre id="shareT"></pre><button class="btn main" id="shareB">Copy result</button></div><button class="btn main" id="ovNext">Next beach</button><button class="btn" id="again">Play again</button><button class="btn" id="home">Back</button></div></section>
+  <section id="over" class="veil" hidden><div class="panel"><div id="ovStars"></div><h2 id="ovT">The beach is yours</h2><p id="ovP"></p><div id="ovU"></div><div id="ovS"></div><div id="ovShare"><pre id="shareT"></pre><button class="btn main" id="shareB">Copy result</button></div><button class="btn" id="ovBottle" hidden>Send it in a bottle</button><button class="btn main" id="ovNext">Next player</button><button class="btn" id="again">Play again</button><button class="btn" id="home">Back</button></div></section>
 </main>
 <script src="home-analytics.js"></script><script src="run.js"></script><script src="sim.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="view.js"></script><script src="board.js"></script><script src="main.js"></script>
 </body></html>

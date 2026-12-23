@@ -25,6 +25,10 @@
   //   Ice / mud: blocks that shrug off 1 / 2 clears before they break (powers chip them too).
   //   Acorn: an ordinary block a squirrel leaves behind.
   // Buried bones sit under a cell (game.buried); a line clear over one digs it up.
+  // World 7: a lost pup hiding under a block (game.buried value PUP_UNDER, 'Q' in a pattern). Any
+  // clear of that block (lines or powers) brings the pup out.
+  const PUP_UNDER = 2;
+  const SAVE_POINTS = 75;
   const PUDDLE_COLOR = 11;
   const SQUIRREL_COLOR = 12;
   const ICE_COLOR = 13;
@@ -106,7 +110,10 @@
       squirrelRules: o.squirrels || null,
       blower: o.blower ? { every: Math.max(2, o.blower.every || 3), row: -1, dir: 0 } : null,
       suds: o.suds ? { every: Math.max(2, o.suds.every || 4), timer: 0, target: -1, last: 0 } : null,
-      bonesDug: 0, squirrelsChased: 0, sudsPopped: 0,
+      bonesDug: 0, squirrelsChased: 0, sudsPopped: 0, pupsSaved: 0,
+      // opts.goal: { type, n, moves } a goal level (World 7): reach n of something within `moves`
+      // placements. goal.extra holds moves added later (the "Keep playing" ad).
+      goal: o.goal ? { type: o.goal.type, n: o.goal.n, moves: o.goal.moves, extra: 0 } : null,
       crate: null,
       helpers: o.helpers || null,
       tray: [null, null, null],
@@ -123,6 +130,11 @@
       rng: mulberry32(seed == null ? (Date.now() & 0xffffffff) : seed),
     };
     if (o.start) loadPattern(game, o.start);
+    // A goal without n means "all of them": every lost pup, buried bone or suds on the starting board.
+    if (game.goal && !game.goal.n) {
+      const all = { pups: (i) => game.buried[i] === PUP_UNDER, dig: (i) => game.buried[i] === 1, clean: (i) => game.board[i] === SUDS_COLOR }[game.goal.type];
+      game.goal.n = all ? game.board.filter((_, i) => all(i)).length : 1;
+    }
     // On boards with posts or holes, only deal shapes that fit the board's shape somewhere.
     if (game.board.some(fixedValue)) {
       const shapeOnly = game.board.map((v) => (fixedValue(v) ? v : 0));
@@ -141,6 +153,7 @@
       if (ch === 'C') { game.board[i] = CRATE_COLOR; game.specials[i] = SPECIAL.CRATE; crateCells.push(i); }
       if (ch === 'P' || ch === 'x') game.board[i] = ch === 'P' ? POST_COLOR : HOLE_COLOR;
       if (ch === 'o' || ch === 'O') game.buried[i] = 1;
+      if (ch === 'Q') { game.buried[i] = PUP_UNDER; game.board[i] = 1 + ((r * 3 + c * 5) % COLORS); }
       if (ch === 'O') game.board[i] = 1 + ((r * 3 + c * 5) % COLORS);
       if (ch === 'w') game.board[i] = PUDDLE_COLOR;
       if (ch === 'i') { game.board[i] = ICE_COLOR; game.armor[i] = 1; }
@@ -231,7 +244,7 @@
   // bones; powers can't. Crate cells clear only with fromLine === 'crate' (placePiece decides when the
   // crate breaks). Armored cells (ice, mud) lose one armor instead of clearing.
   function clearCells(game, indices, fromLine) {
-    const cleared = [], hits = [], dug = [], chased = [], popped = [];
+    const cleared = [], hits = [], dug = [], chased = [], popped = [], saved = [];
     let treats = 0;
     const sp = game.specials || [];
     for (const i of indices) {
@@ -252,7 +265,8 @@
         if (sq) { sq.at = -1; sq.target = -1; sq.away = -1; chased.push(i); } // -1: the chasing move's own tick doesn't count
       }
       if (v === SUDS_COLOR) popped.push(i);
-      if (fromLine && game.buried && game.buried[i]) { game.buried[i] = 0; dug.push(i); }
+      if (game.buried && game.buried[i] === PUP_UNDER) { game.buried[i] = 0; saved.push(i); }
+      else if (fromLine && game.buried && game.buried[i]) { game.buried[i] = 0; dug.push(i); }
       game.board[i] = 0;
       game.treats[i] = 0;
       if (game.specials) game.specials[i] = 0;
@@ -262,10 +276,11 @@
     game.bonesDug = (game.bonesDug || 0) + dug.length;
     game.squirrelsChased = (game.squirrelsChased || 0) + chased.length;
     game.sudsPopped = (game.sudsPopped || 0) + popped.length;
-    return { cleared, treats, hits, dug, chased, popped };
+    game.pupsSaved = (game.pupsSaved || 0) + saved.length;
+    return { cleared, treats, hits, dug, chased, popped, saved };
   }
   // Points for what a clear dug up, chased off or popped.
-  function extrasScore(res) { return res.dug.length * DUG_POINTS + res.chased.length * CHASE_POINTS + (res.popped || []).length * SUDS_POINTS; }
+  function extrasScore(res) { return res.dug.length * DUG_POINTS + res.chased.length * CHASE_POINTS + (res.popped || []).length * SUDS_POINTS + (res.saved || []).length * SAVE_POINTS; }
   function countSuds(game) { let n = 0; for (const v of game.board) if (v === SUDS_COLOR) n++; return n; }
 
   function lineIndices(rows, cols) {
@@ -283,7 +298,7 @@
       squirrels: game.squirrels.map((q) => Object.assign({}, q)),
       blower: game.blower ? Object.assign({}, game.blower) : null,
       suds: game.suds ? Object.assign({}, game.suds) : null, sudsPopped: game.sudsPopped,
-      bonesDug: game.bonesDug, squirrelsChased: game.squirrelsChased, scoreMult: game.scoreMult, multMoves: game.multMoves,
+      bonesDug: game.bonesDug, squirrelsChased: game.squirrelsChased, pupsSaved: game.pupsSaved, scoreMult: game.scoreMult, multMoves: game.multMoves,
       crate: game.crate ? Object.assign({}, game.crate, { cells: game.crate.cells.slice() }) : null,
       tray: game.tray.map((p) => (p ? Object.assign({}, p) : null)),
       score: game.score, combo: game.combo, movesSinceClear: game.movesSinceClear,
@@ -402,7 +417,7 @@
 
     return {
       ok: true, rows, cols, lines, cleared, treats, points, boardClear, dealt, golden, ballRows, crateHit, crateFreed,
-      hits: res.hits, dug: res.dug, chased: res.chased, popped: res.popped, sparkle, hazard,
+      hits: res.hits, dug: res.dug, chased: res.chased, popped: res.popped, saved: res.saved, sparkle, hazard,
       combo: game.combo, gameOver: isGameOver(game),
     };
   }
@@ -507,7 +522,8 @@
 
   function movable(game, i) {
     const v = game.board[i];
-    return !!v && !isFixed(game, i) && v !== PUDDLE_COLOR && v !== SQUIRREL_COLOR && v !== CRATE_COLOR;
+    // A block with a lost pup under it stays put (the pup isn't blown off the board).
+    return !!v && !isFixed(game, i) && v !== PUDDLE_COLOR && v !== SQUIRREL_COLOR && v !== CRATE_COLOR && game.buried[i] !== PUP_UNDER;
   }
 
   // Slides the movable blocks in a row one cell toward `dir`, working from the leading edge so a run of
@@ -625,6 +641,36 @@
     return res;
   }
 
+  // Goal levels. What each goal counts (all of these are already kept per game, and undone with a move).
+  const GOAL_COUNTERS = {
+    lines: (g) => g.linesCleared, // clear N lines
+    treats: (g) => g.treatsCollected, // collect N bone treats
+    dig: (g) => g.bonesDug, // dig up N buried bones
+    chase: (g) => g.squirrelsChased, // chase off N squirrels
+    suds: (g) => g.sudsPopped, // pop N suds
+    clean: (g) => Math.max(0, g.goal.n - countSuds(g)), // clear away all the soap (n = suds at the start)
+    pups: (g) => g.pupsSaved, // bring out N pups hiding under blocks
+  };
+  const MOVE_BONUS = 60; // points for each move left when a goal is reached
+  // Where a goal level stands: { have, need, left (moves), done, out (no moves left, not done) }.
+  function goalState(game) {
+    const gl = game.goal;
+    if (!gl) return null;
+    const have = Math.min(gl.n, GOAL_COUNTERS[gl.type](game));
+    const left = Math.max(0, gl.moves + (gl.extra || 0) - game.placements);
+    const done = have >= gl.n;
+    return { type: gl.type, have, need: gl.n, left, done, out: !done && left <= 0 };
+  }
+  // Cashes in the moves left once the goal is reached. Returns the points added.
+  function goalBonus(game) {
+    const st = goalState(game);
+    if (!st || !st.done || game.goal.paid) return 0;
+    game.goal.paid = true;
+    const pts = withBonus(game, st.left * MOVE_BONUS);
+    game.score += pts;
+    return pts;
+  }
+
   function bonesForRun(game) {
     return Math.floor(game.score / BONES_SCORE_DIVISOR) + game.treatsCollected * BONES_PER_TREAT;
   }
@@ -632,7 +678,7 @@
   const Core = {
     SIZE, COLORS, SHAPES, SHAPE_BY_ID, SMALL_SHAPES, BONES_PER_TREAT, SPECIAL, CRATE_COLOR, CRATE_HP, POST_COLOR, HOLE_COLOR,
     PUDDLE_COLOR, SQUIRREL_COLOR, ICE_COLOR, MUD_COLOR, ACORN_COLOR, SUDS_COLOR, DUG_POINTS, CHASE_POINTS, SUDS_POINTS, CLEAN_POINTS,
-    isFixed, isBlock, tickHazards, blowRow, countSuds, sudsSpots,
+    isFixed, isBlock, tickHazards, blowRow, countSuds, sudsSpots, GOAL_COUNTERS, MOVE_BONUS, goalState, goalBonus, PUP_UNDER, SAVE_POINTS,
     mulberry32, idx, createGame, loadPattern, makePiece, colorFor, canPlace, fitsAnywhere, fullLines, previewClears,
     placePiece, isGameOver, dealTray, findHelpfulShape, lineScore, lineIndices, clearCells,
     settleLines, withBonus, snapshot, restore, revive, bonesForRun,

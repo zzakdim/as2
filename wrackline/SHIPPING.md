@@ -1,0 +1,46 @@
+# Age of Crab: getting it on the App Store
+
+The game is the web app in `game/`, wrapped for iPhone with Capacitor (`ios/`). It ships with the same kit as our other
+games (`../shipping-kit/README.md`). **Never built on a Mac yet**, and nothing exists in App Store Connect or AdMob.
+
+## Ready in the repo
+
+| What | Where |
+|---|---|
+| iPhone app: portrait only, icon, launch image | `ios/`, art in `store/art/` (`node scripts/make-art.mjs` redraws it) |
+| Offline build of the game (font included) | `npm run build` writes `www/` |
+| Settings, ads, Remove Ads $4.99, second copy of saves, share sheet, haptics, rating prompt | `app/app.js` |
+| Tests of all that with stand-in plugins | `npm run test:app` (needs playwright) |
+| Settings for shipping, privacy manifest, the purchase | `ship.config.json`, `store/iap/` |
+
+Ads: none until five matches are finished (a Tide Run counts as two), then at most one for every two matches and every four
+minutes, only when leaving a result screen. Non-personalized, no tracking prompt. A neutral age question comes before the first ad.
+
+## Before a first build (Mac)
+
+1. `npm install && npm run ios`. In Xcode: Signing & Capabilities, pick the team, add **In-App Purchase**.
+2. Play it on a real iPhone: notch and home bar, sound with the silent switch, a run kept after closing the app, the test ad.
+
+## Needs Lin
+
+1. **The name**: a trademark check (notes below) before anything goes to the store.
+2. App Store Connect: create the app (`com.bonepile.ageofcrab`), put its Apple ID in `ship.config.json` as `ascAppId`, then `npm run iaps`.
+3. AdMob: an iOS app and one interstitial unit. App ID in `ship.config.json` as `ios.admobAppId`; unit in `fastlane/.env` as
+   `ADMOB_INTERSTITIAL_UNIT`. Until then builds use Google's test ad.
+4. Castles in bottles between players: `npm run db:init` and a redeploy of `game-stats` (`../analytics`). Until then a player
+   meets their own earlier castles and friends' bottles.
+5. Privacy and support pages at zzakdim.github.io/ageofcrab/ (Settings links to them), store text and screenshots.
+6. App Privacy: AdMob's answers, our statistics (Product Interaction and Device ID, analytics, not linked), and Gameplay Content
+   for the bottles (app functionality, not linked).
+7. Every line of `../shipping-kit/SUBMISSION_CHECKLIST.md`, then Lin's yes.
+
+## The name, as checked on the web on 2026-12-22 (not a lawyer's search)
+
+- **"Age of Crab" itself:** no store listing or trademark record turned up. One free student prototype on itch.io uses it.
+- **"Age of ..." is crowded:** Age of Apes, Age of Magic, Age of Ishtaria, Age of Booty, Age of Ruin and others were all filed for
+  games by different owners. Age of Apes got through its opposition window with none recorded. That helps us.
+- **Microsoft guards Age of Empires.** In 2021 it opposed "Rise of Empires", citing the shared word "Empires", the "AOE" short form,
+  its screenshots and confused reviews. So: never "AoC" next to "AoE", no Age of Empires words in keywords, no look-alike logo.
+- **"Age of War"** has a 2022 application for game software (owner not shown). Closest in kind of game, so never mention it in a listing.
+- **Crab names in use for games:** King of Crabs, Crab War, Crab Champions, Crab God, Crab Castles. Avoid those words in a subtitle.
+- **Still open:** a search of the USPTO and EU registers themselves by exact and similar names. The sites used here are copies and can lag.

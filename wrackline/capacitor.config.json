@@ -1,0 +1,16 @@
+{
+  "appId": "com.bonepile.ageofcrab",
+  "appName": "Age of Crab",
+  "webDir": "www",
+  "backgroundColor": "#46a9d6",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#46a9d6"
+  },
+  "plugins": {
+    "NativePurchases": {
+      "autoFinishTransactions": false
+    }
+  }
+}

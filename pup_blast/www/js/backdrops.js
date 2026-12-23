@@ -1,5 +1,5 @@
 // Background scenes: one soft, dark illustration per place, drawn as SVG and handed to CSS as
-// custom properties (--scene-yard, --scene-w1 … --scene-w6). Low contrast on purpose: they sit
+// custom properties (--scene-yard, --scene-w1 … --scene-w7). Low contrast on purpose: they sit
 // behind the board and the buttons. Each scene is 390×844 and anchors to the bottom of the screen.
 (function (root) {
   'use strict';
@@ -249,7 +249,36 @@
        ${Array.from({ length: 14 }, (_, i) => `<circle cx="${50 + i * 24 + (r6() * 10 - 5).toFixed(0)}" cy="${(540 - r6() * 24).toFixed(0)}" r="${(14 + r6() * 12).toFixed(0)}" fill="#f4fbff"/>`).join('')}</g>`)}
      ${L('near', Array.from({ length: 18 }, () => bubble((r6() * W).toFixed(0), (80 + r6() * 520).toFixed(0), (4 + r6() * 14).toFixed(1), 0.18 + r6() * 0.25)).join(''))}`);
 
-  const SCENES = { yard, w1, w2, w3, w4, w5, w6 };
+  // World 7: a pup party after dark. A plum wall with bunting and string lights, balloons drifting
+  // up, a table with a bone cake, and confetti.
+  const r7 = rng(41);
+  const PARTY = ['#ff7ab8', '#ffd04a', '#6fd3ff', '#8ee07a', '#c49bff'];
+  const balloon = (x, y, r, c, a) => `<g opacity="${a}"><path d="M${x} ${y + r * 1.2} q-6 ${r * 0.8} 4 ${r * 1.8} t-2 ${r * 1.6}" stroke="#e8d8ff" stroke-opacity=".5" stroke-width="1.2" fill="none"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${(r * 1.2).toFixed(1)}" fill="${c}"/><path d="M${x - 3} ${y + r * 1.2} h6 l-3 5 Z" fill="${c}"/><ellipse cx="${(x - r * 0.35).toFixed(1)}" cy="${(y - r * 0.45).toFixed(1)}" rx="${(r * 0.22).toFixed(1)}" ry="${(r * 0.36).toFixed(1)}" fill="#fff" opacity=".45"/></g>`;
+  const bunting = (y, sag, seed) => {
+    const rr = rng(seed);
+    let flags = '';
+    for (let x = -10; x < W + 20; x += 30) {
+      const t = (x + 10) / (W + 30), yy = y + Math.sin(t * Math.PI) * sag;
+      flags += `<path d="M${x} ${yy.toFixed(1)} l24 ${(Math.cos(t * Math.PI) * -sag * 0.25).toFixed(1)} l-12 22 Z" fill="${PARTY[Math.floor(rr() * PARTY.length)]}"/>`;
+    }
+    return `<path d="M-10 ${y} Q${W / 2} ${y + sag * 2} ${W + 20} ${y}" stroke="#e8d8ff" stroke-opacity=".5" stroke-width="1.5" fill="none"/>${flags}`;
+  };
+  const w7 = svg(
+    sky('s', [[0, '#1e1238'], [0.6, '#2e1a4a'], [1, '#3a2050']]) + sky('tbl', [[0, '#5a3a6e'], [1, '#3a2348']]) + sky('cake', [[0, '#fff0f6'], [1, '#f2b8d4']]) + glow('lamp', '#ffb8e8', 0.22) + glow('bulb', '#ffe9a8', 0.9),
+    `<rect width="${W}" height="${H}" fill="url(#s)"/>
+     ${L('far', `<g stroke="#c9a8ff" stroke-opacity=".06" stroke-width="14">${Array.from({ length: 10 }, (_, i) => `<path d="M${i * 44 + 10} 0 V660"/>`).join('')}</g>${stars(43, 14, 300, '#ffe9a8', 0.3)}`)}
+     <circle cx="200" cy="420" r="220" fill="url(#lamp)"/>
+     ${L('mid', `<g opacity=".7">${bunting(18, 22, 7)}</g><g opacity=".4">${bunting(300, 16, 9)}</g>
+       <path d="M-10 230 Q100 262 200 240 T410 236" stroke="#e8d8ff" stroke-opacity=".35" stroke-width="1.2" fill="none"/>
+       ${Array.from({ length: 11 }, (_, i) => { const x = 10 + i * 38, y = 236 + Math.sin(i * 0.9) * 10; return `<circle cx="${x}" cy="${y.toFixed(0)}" r="9" fill="url(#bulb)" opacity=".7"/><circle cx="${x}" cy="${y.toFixed(0)}" r="2.6" fill="#fff4c8"/>`; }).join('')}`)}
+     ${L('mid', [balloon(52, 360, 22, PARTY[0], 0.55), balloon(92, 330, 18, PARTY[2], 0.5), balloon(316, 350, 24, PARTY[1], 0.55), balloon(352, 400, 17, PARTY[4], 0.5), balloon(284, 420, 15, PARTY[3], 0.4)].join(''))}
+     ${L('near', `<rect x="-10" y="640" width="${W + 20}" height="220" fill="#24143a"/>
+       <g opacity=".6"><rect x="70" y="560" width="250" height="16" rx="6" fill="url(#tbl)"/><path d="M84 576 V660 M306 576 V660" stroke="#3a2348" stroke-width="8"/>
+       <rect x="150" y="512" width="90" height="48" rx="8" fill="url(#cake)"/><path d="M150 528 q11 10 22 0 t22 0 t22 0 t24 0" stroke="#ff7ab8" stroke-width="5" fill="none"/>
+       <path d="M180 504 l6 -16 6 16 M202 504 l6 -16 6 16" fill="#fff" stroke="#fff" stroke-width="2"/><circle cx="186" cy="484" r="4" fill="#ffd04a"/><circle cx="208" cy="484" r="4" fill="#ffd04a"/></g>`)}
+     ${L('near', Array.from({ length: 34 }, () => `<rect x="${(r7() * W).toFixed(0)}" y="${(r7() * 640).toFixed(0)}" width="${(3 + r7() * 4).toFixed(1)}" height="${(5 + r7() * 5).toFixed(1)}" rx="1" fill="${PARTY[Math.floor(r7() * PARTY.length)]}" opacity="${(0.18 + r7() * 0.25).toFixed(2)}" transform="rotate(${(r7() * 360).toFixed(0)})" transform-origin="center" transform-box="fill-box"/>`).join(''))}`);
+
+  const SCENES = { yard, w1, w2, w3, w4, w5, w6, w7 };
   const toUrl = (s) => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   function install(doc) {
     const st = (doc || root.document).documentElement.style;
