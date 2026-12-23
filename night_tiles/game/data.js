@@ -35,7 +35,7 @@ const LEGENDS = {
 /* tier 1 common, 2 fine, 3 rare. */
 const CHARMS = {
   kettle:   { tier: 1, name: 'Big Kettle',     cn: '大壺', text: '3 more cups of tea at every table.' },
-  warm:     { tier: 1, name: 'Warm Pot',       cn: '暖壺', text: 'The first throw of every hand costs no tea.' },
+  warm:     { tier: 1, name: 'Warm Pot',       cn: '暖壺', text: 'The first swap of every hand costs no tea.' },
   lantern:  { tier: 1, name: 'Paper Lantern',  cn: '燈籠', text: 'Runs pay 2 more fan each.' },
   lion:     { tier: 1, name: 'Stone Lion',     cn: '石獅', text: 'Threes and fours of a kind pay 4 more fan each.' },
   pearls:   { tier: 1, name: 'Pearl String',   cn: '珍珠', text: 'Dots sets pay 35 more points each.' },
@@ -44,7 +44,7 @@ const CHARMS = {
   chime:    { tier: 1, name: 'Wind Chime',     cn: '風鈴', text: 'Sets and pairs of winds pay 6 more fan each.' },
   slippers: { tier: 1, name: 'Soft Slippers',  cn: '拖鞋', text: '8 more fan if you grabbed nothing this hand.' },
   radio:    { tier: 1, name: 'Loud Radio',     cn: '收音機', text: 'Sets you grabbed pay 5 more fan each.' },
-  sleeves:  { tier: 1, name: 'Long Sleeves',   cn: '長袖', text: 'Throw up to 7 tiles at a time.' },
+  sleeves:  { tier: 1, name: 'Long Sleeves',   cn: '長袖', text: 'Swap up to 7 tiles at a time.' },
   buns:     { tier: 1, name: 'Sweet Buns',     cn: '甜包', text: '12 more points for every cup of tea left.' },
   abacus:   { tier: 1, name: 'Bent Abacus',    cn: '算盤', text: 'Every tile in a run pays as much as its highest tile.' },
   cat:      { tier: 1, name: 'Lucky Cat',      cn: '招財貓', text: 'Every grab pays 2 coins.' },
@@ -54,7 +54,7 @@ const CHARMS = {
   bell:     { tier: 1, name: 'Door Bell',      cn: '門鈴', text: 'Every new guest who sits down pays 3 coins.' },
   cage:     { tier: 1, name: 'Bird Cage',      cn: '鳥籠', text: 'One loose tile stays for your next hand. Select it before you pay.' },
   thimble:  { tier: 1, name: 'Thimble',        cn: '頂針', text: 'Pairs pay 15 more points each.' },
-  broom:    { tier: 1, name: 'Street Broom',   cn: '掃把', text: 'Throwing 5 tiles or more at once pays 1 coin.' },
+  broom:    { tier: 1, name: 'Street Broom',   cn: '掃把', text: 'Swapping 5 tiles or more at once pays 1 coin.' },
   purse:    { tier: 1, name: 'Coin Purse',     cn: '荷包', text: 'Savings count 10 more of your coins.' },
   cap:      { tier: 1, name: 'Bottle Cap',     cn: '瓶蓋', text: '1s and 9s pay 20 more points each.' },
   jar:      { tier: 1, name: 'Ginger Jar',     cn: '薑罐', text: '4s, 5s and 6s pay 1 more fan each.' },
@@ -96,6 +96,17 @@ const CHARMS = {
   train:    { tier: 3, name: 'Midnight Train', cn: '夜車', text: 'Triple fan on your last hand at a table.' }
 };
 const PRICE = [0, 5, 7, 10];
+/* Why a scoring charm adds nothing to the hand on the table: a word or two for the shelf, and a sentence for its card.
+   Charms that are not here work in another way (tea, coins, what counts as a set) and are always on. */
+const IDLE = {
+  lantern: ['no run', 'This hand has no run yet.'], lion: ['no three', 'This hand has no three or four of a kind yet.'], pearls: ['no Dots', 'This hand has no set of Dots yet.'], whisk: ['no Bam', 'This hand has no set of Bamboo yet.'],
+  brush: ['no Char', 'This hand has no set of Characters yet.'], chime: ['no wind', 'This hand has no set or pair of winds yet.'], slippers: ['grabbed', 'You grabbed a tile this hand.'], radio: ['no grab', 'No set in this hand was grabbed from a guest.'],
+  buns: ['no tea', 'There is no tea left.'], abacus: ['no run', 'This hand has no run yet.'], bowl: ['full', 'This hand is full.'], match: ['used', 'Only the first hand at a table counts.'], thimble: ['no pair', 'This hand has no pair.'], thread: ['no pair', 'This hand has no pair.'],
+  cap: ['no 1 or 9', 'No 1 or 9 is in a set or pair.'], jar: ['no 4-6', 'No 4, 5 or 6 is in a set or pair.'], soup: ['no loose', 'There are no loose tiles.'], stamps: ['no stamp', 'You have not paid with a pattern yet.'], gong: ['not yet', 'A guest’s tile has to finish a full hand.'],
+  kite: ['no four', 'This hand has no four of a kind.'], envelope: ['no dragon', 'No dragons are in a set or pair.'], owl: ['not yet', 'Beat a table this round first.'], gostones: ['not 2 suits', 'The sets and pair must use exactly two suits.'], photo: ['not yet', 'Beat a table with these guests first.'],
+  jade: ['no dragon', 'This hand has no set of dragons.'], fish: ['no three', 'This hand has no three or four of a kind yet.'], loom: ['3 runs', 'This hand needs three runs.'], empty: ['tea left', 'There is still tea left.'], bowls: ['no twins', 'This hand has no two runs that are the same.'],
+  train: ['last hand', 'It waits for your last hand at the table.'], cracker: ['no set', 'This hand has nothing to pay with yet.'], moon: ['no set', 'This hand has nothing to pay with yet.']
+};
 /* Things a tile can wear. */
 const FINS = {
   jade:    { name: 'Jade',      text: '3 more fan when it pays.' },
@@ -103,7 +114,7 @@ const FINS = {
   lacquer: { name: 'Lacquer',   text: '30 more points when it pays.' },
   glass:   { name: 'Glass',     text: 'Counts as any suit.' },
   china:   { name: 'Porcelain', text: 'Doubles the fan three times, then breaks.' },
-  paper:   { name: 'Paper',     text: '2 coins when you throw it.' }
+  paper:   { name: 'Paper',     text: '2 coins when you swap it away.' }
 };
 const CHOPS = {
   red:    { name: 'Red chop',    text: 'Always in your first hand at a table.' },
@@ -125,8 +136,8 @@ const LANDLORDS = {
   chars:  { name: 'Inspector Quill', text: 'Characters sets pay nothing.' },
   hush:   { name: 'Mister Hush',     text: 'No grabbing from the guests.' },
   dry:    { name: 'The Plumber',     text: '3 fewer cups of tea.' },
-  short:  { name: 'Tight Cuffs',     text: 'Throw at most 3 tiles at a time.' },
-  toll:   { name: 'Penny Pike',      text: 'Every throw also costs a coin.' },
+  short:  { name: 'Tight Cuffs',     text: 'Swap at most 3 tiles at a time.' },
+  toll:   { name: 'Penny Pike',      text: 'Every swap also costs a coin.' },
   full:   { name: 'Judge Marrow',    text: 'Only full hands pay.' },
   nap:    { name: 'Doctor Doze',     text: 'One of your charms sleeps through each hand.' },
   ash:    { name: 'Widow Ash',       text: 'Winds and dragons pay nothing.' },
@@ -185,7 +196,7 @@ const CRAFTS = {
   lacquer: { cost: 3, n: 2, cn: '朱', name: 'Red lacquer', text: 'Lacquer 2 tiles: 30 more points each when they pay.', fin: 'lacquer' },
   glass:   { cost: 5, n: 2, cn: '窗', name: 'Glasswork',   text: 'Turn 2 tiles to glass. They count as any suit.', fin: 'glass' },
   china:   { cost: 4, n: 2, cn: '瓷', name: 'Porcelain',   text: 'Turn 2 tiles to porcelain: each doubles the fan three times, then breaks.', fin: 'china' },
-  paper:   { cost: 3, n: 4, cn: '紙', name: 'Paper cuts',  text: 'Turn up to 4 tiles to paper: 2 coins when you throw one.', fin: 'paper' },
+  paper:   { cost: 3, n: 4, cn: '紙', name: 'Paper cuts',  text: 'Turn up to 4 tiles to paper: 2 coins when you swap one away.', fin: 'paper' },
   red:     { cost: 3, n: 2, cn: '印', name: 'Red chop',    text: 'Stamp 2 tiles: always in your first hand at a table.', chop: 'red' },
   coin:    { cost: 3, n: 2, cn: '印', name: 'Gold chop',   text: 'Stamp 2 tiles: 1 coin every time you draw one.', chop: 'gold' },
   blue:    { cost: 4, n: 1, cn: '印', name: 'Blue chop',   text: 'Stamp a tile: draw it and pour a cup of tea.', chop: 'blue' },
@@ -259,6 +270,6 @@ const HOUSERULES = {
 };
 const WINDS = ['East', 'South', 'West', 'North'], TABLES = ['Early table', 'Late table', 'The landlord'];
 
-const Data = { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, PRICE, FINS, CHOPS, POLISH, LANDLORDS, OWNER, GUESTS, STICKS, CRAFTS, BARGAINS, TINS, HOUSE, FAVOURS, CASES, LANTERNS, HOUSERULES, WINDS, TABLES };
+const Data = { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, PRICE, IDLE, FINS, CHOPS, POLISH, LANDLORDS, OWNER, GUESTS, STICKS, CRAFTS, BARGAINS, TINS, HOUSE, FAVOURS, CASES, LANTERNS, HOUSERULES, WINDS, TABLES };
 root.Data = Data; if (typeof module !== 'undefined') module.exports = Data;
 })(typeof window !== 'undefined' ? window : globalThis);

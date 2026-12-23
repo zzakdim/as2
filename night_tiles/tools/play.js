@@ -1,9 +1,9 @@
-/* node tools/play.js <out dir> [width] [height] [tables] [seed] [case]: taps through a real run in Chromium with the bot's sort of choices, saves screenshots and
+/* node tools/play.js <out dir> [width] [height] [tables] [seed] [case] [tables a new player has beaten]: taps through a real run in Chromium with the bot's sort of choices, saves screenshots and
    checks every screen for script errors, sideways overflow, clipped text and small buttons. */
 'use strict';
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 (async () => {
-  const [, , out, W = 390, H = 844, TABLES = 7, SEED = 5, CASE = 'garden'] = process.argv; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+  const [, , out, W = 390, H = 844, TABLES = 7, SEED = 5, CASE = 'garden', KNOW] = process.argv; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: +W, height: +H }, deviceScaleFactor: 1, hasTouch: true }), errs = new Set(); let n = 0; const seen = {};
   p.on('pageerror', e => errs.add(e.message + ' ' + (e.stack || '').split('\n')[1])); p.on('requestfailed', r => errs.add('missing ' + r.url()));
   const check = async t => { for (const e of await p.evaluate(() => {
@@ -16,7 +16,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
   const shot = async (t, max = 2) => { await check(t); if ((seen[t] = (seen[t] || 0) + 1) > max) return; await p.waitForTimeout(60); await p.screenshot({ path: path.join(out, String(n++).padStart(2, '0') + '-' + t + '.png') }); };
   const idle = () => p.waitForFunction(() => !window.__nt.busy, null, { timeout: 15000 }), tap = async q => { await p.locator(q).first().click({ timeout: 4000 }); await idle(); };
   await p.goto('file://' + path.resolve(__dirname, '../game/index.html') + '?quick'); await p.waitForTimeout(500); await shot('title');
-  await p.evaluate(([seed, box]) => window.__nt.set(Run.create(+seed, { box, gentle: box === 'garden' })), [SEED, CASE]);
+  await p.evaluate(([seed, box, know]) => window.__nt.set(Run.create(+seed, { box, gentle: box === 'garden', know })), [SEED, CASE, KNOW === undefined ? undefined : +KNOW]);
   for (let g = 0; g < 900; g++) {
     await idle(); const st = await p.evaluate(() => { const s = window.__nt.s; return { phase: s.over ? 'over' : s.phase, at: Run.tableNo(s), boss: Run.boss(s) }; });
     if (st.phase === 'over') { await shot('over'); break; }

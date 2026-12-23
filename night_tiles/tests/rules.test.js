@@ -91,3 +91,16 @@ test('bots finish runs in every case, lantern and house rule without breaking a 
   const ok = o => { for (let i = 0; i < 5; i++) { const { s } = play(i * 31 + 1, i % 2 ? 'sharp' : 'casual', 24, o); assert.ok(new Set(s.charms.map(c => c.id)).size === s.charms.length && s.coins >= 0 && Run.room(s) >= 0, JSON.stringify(o)); assert.ok(s.stats.tables > 0 || i, JSON.stringify(o)); } };
   for (const box of Object.keys(D.CASES)) ok({ box, lamp: 3 }); for (const rule of Object.keys(D.HOUSERULES)) ok({ box: 'garden', rule });
 });
+
+test('the guided first table always plays out the same way', () => {
+  for (const seed of [1, 5, 99, 4242]) {
+    const s = Run.create(seed, { box: 'garden', gentle: true, know: 0 }); assert.ok(Run.enterGuided(s)); const v = () => Run.view(s), total = [v().total];
+    Run.toss(s, Run.advice(s, v())); total.push(v().total); assert.ok([1, 2].every(i => !Run.options(s, i, v()).length)); Run.grab(s, 0, Run.options(s, 0, v())[0]); total.push(v().total); assert.ok(!v().full && v().total < s.n.rent);
+    Run.toss(s, Run.advice(s, v())); assert.ok(v().full && v().total > s.n.rent); assert.ok(total[0] < total[1] && total[1] < total[2]); Run.pay(s); Run.toMarket(s);
+    assert.strictEqual(s.know, 1); assert.deepStrictEqual([s.market.charms.length, s.market.tins.length, s.market.crafts.length, s.market.guest], [3, 0, 0, null]); assert.ok(!Run.knows(s, 'ready'));
+  }
+});
+test('every charm on the shelf says if it helps this hand, or why not', () => {
+  const s = Run.create(3, { box: 'garden' }); Run.enter(s); s.n.rack.splice(0, 14, ...[0, 1, 2, 9, 9, 13, 16, 31, 32, 33, 6, 8, 11, 17].map((k, i) => ({ id: 900 + i, k, fin: '', chop: '' }))); for (const id of ['lantern', 'lion', 'kettle']) Run.addCharm(s, id);
+  const h = Run.helping(s, Run.view(s)), [a, b, c] = s.charms.map(q => h[q.u]); assert.strictEqual(a.f, 2); assert.strictEqual(b.why[0], 'no three'); assert.ok(c.always); assert.ok(Run.create(3, { box: 'garden' }).know > 9, 'an ordinary run has everything');
+});

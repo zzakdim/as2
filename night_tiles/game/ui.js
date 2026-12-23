@@ -14,14 +14,14 @@ const short = n => (n < 1e6 ? big(n) : n < 1e9 ? (n / 1e6).toFixed(n < 1e7 ? 2 :
 const fan = f => (Math.abs(f - Math.round(f)) < 0.05 ? big(f) : f.toFixed(1));
 
 const tileName = t => R.name(t.k) + (t.fin ? ', ' + D.FINS[t.fin].name.toLowerCase() : '') + (t.chop ? ', ' + D.CHOPS[t.chop].name.toLowerCase() : '');
-/* o: cls, tag ('' | 'set' | 'pair'), attr, hid */
+/* o: cls, out (marked as worth swapping away), attr, hid */
 function tile(t, o = {}) {
   if (o.hid) return `<button class="t back ${o.cls || ''}" ${o.attr || ''} aria-label="Face down"></button>`;
-  return `<${o.flat ? 'span' : 'button'} class="t ${t.fin || ''} ${o.cls || ''}" ${o.attr || ''} ${o.flat ? '' : `aria-label="${tileName(t)}"`}>${spr('', 'faces', t.k)}${t.chop ? `<i class="chop ${t.chop}">印</i>` : ''}${o.tag ? `<span class="tag ${o.tag}"></span>` : ''}</${o.flat ? 'span' : 'button'}>`;
+  return `<${o.flat ? 'span' : 'button'} class="t ${t.fin || ''} ${o.cls || ''}" ${o.attr || ''} ${o.flat ? '' : `aria-label="${tileName(t)}"`}>${spr('', 'faces', t.k)}${t.k < 31 ? `<b class="num ${'dbcw'[Math.floor(t.k / 9)]}">${t.k < 27 ? t.k % 9 + 1 : 'ESWN'[t.k - 27]}</b>` : ''}${t.chop ? `<i class="chop ${t.chop}">印</i>` : ''}${o.out ? '<span class="out">✕</span>' : ''}</${o.flat ? 'span' : 'button'}>`;
 }
 const flat = k => tile({ k }, { flat: true });
 /* c: { id, fin }, o: cls, attr */
-const charm = (c, o = {}) => `<${o.flat ? 'span' : 'button'} class="charm ${o.cls || ''}" ${o.attr || ''} ${o.flat ? '' : `aria-label="${D.CHARMS[c.id].name}"`}>${spr('', 'charms', c.id)}${c.fin ? `<span class="fin ${c.fin}" aria-hidden="true"></span>` : ''}${o.price !== undefined ? price(o.price, o.poor) : ''}</${o.flat ? 'span' : 'button'}>`;
+const charm = (c, o = {}) => `<${o.flat ? 'span' : 'button'} class="charm ${o.cls || ''}" ${o.attr || ''} ${o.flat ? '' : `aria-label="${D.CHARMS[c.id].name}"`}>${spr('', 'charms', c.id)}${c.fin ? `<span class="fin ${c.fin}" aria-hidden="true"></span>` : ''}${o.badge || ''}${o.price !== undefined ? price(o.price, o.poor) : ''}</${o.flat ? 'span' : 'button'}>`;
 const price = (n, poor) => `<span class="price ${poor ? 'poor' : ''}">${n}</span>`;
 /* regulars look different in every seat */
 const face = (id, w, seat) => spr('gface', 'guests', id === 'regular' && seat ? id + seat : id, w ? `width:${w}px;height:${Math.round(w * 1.17)}px` : '');

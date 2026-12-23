@@ -44,21 +44,22 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 /* tiles */
 .t{position:relative;display:block;width:var(--tw,45px);height:calc(var(--tw,45px)*1.4);flex:none;border-radius:calc(var(--tw,45px)*.1);background:var(--cream);border:1.7px solid var(--ink);border-bottom-width:1.7px;box-shadow:0 calc(var(--tw,45px)*.09) 0 -0.5px var(--green),0 calc(var(--tw,45px)*.09) 0 1.2px var(--ink),4px calc(var(--tw,45px)*.14) 0 0 rgba(10,26,40,.5)}
 .t .spr{position:absolute;inset:0;background-image:url(img/faces.webp)}
-.t.sel{background:#ffd06a;transform:translateY(-13px)}
+.t.sel{background:#ffd06a;transform:translateY(-9px)}
 .t.jade{background:var(--cream) radial-gradient(circle,var(--jade) 27%,transparent 31%) 0 0/6px 6px;box-shadow:inset 0 0 0 2.5px var(--green),0 calc(var(--tw,45px)*.09) 0 -.5px var(--green),0 calc(var(--tw,45px)*.09) 0 1.2px var(--ink)}
 .t.gold{background:var(--cream) radial-gradient(circle,var(--must) 36%,transparent 40%) 0 0/6px 6px;box-shadow:inset 0 0 0 2.5px var(--must),0 calc(var(--tw,45px)*.09) 0 -.5px var(--must),0 calc(var(--tw,45px)*.09) 0 1.2px var(--ink)}
 .t.lacquer{background:var(--cream) radial-gradient(circle,var(--pink) 36%,transparent 40%) 0 0/6px 6px;box-shadow:inset 0 0 0 3px var(--red),0 calc(var(--tw,45px)*.09) 0 -.5px var(--red),0 calc(var(--tw,45px)*.09) 0 1.2px var(--ink)}
 .t.glass{background:repeating-linear-gradient(125deg,#cfe3dc 0 7px,var(--cream) 7px 10px,#a9cfc4 10px 14px)}
 .t.china{background:var(--cream);box-shadow:inset 0 0 0 2px var(--cream),inset 0 0 0 4px var(--navy),0 calc(var(--tw,45px)*.09) 0 -.5px var(--navy),0 calc(var(--tw,45px)*.09) 0 1.2px var(--ink)}
 .t.paper{background:linear-gradient(225deg,var(--navy) 0 15%,var(--ink) 15% 18%,#d9c69b 18% 30%,var(--cream) 30%);border-style:dashed}
-.t.sel.sel{background-color:#ffd06a;transform:translateY(-13px)}
+.t.sel.sel{background-color:#ffd06a;transform:translateY(-9px)}
 .t i.chop{position:absolute;right:1px;bottom:1px;width:34%;aspect-ratio:1;border:1.5px solid var(--ink);display:grid;place-items:center;font:900 calc(var(--tw,45px)*.2)/1 TC;color:var(--cream)}
 .chop.red{background:var(--red)}.chop.gold{background:var(--must);color:var(--ink)!important}.chop.blue{background:#3f7fb5}.chop.purple{background:#7a4a86}
 .t.back{background:var(--green) radial-gradient(circle,var(--jade) 32%,transparent 36%) 0 0/9px 9px}
 .t.back .spr{display:none}
-.t .tag{position:absolute;left:0;right:0;bottom:-15px;height:6px;background:var(--must);border:1.4px solid var(--ink);pointer-events:none}
-.t .tag.pair{background:var(--jade)}.t .tag.l{left:-2px}.t.sel .tag{bottom:-28px}
-.t .num{position:absolute;left:3px;top:1px;font:600 12px/1 Osw}
+/* the number in the corner, so nobody has to count or read Chinese. The picture makes room for it. */
+.t .num{position:absolute;left:7%;top:3%;font:400 calc(var(--tw,45px)*.36)/1 Slab;color:var(--ink)}.num.d{color:var(--navy)}.num.b{color:#1a5e47}.num.c{color:#b52d1b}.t:has(.num) .spr{inset:19% 1% 1% 17%}
+.nonum .t .num{display:none}.nonum .t .spr.spr{inset:0}
+.t .out{position:absolute;right:-5px;top:-8px;width:21px;height:21px;border-radius:50%;background:var(--red);border:2px solid var(--ink);color:var(--cream);font:600 13px/17px Osw;text-align:center;z-index:1}
 /* the rent */
 .rent{display:flex;align-items:stretch;gap:4px;padding:0;height:66px}
 .rent .round{margin:-2px -4px}
@@ -73,7 +74,7 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 /* landlord strip */
 .boss{display:flex;align-items:center;gap:9px;height:58px;padding:0;text-align:left}.boss .lord{width:65px;height:56px;margin:-10px 0 -10px -10px;border-right:2px solid var(--ink)}.boss div{line-height:1.14}.boss.long div{font-size:15.5px;line-height:1.05}.boss b{font-family:Slab;font-weight:400;font-size:16.5px}
 /* guests */
-.play.lorded .seats{height:calc(88px + 42px*var(--k))}.play.lorded .rack{gap:calc(19px + 3px*var(--k));padding:10px 0 15px}.play.lorded .mid2{gap:0}.play.lorded .mid2 .btn.slim{margin:-4px 0 -2px}.play.lorded{gap:calc(6px + 2px*var(--k))}
+.play.lorded .seats{height:calc(77px + 53px*var(--k))}.play.lorded .rack{gap:calc(32px + 4px*var(--k));padding:8px 0 24px}.play.lorded .mid2{gap:0}.play.lorded .mid2 .btn.slim{margin:-5px 0 -6px}.play.lorded{gap:calc(6px + 2px*var(--k))}
 .seats{display:flex;gap:6px;height:calc(108px + 22px*var(--k))}
 .seat{position:relative;flex:1;min-width:0;background:var(--cream);border:2px solid var(--ink);box-shadow:3px 4px 0 rgba(10,26,40,.5);display:block}
 .seat .gface{height:calc(100% - 23px);aspect-ratio:94/110;margin:2px 0 0 2px}
@@ -98,15 +99,20 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 .stick .cn{font-size:21px}.stick.none{background:none;border-style:dashed;border-color:#3b5f7d;box-shadow:none}.stick.none:before{display:none}
 .stick.l{width:44px;height:120px}.stick.l:before{height:32px}.stick.l .cn{font-size:33px}
 /* the hand */
-.score{display:flex;height:74px;padding:0 0 0 5px;align-items:stretch}
+.score{position:relative;display:flex;height:74px;padding:0 0 0 5px;align-items:stretch;width:100%;text-align:left;flex:none}
 .score .l{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
-.score .r{width:124px;border-left:2px dashed var(--ink);text-align:center;display:flex;flex-direction:column;justify-content:space-between}
-.score .ti{font-size:17px;line-height:1;white-space:nowrap}.score .calc{font-family:Slab;font-size:33px;line-height:.95;white-space:nowrap}.score .calc i{font-style:normal;font-size:22px;padding:0 7px}.score .r .big{font-size:29px}.score .calc.s{font-size:26px}
+.score .r{width:112px;border-left:2px dashed var(--ink);text-align:center;display:flex;flex-direction:column;justify-content:space-between}
+.score .ti{font-size:17px;line-height:1;white-space:nowrap}.score .calc{font-family:Slab;font-size:33px;line-height:.95;white-space:nowrap}.score .calc i{font-style:normal;font-size:22px;padding:0 7px}.score .r .big{font-size:29px}.score .calc.s{font-size:25px}.score .calc small{font:600 16px/1 Osw;margin-left:3px}.score .calc.s small{font-size:15px;margin-left:2px}.score .calc.s i{padding:0 4px;font-size:18px}
+.score .q{position:absolute;right:-9px;top:-13px;width:25px;height:25px;border-radius:50%;background:var(--cream);border:2px solid var(--ink);font:400 16px/21px Slab;text-align:center}
+.pips{display:inline-flex;gap:3px;vertical-align:-1px;margin-left:4px}.pips i{width:20px;height:14px;border:1.7px solid var(--ink);background:none}.pips i.two{width:14px;border-radius:7px}.pips i.on{background:var(--red)}.pips i.two.on{background:var(--green)}
 .mid2{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:6px;position:relative}
-.rack{display:flex;flex-direction:column;gap:22px;align-items:center;padding:14px 0 17px}
-.rack .r{display:flex;gap:1.5px;justify-content:center}.rack .g{display:flex;gap:1.5px;margin-right:5px}.rack .r>:last-child{margin-right:0}
+.rack{display:flex;flex-direction:column;gap:36px;align-items:center;padding:12px 0 27px}
+.rack .r{display:flex;gap:7px;justify-content:center}.rack .g{position:relative;display:flex;gap:1.5px}
+/* what a set adds, on a strip under its tiles. Loose tiles are grey and add nothing. */
+.lb{position:absolute;left:0;right:0;bottom:-25px;height:21px;background:var(--must);border:1.5px solid var(--ink);font-size:15.5px;line-height:18px;text-align:center;white-space:nowrap;letter-spacing:-.1px}.pair .lb{background:#a9cfc4}.lb.no{background:none;border-color:transparent;border-top:2px dashed #7f9db4;color:#c3d5e2;height:20px}.lb .grn{color:#0f4a36}
+.rack .loose .t,.rack .void .t{background-color:#b3a88d;filter:saturate(.45)}.rack .loose .t.sel{background-color:#ffd06a;filter:none}
+.counting .rack .g,.counting .shelf .charm{opacity:.38}.counting .rack .loose{opacity:.2}.counting .rack .g.now,.counting .shelf .charm.now{opacity:1}
 .rack .g.laid .t{background-color:#e6d2a4}.rack .g.laid:before{content:none}
-.lock{position:absolute;left:50%;bottom:-17px}
 .act{display:flex;gap:8px;height:62px}
 .act .btn{padding:0;white-space:nowrap;min-width:0}.act.three{gap:6px}.act.three .btn{font-size:18.5px}.act.three small{font-size:15px}
 .tip{display:flex;gap:8px;align-items:center;font-size:17px;line-height:1.2}.tip:before{content:'!';font:400 25px/1 Slab;color:var(--red)}
@@ -153,3 +159,16 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 .lesson{justify-content:space-between}.lesson .tray{display:flex;gap:4px;justify-content:center;align-items:flex-end;flex-wrap:wrap;--tw:50px;row-gap:14px}.gap{width:var(--tw,45px);height:calc(var(--tw,45px)*1.4);border:3px dashed var(--must);flex:none}
 .wide{width:100%}
 @media (prefers-reduced-motion:reduce){.match .flame,.burst{animation:none}.match b,.match u,.match .flame{transition:none}}
+.score .calc i{font-style:normal}
+/* what a charm does for this hand */
+.bdg{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);background:var(--must);border:2px solid var(--ink);font-size:15.5px;line-height:18px;padding:0 4px;white-space:nowrap;z-index:1}.bdg.off{background:#3a4654;color:var(--cream);border-color:var(--ink)}.bdg.al{background:#a9cfc4}
+.charm.idle .spr{filter:grayscale(.85) brightness(.6)}
+/* the guide: one part of the table stays lit */
+.coach>*:not(.mid2),.coach .rack{opacity:.25;pointer-events:none}.coach.at-rent .rent,.coach.at-seats .seats,.coach.at-score .score,.coach.at-act .act,.coach.at-rack .rack{opacity:1;pointer-events:auto}.coach .rent .round{pointer-events:auto}
+.coach.at-toss .act .go,.coach.at-pay .act .btn:not(.go){opacity:.3}
+.coachbox{display:flex;align-items:center;gap:10px;font-size:18.5px;line-height:1.25}.coachbox>span{flex:1}.coachbox .btn{flex:none;min-width:76px}
+.h small{font:600 16px/1 Osw;color:var(--cream);margin-left:8px}.h .new{font-size:15px;background:var(--red);color:var(--cream);border:2px solid var(--ink);padding:1px 6px;margin-left:8px}
+.wy{display:flex;align-items:center;gap:8px;min-height:36px;border-bottom:1.6px solid rgba(26,26,34,.3);font-size:18px;--tw:25px}.wy.ch{padding-left:12px}.wy .ts{display:flex;gap:2px;padding:3px 0 6px}.wy b{font:400 18px/1 Slab;white-space:nowrap}
+#sheet p.sum{font:400 21px/1.2 Slab;text-align:center;padding:4px 0}
+.trio{display:flex;gap:2px}.su{display:flex;flex-direction:column;align-items:center;gap:9px}
+.play.tipped .seats{height:calc(90px + 40px*var(--k))}.play.tipped.lorded .seats{height:calc(76px + 54px*var(--k))}.play.tipped .mid2{gap:calc(1px + 5px*var(--k))}.play.tipped .rack{padding-top:9px}

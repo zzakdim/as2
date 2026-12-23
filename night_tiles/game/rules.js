@@ -200,7 +200,7 @@ function best(st, ctx) {
   /* hand the real tiles back */
   const pool = types.map(t => t.tiles.slice()), deal = s => Object.assign({}, s, { tiles: s.use.map(i => pool[i].shift()) });
   const r = top; if (r.special) { const ids = new Set(r.special.tiles.map(t => t.id)); r.loose = st.rack.filter(t => !ids.has(t.id)); r.sets = []; r.pair = null; }
-  else { r.sets = r.sets.map(deal); r.pair = r.pair && deal(r.pair); r.loose = pool.flat(); }
+  else { r.sets = r.sets.sort((a, b) => Math.min(...a.as) - Math.min(...b.as)).map(deal); r.pair = r.pair && deal(r.pair); r.loose = pool.flat(); }
   r.laid = laid; return r;
 }
 
