@@ -259,7 +259,7 @@
   .tray .sq { width: 46px; height: 46px; padding: 0; font-size: 20px; border-radius: 14px; }
   #vial { height: 46px; padding: 0 16px; font-weight: 600; border-radius: 14px; }
   #vial { border-color: var(--accent); }
-  #vial.nudge { animation: nudge 1.6s ease-in-out infinite; }
+  #vial.nudge, #undo.nudge, #restart.nudge { animation: nudge 1.6s ease-in-out infinite; }
   @keyframes nudge { 0%,100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 40%, transparent); } }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; color: var(--muted); font-size: 12px; padding-bottom: 6px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
@@ -537,6 +537,7 @@
   .grade { display: inline-block; font: 800 11px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; margin-right: 6px; vertical-align: 1px;
     background: color-mix(in srgb, #e8553f 22%, var(--panel)); color: var(--text); border: 1px solid color-mix(in srgb, #e8553f 55%, transparent); }
   .grade.super { background: #d9432f; color: #fff; border-color: transparent; }
+  .grade small { font-size: inherit; text-transform: none; opacity: .9; margin-left: 2px; }
 
   /* shop */
   .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
@@ -609,7 +610,7 @@
   .say { position: absolute; left: 50%; bottom: calc(100% - 4px); z-index: 6; white-space: nowrap; pointer-events: none; transform: translateX(-50%);
     background: var(--card); color: var(--text); border: 1px solid var(--panel-edge); border-radius: 12px; padding: 4px 9px; font: 600 12px var(--font-body);
     box-shadow: 0 6px 14px rgba(0,0,0,.3); }
-  .say::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--panel-edge); }
+  .say::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: calc(-5px + var(--tail, 0px)); border: 5px solid transparent; border-top-color: var(--panel-edge); }
   .legend.special span { background: color-mix(in srgb, var(--text) 8%, transparent); border-radius: 99px; padding: 3px 10px; }
 
   /* tall phones: a bigger café fills the room */
@@ -670,7 +671,7 @@
     .legend { padding-bottom: 2px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .logo-cup > .slot, .signboard, .guest-peek, .steam i, .counter-items span, .dnew, .tile .badge, .window-rain, .lvl.current, .win-guest, .layer.F, .cup::before, .cust, .progress i::after, #winNext, #vial.nudge, .fz i, .layer.surface::before, .face i, .cup.done { animation: none; }
+    .logo-cup > .slot, .signboard, .guest-peek, .steam i, .counter-items span, .dnew, .tile .badge, .window-rain, .lvl.current, .win-guest, .layer.F, .cup::before, .cust, .progress i::after, #winNext, #vial.nudge, #undo.nudge, #restart.nudge, .fz i, .layer.surface::before, .face i, .cup.done { animation: none; }
   }
 </style>
 </head>
@@ -961,6 +962,11 @@ function say(slotEl, text, delay = 0) {
   const b = document.createElement('div');
   b.className = 'say'; b.textContent = text;
   slotEl.appendChild(b);
+  { // keep the bubble on screen: slide it in from an edge (its tail stays over the cup)
+    const r = b.getBoundingClientRect(), pad = 8, w = document.documentElement.clientWidth;
+    const shift = r.right > w - pad ? w - pad - r.right : r.left < pad ? pad - r.left : 0;
+    if (shift) { b.style.marginLeft = shift + 'px'; b.style.setProperty('--tail', -shift + 'px'); }
+  }
   b.animate([{ opacity: 0, transform: 'translate(-50%, 6px) scale(.7)' }, { opacity: 1, transform: 'translate(-50%, 0) scale(1.05)', offset: 0.1 },
     { opacity: 1, transform: 'translate(-50%, 0) scale(1)', offset: 0.85 }, { opacity: 0, transform: 'translate(-50%, -6px) scale(1)' }],
     { duration: 3200, delay, fill: 'both', easing: 'ease-out' }).onfinish = () => b.remove();
@@ -1073,15 +1079,14 @@ function load(i) {
   knownOpen = new Set((state.open || []).map((o) => o.i));
   cast = castFor(level); lastServed = null;
   fogHidden = level.fog ? state.cups.map((c) => Math.max(0, c.length - 1)) : null;
-  lockedNow = new Set();
+  lockedNow = new Set(); shownLock = {}; shownUses = {};
   $('win').classList.remove('show');
   if (i >= 0) { Save.get().current = i; Save.write(); }
   track('level_start', { id: level.id, kind: levelKind(i), replay: i >= 0 ? !!Save.get().stars[level.id] : i === DAILY ? !!Save.get().daily[level.date] : isWinter(i) ? winterDone().includes(level.step) : false });
   later(() => (state.open || []).forEach((o, k) => cast[o.i]?.line && say($('counter').querySelectorAll('.cust-slot')[k], cast[o.i].line, k * 500)), 900);
   render();
   later(() => tutorial('start'), 650);
-  const g = i >= 0 && gradeOf(level);
-  if (g && !Save.get().stars[level.id]) later(() => toast(`${GRADE_ICON[g]} ${GRADE_NAME[g]} level! First clear pays +${BobaBadges.BONUS[g]} 🪙`, 2600), 500);
+  if (i >= 0 && gradeOf(level) && !REDUCE) later(() => $('meta').querySelector('.grade')?.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' }), 350);
   // cups drop in, cascading
   if (!REDUCE) [...$('board').children].forEach((slot, n) => slot.animate(
     [{ transform: 'translateY(-40px) scale(.8)', opacity: 0 }, { transform: 'translateY(4px) scale(1.03)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }],
@@ -1161,6 +1166,7 @@ function crackFx(i) {
   if (!REDUCE) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 160 });
 }
 let lockedNow = new Set();
+let shownLock = {}, shownUses = {}; // last counts drawn per cup, so a change can tick visibly
 function unlockFx(i) {
   const el = cupEl(i); if (!el) return;
   const r = el.getBoundingClientRect();
@@ -1176,7 +1182,7 @@ function render(anim = {}) {
   const s = level.stats;
   const best = idx >= 0 ? Save.get().best[level.id] : 0;
   const grade = idx >= 0 ? gradeOf(level) : null;
-  $('meta').innerHTML = (grade ? `<span class="grade ${grade}">${GRADE_ICON[grade]} ${GRADE_NAME[grade]}</span>` : '') + `${level.note}` + (level.daily ? `<br>Moves <b>${moves}</b> · fewest possible <b>${s.optimal}</b>` : showStats() ? `<br>Moves <b>${moves}</b>${best ? ` · best <b>${best}</b>` : ''} · ★★★ in <b>${s.optimal}</b>` : '') +
+  $('meta').innerHTML = (grade ? `<span class="grade ${grade}" aria-label="${GRADE_NAME[grade]} level${Save.get().stars[level.id] ? '' : `, first clear pays ${BobaBadges.BONUS[grade]} extra coins`}">${GRADE_ICON[grade]} ${GRADE_NAME[grade]}${Save.get().stars[level.id] ? '' : ` <small>+${BobaBadges.BONUS[grade]} 🪙</small>`}</span>` : '') + `${level.note}` + (level.daily ? `<br>Moves <b>${moves}</b> · fewest possible <b>${s.optimal}</b>` : showStats() ? `<br>Moves <b>${moves}</b>${best ? ` · best <b>${best}</b>` : ''} · ★★★ in <b>${s.optimal}</b>` : '') +
     (isDev() ? ` · ${level.tier} · casual stuck ${s.casualStuckPct ?? '?'}% (random ${s.randomPlayStuckPct}%)${s.branching != null ? ' · branching ' + s.branching : ''}` : '');
 
   // progress bar (+ sparkle when it grows)
@@ -1214,7 +1220,16 @@ function render(anim = {}) {
     if (c.length) cup.style.setProperty('--glow', FLAVORS[c[c.length - 1]].color);
     fillCup(cup, c, state.caps[i], fogHidden ? fogHidden[i] : 0);
     cup.insertAdjacentHTML('beforeend', '<span class="face"><i></i><i></i><b></b></span>');
-    if (locked) { cup.classList.add('locked'); cup.insertAdjacentHTML('beforeend', `<span class="lockbadge">🔒<b>${state.lock[i] - prog}</b></span>`); }
+    if (locked) {
+      const left = state.lock[i] - prog;
+      cup.classList.add('locked'); cup.insertAdjacentHTML('beforeend', `<span class="lockbadge">🔒<b>${left}</b></span>`);
+      if (shownLock[i] > left && !REDUCE) { // a finished cup counts the vault down: tick the number
+        const b = cup.querySelector('.lockbadge b');
+        b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7)', background: '#fff3c4', color: '#7a5200', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
+        cup.querySelector('.lockbadge').animate([{ transform: 'translateX(-50%) rotate(0)' }, { transform: 'translateX(-50%) rotate(-14deg)' }, { transform: 'translateX(-50%) rotate(10deg)' }, { transform: 'translateX(-50%) rotate(0)' }], { duration: 420, delay: 80 });
+      }
+      shownLock[i] = left;
+    } else delete shownLock[i];
     if (uses >= 0) {
       const total = Math.max(uses, (i < level.cups.length && level.uses ? level.uses[i] : uses) || uses);
       cup.classList.add(uses === 0 ? 'spent' : 'cracked');
@@ -1246,7 +1261,12 @@ function render(anim = {}) {
     if (uses > 0) { // pours left, as pips under the cup
       const total = Math.max(uses, (i < level.cups.length && level.uses ? level.uses[i] : uses) || uses);
       slot.insertAdjacentHTML('beforeend', `<div class="pips" aria-hidden="true">${Array.from({ length: Math.min(total, 8) }, (_, k) => `<i class="${k < uses ? 'on' : ''}"></i>`).join('')}</div>`);
+      if (shownUses[i] > uses && !REDUCE) { // the pour just used up a pip: let it go out with a blink
+        const pip = slot.querySelectorAll('.pips i')[uses];
+        if (pip) pip.animate([{ background: '#ffffff', boxShadow: '0 0 10px #bfe9ff', transform: 'scale(1.8)' }, { transform: 'scale(.6)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' });
+      }
     }
+    if (uses >= 0) shownUses[i] = uses; else delete shownUses[i];
     slot.appendChild(cup);
     if (done) {
       const lid = document.createElement('div');
@@ -1280,6 +1300,8 @@ function render(anim = {}) {
   // gently suggest the vial when the player has no useful moves left
   const stuck = !Boba.isWon(state) && !Boba.legalMoves(state).length;
   $('vial').classList.toggle('nudge', stuck && vialsUsed < sizes.length);
+  $('undo').classList.toggle('nudge', stuck && vialsUsed >= sizes.length && history.length > 0); // out of vials: undo is the way on
+  $('restart').classList.toggle('nudge', stuck && vialsUsed >= sizes.length && !history.length);
   if (stuck && !wasStuck) { track('stuck', { id: level.id, moves }); setTimeout(() => tutorial('stuck'), 500); }
   wasStuck = stuck;
   balanceRows(); // last, once everything that takes space (legend, tray) is in place
@@ -1410,15 +1432,37 @@ function tap(target) {
     if (isDone(state, target)) return nudgeDone(target);           // finished: stays put (no clipping lid)
     if (!Boba.usable(state, target)) return refuse(target);
   }
+  if (sel === null && state.kind[target] === 'oneway' && state.cups[target].length) { shakeCup(cupEl(target)); A.invalid(); explainRefusal(target, target); return; } // it never pours out
   if (sel === null) { if (state.cups[target].length) select(target); return; }
   if (sel === target) { deselect(); return; }
   if (!tryMove([sel, target])) {
     if (!Boba.usable(state, target)) { const prev = sel; deselect(true); refuse(target); return; }
     shakeCup(cupEl(target));
     A.invalid();
+    explainRefusal(sel, target);
     const prev = sel; deselect(true);
     if (state.cups[target].length && target !== prev) setTimeout(() => select(target), 60);
   }
+}
+
+// Why a pour didn't happen, in a bubble over the cup, for the rules that aren't plain to see.
+// (Not for a simple colour mismatch: the shake says that.) It explains the rule, never the outcome.
+function explainRefusal(i, j) {
+  const src = state.cups[i], dst = state.cups[j], top = src[src.length - 1];
+  let why = '', at = j;
+  if (state.kind[i] === 'oneway') { why = 'One-way jar: nothing pours out'; at = i; }
+  else if (dst.length >= state.caps[j]) why = 'Full!';
+  else if ((state.kind[i] === 'pairs' || state.kind[j] === 'pairs') && Boba.accepts(dst, top, state.caps[j])) {
+    const fat = state.kind[i] === 'pairs' ? i : j;
+    why = state.caps[j] - dst.length < 2 ? 'Fat jar: needs room for 2 layers' : 'Fat jar: pours 2 matching layers at a time';
+    at = fat;
+  }
+  if (!why) return;
+  const slot = cupEl(at)?.parentElement;
+  if (!slot) return;
+  slot.querySelectorAll('.say').forEach((b) => b.remove());
+  say(slot, why);
+  announce(why);
 }
 
 function nudgeDone(i) {
