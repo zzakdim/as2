@@ -236,3 +236,13 @@ test('the button knows where a power is useful', () => {
   for (const id of Object.keys(Run.POWERS)) { const s = armed(id); assert.equal(S.aim(s, 0), null, id); for (const x of [80, 90, 100]) put(s, 1, 'nipper', x, 130); put(s, 0, 'nipper', 90, 150).st = 'fight'; put(s, 0, 'nipper', 80, 150).st = 'fight'; const a = S.aim(s, 0); assert.ok(a.n > 1, id); assert.ok(S.power(s, 0, a.x, a.y), id); }
   for (const id of Object.keys(Run.POWERS)) for (const k in Run.POWERS[id].charms) assert.ok(Run.CHARMS[k]); for (const id of Object.keys(Run.POWERS)) for (const k in Run.POWERS[id].joined) assert.ok(Run.FUSIONS[k]);
 });
+test('the first run is a guided one: one pick, then a breakwater, then charms mid-fight and a choice of opponents', () => {
+  const s = R.create(9, 'pail', 'pip', 0, 'bucket', true), rich = () => { s.sides[0].shells = 500; }; assert.equal(s.run.offer.kind, 'unit'); R.choose(s, 0); assert.equal(s.run.phase, 'vs');
+  assert.ok(R.ready(s)); rich(); assert.deepEqual([R.shows(s, 'wall'), R.shows(s, 'chest'), R.canChest(s)], [false, false, false]); beat(s);
+  assert.equal(s.run.rivals.length, 1); settle(s); R.ready(s); rich(); assert.deepEqual([R.shows(s, 'wall'), R.canChest(s)], [true, false]); beat(s);
+  assert.equal(s.run.rivals.length, 2); settle(s); R.ready(s); rich(); assert.ok(R.canChest(s));
+  const t = R.create(9); assert.ok(R.shows(t, 'wall') && R.shows(t, 'chest')); assert.ok(R.shows(S.create(1), 'wall'));
+});
+test('every opponent and every twist says in plain words what to expect', () => {
+  for (let i = 1; i < 60; i++) { const f = R.opponent(R.create(i), 1 + i % 12); assert.ok(R.tipOf(f), f.style); } for (const t of S.TWISTS) assert.ok(t.text, t.id); assert.equal(R.tipOf({ style: 'Castle in a bottle' }), '');
+});
