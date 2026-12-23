@@ -30,3 +30,13 @@ if not out.exists() or out.read_text() != html:
     print(f'wrote {out} ({len(html) // 1024} KB)')
 else:
     print('Web/index.html up to date')
+
+# Website edition (first trip + daily + weekly, the rest links to the App Store): kindred/site/play/
+import shutil
+site = here.parent / 'site' / 'play'
+site.mkdir(parents=True, exist_ok=True)
+page = html.replace('<script>', '<script>window.__KINDRED_WEB__ = true;</script>\n<script>', 1)
+page = page.replace('<title>Kindred</title>', '<title>Kindred: play the daily word puzzle</title>\n<meta name="description" content="Sort the words that belong together. A calm word puzzle played like solitaire: a free daily puzzle, a weekly themed trip and the first 10 levels.">')
+(site / 'index.html').write_text(page)
+shutil.copytree(web / 'fonts', site / 'fonts', dirs_exist_ok=True)
+print(f'wrote {site / "index.html"} (website edition)')

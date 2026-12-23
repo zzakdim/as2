@@ -98,6 +98,9 @@ button { font-family: inherit; color: inherit; }
 .icon:active { background: rgba(0,0,0,.06); }
 .icon svg { width: 26px; height: 26px; stroke: var(--ink); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #tripList { flex: 1; overflow-y: auto; padding: 8px 16px calc(24px + var(--safe-bot)); display: flex; flex-direction: column; gap: 18px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; }
+.stats b { display: block; font-family: var(--display); font-size: calc(24px * var(--fs)); line-height: 1.1; }
+.stats span { font-size: calc(13px * var(--fs)); color: var(--ink2); line-height: 1.2; display: block; }
 .trip { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 10px; box-shadow: 0 4px 0 rgba(42,41,51,.12); cursor: pointer; position: relative; }
 .trip.locked { opacity: .55; cursor: default; }
 .trip .pc { width: 100%; aspect-ratio: 3 / 2; display: block; }
@@ -164,7 +167,11 @@ button { font-family: inherit; color: inherit; }
 
 /* ---------- sheets ---------- */
 .sheet-bg { position: fixed; inset: 0; background: rgba(35,34,43,.45); z-index: 900; display: none; align-items: flex-end; justify-content: center; }
-.sheet-bg.show { display: flex; }
+.sheet-bg.show { display: flex; animation: fadein .2s ease; }
+.sheet-bg.show > .sheet { animation: sheetup .32s cubic-bezier(.2,.9,.3,1.05); }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes sheetup { from { transform: translateY(40%); opacity: .4; } }
+.screen.show { animation: fadein .22s ease; }
 #ageYear { font: inherit; font-size: 20px; padding: 8px 14px; min-width: 9em; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper, #fffaf0); color: inherit; }
 .sheet { width: 100%; max-width: 520px; background: var(--paper); border-radius: 20px 20px 0 0; padding: 20px 20px calc(24px + var(--safe-bot)); border-top: 2px solid var(--line); text-align: center; max-height: 92vh; overflow-y: auto; }
 .sheet h3 { font-family: var(--display); font-size: calc(26px * var(--fs)); margin: 4px 0 8px; }
@@ -188,6 +195,7 @@ button { font-family: inherit; color: inherit; }
 .tier.t2, .lv.g2 { background: #e2b33c; }
 .tier.t1, .lv.g1 { background: #c9ccd3; }
 .tier.t0 { background: var(--card); }
+.tier.t1, .tier.t2 { background-image: radial-gradient(circle at 35% 30%, rgba(255,255,255,.75) 0 18%, transparent 19%); box-shadow: inset 0 0 0 3px rgba(255,255,255,.35); }
 .tricky { margin: -6px 0 16px; font-size: calc(16px * var(--fs)); color: var(--ink2); line-height: 1.4; }
 .tricky b { color: var(--ink); }
 .dweek { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 14px 4px 10px; }
@@ -199,6 +207,8 @@ button { font-family: inherit; color: inherit; }
 .learned span { border: 2px solid; border-radius: 999px; padding: 3px 10px; font-size: calc(14px * var(--fs)); font-weight: 700; }
 .toast { position: fixed; left: 50%; top: calc(64px + var(--safe-top)); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 12px; z-index: 1000; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; width: max-content; max-width: min(90vw, 380px); text-align: center; line-height: 1.35; }
 .toast.show { opacity: 1; }
+.toast.low { top: auto; bottom: calc(150px + var(--safe-bot)); } /* over the empty middle, not the trays */
+#winSheet .stack { position: sticky; bottom: calc(-24px - var(--safe-bot)); background: var(--paper); padding: 10px 0 calc(4px + var(--safe-bot)); margin-bottom: calc(-24px - var(--safe-bot)); box-shadow: 0 -10px 12px -8px var(--paper); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 .piece { opacity: .13; filter: grayscale(1); }
 .piece.on { opacity: 1; filter: none; }
@@ -221,6 +231,7 @@ button { font-family: inherit; color: inherit; }
       <div><button class="btn ghost small" id="weeklyBtn">Weekly trip</button><div class="sub" id="weeklySub"></div></div>
     </div>
     <button class="btn ghost small" id="tripsBtn">Trips &amp; postcards</button>
+    <a class="sub" id="webApp" hidden href="https://apps.apple.com/app/id6847948185" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700">Get the free iPhone app</a>
   </div>
   <button class="icon" id="titleSettings" style="position:absolute; top:calc(10px + var(--safe-top)); right:12px" aria-label="Settings">
     <svg viewBox="0 0 24 24"><path fill-rule="evenodd" style="fill:var(--ink);stroke:none" d="M10.26 4.5L10.42 1.52A10.6 10.6 0 0 1 13.58 1.52L13.74 4.5A7.7 7.7 0 0 1 16.07 5.47L18.3 3.47A10.6 10.6 0 0 1 20.53 5.7L18.53 7.93A7.7 7.7 0 0 1 19.5 10.26L22.48 10.42A10.6 10.6 0 0 1 22.48 13.58L19.5 13.74A7.7 7.7 0 0 1 18.53 16.07L20.53 18.3A10.6 10.6 0 0 1 18.3 20.53L16.07 18.53A7.7 7.7 0 0 1 13.74 19.5L13.58 22.48A10.6 10.6 0 0 1 10.42 22.48L10.26 19.5A7.7 7.7 0 0 1 7.93 18.53L5.7 20.53A10.6 10.6 0 0 1 3.47 18.3L5.47 16.07A7.7 7.7 0 0 1 4.5 13.74L1.52 13.58A10.6 10.6 0 0 1 1.52 10.42L4.5 10.26A7.7 7.7 0 0 1 5.47 7.93L3.47 5.7A10.6 10.6 0 0 1 5.7 3.47L7.93 5.47A7.7 7.7 0 0 1 10.26 4.5ZM12 8.7a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 1 0 0-6.6Z"/></svg>
@@ -288,6 +299,12 @@ button { font-family: inherit; color: inherit; }
   <select id="ageYear" aria-label="Year you were born"><option value="" selected disabled>Year</option></select>
   <div class="stack" style="margin-top:14px"><button class="btn" id="ageDone" disabled>Continue</button></div>
   <p style="color:var(--ink2); font-size:14px; margin-top:10px">We ask once, so the ads in the game are right for your age. Your answer stays on this device.</p>
+</div></div>
+
+<div class="sheet-bg" id="appBg"><div class="sheet">
+  <h3>90 more levels in the app</h3>
+  <p>You've finished the free trip. Kindred for iPhone has 10 trips, 100 levels, a postcard for every trip, and the daily puzzle and weekly trip wherever you go.</p>
+  <div class="stack" style="margin-top:14px"><a class="btn" id="appGo" href="https://apps.apple.com/app/id6847948185" target="_blank" rel="noopener" style="text-decoration:none">Get it on the App Store</a><button class="btn ghost small" id="appClose">Not now</button></div>
 </div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1119,7 +1136,9 @@ window.KINDRED_PACK = {"chapters":[{"id":"seaside","name":"Seaside Town","levels
   function level(key = dayKey()) {
     if (cache[key]) return cache[key];
     const day = dayNumber(key);
-    const ch = CHAPTERS[((day % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length];
+    // trips 3 onward: a new player has only just played the first two, so the daily feels fresh
+    const pool = CHAPTERS.slice(2);
+    const ch = pool[((day % pool.length) + pool.length) % pool.length];
     const rng = E.rngFrom(day * 2654435761);
     const sp = G.spec(27, 60); // a mid-game level (not a breather): 5-6 categories, a decoy or two
     sp.stuck = [15, 40];
@@ -1562,6 +1581,11 @@ const AD_EVERY = 3; // at most one between-level ad every 3 wins
 const DAILY_FROM = 5; // the daily puzzle is mid-game difficulty: open it once the basics are learned
 const AD_GAP_MS = 3 * 60 * 1000; // and never two within 3 minutes
 const isDev = () => /[?&]dev\b/.test(location.search);
+// Website edition (zzakdim.github.io/kindred/play/): the first trip, the daily puzzle and the weekly
+// trip are free to play; the rest points to the App Store. Never on in the app.
+const APP_URL = 'https://apps.apple.com/app/id6847948185';
+const WEB_FREE = 10;
+const isWeb = () => !(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kindred) && (window.__KINDRED_WEB__ === true || /[?&]web\b/.test(location.search));
 
 // ==== save ====================================================================================
 // One JSON blob. In the iOS app the native side injects the last save as window.__KINDRED_SAVE__
@@ -1674,7 +1698,7 @@ function track(name, props = {}) {
 let toastT = 0;
 document.addEventListener('selectstart', (e) => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });
 function replay(el) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
-function toast(text, ms = 2200) { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+function toast(text, ms = 2200, low = false) { const t = $('toast'); t.textContent = text; t.classList.toggle('low', low); t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 const SCREENS = ['title', 'trips', 'game'];
 let shownScreen = null;
 function show(id) {
@@ -1711,8 +1735,15 @@ function fitFont(text, maxW, base, weight = 600) {
 const VOW = /[aeiouy]/i;
 const KEEP = new Set(['ch', 'sh', 'th', 'ph', 'gh', 'ck', 'wh', 'qu']); // never split these
 const ONSET = new Set(['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'sc', 'sk', 'sl', 'sm', 'sn', 'sp', 'st', 'sw', 'tr', 'tw', 'ch', 'sh', 'th', 'ph', 'wh']);
+// hand-made breaks for words the syllable rule gets wrong (checked against every word in the game)
+const SPLITS = Object.fromEntries(('light-house gree-ting type-writer screen-writer sparrow-hawk pen-knife pocket-knife slip-knot cuff-link wheel-wright '
+  + 'cross-word laugh-ter light-ing bi-athlon mistle-toe sketch-book sketch-ing switch-back phrase-book high-lighter dough-nut grass-hopper '
+  + 'flower-pot dragon-fly hedge-hog round-about ombuds-man Pe-trushka coup-ling chem-istry sharp-ener sta-tioner brides-maid '
+  + 'photo-grapher choc-olate pass-port scis-sors bal-loons squir-rel brow-nies carou-sel').split(' ').map((x) => [x.replace('-', '').toLowerCase(), x.indexOf('-')]));
 function hyphenate(word) {
   if (word.length < 8 || /[^A-Za-zÀ-ÿ]/.test(word)) return null;
+  const at = SPLITS[word.toLowerCase()];
+  if (at) return [word.slice(0, at) + '-', word.slice(at)];
   const w = word.toLowerCase(), V = (i) => VOW.test(w[i] || '');
   let best = null;
   for (let i = 3; i <= w.length - 3; i++) {
@@ -1757,7 +1788,7 @@ const Game = {
     $('table').innerHTML = ''; this.els.clear();
     this.title();
     show('game');
-    this.layout(); this.render(true); this.coach();
+    this.layout(); this.render(true); this.dealIn(); this.coach();
     const sv0 = Save.get();
     track('level_start', { level: lv.daily ? 'daily' : lv.weekly ? 'weekly' : n, day: lv.daily || lv.weekly, step: lv.weekly ? lv.step + 1 : undefined, replay: lv.daily ? (sv0.daily || {})[lv.daily] != null : lv.weekly ? ((sv0.weekly || {})[lv.weekly] || [])[lv.step] != null : !!sv0.done[n] });
   },
@@ -1815,7 +1846,10 @@ const Game = {
     const avail = d.dockY - 10 - d.colY - d.ch;
     const nTwo = col.slice(down, -1).filter((c) => { const el = this.els.get(c); return el && el.dataset.lines === '2'; }).length;
     const need = () => Math.max(0, Math.min(down, col.length - 1)) * dn + Math.max(0, col.length - 1 - down) * up + nTwo * Math.round(up * 0.55);
-    if (need() > avail) { const f = avail / need(); dn = Math.max(8, Math.floor(dn * f)); up = Math.max(22, Math.floor(up * f)); }
+    // tight pile: squeeze the face-down backs first (their words don't need reading), then the words
+    const nDown = Math.max(0, Math.min(down, col.length - 1));
+    if (need() > avail && nDown) dn = Math.max(6, Math.floor(dn - (need() - avail) / nDown));
+    if (need() > avail) { const f = avail / need(); up = Math.max(22, Math.floor(up * f)); }
     const ys = []; let y = d.colY;
     const two = Math.round(up * 1.55);
     for (let k = 0; k < col.length; k++) { ys.push(y); y += k < down ? dn : (this.els.get(col[k]) && this.els.get(col[k]).dataset.lines === '2' ? two : up); }
@@ -1871,7 +1905,7 @@ const Game = {
         const cat = this.level.cats[t.c], ink = INKS[t.c % INKS.length];
         box.className = 'tray' + (i >= this.level.trays ? ' extra' : '');
         box.setAttribute('aria-label', `Tray ${cat.name}: ${t.n} of ${cat.words.length} filed${t.last ? ', last ' + t.last : ''}`);
-        box.innerHTML = `<div class="band" style="background:${ink}; font-size:${fitFont(cat.name, r.w - 12, 13.5, 700) * (Save.get().settings.xl ? 1.14 : 1)}px">${cat.name}</div><div class="count">${t.n} / ${cat.words.length}</div><div class="last">${t.last || ''}</div>`;
+        box.innerHTML = `<div class="band" style="background:${ink}; font-size:${fitFont(cat.name, r.w - 12, 15, 700) * (Save.get().settings.xl ? 1.14 : 1)}px">${cat.name}</div><div class="count">${t.n} / ${cat.words.length}</div><div class="last">${t.last || ''}</div>`;
       }
       T.appendChild(box);
     });
@@ -1920,7 +1954,7 @@ const Game = {
         const el = this.cardEl(card); live.add(card);
         const wasDown = el.classList.contains('down');
         const isDown = k < st.down[i];
-        el.classList.toggle('down', isDown);
+        el.classList.remove('dealing'); el.classList.toggle('down', isDown);
         if (isDown) el.setAttribute('aria-label', 'Face-down card'); else el.setAttribute('aria-label', el.dataset.label);
         if (wasDown && !isDown && !first) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
         this.place(el, this.colX(i), ys[k], 10 + k);
@@ -1930,7 +1964,9 @@ const Game = {
     const shown = st.waste.slice(-3);
     st.waste.forEach((card) => {
       const el = this.cardEl(card); live.add(card);
+      const fromDeck = el.classList.contains('down');
       el.classList.remove('down'); el.setAttribute('aria-label', el.dataset.label);
+      if (fromDeck && !first) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
       const k = shown.indexOf(card);
       if (k < 0) { this.place(el, wx - 2 * 18, d.dockY, 1); el.style.visibility = 'hidden'; return; }
       el.style.visibility = '';
@@ -1953,6 +1989,29 @@ const Game = {
       }
       this.els.delete(card);
     }
+  },
+
+  // level start: the pile cards fly out from the deck, one after another (skipped with Reduce Motion)
+  dealIn() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const d = this.dims, st = this.st;
+    const dockX = this.level.cols.length < 4 ? Math.min(d.x0, d.pad) : d.x0, deckX = d.W - dockX - d.cw;
+    const order = [];
+    const depth = Math.max(...st.cols.map((c) => c.length));
+    for (let k = 0; k < depth; k++) st.cols.forEach((col) => { if (col[k]) order.push(col[k]); });
+    const targets = order.map((card) => { const el = this.els.get(card); return [el, el.style.left, el.style.top]; });
+    for (const [el] of targets) { el.style.transition = 'none'; el.style.left = deckX + 'px'; el.style.top = d.dockY + 'px'; }
+    void document.body.offsetWidth;
+    targets.forEach(([el, l, t], i) => {
+      const delay = Math.min(i * 28, 600), up = !el.classList.contains('down');
+      if (up) el.classList.add('down', 'dealing'); // fly face down, turn over on landing
+      el.style.transition = ''; el.style.transitionDelay = delay + 'ms';
+      el.style.left = l; el.style.top = t;
+      setTimeout(() => {
+        el.style.transitionDelay = '';
+        if (up && el.classList.contains('dealing')) { el.classList.remove('down', 'dealing', 'flip'); void el.offsetWidth; el.classList.add('flip'); }
+      }, delay + 260);
+    });
   },
 
   // ads (rewarded help, between-level ads) only once the player has won level ADS_FROM_LEVEL
@@ -2069,21 +2128,29 @@ const Game = {
     this.nope(cards);
     this.title();
     // a decoy that fooled the player gets its one-line reason at once, not only on the win screen
-    const why = this.decoyWhy(cards);
-    if (why) toast(why, 3200);
+    const st = this.st, tc = tg.tray != null ? (st.trays[tg.tray] || {}).c : tg.col != null && st.cols[tg.col].length ? E.catOf(st.cols[tg.col][st.cols[tg.col].length - 1]) : null;
+    const why = this.decoyWhy(cards, tc);
+    if (why) toast(why, 3800, true);
+    this.coach();
     track('slip', { level: this.level.n, decoy: !!why });
   },
-  decoyWhy(cards) {
+  // the reason, only when the word was put on the very category it was made to look like
+  decoyWhy(cards, tc) {
+    const target = tc != null ? this.level.cats[tc] : null;
+    if (!target) return '';
+    const FAIR = (window.WordDecks && window.WordDecks.FAIR) || {};
     for (const card of cards) {
       if (E.isCat(card)) continue;
       const cat = this.level.cats[E.catOf(card)], word = cat.words[+card.split('.')[1]];
-      const t = (cat.tricky || []).find((x) => x.w === word);
-      if (t) return `${word}: ${t.why}`;
+      if (!(cat.tricky || []).some((x) => x.w === word)) continue;
+      const lure = ((FAIR[cat.id] || {}).lures || {})[target.id];
+      const hit = lure && lure.find(([w]) => w === word);
+      if (hit) return `${word}: ${hit[1]}`;
     }
     return '';
   },
   nope(cards, why) {
-    if (why) { this.render(); toast(why); }
+    if (why) { this.render(); toast(why); if (this.level) this.coach(); }
     for (const c of cards) { const el = this.els.get(c); if (!el) continue; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
     Sound.play('nope'); haptic('error');
   },
@@ -2214,14 +2281,19 @@ const Game = {
     let text = '';
     if (n === 1) {
       const open = st.trays.some(Boolean);
-      if (!open && !st.done) text = this.sel != null ? 'Now tap an <b>empty tray</b> to open the category.' : 'Tap a <b>category card</b> to pick it up.';
+      const held = this.sel != null ? this.runCards(this.sel)[0] : null, heldCat = held != null && E.isCat(held);
+      if (!open && !st.done) text = heldCat ? 'Now tap an <b>empty tray</b> to open the category.' : held != null ? 'Words go on an open category. Pick up the <b>category card</b> first.' : 'Tap a <b>category card</b> to pick it up.';
       else if (open && !st.done) text = this.sel != null ? 'Tap its tray. A wrong guess bounces back and counts as a slip.' : 'Pick up a word that belongs, then tap its tray.';
       else if (st.done && !E.isWon(st)) text = 'Clear a pile to turn the card underneath. Tap the deck for more cards.';
+    } else if (n >= 2 && n <= 4 && !sv.seen.trayfree && st.trays.length && st.trays.every(Boolean)) {
+      // more categories than trays: say how a tray frees up, once
+      if (!st.done) text = 'Every tray is in use. Finish a category and its tray frees up for the next one.';
+      else { sv.seen.trayfree = 1; Save.write(); }
     } else if (n === 2 && !sv.seen.stack) {
       if (this.hist.length < 3) text = 'Words can also wait on a word of the <b>same category</b>: pick one up, then tap that pile.';
       else { sv.seen.stack = 1; Save.write(); }
     } else if (n === 3 && !sv.seen.undo) {
-      if (this.hist.length < 2) text = 'Undo is always free. Stuck? Tap <b>Hint</b>.';
+      if (this.hist.length < 5) text = 'Undo is always free. Stuck? Tap <b>Hint</b>.';
       else { sv.seen.undo = 1; Save.write(); }
     }
     if (!text) { if (box) box.remove(); return; }
@@ -2316,7 +2388,8 @@ const Game = {
     const tricks = this.level.cats.flatMap((c) => (c.tricky || []).map((t) => `<b>${t.w}</b>: ${t.why}`));
     $('tricky').innerHTML = tricks.length ? 'Tricky ones: ' + tricks.join(' · ') : '';
     $('learned').innerHTML = this.level.cats.map((c, i) => `<span style="color:${INKS[i % INKS.length]}; border-color:${INKS[i % INKS.length]}">${c.name}</span>`).join('');
-    $('shareBtn').hidden = true; $('remindBtn').hidden = true;
+    $('shareBtn').hidden = !all; $('remindBtn').hidden = true;
+    if (all) this.shareText = `Kindred weekly trip: ${this.level.themeName}\n${got.map((t) => ['\uD83D\uDFEB', '\u26AA', '\uD83D\uDFE1'][t]).join('')} \u00B7 ${got.filter((t) => t === 2).length} of ${Weekly.LEVELS} gold\nhttps://apps.apple.com/app/id6847948185`;
     this.nextWeekly = this.weeklyStep(sv, key);
     $('nextBtn').textContent = this.nextWeekly != null ? 'Next weekly level' : 'Continue the trips';
     sheet('winBg', true);
@@ -2337,6 +2410,7 @@ const Game = {
       if (r.ok) { sv.sinceAd = 0; sv.lastAd = Date.now(); Save.write(); }
     }
     if (n >= PACK.levels.length || (wasDaily && PACK.levels.every((l) => sv.done[l.n]))) { this.level = null; renderTrips(); show('trips'); return; }
+    if (isWeb() && n + 1 > WEB_FREE) { this.level = null; renderTitle(); show('title'); sheet('appBg', true); return; }
     this.start(n + 1);
   },
 };
@@ -2355,7 +2429,7 @@ function dailyShareText(sv, key, tier, slips, k) {
   return `Kindred daily, ${prettyDay(key)}\n${stamp} \u00B7 ${slips} slip${slips === 1 ? '' : 's'}${k >= 2 ? ` \u00B7 ${k}-day streak` : ''}\n${days.join('')}\nhttps://apps.apple.com/app/id6847948185`;
 }
 function shareResult(text) {
-  track('daily_share', {});
+  track(Game.isWeekly() ? 'weekly_share' : 'daily_share', {});
   if (Native.has) return Native.post('share', { text });
   if (navigator.share) return navigator.share({ text }).catch(() => {});
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard'), () => toast(text));
@@ -2410,7 +2484,7 @@ function renderTitle() {
   const n = Math.min(sv.unlocked, PACK.levels.length);
   const allDone = PACK.levels.every((l) => sv.done[l.n]);
   const dk = Daily.dayKey(), dd = (sv.daily || {})[dk], k = Daily.streak(Object.keys(sv.daily || {}), dk);
-  const dailyOpen = sv.unlocked > DAILY_FROM || isDev();
+  const dailyOpen = sv.unlocked > DAILY_FROM || isDev() || isWeb();
   $('dailyBtn').disabled = !dailyOpen;
   if (!dailyOpen) $('dailySub').textContent = `Unlocks after level ${DAILY_FROM}`;
   else $('dailySub').textContent = dd != null ? `Solved${k >= 2 ? ` · ${k}-day streak` : ' today'}` : k >= 1 ? `Keep your ${k}-day streak` : `${prettyDay(dk)}`;
@@ -2438,14 +2512,24 @@ function renderTitle() {
 function renderTrips() {
   const sv = Save.get(), list = $('tripList');
   list.innerHTML = '';
+  // your record at a glance
+  const done = Object.keys(sv.done || {}).length, gold = Object.values(sv.stamps || {}).filter((t) => t === 2).length;
+  const days = Object.keys(sv.daily || {}).map(Daily.dayNumber).sort((a, b) => a - b);
+  let best = 0, run = 0; days.forEach((d, i) => { run = i && d === days[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
+  const weeks = Object.values(sv.weekly || {}).filter((a) => Array.isArray(a) && a.every((t) => t != null)).length;
+  if (done) {
+    const st = document.createElement('div'); st.className = 'stats';
+    st.innerHTML = [[done, 'levels done'], [gold, 'gold stamps'], [best, 'best daily streak'], [weeks, 'weekly trips']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+    list.appendChild(st);
+  }
   PACK.chapters.forEach((ch) => {
     const lv = PACK.levels.filter((l) => l.chapter === ch.id);
-    const open = lv[0].n <= sv.unlocked;
+    const open = lv[0].n <= sv.unlocked && !(isWeb() && lv[0].n > WEB_FREE);
     const got = lv.filter((l) => sv.done[l.n]).length;
     const div = document.createElement('div');
     div.className = 'trip' + (open ? '' : ' locked');
     div.innerHTML = Postcards.svg(ch.id, lv.map((l) => !!sv.done[l.n]), -1, !open) +
-      `<div class="meta"><b>${ch.name}</b><span>${open ? got + ' / 10' : 'Locked'}</span></div>` +
+      `<div class="meta"><b>${ch.name}</b><span>${open ? got + ' / 10' : isWeb() && lv[0].n > WEB_FREE ? 'In the app' : 'Locked'}</span></div>` +
       (open ? `<div class="levels">${lv.map((l) => `<button class="lv ${sv.done[l.n] ? 'done g' + ((sv.stamps || {})[l.n] ?? 0) : l.n === sv.unlocked ? 'next' : ''}" data-n="${l.n}" ${l.n > sv.unlocked && !isDev() ? 'disabled' : ''}>${l.n}</button>`).join('')}</div>` : '');
     list.appendChild(div);
   });
@@ -2468,7 +2552,7 @@ document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click
   sv.settings[b.dataset.set] = !sv.settings[b.dataset.set]; Save.write(); syncSettings();
   if (b.dataset.set === 'xl' && Game.level) { for (const el of Game.els.values()) el.remove(); Game.els.clear(); Game.layout(); Game.render(true); }
 }));
-$('playBtn').addEventListener('click', () => { Sound.unlock(); const sv = Save.get(); Game.start(Math.min(sv.unlocked, PACK.levels.length)); });
+$('playBtn').addEventListener('click', () => { Sound.unlock(); const sv = Save.get(); const n = Math.min(sv.unlocked, PACK.levels.length); if (isWeb() && n > WEB_FREE) return sheet('appBg', true); Game.start(n); });
 $('dailyBtn').addEventListener('click', () => { Sound.unlock(); Game.startDaily(); });
 $('weeklyBtn').addEventListener('click', () => { Sound.unlock(); Game.startWeekly(); });
 $('tripsBtn').addEventListener('click', () => { Sound.unlock(); renderTrips(); show('trips'); });
@@ -2479,6 +2563,9 @@ $('gameSettings').addEventListener('click', () => { syncSettings(); sheet('setBg
 $('setClose').addEventListener('click', () => sheet('setBg', false));
 $('setBg').addEventListener('click', (e) => { if (e.target === $('setBg')) sheet('setBg', false); });
 $('buyNoads').addEventListener('click', () => { if (Native.has) Native.post('purchase', { product: 'noads' }); else { Save.get().noads = true; Save.write(); syncSettings(); toast('(test) Ads removed'); } track('purchase_start', { product: 'noads' }); });
+$('appClose').addEventListener('click', () => sheet('appBg', false));
+$('appGo').addEventListener('click', () => track('web_app_click', {}));
+if (isWeb()) { $('webApp').hidden = false; for (const id of ['noadsRow', 'remindRow', 'restoreBtn']) $(id).style.display = 'none'; }
 $('restoreBtn').addEventListener('click', () => { if (Native.has) Native.post('restore'); else toast('Nothing to restore'); });
 $('adPrivacyBtn').addEventListener('click', () => Native.post('privacyChoices'));
 document.querySelectorAll('[data-link]').forEach((a) => a.addEventListener('click', (e) => {
@@ -2495,7 +2582,9 @@ $('winHome').addEventListener('click', () => { sheet('winBg', false); Game.level
 $('stuckUndo').addEventListener('click', () => { sheet('stuckBg', false); Game.rewind(); });
 $('stuckTray').addEventListener('click', () => { sheet('stuckBg', false); Game.extraTray(); });
 $('stuckRestart').addEventListener('click', () => { sheet('stuckBg', false); Game.restart(); });
-window.addEventListener('resize', () => { if (Game.level && $('game').classList.contains('show')) { Game.layout(); for (const el of Game.els.values()) { el.style.transition = 'none'; } Game.render(); requestAnimationFrame(() => { for (const el of Game.els.values()) el.style.transition = ''; }); } });
+window.addEventListener('resize', () => { if (Game.level && $('game').classList.contains('show')) {
+  const T = $('table'); if (Game.dims && Game.dims.W === T.clientWidth && Game.dims.H === T.clientHeight) return; // same size: nothing to redo (keeps the deal-in animation)
+  Game.layout(); for (const el of Game.els.values()) { el.style.transition = 'none'; } Game.render(); requestAnimationFrame(() => { for (const el of Game.els.values()) el.style.transition = ''; }); } });
 // Also re-measure when the board changes size without a window resize: on a fresh install in the iOS app
 // the first level is laid out before the web view has its final size, which left Undo, Hint and the deck
 // below the bottom of the screen.

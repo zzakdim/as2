@@ -130,3 +130,10 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 #coast .btn.on{background:#b6e3a0}
 #mutT{display:grid;gap:3px}#mutT b,#powT b{color:#ffd76a}#mutT .next{color:#a5e2f6}
 #vsB{color:#8f2a40}
+
+/* The guided first run: what to do, and an arrow at the button to do it with. */
+#goal{margin:0;align-self:center;text-align:center;color:#fff;font-size:20px;line-height:1.1}#goal.wide{grid-column:2/4}
+#arrow{position:absolute;z-index:5;translate:-50% -44px;pointer-events:none;animation:prod .6s steps(3) infinite alternate}@keyframes prod{to{transform:translateY(-9px)}}@media(prefers-reduced-motion:reduce){#arrow{animation:none}}
+#ovU .news{margin:0 0 9px;padding:7px 9px;background:var(--gold);border:2px solid var(--ink)}
+#runGo{position:sticky;bottom:0;z-index:2}
+#arrow.small{translate:-50% -20px}#arrow.small svg{width:33px;height:30px;display:block}.card.aimed{outline:3px solid #fff}

@@ -30,10 +30,10 @@ async function match(page, won = true) { // from the title to the end of a quick
   await page.click('#toQuick'); await page.click('#qGo'); await page.evaluate(w => { Wrackline.s.sides[w ? 1 : 0].hp = 0; }, won); await page.waitForSelector('#over:not([hidden])');
 }
 const done = async page => { assert.deepEqual(page.bad, []); await page.close(); };
-const veteran = { 'wrackline.ads': JSON.stringify({ done: 9, since: 1 }), 'wrackline.child': 'false' };
+const played = { 'wrackline.runs': JSON.stringify([3, 1].map(levels => ({ levels, score: levels, secs: 60, hand: ['nipper'], ranks: { nipper: 1 }, mods: {} }))) }, veteran = { ...played, 'wrackline.ads': JSON.stringify({ done: 9, since: 1 }), 'wrackline.child': 'false' };
 
 test('the first matches have no ads, then one shows on the way out of a result, after the age question', async () => {
-  const page = await open();
+  const page = await open({ prefs: played });
   for (let i = 0; i < 4; i++) { await match(page); await page.click('#home'); assert.equal(await page.isVisible('#quick'), true); await page.click('#quick .home'); }
   assert.equal((await calls(page, 'init')).length + (await calls(page, 'prepare')).length, 0); assert.equal(await page.isVisible('#age'), false);
   await match(page); await page.click('#home'); await page.click('#quick .home'); // the fifth starts the count
@@ -57,11 +57,11 @@ test('Remove Ads: price from the store, a cancel changes nothing, buying ends ad
   await again.evaluate(() => { window.owned = true; }); await again.click('#back'); await again.waitForFunction(() => /Ads are gone/.test(document.getElementById('setN').textContent)); assert.equal(await again.evaluate(() => localStorage['wrackline.noads']), 'true'); await done(again);
 });
 test('a save survives iOS clearing the web view, and an unfinished run comes back', async () => {
-  const page = await open(); await page.click('#toRun'); await page.click('#runGo'); await page.locator('.pick').first().click(); await page.waitForTimeout(3300); const prefs = await page.evaluate(() => window.prefs); assert.ok(prefs['wrackline.run'].length > 100); await done(page);
+  const page = await open(); await page.click('#toRun'); await page.locator('.pick').first().click(); await page.waitForTimeout(3300); const prefs = await page.evaluate(() => window.prefs); assert.ok(prefs['wrackline.run'].length > 100); await done(page);
   const next = await open({ prefs }); assert.match(await next.textContent('#runN'), /Level 1 is waiting/); await done(next);
 });
 test('bottles and results go through the share sheet; everything keeps clear of the notch and fits a small phone', async () => {
-  const page = await open({ size: { width: 375, height: 667 } }); await page.addStyleTag({ content: ':root{--cut:47px!important;--bar:34px!important}' });
+  const page = await open({ prefs: played, size: { width: 375, height: 667 } }); await page.addStyleTag({ content: ':root{--cut:47px!important;--bar:34px!important}' });
   const fits = async () => { const b = await page.locator('#toSet').boundingBox(); assert.ok(b.y + b.height <= 667 - 34, 'settings sits above the home bar'); assert.ok(b.height >= 40); }; await fits();
   await page.click('#toRun'); await page.click('#runGo'); for (let l = 0; l < 2; l++) { for (let i = 0; i < 6 && !(await page.isVisible('#vs')); i++) { if (await page.isVisible('#take')) await page.locator('.pick').first().click(); else if (await page.isVisible('#stall')) await page.click('#stGo'); } await page.click('#vsGo'); await page.evaluate(w => { Wrackline.s.sides[w].hp = 0; }, l ? 0 : 1); await page.waitForTimeout(2200); }
   await page.click('#ovBottle'); assert.match((await calls(page, 'share'))[0][1].text, /CRAB1~/); await page.click('#home'); assert.ok(await page.evaluate(() => document.querySelector('#runS header').getBoundingClientRect().top) >= 47);

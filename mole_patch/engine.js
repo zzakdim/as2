@@ -40,7 +40,7 @@
     const live = liveUnits(st);
     if (live.some(u => !u.open.length)) return { type: "stuck" };
     for (const u of live) if (u.open.length === 1)
-      return { type: "place", g: 1, cells: [u.open[0]], text: `${u.name} has only one open square left, so the mole is there. Double-tap it.` };
+      return { type: "place", g: 1, cells: [u.open[0]], why: [u], text: `${u.name} has only one open square left, so the mole is there. Double-tap it.` };
     const liveBeds = live.filter(u => u.kind === "bed"), bedOf = c => beds[Math.floor(c / n)][c % n];
     const squeeze = size => {
       for (const kind of ["row", "col"]) {
@@ -50,7 +50,7 @@
           if (L.length !== size) continue;
           const ids = new Set(sub.map(b => b.i)), kill = [];
           for (let c = 0; c < n * n; c++) if (open[c] && L.includes(lineOf(c)) && !ids.has(bedOf(c))) kill.push(c);
-          if (kill.length) return { cells: kill, text: size === 1
+          if (kill.length) return { cells: kill, why: [...sub, ...L.map(i => ({ kind, i }))], text: size === 1
             ? `${sub[0].name} fits only in ${word} ${L[0] + 1}, so the rest of that ${word} is empty.`
             : `${sub.map(b => b.name).join(", ")} fit only in ${word}s ${numList(L)}, so no other bed can use those ${word}s.` };
         }
@@ -59,7 +59,7 @@
           if (B.length !== size) continue;
           const ids = new Set(sub.map(l => l.i)), kill = [];
           for (let c = 0; c < n * n; c++) if (open[c] && B.includes(bedOf(c)) && !ids.has(lineOf(c))) kill.push(c);
-          if (kill.length) return { cells: kill, text: size === 1
+          if (kill.length) return { cells: kill, why: [...sub, ...B.map(i => ({ kind: "bed", i }))], text: size === 1
             ? `${sub[0].name} only touches bed ${GLYPHS[B[0]]}, so the rest of that bed is empty.`
             : `${word[0].toUpperCase() + word.slice(1)}s ${numList(sub.map(l => l.i))} only touch beds ${B.map(k => GLYPHS[k]).join(", ")}, so the rest of those beds is empty.` };
         }
@@ -71,7 +71,7 @@
     for (let c = 0; c < n * n; c++) {
       if (!open[c]) continue;
       for (const v of live) if (!v.cells.includes(c) && v.open.every(o => conflictIdx(n, beds, c, o)))
-        return { type: "elim", g: 3, cells: [c], text: `A mole here would leave ${v.name} with nowhere to go, so it gets an X.` };
+        return { type: "elim", g: 3, cells: [c], why: [v], text: `A mole here would leave ${v.name} with nowhere to go, so it gets an X.` };
     }
     for (let size = 2; size < liveBeds.length; size++) if ((sq = squeeze(size))) return { type: "elim", g: size === 2 ? 4 : 5, ...sq };
     const chain = chainStep(st);
@@ -94,7 +94,7 @@
         if (dead) {
           if (!forced.length) break; // a grade 3 step; logicStep already looked for those
           const via = forced.map(([u, m]) => `${u.name} would need its mole at ${sqName(n, m)}`).join(", then ");
-          return { cells: [c], chain: forced.length,
+          return { cells: [c], chain: forced.length, why: [dead, ...forced.map(([u]) => u)],
             text: `Suppose a mole were here: ${via}, and that leaves ${dead.name} with nowhere to go. So this square gets an X.` };
         }
         if (forced.length >= MAX_CHAIN) break;
