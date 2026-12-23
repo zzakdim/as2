@@ -77,10 +77,11 @@
       } else if (r.draw) s.draws++;
       else if (r.dealtIn) s.dealtIn++;
     }
-    if (ev && r.won) { sv.events = sv.events || {}; const e = sv.events[ev.id] = sv.events[ev.id] || { wins: 0 }; e.wins++; }
+    let envelopes = 0;
+    if (ev && r.won) { sv.events = sv.events || {}; const e = sv.events[ev.id] = sv.events[ev.id] || { wins: 0, env: 0 }; e.wins++; envelopes = r.daily ? 2 : 1; e.env = (e.env || 0) + envelopes; }
     const ch = r.hk && r.won ? challengeCheck(sv, r, now) : null;
     const after = rankOf(sv.rp);
-    return { pts, rankUp: after.title !== before.title ? after : null, challenge: ch };
+    return { pts, rankUp: after.title !== before.title ? after : null, challenge: ch, event: ev, envelopes, envTotal: ev ? envelopesOf(sv, ev) : 0 };
   }
   function statsView(sv) {
     const s = Object.assign(blankStats(), sv.stats);
@@ -224,6 +225,11 @@
     return null;
   }
 
+  // Red envelopes: one per win during the event, two for a Fortune Deal win. Eight keep the New Year table.
+  const ENVELOPE_GOAL = 8;
+  function envelopesOf(sv, ev) { return ((sv.events || {})[ev.id] || {}).env || 0; }
+  function envelopeGoalMet(sv) { return Object.entries(sv.events || {}).some(([k, e]) => /^lny/.test(k) && (e.env || 0) >= ENVELOPE_GOAL); }
+
   // ---------- badges (they replace the old Game Center achievements; kept on the phone) ----------
   const tw = (sv) => Object.values(sv.wins || {}).reduce((a, b) => a + b, 0);
   const nh = (sv) => Object.keys(sv.hands || {}).length;
@@ -253,6 +259,7 @@
     { id: 'chal', icon: '🗓️', name: 'Challenger', how: 'Finish a weekly challenge', test: (sv) => Object.keys(sv.challenges || {}).length >= 1 },
     { id: 'chal5', icon: '🎖️', name: 'Challenge regular', how: 'Finish 5 weekly challenges', test: (sv) => Object.keys(sv.challenges || {}).length >= 5 },
     { id: 'lny', icon: '🧧', name: 'Lucky New Year', how: 'Win during the Lunar New Year event', test: (sv) => Object.keys(sv.events || {}).some((k) => /^lny/.test(k) && sv.events[k].wins > 0) },
+    { id: 'lny8', icon: '🏮', name: 'Eight envelopes', how: 'Collect all 8 red envelopes in a New Year event', test: (sv) => envelopeGoalMet(sv) },
   ];
   // Returns badges earned since the last call (and marks them), oldest first.
   function newBadges(sv) {
@@ -263,7 +270,7 @@
   }
 
   const api = { DAY, hash, rng, weekStart, weekKey, roundPoints, RANKS, rankOf, backfill, recordRound, statsView, TIERS, league, settle, standings, leagueView, regulars, regularAt,
-    CHALLENGES, challengeFor, challengeDone, LNY, activeEvent, BADGES, newBadges };
+    CHALLENGES, challengeFor, challengeDone, LNY, activeEvent, ENVELOPE_GOAL, envelopes: envelopesOf, envelopeGoalMet, BADGES, newBadges };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.MJMeta = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -286,6 +286,14 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .sheet .sub { margin: 0 0 12px; color: #5a5f6b; font-weight: 700; }
 .winhand { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; --tw: 32px; margin-bottom: 10px; }
 .winhand .grp { display: flex; gap: 2px; }
+.lanterns { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.lanterns i { position: absolute; bottom: -60px; animation: rise 3s ease-out forwards; }
+.lanterns .lan { width: 26px; height: 34px; border-radius: 45%; background: radial-gradient(circle at 50% 40%, #ff6a4a, #c8201e 70%); box-shadow: 0 0 18px rgba(255,120,60,.7); }
+.lanterns .lan::before, .lanterns .lan::after { content: ''; position: absolute; left: 6px; right: 6px; height: 4px; background: #f2c04a; border-radius: 2px; }
+.lanterns .lan::before { top: -2px; } .lanterns .lan::after { bottom: -2px; }
+.lanterns .coin { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle, #8a5a10 22%, #f6cf5a 26%, #d9a52e 70%); box-shadow: 0 0 8px rgba(246,207,90,.7); }
+@keyframes rise { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -115vh); } }
+.evbanner b { display: block; font-size: 14.5px; } .evbanner span { display: block; font-size: 12.5px; font-weight: 700; opacity: .95; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
 .confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2s cubic-bezier(.3,.6,.6,1) forwards; }
 @keyframes fall { to { transform: translate(var(--dx), calc(var(--vh) * 110)) rotate(var(--r)); } }
@@ -371,7 +379,8 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 #ageYear { font: inherit; font-size: 18px; padding: 8px 14px; border-radius: 12px; border: 2px solid rgba(29,36,51,.2); background: #fff; color: var(--ink); }
 .sheet .fine { font-size: 12.5px; color: #6b7080; margin: 10px 0 0; }
 .revbtn { display: block; margin: 0 auto 10px; background: rgba(29,36,51,.08); color: var(--ink); border-radius: 20px; padding: 7px 16px; font-weight: 800; font-size: 14.5px; }
-@media (max-height: 400px) { .sheet { padding: 12px 18px; } .sheet h2 { font-size: 24px; } .sheet .sub { margin-bottom: 6px; } .winhand { --tw: 28px; margin-bottom: 6px; } .fanlist { grid-template-columns: auto auto auto auto; font-size: 13px; margin-bottom: 4px; } .scores { margin: 4px 0 8px; } .prog { margin-bottom: 8px; font-size: 14px; } .revbtn { margin-bottom: 8px; padding: 5px 14px; } .sheet .big, .sheet .ghost { padding-top: 9px; padding-bottom: 9px; } }
+@media (max-height: 420px) { #home.ev .hkmain .eg { display: none; } .evbanner { padding: 4px 10px; margin-bottom: 6px; } }
+@media (max-height: 400px) { .prog { margin-bottom: 5px; font-size: 13.5px; } .rprog { margin-bottom: 5px; } .sheet { padding: 12px 18px; } .sheet h2 { font-size: 24px; } .sheet .sub { margin-bottom: 6px; } .winhand { --tw: 28px; margin-bottom: 6px; } .fanlist { grid-template-columns: auto auto auto auto; font-size: 13px; margin-bottom: 4px; } .scores { margin: 4px 0 8px; } .prog { margin-bottom: 8px; font-size: 14px; } .revbtn { margin-bottom: 8px; padding: 5px 14px; } .sheet .big, .sheet .ghost { padding-top: 9px; padding-bottom: 9px; } }
 .review .rv { text-align: left; border-top: 1px solid rgba(29,36,51,.12); padding: 10px 0 4px; }
 .review .rv h3 { margin: 0 0 6px; font-family: var(--display); font-weight: 600; font-size: 18px; }
 .review .rv p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; }
@@ -656,16 +665,21 @@ const LOOKS = [
   { id: 'teak', name: 'Teak Lounge', need: 15, felt: ['#5a4630', '#3f3020'], back: ['#b77a3a', '#8a5a26'] },
   { id: 'market', name: 'Night Market', need: 25, felt: ['#2a2238', '#1b1526'], back: ['#c9913a', '#96681f'] },
   { id: 'lucky', name: 'Lucky Red', need: 40, felt: ['#8a2323', '#5e1616'], back: ['#d4a63a', '#9a7522'] },
+  { id: 'newyear', name: 'New Year', need: 0, event: true, felt: ['#a11f1f', '#6f1212'], back: ['#e8b84a', '#b08422'] },
 ];
+// The New Year look is open during the event, and for good once you've collected all the event's red envelopes.
+const lookOpen = (L, sv) => (L.event ? !!MJMeta.activeEvent(Date.now(), sv) || MJMeta.envelopeGoalMet(sv) : totalWins(sv) >= L.need);
 const totalWins = (sv) => Object.values(sv.wins || {}).reduce((a, b) => a + b, 0);
 function applyLook() {
   const sv = Save.get();
-  const L = LOOKS.find((x) => x.id === sv.look && totalWins(sv) >= x.need) || LOOKS[0];
+  const ev = MJMeta.activeEvent(Date.now(), sv);
+  // during the event the table turns red and gold, until the player picks a look themselves
+  const L = (ev && sv.lookPicked !== ev.id && LOOKS.find((x) => x.id === 'newyear')) || LOOKS.find((x) => x.id === sv.look && lookOpen(x, sv)) || LOOKS[0];
   const r = document.documentElement.style;
   r.setProperty('--felt', L.felt[0]); r.setProperty('--felt2', L.felt[1]);
   r.setProperty('--jade', L.back[0]); r.setProperty('--jade2', L.back[1]);
 }
-function lookUnlockedBy(before, after) { return LOOKS.find((x) => x.need > before && x.need <= after); }
+function lookUnlockedBy(before, after) { return LOOKS.find((x) => !x.event && x.need > before && x.need <= after); }
 
 // Quick rules for the table you're at, without leaving it.
 const FAN_LIST = [['Drew the winning tile yourself', 1], ['Concealed hand (nothing grabbed), won on a discard', 1], ['All runs', 1], ['A Dragon set', 1],
@@ -767,8 +781,12 @@ function renderHome() {
   $('hkLeagueP').textContent = `#${lg.place} of ${lg.group} · ${lg.pts} pts · ${lg.left} left`;
   $('hkLeagueS').textContent = MJMeta.challengeDone(sv) ? `✓ This week's challenge is done` : `This week: ${ch.goal}`;
   const ev = MJMeta.activeEvent(Date.now(), sv);
-  $('hkEvent').hidden = !ev;
-  if (ev) $('hkEvent').textContent = ev.before ? `🧧 Lunar New Year in ${ev.daysTo} day${ev.daysTo > 1 ? 's' : ''} · Fortune Deals pay double` : `🧧 Happy Lunar New Year! Fortune Deals pay double`;
+  $('hkEvent').hidden = !ev; $('home').classList.toggle('ev', !!ev);
+  if (ev) {
+    const env = MJMeta.envelopes(sv, ev), goal = MJMeta.ENVELOPE_GOAL;
+    $('hkEvent').innerHTML = `<b>${ev.before ? `🏮 Lunar New Year in ${ev.daysTo} day${ev.daysTo > 1 ? 's' : ''}` : `🏮 Happy Lunar New Year! Year of the ${ev.animal}`}</b>`
+      + `<span>${env >= goal ? '🧧 All 8 red envelopes! The New Year table is yours to keep.' : `🧧 ${env} of ${goal} red envelopes · each win gives one, Fortune Deal wins give two`}</span>`;
+  }
   $('hkFriends').hidden = !SERVER;
   const drec = Daily.get(sv);
   $('hkDailyT').textContent = drec ? Daily.line(drec) : ev ? `🧧 Fortune Deal #${Daily.no()}` : `#${Daily.no()} is ready`;
@@ -927,8 +945,9 @@ function shopSheet() {
   const box = $('result');
   box.className = 'sheet set shop';
   const looks = LOOKS.map((L) => {
-    const open = tw >= L.need;
-    return `<button class="look ${sv.look === L.id || (!sv.look && L.id === 'jade') ? 'cur' : ''} ${open ? '' : 'lockd'}" data-look="${L.id}" style="background:linear-gradient(160deg, ${L.felt[0]}, ${L.felt[1]})"><span class="bk" style="background:${L.back[0]}"></span><span class="bk" style="background:${L.back[0]}"></span><br>${L.name}<small>${open ? (sv.look === L.id ? 'In use' : 'Tap to use') : '🔒 ' + L.need + ' wins'}</small></button>`;
+    const open = lookOpen(L, sv);
+    if (L.event && !open) return '';
+    return `<button class="look ${sv.look === L.id || (!sv.look && L.id === 'jade') ? 'cur' : ''} ${open ? '' : 'lockd'}" data-look="${L.id}" style="background:linear-gradient(160deg, ${L.felt[0]}, ${L.felt[1]})"><span class="bk" style="background:${L.back[0]}"></span><span class="bk" style="background:${L.back[0]}"></span><br>${L.name}<small>${open ? (sv.look === L.id ? 'In use' : L.event ? '🧧 New Year' : 'Tap to use') : '🔒 ' + L.need + ' wins'}</small></button>`;
   }).join('');
   const sec = (key) => {
     const S = SHOP_SOON[key];
@@ -944,7 +963,8 @@ function shopSheet() {
   $('resultBg').classList.add('show');
   for (const b of box.querySelectorAll('[data-look]')) b.addEventListener('click', () => {
     const L = LOOKS.find((x) => x.id === b.dataset.look);
-    if (tw < L.need) { toast(`Win ${L.need - tw} more round${L.need - tw > 1 ? 's' : ''} to unlock ${L.name}.`); return; }
+    if (!lookOpen(L, sv)) { toast(`Win ${L.need - tw} more round${L.need - tw > 1 ? 's' : ''} to unlock ${L.name}.`); return; }
+    const ev = MJMeta.activeEvent(Date.now(), sv); if (ev) sv.lookPicked = ev.id;
     sv.look = L.id; Save.put(); applyLook(); shopSheet();
   });
   for (const b of box.querySelectorAll('[data-soon]')) b.addEventListener('click', () => { if (b.dataset.soon) toast(`${b.dataset.soon} is coming soon.`); });
@@ -1711,6 +1731,22 @@ function confetti() {
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 3600);
 }
+// The New Year win screen: lanterns and gold coins float up instead of confetti.
+function lanterns() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('fast')) return;
+  const box = document.createElement('div'); box.className = 'lanterns';
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElement('i');
+    c.className = i % 3 ? 'coin' : 'lan';
+    c.style.left = 4 + Math.random() * 92 + '%';
+    c.style.animationDelay = Math.random() * 0.9 + 's';
+    c.style.animationDuration = 2.4 + Math.random() * 1.6 + 's';
+    c.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+    box.appendChild(c);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 5200);
+}
 // ---------- hand review: the 2 or 3 moments that mattered this round ----------
 // Watches my own moves (solo or online, from what I can see) and keeps the ones a coach would point at.
 const Review = {
@@ -1980,7 +2016,7 @@ function showResult(v) {
     streakUp = bumpStreak(sv);
     MJNative.askForRating(sv, totalWins(sv));
     if (MJ.STEPS[step].scoring) { const got = collectHands(sv, r.items); if (got.length) setTimeout(() => toast(`New hand collected: ${got.join(', ')}! See them all on the Hong Kong screen.`), 1200); }
-    confetti();
+    if (MJMeta.activeEvent(Date.now(), sv)) lanterns(); else confetti();
     const nl = lookUnlockedBy(totalWins(sv) - 1, totalWins(sv));
     if (nl) toast(`New table look unlocked: ${nl.name}. Try it in the Shop.`);
     if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; Stats.track('table_open', { table: tableNo(step + 1) }); prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; opened = step + 1; }
@@ -2008,6 +2044,8 @@ function showResult(v) {
   html += `<div class="rprog"><span>+${meta.pts} point${meta.pts === 1 ? '' : 's'}</span><span class="rbar"><i style="width:${Math.round(rk.progress * 100)}%"></i></span><span>${rk.icon} ${rk.title}</span></div>`;
   if (meta.rankUp) html += `<div class="prog">⬆️ New rank: <b>${meta.rankUp.icon} ${meta.rankUp.title}</b>!</div>`;
   if (meta.challenge) html += `<div class="prog">🗓️ Weekly challenge done: ${meta.challenge.goal}!</div>`;
+  if (meta.envelopes) html += `<div class="prog">🧧 +${meta.envelopes} red envelope${meta.envelopes > 1 ? 's' : ''} (${meta.envTotal} of ${MJMeta.ENVELOPE_GOAL})${meta.envTotal >= MJMeta.ENVELOPE_GOAL && meta.envTotal - meta.envelopes < MJMeta.ENVELOPE_GOAL ? '. The New Year table is yours to keep!' : ''}</div>`;
+  if (Game.daily && meta.event) html += `<div class="prog">🏮 Fortune Deal: double points today.</div>`;
   if (streakUp && sv.streak >= 2) html += `<div class="prog">🔥 ${sv.streak}-day win streak! Win a round tomorrow to keep it going.</div>`;
   if (prog) html += `<div class="prog">${prog}</div>`;
   Review.end(v);
@@ -2100,6 +2138,7 @@ function devPanelHTML(atTable) {
       <div class="dv-row">${b('wins', '+5 wins (looks)')}${b('hands', 'Collect all hands')}${b('streak', 'Streak +1 day')}</div>
       <div class="dv-row">${b('intro', 'Replay intro')}${b('cards', "Show what's-new cards again")}</div>
       <div class="dv-row">${b('daily', 'Replay today\u2019s Daily Deal')}${b('drills', 'Redo today\u2019s drills')}${b('age', 'Ask age again')}</div>
+      <div class="dv-row">${b('lny', 'Lunar New Year on/off')}${b('week', 'End this league week')}</div>
       <div class="dv-row">${b('reset', 'Erase save')}${b('off', 'Turn dev mode off')}</div>`;
 }
 function devPanel(open) {
@@ -2128,6 +2167,8 @@ $('dev').addEventListener('click', (e) => {
     drills: () => Dev.progress((sv) => { if (sv.drills) delete sv.drills[Daily.key()]; }),
     age: () => { const sv = Save.get(); delete sv.child; Save.put(); ageSheet(() => toast(`Dev: under 13 = ${Save.get().child}`)); },
     cards: () => Dev.progress((sv) => { sv.seen = {}; }),
+    lny: () => { Dev.progress((sv) => { sv.forceEvent = sv.forceEvent ? null : 'lny'; }); applyLook(); },
+    week: () => Dev.progress((sv) => { const L = MJMeta.league(sv); L.week = MJMeta.weekKey(Date.now() - 7 * MJMeta.DAY); }),
     reset: () => { localStorage.removeItem(Save.key); MJNative.SaveMirror.write(Save.key, '{}'); location.href = location.pathname + (Q.has('dev') ? '?dev' : ''); },
     off: () => { const sv = Save.get(); sv.dev = false; Save.put(); location.href = location.pathname; },
   }[id] || keep)();
