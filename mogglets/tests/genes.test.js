@@ -220,7 +220,7 @@ test('events and ascension: events are well formed, ascension raises rival bands
   assert.equal(Rules.judge(a, b, 'jaw', null, null, ls, 3).me, 3);
 });
 
-test('league bosses: one per league before the Gigamog, each rule changes the round weights as described', () => {
+test('league bosses: one per league before the Gigamog, each rule changes the round weights as described; bets pay by the odds', () => {
   const { BOSSES, LEAGUES, ruleWeights, bossBand, bandAt, judge } = Rules;
   assert.equal(BOSSES.length, LEAGUES.length - 1);
   for (const B of BOSSES) for (const k of ['name', 'title', 'sex', 'rule', 'ruleName', 'ruleText', 'quote']) assert.ok(B[k], `${B.name} ${k}`);
@@ -229,8 +229,11 @@ test('league bosses: one per league before the Gigamog, each rule changes the ro
   assert.deepEqual(ruleWeights('curve', ids, sc), { jaw: 1, clav: 3, height: 1, hair: 1 });
   assert.deepEqual(ruleWeights('angles', ids, sc), { jaw: 1, clav: 1, height: 3, hair: 1 });
   assert.equal(ruleWeights('nogear', ids, sc), null);
+  assert.deepEqual(ruleWeights('mew', ids, sc), { jaw: 3, clav: 1, height: 1, hair: 1 });
+  assert.equal(Rules.betPay(10, 0.5), 10); assert.equal(Rules.betPay(10, 0.9), 1); assert.equal(Rules.betPay(10, 0.2), 40); assert.equal(Rules.betPay(0, 0.2), 0);
   // Bosses stand at the top of their league, never past 9.8.
-  LEAGUES.forEach((L, i) => { const [lo, hi] = bossBand(L, 9); assert.ok(lo >= bandAt(L, 9)[1] - 0.2 - 1e-9 && hi <= 9.8 && lo < hi, `league ${i}`); });
+  LEAGUES.slice(0, -1).forEach((L, i) => { const [lo, hi] = bossBand(L, 0); const nx = bandAt(LEAGUES[i + 1], 0); assert.ok(lo > bandAt(L, 0)[1] - 0.2 && hi <= (nx[0] + nx[1]) / 2 + 1e-9 && lo < hi, `league ${i}`); });
+  LEAGUES.forEach((L) => { const [lo, hi] = bossBand(L, 9); assert.ok(hi <= 9.8 && lo < hi); });
   // Hidden focus counts ×3; the curve weights the fighter's worst look.
   const a = phen(geno({ J1: 'JJ', J2: 'JJ' })), b = phen(geno());
   const looks = Genes.looksAt(0);
