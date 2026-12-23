@@ -1,5 +1,6 @@
+// Lists every piece of English text the game shows (t()/tr() calls, worlds, hats, and the page text) into keys.json.new.
 const fs = require('fs'), { chromium } = require('playwright');
-const root = '/home/claude/as2/mole_patch/';
+const root = require('path').join(__dirname, '../../') + '/';
 const keys = new Set();
 const lit = /\b(?:t|tr)\(\s*(?:[^"()]*\?\s*)?"((?:[^"\\]|\\.)*)"/g;
 for (const f of ['index.html', 'engine.js']) {
@@ -30,5 +31,5 @@ global.window = {}; require(root + 'levels.js'); for (const w of window.MOLE_WOR
   st.forEach(k => keys.add(k)); await b.close();
   const drop=/^(Row \d|Level 1 ·|Wed,|Thu,|10×10 ·|🌱 Seedlings|0 of 150|Mole Patch( 1\.4)?$|Level 1$|Seedlings · |Reward in 5s|English$)/;
   const all = [...keys].filter(k => !drop.test(k)); all.push("X's");
-  fs.writeFileSync('/tmp/i18n/keys.json', JSON.stringify(all, null, 1)); console.log(all.length);
+  fs.writeFileSync(__dirname + '/keys.json.new', JSON.stringify(all, null, 1)); console.log(all.length);
 })();

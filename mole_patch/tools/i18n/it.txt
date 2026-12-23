@@ -1,0 +1,255 @@
+Settimana del {d}
+Mole Patch · Giardino difficile della settimana
+10×10 in {t}
+Top {p}% questa settimana
+Mole Patch · Aiuola del giorno
+{n}×{n} in {t}
+Serie di {n} giorni
+Top {p}% oggi
+Ho trovato tutte le talpe nell'Aiuola del giorno di Mole Patch in {t} 🌱 Riesci a battermi?
+Prova Mole Patch, un rompicapo logico rilassante: scopri dove si nascondono le talpe nelle aiuole, senza tirare a indovinare 🌱 Ogni giorno c'è una nuova Aiuola del giorno.
+Inserisci il mio codice {c} nelle Impostazioni e otteniamo entrambi la Talpa delle nevi!
+Invita un amico
+Condividi il risultato
+Invito copiato. Incollalo per un amico.
+Risultato copiato. Incollalo dove vuoi per condividerlo.
+Qui non si può condividere
+Sei nel top {p}% dei giocatori!
+Sei nel top {p}% dei giocatori di questa settimana!
+Sei nel top {p}% dei giocatori di oggi!
+Hai superato più livelli del {p}% dei giocatori
+Più veloce del {p}% dei giocatori di questa settimana
+Più veloce del {p}% dei giocatori di oggi
+La tua Aiuola del giorno {n}×{n} più veloce!
+Grazie per esserti unito al tuo amico! Ricevete entrambi una calda Talpa delle nevi. Cambia stile quando vuoi nelle Impostazioni.
+Un amico si è unito con il tuo codice (ormai sono {n})! Ricevete entrambi una calda Talpa delle nevi. Cambia stile quando vuoi nelle Impostazioni.
+Un amico si è unito con il tuo codice! Ricevete entrambi una calda Talpa delle nevi. Cambia stile quando vuoi nelle Impostazioni.
+Talpa delle nevi sbloccata!
+Che calduccio!
+Il codice deve avere 6 lettere e numeri.
+Salvato! Supera il livello 1 e la Talpa delle nevi è tua (e del tuo amico).
+L'Aiuola del giorno è pronta 🌱
+Mantieni la tua serie di {n} giorni. Ti aspetta un giardino nuovo.
+Ti aspetta un giardino nuovo, lo stesso per tutti oggi.
+Giardino difficile
+Aiuola del giorno
+Livello {n}
+Tocca una casella per segnarla vuota. Tocca due volte per scavare in cerca di una talpa.
+Riga {r}, colonna {c}, aiuola {b}
+talpa
+{u} (e altre {k}) non ha più spazio per la sua talpa. Una delle tue X è sbagliata.
+{u} non ha più spazio per la sua talpa. Una delle tue X è sbagliata.
+‹ Home
+‹ Livelli
+un 50/50
+{n} 50/50
+GRATIS
+VIDEO
+Tempo scaduto
+Le talpe sono scappate nei loro tunnel prima che le trovassi tutte.
+La X automatica ha segnato le caselle che non possono avere una talpa. Puoi disattivarla nelle Impostazioni.
+Buca vuota! Ti è costato un cuore.
+Niente più cuori
+Tre errori. Le talpe se la ridono sottoterra.
+C'è una talpa lì sotto! Quella X ti è costata un cuore, quindi eccola.
+Tutte le {n} talpe trovate in {t}.
+Livello successivo
+Livelli
+Gioca ancora
+Aiuola del giorno risolta!
+Serie di {n} giorni!
+Torna domani per un giardino nuovo.
+Condividi
+Ricordamelo
+Giardino difficile superato!
+Sono già {n} giardini settimanali risolti.
+Ogni lunedì ne cresce uno nuovo.
+Home
+Promemoria attivo ✓
+Le notifiche di Mole Patch sono disattivate. Puoi attivarle nelle Impostazioni dell'iPhone.
+Riprova
+Vedi soluzione
+Ecco dov'erano le talpe. Tocca Ricomincia per riprovare.
+{n} cuori su {m} conservati
+Fiuta
+Ottieni l'indizio
+Pubblicità con premio lunga
+Pubblicità con premio
+Simulazione di una vera pubblicità video. Guarda fino alla fine per fiutare una talpa.
+Simulazione di una vera pubblicità video. Guarda fino alla fine per avere il tuo indizio.
+Premio ottenuto
+Premio tra {n} s
+Salta, niente fiuto
+Salta, niente indizio
+Niente fiuto stavolta. Guarda la pubblicità fino alla fine per averlo.
+Niente indizio stavolta. Guarda la pubblicità fino alla fine per averlo.
+Nessuna pubblicità disponibile ora, quindi questo fiuto è gratis.
+Nessuna pubblicità disponibile ora, quindi questo indizio è gratis.
+Questa casella condivide riga, colonna, aiuola o angolo con una talpa trovata, quindi è vuota.
+Queste caselle condividono riga, colonna, aiuola o angolo con una talpa trovata, quindi sono vuote.
+Qui la logica finisce. {u} ha due caselle libere e una qualsiasi completa il giardino. È un vero 50/50, quindi scegline una.
+Nessun passo trovato. Prova Fiuta per scoprire una talpa.
+Lo stesso indizio di prima:
+Indizio gratis usato.
+Tutte le X cancellate. Annulla le rimette.
+Talpa fiutata.
+La X automatica ha segnato le caselle che non possono avere una talpa (si disattiva nelle Impostazioni).
+Tocca di nuovo Ricomincia per svuotare la griglia e ripartire.
+{n} livelli su {m} superati
+Risolto in {t}
+{n} giorni
+torna domani
+nuovo ogni giorno
+top {p}%
+nuovo domani
+nuovo lunedì
+ultimo giorno
+mancano {n} giorni
+superato con {n} cuori
+bloccato
+{n} su {m} superati
+{n} su {m}
+da {a} a {b}
+Livelli {a}–{b}
+Nuovo cappello: {h}!
+Indossalo
+Hai superato tutti i giardini di {w}. Ora le tue talpe possono indossarlo.
+Per aver superato tutti i giardini di {w}. Lo trovi in Impostazioni > Cappelli.
+Hai guadagnato {n} cappelli per giardini già superati. Scegli quello che vuoi in Impostazioni > Cappelli.
+{n} cappelli nuovi!
+Nessun cappello
+Nessuno
+Bloccato: supera tutti i livelli di {w}
+Indossato: {h}
+{n} cappelli su {m} guadagnati
+{h}: supera tutti i livelli di {w} ({a}–{b}).
+In attesa di approvazione. Le pubblicità spariranno appena sarà approvato.
+L'App Store non è riuscito a completare l'acquisto. Riprova.
+Controllo degli acquisti…
+Il ripristino funziona nell'app per iPhone.
+Ripristinato. Niente più pubblicità.
+Nessun acquisto Rimuovi pubblicità trovato per questo ID Apple.
+Pubblicità rimosse
+Rimuovi pubblicità
+Grazie per sostenere Mole Patch! Niente pubblicità, e indizi extra e Fiuta sono gratis.
+Niente pubblicità tra i livelli, e indizi extra e Fiuta gratis per sempre. Un solo pagamento.
+Codice salvato. Supera il livello 1 per avere la tua Talpa delle nevi.
+Azzera progressi
+Prima attiva le notifiche di Mole Patch nelle Impostazioni dell'iPhone.
+Tocca di nuovo per cancellare tutti i progressi
+Progressi cancellati
+Riga {k}
+Colonna {k}
+Aiuola {k}
+{u} ha una sola casella libera, quindi la talpa è lì. Toccala due volte.
+{b} sta solo nella riga {k}, quindi il resto di quella riga è vuoto.
+{b} sta solo nella colonna {k}, quindi il resto di quella colonna è vuoto.
+{b} stanno solo nelle righe {k}, quindi nessun'altra aiuola può usare quelle righe.
+{b} stanno solo nelle colonne {k}, quindi nessun'altra aiuola può usare quelle colonne.
+{u} tocca solo l'aiuola {b}, quindi il resto di quell'aiuola è vuoto.
+Le righe {k} toccano solo le aiuole {b}, quindi il resto di quelle aiuole è vuoto.
+Le colonne {k} toccano solo le aiuole {b}, quindi il resto di quelle aiuole è vuoto.
+Una talpa qui lascerebbe {u} senza posto, quindi questa casella prende una X.
+{u} avrebbe bisogno della talpa in riga {r}, colonna {c}
+, poi 
+Supponi che qui ci sia una talpa: {via}, e così {u} resta senza posto. Quindi questa casella prende una X.
+Aiuola ripulita!
+Giardino sistemato!
+Tutte le talpe trovate!
+Che bello scavo!
+Impossibile raggiungere il giardino. Riproveremo la prossima volta che apri il gioco.
+Quel codice non corrisponde a nessuno. Controlli le lettere?
+Questo è il tuo codice. Mandalo a un amico!
+Hai già usato il codice di un amico.
+Qualcosa è andato storto. Riprova più tardi.
+Germoglio
+Cappello di paglia
+Mela
+Casco da minatore
+Cappuccio di ghianda
+Quadrifoglio
+Berretto da notte
+Corona di siepe
+Corona del giardino
+Piantine
+Giardini piccoli. Cerca aiuole e linee con una sola casella libera.
+Filari dell'orto
+Chiediti dove una talpa lascerebbe un'aiuola senza posto.
+Frutteto
+Due aiuole strette in due righe o colonne.
+Tane profonde
+Morse a tre, dove le aiuole si chiudono a vicenda.
+Vecchie radici
+Supponi che qui ci sia una talpa: segui dove costringe le altre e guarda cosa resta senza spazio.
+Prato della moneta
+La logica si ferma a metà: due caselle vanno bene, un vero 50/50 che i tuoi cuori possono reggere. I livelli 96–100 ne hanno due.
+Giardino al chiaro di luna
+Basta lanci di moneta. Ogni passo si può dedurre, ma sono di più.
+Siepe intricata
+Le aiuole si avvolgono tra loro, e quasi ogni talpa richiede una morsa o un "e se".
+Grande giardino
+Dieci aiuole, dieci talpe: i giardini più grandi e difficili di tutti.
+In ogni aiuola si nasconde una talpa. Scopri dove, senza tirare a indovinare.
+Gioca
+Settimanale:
+Scegli un livello
+Pubblicità
+Una domanda veloce 🌱
+In che anno sei nato?
+Anno
+Continua
+Lo chiediamo una volta sola, perché le pubblicità del gioco siano adatte a te. La risposta resta su questo dispositivo.
+Impostazioni
+Suono
+Vibrazione
+Lingua
+Automatica
+Timer
+Batti il tempo in ogni livello, o perdi il livello
+Promemoria giornaliero
+Un avviso quando c'è una nuova Aiuola del giorno
+Stile
+Classico
+Fioriera di legno
+Talpa delle nevi ❄️
+Un caldo stile invernale per tutte le talpe
+Invita un amico. Quando inserisce il tuo codice e supera il livello 1, la ricevete entrambi.
+Il tuo codice
+Usa
+Cappelli
+Supera tutti i livelli di un giardino per guadagnarne il cappello.
+Ripristina
+X automatica
+Trovare una talpa barra la sua riga, colonna, aiuola e le caselle vicine
+Lettere delle aiuole
+Una lettera su ogni casella, per giocare senza i colori
+Come si gioca
+Ogni aiuola colorata, riga e colonna nasconde esattamente una talpa, e le talpe non si toccano mai, nemmeno in diagonale.
+Tocca una casella per segnarla vuota con una X. Trascina su più caselle per segnarle. Tocca due volte per scavare in cerca di una talpa. Quando ne trovi una, la X automatica segna la sua riga, colonna, aiuola e le caselle vicine (si disattiva nelle Impostazioni). Scavare a vuoto, o mettere una X su una casella con una talpa, costa un cuore. Tre cuori per livello.
+Il primo indizio di ogni livello è gratis. Gli altri mostrano una breve pubblicità; Fiuta ne mostra una più lunga e scopre una talpa.
+L'Aiuola del giorno è un giardino nuovo ogni giorno, lo stesso per tutti: piccolo il lunedì, grande nel fine settimana. Risolvila più giorni di fila per fare una serie e condividi il tuo tempo.
+Il Giardino difficile della settimana si apre dopo il livello 30: un grande giardino 10×10 a settimana, più difficile di qualsiasi livello, lo stesso per tutti. Cambia ogni lunedì.
+Tastiera: frecce per muoversi, Spazio segna, Invio scava.
+Valuta Mole Patch
+Restano
+Tempo
+Una talpa per aiuola
+Una per riga e colonna
+Le talpe non si toccano
+Nuovo record
+Sta per partire una pubblicità. Rimuovi pubblicità?
+Annulla
+Cancella
+Indizio
+Fiuta
+
+Ricomincia
+Trascina su più caselle per segnarle in un colpo. Nelle Impostazioni trovi tutte le istruzioni.
+Il tuo anno di nascita
+Chiudi
+Codice invito dell'amico
+Hai il codice di un amico?
+Vite
+Regole
+Giardino
+X

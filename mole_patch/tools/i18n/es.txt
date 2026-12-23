@@ -44,7 +44,7 @@ topo
 un 50/50
 {n} 50/50
 GRATIS
-ANUNCIO
+VÍDEO
 Se acabó el tiempo
 Los topos se escaparon por sus túneles antes de que los encontraras.
 El tachado automático marcó las casillas que no pueden tener topo. Puedes desactivarlo en Ajustes.

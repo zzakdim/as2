@@ -144,6 +144,34 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     s = await st(); assert.equal(s.lives, 2); assert.equal(s.cells[my][s.sol[my]], "mole", "the mole is shown");
     await done(p);
   }]);
+  // Every language: walk home, levels, Settings, a game with a hint and a win card, and look for English left behind
+  // (a missing line in tools/i18n/<lang>.txt or a string that skips t()).
+  for (const lang of ["es", "pt", "fr", "de", "it", "ja", "ko", "zh"]) jobs.push([`the game is fully in ${lang}`, async () => {
+    const p = await open({ size: "se", cleared: 40, settings: { lang, look: "garden" } });
+    const english = () => p.evaluate(() => {
+      const ok = /^(Mole Patch.*|App Store|Apple ID|iPhone|X|Look|Level \d+.*|Timer|Vibration|Sound|Restore|Home|Levels|Top .*|top .*|Garden|Ad|Undo|Clear|Hint|Sniff|out|Left|Time|Use|Year|Continue|English|Español|Português|Français|Deutsch|Italiano)$/;
+      const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("script, style, [hidden], option") ? 2 : 1 });
+      const en = /\b(the|and|your|you|with|this|that|every|from|moles?|tap|cleared|found|days|new|free|hearts?|garden|hint|squares?|choose|play|invite|friend|settings)\b/i;
+      for (let n; (n = w.nextNode());) { const k = n.nodeValue.trim(); if (en.test(k.replace(/Mole Patch/g, ""))) out.push(k); }
+      return out.filter(k => !ok.test(k));
+    });
+    const leaks = new Set();
+    const add = async () => (await english()).forEach(k => leaks.add(k));
+    assert.equal(await p.evaluate(() => document.documentElement.lang), lang === "zh" ? "zh-Hans" : lang);
+    await add();
+    await p.click("#openLevels"); await p.waitForTimeout(150); await add();
+    await p.click("#gearLevels"); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector(".howto").open = true); await add();
+    await p.click("#setClose"); await p.click(".tile.next"); await p.waitForTimeout(200);
+    await p.click("#tHint"); await p.waitForTimeout(200); await add();
+    assert.ok((await p.textContent("#status")).length > 10, "a translated hint");
+    await p.evaluate(() => { const { S } = window.__state(); for (let y = 0; y < S.n; y++) if (S.cells[y][S.sol[y]] !== "mole") { S.cells[y][S.sol[y]] = ""; } });
+    const sol = await p.evaluate(() => window.__state().S.sol);
+    for (let y = 0; y < sol.length; y++) { await p.locator(".cell").nth(y * sol.length + sol[y]).dblclick(); await p.waitForTimeout(60); }
+    await p.waitForTimeout(400); assert.ok(await p.locator("#overlay").isVisible(), "win card"); await add();
+    assert.deepEqual([...leaks], [], `English left on screen: ${[...leaks].join(" / ")}`);
+    assert.deepEqual(p.errs, []);
+    await done(p);
+  }]);
   jobs.push(["Remove Ads makes extra hints free and hides the AD badges", async () => {
     const p = await open({ cleared: 20, extra: { noAds: true } });
     await p.click("#play"); await p.waitForTimeout(200);
