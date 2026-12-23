@@ -735,6 +735,30 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     assert.deepStrictEqual(c.errors, []);
     await c.context().close();
   }
+  // ---------------------------------------------------------------------------------------
+  // Layout: the shelf fits above the buttons without squashing the level note or progress bar
+  for (const dev of ['iPhone 13', 'iPhone 8', 'iPhone SE']) {
+    const ctx = await browser.newContext({ ...devices[dev] });
+    const L = await ctx.newPage(); L.errors = []; L.on('pageerror', (e) => L.errors.push(e.message));
+    await L.goto(PAGE); await L.evaluate((sv) => localStorage.setItem('boba.save.v1', JSON.stringify(sv)), { ...owned, tutorials: allTips, ageGate: true }); await L.reload(); await L.waitForTimeout(400);
+    await step(`layout on ${dev}: note and progress bar keep their size; cups stay above the buttons${dev === 'iPhone SE' ? ' where the shelf fits' : ''}`, async () => {
+      const ids = [8, 11, 40, 74, 79, 91, 93, 112, 140, 162, 200];
+      const bad = [];
+      for (const id of ids) {
+        await L.evaluate((i) => { closeScreens(); load(i); }, id - 1); await L.waitForTimeout(700);
+        const r = await L.evaluate(() => {
+          const m = $('meta'), pr = document.querySelector('.progress');
+          const cupsBottom = Math.max(...[...document.querySelectorAll('#board .cup')].map((c) => c.getBoundingClientRect().bottom));
+          return { note: m.scrollHeight <= m.clientHeight + 1, bar: pr.offsetHeight >= 8, under: cupsBottom > document.querySelector('.tray').getBoundingClientRect().top + 1, scrolls: document.body.classList.contains('shelf-scrolls') };
+        });
+        if (!r.note || !r.bar || (r.under && !r.scrolls)) bad.push(id + ':' + JSON.stringify(r));
+        if (dev !== 'iPhone SE' && r.scrolls) bad.push(id + ' scrolls');
+      }
+      assert.deepStrictEqual(bad, []);
+    });
+    assert.deepStrictEqual(L.errors, []);
+    await ctx.close();
+  }
   await browser.close();
   console.log(`${passed} UI checks passed`);
 })().catch((e) => { console.error(e); process.exit(1); });
