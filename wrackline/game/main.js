@@ -10,10 +10,10 @@ if (!Object.hasOwn(Run.CAPTAINS, captain)) captain = 'pip';
 /* The Fiddler took over from the Pelican, also in runs saved before that. */
 const modern = d => JSON.parse(JSON.stringify(d).replace(/"pelican"/g, '"fiddler"'));
 const myRuns = () => modern(store.get('runs', []));
-if (!open && myRuns().some(r => r.levels >= 4)) store.set('mutations', open = 1); // Mudge was beaten before there were mutations
 let nick = store.get('nick', ''), saved = store.get('run', null), keepT = 0, met = null;
 if (!nick) store.set('nick', nick = Run.handle(Math.random)); if (saved && !(saved.s && saved.s.v === 2 && saved.s.run)) saved = null;
 saved = modern(saved);
+if (!open && (myRuns().some(r => r.levels >= 4) || (saved && saved.s.run.level > 4))) store.set('mutations', open = 1); // Mudge was beaten before there were mutations
 // Anonymous play statistics to our own analytics Worker (home-analytics.js, as2/analytics). Only an iPhone build counts as
 // real data; the web prototype sends test data, which the dashboard keeps apart.
 const Stats = (() => { try { const cap = window.Capacitor; return window.HomeAnalytics ? window.HomeAnalytics.create({ app: 'wrackline', version: '1.0',

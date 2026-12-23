@@ -254,7 +254,7 @@ const DRAW = {
   }
 };
 /* The same pens at a larger scale, so bosses are bigger without fatter pixels. */
-const big = (S, k) => ({ ell: (x, y, a, b, r, o) => S.ell(x * k, y * k, a * k, b * k, r, o), cap: (a, b, c, d, r, q, m, o) => S.cap(a * k, b * k, c * k, d * k, r * k, q * k, m, o), poly: (p, r, o) => S.poly(p.map(v => [v[0] * k, v[1] * k]), r, o),
+const big = (S, k) => ({ box: (x, y, w, h, r, o) => S.box(Math.round(x * k), Math.round(y * k), Math.round(w * k), Math.round(h * k), r, o), ell: (x, y, a, b, r, o) => S.ell(x * k, y * k, a * k, b * k, r, o), cap: (a, b, c, d, r, q, m, o) => S.cap(a * k, b * k, c * k, d * k, r * k, q * k, m, o), poly: (p, r, o) => S.poly(p.map(v => [v[0] * k, v[1] * k]), r, o),
   rect: (x, y, w, h, c) => S.rect(Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c), put: (x, y, c) => S.rect(Math.round(x * k), Math.round(y * k), 1, 1, c), eye: (x, y) => { const X = Math.round(x * k), Y = Math.round(y * k); S.rect(X, Y, 3, 5, INK); S.rect(X, Y, 2, 2, '#ffffff'); } });
 Object.assign(DRAW, {
   bmudge(S, team, f) { const B = big(S, 1.7); DRAW.limpet(B, team, f); // moustache and a barnacle crown
