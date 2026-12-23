@@ -775,7 +775,7 @@ function updateWaveButtons() {
     // first on-screen point of each road, nudged inside
     const q = p.pts.find(v => v[0] > 30 && v[0] < 1250 && v[1] > 30 && v[1] < 570) || p.pts[0];
     const [sx, sy] = view.toScreen(q[0], q[1]);
-    let x = Math.max(60, Math.min(AW - 100, sx)), y = Math.max(70, Math.min(AH - 50, sy)); // room for the label
+    let x = Math.max(50, Math.min(AW - 60, sx)), y = Math.max(70, Math.min(AH - 50, sy));
     if (x > AW - 170 && y < 120) y = 120; // keep clear of the speed and pause seals
     return [x, y, i];
   });
@@ -784,7 +784,7 @@ function updateWaveButtons() {
   const used = new Set(groups.map(g => Math.min(g[4], battle.paths.length - 1)));
   const key = lab + want.filter(w => used.has(w[2])).map(w => w.join(',')).join('|');
   if (box.dataset.key === key) return; box.dataset.key = key;
-  box.innerHTML = want.filter(w => used.has(w[2])).map(([x, y]) => `<button class="wavebtn" style="left:${x}px;top:${y}px" aria-label="${lab}"><span class="disc"><svg viewBox="0 0 32 32"><path d="M6 20 C6 12 12 8 22 8 L26 5 L26 23 L22 20 Z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 20 L10 27 L14 27 L13 20" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span class="lab">${lab}</span></button>`).join('');
+  box.innerHTML = want.filter(w => used.has(w[2])).map(([x, y]) => `<button class="wavebtn" style="left:${x}px;top:${y}px" aria-label="${lab}"><span class="disc"><svg viewBox="0 0 32 32"><path d="M6 20 C6 12 12 8 22 8 L26 5 L26 23 L22 20 Z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 20 L10 27 L14 27 L13 20" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span class="lab">${lab.replace(' · ', '<br>')}</span></button>`).join('');
   for (const b of box.querySelectorAll('.wavebtn')) b.addEventListener('click', () => { if (paused) return; if (battle.callWave()) { box.dataset.key = ''; haptic('heavy'); if (hintStep === 'wave') { hintStep = 'later'; setHint(null); } } });
 }
 
