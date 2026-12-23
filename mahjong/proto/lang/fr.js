@@ -639,4 +639,9 @@ MJI18N.add('fr', {
   "Round {0} of {1}": "Donne {0} sur {1}",
   "🏁 Final scores after {0} rounds": "🏁 Scores finaux après {0} donnes",
   "Rematch": "Revanche",
+  "Your turn": "À vous",
+  "Tap an option to change it.": "Touchez une option pour la changer.",
+  "The host picks these.": "C’est l’hôte qui choisit.",
+  "Everyone tied. Rematch to settle it!": "Égalité parfaite. Une revanche pour départager !",
+  "📖 New hand collected:": "📖 Nouvelle main obtenue :",
 });

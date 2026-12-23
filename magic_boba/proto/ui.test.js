@@ -525,6 +525,14 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       assert.ok(src, 'something can pour in');
       await w.evaluate(([a, b]) => { state = Boba.applyMove(state, [a, b]); render(); }, src);
       assert.ok(!(await w.evaluate((j) => Boba.legalMoves(state).some(([a]) => a === j), j)), 'nothing pours out');
+      await w.evaluate((j) => tap(j), j);
+      assert.strictEqual(await w.evaluate(() => sel), null, 'tapping it does not pick it up');
+      assert.match(await w.evaluate((j) => $('board').children[j].querySelector('.say').textContent, j), /One-way jar: nothing pours out/);
+      const other = await w.evaluate((j) => state.cups.findIndex((c, i) => i !== j && c.length && !state.kind[i] && !state.lock[i] && state.uses[i] < 0 && !Boba.legalMoves(state).some(([a, b]) => a === i && b === j)), j);
+      if (other >= 0) { // a refused pour onto the jar doesn't pick it up either
+        await w.evaluate(([o, j]) => { tap(o); tap(j); }, [other, j]); await w.waitForTimeout(150);
+        assert.notStrictEqual(await w.evaluate(() => sel), j);
+      }
     });
     assert.deepStrictEqual(w.errors, []);
     await w.context().close();
@@ -665,7 +673,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       assert.strictEqual(await h.locator('#meta .grade').count(), 0);
       await h.evaluate(() => { closeScreens(); load(73); }); await h.waitForTimeout(900); // level 74
       assert.match(await h.textContent('#meta .grade'), /Super Hard/);
-      assert.match(await h.locator('.toast').last().textContent(), /Super Hard level! First clear pays \+60/);
+      assert.match(await h.textContent('#meta .grade'), /Super Hard \+60 🪙/, 'the chip names the first-clear bonus');
     });
     await step('hard levels: the first clear pays the bonus, a replay does not', async () => {
       const before = await h.evaluate(() => Save.get().coins);
@@ -681,6 +689,51 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     });
     assert.deepStrictEqual(h.errors, []);
     await h.context().close();
+  }
+  // ---------------------------------------------------------------------------------------
+  // Clarity: refused pours say why when the rule isn't plain to see; stuck with no vials nudges undo
+  {
+    const c = await open({ save: { ...owned, tutorials: allTips } });
+    await step('fat jar: a refused pour says why in a bubble; a plain colour mismatch only shakes', async () => {
+      const i = await c.evaluate(() => LEVELS.findIndex((l) => (l.kind || []).includes('pairs') && !l.tutorial));
+      await c.evaluate((i) => { closeScreens(); load(i); }, i); await c.waitForTimeout(900);
+      const pair = await c.evaluate(() => { // a single matching layer onto the fat jar's flavour, which it refuses
+        const f = state.kind.indexOf('pairs');
+        for (let a = 0; a < state.cups.length; a++) for (const b of [f]) {
+          const src = state.cups[a], dst = state.cups[b];
+          if (a === b || !src.length || state.kind[a] || state.lock[a] || state.uses[a] >= 0) continue;
+          if (Boba.topRun(src) === 1 && Boba.accepts(dst, src[src.length - 1], state.caps[b])) return [a, b];
+        }
+        return null;
+      });
+      assert.ok(pair, 'found a lone layer to try on the fat jar');
+      await c.evaluate(([a, b]) => { tap(a); tap(b); }, pair);
+      assert.match(await c.evaluate((b) => $('board').children[b].querySelector('.say').textContent, pair[1]), /Fat jar/);
+      await c.evaluate(() => { closeScreens(); load(0); }); await c.waitForTimeout(900);
+      await c.evaluate(() => { state = { ...state, cups: ['GMT', 'GTM', 'GMGT', 'TM', ''] }; render(); tap(0); tap(1); }); // taro onto matcha
+      assert.strictEqual(await c.locator('#board .say').count(), 0);
+    });
+    await step('stuck with every vial used: undo pulses instead', async () => {
+      await c.evaluate(() => { closeScreens(); load(0); }); await c.waitForTimeout(900);
+      await c.evaluate(() => { vialsUsed = vialSizes().length; history.push(state); state = { ...state, cups: ['GT', 'TG', 'MT', 'TM', 'GM'].map((x) => x), caps: [2, 2, 2, 2, 2] }; render(); });
+      assert.ok(await c.evaluate(() => !Boba.legalMoves(state).length), 'a jammed shelf');
+      assert.ok(await c.evaluate(() => $('undo').classList.contains('nudge') && !$('vial').classList.contains('nudge')));
+    });
+    await step('vault: finishing a cup counts its lock down', async () => {
+      const i = await c.evaluate(() => LEVELS.findIndex((l) => l.mode === 'sort' && (l.lock || []).some((n) => n >= 2) && !l.tutorial));
+      await c.evaluate((i) => { closeScreens(); load(i); }, i); await c.waitForTimeout(900);
+      const read = () => c.evaluate(() => [...document.querySelectorAll('.lockbadge b')].map((b) => +b.textContent));
+      const before = await read();
+      await c.evaluate(() => { // play the solution until the first cup is finished
+        const p0 = Boba.progress(state);
+        for (const m of level.solution) { state = Boba.applyMove(state, m); if (Boba.progress(state) > p0) break; }
+        render();
+      });
+      const after = await read();
+      assert.ok(after.length && Math.max(...after) < Math.max(...before), `lock count ${before} -> ${after}`);
+    });
+    assert.deepStrictEqual(c.errors, []);
+    await c.context().close();
   }
   await browser.close();
   console.log(`${passed} UI checks passed`);

@@ -636,4 +636,9 @@ MJI18N.add('id', {
   "Round {0} of {1}": "Ronde {0} dari {1}",
   "🏁 Final scores after {0} rounds": "🏁 Skor akhir setelah {0} ronde",
   "Rematch": "Main lagi",
+  "Your turn": "Giliranmu",
+  "Tap an option to change it.": "Ketuk opsi untuk mengubahnya.",
+  "The host picks these.": "Tuan rumah yang memilih.",
+  "Everyone tied. Rematch to settle it!": "Semua seri. Main lagi untuk menentukan!",
+  "📖 New hand collected:": "📖 Tangan baru terkumpul:",
 });

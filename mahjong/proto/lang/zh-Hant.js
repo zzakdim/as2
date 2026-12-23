@@ -648,4 +648,9 @@ MJI18N.add('zh-Hant', {
   "Round {0} of {1}": "第 {0}/{1} 局",
   "🏁 Final scores after {0} rounds": "🏁 {0} 局後的最終得分",
   "Rematch": "再來一場",
+  "Your turn": "輪到你",
+  "Tap an option to change it.": "點選項即可切換。",
+  "The host picks these.": "由房主設定。",
+  "Everyone tied. Rematch to settle it!": "全員平分。再來一場決勝負！",
+  "📖 New hand collected:": "📖 收集到新牌型：",
 });

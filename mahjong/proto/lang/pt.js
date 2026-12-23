@@ -637,4 +637,9 @@ MJI18N.add('pt', {
   "Round {0} of {1}": "Rodada {0} de {1}",
   "🏁 Final scores after {0} rounds": "🏁 Placar final após {0} rodadas",
   "Rematch": "Revanche",
+  "Your turn": "Sua vez",
+  "Tap an option to change it.": "Toque numa opção para mudar.",
+  "The host picks these.": "O anfitrião escolhe.",
+  "Everyone tied. Rematch to settle it!": "Todos empatados. Revanche para decidir!",
+  "📖 New hand collected:": "📖 Nova mão coletada:",
 });

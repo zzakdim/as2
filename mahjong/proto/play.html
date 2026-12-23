@@ -309,6 +309,35 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .winhand .tile.won { animation-name: reveal, glow; animation-duration: .42s, 1.2s; animation-iteration-count: 1, 2; }
 @keyframes glow { 50% { box-shadow: 0 0 0 5px var(--gold), 0 0 18px var(--gold); } }
 @media (prefers-reduced-motion: reduce) { .winhand .tile { animation: none; } }
+/* polish pass: motion that explains what changed */
+@keyframes fadeup { from { opacity: 0; transform: translateY(10px); } }
+@keyframes barfrom { from { width: var(--from, 0%); } }
+@keyframes sfloat { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); } 15% { opacity: 1; transform: translate(-50%, -4px) scale(1.1); } 70% { opacity: 1; transform: translate(-50%, -26px); } 100% { opacity: 0; transform: translate(-50%, -40px); } }
+#home.show .hkcard { animation: fadeup .4s ease-out backwards; }
+#home.show .hkcard:nth-child(2) { animation-delay: .07s; }
+#home.show .hkcard:nth-child(3) { animation-delay: .14s; }
+#home.show .hkcard .rbar i { animation: barfrom 1s cubic-bezier(.2,.8,.2,1) .35s backwards; }
+.rprog .rbar i { animation: barfrom 1s cubic-bezier(.2,.8,.2,1) .45s backwards; }
+.scores > span { animation: popin .35s cubic-bezier(.3,1.4,.5,1) backwards; }
+.scores > span:nth-child(2) { animation-delay: .08s; } .scores > span:nth-child(3) { animation-delay: .16s; } .scores > span:nth-child(4) { animation-delay: .24s; }
+.final .frank { animation: fadeup .35s ease-out backwards; animation-delay: calc(var(--i, 0) * 110ms + .2s); }
+.lrow { animation: fadeup .3s ease-out backwards; animation-delay: calc(min(var(--i, 0), 12) * 22ms); }
+.seat4.new .av { animation: popin .4s cubic-bezier(.3,1.4,.5,1); }
+.sfloat { position: fixed; z-index: 60; pointer-events: none; font-family: var(--display); font-weight: 700; font-size: 20px; text-shadow: 0 2px 6px rgba(0,0,0,.45); animation: sfloat 1.9s ease-out forwards; }
+.sfloat.up { color: #8fe3a0; } .sfloat.down { color: #ff9a8a; }
+.hand { transition: transform .25s ease; }
+#table.myturn .hand { transform: translateY(-5px); }
+.mine .who { position: relative; }
+/* a long name must never push your own tiles off the screen */
+.mine .meta { max-width: 92px; }
+.mine .pname > span[data-no-i18n] { display: inline-block; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+#myMelds:empty { display: none; }
+#myMelds .meld.flw { --tw: 21px; }
+.yturn { position: absolute; left: -2px; top: -22px; white-space: nowrap; font-size: 11px; font-weight: 800; color: var(--ink); background: var(--gold); border-radius: 999px; padding: 1px 7px; vertical-align: 2px; animation: popin .3s cubic-bezier(.3,1.4,.5,1); }
+body:has(#resultBg.show) .toast { bottom: auto; top: calc(12px + var(--st)); }
+#result .row2 { position: sticky; bottom: -12px; z-index: 2; background: linear-gradient(rgba(255,244,220,0), var(--cream) 35%); padding: 10px 0 6px; margin-bottom: -6px; }
+.fhint { margin-top: 5px; font-size: 12.5px; font-weight: 700; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { #home.show .hkcard, #home.show .hkcard .rbar i, .rprog .rbar i, .scores > span, .final .frank, .lrow, .seat4.new .av, .yturn { animation: none; } .sfloat { animation-duration: .01s; } #table.myturn .hand { transform: none; } }
 .winhand .tile.won { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade); }
 .fanlist { display: inline-grid; grid-template-columns: auto auto; gap: 2px 18px; text-align: left; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
 .fanlist .f { text-align: right; color: #8a6a1c; }
@@ -914,7 +943,7 @@ function leagueSheet() {
   const lg = MJMeta.leagueView(sv), ch = MJMeta.challengeFor(), chDone = MJMeta.challengeDone(sv);
   box.className = 'sheet set';
   const zone = (i) => (i < lg.up && !lg.top ? 'up' : lg.down && i >= lg.group - lg.down ? 'down' : '');
-  const rows = lg.board.map((x, i) => `<div class="lrow ${zone(i)} ${x.you ? 'you' : ''}"><span class="n">${i + 1}</span><span class="nm" data-no-i18n>${escapeHTML(x.you ? (x.name === 'You' ? MJI18N.t('You') : x.name) : x.name)}</span><span class="p">${x.pts}</span></div>`).join('');
+  const rows = lg.board.map((x, i) => `<div class="lrow ${zone(i)} ${x.you ? 'you' : ''}" style="--i:${i}"><span class="n">${i + 1}</span><span class="nm" data-no-i18n>${escapeHTML(x.you ? (x.name === 'You' ? MJI18N.t('You') : x.name) : x.name)}</span><span class="p">${x.pts}</span></div>`).join('');
   const line = lg.top ? (lg.place === 1 ? 'You lead the top league!' : `Finish first to be this week's champion.`)
     : lg.place <= lg.up ? `You're in the top ${lg.up}: you move up to ${MJMeta.TIERS[lg.tierNo + 1].name} on Monday.`
     : `${lg.toUp} more point${lg.toUp > 1 ? 's' : ''} to reach the top ${lg.up} and move up.`;
@@ -1237,13 +1266,13 @@ function drawSeats(players, friendly) {
     const pl = players[i];
     const d = document.createElement('div'); d.className = 'seat4' + (pl ? ' in' : '');
     d.innerHTML = '<div class="av"></div><div class="nm">&nbsp;</div>';
-    if (pl) { d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; d.querySelector('.nm').dataset.noI18n = ''; }
+    if (pl) { const seen = drawSeats.seen || (drawSeats.seen = new Set()); if (!seen.has(pl.name)) { d.classList.add('new'); seen.add(pl.name); } d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; d.querySelector('.nm').dataset.noI18n = ''; }
     else if (friendly) d.querySelector('.nm').textContent = 'open seat';
     box.appendChild(d);
   }
 }
 function enterOnline(step, target, friendly) {
-  Game.step = step; Game.daily = null;
+  Game.step = step; Game.daily = null; Game.lastScores = null; drawSeats.seen = new Set();
   show('finding');
   $('findingTitle').textContent = friendly ? 'Friend table' : 'Finding a table…';
   $('friendBox').hidden = !friendly;
@@ -1289,7 +1318,8 @@ const FRIEND_OPTS = [
 ];
 function friendOpts(o, host) {
   const box = $('friendOpts');
-  box.innerHTML = FRIEND_OPTS.map(([k, , label]) => `<button data-k="${k}"${host ? '' : ' disabled'}>${label(o[k])}</button>`).join('');
+  box.innerHTML = FRIEND_OPTS.map(([k, , label]) => `<button data-k="${k}"${host ? '' : ' disabled'}>${label(o[k])}</button>`).join('')
+    + `<div class="fhint" style="flex-basis:100%">${host ? 'Tap an option to change it.' : 'The host picks these.'}</div>`;
   if (!host) return;
   box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     const [k, vals] = FRIEND_OPTS.find((x) => x[0] === b.dataset.k);
@@ -1478,6 +1508,7 @@ const Emote = {
 
 function startTable(step, seats, opt = {}) {
   if (Game.transport) Game.transport.stop();
+  Game.lastScores = null;
   Game.sel = null;
   Game.daily = opt.daily || null;
   Game.transport = localTransport(step, seats, opt);
@@ -1590,6 +1621,23 @@ function callout(p, text) {
   if (text === 'Mahjong!') { Sound.chime(); MJNative.haptic('HEAVY'); } else Sound.clack(0.7);
 }
 
+// After a round, each player's gain or loss rises from their avatar, so the payout reads at a glance.
+function scoreFloats(v) {
+  const now = v.players.map((x) => x.score), was = Game.lastScores;
+  Game.lastScores = now;
+  if (!was || now.every((x) => x === 0)) return; // first view, or a fresh match
+  now.forEach((sc, p) => {
+    const d = sc - was[p]; if (!d) return;
+    const av = $(posOf(v, p)) && $(posOf(v, p)).querySelector('.avatar'); if (!av) return;
+    const r = unzoom(av.getBoundingClientRect());
+    const f = document.createElement('div'); f.className = 'sfloat ' + (d > 0 ? 'up' : 'down');
+    f.textContent = (d > 0 ? '+' : '−') + Math.abs(d); f.dataset.noI18n = '';
+    f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top - 16) + 'px';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 2000);
+  });
+}
+
 function playerHTML(v, p, el, side) {
   const pl = v.players[p];
   el.innerHTML = '';
@@ -1598,7 +1646,8 @@ function playerHTML(v, p, el, side) {
   av.className = 'avatar av'; av.style.background = pl.color; av.textContent = pl.name[0]; av.dataset.noI18n = '';
   av.innerHTML += `<span class="wind ${pl.wind === 0 ? 'east' : ''}">${'ESWN'[pl.wind]}</span>`;
   const meta = document.createElement('div'); meta.className = 'meta';
-  const thinking = v.phase === 'turn' && v.turn === p && p !== v.you ? '<span class="thinking"><i></i><i></i><i></i></span>' : '';
+  const thinking = v.phase === 'turn' && v.turn === p && p !== v.you ? '<span class="thinking"><i></i><i></i><i></i></span>'
+    : p === v.you && myTurnToDiscard(v) ? '<span class="yturn">Your turn</span>' : '';
   const ricon = v.step === LAST ? `<span class="ricon" aria-hidden="true">${p === v.you ? MJMeta.rankOf(Save.get().rp).icon : botRankIcon(pl.name)}</span>` : '';
   meta.innerHTML = `<span class="pname">${ricon}<span data-no-i18n>${escapeHTML(p === v.you && pl.name === 'You' ? MJI18N.t('You') : pl.name)}</span>${thinking}</span><span class="pscore">${pl.score >= 0 ? '' : '−'}${Math.abs(pl.score)} pts</span>`;
   const who = document.createElement('div'); who.className = 'who'; who.style.display = 'flex'; who.style.gap = '8px'; who.style.alignItems = 'center';
@@ -1623,6 +1672,8 @@ function render() {
   if (Game.view) MJI18N.setNames(Game.view.players.map((x) => x.name).filter((n) => n !== 'You'));
   const v = Game.view; if (!v) return;
   for (let p = 0; p < 4; p++) playerHTML(v, p, $(posOf(v, p)), posOf(v, p));
+  $('table').classList.toggle('myturn', myTurnToDiscard(v));
+  scoreFloats(v);
   // ponds
   for (let p = 0; p < 4; p++) {
     const box = $('d' + ((p - v.you + 4) % 4)); box.innerHTML = '';
@@ -1638,7 +1689,7 @@ function render() {
   // my melds
   const mm = $('myMelds'); mm.innerHTML = '';
   v.melds[v.you].forEach((m) => mm.appendChild(meldEl(m)));
-  if (v.flowers[v.you].length) { const f = document.createElement('div'); f.className = 'meld'; v.flowers[v.you].forEach((k) => f.appendChild(tileEl(k))); mm.appendChild(f); }
+  if (v.flowers[v.you].length) { const f = document.createElement('div'); f.className = 'meld flw'; v.flowers[v.you].forEach((k) => f.appendChild(tileEl(k))); mm.appendChild(f); }
   renderHand(v);
   renderActions(v);
   renderCoach(v);
@@ -1661,10 +1712,12 @@ function fitPonds() {
 }
 
 function sizeTiles(v) {
-  const meldTiles = v.melds[v.you].reduce((a, m) => a + (m.type === 'kong' ? 4 : 3), 0) + v.flowers[v.you].length;
-  const avail = W() - 90 - meldTiles * 31 - v.melds[v.you].length * 6 - 40;
+  const meldTiles = v.melds[v.you].reduce((a, m) => a + (m.type === 'kong' ? 4 : 3), 0) + v.flowers[v.you].length * 0.7;
+  // what the avatar and name really take (long names, rank icon), not a guess
+  const me = $('p0') ? $('p0').offsetWidth : 90;
+  const avail = W() - Math.max(90, me) - 12 - meldTiles * 33 - v.melds[v.you].length * 8 - 40;
   const big = !!Save.get().bigTiles;
-  const tw = Math.max(30, Math.min(big ? 74 : 62, Math.floor(avail / (v.hand.length + 0.6) - (big ? 2 : 3)), Math.floor(H() * (big ? 0.2 : 0.17))));
+  const tw = Math.max(W() < 700 ? 27 : 30, Math.min(big ? 74 : 62, Math.floor(avail / (v.hand.length + 0.6) - (big ? 2 : 3)), Math.floor(H() * (big ? 0.2 : 0.17))));
   document.documentElement.style.setProperty('--tw', tw + 'px');
 }
 
@@ -1679,7 +1732,7 @@ function renderHand(v) {
   const ordered = hand.map((k) => ({ k, drawn: false })).concat(drawnK != null ? [{ k: drawnK, drawn: true }] : []);
   const canDiscard = myTurnToDiscard(v);
   box.classList.toggle('wait', !canDiscard);
-  const tip = canDiscard && Save.get().hints && Game.step < LAST ? bestDiscard(v) : null; // every learning table; Hong Kong is the real game
+  const tip = canDiscard && !v.options.some((o) => o.type === 'win') && Save.get().hints && Game.step < LAST ? bestDiscard(v) : null; // every learning table; Hong Kong is the real game
   let tipShown = false;
   ordered.forEach((t, i) => {
     const el = tileEl(t.k, (t.drawn ? 'drawn ' : '') + (Game.sel === i ? 'sel ' : ''));
@@ -1692,6 +1745,17 @@ function renderHand(v) {
     el.addEventListener('click', () => onTileTap(i, t.k));
     box.appendChild(el);
   });
+  fitHand();
+}
+// Last check after layout: if the row still runs past the screen edge (many flowers, a long name,
+// a small phone), shrink the tiles just enough that the drawn tile stays tappable.
+function fitHand() {
+  const last = $('hand').lastElementChild; if (!last) return;
+  const r = unzoom(last.getBoundingClientRect()), lim = W() - 6;
+  if (r.right <= lim) return;
+  const tw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tw')) || 30;
+  const next = Math.max(22, Math.floor(tw - (r.right - lim) / ($('hand').children.length + 0.6)) - 1);
+  if (next < tw) document.documentElement.style.setProperty('--tw', next + 'px');
 }
 
 function onTileTap(i, k) {
@@ -2090,6 +2154,7 @@ function dailySheet() {
 }
 
 function showResult(v) {
+  let gotHands = [];
   if (v.phase !== 'over') return;
   Emote.afterRound(v);
   const r = v.result;
@@ -2108,7 +2173,7 @@ function showResult(v) {
     if (r.fan) sv.bestFan = Math.max(sv.bestFan || 0, Math.min(13, r.fan));
     streakUp = bumpStreak(sv);
     MJNative.askForRating(sv, totalWins(sv));
-    if (MJ.STEPS[step].scoring) { const got = collectHands(sv, r.items); if (got.length) setTimeout(() => toast(`New hand collected: ${got.join(', ')}! See them all on the Hong Kong screen.`), 1200); }
+    if (MJ.STEPS[step].scoring) gotHands = collectHands(sv, r.items);
     if (MJMeta.activeEvent(Date.now(), sv)) lanterns(); else confetti();
     const nl = lookUnlockedBy(totalWins(sv) - 1, totalWins(sv));
     if (nl) toast(`New table look unlocked: ${nl.name}. Try it in the Shop.`);
@@ -2134,7 +2199,9 @@ function showResult(v) {
   }
   html += '<div class="scores">' + v.players.map((pl, i) => { const d = r.pay ? r.pay[i] : 0; return `<span>${escapeHTML(i === v.you ? 'You' : pl.name)} <span class="d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + -d : '±0'}</span></span>`; }).join('') + '</div>';
   const rk = MJMeta.rankOf(sv.rp);
-  html += `<div class="rprog"><span>+${meta.pts} point${meta.pts === 1 ? '' : 's'}</span><span class="rbar"><i style="width:${Math.round(rk.progress * 100)}%"></i></span><span>${rk.icon} ${rk.title}</span></div>`;
+  const rkWas = MJMeta.rankOf(Math.max(0, sv.rp - meta.pts));
+  const fromPct = rkWas.title === rk.title ? Math.round(rkWas.progress * 100) : 0;
+  html += `<div class="rprog"><span>+${meta.pts} point${meta.pts === 1 ? '' : 's'}</span><span class="rbar"><i style="--from:${fromPct}%;width:${Math.round(rk.progress * 100)}%"></i></span><span>${rk.icon} ${rk.title}</span></div>`;
   if (meta.rankUp) html += `<div class="prog">⬆️ New rank: <b>${meta.rankUp.icon} ${meta.rankUp.title}</b>!</div>`;
   if (meta.challenge) html += `<div class="prog">🗓️ Weekly challenge done: ${meta.challenge.goal}!</div>`;
   if (meta.envelopes) html += `<div class="prog">🧧 +${meta.envelopes} red envelope${meta.envelopes > 1 ? 's' : ''} (${meta.envTotal} of ${MJMeta.ENVELOPE_GOAL})</div>`;
@@ -2142,6 +2209,7 @@ function showResult(v) {
   if (Game.daily && meta.event) html += `<div class="prog">🏮 Fortune Deal: double points today.</div>`;
   if (streakUp && sv.streak >= 2) html += `<div class="prog">🔥 ${sv.streak}-day win streak! Win a round tomorrow to keep it going.</div>`;
   if (prog) html += `<div class="prog">${prog}</div>`;
+  if (gotHands.length) html += `<div class="prog">📖 New hand collected: ${handList(gotHands.map((n) => [n]))}</div>`;
   Review.end(v);
   const nrev = Review.top().length;
   html += `<button class="revbtn" id="resReview">🔍 Hand review${nrev ? ` · ${nrev} moment${nrev > 1 ? 's' : ''}` : ''}</button>`;
@@ -2150,8 +2218,8 @@ function showResult(v) {
   const final = v.match && v.match.over;
   if (final) {
     const order = [0, 1, 2, 3].sort((a, b) => v.players[b].score - v.players[a].score || a - b);
-    const top = v.players[order[0]].score;
-    html += `<div class="final"><h3>🏁 Final scores after ${v.match.of} rounds</h3>` + order.map((i, n) => `<div class="frank${i === v.you ? ' you' : ''}"><span>${v.players[i].score === top ? '👑' : n + 1}</span>${i === v.you ? '<span>You</span>' : `<span data-no-i18n>${escapeHTML(v.players[i].name)}</span>`}<b>${v.players[i].score}</b></div>`).join('') + '</div>';
+    const top = v.players[order[0]].score, allTied = v.players.every((x) => x.score === top);
+    html += `<div class="final"><h3>🏁 Final scores after ${v.match.of} rounds</h3>${allTied ? '<p class="sub">Everyone tied. Rematch to settle it!</p>' : ''}` + order.map((i, n) => `<div class="frank${i === v.you ? ' you' : ''}" style="--i:${n}"><span>${!allTied && v.players[i].score === top ? '👑' : n + 1}</span>${i === v.you ? '<span>You</span>' : `<span data-no-i18n>${escapeHTML(v.players[i].name)}</span>`}<b>${v.players[i].score}</b></div>`).join('') + '</div>';
   }
   html += final ? `<div class="row2"><button class="ghost" id="resLeave">Leave table</button><button class="big" id="resRematch">Rematch</button></div>`
     : drec ? `<div class="row2"><button class="ghost" id="resLeave">Done</button><button class="big" id="resShare">Share</button></div>`
