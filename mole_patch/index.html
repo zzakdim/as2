@@ -1871,7 +1871,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const rows = [...Array(S.n).keys()].filter(y => !isMole(S.cells[y][S.sol[y]]));
     const y = rows[Math.floor(Math.random() * rows.length)];
     S.sniffs++; track("sniff_used", { level: lvlTag(S.level), found: found(), size: S.n });
-    S.started = true; S.cells[y][S.sol[y]] = "mole"; autoCross(y, S.sol[y]); say(note + "Sniffed out a mole."); render(); digFx(y, S.sol[y]); Sfx.play("sniff"); Native.haptic("dig");
+    S.started = true; S.cells[y][S.sol[y]] = "mole"; S.autoXNote = false; autoCross(y, S.sol[y]);
+    say(note + "Sniffed out a mole." + (S.autoXNote ? " Auto-cross marked the squares that can't hold a mole (Settings can turn it off)." : "")); render(); digFx(y, S.sol[y]); Sfx.play("sniff"); Native.haptic("dig");
     if (found() === S.n) win();
   };
   $("tRestart").onclick = () => { if (!S.over && S.started) track("level_restart", runStats()); newGame(S.level); };
