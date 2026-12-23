@@ -118,6 +118,30 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     assert.ok((await q.evaluate(() => window.__state().S.cells.flat())).every(v => v !== "flag"), "off: no X's");
     await done(q);
   }]);
+  jobs.push(["asking again for the same hint is free; re-tapping an X never digs; an X on a mole shows the mole", async () => {
+    const p = await open({ cleared: 20, settings: { autoX: false } });
+    await p.click("#play"); await p.waitForTimeout(200);
+    // X-marking hints apply themselves; keep asking until one points at a square to dig, which stays on screen
+    await p.evaluate(() => { window.__state().S.freeHints = 99; });
+    for (let i = 0; i < 40 && !(await p.evaluate(() => !!window.__state().S.lastHint)); i++) { await p.click("#tHint"); await p.waitForTimeout(60); }
+    const first = await p.textContent("#status");
+    await p.evaluate(() => { window.__state().S.freeHints = 0; });
+    await p.click("#tHint"); await p.waitForTimeout(200);
+    assert.ok(await p.locator("#ad").isHidden(), "no ad for a hint already on screen");
+    assert.match(await p.textContent("#status"), /^Same hint as before/); assert.ok(first.endsWith((await p.textContent("#status")).replace("Same hint as before: ", "")));
+    const st = () => p.evaluate(() => { const { S } = window.__state(); return { n: S.n, sol: S.sol, lives: S.lives, cells: S.cells.map(r => [...r]) }; });
+    await p.click("#tRestart"); await p.waitForTimeout(150); if (await p.evaluate(() => window.__state().S.cells.flat().some(v => v))) { await p.click("#tRestart"); await p.waitForTimeout(150); }
+    let s = await st(); const n = s.n, y = n - 1, x = (s.sol[y] + 2) % n, cell = p.locator(".cell").nth(y * n + x);
+    await cell.click(); await p.waitForTimeout(500);
+    assert.equal((await st()).cells[y][x], "flag");
+    await cell.click(); await p.waitForTimeout(120); await cell.click(); await p.waitForTimeout(500);
+    s = await st(); assert.equal(s.lives, 3, "changing your mind about an X costs nothing"); assert.equal(s.cells[y][x], "flag");
+    await cell.dblclick(); await p.waitForTimeout(500);
+    assert.equal((await st()).lives, 3, "a double-tap on an X doesn't dig it");
+    const my = n - 2; await p.locator(".cell").nth(my * n + s.sol[my]).click(); await p.waitForTimeout(500);
+    s = await st(); assert.equal(s.lives, 2); assert.equal(s.cells[my][s.sol[my]], "mole", "the mole is shown");
+    await done(p);
+  }]);
   jobs.push(["Remove Ads makes extra hints free and hides the AD badges", async () => {
     const p = await open({ cleared: 20, extra: { noAds: true } });
     await p.click("#play"); await p.waitForTimeout(200);
@@ -139,6 +163,7 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
       await p.click("#gearGame"); await shot(p, id + "-settings"); await done(p);
     }]);
   let failed = 0; // four pages at a time
+  if (process.env.ONLY) jobs.splice(0, jobs.length, ...jobs.filter(j => j[0].includes(process.env.ONLY))); // ONLY=text runs the matching jobs
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift());) try { await j[1](); console.log("ok   " + j[0]); } catch (e) { failed++; console.log(`FAIL ${j[0]}: ${e.message.split("\n")[0]}`); } }));
   await b.close(); process.exit(failed ? 1 : 0);
 })();
