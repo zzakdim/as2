@@ -528,6 +528,11 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       await w.evaluate((j) => tap(j), j);
       assert.strictEqual(await w.evaluate(() => sel), null, 'tapping it does not pick it up');
       assert.match(await w.evaluate((j) => $('board').children[j].querySelector('.say').textContent, j), /One-way jar: nothing pours out/);
+      const other = await w.evaluate((j) => state.cups.findIndex((c, i) => i !== j && c.length && !state.kind[i] && !state.lock[i] && state.uses[i] < 0 && !Boba.legalMoves(state).some(([a, b]) => a === i && b === j)), j);
+      if (other >= 0) { // a refused pour onto the jar doesn't pick it up either
+        await w.evaluate(([o, j]) => { tap(o); tap(j); }, [other, j]); await w.waitForTimeout(150);
+        assert.notStrictEqual(await w.evaluate(() => sel), j);
+      }
     });
     assert.deepStrictEqual(w.errors, []);
     await w.context().close();
