@@ -97,6 +97,9 @@ button { font-family: inherit; color: inherit; }
 .icon:active { background: rgba(0,0,0,.06); }
 .icon svg { width: 26px; height: 26px; stroke: var(--ink); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #tripList { flex: 1; overflow-y: auto; padding: 8px 16px calc(24px + var(--safe-bot)); display: flex; flex-direction: column; gap: 18px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; }
+.stats b { display: block; font-family: var(--display); font-size: calc(24px * var(--fs)); line-height: 1.1; }
+.stats span { font-size: calc(13px * var(--fs)); color: var(--ink2); line-height: 1.2; display: block; }
 .trip { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 10px; box-shadow: 0 4px 0 rgba(42,41,51,.12); cursor: pointer; position: relative; }
 .trip.locked { opacity: .55; cursor: default; }
 .trip .pc { width: 100%; aspect-ratio: 3 / 2; display: block; }
@@ -1255,6 +1258,16 @@ function renderTitle() {
 function renderTrips() {
   const sv = Save.get(), list = $('tripList');
   list.innerHTML = '';
+  // your record at a glance
+  const done = Object.keys(sv.done || {}).length, gold = Object.values(sv.stamps || {}).filter((t) => t === 2).length;
+  const days = Object.keys(sv.daily || {}).map(Daily.dayNumber).sort((a, b) => a - b);
+  let best = 0, run = 0; days.forEach((d, i) => { run = i && d === days[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
+  const weeks = Object.values(sv.weekly || {}).filter((a) => Array.isArray(a) && a.every((t) => t != null)).length;
+  if (done) {
+    const st = document.createElement('div'); st.className = 'stats';
+    st.innerHTML = [[done, 'levels done'], [gold, 'gold stamps'], [best, 'best daily streak'], [weeks, 'weekly trips']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+    list.appendChild(st);
+  }
   PACK.chapters.forEach((ch) => {
     const lv = PACK.levels.filter((l) => l.chapter === ch.id);
     const open = lv[0].n <= sv.unlocked && !(isWeb() && lv[0].n > WEB_FREE);
