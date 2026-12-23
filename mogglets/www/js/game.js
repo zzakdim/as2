@@ -551,10 +551,15 @@
   const mark = (sex) => `<i class="sx ${sex}">${SEX_MARK[sex]}</i>`;
 
   function renderHud() {
-    hud.innerHTML = `<span>Day <b>${S.day}</b></span><span class="au">Aura <b>${S.aura}</b></span>`;
+    // Aura changes get a little bump and a floating +N / -N, so you see where your aura went.
+    const d = renderHud.last == null ? 0 : S.aura - renderHud.last;
+    renderHud.last = S.aura;
+    hud.innerHTML = `<span>Day <b>${S.day}</b></span><span class="au${d ? (d > 0 ? ' bump up' : ' bump dn') : ''}">Aura <b>${S.aura}</b>${d ? `<i class="dlt">${d > 0 ? '+' : ''}${d}</i>` : ''}</span>`;
   }
   function render() {
     renderHud();
+    // A new tab slides in; re-renders of the same tab stay put.
+    if (render.tab !== tab) { render.tab = tab; app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); }
     if (S.won) return renderWon();
     if (tab === 'mog') return renderMog();
     if (tab === 'club') return renderClub();
@@ -564,7 +569,7 @@
   function leagueCard() {
     const L = LEAGUES[S.league], rp = phen(S.rival.g), rs = mogScore(rp, looks());
     const pips = Array.from({ length: L.need }, (_, i) => `<i class="${i < S.wins ? 'on' : ''}"></i>`).join('') + (BOSSES[S.league] && !L.boss ? '<i class="crown" title="Boss"></i>' : '');
-    return `<button class="league" data-act="tab" data-tab="mog"><div class="rv">${Draw.mogglet(rp, { crown: !!bossNow() })}</div><div><small>${S.asc ? `<b class="gold">Asc ${S.asc}</b> · ` : ''}${L.name} · ${bossNow() ? '<b class="bossk">BOSS</b>' : `<b class="fm ${S.format}">${fmtOf().name}</b>`}</small><h3>${mark(rp.sex)} ${S.rival.name}</h3><p>${tierBadge(rs, rp.sex)} <b>${fmt(rs)}</b> PSL <span class="pips">${pips}</span></p><p class="focus">${judgeLine(rp.sex)}</p>${evOf() ? `<p class="evt">★ ${evOf().name}: ${evOf().text}</p>` : ''}</div></button>`;
+    return `<button class="league" data-act="tab" data-tab="mog"><div class="rv">${Draw.mogglet(rp, { crown: !!bossNow() })}</div><div><small>${S.asc ? `<b class="gold">Asc ${S.asc}</b> · ` : ''}${L.name} · ${bossNow() ? '<b class="bossk">BOSS</b>' : `<b class="fm ${S.format}">${fmtOf().name}</b>`}</small><h3>${mark(rp.sex)} ${S.rival.name}</h3><p>${tierBadge(rs, rp.sex)} <b>${fmt(rs)}</b> PSL <span class="pips">${pips}</span>${bossNow() ? '' : ` <small class="togo">${L.need - S.wins} win${L.need - S.wins > 1 ? 's' : ''} to ${L.boss ? 'ascend' : BOSSES[S.league] ? 'the boss' : 'move up'}</small>`}</p><p class="focus">${judgeLine(rp.sex)}</p>${evOf() ? `<p class="evt">★ ${evOf().name}: ${evOf().text}</p>` : ''}</div></button>`;
   }
   function mogCard(m) {
     const s = score(m), p = ph(m);
