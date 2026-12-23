@@ -201,7 +201,10 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .cell.hint { animation: glow .5s ease-in-out 2; z-index: 1; }
 .board .cell { transition: opacity .25s, filter .25s; }
 .board.explain .cell:not(.why) { opacity: .38; filter: saturate(.5); }
+.board.explain .cell.lbl .glyph { display: block; } /* the hint names beds by letter, so each named bed shows its letter */
 .garden .board.explain .cell:not(.why) { opacity: .6; filter: saturate(.25) brightness(1.12); }
+:root.garden[data-theme="dark"] .board.explain .cell:not(.why) { opacity: .3; filter: saturate(.2) brightness(.7); }
+@media (prefers-color-scheme: dark) { :root.garden:not([data-theme="light"]) .board.explain .cell:not(.why) { opacity: .3; filter: saturate(.2) brightness(.7); } }
 @keyframes glow { 50% { box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 3px var(--ink); } }
 .cell.reveal svg.mole { opacity: .55; }
 .cell.settled { filter: saturate(.55) brightness(1.05); }
@@ -812,7 +815,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       <button class="iconbtn" id="setClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <label class="switch"><span>Sound</span><input type="checkbox" id="sSound"><i></i></label>
     <label class="switch" id="rowHaptics"><span>Vibration</span><input type="checkbox" id="sHaptics"><i></i></label>
-    <label class="switch"><span>Timer<small>Race the clock on every level</small></span><input type="checkbox" id="sTimer"><i></i></label>
+    <label class="switch"><span>Timer<small>Beat the clock on every level, or lose the level</small></span><input type="checkbox" id="sTimer"><i></i></label>
     <label class="switch" id="rowRemind" hidden><span>Daily reminder<small>A nudge when a new Daily Patch is ready</small></span><input type="checkbox" id="sRemind"><i></i></label>
     <fieldset class="looks"><legend>Look</legend>
       <label class="look"><input type="radio" name="look" value="classic"><span class="lookpic lp-classic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Classic</b></label>
@@ -1323,7 +1326,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (leftEl.textContent !== String(left)) { leftEl.textContent = left; if (!rebuild) replay(leftEl, "bump"); }
     const was = S.pipsOn || new Set(); S.pipsOn = new Set(doneBeds); // a bed that just filled gets a little bump in the HUD
     $("pips").innerHTML = Array.from({ length: n }, (_, k) => `<i class="${doneBeds.has(k) ? (was.has(k) ? "on" : "on new") : ""}" style="--c:var(--r${k})"></i>`).join("");
-    $("time").textContent = S.time;
+    $("time").textContent = fmtTime(Math.max(0, S.time));
     $("app").classList.toggle("timed", settings.timer);
     $("timePill").hidden = !settings.timer;
     $("tip").hidden = !isFirstGame();
@@ -1411,7 +1414,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (!S || !S.started || S.over || document.hidden || view !== "game" || !$("ad").hidden) return;
     S.elapsed++;
     if (!settings.timer) return;
-    S.time--; $("time").textContent = S.time;
+    S.time--; $("time").textContent = fmtTime(Math.max(0, S.time));
     if (S.time <= 0) lose("Time's up", "The moles tunneled away before you found them all.");
   }, 1000);
 
@@ -1429,7 +1432,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       cell.classList.remove("bonk"); void cell.offsetWidth; cell.classList.add("bonk"); Native.haptic("error"); Sfx.play("wrong");
       say(S.lives ? "Empty hole! That cost a heart." : "", true);
       render();
-      if (S.lives <= 0) lose("Out of hearts", "Three wrong guesses. The moles are laughing underground.");
+      if (S.lives <= 0) lose("Out of hearts", "Three mistakes. The moles are laughing underground.");
     }
   }
   // Auto-cross (Settings, on by default): a found mole crosses out every open square that can't hold a mole now,
@@ -1460,13 +1463,16 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   // an X on a square that really hides a mole is a wrong guess: it costs a heart and the X is refused
   function wrongMark(y, x) {
     if (S.over || S.sol[y] !== x || S.cells[y][x] !== "flag") return false;
-    S.cells[y][x] = ""; S.lives--; S.mistakes++; track("mistake", { kind: "x", level: lvlTag(S.level), livesLeft: S.lives });
+    S.lives--; S.mistakes++; track("mistake", { kind: "x", level: lvlTag(S.level), livesLeft: S.lives });
+    // the heart paid for that fact, so the mole comes up as found (and auto-cross runs) instead of the square going blank
+    S.cells[y][x] = S.lives > 0 ? "mole" : ""; if (S.lives > 0) autoCross(y, x);
     const cell = boardEl.children[y * S.n + x];
     cell.classList.remove("bonk"); void cell.offsetWidth; cell.classList.add("bonk");
     Native.haptic("error"); Sfx.play("wrong");
-    say(S.lives ? "There's a mole under that one! That X cost a heart." : "", true);
-    render();
-    if (S.lives <= 0) lose("Out of hearts", "Three wrong guesses. The moles are laughing underground.");
+    say(S.lives ? "There's a mole under that one! That X cost a heart, so here it is." : "", true);
+    render(); if (S.lives > 0) digFx(y, x);
+    if (S.lives <= 0) lose("Out of hearts", "Three mistakes. The moles are laughing underground.");
+    else if (found() === S.n) win();
     return true;
   }
   // A single tap's X is only placed once the double-tap window has passed, so a double-tap digs
@@ -1593,7 +1599,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     track("level_lose", { ...runStats(), reason: S.lives <= 0 ? "hearts" : "time" });
     for (let y = 0; y < S.n; y++) if (S.cells[y][S.sol[y]] !== "mole") S.cells[y][S.sol[y]] = "reveal";
     say(""); render(); Sfx.play("lose", .25);
-    showOverlay(t, msg, [["Try again", () => newGame(S.level)], ["See answer", hideOverlay, true]]);
+    showOverlay(t, msg, [["Try again", () => newGame(S.level)], ["See answer", () => { hideOverlay(); say("Here's where the moles were. Tap Restart to try again."); }, true]]);
   }
   function showOverlay(title, text, btns, extra = {}) {
     $("ovTitle").textContent = title; $("ovText").textContent = text;
@@ -1761,7 +1767,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     // first offer the squares already ruled out by a mole you found
     const ruled = [];
     for (let c = 0; c < n * n; c++) if (S.cells[Math.floor(c / n)][c % n] === "" && !open[c] && !mole[c]) ruled.push(c);
-    if (ruled.length) return { type: "elim", cells: ruled, whyCells: [...Array(n * n).keys()].filter(c => mole[c]), text: "These squares share a row, column, bed or corner with a mole you found, so they're empty." };
+    if (ruled.length) return { type: "elim", cells: ruled, whyCells: [...Array(n * n).keys()].filter(c => mole[c]), text: ruled.length === 1 ? "This square shares a row, column, bed or corner with a mole you found, so it's empty."
+      : "These squares share a row, column, bed or corner with a mole you found, so they're empty." };
     const step = logicStep({ n, beds: S.beds, open, mole });
     if (step && step.type !== "stuck") return step;
     // logic has run out: on coin-flip levels this is the designed 50/50
@@ -1774,6 +1781,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (S.over || adBusy) return;
     let freeNote = "";
     if (!planHint()) { say("No step found. Try Sniff out to reveal a mole."); return; }
+    const sig = S.cells.map(r => r.join(",")).join("|");
+    if (S.lastHint && S.lastHint.sig === sig) { showStep(S.lastHint.step, "Same hint as before: "); return; } // nothing changed: no charge
     const free = S.freeHints > 0;
     if (free) { S.freeHints--; freeNote = "Free hint used. "; }
     else { freeNote = await payWithAd("hint", "hint"); if (freeNote === null) return; }
@@ -1783,8 +1792,13 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     track("hint_used", { level: lvlTag(S.level), free, kind: step.type, grade: step.grade ?? null, found: found(), size: S.n });
     const n = S.n;
     if (step.type === "elim") pushUndo(step.cells.map(c => setMark(Math.floor(c / n), c % n, true)).filter(Boolean));
+    // a hint that marks X's has already been applied; any other is remembered so asking again for it is free
+    S.lastHint = step.type === "elim" ? null : { sig: S.cells.map(r => r.join(",")).join("|"), step };
+    showStep(step, freeNote);
+  }
+  function showStep(step, prefix) {
     render(); Sfx.play("hint");
-    say(freeNote + step.text); $("status").dataset.hint = "1";
+    say(prefix + step.text); $("status").dataset.hint = "1";
     boardEl.querySelectorAll(".hint").forEach(el => el.classList.remove("hint"));
     step.cells.forEach(c => { const el = boardEl.children[c]; el.classList.remove("hint"); void el.offsetWidth; el.classList.add("hint"); });
     showWhy(step);
@@ -1798,7 +1812,10 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       if ((u.kind === "row" && y === u.i) || (u.kind === "col" && x === u.i) || (u.kind === "bed" && S.beds[y][x] === u.i)) keep.add(j);
     }
     if (keep.size >= n * n) return;
-    [...boardEl.children].forEach((el, j) => el.classList.toggle("why", keep.has(j)));
+    // the sentence names beds by letter, so the first square of each named bed shows its letter even with labels off
+    const named = new Set((step.why || []).filter(u => u.kind === "bed").map(u => u.i)), lbl = new Set();
+    for (let j = 0; j < n * n; j++) { const bd = S.beds[Math.floor(j / n)][j % n]; if (named.delete(bd)) lbl.add(j); }
+    [...boardEl.children].forEach((el, j) => { el.classList.toggle("why", keep.has(j)); el.classList.toggle("lbl", lbl.has(j)); });
     boardEl.classList.add("explain");
   }
 
@@ -1812,7 +1829,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (!c || S.over || (e.pointerType === "mouse" && e.button !== 0)) return;
     e.preventDefault();
     const now = performance.now(), reach = c.getBoundingClientRect().width * 0.75;
-    if (lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(e.clientX - lastTap.px, e.clientY - lastTap.py) < reach) {
+    // a square that had an X when the first tap landed is being changed back and forth, never dug: re-tapping an X
+    // quickly must not cost a heart
+    if (lastTap && !lastTap.wasFlag && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(e.clientX - lastTap.px, e.clientY - lastTap.py) < reach) {
       const { y, x } = lastTap;
       if (pending) { clearTimeout(pending.timer); pending = null; } // the first tap never becomes an X
       lastTap = null; drag = null;
@@ -1821,7 +1840,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     commitPending(); // an earlier tap elsewhere is settled now
     if (S.over) return;
     const y = +c.dataset.y, x = +c.dataset.x;
-    lastTap = { y, x, t: now, px: e.clientX, py: e.clientY };
+    lastTap = { y, x, t: now, px: e.clientX, py: e.clientY, wasFlag: S.cells[y][x] === "flag" || pending?.y === y && pending?.x === x };
     drag = { y, x, c, id: e.pointerId, sx: e.clientX, sy: e.clientY, t: now, moving: false, on: true, visited: new Set([c]), changes: [] };
   });
   window.addEventListener("pointermove", e => {
@@ -1899,7 +1918,11 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     say(note + "Sniffed out a mole." + (S.autoXNote ? " Auto-cross marked the squares that can't hold a mole (Settings can turn it off)." : "")); render(); digFx(y, S.sol[y]); Sfx.play("sniff"); Native.haptic("dig");
     if (found() === S.n) win();
   };
-  $("tRestart").onclick = () => { if (!S.over && S.started) track("level_restart", runStats()); newGame(S.level); };
+  $("tRestart").onclick = () => {
+    const moves = S.cells.flat().filter(v => v).length;
+    if (!S.over && moves >= 6 && !(S.restartArmed > Date.now())) { S.restartArmed = Date.now() + 3000; say("Tap Restart again to clear the board and start over."); return; }
+    if (!S.over && S.started) track("level_restart", runStats()); newGame(S.level);
+  };
   $("toLevels").onclick = () => {
     if (!S.over && S.started) track("level_quit", runStats());
     Sfx.play("ui"); showView(isSpecial(S.level) ? "home" : "levels");
@@ -2066,9 +2089,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       el.classList.toggle("hatted", !!w);
     }
     function wear(id) { settings.hat = id; saveProgress(); apply(); if (S) render(); track("hat_wear", { hat: id || "none" }); }
-    function show(h, text, extra) {
+    function show(h, text, extra, title) {
       const pic = $("giftPic"); pic.setAttribute("class", `hatpic hp-${h.id}`);
-      $("giftTitle").textContent = `New hat: ${h.name}!`;
+      $("giftTitle").textContent = title || `New hat: ${h.name}!`;
       $("giftText").textContent = text;
       $("giftOk").textContent = "Wear it";
       $("giftOk").onclick = () => { $("gift").hidden = true; wear(h.id); Sfx.play("ui"); resetGift(); if (!$("settings").hidden) render_(); };
@@ -2094,7 +2117,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       fresh.forEach(h => seen().push(h.id)); saveProgress();
       const best = fresh[fresh.length - 1];
       setTimeout(() => show(best, fresh.length === 1 ? `For clearing every ${best.world.name} garden. Find it in Settings > Mole hats.`
-        : `You earned ${fresh.length} hats for gardens you already cleared. Pick any of them in Settings > Mole hats.`), 1200);
+        : `You earned ${fresh.length} hats for gardens you already cleared. Pick any of them in Settings > Mole hats.`, null, fresh.length > 1 ? `${fresh.length} new hats!` : ""), 1200);
     }
     function render_() {
       const grid = $("hatGrid"), w = worn();
