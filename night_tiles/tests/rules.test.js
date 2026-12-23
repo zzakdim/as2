@@ -116,3 +116,8 @@ test('giving up on Ready loses the hand and keeps the tea', () => {
   const s = start(); rack(s, [1, 2, 3, 3, 4, 5, 6, 7, 8, 10, 10, 12, 13, 31]); s.n.pile = s.n.pile.filter(t => ![11, 14].includes(t.k)); s.n.dem = { hush: 1 }; const w = Run.waits(s), o = Run.readyOdds(s, w); assert.ok(o.odds >= 0 && o.odds < 1);
   Run.callReady(s, w); assert.ok(!Run.canFold(s)); Run.readyDraw(s); const cups = s.n.cups, hands = s.n.hands; assert.ok(Run.foldReady(s)); assert.equal(s.n.hands, hands - 1); assert.equal(s.n.cups, cups); assert.ok(!s.n.ready); assert.equal(s.phase, 'play');
 });
+test('tea left at the end of a table earns coins', () => { const s = start(); s.n.cups = 7; const c = s.coins; win(s); const b = s.n.bill.find(q => /^Tea left/.test(q[0])); assert.deepStrictEqual(b, ['Tea left: 7', 2]); assert.strictEqual(s.coins, c + s.n.bill.reduce((a, q) => a + q[1], 0)); });
+test('a first run starts softer, and still climbs', () => {
+  const l = [{ gentle: true, know: 1 }, {}].map(o => { const s = Run.create(4, o); return Array.from({ length: 6 }, (_, i) => Run.rentFor(s, Math.floor(i / 3), i % 3)); });
+  for (const q of l) for (let i = 1; i < q.length; i++) assert.ok(q[i] > q[i - 1], q.join()); assert.ok(l[0].every((x, i) => x < l[1][i]));
+});

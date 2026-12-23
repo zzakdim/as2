@@ -183,3 +183,4 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 #sheet .x{background:var(--cream);border-radius:50%}.counting .tip{visibility:hidden}
 .short .tipped:not(.coach) .plus .st{display:none}.short .tipped .plus{font-size:15px;margin-bottom:-6px}
 .short .lorded .plus{margin:-3px 0 -8px}
+.short .lorded .saw{display:none}.play.lorded .mid2 .btn.slim{margin-bottom:-9px}

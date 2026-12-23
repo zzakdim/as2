@@ -7,11 +7,12 @@ const { CHARMS, PATTERNS, LANDLORDS, GUESTS, STICKS, CRAFTS, BARGAINS, TINS, HOU
 const SLOTS = 5, HANDS = 3, CUPS = 9, THROW = 5, ROUNDS = 8, SLEEVE = 2;
 
 /* The first table's rent in each round. The late table costs half as much again, the landlord twice as much. */
-const RENT = [600, 1800, 3800, 6800, 11500, 17500, 26000, 38000];
+const RENT = [900, 2000, 3800, 6800, 11500, 17500, 26000, 38000];
 const round = v => { const m = Math.pow(10, Math.max(1, Math.floor(Math.log10(v)) - 1)); return Math.round(v / m) * m; };
 function baseRent(r) { if (r < ROUNDS) return RENT[r]; let v = RENT[ROUNDS - 1]; for (let i = ROUNDS; i <= r; i++) v *= 2.2 + (i - ROUNDS) * 0.35; return v; }
 /* A first run starts softer, and new things arrive a table at a time: know counts the tables beaten so far. */
-const SOFT = [0.7, 0.75, 0.9], KNOWN = 99, NEWS = { boxes: 2, ready: 3, early: 3, recipe: 3, carver: 4, sticks: 5, guests: 6, house: 7, midnight: 9 };
+const TEA = 3;   // cups of tea left over that earn a coin
+const SOFT = [0.75, 0.75, 0.9], KNOWN = 99, NEWS = { boxes: 2, ready: 3, early: 3, recipe: 3, carver: 4, sticks: 5, guests: 6, house: 7, midnight: 9 };
 const knows = (s, x) => (s.know === undefined ? KNOWN : s.know) >= NEWS[x];
 function rentFor(s, r, t) { return round(baseRent(r) * (s.gentle && s.know !== undefined ? SOFT[r] || 1 : 1) * [1, 1.5, 2][t] * s.dear * (s.lamp > 0 ? 1 + 0.07 * r : 1) * (s.rule === 'rush' ? 1 / 3 : 1) * (s.rule === 'heir' ? (r < 3 ? 4 - r : 1.5) : 1) * (t === 2 && s.redmoon ? 2 : 1)); }
 
@@ -266,7 +267,7 @@ const savingsCap = s => 25 + (own(s, 'safe') ? 10 : 0);
 const savings = s => (s.nosave ? 0 : Math.floor(Math.min(s.coins, savingsCap(s)) / 5) * (own(s, 'safe') > 1 ? 2 : 1));
 function close(s) {
   const n = s.n; if (n.done === 'lost') { s.over = true; s.phase = 'over'; return; }
-  const bill = [[boss(s) ? 'Beat the landlord' : 'Rent paid', [4, 5, 8][s.t]]]; if (n.hands) bill.push([`Hands left: ${n.hands}`, n.hands]);
+  const bill = [[boss(s) ? 'Beat the landlord' : 'Rent paid', [4, 5, 8][s.t]]]; if (n.hands) bill.push([`Hands left: ${n.hands}`, n.hands]); const sip = Math.floor(n.cups / TEA); if (sip) bill.push([`Tea left: ${n.cups}`, sip]);
   const save = savings(s); if (save) bill.push(['Savings', save]); if (has(s, 'tips') && n.paid >= n.rent * 2) bill.push(['Tip Jar', 6]); if (s.debts) { s.debts--; bill.push(['The Moneylender', -Math.min(5, s.coins + 4)]); }
   n.bill = bill; n.owe = 0; for (const b of bill) s.coins += b[1]; s.stats.tables++; s.owl++;
   for (const c of s.charms) if (c.fin === 'gilded') c.extra += 2;
@@ -383,6 +384,6 @@ function change(s, S, id, l) {
   else if (id === 'chisel' || id === 'clean') { const gone = new Set(l); s.wall = s.wall.filter(t => !gone.has(t)); if (s.n) for (const key of ['rack', 'pile', 'thrown']) s.n[key] = s.n[key].filter(t => !gone.has(t)); }
 }
 
-const Run = { withCharm, knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyOdds, readyDraw, canFold, foldReady, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
+const Run = { TEA, SOFT, withCharm, knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyOdds, readyDraw, canFold, foldReady, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
 root.Run = Run; if (typeof module !== 'undefined') module.exports = Run;
 })(typeof window !== 'undefined' ? window : globalThis);
