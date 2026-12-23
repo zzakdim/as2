@@ -33,3 +33,5 @@ Fonts (SIL Open Font License): Alfa Slab One, Oswald, and a small subset of Noto
 Same day: that player cleared every table of round 1 with one hand, so early rents went from 600 to 900 (the guided table stays at 600, and a first run still pays less), and every 3 teas left at the end of a table now earn a coin.
 
 2026-12-23, Lin after playing: "its fun! i still dont understand the guests". So a thrown tile you can't use is faded, one you can use shares a color with the two of yours it joins, the seat says what the grab makes, and a guest's card lists which of their tiles would help the hand right now (`Run.hopes`).
+
+Same day, Lin: "the boss condition isnt shown, and does it apply?". The street showed the landlord's rule in full before tables 1 and 2, where it doesn't count. Now the street leads with the table you are at, and the landlord's card says "Only at that table". Loose tiles a landlord bans no longer pay through Stone Soup.

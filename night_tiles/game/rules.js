@@ -43,6 +43,8 @@ function runShapes(c) {
 /* ---------- what one set pays. as: the kinds its tiles act as, fins: their glazes ----------
    ctx: { on, order, dem, cups, level, paid, once, moon, owl, grow, first, last, ready, ghost, dealt } */
 const VOID = { p: 0, f: 0, coins: 0, china: 0, void: true };
+/* Does a landlord make this kind of tile worthless? */
+const banned = (k, d) => !!((d.dots && suit(k) === 0) || (d.bamboo && suit(k) === 1) || (d.chars && suit(k) === 2) || (d.ash && suit(k) > 2));
 function paySet(type, as, fins, grabbed, ctx, log) {
   const c = ctx.on, d = ctx.dem, b = BASE[type], s = suit(as[0]), one = as.every(k => suit(k) === s); let p = b.p, f = b.f, coins = 0, china = 0;
   if ((d.dots && one && s === 0) || (d.bamboo && one && s === 1) || (d.chars && one && s === 2) || (d.ash && s > 2)) return VOID;
@@ -152,13 +154,13 @@ function best(st, ctx) {
   const pairs = []; for (let k = 0; k < KINDS; k++) { const l = can[k]; for (let a = 0; a < l.length; a++) for (let b = a; b < l.length; b++) if ((a !== b || types[l[a]].n > 1) && (wild(l[a]) + wild(l[b]) < 2 || k === WHITE)) pairs.push(Object.assign({ type: 'pair', as: [k, k], use: [l[a], l[b]] }, paySet('pair', [k, k], [types[l[a]].fin, types[l[b]].fin], false, ctx))); }
 
   const laid = st.laid.map(s => Object.assign({}, s, paySet(s.type, s.as, s.tiles.map(t => t.fin || ''), s.grabbed, ctx)));
-  const grabbed = st.laid.some(s => s.grabbed) || st.rack.some(t => t.guest), room = 4 - laid.length, left = types.map(t => t.n), pick = [], held = st.rack.reduce((a, t) => a + worth(t.k), 0); let top = null, steps = 0;
+  const grabbed = st.laid.some(s => s.grabbed) || st.rack.some(t => t.guest), room = 4 - laid.length, left = types.map(t => t.n), pick = [], loose = k => (banned(k, ctx.dem) ? 0 : worth(k)), held = st.rack.reduce((a, t) => a + loose(t.k), 0); let top = null, steps = 0;
   function judge(sets, pair, special) {
     const all = laid.concat(sets), full = !!special || (all.length === 4 && !!pair); let p = 0, f = 1, coins = 0, runs = 0, honors = 0, china = 0, used = 0;
     for (const s of all) { p += s.p; f += s.f; coins += s.coins; china += s.china; if (s.type === 'run') runs++; else if (suit(s.as[0]) > 2 && !s.void) honors++; }
     if (pair) { p += pair.p; f += pair.f; coins += pair.coins; china += pair.china; } if (special) { p += special.p; f += special.f; coins += special.coins; china += special.china; }
     const pats = !full ? [] : special ? special.pats : patterns(all, pair, grabbed, ctx), any = all.length > 0 || !!pair || !!special;
-    if (c.soup) { for (const s of sets) for (const i of s.use) used += worth(types[i].k); if (pair) for (const i of pair.use) used += worth(types[i].k); if (special) for (const t of special.tiles) used += worth(t.k); }
+    if (c.soup) { for (const s of sets) for (const i of s.use) used += loose(types[i].k); if (pair) for (const i of pair.use) used += loose(types[i].k); if (special) for (const t of special.tiles) used += loose(t.k); }
     let two = false; if (c.gostones) { let m = 0; for (const s of all.concat(pair ? [pair] : [])) for (const k of s.as) if (k < 27) m |= 1 << suit(k); if (special) for (const t of special.tiles) if (t.k < 27) m |= 1 << suit(t.k); two = m === 3 || m === 5 || m === 6; }
     const h = { full, pats, grabbed, finish: st.rack.some(t => t.guest && t.finish) || !!st.finish, runs, honors, swept: all.length > 1 && all.every(q => suit(q.as[0]) === suit(all[0].as[0]) && q.as.every(k => suit(k) === suit(q.as[0]))), china, two, match: c.bowls ? matching(all) : 0, rest: held - used, any }, w = payHand(h, p, f, ctx);
     const dead = !!ctx.dem.full && !full, total = dead ? 0 : Math.round(w.p * w.f), weight = all.length + (pair ? 0.5 : 0);
@@ -251,6 +253,6 @@ function grabs(st, t, n, ctx, runsToo) {
   return out;
 }
 
-const Rules = { KINDS, HAND, SUITS, FULL, BASE, WHITE, ORPHANS, suit, rank, name, worth, patFan, best, explain, grabs, acts, complete };
+const Rules = { KINDS, HAND, SUITS, FULL, BASE, WHITE, ORPHANS, suit, rank, name, worth, patFan, best, explain, banned, grabs, acts, complete };
 root.Rules = Rules; if (typeof module !== 'undefined') module.exports = Rules;
 })(typeof window !== 'undefined' ? window : globalThis);

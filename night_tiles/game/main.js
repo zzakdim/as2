@@ -37,7 +37,7 @@ function tips(v, w) {
   if (!(s.know < 5)) return ''; const n = s.n, need = n.rent - n.paid; if (n.ready) return n.landed ? (tall < 745 ? '' : 'It landed! Pay the hand for double.') : n.ready.saw && n.ready.saw.length ? '' : 'Every draw costs a tea. A guest’s throw can finish the hand too.';
   if (v.total >= need && Run.has(s, 'tips') && n.paid + v.total < n.rent * 2 && n.cups) return `This covers the rent. Pay ${big(n.rent * 2)} in all and the Tip Jar gives 6 coins.`;
   if (v.total >= need) return v.full ? (tall < 745 ? '' : 'A full hand! Pay it.') : 'This hand covers the rent. Pay it.'; if (v.full) return tall < 745 ? '' : 'A full hand! Pay it, then finish the rent with the next one.';
-  if (n.offers.some((o, i) => !o.gone && Run.options(s, i, v).some(q => q.better))) return s.know < 4 ? 'GRAB joins that tile to your two lit tiles. Only the first guest gives runs.' : 'A guest threw a tile that finishes a set. Tap it to grab it.';
+  if (n.offers.some((o, i) => !o.gone && Run.options(s, i, v).some(q => q.better && q.view.total > v.total))) return s.know < 4 ? 'GRAB joins that tile to your two lit tiles. Only the first guest gives runs.' : 'A guest threw a tile that finishes a set. Tap it to grab it.';
   if (w) return 'One tile from a full hand! Tap “Ready!” to see what it could win or lose.';
   if (!n.cups) return 'No tea left, so pay. Everything you pay adds up toward the rent.'; const c = s.charms[0], h = c && Run.helping(s, v)[c.u];
   if (s.know === 1 && h && !n.tossed) return h.why ? `${D.CHARMS[c.id].name} is grey for now. ${h.why[1]}` : `${D.CHARMS[c.id].name} is helping this hand. ${D.CHARMS[c.id].text}`;
