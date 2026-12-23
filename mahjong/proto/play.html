@@ -822,6 +822,8 @@ function handsSheet() {
 }
 
 // ---------- fan lessons: one per scoring hand ----------
+// A list of hand names, each translated, in a span the page translator leaves alone.
+const handList = (items) => `<span data-no-i18n>${items.map((x) => escapeHTML(MJI18N.t(x[0] || x))).join(', ')}</span>`;
 function lessonSheet(name) {
   const sv = Save.get(), L = MJLessons.LESSONS[name], box = $('result');
   box.className = 'sheet set lesson1';
@@ -852,13 +854,13 @@ function lessonSheet(name) {
     let say;
     if (i === rightI) {
       b.classList.add('yes'); Sound.clack(1.3);
-      if (q) { const w = q.opts[i].w; say = `✓ Right! That makes <b>${name}</b>. This hand scores ${w.fan} fan: ${w.items.map((x) => x[0]).join(', ')}.`; }
+      if (q) { const w = q.opts[i].w; say = `<div>✓ Right! That makes <b>${name}</b>.</div><div><span>This hand scores ${w.fan} fan:</span> ${handList(w.items)}</div>`; }
       else say = `✓ Right! ${L.pick ? L.pick.why : L.why}`;
       if (!(sv.lessons || {})[name]) { sv.lessons = sv.lessons || {}; sv.lessons[name] = 1; const got = MJMeta.newBadges(sv); Save.put(); got.forEach((g) => toast(`Badge earned: ${g.icon} ${g.name}`)); Stats.track('lesson_done', { hand: name }); }
     } else {
       b.classList.add('no'); Sound.clack(0.6);
       const w = q && q.opts[i].w;
-      say = w ? `That wins too, but with ${w.items.map((x) => x[0]).join(', ')}. No ${name}. Try another.` : q ? 'That tile doesn\u2019t finish the hand. Try another.' : 'Not quite. Try another.';
+      say = w ? `<div>That wins too, but without <b>${name}</b>. Try another.</div><div><span>It scores:</span> ${handList(w.items)}</div>` : q ? 'That tile doesn\u2019t finish the hand. Try another.' : 'Not quite. Try another.';
     }
     $('lsay').innerHTML = say;
   });
@@ -882,7 +884,8 @@ function profileSheet() {
     <h3>Hong Kong stats</h3>
     <div class="statgrid">${cell('Rounds played', S.played)}${cell('Win rate', S.winRate == null ? null : S.winRate + '%')}${cell('Average fan', S.avgFan)}${cell('Best hand', S.bestFan ? S.bestFan + ' fan' : null)}
       ${cell('Dealt into a win', S.dealInRate == null ? null : S.dealInRate + '%')}${cell('Won self-drawn', S.selfDrawnRate == null ? null : S.selfDrawnRate + '%')}${cell('Best streak', sv.bestStreak ? `${sv.bestStreak} day${sv.bestStreak > 1 ? 's' : ''}` : null)}${cell('Now', st >= 2 ? `🔥 ${st} days` : null)}</div>
-    ${S.topHand ? `<p class="note">Your most-won hand: <b>${escapeHTML(S.topHand.name)}</b> (${S.topHand.n}×)${S.bestItems ? `. Best hand: ${S.bestItems.map(escapeHTML).join(' · ')}` : ''}</p>` : ''}
+    ${S.topHand ? `<p class="note">Your most-won hand: <b>${escapeHTML(S.topHand.name)}</b> (${S.topHand.n}×)</p>` : ''}
+    ${S.bestItems ? `<p class="note"><span>Your best hand:</span> ${handList(S.bestItems)}</p>` : ''}
     <h3>Badges · ${got} of ${MJMeta.BADGES.length}</h3>
     <div class="badges">${MJMeta.BADGES.map((b) => { const has = (sv.badges || {})[b.id]; return `<div class="badge1 ${has ? 'got' : ''}"><span class="bi">${has ? b.icon : '🔒'}</span><b>${b.name}</b><small>${b.how}</small></div>`; }).join('')}</div>
     <div class="row2" style="margin-top:14px"><button class="big" id="profDone">Done</button></div>`;
@@ -903,7 +906,7 @@ function leagueSheet() {
     : lg.place <= lg.up ? `You're in the top ${lg.up}: you move up to ${MJMeta.TIERS[lg.tierNo + 1].name} on Monday.`
     : `${lg.toUp} more point${lg.toUp > 1 ? 's' : ''} to reach the top ${lg.up} and move up.`;
   box.innerHTML = `<h2>${lg.tier.icon} ${lg.tier.name} league</h2>
-    <p class="sub">${line} Ends in ${lg.left}.</p>
+    <p class="sub"><span>${line}</span> <span>Ends in ${lg.left}.</span></p>
     <div class="tiers">${MJMeta.TIERS.map((T, i) => `<span class="${i === lg.tierNo ? 'cur' : i < lg.tierNo ? 'got' : ''}">${T.icon}<small>${T.name}</small></span>`).join('')}</div>
     <div class="lboard">${rows}</div>
     <p class="note">You and 19 table regulars, all week. Points come from every round you play. The top ${lg.up} move up on Monday${lg.down ? `, the bottom ${lg.down} move down (only if you played)` : ''}.</p>
@@ -2093,7 +2096,8 @@ function showResult(v) {
   html += `<div class="rprog"><span>+${meta.pts} point${meta.pts === 1 ? '' : 's'}</span><span class="rbar"><i style="width:${Math.round(rk.progress * 100)}%"></i></span><span>${rk.icon} ${rk.title}</span></div>`;
   if (meta.rankUp) html += `<div class="prog">⬆️ New rank: <b>${meta.rankUp.icon} ${meta.rankUp.title}</b>!</div>`;
   if (meta.challenge) html += `<div class="prog">🗓️ Weekly challenge done: ${meta.challenge.goal}!</div>`;
-  if (meta.envelopes) html += `<div class="prog">🧧 +${meta.envelopes} red envelope${meta.envelopes > 1 ? 's' : ''} (${meta.envTotal} of ${MJMeta.ENVELOPE_GOAL})${meta.envTotal >= MJMeta.ENVELOPE_GOAL && meta.envTotal - meta.envelopes < MJMeta.ENVELOPE_GOAL ? '. The New Year table is yours to keep!' : ''}</div>`;
+  if (meta.envelopes) html += `<div class="prog">🧧 +${meta.envelopes} red envelope${meta.envelopes > 1 ? 's' : ''} (${meta.envTotal} of ${MJMeta.ENVELOPE_GOAL})</div>`;
+  if (meta.envelopes && meta.envTotal >= MJMeta.ENVELOPE_GOAL && meta.envTotal - meta.envelopes < MJMeta.ENVELOPE_GOAL) html += '<div class="prog">🏮 The New Year table is yours to keep!</div>';
   if (Game.daily && meta.event) html += `<div class="prog">🏮 Fortune Deal: double points today.</div>`;
   if (streakUp && sv.streak >= 2) html += `<div class="prog">🔥 ${sv.streak}-day win streak! Win a round tomorrow to keep it going.</div>`;
   if (prog) html += `<div class="prog">${prog}</div>`;
