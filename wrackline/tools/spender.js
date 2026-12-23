@@ -7,7 +7,7 @@
      GIVE=destiny node tools/spender.js one 24 lin       starts with that charm, to weigh it
      POWER=ball node tools/spender.js ball 24 lin       with another power than the bucket
      K='{"heat":3}' node tools/spender.js hard 24 lin      with three mutations
-   Prints levels beaten (tenth, half, nine tenths of runs), then per band of levels: wins, wins with under 5% castle lost ("walk"),
+   Prints levels beaten (tenth, half, nine tenths of runs, and the mean with its error), then per band of levels: wins, wins with under 5% castle lost ("walk"),
    castle lost, fights with a bought charm and when, seconds, charms (own v theirs), shells at the start, and the lead on the sand. */
 const [,,label,N0,who]=process.argv,S=require('../game/sim.js');const R=S.run,N=+N0;
 const BEST=['destiny','king','giants','golden','cannon','never','pairs','flood','leech','buddy','combo','home','bowl','full','vanish','glass','twin','sticky','shower','shells','claws','magnet','sale','feet','drum','gasp','brink','surf','nest','thorns','barrel','legs','bolt','gull','brigade','ice','shock','spout','pail','crew','patch','tight'];
@@ -35,4 +35,5 @@ for(let i=0;i<N;i++){const s=R.create(i*211+77,undefined,process.env.CAP,+KN.hea
   S.think(s,1,foe);S.step(s);s.ev.length=0;if(s.t>900)break}
  got.push(R.beaten(s))}
 got.sort((x,y)=>x-y);const q=f=>got[Math.min(N-1,Math.floor(N*f))],band=(lo,hi)=>{const z={n:0};for(const k in L)if(k>=lo&&k<=hi)for(const j in L[k])z[j]=(z[j]||0)+L[k][j];return z.n?`win ${(100*z.w/z.n).toFixed(0)} walk ${(100*z.easy/z.n).toFixed(0)} lost ${(100*z.lost/z.n).toFixed(0)} buy ${(100*z.buy/z.n).toFixed(0)}@${z.atn?(z.at/z.atn).toFixed(0):'-'}s ${(z.t/z.n).toFixed(0)}s ch ${(z.ch/z.n).toFixed(1)}v${(z.fch/z.n).toFixed(1)} purse ${(z.sh/z.n).toFixed(0)} lead ${(z.lead/z.n).toFixed(1)}`:'-'};
-console.log(`${label} [${who}] ${q(.1)}/${q(.5)}/${q(.9)} | L1-4 ${band(1,4)} | L5-8 ${band(5,8)} | L9-12 ${band(9,12)} | L13+ ${band(13,40)}`);
+const avgL=got.reduce((x,y)=>x+y,0)/N,dev=Math.sqrt(got.reduce((x,y)=>x+(y-avgL)**2,0)/N/N);
+console.log(`${label} [${who}] ${q(.1)}/${q(.5)}/${q(.9)} mean ${avgL.toFixed(1)}+-${dev.toFixed(1)} | L1-4 ${band(1,4)} | L5-8 ${band(5,8)} | L9-12 ${band(9,12)} | L13+ ${band(13,40)}`);

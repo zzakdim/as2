@@ -10,14 +10,14 @@ const CHARMS = {
   magnet:  { tier: 1, max: 3, pic: 'icon:nose',    name: 'Shell Magnet',  text: 'Earn 1 more shell every second.' },
   patch:   { tier: 1, max: 9, pic: 'icon:mend',    name: 'Patch Kit',     text: 'Mend your castle by 220, and make it 40 tougher.' },
   sale:    { tier: 1, max: 3, pic: 'icon:pockets', name: 'Beach Sale',    text: 'Creatures cost 10% less.' },
-  drum:    { tier: 1, max: 3, pic: 'icon:drum',    name: 'Loud Drum',     text: 'Creatures are ready again 20% sooner.' },
+  drum:    { tier: 1, max: 3, pic: 'icon:drum',    name: 'Loud Drum',     text: 'Creatures are ready again 30% sooner.' },
   spout:   { tier: 1, max: 3, pic: 'icon:spout',   name: 'Strong Spout',  text: 'The castle sprays 10 harder and reaches further.' },
   pail:    { tier: 1, max: 3, pic: 'icon:mend',    name: 'Bigger Bucket', text: 'The bucket soaks a wider circle and hits 35% harder.' },
   buddy:   { tier: 2, max: 1, pic: 'unit:nipper',  name: 'Buddy System',  text: 'Every Nipper brings a free friend.' },
   twin:    { tier: 2, max: 1, pic: 'unit:squirt',  name: 'Double Spit',   text: 'Squirts and Fiddlers fire two shots at a time.' },
   thorns:  { tier: 2, max: 2, pic: 'unit:urchin',  name: 'Spiky Coats',   text: 'Anything that bites these creatures takes 6 damage back.' },
   sticky:  { tier: 2, max: 1, pic: 'icon:cork',    name: 'Sticky Sand',   text: 'Enemies are 30% slower on this side of the beach.' },
-  legs:    { tier: 2, max: 1, pic: 'unit:eel',     name: 'Sea Legs',      text: 'Small creatures can swim. Water makes them faster and fiercer.' },
+  legs:    { tier: 2, max: 1, pic: 'unit:eel',     name: 'Sea Legs',      text: 'Small creatures can swim, fast and fierce, and have 15% more health.' },
   leech:   { tier: 2, max: 1, pic: 'unit:limpet',  name: 'Hungry Barnacles', text: 'Creatures heal for a quarter of the damage they deal.' },
   shock:   { tier: 2, max: 2, pic: 'bit:shell1',   name: 'Shell Shock',   text: 'Every shell picked up zaps the nearest enemy.' },
   gasp:    { tier: 2, max: 2, pic: 'unit:bare',    name: 'Last Laugh',    text: 'Creatures burst when they fall and hurt enemies around them.' },
@@ -32,7 +32,7 @@ const CHARMS = {
   flood:   { tier: 3, max: 1, pic: 'unit:turtle',  name: 'Flood Party',   text: 'Tides come twice as often. No creature here gets swept, and all hit 30% harder in water.' },
   golden:  { tier: 3, max: 1, pic: 'bit:pearl',    name: 'Golden Beach',  text: 'Earn 70% more shells, but the castle loses a quarter of its strength.' },
   giants:  { tier: 3, max: 1, pic: 'unit:turtle',  name: 'Big Friends',   text: 'Huge creatures: 50% more health, 30% more damage, 15% dearer.' },
-  gull:    { tier: 3, max: 1, pic: 'unit:gull',    name: 'Tame Gull',     text: 'A gull carries off an enemy every 9 seconds. Giants are too heavy.' },
+  gull:    { tier: 3, max: 1, pic: 'unit:gull',    name: 'Tame Gull',     text: 'Every 14 seconds a gull carries off the enemy closest to your castle. Giants are too heavy.' },
   crew:    { tier: 2, max: 1, pic: 'unit:decor',   name: 'Big Crew',      text: 'Creatures get 5% more health and damage for every card in your deck.' },
   tight:   { tier: 2, max: 1, pic: 'unit:boxer',   name: 'Tight Crew',    text: 'With 4 cards or fewer, creatures cost 15% less and are ready 25% sooner.' },
   /* These bend how a creature, the tide or the bucket works. needs: only offered to a side with one of these creatures. */
@@ -41,10 +41,10 @@ const CHARMS = {
   brink:   { tier: 3, max: 1, pic: 'icon:castle',  name: 'Backs to the Wall', text: 'Creatures hit harder as your castle crumbles, up to 80%.' },
   combo:   { tier: 2, max: 1, pic: 'unit:mantis',  name: 'One-Two',       needs: ['mantis'], text: 'A Mantis Shrimp that fells someone can punch again at once.' },
   bowl:    { tier: 2, max: 1, pic: 'unit:boxer',   name: 'Bowling',       needs: ['boxer'], text: 'Boxer Crabs knock enemies into each other, and both get hurt.' },
-  vanish:  { tier: 2, max: 1, pic: 'unit:decor',   name: 'Costume Change', needs: ['decor'], text: 'A Decorator that fells someone hides again, ready for its next surprise.' },
+  vanish:  { tier: 2, max: 1, pic: 'unit:decor',   name: 'Costume Change', needs: ['decor'], text: 'A Decorator that fells someone heals up, hides again and is ready for its next surprise.' },
   full:    { tier: 2, max: 1, pic: 'unit:sponge',  name: 'Full Sponge',   needs: ['sponge'], text: 'Sponge Crabs store what they soak up, and burst with it when they fall.' },
   home:    { tier: 2, max: 1, pic: 'unit:bare',    name: 'New Home',      needs: ['hermit'], text: 'A Bare Hermit that finds a shell moves in and is a Hermit again.' },
-  surf:    { tier: 2, max: 1, pic: 'icon:wave',    name: 'Catch a Wave',  text: 'Creatures the tide drags home come back furious, and much faster for 8 seconds.' },
+  surf:    { tier: 2, max: 1, pic: 'icon:wave',    name: 'Catch a Wave',  text: 'Creatures the tide drags home come back furious, and much faster for 12 seconds.' },
   shower:  { tier: 2, max: 1, pic: 'icon:mend',    name: 'Cold Shower',   text: 'Your bucket also wakes up your own creatures: much faster for 5 seconds.' },
   nest:    { tier: 2, max: 1, pic: 'unit:squirt',  name: 'Lookout Post',  text: 'Your Breakwaters spit at any enemy that comes close.' }
 };
@@ -73,14 +73,14 @@ const CAPTAINS = {
 /* One power per run, on a button and with its own rest. Opponents always have the bucket. aim: tapping the beach places it.
    The bucket's charms work for the others too, under names of their own; `charms` and `joined` hold those. */
 const POWERS = {
-  bucket:  { name: 'Bucket', cd: 10, aim: true, text: 'Throw water on a crowd. It hurts, and washes small creatures back.', hint: 'Tap the beach to throw your bucket. Aim ahead of a crowd.', charms: {}, joined: {} },
-  ball:    { name: 'Beach Ball', cd: 14, aim: true, text: 'A giant ball rolls up the beach and flattens everyone in its way.', hint: 'Tap the beach to roll the ball up that side.',
+  bucket:  { name: 'Bucket', cd: 10, aim: true, text: 'Throw water on a crowd. It hurts, and washes small creatures back.', tap: 'Tap the Bucket! It soaks them and washes small ones back.', hint: 'You can also tap the beach to aim the bucket yourself.', charms: {}, joined: {} },
+  ball:    { name: 'Beach Ball', cd: 14, aim: true, text: 'A giant ball rolls up the beach and flattens everyone in its way.', tap: 'Tap the Beach Ball! It rolls over everyone in its way.', hint: 'You can also tap the beach to pick the side it rolls up.',
     charms: { pail: ['Bigger Ball', 'The ball is wider and hits 35% harder.'], brigade: ['Spare Ball', 'The ball is ready again in half the time.'], ice: ['Snowball', 'Whoever the ball hits crawls for 4 seconds, and it hits 50% harder.'] }, joined: { storm: ['Ball Pit', 'Every throw is three balls side by side.'], flash: ['Flash Freeze', 'Lightning and the ball freeze anyone standing in the water for 3 seconds.'] } },
-  whistle: { name: 'Whistle', cd: 18, text: 'All your creatures charge: much faster and stronger for 6 seconds.', hint: 'Tap the whistle once your creatures are fighting. They all charge.',
+  whistle: { name: 'Whistle', cd: 18, text: 'All your creatures charge: much faster and stronger for 6 seconds.', tap: 'Tap the Whistle! All your creatures charge.',
     charms: { pail: ['Louder Whistle', 'The charge lasts 2 seconds longer.'], brigade: ['Deep Breath', 'The whistle is ready again in half the time.'] }, joined: { storm: ['All Hands', 'The whistle also calls two free creatures.'] } },
-  snack:   { name: 'Ice Cream', cd: 19, aim: true, text: 'Drop a treat. Enemies nearby stop fighting and go eat it for 4 seconds.', hint: 'Tap the beach to drop an ice cream. Enemies near it forget to fight.',
+  snack:   { name: 'Ice Cream', cd: 19, aim: true, text: 'Drop a treat. Enemies nearby stop fighting and go eat it for 4 seconds.', tap: 'Tap the Ice Cream! Enemies near it stop fighting to eat.', hint: 'You can also tap the beach to drop it where you like.',
     charms: { pail: ['Double Scoop', 'Enemies smell it from further away, and it lasts a second longer.'], brigade: ['Full Cooler', 'The ice cream is ready again in half the time.'], ice: ['Brain Freeze', 'Whoever ate it crawls for 4 seconds afterwards.'] }, joined: { storm: ['Sundae', 'The ice cream lasts twice as long.'], flash: ['Flash Freeze', 'Lightning freezes anyone standing in the water for 3 seconds.'] } },
-  moon:    { name: 'Moon Call', cd: 28, text: 'Call the tide in at once. It drags small enemies home, while yours swim: faster and stronger.', hint: 'Tap the moon to call the tide. It drags small enemies home, and yours swim.',
+  moon:    { name: 'Moon Call', cd: 28, text: 'Call the tide in at once. It drags small enemies home, while yours swim: faster and stronger.', tap: 'Tap the Moon! The tide drags small enemies home, and yours swim.',
     charms: { pail: ['Full Moon', 'The tide you call reaches further.'], brigade: ['Restless Sea', 'The moon is ready again in half the time.'], ice: ['Cold Current', 'Enemies in a tide you call crawl for 4 seconds.'] }, joined: { storm: ['Tidal Wave', 'A tide you call also batters every enemy in it.'], flash: ['Flash Freeze', 'Lightning freezes anyone standing in the water for 3 seconds.'] } }
 };
 /* Harder runs, once a run has gone well. Mutation 3 means the first three rules here all apply, and each one changes how to play. */
@@ -97,13 +97,13 @@ const TIERS = ['', 'Shell charm', 'Pearl charm', 'Storm charm'];
 const HAND = 5, DECK = 8, RANKS = 3, BOSS_EVERY = 4;
 /* Opponents' decks. Each draws its creatures from one of these, cheapest first, so it plays its own way. */
 const DECKS = [
-  { word: 'Crab crowd',     face: 'nipper',  cards: ['nipper', 'squirt', 'sponge', 'runner', 'oldclaw'],  buffs: ['buddy', 'claws', 'sale', 'drum', 'never', 'destiny', 'full'], greed: 0.1 },
-  { word: 'Spitters',       face: 'squirt',  cards: ['squirt', 'limpet', 'star', 'fiddler', 'hermit'],    buffs: ['twin', 'claws', 'drum', 'spout', 'cannon'], greed: 0.5 },
-  { word: 'Fast feet',      face: 'runner',  cards: ['runner', 'nipper', 'decor', 'squirt', 'oldclaw'],     buffs: ['feet', 'magnet', 'glass', 'legs', 'golden'], greed: 0.1 },
-  { word: 'Shell wall',     face: 'limpet',  cards: ['hermit', 'sponge', 'squirt', 'limpet', 'turtle'],     buffs: ['shells', 'sticky', 'thorns', 'leech', 'giants', 'home', 'full'], greed: 0.5 },
-  { word: 'Deep water',     face: 'eel',     cards: ['nipper', 'eel', 'mantis', 'turtle', 'fiddler'],     buffs: ['legs', 'feet', 'shells', 'bolt', 'flood', 'combo'], greed: 0.4 },
-  { word: 'Spike club',     face: 'urchin',  cards: ['boxer', 'urchin', 'star', 'limpet', 'oldclaw'],    buffs: ['thorns', 'gasp', 'shells', 'spout', 'king', 'bowl'], greed: 0.5 },
-  { word: 'Big and slow',   face: 'turtle',  cards: ['limpet', 'squirt', 'turtle', 'oldclaw', 'star'],    buffs: ['shells', 'leech', 'barrel', 'king', 'giants'], greed: 0.7 }
+  { word: 'Crab crowd',     tip: 'Lots of small crabs at once.',     face: 'nipper',  cards: ['nipper', 'squirt', 'sponge', 'runner', 'oldclaw'],  buffs: ['buddy', 'claws', 'sale', 'drum', 'never', 'destiny', 'full'], greed: 0.1 },
+  { word: 'Spitters',       tip: 'They shoot from the back.',     face: 'squirt',  cards: ['squirt', 'limpet', 'star', 'fiddler', 'hermit'],    buffs: ['twin', 'claws', 'drum', 'spout', 'cannon'], greed: 0.5 },
+  { word: 'Fast feet',      tip: 'Quick, and early to attack.',     face: 'runner',  cards: ['runner', 'nipper', 'decor', 'squirt', 'oldclaw'],     buffs: ['feet', 'magnet', 'glass', 'legs', 'golden'], greed: 0.1 },
+  { word: 'Shell wall',     tip: 'Slow to break.',     face: 'limpet',  cards: ['hermit', 'sponge', 'squirt', 'limpet', 'turtle'],     buffs: ['shells', 'sticky', 'thorns', 'leech', 'giants', 'home', 'full'], greed: 0.5 },
+  { word: 'Deep water',     tip: 'At their best at high tide.',     face: 'eel',     cards: ['nipper', 'eel', 'mantis', 'turtle', 'fiddler'],     buffs: ['legs', 'feet', 'shells', 'bolt', 'flood', 'combo'], greed: 0.4 },
+  { word: 'Spike club',     tip: 'They punish small crowds.',     face: 'urchin',  cards: ['boxer', 'urchin', 'star', 'limpet', 'oldclaw'],    buffs: ['thorns', 'gasp', 'shells', 'spout', 'king', 'bowl'], greed: 0.5 },
+  { word: 'Big and slow',   tip: 'Few creatures, but huge ones.',   face: 'turtle',  cards: ['limpet', 'squirt', 'turtle', 'oldclaw', 'star'],    buffs: ['shells', 'leech', 'barrel', 'king', 'giants'], greed: 0.7 }
 ];
 const BOSSES = [
   { kind: 'mudge', name: 'Mudge',         deck: 3, buffs: ['shells'] },
@@ -166,10 +166,12 @@ function make(S) {
     if (k === 'ice') return powerOf(s, i) !== 'whistle';
     return !CHARMS[k].needs || CHARMS[k].needs.some(n => hand.includes(n));
   }
-  function create(seed, beach, captain, heat, power) {
+  /* A player's very first run is a guided one: it starts with one pick and one power, and the rest arrives a level at a time. */
+  const GUIDE = { wall: 2, chest: 3, paths: 3 }, shows = (s, what) => !s.run || !s.run.guide || s.run.level >= GUIDE[what];
+  function create(seed, beach, captain, heat, power, guide) {
     const s = S.create(seed); heat = whole(heat, 0, MUTATIONS.length) ? heat : 0;
     captain = CAPTAINS[captain] ? captain : null; const first = captain === 'shelly' ? 'hermit' : 'nipper', full = captain === 'gus' ? 310 : 620;
-    s.run = { beach: S.beachOf(beach).id, captain, heat, power: Object.hasOwn(POWERS, power) ? power : 'bucket', bought: 0, cash: 0, cuts: 0, stall: false, stock: null, level: 1, phase: 'pick', picks: captain === 'gus' ? ['storm', 'unit', 'charm'] : ['unit', 'charm'], offer: null, rerolls: captain === 'pip' ? 4 : 2, chest: false, foe: null, mods: [{}, {}], ranks: [{ [first]: 1 }, {}], hand: [first], hp: full, max: full, tier: 0, time: 0, kills: 0, sent: [0, 0], cannon: [8, 8], gulls: [] };
+    s.run = { beach: S.beachOf(beach).id, captain, heat, power: Object.hasOwn(POWERS, power) ? power : 'bucket', bought: 0, cash: 0, cuts: 0, stall: false, stock: null, level: 1, phase: 'pick', guide: !!guide, picks: guide ? ['unit'] : captain === 'gus' ? ['storm', 'unit', 'charm'] : ['unit', 'charm'], offer: null, rerolls: captain === 'pip' ? 4 : 2, chest: false, foe: null, mods: [{}, {}], ranks: [{ [first]: 1 }, {}], hand: [first], hp: full, max: full, tier: 0, time: 0, kills: 0, sent: [0, 0], cannon: [8, 8], gulls: [] };
     s.run.rivals = [opponent(s, 1)]; s.run.path = 0; s.run.foe = s.run.rivals[0]; setup(s); deal(s); return s;
   }
   /* Every mutation puts opponents a quarter of a level further up this climb.
@@ -233,9 +235,9 @@ function make(S) {
     r.time += s.t; r.max = p.max; r.cash += boss ? PAY.boss : prize ? PAY.tough : PAY.win; if (r.captain === 'pip') r.rerolls++;
     if (boss) { r.max += 80; r.tier = Math.min(3, r.tier + 1); r.rerolls++; } r.hp = Math.min(r.max, Math.round(Math.max(1, p.hp) + r.max * (boss ? 0.6 : prize === 'mend' ? 0.85 : 0.35) * (mutant(s, 'masons') ? 0.5 : 1)));
     if (r.fate) r.fate[0] = Math.floor(r.fate[0] / 2);
-    r.level++; r.stock = null; r.stall = prize === 'stall' || r.level % STALL_EVERY === STALL_AT; r.foe = opponent(s, r.level); r.rivals = r.foe.boss ? [r.foe] : [r.foe, opponent(s, r.level, r.foe)];
+    r.level++; r.stock = null; r.stall = prize === 'stall' || r.level % STALL_EVERY === STALL_AT; r.foe = opponent(s, r.level); r.rivals = r.foe.boss || !shows(s, 'paths') ? [r.foe] : [r.foe, opponent(s, r.level, r.foe)];
     // a friend's bottle always washes up at the next chance; others about every second level, and never twice in one run
-    const seen = r.met || (r.met = []), sea = (bottles || []).filter(b => !seen.includes(pack(b))), mail = sea.filter(b => b.friend); if (!r.foe.boss && r.level >= FROM_LEVEL && sea.length && (mail.length || S.rnd(s) < 0.55)) { const b = any(s, mail.length ? mail : sea); seen.push(pack(b)); uncork(s, r.rivals[1], b); }
+    const seen = r.met || (r.met = []), sea = (bottles || []).filter(b => !seen.includes(pack(b))), mail = sea.filter(b => b.friend); if (r.rivals.length > 1 && r.level >= FROM_LEVEL && sea.length && (mail.length || S.rnd(s) < 0.55)) { const b = any(s, mail.length ? mail : sea); seen.push(pack(b)); uncork(s, r.rivals[1], b); }
     r.path = 0; r.picks = ['unit', boss ? 'storm' : 'charm']; if (prize === 'storm' || prize === 'unit') r.picks.push(prize); setup(s); deal(s); return true;
   }
   function ready(s) {
@@ -303,7 +305,7 @@ function make(S) {
   /* Once a level, shells can buy a charm in the middle of the fight. */
   /* The price climbs with the level and with every charm bought before, so buying one is a choice and not a habit. */
   const chestCost = s => 50 + s.run.level * 10 + (s.run.bought || 0) * 30;
-  const canChest = s => !s.over && s.run.phase === 'fight' && !s.run.chest && s.sides[0].shells >= chestCost(s);
+  const canChest = s => shows(s, 'chest') && !s.over && s.run.phase === 'fight' && !s.run.chest && s.sides[0].shells >= chestCost(s);
   function chest(s) { if (!canChest(s)) return false; s.sides[0].shells -= chestCost(s); s.run.bought = (s.run.bought || 0) + 1; s.run.chest = 'open'; s.run.picks = ['charm']; deal(s); return true; }
 
   /* ---------- what a creature is worth right now ---------- */
@@ -311,7 +313,7 @@ function make(S) {
     if (u.type === 'breakwater') return; const i = u.side, old = u.hp / u.max, rank = (s.run.ranks[i][u.type] || 1) - 1, n = id => has(s, i, id), grit = i ? s.run.foe.grit : 1;
     let hp = grit * (1 + rank * 0.4 + n('shells') * 0.18), pw = grit * (1 + rank * 0.3 + n('claws') * 0.18), sp = 1 + n('feet') * 0.15;
     if (n('crew')) { const c = 1 + 0.05 * (i ? s.sides[1] : s.run).hand.length; hp *= c; pw *= c; }
-    if (n('glass')) { pw *= 1.5; hp *= 0.75; } if (n('giants')) { hp *= 1.5; pw *= 1.3; } if (u.giant) { hp *= 2.4; pw *= 1.9; sp *= 0.85; } if (u.fate) { hp *= 1 + u.fate * 0.28; pw *= 1 + u.fate * 0.13; }
+    if (n('legs') && U[u.type].tide === 'swept') hp *= 1.15; if (n('glass')) { pw *= 1.5; hp *= 0.75; } if (n('giants')) { hp *= 1.5; pw *= 1.3; } if (u.giant) { hp *= 2.4; pw *= 1.9; sp *= 0.85; } if (u.fate) { hp *= 1 + u.fate * 0.28; pw *= 1 + u.fate * 0.13; }
     u.max = Math.round(U[u.type].hp * hp); u.hp = Math.min(u.max, old * u.max); u.pw = pw; u.sp = sp; u.rt = 1 - n('feet') * 0.09; u.big = u.giant ? 1.5 : n('giants') ? 1.25 : 1;
     if (u.fate) u.big = +Math.min(2.6, u.big * (1 + u.fate * 0.1)).toFixed(2);
   }
@@ -354,14 +356,14 @@ function make(S) {
         }
       }
       if (!has(s, i, 'gull')) continue; const q = r.gulls[i];
-      if (q.hover <= 0) { if ((q.wait -= DT) > 0) continue; const prey = s.units.filter(u => u.side !== i && !u.giant && u.type !== 'breakwater').sort((a, b) => U[b.type].cost - U[a.type].cost || a.id - b.id)[0]; if (!prey) { q.wait = 1; continue; } q.to = prey.id; q.x = prey.x; q.y = prey.y; q.hover = 1.5; s.ev.push({ k: 'gull' }); }
-      else { const u = s.units.find(e => e.id === q.to); if (u) { q.x = u.x; q.y = u.y; } if ((q.hover -= DT) > 0) continue; q.wait = 9; if (u) { s.units.splice(s.units.indexOf(u), 1); s.sides[u.side].stats.lost++; if (!i) r.kills++; } s.ev.push({ k: 'snatch', x: q.x, y: q.y, type: u && u.type, side: 1 - i }); }
+      if (q.hover <= 0) { if ((q.wait -= DT) > 0) continue; const prey = s.units.filter(u => u.side !== i && !u.giant && u.type !== 'breakwater').sort((a, b) => Math.abs(a.y - S.frontY(i)) - Math.abs(b.y - S.frontY(i)) || a.id - b.id)[0]; if (!prey) { q.wait = 1; continue; } q.to = prey.id; q.x = prey.x; q.y = prey.y; q.hover = 1.5; s.ev.push({ k: 'gull' }); }
+      else { const u = s.units.find(e => e.id === q.to); if (u) { q.x = u.x; q.y = u.y; } if ((q.hover -= DT) > 0) continue; q.wait = 14; if (u) { s.units.splice(s.units.indexOf(u), 1); s.sides[u.side].stats.lost++; if (!i) r.kills++; } s.ev.push({ k: 'snatch', x: q.x, y: q.y, type: u && u.type, side: 1 - i }); }
     }
   }
   /* How hard a side hits while its castle crumbles. */
   const nerve = (s, i) => (has(s, i, 'brink') ? 1 + 0.8 * (1 - Math.max(0, s.sides[i].hp) / s.sides[i].max) : 1);
   /* A bite or punch by u has just felled someone. */
-  function onFell(s, u) { if (u.type === 'mantis' && has(s, u.side, 'combo')) u.cd = 0.3; if (u.type === 'decor' && has(s, u.side, 'vanish')) u.seen = 0; }
+  function onFell(s, u) { if (u.type === 'mantis' && has(s, u.side, 'combo')) u.cd = 0.3; if (u.type === 'decor' && has(s, u.side, 'vanish')) { u.seen = 0; u.hp = Math.min(u.max, u.hp + u.max * 0.4); } }
   /* A Boxer Crab's target, already shoved, crashes into whoever is around it. */
   function crash(s, u, e, dmg) {
     const far = fused(s, u.side, 'strike'); if (!has(s, u.side, 'bowl')) return; let n = 0;
@@ -406,7 +408,7 @@ function make(S) {
     if (id === 'snack') { const secs = (4 + n) * (storm ? 2 : 1); s.snacks.push({ side: i, x, y, left: secs, all: secs, r: 50 * (1 + n * 0.18), ice }); }
     if (id === 'moon') { const t = s.tide; t.called = 1; t.phase = 'rise'; t.left = S.TIDE.rise; t.reach = Math.min(S.TIDE.kingReach, Math.max(t.reach, 60) + n * 14); s.ev.push({ k: 'rise', king: false }); }
   }
-  return { POWERS, powerOf, act, heir, suits, nerve, onFell, crash, knock, moveIn, lookout, lasting, soaked, MUTATIONS, mutant, boost, DECK, BRACE, FUSIONS, CAPTAINS, PAY, adopt, fused, fusions, barred, skip, canSkip, canBuy, buy, canCut, cut, cutCost, leave, lootMult, noWall, spare, PRIZES, path, CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, bucket, tideOf, step, onHigh, onPick, onDeath, score, beaten };
+  return { shows, tipOf: f => (DECKS.find(d => d.word === f.style) || {}).tip || '', POWERS, powerOf, act, heir, suits, nerve, onFell, crash, knock, moveIn, lookout, lasting, soaked, MUTATIONS, mutant, boost, DECK, BRACE, FUSIONS, CAPTAINS, PAY, adopt, fused, fusions, barred, skip, canSkip, canBuy, buy, canCut, cut, cutCost, leave, lootMult, noWall, spare, PRIZES, path, CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, bucket, tideOf, step, onHigh, onPick, onDeath, score, beaten };
 }
 
 /* Is this a name our generator could have made? */

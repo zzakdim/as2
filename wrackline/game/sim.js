@@ -156,7 +156,7 @@ function add(s, side, type, x, y) {
 function send(s, side, type) {
   if (whyNot(s, side, type)) return false;
   const p = s.sides[side], d = UNITS[type];
-  p.shells -= cost(s, type, side); p.cds[type] = d.cd * (type === 'breakwater' ? 1 : Math.pow(0.8, charm(s, side, 'drum')));
+  p.shells -= cost(s, type, side); p.cds[type] = d.cd * (type === 'breakwater' ? 1 : Math.pow(0.7, charm(s, side, 'drum')));
   if (type === 'breakwater') {
     const l = leader(s, side), h = home(side);
     let y = l.y - h * 12;
@@ -354,7 +354,7 @@ function step(s) {
       const far = frontY(1 - u.side) + h * (d.r + 1); if ((u.y - far) * h < 0) u.y = far;
       continue;
     }
-    if (u.st === 'swept' && charm(s, u.side, 'surf')) u.pep = 8;
+    if (u.st === 'swept' && charm(s, u.side, 'surf')) u.pep = 12;
     if (d.wary && wet && tide !== 'swims' && !charm(s, u.side, 'flood') && !sheltered(s, u)) { u.st = 'wait'; continue; }
     let speed = d.speed * (u.sp || 1), power = u.pw || 1; const rate = d.rate * (u.rt || 1);
     if (charm(s, 1 - u.side, 'sticky') && (u.y - MID) * h < 0) speed *= 0.7;
@@ -554,9 +554,9 @@ function think(s, side, b) {
 /* ---------- the Daily Tide ----------
    One beach a day, worked out from the date alone, so everyone gets the same one with every creature. */
 const TWISTS = [
-  { id: 'loot', name: 'Double shells', rules: { loot: 2 } }, { id: 'nip', name: 'Half-price Nippers', rules: { half: 'nipper' } }, { id: 'fog', name: 'Fog', rules: { fog: true } },
-  { id: 'fast', name: 'Fast tides', rules: { low: 13, first: 15, king: 8 } }, { id: 'gull', name: 'Hungry gulls', rules: { gull: true } }, { id: 'full', name: 'Full purses', rules: { shells: 200 } },
-  { id: 'rip', name: 'Riptide', rules: { rip: true } }, { id: 'big', name: 'Big tides', rules: { reach: [80, 86, 76] } }, { id: 'king', name: 'Early king tide', rules: { king: 3 } }
+  { id: 'loot', name: 'Double shells', text: 'The tide leaves twice as many.', rules: { loot: 2 } }, { id: 'nip', name: 'Half-price Nippers', text: 'For both sides.', rules: { half: 'nipper' } }, { id: 'fog', name: 'Fog', text: 'You cannot see far up the beach.', rules: { fog: true } },
+  { id: 'fast', name: 'Fast tides', text: 'High water comes far more often.', rules: { low: 13, first: 15, king: 8 } }, { id: 'gull', name: 'Hungry gulls', text: 'They snatch small creatures.', rules: { gull: true } }, { id: 'full', name: 'Full purses', text: 'Everyone starts with 200 shells.', rules: { shells: 200 } },
+  { id: 'rip', name: 'Riptide', text: 'The tide drags everyone one way, then the other.', rules: { rip: true } }, { id: 'big', name: 'Big tides', text: 'The water comes much further in.', rules: { reach: [80, 86, 76] } }, { id: 'king', name: 'Early king tide', text: 'It batters both castles sooner than usual.', rules: { king: 3 } }
 ];
 const DAYNAMES = [['Salty', 'Windy', 'Drowsy', 'Golden', 'Crooked', 'Lucky', 'Pebbly', 'Foamy', 'Quiet', 'Rusty', 'Sunken'], ['Cove', 'Spit', 'Strand', 'Shallows', 'Bank', 'Point', 'Sands', 'Inlet', 'Bar']];
 function daily(key) {                                            // key is a date such as 2026-12-22
