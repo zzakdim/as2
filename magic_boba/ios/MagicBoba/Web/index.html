@@ -326,7 +326,7 @@
   .tray .sq { width: 46px; height: 46px; padding: 0; font-size: 20px; border-radius: 14px; }
   #vial { height: 46px; padding: 0 16px; font-weight: 600; border-radius: 14px; }
   #vial { border-color: var(--accent); }
-  #vial.nudge { animation: nudge 1.6s ease-in-out infinite; }
+  #vial.nudge, #undo.nudge, #restart.nudge { animation: nudge 1.6s ease-in-out infinite; }
   @keyframes nudge { 0%,100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 40%, transparent); } }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; color: var(--muted); font-size: 12px; padding-bottom: 6px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
@@ -470,7 +470,9 @@
     padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
   .screen.show { display: flex; animation: screenIn .35s ease-out; }
   @keyframes screenIn { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: none; } }
-  .screen-head { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; }
+  .screen-head { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; position: sticky; top: calc(-1 * max(12px, env(safe-area-inset-top))); z-index: 5;
+    margin: calc(-1 * max(12px, env(safe-area-inset-top))) -4px 0; padding-top: max(16px, calc(env(safe-area-inset-top) + 4px)); padding-inline: 4px; background: linear-gradient(180deg, var(--bg) 80%, transparent); }
+  .map-key { margin: -6px 0 10px; color: var(--muted); font-size: 13px; }
   .screen-head h2 { flex: 1; margin: 0; font: 700 24px var(--font-display); }
   .btn { font: 600 17px var(--font-body); border-radius: 16px; padding: 12px 18px; }
   .btn.cta { background: var(--cta); color: #fff; border-color: transparent; box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 45%, #000 30%), 0 10px 24px rgba(0,0,0,.25); }
@@ -560,6 +562,7 @@
   .daily-card .dtext { display: grid; flex: 1; min-width: 0; }
   .daily-card b { font: 700 17px var(--font-display); }
   .daily-card small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .drec[hidden] { display: none; }
   .drec { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 2px; }
   .drec span { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 16%, transparent); }
   .drec span.live { background: color-mix(in srgb, var(--good) 22%, transparent); }
@@ -582,7 +585,7 @@
   .world h3 { color: var(--muted); font-size: 14px; letter-spacing: .04em; }
   .lvl .st { font-size: 10px; letter-spacing: 1px; color: var(--gold); min-height: 12px; }
   .lvl .st i { font-style: normal; color: color-mix(in srgb, var(--text) 20%, transparent); }
-  .lvl.counter::after { content: "☕"; position: absolute; top: -6px; right: -4px; font-size: 13px; }
+  .lvl.serve::after { content: "☕"; position: absolute; top: -6px; right: -4px; font-size: 13px; }
   .lvl.current { background: var(--cta); color: #fff; border-color: transparent; animation: cta 1.6s ease-in-out infinite; }
   .lvl:disabled { opacity: .45; }
   /* the map is one winding path: rows of 5 run left-right, then right-left, joined by a dotted trail */
@@ -604,6 +607,7 @@
   .grade { display: inline-block; font: 800 11px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; margin-right: 6px; vertical-align: 1px;
     background: color-mix(in srgb, #e8553f 22%, var(--panel)); color: var(--text); border: 1px solid color-mix(in srgb, #e8553f 55%, transparent); }
   .grade.super { background: #d9432f; color: #fff; border-color: transparent; }
+  .grade small { font-size: inherit; text-transform: none; opacity: .9; margin-left: 2px; }
 
   /* shop */
   .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
@@ -676,7 +680,7 @@
   .say { position: absolute; left: 50%; bottom: calc(100% - 4px); z-index: 6; white-space: nowrap; pointer-events: none; transform: translateX(-50%);
     background: var(--card); color: var(--text); border: 1px solid var(--panel-edge); border-radius: 12px; padding: 4px 9px; font: 600 12px var(--font-body);
     box-shadow: 0 6px 14px rgba(0,0,0,.3); }
-  .say::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--panel-edge); }
+  .say::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: calc(-5px + var(--tail, 0px)); border: 5px solid transparent; border-top-color: var(--panel-edge); }
   .legend.special span { background: color-mix(in srgb, var(--text) 8%, transparent); border-radius: 99px; padding: 3px 10px; }
 
   /* tall phones: a bigger café fills the room */
@@ -737,7 +741,7 @@
     .legend { padding-bottom: 2px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .logo-cup > .slot, .signboard, .guest-peek, .steam i, .counter-items span, .dnew, .tile .badge, .window-rain, .lvl.current, .win-guest, .layer.F, .cup::before, .cust, .progress i::after, #winNext, #vial.nudge, .fz i, .layer.surface::before, .face i, .cup.done { animation: none; }
+    .logo-cup > .slot, .signboard, .guest-peek, .steam i, .counter-items span, .dnew, .tile .badge, .window-rain, .lvl.current, .win-guest, .layer.F, .cup::before, .cust, .progress i::after, #winNext, #vial.nudge, #undo.nudge, #restart.nudge, .fz i, .layer.surface::before, .face i, .cup.done { animation: none; }
   }
 </style>
 </head>
@@ -824,6 +828,7 @@
 
 <section class="screen" id="levelsScreen" aria-label="Levels">
   <div class="screen-head"><button class="icon" data-back aria-label="Back">‹</button><h2>Levels</h2><span class="stars-total" id="starsTotal"></span></div>
+  <p class="map-key">☕ customer level · 🌶️ hard · 🌶️🌶️ super hard</p>
   <div id="worlds"></div>
 </section>
 
@@ -2532,6 +2537,11 @@ function say(slotEl, text, delay = 0) {
   const b = document.createElement('div');
   b.className = 'say'; b.textContent = text;
   slotEl.appendChild(b);
+  { // keep the bubble on screen: slide it in from an edge (its tail stays over the cup)
+    const r = b.getBoundingClientRect(), pad = 8, w = document.documentElement.clientWidth;
+    const shift = r.right > w - pad ? w - pad - r.right : r.left < pad ? pad - r.left : 0;
+    if (shift) { b.style.marginLeft = shift + 'px'; b.style.setProperty('--tail', -shift + 'px'); }
+  }
   b.animate([{ opacity: 0, transform: 'translate(-50%, 6px) scale(.7)' }, { opacity: 1, transform: 'translate(-50%, 0) scale(1.05)', offset: 0.1 },
     { opacity: 1, transform: 'translate(-50%, 0) scale(1)', offset: 0.85 }, { opacity: 0, transform: 'translate(-50%, -6px) scale(1)' }],
     { duration: 3200, delay, fill: 'both', easing: 'ease-out' }).onfinish = () => b.remove();
@@ -2644,15 +2654,14 @@ function load(i) {
   knownOpen = new Set((state.open || []).map((o) => o.i));
   cast = castFor(level); lastServed = null;
   fogHidden = level.fog ? state.cups.map((c) => Math.max(0, c.length - 1)) : null;
-  lockedNow = new Set();
+  lockedNow = new Set(); shownLock = {}; shownUses = {};
   $('win').classList.remove('show');
   if (i >= 0) { Save.get().current = i; Save.write(); }
   track('level_start', { id: level.id, kind: levelKind(i), replay: i >= 0 ? !!Save.get().stars[level.id] : i === DAILY ? !!Save.get().daily[level.date] : isWinter(i) ? winterDone().includes(level.step) : false });
   later(() => (state.open || []).forEach((o, k) => cast[o.i]?.line && say($('counter').querySelectorAll('.cust-slot')[k], cast[o.i].line, k * 500)), 900);
   render();
   later(() => tutorial('start'), 650);
-  const g = i >= 0 && gradeOf(level);
-  if (g && !Save.get().stars[level.id]) later(() => toast(`${GRADE_ICON[g]} ${GRADE_NAME[g]} level! First clear pays +${BobaBadges.BONUS[g]} 🪙`, 2600), 500);
+  if (i >= 0 && gradeOf(level) && !REDUCE) later(() => $('meta').querySelector('.grade')?.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' }), 350);
   // cups drop in, cascading
   if (!REDUCE) [...$('board').children].forEach((slot, n) => slot.animate(
     [{ transform: 'translateY(-40px) scale(.8)', opacity: 0 }, { transform: 'translateY(4px) scale(1.03)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }],
@@ -2732,6 +2741,7 @@ function crackFx(i) {
   if (!REDUCE) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 160 });
 }
 let lockedNow = new Set();
+let shownLock = {}, shownUses = {}; // last counts drawn per cup, so a change can tick visibly
 function unlockFx(i) {
   const el = cupEl(i); if (!el) return;
   const r = el.getBoundingClientRect();
@@ -2747,7 +2757,7 @@ function render(anim = {}) {
   const s = level.stats;
   const best = idx >= 0 ? Save.get().best[level.id] : 0;
   const grade = idx >= 0 ? gradeOf(level) : null;
-  $('meta').innerHTML = (grade ? `<span class="grade ${grade}">${GRADE_ICON[grade]} ${GRADE_NAME[grade]}</span>` : '') + `${level.note}` + (level.daily ? `<br>Moves <b>${moves}</b> · fewest possible <b>${s.optimal}</b>` : showStats() ? `<br>Moves <b>${moves}</b>${best ? ` · best <b>${best}</b>` : ''} · ★★★ in <b>${s.optimal}</b>` : '') +
+  $('meta').innerHTML = (grade ? `<span class="grade ${grade}" aria-label="${GRADE_NAME[grade]} level${Save.get().stars[level.id] ? '' : `, first clear pays ${BobaBadges.BONUS[grade]} extra coins`}">${GRADE_ICON[grade]} ${GRADE_NAME[grade]}${Save.get().stars[level.id] ? '' : ` <small>+${BobaBadges.BONUS[grade]} 🪙</small>`}</span>` : '') + `${level.note}` + (level.daily ? `<br>Moves <b>${moves}</b> · fewest possible <b>${s.optimal}</b>` : showStats() ? `<br>Moves <b>${moves}</b>${best ? ` · best <b>${best}</b>` : ''} · ★★★ in <b>${s.optimal}</b>` : '') +
     (isDev() ? ` · ${level.tier} · casual stuck ${s.casualStuckPct ?? '?'}% (random ${s.randomPlayStuckPct}%)${s.branching != null ? ' · branching ' + s.branching : ''}` : '');
 
   // progress bar (+ sparkle when it grows)
@@ -2785,7 +2795,16 @@ function render(anim = {}) {
     if (c.length) cup.style.setProperty('--glow', FLAVORS[c[c.length - 1]].color);
     fillCup(cup, c, state.caps[i], fogHidden ? fogHidden[i] : 0);
     cup.insertAdjacentHTML('beforeend', '<span class="face"><i></i><i></i><b></b></span>');
-    if (locked) { cup.classList.add('locked'); cup.insertAdjacentHTML('beforeend', `<span class="lockbadge">🔒<b>${state.lock[i] - prog}</b></span>`); }
+    if (locked) {
+      const left = state.lock[i] - prog;
+      cup.classList.add('locked'); cup.insertAdjacentHTML('beforeend', `<span class="lockbadge">🔒<b>${left}</b></span>`);
+      if (shownLock[i] > left && !REDUCE) { // a finished cup counts the vault down: tick the number
+        const b = cup.querySelector('.lockbadge b');
+        b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7)', background: '#fff3c4', color: '#7a5200', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
+        cup.querySelector('.lockbadge').animate([{ transform: 'translateX(-50%) rotate(0)' }, { transform: 'translateX(-50%) rotate(-14deg)' }, { transform: 'translateX(-50%) rotate(10deg)' }, { transform: 'translateX(-50%) rotate(0)' }], { duration: 420, delay: 80 });
+      }
+      shownLock[i] = left;
+    } else delete shownLock[i];
     if (uses >= 0) {
       const total = Math.max(uses, (i < level.cups.length && level.uses ? level.uses[i] : uses) || uses);
       cup.classList.add(uses === 0 ? 'spent' : 'cracked');
@@ -2817,7 +2836,12 @@ function render(anim = {}) {
     if (uses > 0) { // pours left, as pips under the cup
       const total = Math.max(uses, (i < level.cups.length && level.uses ? level.uses[i] : uses) || uses);
       slot.insertAdjacentHTML('beforeend', `<div class="pips" aria-hidden="true">${Array.from({ length: Math.min(total, 8) }, (_, k) => `<i class="${k < uses ? 'on' : ''}"></i>`).join('')}</div>`);
+      if (shownUses[i] > uses && !REDUCE) { // the pour just used up a pip: let it go out with a blink
+        const pip = slot.querySelectorAll('.pips i')[uses];
+        if (pip) pip.animate([{ background: '#ffffff', boxShadow: '0 0 10px #bfe9ff', transform: 'scale(1.8)' }, { transform: 'scale(.6)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' });
+      }
     }
+    if (uses >= 0) shownUses[i] = uses; else delete shownUses[i];
     slot.appendChild(cup);
     if (done) {
       const lid = document.createElement('div');
@@ -2851,6 +2875,8 @@ function render(anim = {}) {
   // gently suggest the vial when the player has no useful moves left
   const stuck = !Boba.isWon(state) && !Boba.legalMoves(state).length;
   $('vial').classList.toggle('nudge', stuck && vialsUsed < sizes.length);
+  $('undo').classList.toggle('nudge', stuck && vialsUsed >= sizes.length && history.length > 0); // out of vials: undo is the way on
+  $('restart').classList.toggle('nudge', stuck && vialsUsed >= sizes.length && !history.length);
   if (stuck && !wasStuck) { track('stuck', { id: level.id, moves }); setTimeout(() => tutorial('stuck'), 500); }
   wasStuck = stuck;
   balanceRows(); // last, once everything that takes space (legend, tray) is in place
@@ -2974,6 +3000,7 @@ function animateIn(cup, a) {
 // ------------------------------------------------------------------------------------------
 function tap(target) {
   if (busy || $('win').classList.contains('show')) return;
+  if (!$('coach').hidden && level.tutorial !== 'basics' && !level.endless) hideCoach(); // read it, now play: tips never sit over the cups
   hintCups = [];
   if (typeof target === 'string') { if (sel !== null) tryMove([sel, target]); return; }
   if (state.caps[target] === 0) return;
@@ -2981,15 +3008,39 @@ function tap(target) {
     if (isDone(state, target)) return nudgeDone(target);           // finished: stays put (no clipping lid)
     if (!Boba.usable(state, target)) return refuse(target);
   }
+  if (sel === null && state.kind[target] === 'oneway' && state.cups[target].length) { shakeCup(cupEl(target)); A.invalid(); explainRefusal(target, target); return; } // it never pours out
   if (sel === null) { if (state.cups[target].length) select(target); return; }
   if (sel === target) { deselect(); return; }
   if (!tryMove([sel, target])) {
     if (!Boba.usable(state, target)) { const prev = sel; deselect(true); refuse(target); return; }
     shakeCup(cupEl(target));
     A.invalid();
+    explainRefusal(sel, target);
     const prev = sel; deselect(true);
-    if (state.cups[target].length && target !== prev) setTimeout(() => select(target), 60);
+    if (state.cups[target].length && target !== prev && state.kind[target] !== 'oneway') setTimeout(() => select(target), 60); // a one-way jar never gets picked up
   }
+}
+
+// Why a pour didn't happen, in a bubble over the cup, for the rules that aren't plain to see.
+// (Not for a simple colour mismatch: the shake says that.) It explains the rule, never the outcome.
+function explainRefusal(i, j) {
+  const src = state.cups[i], dst = state.cups[j], top = src[src.length - 1];
+  let why = '', at = j;
+  if (state.kind[i] === 'oneway') { why = 'One-way jar: nothing pours out'; at = i; }
+  else if (dst.length >= state.caps[j]) why = 'Full!';
+  else if ((state.kind[i] === 'pairs' || state.kind[j] === 'pairs') && Boba.accepts(dst, top, state.caps[j])) {
+    const fat = state.kind[i] === 'pairs' ? i : j;
+    why = state.caps[j] - dst.length < 2 ? 'Fat jar: needs room for 2 layers' : 'Fat jar: pours 2 matching layers at a time';
+    at = fat;
+  }
+  if (why) bubbleAt(at, why);
+}
+function bubbleAt(i, why) { // one refusal bubble at a time
+  const slot = cupEl(i)?.parentElement;
+  if (!slot) return;
+  document.querySelectorAll('#board .say').forEach((b) => b.remove());
+  say(slot, why);
+  announce(why);
 }
 
 function nudgeDone(i) {
@@ -2999,8 +3050,10 @@ function nudgeDone(i) {
 }
 function refuse(i) {
   shakeCup(cupEl(i)); A.invalid();
-  if (lockedNow.has(i)) { const n = state.lock[i] - Boba.progress(state); toast(state.mode === 'orders' ? `Locked: serve ${n} more customer${n > 1 ? 's' : ''} to open it` : `Locked: finish ${n} more cup${n > 1 ? 's' : ''} to open it`); }
-  else if (state.uses[i] === 0) toast('This cracked cup is spent: it can\'t be poured in or out any more');
+  let why = '';
+  if (lockedNow.has(i)) { const n = state.lock[i] - Boba.progress(state); why = state.mode === 'orders' ? `Locked: serve ${n} more customer${n > 1 ? 's' : ''}` : `Locked: finish ${n} more cup${n > 1 ? 's' : ''}`; }
+  else if (state.uses[i] === 0) why = 'Spent: no pours left';
+  if (why) bubbleAt(i, why);
 }
 
 function select(i) {
@@ -4141,7 +4194,7 @@ function renderLevels() {
       total += st; if (st) solved++;
       const b = document.createElement('button');
       const locked = i > open, row = Math.floor(i / 5), col = row % 2 ? 4 - (i % 5) : i % 5;
-      b.className = 'lvl' + (l.mode === 'orders' ? ' counter' : '') + (i === open && !st ? ' current' : '') + (locked ? ' locked' : '') + (st ? ' done' : '');
+      b.className = 'lvl' + (l.mode === 'orders' ? ' serve' : '') + (i === open && !st ? ' current' : '') + (locked ? ' locked' : '') + (st ? ' done' : '');
       b.disabled = locked;
       b.style.gridRow = row + 1; b.style.gridColumn = col + 1;
       if (i < LEVELS.length - 1) b.dataset.to = i % 5 === 4 ? 'd' : row % 2 ? 'l' : 'r';
@@ -4311,33 +4364,34 @@ function showCoach(target, text, { hand = true, below = false } = {}) {
   const coach = $('coach'), bubble = coach.querySelector('.bubble'), h = coach.querySelector('.hand');
   coach.hidden = false; bubble.textContent = text; h.hidden = !hand || !target;
   const W = innerWidth, H = innerHeight;
-  if (!target) { // free-floating tip near the top of the board
-    const br = $('board').getBoundingClientRect();
-    bubble.style.left = Math.max(16, W / 2 - 140) + 'px'; bubble.style.top = Math.max(80, br.top - 10) + 'px';
-    return;
-  }
-  const r = target.getBoundingClientRect();
-  h.style.left = r.left + r.width / 2 + 'px'; h.style.top = r.bottom - 10 + 'px';
   bubble.style.visibility = 'hidden'; bubble.style.left = '0px'; bubble.style.top = '0px';
   const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
-  const left = Math.min(W - bw - 16, Math.max(16, r.left + r.width / 2 - bw / 2));
-  // Try above the cup, then below it, then below / above the whole board, and take the first
-  // spot that stays on screen and doesn't cover another cup (the bubble used to hide one on level 1).
-  const cx = r.left + r.width / 2;
-  const blocks = [...document.querySelectorAll('#board .cup, .tray button')].filter((el) => el.offsetParent)
+  const r = target ? target.getBoundingClientRect() : null;
+  if (r) { h.style.left = r.left + r.width / 2 + 'px'; h.style.top = r.bottom - 10 + 'px'; }
+  // Find a spot that stays on screen and covers no cup, button, customer or label: above the target,
+  // then below it, at the centre, then the left or right edge. Free tips scan down from the header.
+  const cx = r ? r.left + r.width / 2 : W / 2;
+  const blocks = [...document.querySelectorAll('#board .cup, #board .vialtag, #board .pips, .tray button, #counter .order, #counter .cust')].filter((el) => el.offsetParent)
     .map((el) => el.getBoundingClientRect())
-    .concat(hand && target ? [{ left: cx - 20, right: cx + 24, top: r.bottom - 10, bottom: r.bottom + 32 }] : []);
+    .concat(hand && r ? [{ left: cx - 20, right: cx + 24, top: r.bottom - 10, bottom: r.bottom + 32 }] : []);
   const hb = document.querySelector('header').getBoundingClientRect().bottom;
-  const clear = (y) => y >= Math.max(44, hb + 4) && y + bh <= H - 10 &&
-    !blocks.some((c) => c.right > left && c.left < left + bw && c.bottom > y && c.top < y + bh);
-  const spots = [];
-  if (!below) spots.push(r.top - bh - 18, r.top - bh - 6); // the tight spot may cover the level's one-line hint, which says the same
-  for (let y = r.bottom + 4; y + bh <= H - 10; y += 6) spots.push(y);
-  if (below) spots.push(r.top - bh - 18);
-  let top = spots.find(clear);
-  if (top === undefined) { top = below || r.top - bh - 18 < 70 ? r.bottom + 56 : r.top - bh - 18; top = Math.min(top, H - bh - 10); }
-  bubble.style.left = left + 'px';
-  bubble.style.top = top + 'px'; bubble.style.visibility = '';
+  const lefts = [...new Set([cx - bw / 2, 16, W - bw - 16].map((x) => Math.round(Math.min(W - bw - 16, Math.max(16, x)))))];
+  const clear = (x, y) => y >= Math.max(44, hb + 4) && y + bh <= H - 10 &&
+    !blocks.some((c) => c.right > x && c.left < x + bw && c.bottom > y && c.top < y + bh);
+  const tops = [];
+  if (r) {
+    if (!below) tops.push(r.top - bh - 18, r.top - bh - 6); // the tight spot may cover the level's one-line hint, which says the same
+    for (let y = r.bottom + 4; y + bh <= H - 10; y += 6) tops.push(y);
+    for (let y = r.top - bh - 24; y >= hb + 4; y -= 6) tops.push(y);
+  } else for (let y = hb + 4; y + bh <= H - 10; y += 6) tops.push(y);
+  let spot = null;
+  for (const y of tops) { const x = lefts.find((x) => clear(x, y)); if (x !== undefined) { spot = [x, y]; break; } }
+  if (!spot) { // nowhere free: the side above or below the target with more room, overlapping as little as possible
+    const y = !r ? Math.max(80, $('board').getBoundingClientRect().top - 10) : below || r.top - bh - 18 < 70 ? r.bottom + 56 : r.top - bh - 18;
+    spot = [lefts[0], Math.min(y, H - bh - 10)];
+  }
+  bubble.style.left = spot[0] + 'px';
+  bubble.style.top = spot[1] + 'px'; bubble.style.visibility = '';
 }
 const seen = (k) => !!Save.get().tutorials[k];
 const markSeen = (k) => { Save.get().tutorials[k] = true; Save.write(); track('tutorial_done', { step: k }); };
