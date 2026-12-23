@@ -155,15 +155,17 @@ function openTake() {
   $('tkC').replaceChildren(...o.cards.map((k, i) => { const b = el('button', 'pick t' + (unit ? 0 : Run.CHARMS[k].tier)), box = el('div', 'art');
     if (unit) { const d = U[k], rank = r.hand.includes(k) ? r.ranks[0][k] : 0; box.append(pic(Art.sprite(k, 0, 0), Art.SIZE[k][0] > 38 ? 1.67 : 2)); b.append(box, el('b', '', d.name), el('span', '', rank ? 'Raise its rank: 40% more health and 30% more damage.' : d.blurb), rank ? el('small', 'up', `Rank ${rank} to ${rank + 1}`) : el('small', d.tide, TIDE_WORD[d.tide]), el('span', 'cost', Sim.cost(s, k, 0))); }
     else { const c = Run.CHARMS[k], n = Q.has(s, 0, k), j = joins(k); box.append(charmPic(k)); b.append(box, el('b', '', charmName(k, true)), el('span', '', charmText(k, true)), j ? el('small', 'join', j) : el('small', 'tier', n ? `You have ${n}` : Run.TIERS[c.tier])); }
-    b.onclick = () => { Sound.boot(); Sound.play('grow'); Q.choose(s, i); s.ev.length = 0; keepRun(); runScene(); }; return b; }));
+    b.onclick = () => { Sound.boot(); Sound.play('grow'); joined(() => Q.choose(s, i)); s.ev.length = 0; if (mid) View.events({ ...s, ev: [{ k: 'chosen' }] }); keepRun(); runScene(); }; return b; }));
   $('tkR').textContent = r.rerolls ? `Swap these (${r.rerolls} left)` : 'No swaps left'; $('tkR').disabled = !r.rerolls; $('tkR').onclick = () => { if (Q.reroll(s)) { Sound.play('tap'); keepRun(); openTake(); } };
   const no = Q.canSkip(s); $('tkB').classList.toggle('one', !no); $('tkS').hidden = !no; $('tkS').replaceChildren('No thanks, +' + Q.PAY.skip + ' ', dollar()); $('tkS').onclick = () => { if (!Q.skip(s)) return; Sound.play('pick'); keepRun(); runScene(); }; show('take');
 }
+/* Two charms that have just joined up deserve a cheer. */
+function joined(f) { const old = Q.fusions(s.run.mods[0]), ok = f(), id = Q.fusions(s.run.mods[0]).find(k => !old.includes(k)); if (id) { const c = fuseOf(id, true); cheer(`${c.name}!`, `${c.parts.map(k => charmName(k, true)).join(' + ')}. ${c.text}`, 'join'); } return ok; }
 const dollar = () => pic(Art.bit('dollar'), 1.67), purse = (e, n) => e.replaceChildren(dollar(), String(n));
 /* The stall: buy creatures, a charm or a patch-up with sand dollars, or let a card go. */
 let letGo = null;
 function openStall() {
-  const r = s.run, act = f => () => { if (!f()) return; Sound.play('grow'); keepRun(); openStall(); };
+  const r = s.run, act = f => () => { if (!joined(f)) return; Sound.play('grow'); keepRun(); openStall(); };
   $('stP').replaceChildren('You have ', dollar(), el('b', '', r.cash), ' to spend.');
   $('stC').replaceChildren(...r.stock.map((c, i) => { const unit = c.kind === 'unit', mend = c.kind === 'mend', rank = unit && r.hand.includes(c.id) ? r.ranks[0][c.id] : 0, b = el('button', 'ware' + (c.sold ? ' sold' : '')), box = el('div', 'art'), t = el('div'), d = unit ? U[c.id] : mend ? { name: 'Patch-up', text: 'Mends a third of your castle.' } : { name: charmName(c.id, true), text: charmText(c.id, true) }, join = c.kind === 'charm' && joins(c.id), tag = el('span', 'price');
     box.append(unit ? facePic(c.id, Art.SIZE[c.id][0] > 38 ? 1 : 1.34, 0) : mend ? pic(Art.icon('castle'), 2) : charmPic(c.id)); t.append(el('b', '', d.name), el('span', '', c.sold ? 'Sold' : rank ? `Rank ${rank} to ${rank + 1}` : join || (unit ? d.blurb : d.text))); purse(tag, c.price); b.append(box, t, tag); b.disabled = !Q.canBuy(s, i); b.onclick = act(() => Q.buy(s, i)); return b; }));
@@ -179,7 +181,7 @@ function openVs() {
   foeCard($('vsF'), f.face, f.name, f.boss ? 'Boss' : 'Bot', f.boss ? `Watch for the ${Sim.BOSS[f.boss].name}. ${Q.tipOf(f)}` : f.bottle ? `${f.bottle.own ? 'Your own castle from an earlier run' : f.bottle.friend ? 'Your friend\'s castle' : 'A castle in a bottle'}. It beat ${levelsWord(f.bottle.levels)}. A bot plays it.` : `${f.style}. ${Q.tipOf(f)}`);
   if (f.bottle) $('vsF').firstChild.append(pic(Art.prop('bottle'), 1.67));
   $('vsH').replaceChildren(...f.hand.map(k => { const e = el('div'); e.append(pic(Art.sprite(k, 1, 0, true), Art.SIZE[k][0] > 38 ? 1 : 1.34), pips(f.ranks[k])); e.title = U[k].name; return e; }));
-  $('vsC').replaceChildren(...charmRows(f.mods)); $('vsC').classList.toggle('short', n > 3); $('vsC').hidden = !n; $('vsW').textContent = [s.run.guide && s.run.level === 1 ? 'Knock their castle down to win.' : '', t ? `${t.name}: ${t.text[0].toLowerCase()}${t.text.slice(1)}` : '', s.run.heat ? `Mutation ${s.run.heat}.` : ''].filter(Boolean).join(' '); $('vsW').hidden = !$('vsW').textContent; $('vsB').hidden = f.grit < 1.02; $('vsB').textContent = `Their creatures: +${Math.round(f.grit * 100 - 100)}% health and damage.`;
+  $('vsC').replaceChildren(...charmRows(f.mods)); $('vsC').classList.toggle('short', n > (s.run.rivals.length > 1 ? 1 : 3)); $('vsC').hidden = !n; $('vsW').textContent = [s.run.guide && s.run.level === 1 ? 'Knock their castle down to win.' : '', t ? `${t.name}: ${t.text[0].toLowerCase()}${t.text.slice(1)}` : '', s.run.heat ? `Mutation ${s.run.heat}.` : ''].filter(Boolean).join(' '); $('vsW').hidden = !$('vsW').textContent; $('vsB').hidden = f.grit < 1.02; $('vsB').textContent = `Their creatures: +${Math.round(f.grit * 100 - 100)}% health and damage.`;
   $('vsY').querySelector('i').style.width = p.hp / p.max * 100 + '%'; $('vsY').querySelector('b').textContent = `${Math.ceil(p.hp)}/${p.max}`; show('vs');
 }
 function chest() { if (mode !== 'play' || paused) return; if (!Q.canChest(s)) { nope($('growB')); return; } Sound.play('tap'); done('chest'); Q.chest(s); runScene(); keepRun(); }
@@ -202,7 +204,7 @@ function unlock() { const r = s.run; if (!r.foe.boss || (r.heat || 0) !== open |
 function runOver() {
   const won = s.over.winner === 0, here = s; mode = 'over'; Sound.play(won ? 'win' : 'lose'); Sound.mood({ play: false, king: false });
   track(won ? 'run_level_won' : 'run_over', { mutation: s.run.heat || 0, level: s.run.level, captain: s.run.captain, cards: s.run.hand.length, _value: s.run.level });
-  if (won) { mode = 'play'; keepRun(); mode = 'over'; say(unlock() || `Level ${s.run.level} is yours!`, 2); setTimeout(() => { if (s !== here || mode !== 'over') return; mode = 'play'; Q.advance(s, sea()); posted(); foe = null; View.reset(); runScene(); keepRun(); }, 1900); return; }
+  if (won) { mode = 'play'; keepRun(); mode = 'over'; cheer(s.run.foe.boss ? `${s.run.foe.name} is beaten!` : `Level ${s.run.level} is yours!`, unlock(), 'won'); setTimeout(() => { if (s !== here || mode !== 'over') return; mode = 'play'; Q.advance(s, sea()); posted(); foe = null; View.reset(); runScene(); keepRun(); }, 1900); return; }
   const had = stage(); dropRun(); const run = runCard(), place = record(run), news = NEWS[stage() > had ? stage() : 0], f = s.run.foe, sent = run.levels ? Board.post(run) : Promise.resolve('no');
   setTimeout(() => { if (s !== here || mode !== 'over') return;
     $('ovT').textContent = `You beat ${levelsWord(run.levels)}`; $('ovP').textContent = `${f.name} washed your castle away on level ${s.run.level}${s.run.heat ? `, mutation ${s.run.heat}` : ''}. ${advice()}${place === 0 && run.levels ? ' That is your best run yet.' : ''}`;
@@ -258,8 +260,14 @@ function buildHand() {
     const type = p.hand[i];
     if (!type) { const b = el('button', 'card empty'); b.append(el('small', '', s.run ? 'Empty' : Sim.GROW[i - 2].name)); b.disabled = true; return b; }
     const b = el('button', 'card'), d = U[type]; b.append(el('em'), spritePic(type), el('b', '', SHORT[type] || d.name), el('span', 'cost', Sim.cost(s, type, 0))); if (s.run && s.run.ranks[0][type] > 1) b.append(pips(s.run.ranks[0][type]));
-    b.setAttribute('aria-label', `Send ${d.name}, ${Sim.cost(s, type)} shells. ${d.blurb} ${TIDE_WORD[d.tide]}.`); b.onclick = () => order(type, b); cards.push([type, b]); return b;
+    b.setAttribute('aria-label', `Send ${d.name}, ${Sim.cost(s, type)} shells. ${d.blurb} ${TIDE_WORD[d.tide]}.`); b.onclick = () => { if (b.held) { b.held = false; return; } order(type, b); }; hold(b, type); cards.push([type, b]); return b;
   }));
+}
+/* Holding a card tells what the creature does, without sending it. */
+function hold(b, type) {
+  let t = 0; const d = U[type], stop = () => clearTimeout(t);
+  b.onpointerdown = () => { b.held = false; stop(); t = setTimeout(() => { b.held = true; done('hold'); say(`${d.name}: ${d.blurb} ${TIDE_WORD[d.tide]}.`, 4.5); }, 380); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.oncontextmenu = e => e.preventDefault();
 }
 function nope(b) { Sound.play('no'); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); }
 function order(type, b) {
@@ -289,6 +297,11 @@ function openGrow() {
 }
 
 /* ---------- words on the beach ---------- */
+/* Big moments get a ribbon across the beach: a level begins or is won, a boss, two charms joining. */
+let cheerT = 0;
+function cheer(title, sub, kind) { const b = $('banner'); clearTimeout(cheerT); b.replaceChildren(el('b', '', title), ...(sub ? [el('span', '', sub)] : [])); b.className = kind || ''; b.hidden = true; void b.offsetWidth; b.hidden = false; cheerT = setTimeout(() => { b.hidden = true; }, sub && sub.length > 40 ? 3000 : 1600); }
+/* Plays a one-off CSS animation again. */
+function bump(e, cls) { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); }
 function say(text, secs) { const b = $('bubble'); b.textContent = text; b.classList.add('on'); bubbleT = secs || 3.2; }
 function hint(id, text) { if (seen[id] || mode !== 'play') return; seen[id] = 1; store.set('hints', seen); say(text, 6); }
 /* Things to do, taught where they are: the arrow points at the button until it is used, or the step has shown three times. */
@@ -315,6 +328,7 @@ function hints() {
   if (t.phase === 'low' && t.left < 9) hint('tide', s.rules.rip ? 'The arrows show which way the current will drag small creatures.' : 'High tide soon! Small creatures between the dashed lines get dragged home.');
   else if (t.phase === 'low' && t.n > 0 && s.loot.length > 5) hint('loot', 'The tide left shells. Your creatures pick them up as they walk.');
   else if (Sim.isKing(s) && t.left < 14) hint('king', 'King tide! It batters both castles.');
+  else if (s.t > 40 && s.run && s.run.level > 1) hint('hold', 'Hold a card to see what that creature does.');
   else if (seen['use ' + id] && pow.hint && s.t > 25) hint('aim ' + id, pow.hint);
 }
 function react() {
@@ -326,7 +340,7 @@ function react() {
     else if (e.k === 'grow') { Sound.play('grow'); if (e.side) say(`${rival.name} grew a ${Sim.GROW[s.sides[1].tier - 1].name}. ${U[e.type].name} joins their side.`, 3.5); Sound.mood({ level: Math.max(s.sides[0].tier, s.sides[1].tier) }); }
     else if (e.k === 'rise') { Sound.play(e.king ? 'king' : 'rise'); if (e.king) Sound.mood({ king: true }); }
     else if (e.k === 'hit') Sound.play(e.type === 'squirt' || e.type === 'jet' ? 'drop' : 'hit');
-    else if (e.k === 'pick') { if (!e.side) Sound.play('pick'); }
+    else if (e.k === 'pick') { if (!e.side) { Sound.play('pick'); bump($('purse'), 'bump'); } }
     else if (['boom', 'wall', 'die', 'swept', 'gull', 'heal', 'crack', 'snatch', 'zap'].includes(e.k)) Sound.play(e.k);
     else if (e.k === 'chosen1') { Sound.play('grow'); if (!e.side) say('The chosen one! Keep it close to the fight and it grows.', 3); }
     else if (e.k === 'bigger') Sound.play('heal'); else if (e.k === 'house') Sound.play('pick');
@@ -342,15 +356,16 @@ let beckon = 0;
 const txt = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
 function hud() {
   if (mode === 'title') return;
-  for (const i of [0, 1]) { const p = s.sides[i]; $('hp' + i).style.width = Math.max(0, p.hp / p.max * 100) + '%'; txt('hn' + i, String(Math.ceil(p.hp))); }
+  for (const i of [0, 1]) { const p = s.sides[i]; const w = Math.max(0, p.hp / p.max * 100) + '%'; $('hp' + i).style.width = w; $('hp' + i).previousElementSibling.style.width = w; txt('hn' + i, String(Math.ceil(p.hp))); }
+  $('stage').classList.toggle('low', mode === 'play' && !s.over && s.sides[0].hp < s.sides[0].max * 0.3);
   const t = s.tide, king = Sim.isKing(s), T = Sim.TIDE;
   txt('tideN', t.phase === 'low' ? String(Math.ceil(t.left)) : t.phase === 'ebb' ? 'Ebb' : 'High'); txt('tideL', king ? 'King tide' : 'Tide');
   $('tide').classList.toggle('warn', t.phase === 'rise' || t.phase === 'hold' || (t.phase === 'low' && t.left < T.warn)); $('tide').classList.toggle('king', king);
   $('tideF').style.height = (t.phase === 'low' ? Math.max(0, 100 * (1 - t.left / s.rules.low)) : 100) + '%';
   const n = Sim.count(s, 0); $('crowd').hidden = n < Sim.CAP - 4; $('crowd').classList.toggle('full', n >= Sim.CAP); txt('crowd', `${n}/${Sim.CAP}`);
   const p = s.sides[0]; txt('shells', String(Math.floor(p.shells))); txt('rate', '+' + (s.run ? Q.income(s, 0) : Sim.INCOME.base + Sim.INCOME.tier * p.tier).toFixed(1) + '/s');
-  const state = (b, type) => { const d = U[type], cd = Math.max(0, p.cds[type] || 0); b.classList.toggle('poor', p.shells < Sim.cost(s, type, 0) || (type === 'breakwater' && Sim.whyNot(s, 0, type) === 'empty')); b.querySelector('em').style.height = Math.min(100, cd / d.cd * 100) + '%'; };
-  const rest = Sim.rest(s, 0), owe = Math.max(0, p.bucket || 0), spare = Sim.spare(s, 0), pail = Math.max(0, owe - spare) / rest; $('pailB').classList.toggle('ready', !pail); $('pailB').classList.toggle('two', spare > 0 && !owe); if (!pail && --beckon < 0) { beckon = 12; const a = mode === 'play' && !paused && !Sim.noPower(s, 0, Sim.MID) && Sim.aim(s, 0); $('pailB').classList.toggle('go', !!a && a.n > 1); } $('pailB').firstChild.style.height = Math.min(100, pail * 100) + '%';
+  const state = (b, type) => { const d = U[type], cd = Math.max(0, p.cds[type] || 0), poor = p.shells < Sim.cost(s, type, 0) || (type === 'breakwater' && Sim.whyNot(s, 0, type) === 'empty'), up = !poor && !cd; if (up && b.up === false) bump(b, 'up'); b.up = up; b.classList.toggle('poor', poor); b.querySelector('em').style.height = Math.min(100, cd / d.cd * 100) + '%'; };
+  const rest = Sim.rest(s, 0), owe = Math.max(0, p.bucket || 0), spare = Sim.spare(s, 0), pail = Math.max(0, owe - spare) / rest; $('pailB').classList.toggle('ready', !pail); $('pailB').classList.toggle('twice', spare > 0 && !owe); if (!pail && --beckon < 0) { beckon = 12; const a = mode === 'play' && !paused && !Sim.noPower(s, 0, Sim.MID) && Sim.aim(s, 0); $('pailB').classList.toggle('go', !!a && a.n > 1); } $('pailB').firstChild.style.height = Math.min(100, pail * 100) + '%';
   for (const [type, b] of cards) state(b, type); state($('wallB'), 'breakwater');
   const gb = $('growB'); txt('grW', s.run ? 'Once a level' : 'Grow castle');
   if (s.run) { const c = Q.chestCost(s), used = !!s.run.chest; gb.classList.toggle('ready', Q.canChest(s)); txt('grN', used ? 'Charm bought' : 'Buy a charm'); txt('grK', used ? '' : String(c)); $('grK').hidden = used; $('grF').style.width = used ? '100%' : Math.min(100, p.shells / c * 100) + '%'; return; }
@@ -379,7 +394,7 @@ $('botSend').onclick = tapped(() => copyText($('botT'), $('botSend'), bottleText
 $('botAsk').onclick = tapped(() => { $('botT').hidden = true; $('botF').hidden = !$('botF').hidden; if (!$('botF').hidden) $('botI').focus(); });
 $('botF').onsubmit = e => { e.preventDefault(); const b = Run.unpack($('botI').value); if (!b) { Sound.play('no'); $('botP').textContent = 'No bottle in that text. Copy the whole message and try again.'; return; } $('botI').value = ''; const code = Run.pack(b); if (!mail.some(m => Run.pack(m) === code)) mail = [b, ...mail].slice(0, 12); store.set('mail', mail); Sound.play('pick'); drawBottles(); };
 $('runNew').onclick = tapped(() => { openRun(!anew); $('runM').scrollTop = $('runS').scrollTop = 0; });
-$('vsGo').onclick = tapped(() => { Q.ready(s); foe = Sim.brain(s.run.foe); runScene(); keepRun(); if (!s.run.guide || s.run.level > 1) say(`Level ${s.run.level}: ${s.run.foe.name}`, 2.5); });
+$('vsGo').onclick = tapped(() => { Q.ready(s); foe = Sim.brain(s.run.foe); runScene(); keepRun(); cheer(`Level ${s.run.level}`, s.run.foe.boss ? `Boss: ${s.run.foe.name}` : s.run.foe.name, s.run.foe.boss ? 'boss' : ''); });
 $('pailB').onclick = () => { if (mode === 'play' && !paused) autoToss(); };
 $('sea').addEventListener('pointerdown', e => { if (!Run.POWERS[Sim.powerOf(s, 0)].aim) return; const q = View.at(e.clientX, e.clientY); toss(q.x, q.y); });
 $('growB').onclick = openGrow; $('wallB').onclick = () => order('breakwater', $('wallB'));

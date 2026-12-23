@@ -463,7 +463,7 @@ function step(s) {
         s.sides[u.side].stats.lost++;
         dropLoot(s, u.x, u.y, Math.max(2, Math.round(UNITS[u.type].cost * 0.12)));
       }
-      s.ev.push({ k: 'die', x: u.x, y: u.y, type: u.type, side: u.side });
+      s.ev.push({ k: 'die', x: u.x, y: u.y, type: u.type, side: u.side, big: u.big });
     }
   }
   s.units = s.units.filter(u => u.hp > 0);
