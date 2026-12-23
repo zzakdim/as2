@@ -5,8 +5,9 @@
 //   POST /friends?step=3     -> { code, table, step } new friend table with an invite code
 //   GET  /friends/<code>     -> { table, step }       look up a friend table
 //   GET  /table/<id>?step=3[&code=ABCDE] -> WebSocket into that table
-// Client messages: { t:'hello', token, name, color, history }, { t:'act', a }, { t:'start' } (friend host).
-// Server messages: { t:'lobby', players, code, host, step } { t:'view', v, ev } { t:'error' } { t:'full' }.
+// Client messages: { t:'hello', token, name, color, history }, { t:'act', a } (a.type 'rematch' after a set-length match),
+//   { t:'start' } and { t:'opts', o:{ timer, bots, rounds } } (friend host, in the lobby), { t:'emote', e } (0-5).
+// Server messages: { t:'lobby', players, code, host, step, opts } { t:'view', v, ev } { t:'emote', seat, e } { t:'error' } { t:'full' }.
 import { TableHub } from './hub.js';
 
 const cors = { 'access-control-allow-origin': '*' };
@@ -34,7 +35,8 @@ export default {
 const SITE_FILES = {
   '/': ['play.html', 'text/html; charset=utf-8'], '/index.html': ['play.html', 'text/html; charset=utf-8'],
   '/engine.js': ['engine.js', 'text/javascript; charset=utf-8'], '/bots.js': ['bots.js', 'text/javascript; charset=utf-8'],
-  '/room.js': ['room.js', 'text/javascript; charset=utf-8'], '/tiles.js': ['tiles.js', 'text/javascript; charset=utf-8'],
+  '/room.js': ['room.js', 'text/javascript; charset=utf-8'], '/meta.js': ['meta.js', 'text/javascript; charset=utf-8'],
+  '/lessons.js': ['lessons.js', 'text/javascript; charset=utf-8'], '/tiles.js': ['tiles.js', 'text/javascript; charset=utf-8'],
   '/native.js': ['native.js', 'text/javascript; charset=utf-8'], '/home-analytics.js': ['home-analytics.js', 'text/javascript; charset=utf-8'],
   '/i18n.js': ['i18n.js', 'text/javascript; charset=utf-8'],
   ...Object.fromEntries(['zh-Hant', 'zh-Hans', 'ja', 'ko', 'es', 'pt', 'de', 'fr', 'id'].map((c) => ['/lang/' + c + '.js', ['lang/' + c + '.js', 'text/javascript; charset=utf-8']])),

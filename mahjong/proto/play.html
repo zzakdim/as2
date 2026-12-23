@@ -364,6 +364,17 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .fcode b { font-family: var(--display); font-size: 34px; letter-spacing: 4px; color: var(--gold); }
 .fwait { margin-top: 4px; font-weight: 700; opacity: .9; }
 .frow { display: flex; gap: 12px; margin-top: 18px; }
+.fopts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.fopts button { font: inherit; font-weight: 800; font-size: 14px; color: #fff; background: rgba(0,0,0,.28); border: 2px solid rgba(255,255,255,.35); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.fopts button:disabled { cursor: default; opacity: .8; border-style: dashed; }
+.frow .big:disabled { opacity: .5; }
+.mtag { font-weight: 800; font-size: 13px; background: rgba(0,0,0,.28); border-radius: 999px; padding: 3px 10px; margin-left: 8px; white-space: nowrap; }
+.final { margin: 10px auto 4px; max-width: 360px; }
+.final h3 { margin: 0 0 6px; font-family: var(--display); font-size: 18px; }
+.final .frank { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; padding: 5px 10px; border-radius: 10px; font-weight: 700; }
+.final .frank:nth-child(2) { background: rgba(233,180,60,.22); }
+.final .frank.you { outline: 2px solid var(--gold); }
+.final .frank > span:nth-child(2) { text-align: left; }
 .ghost2 { background: rgba(0,0,0,.25); border-radius: 20px; padding: 8px 16px; font-weight: 800; font-size: 15px; }
 .reconnecting { position: fixed; top: calc(10px + var(--st)); left: 50%; transform: translateX(-50%); z-index: 40; background: var(--coral); color: #fff; font-weight: 800; padding: 7px 16px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
 .toast { position: fixed; bottom: calc(18px + var(--sb)); left: 50%; transform: translateX(-50%); z-index: 45; background: rgba(10,20,18,.92); color: var(--cream); font-weight: 800; padding: 10px 18px; border-radius: 16px; max-width: calc(var(--vw) * 90); text-align: center; }
@@ -480,6 +491,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
   <div class="friendbox" id="friendBox" hidden>
     <div class="fcode">Table code <b id="friendCode">·····</b> <button class="ghost2" id="friendCopy">Invite</button></div>
     <div class="fwait" id="friendWait"></div>
+    <div class="fopts" id="friendOpts"></div>
   </div>
   <div class="seats4" id="seats4"></div>
   <div class="frow"><button class="ghost2" id="friendLeave" hidden>Leave</button><button class="big" id="friendStart" hidden>Start</button></div>
@@ -489,6 +501,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
   <div class="tbar">
     <button class="round-btn" id="tableBack" aria-label="Leave table">‹</button>
     <span class="stepname" id="stepName"></span>
+    <span class="mtag" id="matchTag" hidden></span>
     <span class="spacer"></span>
     <button class="round-btn" id="emoteBtn" aria-label="Say something" hidden>💬</button>
     <button class="round-btn" id="rulesBtn" aria-label="Rules for this table" style="font-family:var(--display);font-weight:700">?</button>
@@ -1189,6 +1202,7 @@ function onlineTransport(step, target, cb) {
       const m = JSON.parse(e.data);
       if (m.t === 'lobby') cb.onLobby(m);
       else if (m.t === 'view') { if (!$('table').classList.contains('show')) show('table'); onView(m.v, m.ev && m.ev.type === 'rejoin' ? null : m.ev); }
+      else if (m.t === 'emote') Emote.show(m.seat, EMOTES[m.e]);
       else if (m.t === 'full') { closed = true; cb.onFail('full'); }
       else if (m.t === 'error') console.warn(m.error);
     };
@@ -1209,6 +1223,8 @@ function onlineTransport(step, target, cb) {
     start(fn) { onView = fn; connect(); },
     act(a) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'act', a })); },
     startFriends() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'start' })); },
+    setOpts(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'opts', o })); },
+    emote(e) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'emote', e })); },
     stop() { closed = true; document.removeEventListener('visibilitychange', vis); if (ws) { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'bye' })); ws.close(); } },
     drop() { if (ws) ws.close(); }, // tests: simulate a dropped connection
     knobs() { return null; },
@@ -1241,9 +1257,15 @@ function enterOnline(step, target, friendly) {
     onLobby(m) {
       drawSeats(m.players, friendly);
       if (friendly) {
+        const o = m.opts || { timer: 'normal', bots: true, rounds: 0 };
+        const wait4 = !o.bots && m.players.length < 4;
         $('friendCode').textContent = m.code;
         $('friendStart').hidden = !m.host;
-        $('friendWait').textContent = m.host ? 'Send the code to friends. Start when you\u2019re ready: bots take any open seats.' : 'Waiting for the host to start\u2026';
+        $('friendStart').disabled = wait4;
+        $('friendWait').textContent = !m.host ? 'Waiting for the host to start\u2026'
+          : wait4 ? 'Friends only: the table starts when four people are in.'
+          : o.bots ? 'Send the code to friends. Start when you\u2019re ready: bots take any open seats.' : 'Send the code to friends. Start when you\u2019re ready.';
+        friendOpts(o, m.host);
       }
     },
     onFail(why) {
@@ -1256,8 +1278,24 @@ function enterOnline(step, target, friendly) {
     },
   });
   Game.transport = t;
-  $('emoteBtn').hidden = true; $('emotes').hidden = true;
+  $('emoteBtn').hidden = false; $('emotes').hidden = true;
   t.start(onView);
+}
+// Host options for a friend table. The host taps a chip to cycle it; everyone else sees the choice.
+const FRIEND_OPTS = [
+  ['timer', ['relaxed', 'normal', 'quick'], (v) => ({ relaxed: '⏱ Relaxed timer', normal: '⏱ Normal timer', quick: '⏱ Quick timer' })[v]],
+  ['bots', [true, false], (v) => (v ? '🤖 Bots fill seats' : '👥 Friends only')],
+  ['rounds', [0, 4, 8, 16], (v) => (v ? `🏁 ${v} rounds` : '🔁 Open play')],
+];
+function friendOpts(o, host) {
+  const box = $('friendOpts');
+  box.innerHTML = FRIEND_OPTS.map(([k, , label]) => `<button data-k="${k}"${host ? '' : ' disabled'}>${label(o[k])}</button>`).join('');
+  if (!host) return;
+  box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    const [k, vals] = FRIEND_OPTS.find((x) => x[0] === b.dataset.k);
+    const next = vals[(vals.indexOf(o[k]) + 1) % vals.length];
+    if (Game.transport && Game.transport.setOpts) Game.transport.setOpts({ [k]: next });
+  }));
 }
 async function findOnline(step) {
   try {
@@ -1408,7 +1446,7 @@ function localTable(step) {
 const EMOTES = ['Nice hand! 👏', 'So close 😅', 'Tea break 🍵', 'Good game 🙂', 'Lucky! 🍀', 'Hmm… 🤔'];
 const Emote = {
   last: 0,
-  // only at solo tables: friends tables would need the server to pass them on
+  // the made-up reactions are for solo tables; online, real people send their own through the server
   ok() { return !!(Game.transport && !Game.transport.online); },
   show(p, text) {
     const v = Game.view; if (!v || !$('table').classList.contains('show')) return;
@@ -1423,6 +1461,7 @@ const Emote = {
   mine(text) {
     if (Date.now() - this.last < 3000) return;
     this.last = Date.now(); $('emotes').hidden = true;
+    if (Game.transport && Game.transport.online) { Game.transport.emote(EMOTES.indexOf(text)); Stats.track('emote', { i: EMOTES.indexOf(text), online: 1 }); return; }
     this.show(Game.view.you, text); Stats.track('emote', { i: EMOTES.indexOf(text) });
     // someone at the table answers about half the time
     if (Math.random() < 0.5) { const q = 1 + Math.floor(Math.random() * 3); const reply = text === EMOTES[3] ? EMOTES[3] : EMOTES[[0, 1, 3, 4][Math.floor(Math.random() * 4)]]; setTimeout(() => this.show(q, reply), 1200 + Math.random() * 1500); }
@@ -1594,6 +1633,8 @@ function render() {
   }
   fitPonds();
   $('hub').innerHTML = `<b>${MJ.WIND_NAMES[v.roundWind]} round</b>${v.wall} tiles left`;
+  $('matchTag').hidden = !v.match;
+  if (v.match) $('matchTag').textContent = `Round ${Math.min(v.round + 1, v.match.of)} of ${v.match.of}`;
   // my melds
   const mm = $('myMelds'); mm.innerHTML = '';
   v.melds[v.you].forEach((m) => mm.appendChild(meldEl(m)));
@@ -2106,7 +2147,14 @@ function showResult(v) {
   html += `<button class="revbtn" id="resReview">🔍 Hand review${nrev ? ` · ${nrev} moment${nrev > 1 ? 's' : ''}` : ''}</button>`;
   const drec = Game.daily ? Daily.finish(v) : null;
   if (drec) html += `<div class="prog">📅 Daily Deal #${Daily.no()}: ${Daily.line(drec)}. A new deal in ${Daily.untilNext()}.</div>`;
-  html += drec ? `<div class="row2"><button class="ghost" id="resLeave">Done</button><button class="big" id="resShare">Share</button></div>`
+  const final = v.match && v.match.over;
+  if (final) {
+    const order = [0, 1, 2, 3].sort((a, b) => v.players[b].score - v.players[a].score || a - b);
+    const top = v.players[order[0]].score;
+    html += `<div class="final"><h3>🏁 Final scores after ${v.match.of} rounds</h3>` + order.map((i, n) => `<div class="frank${i === v.you ? ' you' : ''}"><span>${v.players[i].score === top ? '👑' : n + 1}</span>${i === v.you ? '<span>You</span>' : `<span data-no-i18n>${escapeHTML(v.players[i].name)}</span>`}<b>${v.players[i].score}</b></div>`).join('') + '</div>';
+  }
+  html += final ? `<div class="row2"><button class="ghost" id="resLeave">Leave table</button><button class="big" id="resRematch">Rematch</button></div>`
+    : drec ? `<div class="row2"><button class="ghost" id="resLeave">Done</button><button class="big" id="resShare">Share</button></div>`
     // a table just opened (solo): the main button takes you there, so new players don't keep replaying this one
     : opened && $('friendBox').hidden ? `<div class="row2"><button class="ghost" id="resNext">Stay here</button><button class="big" id="resGo">Play Table ${tableNo(opened)}</button></div>`
     : `<div class="row2"><button class="ghost" id="resLeave">Leave table</button><button class="big" id="resNext">Next round</button></div>`;
@@ -2126,6 +2174,7 @@ function showResult(v) {
   const wire = () => {
     if ($('resNext')) $('resNext').addEventListener('click', thenAd(() => Game.transport.act({ type: 'next' })));
     if ($('resShare')) $('resShare').addEventListener('click', () => shareText(Daily.shareText(drec), 'daily'));
+    if ($('resRematch')) $('resRematch').addEventListener('click', thenAd(() => Game.transport.act({ type: 'rematch' })));
     if ($('resLeave')) $('resLeave').addEventListener('click', thenAd(leaveTable));
     if ($('resGo')) $('resGo').addEventListener('click', thenAd(() => { leaveTable(); findTable(opened); }));
     $('resReview').addEventListener('click', () => reviewSheet(() => { box.className = 'sheet'; box.innerHTML = html; fillWinHand(); wire(); }));

@@ -27,8 +27,26 @@ const assert = require('assert');
   assert.ok(!(await B.isVisible('#friendStart')), 'guest does not');
   if (shots) { await A.waitForTimeout(400); await A.screenshot({ path: shots + '/friend-lobby.png' }); }
   console.log('  ✓ friend table', code, 'joined by code');
+  // host options: the host cycles the chips, the guest sees them (read-only)
+  await A.click('#friendOpts [data-k="timer"]');
+  await A.waitForFunction(() => /Relaxed|Quick/.test(document.querySelector('#friendOpts [data-k="timer"]').textContent));
+  await A.click('#friendOpts [data-k="rounds"]');
+  await B.waitForFunction(() => /4 rounds/.test(document.querySelector('#friendOpts [data-k="rounds"]').textContent));
+  assert.ok(await B.isDisabled('#friendOpts [data-k="rounds"]'), 'guest cannot change options');
+  await A.click('#friendOpts [data-k="bots"]');
+  await A.waitForFunction(() => document.getElementById('friendStart').disabled);
+  await A.click('#friendOpts [data-k="bots"]');
+  await A.waitForFunction(() => !document.getElementById('friendStart').disabled);
+  if (shots) await A.screenshot({ path: shots + '/friend-options.png' });
+  console.log('  ✓ host options reach the guest; friends-only holds Start until four are in');
   await A.click('#friendStart');
   await Promise.all([A, B].map((p) => p.waitForSelector('#table.show', { timeout: 10000 })));
+  assert.match(await A.textContent('#matchTag'), /1 of 4|1\D+4/);
+  // emotes go through the server to everyone at the table
+  await B.click('#emoteBtn'); await B.locator('#emotes button').nth(2).click();
+  await A.waitForSelector('.ebub', { timeout: 5000 });
+  await B.waitForSelector('.ebub', { timeout: 5000 });
+  console.log('  ✓ match of 4 rounds shown; an emote reached both players');
   const names = await B.evaluate(() => window.__mj.Game.view.players.map((p) => p.name));
   assert.deepStrictEqual(names.slice(0, 2), ['Lin', 'Alex']);
   console.log('  ✓ started; seats', names.join(', '));

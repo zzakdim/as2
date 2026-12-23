@@ -1,6 +1,6 @@
 // Run: node mahjong/server/hub.test.js
 const assert = require('assert');
-const { TableHub, FILL_MS, GRACE_MS, IDLE_CLOSE_MS } = require('./hub.js');
+const { TableHub, FILL_MS, GRACE_MS, IDLE_CLOSE_MS, TIMERS } = require('./hub.js');
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log('  ✓', name); };
 const sock = () => ({ out: [], closed: false, send(m) { this.out.push(JSON.parse(m)); }, close() { this.closed = true; }, last(tp) { return [...this.out].reverse().find((x) => x.t === tp); } });
@@ -126,5 +126,75 @@ t('tapping Leave hands the seat to a bot at once', () => {
   const back = sock(); h.join(back, { name: 'A', token: 'a' });
   assert.ok(!h.room.seats[0].bot, 'coming back still works');
   assert.strictEqual(back.last('view').v.you, 0);
+});
+const send = (h, s, m) => h.message(s, JSON.stringify(m));
+t('friend host options: only the host sets them, guests see them, bad values are ignored', () => {
+  const h = hub(3, 'ABCDE'); const a = sock(), b = sock();
+  h.join(a, { name: 'Host' }); h.join(b, { name: 'Guest' });
+  send(h, b, { t: 'opts', o: { timer: 'quick' } });
+  assert.strictEqual(h.opts.timer, 'normal', 'a guest cannot change options');
+  send(h, a, { t: 'opts', o: { timer: 'quick', bots: false, rounds: 8 } });
+  send(h, a, { t: 'opts', o: { timer: 'forever', rounds: 3, bots: 'yes' } });
+  assert.deepStrictEqual(h.opts, { timer: 'quick', bots: false, rounds: 8 });
+  assert.deepStrictEqual(b.last('lobby').opts, { timer: 'quick', bots: false, rounds: 8 });
+});
+t('friends only: Start waits for four players; the chosen timer is used', () => {
+  const h = hub(3, 'ABCDE'); const s = [sock(), sock(), sock(), sock()];
+  h.join(s[0], { name: 'H' }); h.join(s[1], { name: 'G' });
+  send(h, s[0], { t: 'opts', o: { bots: false, timer: 'relaxed' } });
+  send(h, s[0], { t: 'start' });
+  assert.ok(!h.started, 'no bots, so two players cannot start');
+  h.join(s[2], { name: 'G2' }); h.join(s[3], { name: 'G3' });
+  assert.ok(h.started, 'four people start at once');
+  assert.strictEqual(h.room.o.turnTimeoutMs, TIMERS.relaxed[0]);
+  assert.ok(h.room.seats.every((x) => !x.bot));
+  send(h, s[0], { t: 'opts', o: { timer: 'quick' } });
+  assert.strictEqual(h.opts.timer, 'relaxed', 'options lock once the match starts');
+});
+t('emotes reach everyone at the table, from the right seat, rate-limited', () => {
+  const h = hub(3, 'ABCDE'); const a = sock(), b = sock();
+  h.join(a, { name: 'H' }); h.join(b, { name: 'G' });
+  send(h, b, { t: 'emote', e: 2 });
+  assert.ok(!a.last('emote'), 'no emotes in the lobby');
+  send(h, a, { t: 'start' });
+  send(h, b, { t: 'emote', e: 2 });
+  assert.deepStrictEqual(a.last('emote'), { t: 'emote', seat: 1, e: 2 });
+  assert.deepStrictEqual(b.last('emote'), { t: 'emote', seat: 1, e: 2 });
+  send(h, b, { t: 'emote', e: 0 });
+  assert.strictEqual(a.last('emote').e, 2, 'too soon: dropped');
+  send(h, a, { t: 'emote', e: 99 }); send(h, a, { t: 'emote', e: 'hi' });
+  assert.strictEqual(b.out.filter((x) => x.t === 'emote').length, 1, 'unknown emotes are dropped');
+  h.advance(1600); send(h, b, { t: 'emote', e: 0 });
+  assert.strictEqual(a.last('emote').e, 0);
+});
+t('a set-length match stops after its rounds, shows final scores, and a rematch starts over', () => {
+  const h = hub(2, 'ABCDE'); const a = sock();
+  h.join(a, { name: 'H' });
+  send(h, a, { t: 'opts', o: { rounds: 4 } });
+  send(h, a, { t: 'start' });
+  assert.ok(h.room.seats.slice(1).every((x) => x.bot), 'bots fill the seats');
+  for (let i = 0; i < 40000 && !h.room.matchOver; i++) h.advance(500);
+  assert.ok(h.room.matchOver);
+  assert.strictEqual(h.room.round, 3);
+  const v = a.last('view').v;
+  assert.deepStrictEqual(v.match, { of: 4, over: true });
+  const names = h.room.seats.map((x) => x.name);
+  h.advance(60000);
+  assert.strictEqual(h.room.round, 3, 'no next round after the last one');
+  send(h, a, { t: 'act', a: { type: 'next' } });
+  assert.strictEqual(a.last('error').error, 'match over');
+  send(h, a, { t: 'act', a: { type: 'rematch' } });
+  assert.strictEqual(h.room.round, 0); assert.ok(!h.room.matchOver);
+  assert.deepStrictEqual(h.room.scores, [0, 0, 0, 0]);
+  assert.deepStrictEqual(h.room.seats.map((x) => x.name), names, 'same faces, no churn at friend tables');
+  assert.deepStrictEqual(a.last('view').v.match, { of: 4, over: false });
+});
+t('public tables keep the default timer and no set length', () => {
+  const h = hub(3); const a = sock();
+  h.join(a, { name: 'A' });
+  send(h, a, { t: 'opts', o: { timer: 'quick', rounds: 4 } });
+  h.advance(FILL_MS + 10);
+  assert.strictEqual(h.room.o.turnTimeoutMs, TIMERS.normal[0]);
+  assert.strictEqual(a.last('view').v.match, null);
 });
 console.log(n + ' hub tests passed');

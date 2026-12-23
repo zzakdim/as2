@@ -48,7 +48,8 @@
 
   class Room {
     // opts: { step, seed, seats: [{ name, color, bot }], now(), turnTimeoutMs, claimTimeoutMs, nextRoundMs,
-    //         assist: { seat, history: [], target } | null, botMs: [min, max] }
+    //         assist: { seat, history: [], target } | null, botMs: [min, max],
+    //         matchRounds: n | null (friend tables: stop after n rounds and show final scores), churn: false }
     constructor(opts) {
       this.o = Object.assign({ turnTimeoutMs: null, claimTimeoutMs: null, awayMs: 2500, nextRoundMs: null, botMs: [650, 1150] }, opts);
       this.step = opts.step;
@@ -88,7 +89,7 @@
       const t = this.now();
       const think = (p) => this.thinkMs(p);
       if (s.phase === 'over') {
-        if (this.o.nextRoundMs != null) this.timer = { at: t + this.o.nextRoundMs, kind: 'next' };
+        if (this.o.nextRoundMs != null && !this.matchOver) this.timer = { at: t + this.o.nextRoundMs, kind: 'next' };
         return;
       }
       if (s.phase === 'turn') {
@@ -136,7 +137,8 @@
     act(seat, a) {
       const s = this.s;
       if (!s) return 'no round';
-      if (a && a.type === 'next') { if (s.phase !== 'over') return 'round not over'; this.nextRound(); return null; }
+      if (a && a.type === 'next') { if (s.phase !== 'over') return 'round not over'; if (this.matchOver) return 'match over'; this.nextRound(); return null; }
+      if (a && a.type === 'rematch') { if (!this.matchOver) return 'match not over'; this.rematch(); return null; }
       if (!MJ.isLegal(s, seat, a)) return 'not allowed';
       this.apply(seat, a);
       return null;
@@ -149,6 +151,7 @@
         if (r.winner !== null) for (let q = 0; q < 4; q++) this.scores[q] += r.pay[q];
         if (this.o.assist) (this.o.assist.history = this.o.assist.history || []).push(r.winner === this.o.assist.seat ? 1 : 0);
         ev.over = true;
+        if (this.o.matchRounds && this.round + 1 >= this.o.matchRounds) { this.matchOver = true; ev.matchOver = true; }
       }
       // schedule first, so the view sent with this event carries the new move clock
       if (!noSchedule) this.schedule();
@@ -188,6 +191,16 @@
       this.startRound();
     }
 
+    // A set-length match ended: same seats, scores back to zero, a fresh first round.
+    rematch() {
+      this.matchOver = false;
+      this.scores = [0, 0, 0, 0];
+      this.round = 0;
+      this.o.seed = (Math.imul(this.o.seed, 1103515245) + 12345) | 0; // new deals, not a replay
+      this.emit({ type: 'rematch' });
+      this.startRound();
+    }
+
     // What one seat is allowed to see.
     view(seat) {
       const s = this.s;
@@ -207,6 +220,7 @@
         waitingOn: over ? [] : s.phase === 'turn' ? [s.turn] : [0, 1, 2, 3].filter((q) => MJ.legalActions(s, q).length),
         // ms this seat has left to move before the table moves for them (online only; null when nobody's clock is on you)
         timeLeft: this.timeLeft(seat),
+        match: this.o.matchRounds ? { of: this.o.matchRounds, over: !!this.matchOver } : null,
       };
     }
     timeLeft(seat) {
