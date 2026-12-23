@@ -154,6 +154,20 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .lrow .n { color: #8a8f9b; font-weight: 800; } .lrow .p { font-weight: 800; }
 .lrow.up { box-shadow: inset 4px 0 0 #3fa36b; } .lrow.down { box-shadow: inset 4px 0 0 #d0604c; }
 .lrow.you { background: rgba(242,182,54,.35); font-weight: 800; }
+.hand1 { position: relative; }
+.hand1 .fan { position: absolute; right: 8px; top: 6px; font-style: normal; font-size: 11px; font-weight: 800; color: #8a6a1c; }
+.hand1 .lok { color: #3fa36b; }
+.lesson1 .legs { --tw: 26px; margin: 6px 0 4px; }
+.lq { margin: 8px 0 4px; font-weight: 700; }
+.lhand { display: flex; gap: 2px; justify-content: center; flex-wrap: wrap; --tw: 24px; margin-bottom: 6px; }
+.lchoices { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.lchoices.tiles { --tw: 40px; }
+.lch { padding: 6px; border-radius: 14px; background: rgba(29,36,51,.06); }
+.lch.txt { font-weight: 800; font-size: 14px; color: var(--ink); padding: 9px 14px; }
+.lch.yes { box-shadow: inset 0 0 0 3px #3fa36b; background: rgba(63,163,107,.15); }
+.lch.no { box-shadow: inset 0 0 0 3px #d0604c; }
+.lesson1 .say { min-height: 40px; font-weight: 700; font-size: 14px; line-height: 1.4; margin-top: 6px; }
+.lesson1 .say b { color: #8a6a1c; }
 .shop h3 { text-align: left; margin: 14px 0 6px; }
 .shop .note { font-size: 13px; color: #5a5f6b; font-weight: 700; margin: 0 0 4px; }
 .items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -502,6 +516,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 <script src="bots.js"></script>
 <script src="room.js"></script>
 <script src="meta.js"></script>
+<script src="lessons.js"></script>
 <script src="tiles.js"></script>
 <script src="native.js"></script>
 <script src="home-analytics.js"></script>
@@ -766,11 +781,60 @@ function handsSheet() {
   const sv = Save.get();
   const box = $('result');
   box.className = 'sheet set';
-  box.innerHTML = `<h2>Hong Kong hands</h2><p class="sub">${Object.keys(sv.hands || {}).length} of ${HANDS.length}. Win with a pattern to collect it.</p>
-    <div class="hands">${HANDS.map(([n, d]) => `<span class="hand1 ${(sv.hands || {})[n] ? 'got' : ''}" title="${d}">${(sv.hands || {})[n] ? '★ ' : ''}${n}<small>${d}</small></span>`).join('')}</div>
-    <div class="row2" style="margin-top:14px"><button class="big" id="handsDone">Done</button></div>`;
+  const les = sv.lessons || {};
+  box.innerHTML = `<h2>Hong Kong hands</h2><p class="sub">${Object.keys(sv.hands || {}).length} of ${HANDS.length} collected. Tap any hand for a quick lesson.</p>
+    <div class="hands">${HANDS.map(([n, d]) => `<button class="hand1 ${(sv.hands || {})[n] ? 'got' : ''}" data-lesson="${n}">${(sv.hands || {})[n] ? '★ ' : ''}${n}${les[n] ? ' <span class="lok">✓</span>' : ''}<small>${d}</small><i class="fan">${MJLessons.LESSONS[n].fan} fan</i></button>`).join('')}</div>
+    <p class="note">★ collected by winning with it · ✓ lesson done</p>
+    <div class="row2" style="margin-top:10px"><button class="big" id="handsDone">Done</button></div>`;
   $('resultBg').classList.add('show');
+  for (const b of box.querySelectorAll('[data-lesson]')) b.addEventListener('click', () => lessonSheet(b.dataset.lesson));
+  sheetX(box, 'handsDone');
   $('handsDone').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
+}
+
+// ---------- fan lessons: one per scoring hand ----------
+function lessonSheet(name) {
+  const sv = Save.get(), L = MJLessons.LESSONS[name], box = $('result');
+  box.className = 'sheet set lesson1';
+  const grp = (g) => `<div class="grp">${g.map((k) => tileEl(k).outerHTML).join('')}</div>`;
+  let ask = '', choices = '', q = null;
+  if (L.hand) {
+    q = MJLessons.quiz(MJ, name, L);
+    ask = `<p class="lq"><b>Try it:</b> which tile wins with <b>${name}</b>?</p><div class="lhand">${L.hand.map((k) => tileEl(k).outerHTML).join('')}</div>`;
+    choices = `<div class="lchoices tiles">${q.opts.map((o, i) => `<button class="lch" data-i="${i}">${tileEl(o.k).outerHTML}</button>`).join('')}</div>`;
+  } else if (L.pick) {
+    ask = `<p class="lq"><b>Try it:</b> ${L.pick.ask}</p>${L.have ? `<div class="lhand">${L.have.map((k) => tileEl(k).outerHTML).join('')}</div>` : ''}`;
+    choices = `<div class="lchoices tiles">${L.pick.tiles.map((k, i) => `<button class="lch" data-i="${i}">${tileEl(k).outerHTML}</button>`).join('')}</div>`;
+  } else {
+    ask = `<p class="lq"><b>Try it:</b> ${L.ask}</p>`;
+    choices = `<div class="lchoices">${L.opts.map((t, i) => `<button class="lch txt" data-i="${i}">${t}</button>`).join('')}</div>`;
+  }
+  const idx = HANDS.findIndex((h) => h[0] === name), next = HANDS[idx + 1];
+  box.innerHTML = `<h2>${name} · ${L.fan} fan</h2><p class="sub">${L.text}</p>
+    <div class="winhand legs">${L.eg.map(grp).join('')}</div>
+    ${ask}${choices}<div class="say" id="lsay"></div>
+    <div class="row2" style="margin-top:8px"><button class="ghost" id="lsBack">All hands</button>${next ? `<button class="big" id="lsNext">Next: ${next[0]}</button>` : ''}</div>`;
+  $('resultBg').classList.add('show');
+  sheetX(box, 'lsBack');
+  const rightI = q ? q.right : L.pick ? L.pick.right : L.right;
+  for (const b of box.querySelectorAll('.lch')) b.addEventListener('click', () => {
+    const i = +b.dataset.i;
+    box.querySelectorAll('.lch').forEach((x) => x.classList.remove('no'));
+    let say;
+    if (i === rightI) {
+      b.classList.add('yes'); Sound.clack(1.3);
+      if (q) { const w = q.opts[i].w; say = `✓ Right! That makes <b>${name}</b>. This hand scores ${w.fan} fan: ${w.items.map((x) => x[0]).join(', ')}.`; }
+      else say = `✓ Right! ${L.pick ? L.pick.why : L.why}`;
+      if (!(sv.lessons || {})[name]) { sv.lessons = sv.lessons || {}; sv.lessons[name] = 1; const got = MJMeta.newBadges(sv); Save.put(); got.forEach((g) => toast(`Badge earned: ${g.icon} ${g.name}`)); Stats.track('lesson_done', { hand: name }); }
+    } else {
+      b.classList.add('no'); Sound.clack(0.6);
+      const w = q && q.opts[i].w;
+      say = w ? `That wins too, but with ${w.items.map((x) => x[0]).join(', ')}. No ${name}. Try another.` : q ? 'That tile doesn\u2019t finish the hand. Try another.' : 'Not quite. Try another.';
+    }
+    $('lsay').innerHTML = say;
+  });
+  $('lsBack').addEventListener('click', handsSheet);
+  if ($('lsNext')) $('lsNext').addEventListener('click', () => lessonSheet(next[0]));
 }
 
 // ---------- rank, stats and badges ----------
@@ -2144,7 +2208,7 @@ $('drNext').addEventListener('click', () => Drills.next());
 $('tableBack').addEventListener('click', leaveTable);
 $('rulesBtn').addEventListener('click', rulesSheet);
 addEventListener('resize', () => { applyScale(); render(); });
-window.__mj = { leaveTable, profileSheet, leagueSheet, coachText, ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, nameSheet, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
+window.__mj = { lessonSheet, handsSheet, leaveTable, profileSheet, leagueSheet, coachText, ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, nameSheet, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
 </script>
 </body>
 </html>

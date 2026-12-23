@@ -74,4 +74,17 @@ t('badges are awarded once', () => {
   assert(first.includes('first') && first.includes('hk1') && first.includes('ladder'));
   assert.equal(M.newBadges(sv).length, 0);
 });
+t('every fan lesson has a working quiz, checked by the real scoring', () => {
+  global.MJ = require('./engine.js');
+  const L = require('./lessons.js');
+  const names = ['Self-drawn', 'Concealed Hand', 'All Runs', 'Dragon set', 'Your Seat Wind', 'Round Wind', 'No Flowers', 'Your Flower', 'All Sets of a Kind', 'Mixed One Suit', 'Win on Kong Tile', 'Last Tile', 'Full Flower Set', 'Small Three Dragons', 'Pure One Suit', 'Big Three Dragons', 'Small Four Winds', 'All Terminals', 'All Honors', 'Big Four Winds', 'Thirteen Orphans'];
+  assert.deepEqual(Object.keys(L.LESSONS).sort(), names.slice().sort());
+  for (const [name, l] of Object.entries(L.LESSONS)) {
+    if (!l.hand) { assert((l.opts || l.pick.tiles).length === 3, name); continue; }
+    assert.equal(l.hand.length, 13, name);
+    const q = L.quiz(global.MJ, name, l);
+    assert(q && q.opts.length === 3, name);
+    q.opts.forEach((o, i) => { const has = !!(o.w && o.w.items.some(([x]) => x === name || / Dragon set$/.test(x) && name === 'Dragon set')); assert.equal(has, i === q.right, name + ' choice ' + i); });
+  }
+});
 console.log(n + ' meta tests passed');
