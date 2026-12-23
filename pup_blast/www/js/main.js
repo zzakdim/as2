@@ -1383,8 +1383,10 @@
           closeModal();
           renderBoard(); renderTray(); renderScore(); renderBuddyBar();
           floatText('Second wind!', 'praise');
-          if (Core.isGameOver(run.game)) handleStuck();
           track('ad_rewarded_granted', { placement: 'revive' });
+          // The revive's clear can free the last lost pup or pop the last suds: a goal level ends right there.
+          if (run.lvl && run.lvl.goal) checkGoal();
+          if (!run.goalEnd && Core.isGameOver(run.game)) handleStuck();
         }
       } else if (a === 'double') {
         track('ad_rewarded_request', { placement: 'double' });
