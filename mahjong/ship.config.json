@@ -1,8 +1,8 @@
 {
-  "_comment": "Mahjong Night. TODO before the first upload: ascAppId (create the app in App Store Connect), admobAppId (create the app in AdMob; this is Google's TEST app id).",
+  "_comment": "Mahjong Night. TODO before release: admobAppId (create the app in AdMob; this is Google's TEST app id).",
   "appName": "Mahjong Night",
   "bundleId": "com.bonepile.mahjongnight",
-  "ascAppId": "TODO",
+  "ascAppId": "6851340467",
   "xcodeproj": "ios/App/App.xcodeproj",
   "scheme": "App",
   "outputName": "MahjongNight",

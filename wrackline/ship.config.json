@@ -1,8 +1,8 @@
 {
-  "_comment": "Age of Crab. TODO before the first upload: ascAppId (create the app in App Store Connect) and admobAppId (create the app in AdMob; this is Google's TEST app id).",
+  "_comment": "Age of Crab. TODO before release: admobAppId (create the app in AdMob; this is Google's TEST app id).",
   "appName": "Age of Crab",
   "bundleId": "com.bonepile.ageofcrab",
-  "ascAppId": "TODO",
+  "ascAppId": "6851340672",
   "xcodeproj": "ios/App/App.xcodeproj",
   "scheme": "App",
   "outputName": "AgeOfCrab",
