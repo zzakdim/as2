@@ -451,7 +451,10 @@ class BattleView {
       ctx.beginPath(); if (ranged) ctx.ellipse(tw.x, tw.y, r, r / (tw.kind === 'siege' ? 1.2 : 1.25), 0, 0, TAU); else ctx.arc(tw.x, tw.y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
     }
     if (ui.heroAim && b.hero) { const h = b.hero; ctx.save(); ctx.strokeStyle = '#f2c84b'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(h.x, h.y, 26, 10, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
-    if (ui.powerAim) { const r = ui.powerAim === 'volley' ? 62 * ((b.council.volley || 0) >= 1 ? 1.2 : 1) : 30; if (ui.aimAt) { ctx.save(); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(ui.aimAt[0], ui.aimAt[1], r, r * 0.6, 0, 0, TAU); ctx.stroke(); ctx.restore(); } }
+    if (ui.powerAim) { const r = ui.powerAim === 'volley' ? 62 * ((b.council.volley || 0) >= 1 ? 1.2 : 1) : 30; if (ui.aimAt) { ctx.save(); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(ui.aimAt[0], ui.aimAt[1], r, r * 0.6, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
+      else { // touch screens have no hover: suggest a spot on the foe furthest along, pulsing
+        const lead = b.enemies.filter(e => e.state !== 'dying' && !e.gone && !(e.under > 0)).sort((p, q) => q.d - p.d)[0];
+        if (lead) { const pu = 0.5 + 0.5 * Math.sin(t * 6); ctx.save(); ctx.globalAlpha = 0.45 + 0.4 * pu; ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t * 20; ctx.beginPath(); ctx.ellipse(lead.x, lead.y, r * (0.9 + 0.1 * pu), r * 0.6 * (0.9 + 0.1 * pu), 0, 0, TAU); ctx.stroke(); ctx.restore(); } } }
     // empty plots
     for (const p of b.plots) if (!p.tower) {
       const hot = ui.sel && ui.sel.plot === p.i;

@@ -410,3 +410,20 @@ button.danger{border-image-source:var(--plaque-red)}
 /* readability pass: four wider warband tiles a row so names fit; owned bands first, the rest scroll */
 #mu-pick{grid-template-columns:repeat(4,minmax(0,1fr));overflow-y:auto;max-height:calc(var(--ah) - 140px);padding:8px 6px 2px 2px;touch-action:pan-y}
 #mu-pick .pk{padding:2px 1px 6px}#mu-pick .pk span{letter-spacing:-.01em}
+
+/* clarity pass: HUD chips react to lost lives and big gold gains */
+.chip{position:relative}
+.chippop{position:absolute;left:50%;top:100%;transform:translateX(-50%);font:800 18px var(--fl);white-space:nowrap;pointer-events:none;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;animation:chippop 1.1s ease-out forwards}
+.chippop.bad{color:#ff8a7a}.chippop.good{color:#ffe27a}
+@keyframes chippop{0%{opacity:0;translate:0 -6px;scale:.6}15%{opacity:1;scale:1.15}30%{scale:1}100%{opacity:0;translate:0 22px}}
+.chip.flash-bad{animation:chipbad .6s ease-out}
+.chip.flash-good{animation:chipgood .5s ease-out}
+@keyframes chipbad{0%,100%{filter:none;transform:none}20%{filter:brightness(1.4) sepia(1) hue-rotate(-40deg) saturate(4);transform:scale(1.12)}40%{transform:translateX(-3px)}60%{transform:translateX(3px)}}
+@keyframes chipgood{0%,100%{transform:none}30%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.chippop,.chip.flash-bad,.chip.flash-good{animation:none}.chippop{display:none}}
+/* map: stars just won pop in, a newly opened battle drops onto the map */
+#mapsvg .mstar.pop{transform-box:fill-box;transform-origin:center;animation:mstar .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes mstar{0%{transform:scale(0) rotate(-90deg);fill:#fff6c8}70%{fill:#fff6c8}100%{transform:none}}
+#mapsvg .nodein{transform-box:fill-box;transform-origin:center;animation:nodein .7s .9s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes nodein{0%{transform:translateY(-40px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#mapsvg .mstar.pop,#mapsvg .nodein{transform-box:fill-box;transform-origin:center;animation:none}}
