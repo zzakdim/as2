@@ -497,7 +497,7 @@
     if (lvl) {
       // A level's crate only appears until its pup has been freed once.
       const crate = lvl.gift && !state.gifts[lvl.id];
-      gameOpts = { start: crate ? lvl.start : lvl.start.map((row) => row.replace(/C/g, '.')), helpers: lvl.helpers, squirrels: lvl.squirrels, blower: lvl.blower, suds: lvl.suds };
+      gameOpts = { start: crate ? lvl.start : lvl.start.map((row) => row.replace(/C/g, '.')), helpers: lvl.helpers, squirrels: lvl.squirrels, blower: lvl.blower, suds: lvl.suds, goal: lvl.goal };
     }
     const bond = o.pup ? 1 : bondOf(pup.id);
     gameOpts = Object.assign({}, gameOpts, { scoreBonus: Pups.bondBonus(bond), assist: assistFor(lvl) });
@@ -520,6 +520,8 @@
       gs.classList.toggle('challenge', !!chal);
       show('game');
       $('#level-bar').hidden = !lvl;
+      $('#level-bar').classList.toggle('goal', !!(lvl && lvl.goal));
+      $('#goal-bar').hidden = !(lvl && lvl.goal);
       $('#best-line').hidden = !!lvl;
       $('#squirrel').hidden = !(lvl && lvl.tease === 'squirrel');
       renderBoard(); renderTray(); renderBuddyBar(); renderScore();
@@ -534,7 +536,7 @@
       const HOLD = 760;
       wipe(lvl.world, `<span class="wipe-buddy">${Pups.renderPup(pup, { plain: true })}</span>
         <small>World ${wk} · Level ${lvl.n}</small><b>${lvl.name}</b>
-        <span class="wipe-stars">${t.map((v, k) => `<i><em>${'★'.repeat(k + 1)}</em>${v.toLocaleString()}</i>`).join('')}</span>
+        ${lvl.goal ? `<span class="wipe-note goal-note">${goalIcon(lvl.goal.type)}<span>${goalLine(lvl)}</span></span>` : `<span class="wipe-stars">${t.map((v, k) => `<i><em>${'★'.repeat(k + 1)}</em>${v.toLocaleString()}</i>`).join('')}</span>`}
         ${crate ? `<span class="wipe-note">Free ${Pups.BY_ID[lvl.gift].name} from the crate!</span>` : ''}`, HOLD).then(() => enter(HOLD));
     } else enter(0);
     run.startedAt = Date.now();
@@ -564,6 +566,8 @@
   const PUDDLE_SVG = '<svg class="ripple" viewBox="0 0 24 24" aria-label="Puddle"><path d="M5 10c2-1.5 4 1.5 6 0s4-1.5 6 0M7 15c2-1.5 4 1.5 6 0s3-1 4 0" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5" stroke-linecap="round"/></svg>';
   const BURIED_SVG = '<svg class="buried-bone" viewBox="0 0 24 24" aria-label="Buried bone"><path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.2 1.6"/></svg>';
   const SUDS_SVG = '<svg class="bubbles" viewBox="0 0 24 24" aria-label="Soap suds"><circle cx="9" cy="13" r="6" fill="rgba(255,255,255,.55)" stroke="#fff" stroke-width="1.2"/><circle cx="16.5" cy="9" r="4.2" fill="rgba(255,255,255,.5)" stroke="#fff" stroke-width="1.1"/><circle cx="16" cy="17.5" r="3" fill="rgba(255,255,255,.45)" stroke="#fff" stroke-width="1"/><path d="M6.4 10.2a3.4 3.4 0 0 1 3-1.6M14.6 7.2a2.2 2.2 0 0 1 1.8-.9" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>';
+  // World 7: a lost pup peeking out from under a block.
+  const LOST_PUP_SVG = '<svg class="lost-pup" viewBox="0 0 24 24" aria-label="Lost pup"><circle cx="12" cy="12" r="10.5" fill="#fff6e6" stroke="#5a3a22" stroke-width="1.3"/><path d="M4.6 7.4C3 9.6 3.4 14 5.6 15.2 7 13.4 7.4 9.6 6.6 7.2Z M19.4 7.4C21 9.6 20.6 14 18.4 15.2 17 13.4 16.6 9.6 17.4 7.2Z" fill="#a8703f" stroke="#5a3a22" stroke-width="1"/><path d="M7 9.4Q12 5.6 17 9.4 17.8 15.6 12 18.4 6.2 15.6 7 9.4Z" fill="#e8b878"/><circle cx="9.8" cy="11.4" r="1.25" fill="#2a1a14"/><circle cx="14.2" cy="11.4" r="1.25" fill="#2a1a14"/><circle cx="10.2" cy="11" r=".4" fill="#fff"/><circle cx="14.6" cy="11" r=".4" fill="#fff"/><ellipse cx="12" cy="14" rx="1.6" ry="1.1" fill="#2a1a14"/><path d="M10.6 15.6Q12 16.8 13.4 15.6" stroke="#2a1a14" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>';
   const CELL_ART = { [Core.SQUIRREL_COLOR]: SQUIRREL_SVG, [Core.ACORN_COLOR]: ACORN_SVG, [Core.PUDDLE_COLOR]: PUDDLE_SVG, [Core.SUDS_COLOR]: SUDS_SVG };
   const POST_SVG = '<svg class="post" viewBox="0 0 24 24" aria-label="Fence post"><rect x="6" y="3" width="12" height="19" rx="3" fill="#b07a45" stroke="#5e3b1c" stroke-width="1.4"/><path d="M6 8h12M6 15h12" stroke="#5e3b1c" stroke-width="1.2" opacity=".55"/><circle cx="12" cy="5.6" r="1.1" fill="#5e3b1c"/></svg>';
   function renderBoard() {
@@ -580,7 +584,8 @@
       let cls = kind ? `cell ${kind}` : v === Core.CRATE_COLOR ? 'cell b crate' : v ? `cell b c${v}` : 'cell';
       let art = kind ? (CELL_ART[v] || '') : v && v !== Core.CRATE_COLOR ? cellArt(g, i) : '';
       if (v === Core.MUD_COLOR && g.armor[i] === 1) cls += ' cracked';
-      if (g.buried[i]) { cls += v ? ' buried-under' : ' buried'; art += BURIED_SVG; }
+      if (g.buried[i] === Core.PUP_UNDER) { cls += ' pup-under'; art += LOST_PUP_SVG; }
+      else if (g.buried[i]) { cls += v ? ' buried-under' : ' buried'; art += BURIED_SVG; }
       cellEls[i].className = cls;
       cellEls[i].innerHTML = art;
     }
@@ -609,7 +614,17 @@
   }
 
   function renderScore() {
-    if (run.lvl) {
+    const gs = Core.goalState(run.game);
+    if (gs) {
+      $('#lb-name').textContent = `Level ${run.lvl.n} · ${run.lvl.name}`;
+      $('#gb-icon').innerHTML = goalIcon(gs.type);
+      $('#gb-have').textContent = gs.type === 'clean' ? `${gs.need - gs.have}` : `${gs.have}/${gs.need}`;
+      $('#gb-what').textContent = GOAL_SHORT[gs.type];
+      $('#gb-left').textContent = gs.left;
+      $('#gb-word').textContent = gs.left === 1 ? 'move' : 'moves';
+      $('#goal-bar').classList.toggle('done', gs.done);
+      $('#goal-bar').classList.toggle('low', !gs.done && gs.left <= 3);
+    } else if (run.lvl) {
       const [t1, t2, t3] = Levels.starsFor(run.lvl);
       const sc = run.game.score;
       $('#lb-name').textContent = `Level ${run.lvl.n} · ${run.lvl.name}`;
@@ -975,9 +990,21 @@
     if (res.gameOver) handleStuck();
   }
 
+  // World 7: lost pups coming out from under their blocks.
+  function pupsFound(cells, delay) {
+    cells.forEach((i, k) => setTimeout(() => {
+      if (!run) return;
+      floatText(`Pup found! +${Core.SAVE_POINTS}`, 'treat', i);
+      sfx.woof(); haptic('MEDIUM');
+      const el = cellEls[i];
+      if (el) { const p = document.createElement('span'); p.className = 'pup-pop'; p.innerHTML = LOST_PUP_SVG; el.appendChild(p); setTimeout(() => p.remove(), 900); }
+    }, (delay || 0) + k * 140));
+  }
+
   // ---- World 3+: bones dug up, squirrels, the Leaf Blower
   function hazardFx(res) {
     const h = res.hazard || {};
+    pupsFound([...(res.saved || []), ...((h.settle && h.settle.saved) || [])], 160);
     const dug = [...(res.dug || []), ...((h.settle && h.settle.dug) || [])];
     const chased = [...(res.chased || []), ...((h.settle && h.settle.chased) || [])];
     dug.forEach((i, k) => setTimeout(() => { floatText(`Bone! +${Core.DUG_POINTS}`, 'treat', i); sfx.coin(); }, 200 + k * 120));
@@ -1005,6 +1032,7 @@
   // ---- levels: star progress and the crated gift pup
   function checkStars() {
     if (!run || !run.lvl) return;
+    if (run.lvl.goal) { checkGoal(); return; }
     const n = Levels.starsForScore(run.lvl, run.game.score);
     while (run.starsShown < n) {
       run.starsShown++;
@@ -1026,6 +1054,66 @@
       setTimeout(() => { if (run === thisRun) perfectFinish(() => { if (run === thisRun) showGameOver(); }); }, 700);
     }
   }
+
+  // ---- World 7 goal levels: what to do, how far along, and the end of the level.
+  const GOAL_SHORT = { lines: 'lines', treats: 'treats', pups: 'pups found', dig: 'bones dug', chase: 'squirrels', clean: 'suds left', suds: 'suds' };
+  const GOAL_ICONS = {
+    lines: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="20" height="6" rx="2" fill="#ffd04a" stroke="#8a5a00" stroke-width="1.3"/><path d="M7 9v6M12 9v6M17 9v6" stroke="#8a5a00" stroke-width="1.1"/><path d="M4 5l1.5 2M12 3v2.6M20 5l-1.5 2M4 19l1.5-2M12 21v-2.6M20 19l-1.5-2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    treats: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" fill="#fff3dc" stroke="#8a5a28" stroke-width="1.3"/></svg>',
+    dig: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" fill="#e0b070" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.2 1.6"/></svg>',
+    chase: SQUIRREL_SVG, clean: SUDS_SVG, suds: SUDS_SVG, pups: LOST_PUP_SVG,
+  };
+  const goalIcon = (type) => `<span class="goal-icon">${GOAL_ICONS[type] || ''}</span>`;
+  // How many a level's goal asks for (a goal with no n means all of them on the starting board).
+  function goalNeed(lvl) {
+    const gl = lvl.goal;
+    if (gl.n) return gl.n;
+    const chars = { pups: 'Q', dig: 'oO', clean: 'u' }[gl.type] || '';
+    return lvl.start.join('').split('').filter((ch) => chars.includes(ch)).length;
+  }
+  function goalText(lvl) {
+    const n = goalNeed(lvl);
+    switch (lvl.goal.type) {
+      case 'lines': return `Clear ${n} lines`;
+      case 'treats': return `Collect ${n} bone treats`;
+      case 'pups': return `Find all ${n} lost pups`;
+      case 'dig': return `Dig up ${n} buried bones`;
+      case 'chase': return `Chase off ${n} squirrels`;
+      case 'clean': return 'Wash away all the soap';
+      default: return `Pop ${n} suds`;
+    }
+  }
+  const goalLine = (lvl) => `${goalText(lvl)} in ${lvl.goal.moves} moves`;
+  const GOAL_EXTRA_MOVES = 5; // what the "Keep playing" ad adds when a goal level runs out of moves
+
+  // Called after every move and power on a goal level. Reaching the goal ends the level right away
+  // and cashes in the moves left; running out of moves ends it too (with an ad for 5 more).
+  function checkGoal() {
+    const gs = Core.goalState(run.game);
+    if (!gs || run.goalEnd || run.tut) return;
+    const thisRun = run;
+    if (gs.done) {
+      run.goalEnd = 'done';
+      run.over = true;
+      cancelDrag(); clearTimeout(run.stuckTimer); stopStuckCountdown();
+      const pts = Core.goalBonus(run.game);
+      floatText('Goal!', 'praise'); sfx.ding(5); haptic('HEAVY'); buddyReact('cheer');
+      if (gs.left) setTimeout(() => { if (run !== thisRun) return; floatText(gs.left === 1 ? `1 move left: +${pts.toLocaleString()}` : `${gs.left} moves left: +${pts.toLocaleString()}`, 'combo'); sfx.coin(); renderScore(); }, 650);
+      const n = Levels.starsForScore(run.lvl, run.game.score, true);
+      setTimeout(() => {
+        if (run !== thisRun) return;
+        if (n >= 3) { run.perfect = true; perfectFinish(() => { if (run === thisRun) showGameOver(); }); } else showGameOver();
+      }, gs.left ? 1500 : 900);
+    } else if (gs.out) {
+      run.goalEnd = 'moves';
+      run.over = true;
+      cancelDrag(); clearTimeout(run.stuckTimer); stopStuckCountdown();
+      renderBuddyBar();
+      floatText('Out of moves!', 'combo'); sfx.gameOver(); hapticNotify('ERROR');
+      setTimeout(() => { if (run === thisRun) showGameOver(); }, 900);
+    }
+  }
+  const goalDone = (g) => !!(g.goal && Core.goalState(g).done);
 
   // The 3-star finish: a gold wave across the board, three stars slamming in one by one, then PERFECT!
   const PF_STAR = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L62 36 L94 38 L69 59 L77 91 L50 73 L23 91 L31 59 L6 38 L38 36 Z" fill="#ffd04a" stroke="#8a5a00" stroke-width="6" stroke-linejoin="round"/><path d="M50 18 L58 39 L80 41 L63 55" fill="none" stroke="#fff6c8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg>';
@@ -1109,6 +1197,7 @@
     } else renderBoard();
     if (res.treated) res.treated.forEach((i) => setTimeout(() => cellEls[i].classList.add('sparkle'), fx.lead + (fx.delays[i] || 0)));
     if (res.sparkle) setTimeout(() => { floatText(`Squeaky clean! +${Core.CLEAN_POINTS}`, 'praise'); sfx.ding(5); buddyReact('cheer'); }, Math.min(fx.lead, 400) + 500);
+    pupsFound(res.saved || [], Math.min(fx.lead, 400) + 300);
     usedPower(fx.done);
   }
 
@@ -1158,6 +1247,7 @@
     renderTray(); renderScore(); renderBuddyBar();
     checkStars();
     track('power_used', { power: run.pup.power, level: run.level });
+    if (run.goalEnd) return; // the power finished a goal level
     if (run.tut) { tutorialAfterPower(); return; }
     if (!Core.isGameOver(run.game)) return;
     if (!fxMs) { handleStuck(); return; }
@@ -1168,7 +1258,7 @@
   }
 
   function handleStuck() {
-    if (run.perfect) return; // a 3-star finish already ended the level; its celebration owns the screen
+    if (run.perfect || run.goalEnd) return; // the level already ended (3 stars, or a goal level's goal or moves); its own finish owns the screen
     run.over = true;
     cancelDrag(); // a piece in hand goes back to the tray
     renderBuddyBar(); // undo and the power go dark at once
@@ -1234,11 +1324,16 @@
     const bones = runBones();
     if (run.eventAtEnd === undefined) run.eventAtEnd = evLive(); // snowflakes go by when the game ended, not when it's collected
     const evEnd = run.eventAtEnd;
-    const got = lvl ? Levels.starsForScore(lvl, g.score) : 0;
+    const got = lvl ? Levels.starsForScore(lvl, g.score, goalDone(g)) : 0;
     const t = lvl ? Levels.starsFor(lvl) : null;
+    const gs = Core.goalState(g);
     const nextMilestone = !lvl && !chal && MILESTONES.find(([m]) => !state.endless.milestones.includes(m) && g.score < m);
     const mood = `<div class="res-buddy ${lvl ? (got ? 'happy' : 'sad') : (isBest ? 'happy' : 'sad')}" aria-hidden="true">${Pups.renderPup(run.pup, { plain: true })}</div>`;
-    const head = mood + (lvl
+    const head = mood + (gs
+      ? `<p class="eyebrow">Level ${lvl.n} · ${run.perfect ? 'Perfect!' : gs.done ? 'Goal reached!' : gs.out ? 'Out of moves' : 'Out of room'}</p>${starRow(got)}
+         <p class="go-score">${g.score.toLocaleString()}</p>
+         <p class="go-sub">${gs.done ? (got < 3 ? `${(t[got] - g.score).toLocaleString()} more for ${'★'.repeat(got + 1)}` : 'Perfect run!') : `${goalText(lvl)}: ${gs.type === 'clean' ? `${gs.need - gs.have} suds left` : `${gs.have} of ${gs.need}`}`}</p>`
+      : lvl
       ? `<p class="eyebrow">Level ${lvl.n} · ${run.perfect ? 'Perfect!' : got ? 'Cleared' : 'Out of room'}</p>${starRow(got)}
          <p class="go-score">${g.score.toLocaleString()}</p>
          <p class="go-sub">${got ? (got < 3 ? `${(t[got] - g.score).toLocaleString()} more for ${'★'.repeat(got + 1)}` : 'Perfect run!') : `${(t[0] - g.score).toLocaleString()} short of ${t[0].toLocaleString()}`}</p>`
@@ -1253,7 +1348,7 @@
       ${bones > 0 ? `<p class="go-bones">${BONE_SVG}<span>+${bones.toLocaleString()}</span> ${bones === 1 ? 'bone' : 'bones'}</p>` : ''}
       ${evEnd && g.linesCleared > 0 ? `<p class="go-flakes ${evEnd.theme}">${tokIcon(evEnd)}<span>+${g.linesCleared * evEnd.perLine}</span> ${Event.tokens(evEnd, evEnd.perLine * g.linesCleared)}</p>` : ''}
       <div class="stack">
-        ${run.revived || run.perfect || !state.tutorial.done ? '' : '<button type="button" class="btn ad" data-act="revive"><span class="ad-chip">AD</span>Keep playing</button>'}
+        ${run.revived || run.perfect || run.goalEnd === 'done' || !state.tutorial.done ? '' : `<button type="button" class="btn ad" data-act="revive"><span class="ad-chip">AD</span>${run.goalEnd === 'moves' ? `Keep playing: +${GOAL_EXTRA_MOVES} moves` : 'Keep playing'}</button>`}
         ${run.doubled || bones <= 0 || !state.tutorial.done ? '' : `<button type="button" class="btn ad alt" data-act="double"><span class="ad-chip">AD</span>Double to ${(bones * 2).toLocaleString()} bones</button>`}
         ${lvl ? '<button type="button" class="btn" data-act="collect">Collect</button>'
     : `<button type="button" class="btn" data-act="again">Collect &amp; play again</button>
@@ -1282,12 +1377,16 @@
           state.ads.rewardedToday++;
           run.revived = true; run.over = false; run.stuckWithPower = false; run.gaveUp = false; run.eventAtEnd = undefined;
           clearAim(); run.targeting = false;
-          Core.revive(run.game);
+          // Out of moves on a goal level: 5 more moves on the same board (and room too, if it's also full).
+          if (run.goalEnd === 'moves') { run.game.goal.extra += GOAL_EXTRA_MOVES; run.goalEnd = null; if (Core.isGameOver(run.game)) Core.revive(run.game); }
+          else Core.revive(run.game);
           closeModal();
           renderBoard(); renderTray(); renderScore(); renderBuddyBar();
           floatText('Second wind!', 'praise');
-          if (Core.isGameOver(run.game)) handleStuck();
           track('ad_rewarded_granted', { placement: 'revive' });
+          // The revive's clear can free the last lost pup or pop the last suds: a goal level ends right there.
+          if (run.lvl && run.lvl.goal) checkGoal();
+          if (!run.goalEnd && Core.isGameOver(run.game)) handleStuck();
         }
       } else if (a === 'double') {
         track('ad_rewarded_request', { placement: 'double' });
@@ -1321,8 +1420,8 @@
   }
 
   // Saves a finished level run: best score, stars, first-clear reward, and the 3-star world sweep.
-  function recordLevel(lvl, score) {
-    const got = Levels.starsForScore(lvl, score);
+  function recordLevel(lvl, score, done) {
+    const got = Levels.starsForScore(lvl, score, done);
     const prev = state.levels[lvl.id] || { stars: 0, best: 0 };
     const firstClear = got >= 1 && prev.stars === 0;
     state.levels[lvl.id] = { stars: Math.max(prev.stars, got), best: Math.max(prev.best, score) };
@@ -1369,7 +1468,7 @@
     state.stats.games++;
     state.stats.lines += g.linesCleared;
     state.ads.gamesSinceInterstitial++;
-    const summary = lvl ? recordLevel(lvl, g.score) : null;
+    const summary = lvl ? recordLevel(lvl, g.score, goalDone(g)) : null;
     const milestones = lvl || chal ? [] : payMilestones(g.score);
     const bondNotes = gainBond(run.pup, g.score);
     const evNotes = earnFlakes(g.linesCleared, run.eventAtEnd === undefined ? evLive() : run.eventAtEnd); // a quit run has no result sheet
@@ -1377,7 +1476,7 @@
     if (summary) summary.rewards.push(...bondNotes, ...evNotes);
     track('run_end', { _value: g.score, score: g.score, bones, revived: run.revived, doubled: run.doubled, level: lvl ? lvl.id : chal ? 'challenge' : 'endless', stars: summary ? summary.got : null,
       newStars: summary ? Math.max(0, summary.got - (summary.prevStars || 0)) : null, seconds: Math.round((Date.now() - (run.startedAt || Date.now())) / 1000), buddy: run.pup.id, powersLeft: run.charges,
-      end: run.quit ? 'quit' : summary && summary.got > 0 ? 'cleared' : 'board_full', lines: g.linesCleared, placements: g.placements, treats: g.treatsCollected, attempt: lvl && state.attempts ? state.attempts[lvl.id] : null });
+      end: run.quit ? 'quit' : summary && summary.got > 0 ? 'cleared' : run.goalEnd === 'moves' ? 'out_of_moves' : 'board_full', goal: lvl && lvl.goal ? lvl.goal.type : null, lines: g.linesCleared, placements: g.placements, treats: g.treatsCollected, attempt: lvl && state.attempts ? state.attempts[lvl.id] : null });
     run = null;
     closeModal();
     save();
@@ -1450,6 +1549,7 @@
     w4: 'Slippery ice and sticky mud',
     w5: 'Cheeky squirrels, acorns and a leaf blower',
     w6: 'Soap suds that spread, bath water and muddy pups',
+    w7: 'Goal levels: find lost pups, collect treats, wash away the soap, all in a set number of moves',
   };
   function announceWorld(w, later) {
     const k = Levels.WORLDS.indexOf(w) + 1;
@@ -1520,6 +1620,8 @@
     'Bath water': "Puddles are back: you can't build on water until a line dries it up",
     'Muddy pups': 'Mud takes two extra clears to wash away',
     'Quick suds': 'Now the suds spread every 3 moves',
+    Goals: 'Every level here has a goal instead of a score target. Reach it before you run out of moves. Moves left are bonus points',
+    'Lost pups': 'Pups are hiding under some blocks. Clear those blocks, with a line or a power, to bring them out',
   };
 
   // Small painted scene for each world's card. Each has its own sky, soft shading and a light source.
@@ -1583,6 +1685,19 @@
        <g fill="#ffffff" stroke="#cfe0ee" stroke-width=".8"><circle cx="22" cy="26" r="6"/><circle cx="31" cy="23" r="7.5"/><circle cx="41" cy="25" r="6"/><circle cx="50" cy="22" r="7"/><circle cx="59" cy="26" r="5.5"/><circle cx="36" cy="16" r="3"/><circle cx="56" cy="13" r="2.2"/><circle cx="64" cy="18" r="1.6"/></g>
        <path d="M42 20 q2 -5 7 -4 q4 1 3 5 q3 -1 4 1 q1 3 -3 4 h-8 q-4 0 -3 -6 Z" fill="#e2a64c" stroke="#8a5a26" stroke-width="1"/><circle cx="47.5" cy="19.5" r="1" fill="#2a1a14"/><ellipse cx="52.6" cy="21.6" rx="1.4" ry="1" fill="#2a1a14"/>
        <path d="M18 52 q3 -4 6 0 q-3 3 -6 0 Z" fill="#ffd04a" stroke="#c99a12" stroke-width=".8"/><circle cx="23.6" cy="49.6" r="2.4" fill="#ffd04a" stroke="#c99a12" stroke-width=".8"/><path d="M25.6 49.4 l2 .6 -2 .8 Z" fill="#ff8a3d"/>`),
+    w7: tile('i7', lg('i7w', [[0, '#4a2a6e'], [1, '#7a4aa0']]) + lg('i7c', [[0, '#fff4f9'], [1, '#f6bcd8']]) + rg('i7l', '#ffe9a8', 0.8, '50%', '30%'),
+      `<rect width="80" height="60" fill="url(#i7w)"/>
+       <path d="M-2 6 Q40 20 82 6" stroke="#f2e6ff" stroke-width=".8" fill="none"/>
+       ${['#ff7ab8', '#ffd04a', '#6fd3ff', '#8ee07a', '#c49bff', '#ff7ab8', '#ffd04a'].map((c, k) => `<path d="M${k * 12 + 1} ${6 + Math.sin((k + 0.5) / 7 * Math.PI) * 6.5} l8 1 -3.6 7 Z" fill="${c}"/>`).join('')}
+       <circle cx="40" cy="30" r="18" fill="url(#i7l)" opacity=".5"/>
+       <g><path d="M14 26 q-2 8 2 14" stroke="#f2e6ff" stroke-width=".7" fill="none"/><ellipse cx="14" cy="21" rx="6" ry="7.4" fill="#ff7ab8"/><ellipse cx="12" cy="18.6" rx="1.4" ry="2.2" fill="#fff" opacity=".5"/>
+       <path d="M66 28 q2 8 -2 14" stroke="#f2e6ff" stroke-width=".7" fill="none"/><ellipse cx="66" cy="23" rx="5.6" ry="7" fill="#6fd3ff"/><ellipse cx="64.2" cy="20.6" rx="1.3" ry="2" fill="#fff" opacity=".5"/></g>
+       <rect y="48" width="80" height="12" fill="#3a2050"/>
+       <rect x="24" y="34" width="32" height="15" rx="3" fill="url(#i7c)" stroke="#c97aa6" stroke-width=".8"/><path d="M24 39 q4 3 8 0 t8 0 t8 0 t8 0" stroke="#ff7ab8" stroke-width="1.6" fill="none"/>
+       <path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" transform="translate(32 25) scale(.62)" fill="#fff3dc" stroke="#8a5a28" stroke-width="1.4"/>
+       <path d="M34 34 v-4 M46 34 v-4" stroke="#fff" stroke-width="1.4"/><circle cx="34" cy="28.6" r="1.3" fill="#ffd04a"/><circle cx="46" cy="28.6" r="1.3" fill="#ffd04a"/>
+       <g transform="translate(58 38) scale(.5)">${'<circle cx="12" cy="12" r="10.5" fill="#fff6e6" stroke="#5a3a22" stroke-width="1.3"/><path d="M4.6 7.4C3 9.6 3.4 14 5.6 15.2 7 13.4 7.4 9.6 6.6 7.2Z M19.4 7.4C21 9.6 20.6 14 18.4 15.2 17 13.4 16.6 9.6 17.4 7.2Z" fill="#a8703f"/><path d="M7 9.4Q12 5.6 17 9.4 17.8 15.6 12 18.4 6.2 15.6 7 9.4Z" fill="#e8b878"/><circle cx="9.8" cy="11.4" r="1.25" fill="#2a1a14"/><circle cx="14.2" cy="11.4" r="1.25" fill="#2a1a14"/><ellipse cx="12" cy="14" rx="1.6" ry="1.1" fill="#2a1a14"/>'}</g>
+       <g opacity=".8">${[[8, 44, '#ffd04a'], [20, 52, '#6fd3ff'], [70, 50, '#ff7ab8'], [52, 54, '#8ee07a'], [74, 14, '#ffd04a'], [4, 30, '#c49bff']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="2.4" height="3.6" rx=".5" fill="${c}" transform="rotate(${x * 7} ${x} ${y})"/>`).join('')}</g>`),
   };
   const PAW_DOT = '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.4"/><circle cx="5.5" cy="9.5" r="2.4"/><circle cx="9.6" cy="5.6" r="2.4"/><circle cx="14.4" cy="5.6" r="2.4"/><circle cx="18.5" cy="9.5" r="2.4"/></svg>';
 
@@ -1698,7 +1813,7 @@
   function openLevelSheet(lvl) {
     const t = Levels.starsFor(lvl);
     const rec = state.levels[lvl.id];
-    const MINI = { '.': 'e', P: 'p', x: 'x', o: 'o', O: 'bo', w: 'w', i: 'i', m: 'm', S: 's', u: 'u' };
+    const MINI = { '.': 'e', P: 'p', x: 'x', o: 'o', O: 'bo', w: 'w', i: 'i', m: 'm', S: 's', u: 'u', Q: 'q' };
     const miniCls = (ch) => MINI[ch] || (ch === 'C' ? (lvl.gift && !state.gifts[lvl.id] ? 'c' : 'e') : 'b');
     const mini = lvl.start.map((row) => [...row].map((ch) => `<i class="m-${miniCls(ch)}"></i>`).join('')).join('');
     const reward = lvl.reward.type === 'dig' ? `a free ${verb().toLowerCase()}` : `${lvl.reward.amount} bones`;
@@ -1707,7 +1822,8 @@
       <h3 class="ls-name">${lvl.name}</h3>
       <div class="mini-board" data-world="${lvl.world}" aria-label="Starting board">${mini}</div>
       ${NOTE_HELP[lvl.note] ? `<p class="go-sub ls-note">New: <b>${lvl.note}</b>. <span>${NOTE_HELP[lvl.note]}</span></p>` : ''}
-      <div class="ls-stars">${t.map((v, k) => `<div><span>${'★'.repeat(k + 1)}</span><b>${v.toLocaleString()}</b></div>`).join('')}</div>
+      ${lvl.goal ? `<p class="ls-goal">${goalIcon(lvl.goal.type)}<span>${goalLine(lvl)}</span></p>` : ''}
+      <div class="ls-stars">${t.map((v, k) => `<div><span>${'★'.repeat(k + 1)}</span><b>${lvl.goal && !k ? 'Goal' : v.toLocaleString()}</b></div>`).join('')}</div>
       ${giftLine}
       ${buddyRow()}
       ${bondOf(state.buddy) > 1 ? `<p class="go-sub">${Pups.BY_ID[state.buddy].name}'s bond: <b>${pct(Pups.bondBonus(bondOf(state.buddy)))} score</b></p>` : ''}
@@ -2710,6 +2826,14 @@
       { text: 'Clear a line through suds, or use a power, to pop them: +20 each. Pop the last one for a big bonus!' },
     ],
     'Quick suds': [{ cells: ofColor(Core.SUDS_COLOR), text: 'These suds are extra foamy: they spread every 3 moves now.' }],
+    Goals: [
+      { el: () => '#goal-bar', text: 'Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.' },
+      { el: () => '#goal-bar', text: 'Watch your moves: every piece you place uses one. Reach the goal with moves to spare for bonus points and more stars!' },
+    ],
+    'Lost pups': [
+      { cells: (g) => g.buried.map((v, i) => (v === Core.PUP_UNDER ? i : -1)).filter((i) => i >= 0), text: 'Some pups are hiding under these blocks!' },
+      { text: 'Clear a block with a pup under it, with a line or a power, to bring the pup out. Find them all to win.' },
+    ],
   };
   function mechTip(lvl) {
     const steps = MECH_TIPS[lvl.note];
@@ -2915,6 +3039,8 @@
         <button type="button" class="btn ghost small" data-dev="stuck">Get stuck now</button>
         <button type="button" class="btn ghost small" data-dev="stuck1">Stuck after 1 move</button>
         <button type="button" class="btn ghost small" data-dev="score">+1,000 score</button>
+        ${run.game.goal ? `<button type="button" class="btn ghost small" data-dev="goal">Reach the goal</button>
+        <button type="button" class="btn ghost small" data-dev="nomoves">One move left</button>` : ''}
       </div>` : ''}
       <div class="stack"><button type="button" class="btn" data-act="close">Done</button></div>`, { cls: 'dev' });
     sheet.querySelector('#dev-skipads').onchange = (e) => { s.devSkipAds = e.target.checked; save(); };
@@ -2962,6 +3088,15 @@
         if (act === 'newtray') { Core.dealTray(run.game); msg = 'New pieces'; }
         if (act === 'clear') { run.game.board.fill(0); run.game.treats.fill(0); run.game.history = null; msg = 'Board cleared'; }
         if (act === 'score') { run.game.score += 1000; msg = '+1,000 score'; }
+        // Goal levels: finish the goal on the spot, or leave one move (the next piece runs out of moves).
+        if (act === 'goal' && run.game.goal && !run.goalEnd) {
+          const g = run.game, gs = Core.goalState(g);
+          const key = { lines: 'linesCleared', treats: 'treatsCollected', dig: 'bonesDug', chase: 'squirrelsChased', suds: 'sudsPopped', pups: 'pupsSaved' }[gs.type];
+          if (key) g[key] += gs.need - gs.have;
+          else g.board.forEach((v, i) => { if (v === Core.SUDS_COLOR) g.board[i] = 0; }); // clean
+          closeModal(); renderBoard(); renderScore(); checkGoal(); return;
+        }
+        if (act === 'nomoves' && run.game.goal) { run.game.goal.moves = run.game.placements + 1 - run.game.goal.extra; msg = 'One move left'; renderScore(); }
         if (act === 'stuck' || act === 'stuck1') { save(); closeModal(); devForceStuck(act === 'stuck1'); return; }
       }
       save(); refreshAll(); if (msg) toast(msg);

@@ -195,7 +195,7 @@ test('Worlds 3-6: 40 valid, tuned levels each, opening in a chain', () => {
   // Suds in every Bath Time level (and nowhere else); quicker from 31.
   const w6 = Levels.WORLDS[5];
   assert.ok(w6.levels.every((l) => l.suds && l.start.join('').includes('u')));
-  assert.ok(Levels.LEVELS.filter((l) => l.world !== 'w6').every((l) => !l.suds && !l.start.join('').includes('u')));
+  assert.ok(Levels.LEVELS.filter((l) => l.world !== 'w6' && l.world !== 'w7').every((l) => !l.suds && !l.start.join('').includes('u'))); // the Pup Party revisits old mechanics
   assert.deepStrictEqual(w6.levels.filter((l) => l.suds.every === 3).map((l) => l.n), Array.from({ length: 10 }, (_, k) => 31 + k));
 });
 
@@ -215,7 +215,7 @@ test('crates are a 2x2 block; next() walks a world and stops at its end', () => 
   }
   for (const w of Levels.WORLDS) {
     assert.strictEqual(Levels.next(w.levels[0]), w.levels[1]);
-    assert.strictEqual(Levels.next(w.levels[39]), null);
+    assert.strictEqual(Levels.next(w.levels.at(-1)), null);
   }
 });
 

@@ -558,6 +558,7 @@ p.count-done { display: block; }
 [data-world="w4"] { --wbg: var(--scene-w4); --wpat: none; --wnode: #9fd6ff; --wnode-d: #4f8fc4; }
 [data-world="w5"] { --wbg: var(--scene-w5); --wpat: none; --wnode: #ffa94d; --wnode-d: #c9702a; }
 [data-world="w6"] { --wbg: var(--scene-w6); --wpat: none; --wnode: #7fd3ff; --wnode-d: #3a8fc9; }
+[data-world="w7"] { --wbg: var(--scene-w7); --wpat: none; --wnode: #ff8ad8; --wnode-d: #b8429a; }
 .map[data-world]::before, .game[data-world]::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--wbg) center bottom / cover no-repeat, #16133a; }
 
 /* ---------- world list */
@@ -1379,3 +1380,30 @@ body:has(#modal:not([hidden])) .coach:not(.over-sheet), body:has(#modal:not([hid
   .cost { font-size: 14px; }
 }
 @media (max-height: 600px) { .ch-mini { display: none; } }
+
+/* ---------- World 7, Pup Party: goal levels and lost pups */
+.board[data-world="w7"], .mini-board[data-world="w7"] { --well: #7d63a8; --grid: #57437e; }
+.mini-board i.m-q { background: #fff6e6; border-radius: 50%; box-shadow: inset 0 0 0 2px #a8703f; }
+.cell.pup-under .lost-pup { position: absolute; inset: 12%; width: 76%; height: 76%; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .45)); animation: pupPeek 2.6s ease-in-out infinite; }
+@keyframes pupPeek { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-6%) rotate(-6deg); } 90% { transform: translateY(-3%) rotate(5deg); } }
+.pup-pop { position: absolute; inset: 0; display: grid; place-items: center; z-index: 6; pointer-events: none; animation: pupPop .9s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+.pup-pop svg { width: 120%; height: 120%; }
+@keyframes pupPop { 0% { transform: scale(.4); opacity: 0; } 30% { transform: scale(1.25) translateY(-20%); opacity: 1; } 100% { transform: scale(1) translateY(-90%); opacity: 0; } }
+.level-bar.goal .lb-track { display: none; }
+.level-bar.goal .lb-name { text-shadow: 0 1px 3px rgba(10, 6, 30, .9); }
+.goal-bar { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; font-weight: 800; font-size: 14px; color: var(--ink); white-space: nowrap; }
+.goal-icon { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; }
+.goal-icon svg { width: 100%; height: 100%; display: block; position: static; }
+.gb-have { font-size: 17px; font-variant-numeric: tabular-nums; }
+.gb-what { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.gb-moves { margin-left: 4px; padding: 2px 9px; border-radius: 999px; background: var(--well); font-size: 12.5px; color: var(--muted); }
+.gb-moves b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.goal-bar.low .gb-moves { background: #e2475a; color: #fff; animation: lowMoves .8s ease-in-out infinite alternate; }
+.goal-bar.low .gb-moves b { color: #fff; }
+@keyframes lowMoves { to { transform: scale(1.08); } }
+.goal-bar.done .gb-have { color: var(--legend); }
+.ls-goal { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px auto 2px; padding: 8px 14px; max-width: 300px; border-radius: 14px; background: var(--well); font-weight: 800; font-size: 15px; color: var(--ink); text-align: left; }
+.ls-goal .goal-icon { width: 28px; height: 28px; }
+.wipe-note.goal-note { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 360px) { .gb-what { display: none; } }
+@media (max-height: 640px) { .ls-goal { padding: 6px 12px; font-size: 14px; margin: 2px auto 0; } .ls-goal .goal-icon { width: 24px; height: 24px; } }

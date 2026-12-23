@@ -9,10 +9,11 @@
   const N = SIZE;
 
   const none = () => ({ cleared: [], lines: 0 });
-  // Suds a power pops score like suds popped by a line clear.
+  // Suds a power pops, and lost pups it brings out, score like they do with a line clear.
   const clear = (game, indices) => {
     const res = Core.clearCells(game, indices);
-    if (res.popped.length) game.score += Core.withBonus(game, res.popped.length * Core.SUDS_POINTS);
+    const pts = res.popped.length * Core.SUDS_POINTS + res.saved.length * Core.SAVE_POINTS;
+    if (pts) game.score += Core.withBonus(game, pts);
     return Object.assign(res, { lines: 0 });
   };
   const filled = (game) => game.board.some((v, i) => Core.isBlock(game, i));
@@ -67,12 +68,16 @@
         const i = vertical ? idx(N - 1 - b, a) : idx(a, b);
         if (staysPut(game, i)) continue;
         slots.push(i);
-        if (game.board[i]) cells.push([game.board[i], game.treats[i], game.specials[i], game.armor[i]]);
+        // A lost pup hiding under a block moves with its block; buried bones stay in the ground.
+        const pup = game.buried[i] === Core.PUP_UNDER;
+        if (game.board[i]) cells.push([game.board[i], game.treats[i], game.specials[i], game.armor[i], pup]);
         game.board[i] = 0; game.treats[i] = 0; game.specials[i] = 0; game.armor[i] = 0;
+        if (pup) game.buried[i] = 0;
       }
-      cells.forEach(([color, treat, special, armor], b) => {
+      cells.forEach(([color, treat, special, armor, pup], b) => {
         const i = slots[b];
         game.board[i] = color; game.treats[i] = treat; game.specials[i] = special; game.armor[i] = armor;
+        if (pup) game.buried[i] = Core.PUP_UNDER;
       });
     }
     return Core.settleLines(game);
