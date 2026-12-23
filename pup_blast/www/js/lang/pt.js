@@ -846,7 +846,7 @@ PB.I18N.add('pt', {
   "{0} of {1}": "{0} de {1}",
   "{0} suds left": "Espuma restante: {0}",
   "1 move left: +{0}": "Resta 1 jogada: +{0}",
-  "Balloon Pop": "Estoura balão",
+  "Splash Party": "Festa do splash",
   "Big Surprise": "Grande surpresa",
   "Bone Cake": "Bolo de osso",
   "bones dug": "ossos",
@@ -898,4 +898,6 @@ PB.I18N.add('pt', {
   "Wash away all the soap": "Tire toda a espuma",
   "Watch your moves: every piece you place uses one. Reach the goal with moves to spare for bonus points and more stars!": "Cuidado com as jogadas: cada peça que você coloca gasta uma. Cumpra o objetivo com jogadas sobrando para ganhar pontos extras e mais estrelas!",
   "Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.": "Bem-vindo à festa! Aqui cada fase tem um objetivo. Nesta: limpe as linhas mostradas lá em cima.",
+  "You left this run": "Você saiu desta partida",
+  "Next star target": "Próxima meta de estrela",
 });

@@ -846,7 +846,7 @@ PB.I18N.add('de', {
   "{0} of {1}": "{0} von {1}",
   "{0} suds left": "Noch {0} Schaum",
   "1 move left: +{0}": "Noch 1 Zug: +{0}",
-  "Balloon Pop": "Ballons platzen",
+  "Splash Party": "Planschparty",
   "Big Surprise": "Große Überraschung",
   "Bone Cake": "Knochentorte",
   "bones dug": "Knochen",
@@ -898,4 +898,6 @@ PB.I18N.add('de', {
   "Wash away all the soap": "Wasch den ganzen Schaum weg",
   "Watch your moves: every piece you place uses one. Reach the goal with moves to spare for bonus points and more stars!": "Achte auf deine Züge: Jedes Teil, das du legst, kostet einen. Erreiche das Ziel mit Zügen übrig für Bonuspunkte und mehr Sterne!",
   "Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.": "Willkommen auf der Party! Hier hat jedes Level ein Ziel. In diesem: Räume die Reihen, die oben stehen.",
+  "You left this run": "Du hast diese Runde verlassen",
+  "Next star target": "Nächstes Sternziel",
 });

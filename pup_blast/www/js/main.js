@@ -1338,7 +1338,7 @@
     const lvl = run.lvl;
     const chal = run.chal;
     const chalBest = chal ? Challenge.record(state, chal.week).best : 0;
-    const isBest = !lvl && (chal ? g.score > chalBest : g.score > state.best);
+    const isBest = !lvl && (chal ? g.score > chalBest : g.score > state.best && state.best > 0); // a very first run has nothing to beat
     const bones = runBones();
     if (run.eventAtEnd === undefined) run.eventAtEnd = evLive(); // snowflakes go by when the game ended, not when it's collected
     const evEnd = run.eventAtEnd;
@@ -1476,6 +1476,7 @@
 
   async function finishRun(next) {
     const g = run.game;
+    const quit = !!run.quit; // read now: the run is gone by the time the result sheet opens
     const lvl = run.lvl;
     const gift = run.giftResult;
     const bones = runBones();
@@ -1504,21 +1505,21 @@
       track('ad_interstitial', {});
       await ads.interstitial();
     }
-    if (lvl) { showLevelResult(lvl, g.score, bones, summary, gift); return; }
+    if (lvl) { showLevelResult(lvl, g.score, bones, summary, gift, quit); return; }
     const notes = [...(chalRes && chalRes.bones ? [`Weekly Challenge done! +${chalRes.bones} bones`] : []), ...milestones.map(([m, b]) => `Milestone ${m.toLocaleString()}! +${b} bones`), ...bondNotes.filter((x) => x.includes('Bond ')), ...evNotes.filter((x) => !x.startsWith('+'))];
     notes.forEach((x, k) => setTimeout(() => toast(x), 300 + k * 2700));
     if (chalRes) renderBones();
     if (next === 'again') startRun(chal ? { challenge: Challenge.current(Date.now()) } : undefined); else show('home');
   }
 
-  function showLevelResult(lvl, score, bones, sum, gift) {
+  function showLevelResult(lvl, score, bones, sum, gift, quit) {
     // A freed gift pup gets its full reveal first.
     if (gift) {
       const sheet = openModal('', { cls: 'reveal' });
       PullFX.showResult(sheet, gift, Object.assign({}, fxCtx, {
         actions: () => '<button type="button" class="btn" data-act="done">Continue</button>',
       }));
-      sheet.onclick = (e) => { if (e.target.closest('[data-act]')) showLevelResult(lvl, score, bones, sum, null); };
+      sheet.onclick = (e) => { if (e.target.closest('[data-act]')) showLevelResult(lvl, score, bones, sum, null, quit); };
       return;
     }
     show('map');
@@ -1531,7 +1532,7 @@
       <p class="eyebrow">Level ${lvl.n} · ${lvl.name}</p>
       ${starRow(sum.got)}
       <p class="go-score">${score.toLocaleString()}</p>
-      <p class="go-sub">${sum.got ? (sum.newBest ? 'New best for this level' : sum.got > sum.prevStars && sum.prevStars ? 'New star record' : 'Level cleared') : 'Not quite. Try again!'}</p>
+      <p class="go-sub">${sum.got ? (sum.newBest ? 'New best for this level' : sum.got > sum.prevStars && sum.prevStars ? 'New star record' : 'Level cleared') : quit ? 'You left this run' : 'Not quite. Try again!'}</p>
       <ul class="reward-list">${lines.map((x) => `<li>${x}</li>`).join('')}</ul>
       <div class="stack">
         ${tutorial ? '<button type="button" class="btn" data-act="home">Continue</button>' : `
@@ -1539,11 +1540,8 @@
         <div class="pull-row"><button type="button" class="btn ${sum.got && nxt ? 'ghost' : ''}" data-act="retry">Retry</button><button type="button" class="btn ghost" data-act="map">Map</button></div>`}
       </div>`, { cls: 'gameover level-result' });
     if (!tutorial && !sum.newWorld && sum.got === 3 && sum.prevStars < 3) markHappy();
-    countUp(sheet.querySelector('.go-score'), score);
-    sheet.querySelectorAll('.result-stars span').forEach((el, k) => {
-      el.classList.remove('on');
-      if (k < sum.got) setTimeout(() => { if (!el.isConnected) return; el.classList.add('on', 'pop'); sfx.ding(k + 2); haptic('LIGHT'); }, 350 + k * 320);
-    });
+    // The score and stars already counted up on the sheet before this one (unless the player quit), so
+    // here they just sit there: this sheet is about the rewards, not a second win.
     sheet.onclick = (e) => {
       const a = e.target.closest('[data-act]');
       if (!a) return;
@@ -1846,7 +1844,7 @@
       ${buddyRow()}
       ${bondOf(state.buddy) > 1 ? `<p class="go-sub">${Pups.BY_ID[state.buddy].name}'s bond: <b>${pct(Pups.bondBonus(bondOf(state.buddy)))} score</b></p>` : ''}
       <p class="go-sub">First clear: ${rec && rec.stars ? 'claimed' : reward}${rec ? ` · Best ${rec.best.toLocaleString()}` : ''}</p>
-      <div class="stack"><button type="button" class="btn big" data-act="play">Play</button><button type="button" class="btn ghost" data-act="close">Close</button></div>`)
+      <div class="stack ls-actions"><button type="button" class="btn big" data-act="play">Play</button><button type="button" class="btn ghost" data-act="close">Close</button></div>`, { cls: 'level-sheet' })
       .onclick = (e) => {
         const a = e.target.closest('[data-act]');
         if (!a) return;
