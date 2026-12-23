@@ -274,6 +274,13 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .act .ct .tile { box-shadow: 0 1px 0 var(--jade); }
 @keyframes pulse { 50% { transform: scale(1.06); } }
 
+.emotes { position: absolute; top: calc(54px + var(--st)); right: calc(12px + var(--sr)); z-index: 9; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(0,0,0,.45); padding: 8px; border-radius: 16px; }
+.emotes button { background: var(--cream); color: var(--ink); font-weight: 800; font-size: 14px; padding: 7px 12px; border-radius: 14px; white-space: nowrap; }
+.ebub { position: absolute; z-index: 9; background: var(--cream); color: var(--ink); font-weight: 800; font-size: 14px; padding: 6px 11px; border-radius: 14px; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,.3); pointer-events: none; animation: ebub 2.6s ease forwards; }
+.ebub.p0 { transform: translate(0, -100%); } .ebub.p2 { transform: translate(-50%, 0); } .ebub.p1 { transform: translate(-100%, 0); } .ebub.p3 { transform: translate(0, 0); }
+@keyframes ebub { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+.bigt .player .melds.xs { --tw: 26px; } .bigt .backs .tile { --tw: 14px; }
+.bigt #table .tile svg { filter: contrast(1.25) saturate(1.25); } .bigt .coach { font-size: 16px; } .bigt .hand { gap: 2px; }
 .callout { position: absolute; z-index: 6; font-family: var(--display); font-weight: 700; font-size: 34px; color: var(--gold); text-shadow: 0 3px 0 #7a4f08, 0 0 18px rgba(0,0,0,.5); pointer-events: none; animation: callout 1.1s ease-out forwards; transform: translate(-50%, -50%); }
 @keyframes callout { 0% { opacity: 0; scale: .5; } 15% { opacity: 1; scale: 1.15; } 30% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: 0 -20px; } }
 
@@ -483,8 +490,10 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
     <button class="round-btn" id="tableBack" aria-label="Leave table">‹</button>
     <span class="stepname" id="stepName"></span>
     <span class="spacer"></span>
+    <button class="round-btn" id="emoteBtn" aria-label="Say something" hidden>💬</button>
     <button class="round-btn" id="rulesBtn" aria-label="Rules for this table" style="font-family:var(--display);font-weight:700">?</button>
   </div>
+  <div class="emotes" id="emotes" hidden></div>
   <div class="player p-top" id="p2"></div>
   <div class="player p-left" id="p3"></div>
   <div class="player p-right" id="p1"></div>
@@ -670,6 +679,7 @@ const LOOKS = [
 // The New Year look is open during the event, and for good once you've collected all the event's red envelopes.
 const lookOpen = (L, sv) => (L.event ? !!MJMeta.activeEvent(Date.now(), sv) || MJMeta.envelopeGoalMet(sv) : totalWins(sv) >= L.need);
 const totalWins = (sv) => Object.values(sv.wins || {}).reduce((a, b) => a + b, 0);
+function applyBig() { document.documentElement.classList.toggle('bigt', !!Save.get().bigTiles); if (Game.view) render(); }
 function applyLook() {
   const sv = Save.get();
   const ev = MJMeta.activeEvent(Date.now(), sv);
@@ -738,12 +748,13 @@ function settingsSheet() {
     ${tog('sound', 'Sound')}
     ${tog('hints', 'Tips', 'The coach, and a glowing tile to throw at the learning tables')}
     ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile (not at Hong Kong)')}
+    ${tog('bigTiles', 'Bigger tiles', 'Larger tiles and stronger colors at the table')}
     ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`) + '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>' : ''}
     <div class="srow" id="adPrivRow" hidden><span>Ad privacy choices</span><button class="ghost" id="adPriv" style="font-size:15px;padding:7px 14px">Change</button></div>
     <h3>Your games</h3><div class="stats"><b>Table</b><b>Played</b><b>Won</b><b>Win rate</b>${rows}</div>
     <div class="row2" style="margin-top:14px"><button class="big" id="setDone">Done</button></div>`;
   $('resultBg').classList.add('show');
-  for (const t of box.querySelectorAll('.tog')) t.addEventListener('click', () => { sv[t.dataset.key] = !sv[t.dataset.key]; Save.put(); t.classList.toggle('on', sv[t.dataset.key]); t.setAttribute('aria-checked', sv[t.dataset.key]); Sound.clack(1.3); });
+  for (const t of box.querySelectorAll('.tog')) t.addEventListener('click', () => { sv[t.dataset.key] = !sv[t.dataset.key]; Save.put(); applyBig(); t.classList.toggle('on', sv[t.dataset.key]); t.setAttribute('aria-checked', sv[t.dataset.key]); Sound.clack(1.3); });
   if ($('buyNoAds')) $('buyNoAds').addEventListener('click', async () => { const r = await MJNative.Store.buy(); if (r.ok) settingsSheet(); else if (r.pending) toast('Waiting for approval. Ads will go away once it goes through.'); else if (!r.cancelled) toast('The purchase didn\u2019t go through. Please try again.'); });
   MJNative.Ads.privacyRequired().then((req) => { if (req && $('adPrivRow')) $('adPrivRow').hidden = false; });
   $('adPriv').addEventListener('click', () => MJNative.Ads.privacyForm());
@@ -1242,6 +1253,7 @@ function enterOnline(step, target, friendly) {
     },
   });
   Game.transport = t;
+  $('emoteBtn').hidden = true; $('emotes').hidden = true;
   t.start(onView);
 }
 async function findOnline(step) {
@@ -1389,11 +1401,45 @@ function localTable(step) {
   setTimeout(() => startTable(step, seats), delays[2] + (DEV || Q.has('fast') ? 100 : 650));
 }
 
+// ---------- table emotes: quick reactions; the other players use them now and then too ----------
+const EMOTES = ['Nice hand! 👏', 'So close 😅', 'Tea break 🍵', 'Good game 🙂', 'Lucky! 🍀', 'Hmm… 🤔'];
+const Emote = {
+  last: 0,
+  // only at solo tables: friends tables would need the server to pass them on
+  ok() { return !!(Game.transport && !Game.transport.online); },
+  show(p, text) {
+    const v = Game.view; if (!v || !$('table').classList.contains('show')) return;
+    const el = $(posOf(v, p)); if (!el) return;
+    const r = unzoom(el.getBoundingClientRect()), pos = posOf(v, p);
+    const b = document.createElement('div'); b.className = 'ebub ' + pos; b.textContent = MJI18N.t(text);
+    b.style.left = (pos === 'p1' ? r.left + r.width - 10 : pos === 'p3' || pos === 'p0' ? r.left + 6 : r.left + r.width / 2) + 'px';
+    b.style.top = (pos === 'p0' ? r.top - 8 : pos === 'p2' ? r.top + r.height + 8 : r.top + 52) + 'px';
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 2600);
+  },
+  mine(text) {
+    if (Date.now() - this.last < 3000) return;
+    this.last = Date.now(); $('emotes').hidden = true;
+    this.show(Game.view.you, text); Stats.track('emote', { i: EMOTES.indexOf(text) });
+    // someone at the table answers about half the time
+    if (Math.random() < 0.5) { const q = 1 + Math.floor(Math.random() * 3); const reply = text === EMOTES[3] ? EMOTES[3] : EMOTES[[0, 1, 3, 4][Math.floor(Math.random() * 4)]]; setTimeout(() => this.show(q, reply), 1200 + Math.random() * 1500); }
+  },
+  // after a round, a player or two may react, like people do
+  afterRound(v) {
+    if (!this.ok() || !v.result) return;
+    const r = v.result, others = [1, 2, 3].map((i) => (v.you + i) % 4);
+    if (r.winner !== null && r.winner !== v.you && Math.random() < 0.35) setTimeout(() => this.show(r.winner, Math.random() < 0.5 ? EMOTES[3] : EMOTES[4]), 600);
+    const q = others.find((x) => x !== r.winner);
+    if (r.winner !== null && Math.random() < (r.fan >= 5 ? 0.6 : 0.25)) setTimeout(() => this.show(q, r.fan >= 5 ? EMOTES[0] : EMOTES[1]), 1300);
+  },
+};
+
 function startTable(step, seats, opt = {}) {
   if (Game.transport) Game.transport.stop();
   Game.sel = null;
   Game.daily = opt.daily || null;
   Game.transport = localTransport(step, seats, opt);
+  $('emoteBtn').hidden = false; $('emotes').hidden = true;
   $('stepName').innerHTML = opt.daily ? `Daily Deal <span class="sn">#${Daily.no()}</span>` : 'Table ' + tableNo(step) + '<span class="sn"> · ' + MJ.STEPS[step].name + '</span>';
   show('table');
   Review.reset();
@@ -1558,9 +1604,10 @@ function render() {
 // Discards start big and shrink only as far as needed to stay inside their area, so late rounds never spill over the players.
 function fitPonds() {
   const boxes = [0, 1, 2, 3].map((i) => $('d' + i));
-  let pw = 30;
+  const big = !!Save.get().bigTiles;
+  let pw = big ? 36 : 30;
   for (const box of boxes) {
-    for (let tw = pw; tw >= 15; tw--) {
+    for (let tw = pw; tw >= (big ? 17 : 15); tw--) {
       box.style.setProperty('--pw', tw + 'px');
       if (box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1) { pw = tw; break; }
       pw = tw;
@@ -1572,7 +1619,8 @@ function fitPonds() {
 function sizeTiles(v) {
   const meldTiles = v.melds[v.you].reduce((a, m) => a + (m.type === 'kong' ? 4 : 3), 0) + v.flowers[v.you].length;
   const avail = W() - 90 - meldTiles * 31 - v.melds[v.you].length * 6 - 40;
-  const tw = Math.max(30, Math.min(62, Math.floor(avail / (v.hand.length + 0.6) - 3), Math.floor(H() * 0.17)));
+  const big = !!Save.get().bigTiles;
+  const tw = Math.max(30, Math.min(big ? 74 : 62, Math.floor(avail / (v.hand.length + 0.6) - (big ? 2 : 3)), Math.floor(H() * (big ? 0.2 : 0.17))));
   document.documentElement.style.setProperty('--tw', tw + 'px');
 }
 
@@ -1999,6 +2047,7 @@ function dailySheet() {
 
 function showResult(v) {
   if (v.phase !== 'over') return;
+  Emote.afterRound(v);
   const r = v.result;
   const sv = Save.get();
   const step = v.step;
@@ -2219,7 +2268,7 @@ Stats.track('app_open');
   }
 })();
 if (!MJNative.isNative) askName(() => { if (inviteCode(location.search)) setTimeout(() => offerJoin(inviteCode(location.search)), 400); });
-applyLook();
+applyLook(); applyBig();
 $('tipsBtn').addEventListener('click', () => { const sv = Save.get(); sv.hints = !sv.hints; Save.put(); renderLadder(); });
 $('playBtn').addEventListener('click', () => { if (!Save.get().introDone && !DEV) Intro.open(0); else goMenu(); });
 $('howBtn').addEventListener('click', () => Intro.open(0));
@@ -2247,6 +2296,8 @@ $('hkDrills').addEventListener('click', () => Drills.open());
 $('drBack').addEventListener('click', () => goMenu());
 $('drNext').addEventListener('click', () => Drills.next());
 $('tableBack').addEventListener('click', leaveTable);
+$('emoteBtn').addEventListener('click', () => { const e = $('emotes'); if (!e.hidden) { e.hidden = true; return; } e.innerHTML = EMOTES.map((t) => `<button>${t}</button>`).join(''); e.hidden = false; });
+$('emotes').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) Emote.mine(EMOTES[[...$('emotes').children].indexOf(b)]); });
 $('rulesBtn').addEventListener('click', rulesSheet);
 addEventListener('resize', () => { applyScale(); render(); });
 window.__mj = { lessonSheet, handsSheet, leaveTable, profileSheet, leagueSheet, coachText, ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, nameSheet, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
