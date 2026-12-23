@@ -648,4 +648,9 @@ MJI18N.add('ko', {
   "Round {0} of {1}": "{0}/{1}판",
   "🏁 Final scores after {0} rounds": "🏁 {0}판 최종 점수",
   "Rematch": "한 판 더",
+  "Your turn": "내 차례",
+  "Tap an option to change it.": "옵션을 눌러 바꾸세요.",
+  "The host picks these.": "방장이 정해요.",
+  "Everyone tied. Rematch to settle it!": "모두 동점. 한 판 더 해서 승부를 가려요!",
+  "📖 New hand collected:": "📖 새 역 수집:",
 });
