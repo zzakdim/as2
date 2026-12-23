@@ -135,7 +135,7 @@ function bossUnder(s) {
   if (b.kind === 'brack' && b.tell > 0) for (const q of b.at) { const x = X(q.x), y = Y(q.y), r = Math.round(D.r + b.tell * 9); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283 + clock * 2; g.fillStyle = blink ? '#ffffff' : '#b23245'; g.fillRect(x + Math.round(Math.cos(a) * r), y + Math.round(Math.sin(a) * r * 0.75), 2, 2); } }
 }
 function bossOver(s, dt) {
-  const b = s.boss; if (!b) return; const D = BOSS[b.kind], type = 'b' + b.kind, [w, h] = Art.SIZE[type], fly = b.kind === 'gale', busy = b.tell > 0, gone = s.over && s.over.winner === 0;
+  const b = s.boss; if (!b || b.out) return; const D = BOSS[b.kind], type = 'b' + b.kind, [w, h] = Art.SIZE[type], fly = b.kind === 'gale', busy = b.tell > 0, gone = s.over && s.over.winner === 0;
   const x = X(LANE.cx - 62), y = Y(frontY(1) + 10) - (busy ? Math.abs(Math.round(Math.sin(clock * 12) * 3)) : 0) - (fly ? 6 + Math.round(Math.sin(clock * 3) * 2) : 0) - (gone ? Math.round((s.over.age || 0) * 60) : 0);
   if (!gone) ring(x, Y(frontY(1) + 10), Math.round(w * 0.34), 3, '#1c6476'); g.drawImage(Art.sprite(type, 1, busy ? 4 + Math.floor(clock * 6) % 2 : fly ? Math.floor(clock * 4) % 4 : Math.floor(clock * 2) % 2), x - (w >> 1), y - h + 2);
   if (b.kind === 'brack' && b.tell > 0 && b.tell < 0.8) for (const q of b.at) { const k = 1 - b.tell / 0.8, a = x + (X(q.x) - x) * k, c = y - 30 + (Y(q.y) - y + 30) * k - Math.sin(k * 3.14) * 50; ring(Math.round(a), Math.round(c), 4, 3, INK); ring(Math.round(a) - 1, Math.round(c) - 1, 1, 1, '#8b86a0'); }
@@ -159,6 +159,7 @@ function events(s) {
     if (e.k === 'chosen1' || e.k === 'bigger') puff(e.x, e.y - 10, e.k === 'bigger' ? 8 : 22, ['#ffe27a', '#ffffff', '#ffb02e'], 60, 40);
     if (e.k === 'house') puff(e.x, e.y - 8, 12, ['#ead2c4', '#ffffff', '#f4d791'], 50, 30);
     if (e.k === 'snatch') { puff(e.x, e.y - 4, 14, ['#ffffff', '#ead2c4', '#f4d791'], 70, 40); parts.push({ x: e.x, y: e.y - 6, vx: 34, vy: -120, g: 0, life: 1.6, bird: 1, prey: e.type, side: e.side, c: '' }); }
+    if (e.k === 'boss-in') { shake = Math.max(shake, 0.5); puff(e.x, e.y, 34, ['#f4d791', '#b98a4e', '#ffffff'], 120, 50); }
     if (e.k === 'boss') { shake = Math.max(shake, 0.3); if (e.kind === 'mudge') puff(LANE.cx, s.boss.at[0].y, 30, ['#6e4a3c', '#a57a5c', '#8b5a40'], 110, 40); }
     if (e.k === 'mend') puff(LANE.cx, 250, 30, ['#f4d791', '#ffffff', '#c4f7dc'], 90, 60);
     if (e.k === 'num' && e.val > 0) parts.push({ x: e.x + (Math.random() * 6 - 3), y: e.y - 16, vx: 0, vy: -26, g: 0, life: 0.9, txt: String(Math.min(999, e.val)), c: '#ffffff' });

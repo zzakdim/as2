@@ -43,7 +43,7 @@ function demo() { s = Sim.create(newSeed(), { rules: Sim.beachOf(beach).rules })
 function title() {
   mode = 'title'; View.plain = true; $('title').querySelector('.lead').hidden = !!(myRuns().length || store.get('quick', null) || saved); paused = false; demo(); show('title'); document.body.dataset.mode = 'title'; const first = !stage(); for (const id of ['beaches', 'toQuick', 'toDaily']) $(id).hidden = first; Sound.mood({ play: false, king: false, level: 1 }); drawBeaches();
   const d = days[today()], n = streak(), top = myRuns()[0]; $('dayS').textContent = d?.m ? `Won, ${n} in a row` : n ? `Keep ${n} in a row` : 'New today';
-  $('runN').textContent = saved ? `Level ${saved.s.run.level} is waiting` : top ? `Best: ${levelsWord(top.levels)} beaten` : first ? 'Your first castle is waiting' : 'Beat a castle, get stronger, climb';
+  $('runN').textContent = saved ? `Level ${saved.s.run.level} is waiting on ${Sim.beachOf(saved.s.run.beach).name}` : top ? `Best: ${levelsWord(top.levels)} beaten` : first ? 'Your first castle is waiting' : 'Beat a castle, get stronger, climb';
 }
 /* Two beaches to choose from. Tapping one changes the beach behind the menu; runs and quick matches start there. */
 function drawBeaches() {
@@ -97,7 +97,10 @@ function creature(type) {
 }
 function openBook() { $('list').replaceChildren(...[...Sim.START, ...Sim.GROW.flatMap(g => g.pick), 'breakwater'].map(creature)); show('book'); }
 const FACE = { mudge: 'limpet', brack: 'oldclaw', gale: 'bgale' };
-function show(id) { step = null; point(null); for (const p of SCREENS) $(p).hidden = p !== id; if (id) { $(id).tabIndex = -1; $(id).focus({ preventScroll: true }); } }
+function show(id) {
+  step = null; point(null); if (id && id !== 'pause') { bubbleT = 0; $('bubble').classList.remove('on'); } const fresh = !SCREENS.some(p => !$(p).hidden);
+  if (fresh && ['take', 'stall', 'vs', 'over'].includes(id)) { const e = $(id); e.classList.add('calm'); setTimeout(() => e.classList.remove('calm'), 650); } // taps meant for the fight must not pick anything
+  for (const p of SCREENS) $(p).hidden = p !== id; if (id) { $(id).tabIndex = -1; $(id).focus({ preventScroll: true }); } }
 function pause(v) { if (mode !== 'play') return; if (['grow', 'take', 'vs', 'stall'].some(id => !$(id).hidden)) return; if (v) { $('pzT').classList.toggle('one', !!s.run); $('restart').hidden = !!s.run; $('quit').textContent = s.run ? 'Save and leave' : 'Leave match'; $('build').replaceChildren(...(s.run ? charmRows(s.run.mods[0], true) : [])); } paused = v; show(v ? 'pause' : null); }
 
 /* ---------- quick match: a new made-up player every time ---------- */
@@ -145,16 +148,16 @@ const fuseRow = (id, own) => { const c = fuseOf(id, own), e = el('div', 'fuse'),
 /* What taking this charm would join up with, if anything. */
 const joins = k => { for (const id of Object.keys(Run.FUSIONS)) { const f = fuseOf(id, true); if (f.parts.includes(k) && !Q.has(s, 0, k)) { const o = f.parts.find(x => x !== k); if (Q.has(s, 0, o)) return `Joins ${charmName(o, true)}: ${f.name}!`; } } return ''; };
 /* The bucket's charms go by other names with another power, and Old Shelly, who has no Nippers, gets a chosen Hermit. */
-const renamed = (k, own) => own && s.run && Run.POWERS[Sim.powerOf(s, 0)].charms[k], charmName = (k, own) => (renamed(k, own) || [Run.CHARMS[k].name])[0];
+const renamed = (k, own) => own && s.run && Run.POWERS[Sim.powerOf(s, 0)].charms[k], charmName = (k, own) => (renamed(k, own) || [Run.CHARMS[k].name])[0], charmArt = (k, own) => (renamed(k, own) && Run.CHARMS[k].pic === 'icon:mend' ? pic(Art.icon(POWER_PIC[Sim.powerOf(s, 0)]), 2) : charmPic(k));
 const charmText = (k, own) => (renamed(k, own) ? renamed(k, own)[1] : own && k === 'destiny' && s.run && s.run.captain === 'shelly' ? Run.CHARMS[k].text.replace('Nipper', 'Hermit') : Run.CHARMS[k].text);
-const charmRows = (mods, own) => { const l = Object.keys(mods).sort((a, b) => Run.CHARMS[b].tier - Run.CHARMS[a].tier); return Q.fusions(mods).map(id => fuseRow(id, true)).concat(l.map(k => { const c = Run.CHARMS[k], e = el('div', 't' + c.tier), t = el('div'), box = el('div', 'art'); box.append(charmPic(k)); t.append(el('b', '', charmName(k, own) + (mods[k] > 1 ? ` x${mods[k]}` : '')), el('span', '', charmText(k, own))); e.append(box, t); return e; })); };
+const charmRows = (mods, own) => { const l = Object.keys(mods).sort((a, b) => Run.CHARMS[b].tier - Run.CHARMS[a].tier); return Q.fusions(mods).map(id => fuseRow(id, true)).concat(l.map(k => { const c = Run.CHARMS[k], e = el('div', 't' + c.tier), t = el('div'), box = el('div', 'art'); box.append(charmArt(k, own)); t.append(el('b', '', charmName(k, own) + (mods[k] > 1 ? ` x${mods[k]}` : '')), el('span', '', charmText(k, own))); e.append(box, t); return e; })); };
 const pips = n => { const e = el('span', 'pips'); for (let i = 0; i < n; i++) e.append(el('i')); e.setAttribute('aria-label', `rank ${n}`); return e; };
 function openTake() {
   const r = s.run, o = r.offer, unit = o.kind === 'unit', mid = r.chest === 'open'; $('tkT').textContent = unit ? (r.level === 1 ? 'Pick your first partner' : 'Pick a creature') : o.tier > 1 ? `Pick a ${Run.TIERS[o.tier].toLowerCase()}` : 'Pick a charm';
-  $('tkP').textContent = mid ? 'The fight waits while you choose.' : unit && r.level === 1 ? `${U[r.hand[0]].name} is coming too.` : unit ? `${levelsWord(r.level - 1)} beaten. ${r.foe.boss ? `Next up: ${r.foe.name}, a boss.` : 'Add one or raise one.'}` : ['', 'It helps you for the whole run.', 'Stronger, and yours for the whole run.', 'The wildest kind, and yours for the whole run.'][o.tier];
+  $('tkP').textContent = mid ? 'The fight waits. Every charm you buy makes the next one dearer.' : unit && r.level === 1 ? `${U[r.hand[0]].name} is coming too.` : unit ? `${levelsWord(r.level - 1)} beaten. ${r.foe.boss ? `Next up: ${r.foe.name}, a boss.` : `Castle: ${Math.ceil(r.hp)} of ${r.max}.`}` : ['', 'It helps you for the whole run.', 'Stronger, and yours for the whole run.', 'The wildest kind, and yours for the whole run.'][o.tier];
   $('tkC').replaceChildren(...o.cards.map((k, i) => { const b = el('button', 'pick t' + (unit ? 0 : Run.CHARMS[k].tier)), box = el('div', 'art');
-    if (unit) { const d = U[k], rank = r.hand.includes(k) ? r.ranks[0][k] : 0; box.append(pic(Art.sprite(k, 0, 0), Art.SIZE[k][0] > 38 ? 1.67 : 2)); b.append(box, el('b', '', d.name), el('span', '', rank ? 'Raise its rank: 40% more health and 30% more damage.' : d.blurb), rank ? el('small', 'up', `Rank ${rank} to ${rank + 1}`) : el('small', d.tide, TIDE_WORD[d.tide]), el('span', 'cost', Sim.cost(s, k, 0))); }
-    else { const c = Run.CHARMS[k], n = Q.has(s, 0, k), j = joins(k); box.append(charmPic(k)); b.append(box, el('b', '', charmName(k, true)), el('span', '', charmText(k, true)), j ? el('small', 'join', j) : el('small', 'tier', n ? `You have ${n}` : Run.TIERS[c.tier])); }
+    if (unit) { const d = U[k], rank = r.hand.includes(k) ? r.ranks[0][k] : 0; box.append(pic(Art.sprite(k, 0, 0), Art.SIZE[k][0] > 38 ? 1.67 : 2)); b.append(box, el('b', '', d.name), el('span', '', d.blurb), rank ? el('small', 'up', `Rank ${rank} to ${rank + 1}: ${k === 'nipper' ? 'stronger, dearer' : 'stronger'}`) : el('small', d.tide, TIDE_WORD[d.tide]), el('span', 'cost', Sim.cost(s, k, 0))); }
+    else { const c = Run.CHARMS[k], n = Q.has(s, 0, k), j = joins(k); box.append(charmArt(k, true)); b.append(box, el('b', '', charmName(k, true)), el('span', '', charmText(k, true)), j ? el('small', 'join', j) : el('small', 'tier', n ? `You have ${n}` : Run.TIERS[c.tier])); }
     b.onclick = () => { Sound.boot(); Sound.play('grow'); joined(() => Q.choose(s, i)); s.ev.length = 0; if (mid) View.events({ ...s, ev: [{ k: 'chosen' }] }); keepRun(); runScene(); }; return b; }));
   $('tkR').textContent = r.rerolls ? `Swap these (${r.rerolls} left)` : 'No swaps left'; $('tkR').disabled = !r.rerolls; $('tkR').onclick = () => { if (Q.reroll(s)) { Sound.play('tap'); keepRun(); openTake(); } };
   const no = Q.canSkip(s); $('tkB').classList.toggle('one', !no); $('tkS').hidden = !no; $('tkS').replaceChildren('No thanks, +' + Q.PAY.skip + ' ', dollar()); $('tkS').onclick = () => { if (!Q.skip(s)) return; Sound.play('pick'); keepRun(); runScene(); }; show('take');
@@ -166,22 +169,24 @@ const dollar = () => pic(Art.bit('dollar'), 1.67), purse = (e, n) => e.replaceCh
 let letGo = null;
 function openStall() {
   const r = s.run, act = f => () => { if (!joined(f)) return; Sound.play('grow'); keepRun(); openStall(); };
-  $('stP').replaceChildren('You have ', dollar(), el('b', '', r.cash), ' to spend.');
+  $('stP').replaceChildren('You have ', dollar(), el('b', '', r.cash), ' sand dollars.'); buildHand(); $('stD').classList.toggle('many', r.hand.length > 5);
   $('stC').replaceChildren(...r.stock.map((c, i) => { const unit = c.kind === 'unit', mend = c.kind === 'mend', rank = unit && r.hand.includes(c.id) ? r.ranks[0][c.id] : 0, b = el('button', 'ware' + (c.sold ? ' sold' : '')), box = el('div', 'art'), t = el('div'), d = unit ? U[c.id] : mend ? { name: 'Patch-up', text: 'Mends a third of your castle.' } : { name: charmName(c.id, true), text: charmText(c.id, true) }, join = c.kind === 'charm' && joins(c.id), tag = el('span', 'price');
-    box.append(unit ? facePic(c.id, Art.SIZE[c.id][0] > 38 ? 1 : 1.34, 0) : mend ? pic(Art.icon('castle'), 2) : charmPic(c.id)); t.append(el('b', '', d.name), el('span', '', c.sold ? 'Sold' : rank ? `Rank ${rank} to ${rank + 1}` : join || (unit ? d.blurb : d.text))); purse(tag, c.price); b.append(box, t, tag); b.disabled = !Q.canBuy(s, i); b.onclick = act(() => Q.buy(s, i)); return b; }));
+    box.append(unit ? facePic(c.id, Art.SIZE[c.id][0] > 38 ? 1 : 1.34, 0) : mend ? pic(Art.icon('castle'), 2) : charmArt(c.id, true)); t.append(el('b', '', d.name), el('span', '', c.sold ? 'Sold' : rank ? `Rank ${rank} to ${rank + 1}` : join || (unit ? d.blurb : d.text))); purse(tag, c.price); b.append(box, t, tag); b.disabled = !Q.canBuy(s, i); b.onclick = act(() => Q.buy(s, i)); return b; }));
   if (!r.hand.includes(letGo)) letGo = null;
   $('stH').textContent = r.hand.length < 3 ? 'Your deck. Two cards is the least you can have.' : letGo ? `${U[letGo].name} would leave for good${r.ranks[0][letGo] > 1 ? ', and its ranks too' : ''}.` : r.hand.length > 5 ? `Your deck: ${r.hand.length} cards, 5 showing at a time. Tap one to let it go.` : 'Your deck. Tap a card to let it go.';
   $('stD').replaceChildren(...r.hand.map(k => { const e = el('button', k === letGo ? 'on' : ''); e.append(facePic(k, Art.SIZE[k][0] > 38 ? 1 : 1.34, 0), pips(r.ranks[0][k])); e.setAttribute('aria-label', U[k].name); e.disabled = r.hand.length < 3; e.onclick = () => { Sound.play('tap'); letGo = k === letGo ? null : k; openStall(); }; return e; }));
-  $('stCut').replaceChildren('Let go, ', dollar(), String(Q.cutCost(s))); $('stCut').disabled = !letGo || !Q.canCut(s); $('stCut').onclick = act(() => Q.cut(s, letGo));
+  $('stCut').replaceChildren('Pay ', dollar(), `${Q.cutCost(s)} to let go`); $('stCut').disabled = !letGo || !Q.canCut(s); $('stCut').onclick = act(() => Q.cut(s, letGo));
   $('stGo').onclick = () => { Sound.play('tap'); letGo = null; Q.leave(s); keepRun(); runScene(); }; show('stall');
 }
+/* A long list shows only names. Tapping one opens it; the wildest starts open. */
+function readable(box) { [...box.children].forEach((e, i) => { e.classList.toggle('open', !i); e.setAttribute('role', 'button'); e.onclick = () => { const on = e.classList.contains('open'); for (const o of box.children) o.classList.remove('open'); e.classList.toggle('open', !on); }; }); }
 function openVs() {
   const f = s.run.foe, t = Sim.TWISTS.find(k => k.id === f.twist), p = s.sides[0], n = Object.keys(f.mods).length; $('vsT').textContent = `Level ${s.run.level}`;
   $('vsP').hidden = s.run.rivals.length < 2; $('vsP').replaceChildren(...(s.run.rivals.length < 2 ? [] : s.run.rivals.map((r, i) => { const on = i === s.run.path, b = el('button', 'btn path' + (on ? ' on' : '')); b.append(el('b', '', r.bottle ? 'In a bottle' : i ? 'Tougher' : 'Ordinary'), el('span', '', i ? `Win ${Q.PRIZES[r.prize]}` : 'No prize')); b.setAttribute('aria-pressed', on); b.onclick = () => { if (on) return; Sound.play('tap'); Q.path(s, i); foe = null; runScene(); keepRun(); }; return b; })));
   foeCard($('vsF'), f.face, f.name, f.boss ? 'Boss' : 'Bot', f.boss ? `Watch for the ${Sim.BOSS[f.boss].name}. ${Q.tipOf(f)}` : f.bottle ? `${f.bottle.own ? 'Your own castle from an earlier run' : f.bottle.friend ? 'Your friend\'s castle' : 'A castle in a bottle'}. It beat ${levelsWord(f.bottle.levels)}. A bot plays it.` : `${f.style}. ${Q.tipOf(f)}`);
   if (f.bottle) $('vsF').firstChild.append(pic(Art.prop('bottle'), 1.67));
   $('vsH').replaceChildren(...f.hand.map(k => { const e = el('div'); e.append(pic(Art.sprite(k, 1, 0, true), Art.SIZE[k][0] > 38 ? 1 : 1.34), pips(f.ranks[k])); e.title = U[k].name; return e; }));
-  $('vsC').replaceChildren(...charmRows(f.mods)); $('vsC').classList.toggle('short', n > (s.run.rivals.length > 1 ? 1 : 3)); $('vsC').hidden = !n; $('vsW').textContent = [s.run.guide && s.run.level === 1 ? 'Knock their castle down to win.' : '', t ? `${t.name}: ${t.text[0].toLowerCase()}${t.text.slice(1)}` : '', s.run.heat ? `Mutation ${s.run.heat}.` : ''].filter(Boolean).join(' '); $('vsW').hidden = !$('vsW').textContent; $('vsB').hidden = f.grit < 1.02; $('vsB').textContent = `Their creatures: +${Math.round(f.grit * 100 - 100)}% health and damage.`;
+  $('vsC').replaceChildren(...charmRows(f.mods)); readable($('vsC')); $('vsC').classList.toggle('short', n > (s.run.rivals.length > 1 ? 1 : 3)); $('vsC').hidden = !n; $('vsW').textContent = [s.run.guide && s.run.level === 1 ? 'Knock their castle down to win.' : '', t ? `${t.name}: ${t.text[0].toLowerCase()}${t.text.slice(1)}` : '', s.run.heat ? `Mutation ${s.run.heat}.` : ''].filter(Boolean).join(' '); $('vsW').hidden = !$('vsW').textContent; $('vsB').hidden = f.grit < 1.02; $('vsB').textContent = `Their creatures: +${Math.round(f.grit * 100 - 100)}% health and damage.`;
   $('vsY').querySelector('i').style.width = p.hp / p.max * 100 + '%'; $('vsY').querySelector('b').textContent = `${Math.ceil(p.hp)}/${p.max}`; show('vs');
 }
 function chest() { if (mode !== 'play' || paused) return; if (!Q.canChest(s)) { nope($('growB')); return; } Sound.play('tap'); done('chest'); Q.chest(s); runScene(); keepRun(); }
@@ -204,7 +209,7 @@ function unlock() { const r = s.run; if (!r.foe.boss || (r.heat || 0) !== open |
 function runOver() {
   const won = s.over.winner === 0, here = s; mode = 'over'; Sound.play(won ? 'win' : 'lose'); Sound.mood({ play: false, king: false });
   track(won ? 'run_level_won' : 'run_over', { mutation: s.run.heat || 0, level: s.run.level, captain: s.run.captain, cards: s.run.hand.length, _value: s.run.level });
-  if (won) { mode = 'play'; keepRun(); mode = 'over'; cheer(s.run.foe.boss ? `${s.run.foe.name} is beaten!` : `Level ${s.run.level} is yours!`, unlock(), 'won'); setTimeout(() => { if (s !== here || mode !== 'over') return; mode = 'play'; Q.advance(s, sea()); posted(); foe = null; View.reset(); runScene(); keepRun(); }, 1900); return; }
+  if (won) { mode = 'play'; keepRun(); mode = 'over'; cheer(s.run.foe.boss ? `${s.run.foe.name} is beaten!` : `Level ${s.run.level} is yours!`, unlock() || (Q.saved(s) ? `No charm bought: ${Q.saved(s)} extra sand dollars` : ''), 'won'); setTimeout(() => { if (s !== here || mode !== 'over') return; mode = 'play'; Q.advance(s, sea()); posted(); foe = null; View.reset(); runScene(); keepRun(); }, 1900); return; }
   const had = stage(); dropRun(); const run = runCard(), place = record(run), news = NEWS[stage() > had ? stage() : 0], f = s.run.foe, sent = run.levels ? Board.post(run) : Promise.resolve('no');
   setTimeout(() => { if (s !== here || mode !== 'over') return;
     $('ovT').textContent = `You beat ${levelsWord(run.levels)}`; $('ovP').textContent = `${f.name} washed your castle away on level ${s.run.level}${s.run.heat ? `, mutation ${s.run.heat}` : ''}. ${advice()}${place === 0 && run.levels ? ' That is your best run yet.' : ''}`;
@@ -217,7 +222,7 @@ function runOver() {
 let anew = false;
 const waiting = () => (anew ? null : saved);
 function openRun(setup) {
-  anew = setup === true && !!saved; const l = myRuns(), old = waiting(); $('runGo').textContent = old ? `Continue level ${old.s.run.level} on ${Sim.beachOf(old.s.run.beach).name}` : 'Start the run'; $('runNew').hidden = !saved; $('runNew').textContent = anew ? `Keep my run on level ${saved.s.run.level}` : 'Set up a new run'; $('nickN').textContent = nick; drawCaps(); drawPows(); drawMuts(); drawCoast(); const all = stage() > 1; $('runP').hidden = !!(l.length || saved); $('capT').hidden = !all && !old; $('caps').hidden = $('capT').hidden; if (!all) $('muts').hidden = $('mutT').hidden = true; for (const e of document.querySelectorAll('#botH,#bot,.lists')) e.hidden = !all; drawBottles(); $('botSend').textContent = 'Send my best'; $('runB').textContent = l[0] ? `Best ${l[0].levels}` : ''; drawBoard(); show('runS');
+  anew = setup === true && !!saved; const l = myRuns(), old = waiting(); $('runGo').textContent = old ? `Continue level ${old.s.run.level} on ${Sim.beachOf(old.s.run.beach).name}` : 'Start the run'; $('runNew').hidden = !saved; $('runNew').textContent = anew ? `Keep my run on level ${saved.s.run.level}` : 'Set up a new run'; $('nickN').textContent = nick; drawCaps(); drawPows(); drawMuts(); drawCoast(); const all = stage() > 1; $('runP').hidden = !!(l.length || saved) && !anew; $('runP').textContent = anew ? `Starting a new run ends the one waiting on level ${saved.s.run.level}. Its score is kept.` : 'Beat a castle, pick an upgrade, meet the next opponent. Damage to your castle carries over.'; $('capT').hidden = !all && !old; $('caps').hidden = $('capT').hidden; if (!all) $('muts').hidden = $('mutT').hidden = true; for (const e of document.querySelectorAll('#botH,#bot,.lists')) e.hidden = !all; drawBottles(); $('botSend').textContent = 'Send my best'; $('runB').textContent = l[0] ? `Best ${l[0].levels}` : ''; drawBoard(); show('runS');
 }
 /* A run keeps the captain it left with, so the choice only shows between runs. */
 function drawCaps() {
@@ -283,7 +288,7 @@ function toss(x, y) {
 }
 function autoToss() {
   const p = Sim.aim(s, 0), why = Sim.noPower(s, 0, p ? p.y : Sim.MID); if (p && !why) { toss(p.x, p.y); return; } nope($('pailB'));
-  if (why !== 'wait' && why !== 'over') say(NOT_NOW[why] || 'No enemies within reach yet.', 2.5);
+  if (why !== 'wait' && why !== 'over') say(NOT_NOW[why] || (s.units.some(u => u.side && u.type !== 'breakwater' && !Sim.hidden(u)) ? 'They are too close to their castle. Wait until they come out.' : 'No enemies on the beach yet.'), 2.5);
 }
 function openGrow() {
   if (s.run) { chest(); return; }
@@ -320,16 +325,17 @@ const card = i => cards[i] && cards[i][1], can = type => !Sim.whyNot(s, 0, type)
 function hints() {
   const p = s.sides[0], t = s.tide; if (step && bubbleT <= 0) step = null; point(step && step.target); if (step || bubbleT > 0) return;
   if (!p.stats.sent) { if (s.t > 0.8) coach('send', card(0), `Tap ${nameOf(0)} to send ${s.run || day ? 'it' : 'a crab'} out. Knock down the far castle!`) || (s.t > 14 && say(`Tap ${nameOf(0)} to send it up the beach.`, 4)); return; }
+  if (p.line && p.line.length) hint('line', 'You have more than five cards now. The one coming up next shows on the left.'); if (bubbleT > 0) return;
   if (cards[1] && s.t > 4 && can(cards[1][0]) && coach('more', card(1), `Now try ${nameOf(1)}. New shells keep coming in, so keep sending.`)) return;
   const id = Sim.powerOf(s, 0), pow = Run.POWERS[id], spot = s.t > 9 && !Sim.noPower(s, 0, Sim.MID) && Sim.aim(s, 0), crowd = s.run && s.run.guide && s.run.level === 1 ? 0 : 1; if (spot && spot.n > crowd && coach('use ' + id, $('pailB'), pow.tap)) return;
   if (t.phase === 'low' && t.left < 5 && t.n > 0 && Q.shows(s, 'wall') && !(s.run && Q.noWall(s, 0)) && Sim.whyNot(s, 0, 'breakwater') === null && coach('wall', $('wallB'), 'The tide is coming. A Breakwater shelters the creatures behind it.')) return;
   if (s.run && Q.canChest(s) && s.t > 12 && coach('chest', $('growB'), 'You can spend shells on one charm in every fight.')) return;
   if (Sim.canGrow(s, 0) && coach('grow', $('growB'), 'Grow your castle to pick a new creature.')) return;
   if (t.phase === 'low' && t.left < 9) hint('tide', s.rules.rip ? 'The arrows show which way the current will drag small creatures.' : 'High tide soon! Small creatures between the dashed lines get dragged home.');
+  else if (seen['use ' + id] && pow.hint && !seen['aim ' + id] && s.t > 18) hint('aim ' + id, pow.hint);
   else if (t.phase === 'low' && t.n > 0 && s.loot.length > 5) hint('loot', 'The tide left shells. Your creatures pick them up as they walk.');
   else if (Sim.isKing(s) && t.left < 14) hint('king', 'King tide! It batters both castles.');
   else if (s.t > 40 && s.run && s.run.level > 1) hint('hold', 'Hold a card to see what that creature does.');
-  else if (seen['use ' + id] && pow.hint && s.t > 25) hint('aim ' + id, pow.hint);
 }
 function react() {
   for (const e of s.ev) {
@@ -344,7 +350,8 @@ function react() {
     else if (['boom', 'wall', 'die', 'swept', 'gull', 'heal', 'crack', 'snatch', 'zap'].includes(e.k)) Sound.play(e.k);
     else if (e.k === 'chosen1') { Sound.play('grow'); if (!e.side) say('The chosen one! Keep it close to the fight and it grows.', 3); }
     else if (e.k === 'bigger') Sound.play('heal'); else if (e.k === 'house') Sound.play('pick');
-    else if (e.k === 'tell') { Sound.play('tell'); say(`${Sim.BOSS[e.kind].name}!`, 1.8); }
+    else if (e.k === 'tell') { Sound.play('tell'); say(`${Sim.BOSS[e.kind].name}! ${Sim.BOSS[e.kind].text}`, 2.6); }
+    else if (e.k === 'boss-in') { Sound.play('king'); cheer(`${rival.name} joins the fight!`, 'Beat them back and finish the castle.', 'boss'); }
     else if (e.k === 'rally') { Sound.play('grow'); say(e.side ? 'Three defenders rush out!' : 'Three friends rush out to help!', 3); }
     else if (e.k === 'boss') { if (e.kind !== 'brack') Sound.play(e.kind === 'gale' ? 'gust' : 'mud'); }
     else if (e.k === 'over') finish();

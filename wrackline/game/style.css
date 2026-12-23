@@ -153,3 +153,7 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 #stage.low::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 5px #ee5f55,inset 0 -34px 40px -14px #ee5f5599;animation:low 1s steps(3) infinite alternate}@keyframes low{to{opacity:.35}}
 @media(prefers-reduced-motion:reduce){#banner,.veil>.panel,.sheet,.pick,.ware,.foeCard>*,.card.up,#wallB.up,#purse.bump,#stage.low::after{animation:none!important}}
 #vsGo{position:sticky;bottom:0;z-index:1}
+
+.calm *{pointer-events:none}
+.charms.short>.open{grid-column:1/3}.charms.short>.open span{display:block}.charms.short>div{cursor:pointer}
+#stB{position:sticky;bottom:0;z-index:1;background:var(--cream);padding-top:4px}#stD.many{grid-template-columns:repeat(auto-fit,minmax(34px,1fr));gap:4px}#stD.many canvas{max-width:34px;object-fit:contain}
