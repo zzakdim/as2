@@ -105,7 +105,7 @@ test('each captain bends a rule for the whole run', () => {
   const go = c => { const s = R.create(8, 'pail', c); settle(s); R.ready(s); s.tide.left = 999; return s; };
   assert.equal(R.create(8, 'pail', 'pip').run.rerolls, 4); let s = go('pip'); beat(s); assert.equal(s.run.rerolls, 5);
   s = go('bea'); s.sides[0].bucket = 0; assert.ok(S.splash(s, 0, 90, 140)); assert.ok(S.splash(s, 0, 90, 140)); assert.ok(!S.splash(s, 0, 90, 140)); put(s, 0, 'limpet', 90, 180); s.sides[0].shells = 500; assert.equal(S.whyNot(s, 0, 'breakwater'), 'locked');
-  s = go('shelly'); assert.ok(s.units[0].type === 'turtle' && s.units[0].giant && !s.units[0].side); for (let i = 0; i < 12; i++) { assert.ok(!s.run.hand.includes('nipper')); if (i) settle(s), R.ready(s); beat(s); }
+  s = go('shelly'); assert.ok(s.units[0].type === 'turtle' && !s.units[0].giant && !s.units[0].side); for (let i = 0; i < 12; i++) { assert.ok(!s.run.hand.includes('nipper')); if (i) settle(s), R.ready(s); beat(s); }
   s = go('mo'); const plain = go(null); assert.equal(R.income(s, 0) * 2, R.income(plain, 0) + 0); assert.equal(R.lootMult(s, 0), 3); assert.equal(R.lootMult(s, 1), 1);
   s = R.create(8, 'pail', 'gus'); assert.equal(s.sides[0].hp, 310); assert.equal(s.run.offer.tier, 3); assert.equal(R.create(8, 'pail', 'nobody').run.captain, null);
 });
@@ -126,9 +126,113 @@ test('a bottle survives being sent as text, and nonsense does not', () => {
   assert.deepEqual(Run.unpack(`Open this!\n${code} have fun`), b); assert.equal(Run.unpack(code.replace('~12~', '~99~')), null); assert.equal(Run.unpack('hello'), null); assert.ok(code.length < 80);
   assert.equal(Run.bottle({ ...b, name: 'visit my site' }).name, 'someone'); assert.deepEqual(Run.bottle({ ...b, mods: { shells: 99, nope: 1 }, ranks: { nipper: 50 } }).mods, {}); assert.equal(Run.bottle({ ...b, hand: ['cat'] }), null);
   assert.deepEqual([...Run.UNIT_KEYS].sort(), Object.keys(S.UNITS).filter(k => k !== 'breakwater' && k !== 'bare').sort()); assert.deepEqual([...Run.CHARM_KEYS].sort(), Object.keys(Run.CHARMS).sort());
+  const rare = { ...b, mods: Object.fromEntries(Run.CHARM_KEYS.slice(-9).map(k => [k, 1])) }; assert.deepEqual(Run.unpack(Run.pack(rare)), Run.bottle(rare));
   const d = { rng: 3 }; for (let i = 0; i < 500; i++) { const n = Run.handle(() => S.rnd(d)); assert.equal(Run.bottle({ ...b, name: n }).name, n); }
 });
 test('a bottled castle meets you as the tougher opponent, cut to the level, once a run', () => {
   const b = { name: 'BigClam', levels: 20, beach: 'pail', captain: 'gus', hand: ['oldclaw', 'fiddler', 'turtle', 'eel', 'star', 'nipper'], ranks: { oldclaw: 3, fiddler: 3, turtle: 3, eel: 3, star: 1, nipper: 1 }, mods: { golden: 1, ice: 1, shells: 3, claws: 3, feet: 3 }, friend: true };
   const s = fight(); let met = 0; for (let l = 1; l < 12; l++) { s.sides[1].hp = 0; S.step(s); R.advance(s, [b]); const f = s.run.rivals[1]; if (f && f.bottle) { met++; assert.equal(s.run.level, 3); assert.equal(f.name, 'BigClam'); assert.ok(f.hand.length <= 3 && f.prize && Object.keys(f.mods).every(k => Run.CHARMS[k].tier < 3)); assert.ok(Object.values(f.ranks).reduce((a, r) => a + r - 1, 0) <= 1); assert.equal(f.hp, Math.round(f.hp)); settle(s); R.path(s, 1); assert.deepEqual(s.sides[1].hand, f.hand); } else settle(s); R.ready(s); } assert.equal(met, 1);
+});
+test('opponents keep few charms, and their creatures grow by the shown boost instead', () => {
+  const s = fight(); assert.equal(R.boost(1), 1); for (let l = 2; l < 40; l++) assert.ok(R.boost(l) > R.boost(l - 1)); assert.ok(R.boost(4) < 1.25 && R.boost(12) > 3);
+  const f = R.opponent(s, 9), n = Object.values(f.mods).reduce((a, b) => a + b, 0); assert.ok(n <= 5); assert.equal(f.grit, R.boost(9));
+  s.run.foe.grit = 1.5; s.run.ranks[1].nipper = 1; assert.equal(put(s, 1, 'nipper', 90, 100).max, Math.round(S.UNITS.nipper.hp * 1.5));
+});
+test('every charm bought mid-fight makes the next one dearer', () => {
+  const s = fight(), c = R.chestCost(s); s.sides[0].shells = 500; assert.ok(R.chest(s)); assert.equal(R.chestCost(s), c + 30);
+  const old = fight(); delete old.run.bought; delete old.run.heat; assert.equal(R.chestCost(old), c); assert.ok(!R.mutant(old, 'early'));
+});
+test('a crowd of raised Nippers brings out an Urchin', () => {
+  const s = fight(), met = rank => { s.run.ranks[0] = { nipper: rank }; let n = 0; for (let i = 0; i < 200; i++) { const f = R.opponent(s, 6); assert.ok(f.hand.every(k => f.ranks[k] >= 1) && new Set(f.hand).size === f.hand.length); if (f.hand.includes('urchin')) n++; } return n; };
+  assert.ok(met(2) > met(1) + 70);
+});
+test('mutations add up, and each one changes a rule', () => {
+  const go = heat => { const s = R.create(5, 'pail', null, heat); const n = s.run.offer.cards.length; while (s.run.phase === 'pick') R.choose(s, 0); R.ready(s); return { s, n }; };
+  assert.equal(S.count(go(4).s, 1), 0); assert.equal(S.count(go(5).s, 1), 2); assert.equal(R.bucket(go(0).s, 1).cd, 1); assert.equal(R.bucket(go(1).s, 1).cd, 0.5); assert.equal(R.bucket(go(5).s, 0).cd, 1);
+  assert.equal(go(2).n, 3); assert.equal(go(3).n, 2); assert.ok(go(3).s.rules.low > 15); assert.equal(go(4).s.rules.low, 15); assert.equal(go(4).s.run.foe.grit, R.boost(2));
+  for (const heat of [3, 4]) for (const side of [0, 1]) assert.equal(R.tideOf(go(heat).s, { type: 'nipper', side }), heat > 3 && side ? 'holds' : 'swept');
+  for (const [heat, part] of [[1, 0.35], [2, 0.175]]) { const { s } = go(heat); s.sides[0].hp = 100; beat(s); assert.equal(s.run.hp, Math.round(100 + s.run.max * part)); }
+  assert.ok(R.score(Object.assign(go(2).s, {})) >= 0); for (const bad of [-1, 9, 'x', 1.5]) assert.equal(R.create(5, 'pail', null, bad).run.heat, 0);
+  assert.ok(!Run.opens(0, 3) && Run.opens(0, 4) && !Run.opens(1, 4) && Run.opens(1, 8) && !Run.opens(5, 12));
+});
+
+/* ---------- charms that bend a rule ---------- */
+const both = f => { for (const side of [0, 1]) f(side, m => (side ? [{}, m] : [m, {}]), S.home(side)); };
+test('the Crab of Destiny grows near falling enemies, keeps half its size, and starts small again when it falls', () => {
+  both((side, mods) => {
+    const s = fight(...mods({ destiny: 1 })), p = s.sides[side]; p.hand = ['nipper']; p.line = []; p.shells = 900; S.send(s, side, 'nipper'); p.cds = {}; S.send(s, side, 'nipper');
+    const [u, v] = s.units, was = u.max; assert.equal(u.fate, 2); assert.ok(!v.fate && u.max > v.max * 1.4 && u.big > 1);
+    const far = put(s, 1 - side, 'nipper', u.x, u.y + 90); far.hp = 0; R.onDeath(s, far); assert.equal(u.fate, 2);
+    for (let i = 0; i < 40; i++) { const e = put(s, 1 - side, 'nipper', u.x, u.y + 9); s.units.pop(); R.onDeath(s, e); } assert.equal(u.fate, 12); assert.ok(u.max > was * 2 && u.big <= 2.6);
+    if (!side) { s.sides[1].hp = 0; S.step(s); R.advance(s); assert.equal(s.run.fate[0], 6); settle(s); R.ready(s); s.sides[0].hand = ['nipper']; s.sides[0].line = []; s.sides[0].shells = 500; S.send(s, 0, 'nipper'); assert.equal(s.units[0].fate, 6); }
+    const w = s.units[0], q = s.sides[side]; R.onDeath(s, w); s.units = []; q.cds = {}; q.shells = 500; q.hand = ['nipper']; q.line = []; S.send(s, side, 'nipper'); assert.equal(s.units[0].fate, 2);
+  });
+  let s = R.create(8, 'pail', 'shelly'); assert.equal(R.heir(s, 0), 'hermit'); assert.ok(R.suits(s, 0, 'destiny', ['hermit'], {}) && !R.suits(s, 0, 'destiny', ['nipper'], {}));
+  s = fight({ destiny: 1, never: 1 }); const u = put(s, 0, 'nipper', 90, 200); u.fate = 9; assert.ok(R.onDeath(s, u)); assert.equal(u.fate, 4); assert.equal(u.type, 'nipper'); assert.ok(R.onDeath(s, u)); assert.equal(u.fate, 2);
+});
+test('charms for one creature are only offered to a side that has it', () => {
+  for (let seed = 1; seed < 60; seed++) { const s = fight({}, {}, seed); for (let l = 0; l < 12; l++) { while (s.run.phase === 'pick') { const o = s.run.offer; if (o.kind === 'charm') for (const k of o.cards) assert.ok(R.suits(s, 0, k, s.run.hand, s.run.mods[0]), k); R.choose(s, seed % o.cards.length); }
+    if (s.run.phase === 'stall') { for (const c of s.run.stock) if (c.kind === 'charm') assert.ok(R.suits(s, 0, c.id, s.run.hand, s.run.mods[0])); R.leave(s); }
+    for (const f of s.run.rivals) for (const k in f.mods) if (Run.CHARMS[k].needs && k !== 'home') assert.ok(Run.CHARMS[k].needs.some(n => f.hand.includes(n)), k); R.ready(s); beat(s); } }
+});
+test('Two by Two sends pairs at a price, and only for creatures that were paid for', () => {
+  both((side, mods) => { const s = fight(...mods({ pairs: 1 })), p = s.sides[side]; p.hand = ['limpet']; p.line = []; p.shells = 200; assert.equal(S.cost(s, 'limpet', side), Math.round(S.UNITS.limpet.cost * 1.8)); S.send(s, side, 'limpet'); assert.equal(S.count(s, side), 2); R.onSend(s, S.add(s, side, 'limpet', 90, 140)); assert.equal(S.count(s, side), 3); });
+});
+test('Backs to the Wall hits harder as the castle crumbles', () => {
+  both((side, mods) => { const s = fight(...mods({ brink: 1 })); assert.equal(R.nerve(s, side), 1); s.sides[side].hp = s.sides[side].max / 2; assert.ok(Math.abs(R.nerve(s, side) - 1.4) < 0.01); assert.equal(R.nerve(s, 1 - side), 1); });
+});
+test('One-Two readies the next punch, and Costume Change hides the Decorator again', () => {
+  both((side, mods, h) => {
+    const go = (m, type) => { const s = fight(...mods(m)), u = put(s, side, type, 90, 140), e = put(s, 1 - side, 'squirt', 90, 140 - h * 14); e.hp = 1; u.cd = 0; S.step(s); assert.ok(!s.units.includes(e)); return u; };
+    assert.ok(go({}, 'mantis').cd > 2); assert.ok(go({ combo: 1 }, 'mantis').cd <= 0.3); assert.ok(!S.hidden(go({}, 'decor'))); assert.ok(S.hidden(go({ vanish: 1 }, 'decor')));
+  });
+});
+test('Bowling hurts whoever stands behind, and Strike reaches further', () => {
+  both((side, mods, h) => { const go = (m, gap) => { const s = fight(...mods(m)), u = put(s, side, 'boxer', 90, 140), a = put(s, 1 - side, 'limpet', 90, 140 - h * 16), b = put(s, 1 - side, 'limpet', 90 + gap, 140 - h * 22); u.cd = 0; S.step(s); return b.max - b.hp; };
+    assert.equal(go({}, 14), 0); assert.ok(go({ bowl: 1 }, 14) > 5); assert.equal(go({ bowl: 1 }, 27), 0); assert.ok(go({ bowl: 1, feet: 1 }, 27) > 5); });
+});
+test('a Full Sponge bursts with what it soaked up, within limits', () => {
+  both((side, mods) => { const s = fight(...mods({ full: 1 })), u = put(s, side, 'sponge', 90, 140), e = put(s, 1 - side, 'turtle', 90, 150); R.soaked(s, u, 30); R.soaked(s, u, 9999); assert.equal(u.held, 48); R.onDeath(s, u); assert.equal(e.max - e.hp, 48); });
+});
+test('a Bare Hermit moves into a shell it finds, as a giant with a Crab King', () => {
+  both((side, mods) => { for (const king of [0, 1]) { const s = fight(...mods({ home: 1, ...(king && { king: 1 }) })), u = put(s, side, 'bare', 90, 140), coins = s.sides[side].stats.loot; s.loot.push({ id: 99, x: 90, y: 140, val: 5, age: 1, look: 0 }); S.step(s); assert.equal(u.type, 'hermit'); assert.equal(!!u.giant, !!king); assert.equal(s.loot.length, 0); assert.equal(s.sides[side].stats.loot, coins); } });
+});
+test('swept creatures come back in a hurry with Catch a Wave, and a Cold Shower wakes your own', () => {
+  both((side, mods, h) => {
+    let s = fight(...mods({ surf: 1 })), u = put(s, side, 'nipper', 90, 140); s.tide.phase = 'hold'; s.tide.left = 0.2; s.tide.reach = s.tide.level = 30; secs(s, 0.15); assert.equal(u.st, 'swept'); secs(s, 3.4); assert.ok(u.pep > 0);
+    for (const spa of [0, 1]) { s = fight(...mods({ shower: 1, ...(spa && { leech: 1 }) })); u = put(s, side, 'limpet', 90, 140); u.hp = 10; s.sides[side].bucket = 0; S.splash(s, side, 90, 140); secs(s, 0.9); assert.ok(u.pep > 4); assert.equal(u.hp > u.max / 3, !!spa); }
+  });
+});
+test('a Lookout Post spits, and a Sea Fort lasts', () => {
+  const left = m => { const s = fight(m), b = S.add(s, 0, 'breakwater', 90, 150), e = put(s, 1, 'limpet', 90, 105); s.run.foe.grit = 1; e.froze = 99; secs(s, 3); return [e.max - e.hp, b.hp]; };
+  const [a, x] = left({}), [b] = left({ nest: 1 }), [c, z] = left({ nest: 1, spout: 1 }); assert.equal(a, 0); assert.ok(b > 20 && c > b && z > x); const s = R.create(4, 'pail', 'bea'); assert.ok(!R.suits(s, 0, 'nest', [], {}));
+});
+
+/* ---------- powers ---------- */
+const armed = (id, mods = {}, seed = 5) => { const s = fight(mods, {}, seed); s.run.power = id; s.sides[0].bucket = 0; return s; };
+test('a run keeps the power it was given, old saves get the bucket, and opponents always have the bucket', () => {
+  for (const id of Object.keys(Run.POWERS)) { const s = R.create(4, 'pail', null, 0, id); assert.equal(S.powerOf(s, 0), id); assert.equal(S.powerOf(s, 1), 'bucket'); }
+  assert.equal(R.create(4, 'pail', null, 0, 'laser').run.power, 'bucket'); const s = fight(); delete s.run.power; delete s.balls; delete s.snacks; R.adopt(s); assert.equal(s.run.power, 'bucket'); secs(s, 0.2); s.sides[0].bucket = 0; assert.ok(S.power(s, 0, 90, 140)); assert.equal(s.shots[0].kind, 'bucket');
+});
+test('every power rests after use, twice as briefly with the brigade charm, and Bea may use hers twice', () => {
+  for (const id of Object.keys(Run.POWERS)) for (const half of [0, 1]) { const s = armed(id, half ? { brigade: 1 } : {}); put(s, 0, 'limpet', 90, 200); assert.ok(S.power(s, 0, 90, 140), id); assert.equal(s.sides[0].bucket, Run.POWERS[id].cd / (half ? 2 : 1)); assert.ok(!S.power(s, 0, 90, 140)); }
+  const s = armed('ball'); s.run.captain = 'bea'; assert.ok(S.power(s, 0, 90, 140) && S.power(s, 0, 90, 140) && !S.power(s, 0, 90, 140));
+});
+test('the Beach Ball hits each enemy in its way once, knocks it back, and ends at the castle', () => {
+  const s = armed('ball'), a = put(s, 1, 'limpet', 90, 150), b = put(s, 1, 'limpet', 140, 150), mine = put(s, 0, 'limpet', 92, 215), hp = s.sides[1].hp; for (const u of [a, b, mine]) u.froze = 99; S.power(s, 0, 90, 140); secs(s, 1.2); const once = a.max - a.hp; assert.ok(once > 20 && a.y < 145); assert.equal(b.hp, b.max); assert.equal(mine.hp, mine.max); secs(s, 2); assert.equal(a.max - a.hp, once); assert.ok(s.sides[1].hp < hp); assert.equal(s.balls.length, 0);
+  const t = armed('ball', { pail: 1, brigade: 1, ice: 1 }), c = put(t, 1, 'turtle', 90, 150); S.power(t, 0, 90, 140); assert.equal(t.balls.length, 3); secs(t, 1); assert.ok(c.chill > 0);
+});
+test('the Whistle needs creatures, and makes them charge', () => {
+  const s = armed('whistle'); assert.equal(S.noPower(s, 0, 140), 'empty'); const u = put(s, 0, 'limpet', 90, 200), y = u.y; assert.ok(S.power(s, 0, 90, 140)); secs(s, 1); const fast = y - u.y; const t = armed('whistle'), v = put(t, 0, 'limpet', 90, 200); secs(t, 1); assert.ok(fast > (200 - v.y) * 1.5);
+  assert.ok(!R.suits(s, 0, 'ice', [], {}) && !R.suits(s, 0, 'shower', [], {}) && R.suits(armed('bucket'), 0, 'shower', [], {})); const w = armed('whistle', { pail: 1, brigade: 1 }); put(w, 0, 'limpet', 90, 200); S.power(w, 0, 90, 140); assert.equal(S.count(w, 0), 3);
+});
+test('enemies near an Ice Cream walk to it and do not fight until it is gone', () => {
+  const s = armed('snack', { ice: 1 }), e = put(s, 1, 'limpet', 90, 130), far = put(s, 1, 'limpet', 40, 60), u = put(s, 0, 'limpet', 90, 150); assert.ok(S.power(s, 0, 110, 140)); secs(s, 3); assert.equal(u.hp, u.max); assert.ok(Math.hypot(e.x - 110, e.y - 140) < 20 && e.hp < e.max); assert.ok(!S.treat(s, far)); secs(s, 1.2); assert.equal(s.snacks.length, 0); assert.ok(e.chill > 0); secs(s, 4); assert.ok(u.hp < u.max);
+});
+test('the Moon Call brings the tide in at once, sweeps only their side, and is not counted towards the king tide', () => {
+  const s = armed('moon'), u = put(s, 0, 'nipper', 60, 150), e = put(s, 1, 'nipper', 120, 130); assert.ok(S.power(s, 0, 90, 140)); assert.equal(s.tide.phase, 'rise'); s.sides[0].bucket = 0; assert.equal(S.noPower(s, 0, 140), 'tide'); let swept = false; for (let i = 0; i < 240; i++) { S.step(s); assert.notEqual(u.st, 'swept'); swept = swept || e.st === 'swept'; } assert.ok(swept); secs(s, 4); assert.equal(s.tide.phase, 'low'); assert.equal(s.tide.n, 0); assert.ok(!s.tide.called);
+});
+test('the button knows where a power is useful', () => {
+  for (const id of Object.keys(Run.POWERS)) { const s = armed(id); assert.equal(S.aim(s, 0), null, id); for (const x of [80, 90, 100]) put(s, 1, 'nipper', x, 130); put(s, 0, 'nipper', 90, 150).st = 'fight'; put(s, 0, 'nipper', 80, 150).st = 'fight'; const a = S.aim(s, 0); assert.ok(a.n > 1, id); assert.ok(S.power(s, 0, a.x, a.y), id); }
+  for (const id of Object.keys(Run.POWERS)) for (const k in Run.POWERS[id].charms) assert.ok(Run.CHARMS[k]); for (const id of Object.keys(Run.POWERS)) for (const k in Run.POWERS[id].joined) assert.ok(Run.FUSIONS[k]);
 });

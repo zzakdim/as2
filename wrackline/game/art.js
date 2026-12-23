@@ -46,7 +46,7 @@ function sheet(w, h) {
   }
   const lit = (nx, ny) => { const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)); return nx * -0.5 + ny * -0.62 + nz * 0.6; };
   const S = {
-    w, h, buf, put: (x, y, c) => put(x, y, u32(c)),
+    w, h, buf, put: (x, y, c) => put(x, y, u32(c)), clear: (x, y) => { buf[y * w + x] = 0; },
     ell(cx, cy, rx, ry, ramp, o) {
       const a = (o && o.a) || 0, ca = Math.cos(a), sa = Math.sin(a);
       shape((x, y) => { const dx = x - cx, dy = y - cy, p = (dx * ca + dy * sa) / rx, q = (-dx * sa + dy * ca) / ry;
@@ -254,7 +254,7 @@ const DRAW = {
   }
 };
 /* The same pens at a larger scale, so bosses are bigger without fatter pixels. */
-const big = (S, k) => ({ ell: (x, y, a, b, r, o) => S.ell(x * k, y * k, a * k, b * k, r, o), cap: (a, b, c, d, r, q, m, o) => S.cap(a * k, b * k, c * k, d * k, r * k, q * k, m, o), poly: (p, r, o) => S.poly(p.map(v => [v[0] * k, v[1] * k]), r, o),
+const big = (S, k) => ({ box: (x, y, w, h, r, o) => S.box(Math.round(x * k), Math.round(y * k), Math.round(w * k), Math.round(h * k), r, o), ell: (x, y, a, b, r, o) => S.ell(x * k, y * k, a * k, b * k, r, o), cap: (a, b, c, d, r, q, m, o) => S.cap(a * k, b * k, c * k, d * k, r * k, q * k, m, o), poly: (p, r, o) => S.poly(p.map(v => [v[0] * k, v[1] * k]), r, o),
   rect: (x, y, w, h, c) => S.rect(Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c), put: (x, y, c) => S.rect(Math.round(x * k), Math.round(y * k), 1, 1, c), eye: (x, y) => { const X = Math.round(x * k), Y = Math.round(y * k); S.rect(X, Y, 3, 5, INK); S.rect(X, Y, 2, 2, '#ffffff'); } });
 Object.assign(DRAW, {
   bmudge(S, team, f) { const B = big(S, 1.7); DRAW.limpet(B, team, f); // moustache and a barnacle crown
@@ -360,6 +360,12 @@ function prop(name) {
   if (name === 'rock') { S.ell(10, 13, 8.5, 6, 'rock'); S.ell(19, 15, 5, 4, 'rock'); S.ell(7, 10, 2, 1, 'weed', { line: false }); S.rect(12, 16, 4, 1, R.weed[1]); }
   const c = S.canvas(); cache.set(key, c); return c;
 }
+/* The giant beach ball, in eight turns of a roll. r is its radius on the beach. */
+function roller(r, turn) {
+  r = Math.round(r); const key = 'roller ' + r + turn; if (cache.has(key)) return cache.get(key); const n = r * 2 + 4, S = sheet(n, n), m = n / 2; S.ell(m, m, r, r, 'shell');
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = x + 0.5 - m, b = y + 0.5 - m, q = Math.hypot(a, b); if (q > r - 0.7) continue; const w = Math.floor((Math.atan2(b, a) + 6.283 + turn * Math.PI / 12) / (Math.PI / 3)) % 3; if (w && q > r * 0.2) S.put(x, y, R[w > 1 ? 'coral' : 'teal'][a + b < -r * 0.5 ? 3 : a + b > r * 0.7 ? 1 : 2]); }
+  const c = S.canvas(); cache.set(key, c); return c;
+}
 /* Solid eight-tooth gear, a real gear and not a sun. */
 function icon(name, size) {
   const S = sheet(15, 15);
@@ -373,9 +379,13 @@ function icon(name, size) {
   if (name === 'spout') { S.cap(3, 11, 8, 6, 2.4, 1.8, 'gold'); for (const [x, y] of [[11, 3], [13, 5], [10, 1]]) S.rect(x, y, 2, 2, R.water[1]); }
   if (name === 'drum') { S.tube(3, 5, 9, 7, 'coral'); S.ell(7.5, 5, 4.8, 2, 'shell'); S.rect(4, 9, 1, 2, R.gold[2]); S.rect(7, 9, 1, 2, R.gold[2]); S.rect(10, 9, 1, 2, R.gold[2]); }
   if (name === 'mend') { S.poly([[3, 5], [12, 5], [10.5, 13], [4.5, 13]], 'teal'); S.ell(7.5, 5, 4.5, 1.6, 'sand'); S.cap(4, 3.5, 7.5, 1.6, 0.4, 0.4, INK, { line: false }); S.cap(7.5, 1.6, 11, 3.5, 0.4, 0.4, INK, { line: false }); }
+  if (name === 'ball') { S.ell(7.5, 7.5, 5.6, 5.6, 'shell'); for (let y = 2; y < 13; y++) for (let x = 2; x < 13; x++) { const a = x - 7, b = y - 7; if (a * a + b * b < 27 && Math.floor((Math.atan2(b, a) + 3.3) / 1.05) % 2) S.put(x, y, R.coral[a + b < -3 ? 2 : 1]); } }
+  if (name === 'whistle') { S.cap(2.5, 5, 8, 5, 1.8, 1.8, 'gold'); S.ell(9.5, 8.6, 4.2, 4.2, 'gold'); S.rect(8, 7, 3, 3, INK); S.rect(5, 4, 2, 2, INK); S.cap(13, 3, 13.5, 1.5, 0.4, 0.4, 'coral', { line: false }); }
+  if (name === 'snack') { S.poly([[3.5, 7], [11.5, 7], [7.5, 14]], 'wood'); S.ell(7.5, 5.4, 4.4, 3.8, 'coral'); S.rect(5, 3, 2, 1, '#ffffff'); S.rect(9, 5, 1, 2, R.gold[2]); S.rect(6, 6, 2, 1, R.teal[2]); }
+  if (name === 'moon') { S.ell(7, 7.5, 5.6, 5.6, 'gold'); for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) { const a = x + 0.5 - 10.5, b = y + 0.5 - 6; if (a * a + b * b < 17) S.clear(x, y); } }
   if (name === 'castle') { S.box(3, 6, 9, 7, 'sand'); S.box(2, 3, 3, 4, 'sand'); S.box(6, 3, 3, 4, 'sand'); S.box(10, 3, 3, 4, 'sand'); S.rect(6, 9, 3, 4, INK); }
   return S.canvas();
 }
 
-root.Art = { INK, R, TEAM, SIZE, BAYER, sprite, rim, castle, bit, prop, captain, logo, icon, u32, hex };
+root.Art = { INK, R, TEAM, SIZE, BAYER, sprite, rim, castle, bit, prop, roller, captain, logo, icon, u32, hex };
 })(window);
