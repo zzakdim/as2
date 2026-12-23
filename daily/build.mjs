@@ -48,7 +48,7 @@ for (const [id, g] of Object.entries(GAMES)) {
   if (at < 0 || end < 0) throw new Error(`${g.from}/${g.page}: no place for the shim`);
   page = page.slice(0, at) + before.join('\n') + '\n' + page.slice(at, end) + after.join('\n') + '\n' + page.slice(end);
 
-  for (const [, ref] of page.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)) if (!fs.existsSync(path.join(out, ref))) throw new Error(`${id}/index.html loads ${ref}, which is not in the build`);
+  for (const [, ref] of page.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)) if (!fs.existsSync(path.join(out, ref))) { if (fs.existsSync(path.join(src, ref))) fs.cpSync(path.join(src, ref), path.join(out, ref)); else throw new Error(`${id}/index.html loads ${ref}, which is not in the build`); } // a game may load a new file of its own
   fs.writeFileSync(path.join(out, 'index.html'), page);
 }
 // Mole art for the hub, cut out of the game's page
