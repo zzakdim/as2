@@ -137,3 +137,18 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 #ovU .news{margin:0 0 9px;padding:7px 9px;background:var(--gold);border:2px solid var(--ink)}
 #runGo{position:sticky;bottom:0;z-index:2}
 #arrow.small{translate:-50% -20px}#arrow.small svg{width:33px;height:30px;display:block}.card.aimed{outline:3px solid #fff}
+
+/* Motion. Everything here is short, and off for people who ask for less of it. */
+.top .hp,.side .hp{position:relative}.side .hp i{position:relative}.hp u{position:absolute;inset:0 auto 0 0;background:#fff;transition:width .5s .3s}.foe .hp u{inset:0 0 0 auto}
+#banner{position:absolute;z-index:6;left:0;right:0;top:26%;padding:9px 16px 11px;display:grid;justify-items:center;text-align:center;color:#fff;background:var(--ink);border-block:4px solid var(--gold);pointer-events:none;animation:ribbon .3s ease-out}
+#banner b{font-size:38px;line-height:1}#banner span{font-size:21px;color:#ffe6a3;max-width:320px}#banner.boss{border-color:var(--coral)}#banner.won{background:#1d5c4f}#banner.join{background:#8f2a40}
+@keyframes ribbon{from{clip-path:inset(0 50%);transform:scaleY(.4)}60%{transform:scaleY(1.1)}to{clip-path:inset(0)}}
+.veil:not(#title)>.panel{animation:panel .2s ease-out}@keyframes panel{from{transform:translateY(22px) scale(.95);opacity:0}}
+.sheet{animation:sheet .18s ease-out}@keyframes sheet{from{transform:translateY(26px);opacity:0}}
+.pick,.ware,.foeCard>*{animation:deal .24s ease-out backwards}@keyframes deal{from{transform:translateX(26px);opacity:0}}
+.pick:nth-child(2),.ware:nth-child(2),.foeCard>:nth-child(2){animation-delay:.06s}.pick:nth-child(3),.ware:nth-child(3){animation-delay:.12s}.ware:nth-child(n+4){animation-delay:.17s}
+.card.up,#wallB.up{animation:up .26s ease-out}@keyframes up{40%{transform:translateY(-6px)}}
+#purse.bump{animation:bump .2s}@keyframes bump{40%{background:#ffe6a3;transform:scale(1.07)}}
+.card{-webkit-touch-callout:none}
+#stage.low::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 5px #ee5f55,inset 0 -34px 40px -14px #ee5f5599;animation:low 1s steps(3) infinite alternate}@keyframes low{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#banner,.veil>.panel,.sheet,.pick,.ware,.foeCard>*,.card.up,#wallB.up,#purse.bump,#stage.low::after{animation:none!important}}
