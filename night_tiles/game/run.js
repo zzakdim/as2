@@ -165,6 +165,8 @@ function grab(s, i, q) {
   n.rack = st.rack; n.laid = st.laid; n.dealt = false; n.hid = []; sort(n); o.gone = true; s.stats.grabs++; if (!was && view(s).full) n.finish = true;
   return tookFrom(s, o, q.type === 'four');
 }
+/* What the last hand would have paid with one more charm. */
+function withCharm(s, id, fin) { const m = s.memo; if (!m || has(s, id)) return null; const c = { ...m.c, on: { ...m.c.on, [id]: 1 }, order: m.c.order.concat({ id, fin: fin || '' }) }; return { was: m.total, now: R.best(m.st, c).total }; }
 /* Some charms gain fan for good. */
 function grow(s, id, times) { if (times > 0) for (const c of s.charms) if (c.id === id && !(s.n && s.n.nap === c.u)) c.g = (c.g || 0) + CHARMS[id].grow * times; }
 function tookFrom(s, o, four) {
@@ -226,6 +228,7 @@ function pay(s) {
   if (!n.dem.soot) glazeAfter(s, v);
   if (n.dem.creep && n.paid < n.rent) n.rent = Math.round(n.rent * 1.1);
   if (v.total && !v.h.grabbed) grow(s, 'cage', 1); grow(s, 'kite', v.laid.concat(v.sets).filter(q => q.type !== 'run' && !q.void).length);
+  s.memo = JSON.parse(JSON.stringify({ st: { rack: n.rack, laid: n.laid, finish: !!n.finish }, c, total: v.total }));   // so the market can say what a charm would have done
   n.first = false; endHand(s, v); return v;
 }
 /* Porcelain wears out, and purple chops copy themselves. */
@@ -364,6 +367,6 @@ function change(s, S, id, l) {
   else if (id === 'chisel' || id === 'clean') { const gone = new Set(l); s.wall = s.wall.filter(t => !gone.has(t)); if (s.n) for (const key of ['rack', 'pile', 'thrown']) s.n[key] = s.n[key].filter(t => !gone.has(t)); }
 }
 
-const Run = { knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyDraw, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
+const Run = { withCharm, knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyDraw, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
 root.Run = Run; if (typeof module !== 'undefined') module.exports = Run;
 })(typeof window !== 'undefined' ? window : globalThis);
