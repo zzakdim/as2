@@ -138,6 +138,8 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     s = await st(); assert.equal(s.lives, 3, "changing your mind about an X costs nothing"); assert.equal(s.cells[y][x], "flag");
     await cell.dblclick(); await p.waitForTimeout(500);
     assert.equal((await st()).lives, 3, "a double-tap on an X doesn't dig it");
+    for (let i = 0; i < 3; i++) { await cell.click(); await p.waitForTimeout(100); } await p.waitForTimeout(500);
+    assert.equal((await st()).lives, 3, "three quick taps on an X don't dig it");
     const my = n - 2; await p.locator(".cell").nth(my * n + s.sol[my]).click(); await p.waitForTimeout(500);
     s = await st(); assert.equal(s.lives, 2); assert.equal(s.cells[my][s.sol[my]], "mole", "the mole is shown");
     await done(p);

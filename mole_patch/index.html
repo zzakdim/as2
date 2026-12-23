@@ -203,8 +203,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .board.explain .cell:not(.why) { opacity: .38; filter: saturate(.5); }
 .board.explain .cell.lbl .glyph { display: block; } /* the hint names beds by letter, so each named bed shows its letter */
 .garden .board.explain .cell:not(.why) { opacity: .6; filter: saturate(.25) brightness(1.12); }
-:root.garden[data-theme="dark"] .board.explain .cell:not(.why) { opacity: .3; filter: saturate(.2) brightness(.7); }
-@media (prefers-color-scheme: dark) { :root.garden:not([data-theme="light"]) .board.explain .cell:not(.why) { opacity: .3; filter: saturate(.2) brightness(.7); } }
+:root.garden[data-theme="dark"] .board.explain .cell:not(.why) { opacity: .45; filter: saturate(.35) brightness(.8); }
+@media (prefers-color-scheme: dark) { :root.garden:not([data-theme="light"]) .board.explain .cell:not(.why) { opacity: .45; filter: saturate(.35) brightness(.8); } }
 @keyframes glow { 50% { box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 3px var(--ink); } }
 .cell.reveal svg.mole { opacity: .55; }
 .cell.settled { filter: saturate(.55) brightness(1.05); }
@@ -222,7 +222,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 @keyframes cellIn { from { transform: scale(.4); opacity: 0; } }
 .cell.flag::after { animation: xIn .14s ease-out both; animation-delay: var(--xd, 0ms); }
 /* a single tap answers at once: a faint X (or a fading one) until the double-tap window closes and it's settled */
-.cell.pre:not(.flag)::after { opacity: .45; animation: none; }
+.cell.pre:not(.flag)::after { opacity: .6; animation: none; }
 .cell.flag.pre::after { opacity: .3; animation: none; }
 .pips i.new { animation: bump .35s ease-out; }
 @keyframes xIn { from { transform: scale(1.6) rotate(-20deg); opacity: 0; } }
@@ -637,7 +637,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   .rules svg { width: 24px; height: 24px; }
   .tool { min-height: 0; }
   .progress, .progress:not(:empty) { padding: 7px 12px; gap: 4px; }
-  .big .rules { display: none; } /* players this far in know the rules; the squares need the room */
+  .big .rules, .vet .rules { display: none; } /* players this far in know the rules; the squares need the room */
   .big .board-wrap { margin-inline: -9px; width: min(100% + 18px, calc(100vh - 268px)); }
   .sky { display: none; }
 }
@@ -1334,6 +1334,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     $("timePill").hidden = !settings.timer;
     $("tip").hidden = !isFirstGame();
     $("app").classList.toggle("big", n > 9);
+    $("app").classList.toggle("vet", cleared(20)); // the rules card is for learners; Settings keeps the how-to
     const heartsEl = $("hearts");
     if (heartsEl.dataset.lives !== String(S.lives)) {
       const lostNow = !rebuild && +heartsEl.dataset.lives > S.lives;
@@ -1503,7 +1504,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   function win() {
     if (isWeekly(S.level)) return winWeekly();
     if (isDaily(S.level)) return winDaily();
-    S.over = true; render(); Native.haptic("success");
+    S.over = true; say(""); render(); Native.haptic("success");
     const before = progress.best[S.level] || 0, improved = before > 0 && S.lives > before;
     track("level_win", { ...runStats(), _value: S.elapsed, firstClear: before === 0, improved });
     progress.best[S.level] = Math.max(before, S.lives); saveProgress(); countWinForAds();
@@ -1527,7 +1528,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     }, wave);
   }
   function winDaily() {
-    S.over = true; render(); Native.haptic("success");
+    S.over = true; say(""); render(); Native.haptic("success");
     const key = S.level, prev = progress.daily[key], used = S.elapsed, game = S;
     const improved = !!prev && (S.lives > prev.lives || (S.lives === prev.lives && used < prev.secs));
     if (!prev || improved) { progress.daily[key] = { lives: S.lives, secs: used }; saveProgress(); }
@@ -1556,7 +1557,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     }, wave);
   }
   function winWeekly() {
-    S.over = true; render(); Native.haptic("success");
+    S.over = true; say(""); render(); Native.haptic("success");
     const key = S.level.slice(1), prev = progress.weekly[key], used = S.elapsed, game = S;
     const improved = !!prev && (S.lives > prev.lives || (S.lives === prev.lives && used < prev.secs));
     if (!prev || improved) { progress.weekly[key] = { lives: S.lives, secs: used }; saveProgress(); }
@@ -1842,10 +1843,12 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       lastTap = null; drag = null;
       dig(y, x); return;
     }
+    const y = +c.dataset.y, x = +c.dataset.x;
+    // read before the earlier tap settles (settling can take the X away), and keep it through a run of quick taps
+    const wasFlag = S.cells[y][x] === "flag" || (pending?.y === y && pending?.x === x) || (lastTap?.wasFlag && lastTap.y === y && lastTap.x === x && now - lastTap.t < DOUBLE_TAP_MS * 2);
     commitPending(); // an earlier tap elsewhere is settled now
     if (S.over) return;
-    const y = +c.dataset.y, x = +c.dataset.x;
-    lastTap = { y, x, t: now, px: e.clientX, py: e.clientY, wasFlag: S.cells[y][x] === "flag" || pending?.y === y && pending?.x === x };
+    lastTap = { y, x, t: now, px: e.clientX, py: e.clientY, wasFlag };
     drag = { y, x, c, id: e.pointerId, sx: e.clientX, sy: e.clientY, t: now, moving: false, on: true, visited: new Set([c]), changes: [] };
   });
   window.addEventListener("pointermove", e => {
