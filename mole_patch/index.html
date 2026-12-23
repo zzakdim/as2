@@ -833,10 +833,11 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       <div class="shoprow" id="shopRow"><button class="btn" id="shopBuy" type="button">Remove Ads</button><button class="btn ghost" id="shopRestore" type="button">Restore</button></div>
       <p class="shopmsg" id="shopMsg" aria-live="polite"></p>
     </div>
+    <label class="switch"><span>Auto-cross<small>Finding a mole crosses out its row, column, bed and neighbors</small></span><input type="checkbox" id="sAutoX"><i></i></label>
     <label class="switch"><span>Bed labels<small>A letter on every square, for color-blind play</small></span><input type="checkbox" id="sLabels"><i></i></label>
     <details class="howto"><summary>How to play</summary>
       <p>Every colored bed, row and column hides exactly one mole, and moles never touch, not even diagonally.</p>
-      <p>Tap a square to mark it empty with an X. Drag across squares to mark several. Double-tap to dig for a mole.
+      <p>Tap a square to mark it empty with an X. Drag across squares to mark several. Double-tap to dig for a mole. When you find one, Auto-cross marks its row, column, bed and neighbors for you (Settings can turn that off).
         A wrong dig, or an X on a square that hides a mole, costs a heart. Three hearts per level.</p>
       <p>Your first hint in each level is free. More hints play a short ad; Sniff out plays a longer one and reveals a mole.</p>
       <p>Daily Patch is one new garden a day, the same for everyone: small on Monday, big by the weekend. Solve it on consecutive days to build a streak, and share your time.</p>
@@ -1414,7 +1415,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     S.started = true;
     const cell = boardEl.children[y * S.n + x];
     if (S.sol[y] === x) {
-      S.cells[y][x] = "mole"; say(""); render(); digFx(y, x); Native.haptic("dig"); Sfx.play("dig");
+      S.cells[y][x] = "mole"; S.autoXNote = false; autoCross(y, x);
+      say(S.autoXNote ? "Auto-cross marked the squares that can't hold a mole. You can turn it off in Settings." : ""); render(); digFx(y, x); Native.haptic("dig"); Sfx.play("dig");
       if (found() === S.n) win();
     } else {
       S.lives--; S.mistakes++; S.cells[y][x] = "flag"; track("mistake", { kind: "dig", level: lvlTag(S.level), livesLeft: S.lives });
@@ -1423,6 +1425,19 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       render();
       if (S.lives <= 0) lose("Out of hearts", "Three wrong guesses. The moles are laughing underground.");
     }
+  }
+  // Auto-cross (Settings, on by default): a found mole crosses out every open square that can't hold a mole now,
+  // its row, column, bed and the eight squares around it. Those squares are certain, so the X's can never cost a
+  // heart. They go on the undo stack as one step: Undo takes the X's back, and the mole stays dug.
+  function autoCross(y, x) {
+    if (!settings.autoX) return;
+    const ch = [], bed = S.beds[y][x];
+    for (let r = 0; r < S.n; r++) for (let c = 0; c < S.n; c++) {
+      if ((r === y && c === x) || S.cells[r][c] !== "") continue;
+      if (r === y || c === x || S.beds[r][c] === bed || (Math.abs(r - y) <= 1 && Math.abs(c - x) <= 1)) ch.push(setMark(r, c, true));
+    }
+    pushUndo(ch);
+    if (ch.length && !progress.autoXTold) { progress.autoXTold = true; saveProgress(); S.autoXNote = true; }
   }
   // set a square's X; returns an undo record or null
   function setMark(y, x, on) {
@@ -1461,7 +1476,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
 
   // what every end-of-level signal carries
   const runStats = () => ({ level: lvlTag(S.level), size: S.n, secs: S.elapsed, lives: S.lives, found: found(), hints: S.hints, adHints: S.adHints,
-    sniffs: S.sniffs, undos: S.undos, mistakes: S.mistakes, attempt: progress.attempts?.[String(S.level)] || 1, timer: settings.timer });
+    sniffs: S.sniffs, undos: S.undos, mistakes: S.mistakes, attempt: progress.attempts?.[String(S.level)] || 1, timer: settings.timer, autoX: settings.autoX });
   const WIN_TITLES = ["Patch cleared!", "Garden sorted!", "Every mole found!", "Lovely digging!"];
   function win() {
     if (isWeekly(S.level)) return winWeekly();
@@ -1856,7 +1871,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const rows = [...Array(S.n).keys()].filter(y => !isMole(S.cells[y][S.sol[y]]));
     const y = rows[Math.floor(Math.random() * rows.length)];
     S.sniffs++; track("sniff_used", { level: lvlTag(S.level), found: found(), size: S.n });
-    S.started = true; S.cells[y][S.sol[y]] = "mole"; say(note + "Sniffed out a mole."); render(); digFx(y, S.sol[y]); Sfx.play("sniff"); Native.haptic("dig");
+    S.started = true; S.cells[y][S.sol[y]] = "mole"; autoCross(y, S.sol[y]); say(note + "Sniffed out a mole."); render(); digFx(y, S.sol[y]); Sfx.play("sniff"); Native.haptic("dig");
     if (found() === S.n) win();
   };
   $("tRestart").onclick = () => { if (!S.over && S.started) track("level_restart", runStats()); newGame(S.level); };
@@ -1889,7 +1904,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   if (!progress.weekly || typeof progress.weekly !== "object" || Array.isArray(progress.weekly)) progress.weekly = {}; // { "2026-12-21": { lives, secs } }, keyed by Monday
   if (!progress.daily || typeof progress.daily !== "object" || Array.isArray(progress.daily)) progress.daily = {}; // { "2026-12-14": { lives, secs } }
   if (!progress.settings || typeof progress.settings !== "object") delete progress.settings;
-  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, look: "classic", remind: false, snow: true, hat: "" }, progress.settings);
+  const settings = Object.assign({ sound: true, haptics: true, timer: false, labels: false, autoX: true, look: "classic", remind: false, snow: true, hat: "" }, progress.settings);
   progress.settings = settings;
   // Classic is the default look for everyone (1.3); the wooden planter is the alternative. Saves from 1.1 and 1.2 carry an
   // old "classic" switch that was off by default, so it can't tell who chose the planter: it is dropped.
@@ -2142,7 +2157,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   })();
 
   // ---------- settings sheet ----------
-  const SWITCHES = { sSound: "sound", sHaptics: "haptics", sTimer: "timer", sLabels: "labels" };
+  const SWITCHES = { sSound: "sound", sHaptics: "haptics", sTimer: "timer", sLabels: "labels", sAutoX: "autoX" };
   let resetArmed = null;
   function openSettings() {
     for (const [id, key] of Object.entries(SWITCHES)) $(id).checked = settings[key];
