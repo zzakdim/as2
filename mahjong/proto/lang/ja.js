@@ -648,4 +648,9 @@ MJI18N.add('ja', {
   "Round {0} of {1}": "第{0}局 / {1}",
   "🏁 Final scores after {0} rounds": "🏁 {0}局の最終結果",
   "Rematch": "もう一戦",
+  "Your turn": "あなたの番",
+  "Tap an option to change it.": "タップで設定を切り替え。",
+  "The host picks these.": "ホストが決めます。",
+  "Everyone tied. Rematch to settle it!": "全員同点。もう一戦で決着を！",
+  "📖 New hand collected:": "📖 新しい役を集めました：",
 });

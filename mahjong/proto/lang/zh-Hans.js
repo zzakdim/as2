@@ -648,4 +648,9 @@ MJI18N.add('zh-Hans', {
   "Round {0} of {1}": "第 {0}/{1} 局",
   "🏁 Final scores after {0} rounds": "🏁 {0} 局后的最终得分",
   "Rematch": "再来一场",
+  "Your turn": "轮到你",
+  "Tap an option to change it.": "点选项即可切换。",
+  "The host picks these.": "由房主设定。",
+  "Everyone tied. Rematch to settle it!": "全员平分。再来一场决胜负！",
+  "📖 New hand collected:": "📖 收集到新牌型：",
 });
