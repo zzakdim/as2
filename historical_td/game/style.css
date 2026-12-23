@@ -427,3 +427,7 @@ button.danger{border-image-source:var(--plaque-red)}
 #mapsvg .nodein{transform-box:fill-box;transform-origin:center;animation:nodein .7s .9s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes nodein{0%{transform:translateY(-40px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#mapsvg .mstar.pop,#mapsvg .nodein{transform-box:fill-box;transform-origin:center;animation:none}}
+
+/* Orders before it opens: dimmed with a small lock, so the toast isn't the only clue */
+.dk.lockd svg{filter:grayscale(1) brightness(.8);opacity:.6}
+.dk.lockd::after{content:'';position:absolute;right:4px;top:2px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3' fill='none' stroke='%232b1b14' stroke-width='3'/%3E%3Crect x='4' y='11' width='16' height='11' rx='2' fill='%235e5242' stroke='%232b1b14' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat}

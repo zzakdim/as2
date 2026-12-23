@@ -77,7 +77,7 @@ function show(id) {
   screen = id; anims.length = 0;
   $('hud').hidden = id !== null; if (id) $('hud').hidden = true;
 }
-function modal(id, on) { $(id).hidden = !on; }
+function modal(id, on) { $(id).hidden = !on; if (on) { $('toast').hidden = true; clearTimeout(toast.h); } }
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => { S.play('tap'); b.closest('.modal').hidden = true; });
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, Math.max(1800, msg.length * 55)); }
 
@@ -253,6 +253,7 @@ function showMap(sheet) {
   $('m-stars').textContent = totalStars() + '/' + LEVELS.length * 3;
   const nextRank = Math.min(...Object.keys(COUNCIL).map(k => (save.council[k] || 0) < 3 ? (save.council[k] || 0) + 1 : 99));
   $('council-dot').hidden = councilFree() < nextRank;
+  $('b-weekly').classList.toggle('lockd', !standOpen());
   $('weekly-dot').hidden = !standOpen() || (save.weekly.wk === weekNow() && save.weekly.stars > 0);
   $('bands-dot').hidden = !WARBAND_ORDER.some(k => save.unlocked.includes(k) && save.cards[k].lv < CARD.max && save.cards[k].c >= CARD.need[save.cards[k].lv]);
   // hero medallion and the next-battle banner
@@ -777,6 +778,10 @@ function updateWaveButtons() {
     const [sx, sy] = view.toScreen(q[0], q[1]);
     let x = Math.max(50, Math.min(AW - 60, sx)), y = Math.max(70, Math.min(AH - 50, sy));
     if (x > AW - 170 && y < 120) y = 120; // keep clear of the speed and pause seals
+    // and of build spots: a tap meant for a spot must never call a wave early
+    const spots = battle.plots.map(q => view.toScreen(q.x, q.y));
+    const clear = (cx, cy) => spots.every(([px, py]) => Math.abs(px - cx) > 44 || Math.abs(py - 10 - cy) > 58);
+    if (!clear(x, y)) { const c = [[0, 60], [0, -60], [-70, 0], [0, 110], [0, -110], [-70, 60], [-70, -60]].map(([dx, dy]) => [x + dx, y + dy]).find(([cx, cy]) => cx > 40 && cx < AW - 40 && cy > 70 && cy < AH - 50 && !(cx > AW - 170 && cy < 120) && clear(cx, cy)); if (c) [x, y] = c; }
     return [x, y, i];
   });
   // only roads that this next wave uses (all of them for the start)
@@ -795,11 +800,20 @@ function setHint(text, wx, wy) {
   h.textContent = text; h.hidden = false;
   const [x, y] = view.toScreen(wx, wy); h.style.left = Math.max(8, Math.min(AW - 300, x - 110)) + 'px'; h.style.top = Math.max(60, Math.min(AH - 60, y)) + 'px';
 }
+// tutorial hint for the open ring, in screen space
+function ringHint(text) {
+  const h = $('hint'), r = $('ring'); h.textContent = text; h.hidden = false;
+  // beside the ring (the warband tip already takes the space above or below it)
+  const x = parseFloat(r.style.left), y = parseFloat(r.style.top), hw = h.offsetWidth || 200, hh = h.offsetHeight || 40;
+  h.style.left = (x - 100 - hw > 8 ? x - 100 - hw : Math.min(AW - hw - 8, x + 100)) + 'px';
+  h.style.top = Math.max(60, Math.min(AH - hh - 8, y - hh / 2)) + 'px';
+}
 function updateHints(dt) {
   if (!hintStep || !battle) return;
+  if (!$('banner').hidden) { $('hint').hidden = true; return; } // one message at a time: the ribbon first
   if (hintStep === 'build') { const p = battle.plots.find(q => !q.tower); if (p) setHint('Tap a build spot', p.x, p.y + 26); else setHint(null); }
-  else if (hintStep === 'pick') setHint('Pick a warband', ui.sel ? ui.sel.x : 600, (ui.sel ? ui.sel.y : 300) + 60);
-  else if (hintStep === 'confirm') setHint('Tap it again to build', ui.sel ? ui.sel.x : 600, (ui.sel ? ui.sel.y : 300) + 60);
+  else if (hintStep === 'pick') ringHint('Pick a warband');
+  else if (hintStep === 'confirm') ringHint('Tap it again to build'); // never over the ring's options
   else if (hintStep === 'wave') { if (!$('ring').hidden) { setHint(null); return; } const q = battle.paths[0].pts.find(v => v[0] < 1250); setHint('Build more, then tap the horn', q[0] - 160, q[1] + 50); }
   else if (hintStep === 'later') { hintT += dt; if (hintT > 6 && battle.towers.length) { const t = battle.towers[0]; setHint('Tap a barracks to upgrade it or move its flag', t.x, t.y + 30); } if (hintT > 13) { setHint(null); hintStep = null; save.hints.tutorial = 1; persist(); } }
 }
@@ -827,7 +841,7 @@ function updateCoach(dt) {
     if (coachT > 9 || save.hints[coachK] || !C.when()) { coachK = null; coachCool = 14; el.hidden = true; for (const b of document.querySelectorAll('.power.coach')) b.classList.remove('coach'); }
     return;
   }
-  if ((coachCool -= dt) > 0) return;
+  if ((coachCool -= dt) > 0 || !$('banner').hidden) return;
   const seen = battle.coachN || (battle.coachN = {});
   const C = COACH.find(c => !save.hints[c.k] && (seen[c.k] || 0) < 2 && (c.k !== 'skill' || battle.heroSk) && (c.k !== 'hero' || battle.hero) && c.btn() && !c.btn().hidden && c.when());
   if (!C) return;
@@ -891,7 +905,7 @@ function handleEvents() {
       case 'boulder': S.play('slam'); view.shake = Math.max(view.shake, 3); break;
       case 'summon': S.play('summon'); break;
       case 'newfoe': if (!save.seen.includes(ev.type)) { save.seen.push(ev.type); persist(); showFoeCard(ev.type); } break;
-      case 'win': if (ev.k === 'win') victoryMoment(); setTimeout(() => endBattle('win'), 2000); break;
+      case 'win': hintStep = null; setHint(null); if (ev.k === 'win') victoryMoment(); setTimeout(() => endBattle('win'), 2000); break;
       case 'lose': setTimeout(() => endBattle('lose'), 1200); break;
     }
   }
@@ -1091,7 +1105,7 @@ function endBattle(kind) {
       const res = rollDraws(save.pendingChest || nDraws); save.pendingChest = 0; persist(); track('chest', {draws: res.map(r => r.k).join(',')});
       ch.parentElement.outerHTML = showDraws(res);
       // rewarded: a second, smaller chest
-      btns.innerHTML = `<button class="big" id="r-bonus">${noAds() ? 'Open bonus chest' : '<span class="adtag">▶ Ad: </span>Bonus chest'}</button><button id="r-skip">No thanks</button>`;
+      btns.innerHTML = `<button class="big" id="r-bonus">${noAds() ? 'Open bonus chest' : '<span class="adtag">▶ Ad: </span>Bonus chest'}</button><button id="r-skip">Continue</button>`;
       $('r-skip').onclick = finish;
       $('r-bonus').onclick = () => rewarded('bonus_chest').then(ok => {
         if (!ok) { toast('No reward this time'); finish(); return; }
@@ -1135,7 +1149,12 @@ function endBattle(kind) {
     $('r-stars').innerHTML = '';
     const canRevive = !battle.revived && !battle.iron && !battle.weekly;
     if (battle.weekly) $('r-sub').textContent = `You held ${Math.max(0, battle.wave - 1)} of ${battle.waves} waves. Orders allow no rally, but you can try as often as you like this week.`;
-    btns.innerHTML = (canRevive ? `<button class="big" id="r-revive">${noAds() ? '' : '<span class="adtag">▶ Ad: </span>'}Rally! +5 lives</button>` : '') + '<button id="r-map">Map</button><button id="r-retry">Try again</button>';
+    // a second loss on the same battle offers Casual right here, rather than only in the tip
+    const plain = !battle.iron && !battle.weekly && !battle.endless;
+    if (plain) { save.losses = save.losses || {}; save.losses[L.id] = (save.losses[L.id] || 0) + 1; }
+    const offerCasual = plain && save.diff !== 'casual' && save.losses[L.id] >= 2;
+    btns.innerHTML = (canRevive ? `<button class="big" id="r-revive">${noAds() ? '' : '<span class="adtag">▶ Ad: </span>'}Rally! +5 lives</button>` : '') + '<button id="r-map">Map</button><button id="r-retry">Try again</button>' + (offerCasual ? '<button id="r-casual">On Casual</button>' : '');
+    if (offerCasual) $('r-casual').onclick = () => { const i = levelIdx; save.diff = 'casual'; persist(); toast('Casual: foes have less health. Change it any time before a battle'); leaveResult(() => startBattle(i)); };
     if (canRevive) $('r-revive').onclick = () => rewarded('revive').then(ok => {
       if (!ok) { toast('No reward this time'); return; }
       reviveBattle();
