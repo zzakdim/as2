@@ -641,4 +641,8 @@ MJI18N.add('id', {
   "The host picks these.": "Tuan rumah yang memilih.",
   "Everyone tied. Rematch to settle it!": "Semua seri. Main lagi untuk menentukan!",
   "📖 New hand collected:": "📖 Tangan baru terkumpul:",
+  "Small numbers in the corner of each tile": "Angka kecil di sudut setiap ubin",
+  "Numbers at Hong Kong too": "Angka juga di Hong Kong",
+  "Keep them on at the real game while you learn the characters and winds": "Tetap tampilkan di permainan asli selagi kamu belajar karakter dan angin",
+  "Table looks open as you win.": "Tampilan meja terbuka saat kamu menang.",
 });

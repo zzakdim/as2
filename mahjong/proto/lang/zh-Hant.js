@@ -653,4 +653,8 @@ MJI18N.add('zh-Hant', {
   "The host picks these.": "由房主設定。",
   "Everyone tied. Rematch to settle it!": "全員平分。再來一場決勝負！",
   "📖 New hand collected:": "📖 收集到新牌型：",
+  "Small numbers in the corner of each tile": "每張牌角上的小數字",
+  "Numbers at Hong Kong too": "香港麻雀也顯示數字",
+  "Keep them on at the real game while you learn the characters and winds": "在學會萬子和風牌之前，正式牌局裡也顯示",
+  "Table looks open as you win.": "桌面樣式隨勝利解鎖。",
 });

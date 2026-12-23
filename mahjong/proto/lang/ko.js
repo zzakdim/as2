@@ -653,4 +653,8 @@ MJI18N.add('ko', {
   "The host picks these.": "방장이 정해요.",
   "Everyone tied. Rematch to settle it!": "모두 동점. 한 판 더 해서 승부를 가려요!",
   "📖 New hand collected:": "📖 새 역 수집:",
+  "Small numbers in the corner of each tile": "패 모서리에 작은 숫자",
+  "Numbers at Hong Kong too": "홍콩 마작에서도 숫자",
+  "Keep them on at the real game while you learn the characters and winds": "만수패와 바람패를 익힐 때까지 실전에서도 표시",
+  "Table looks open as you win.": "테이블 꾸미기는 이길수록 열려요.",
 });

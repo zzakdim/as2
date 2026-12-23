@@ -653,4 +653,8 @@ MJI18N.add('zh-Hans', {
   "The host picks these.": "由房主设定。",
   "Everyone tied. Rematch to settle it!": "全员平分。再来一场决胜负！",
   "📖 New hand collected:": "📖 收集到新牌型：",
+  "Small numbers in the corner of each tile": "每张牌角上的小数字",
+  "Numbers at Hong Kong too": "香港麻将也显示数字",
+  "Keep them on at the real game while you learn the characters and winds": "在学会万子和风牌之前，正式牌局里也显示",
+  "Table looks open as you win.": "桌面样式随胜利解锁。",
 });

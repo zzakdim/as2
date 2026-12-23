@@ -264,6 +264,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 
 .coach { position: absolute; left: calc(var(--vw) * 19 + var(--sl)); bottom: calc(var(--tw) * 1.34 + 36px + var(--sb)); z-index: 6; max-width: min(400px, calc(var(--vw) * 40));
   background: rgba(255,248,230,.97); color: var(--ink); border-radius: 16px; padding: 8px 14px; font-weight: 700; font-size: 14px; line-height: 1.5; box-shadow: 0 4px 14px rgba(0,0,0,.25); pointer-events: none; }
+.coach.raised { bottom: calc(var(--tw) * 1.34 + 36px + 64px + var(--sb)); }
 .coach .ct { display: inline-flex; gap: 2px; --tw: 18px; vertical-align: middle; margin: 0 2px; }
 .coach .ct .tile { box-shadow: 0 2px 0 var(--jade); }
 .acts { position: absolute; right: calc(14px + var(--sr)); bottom: calc(var(--tw) * 1.34 + 36px + var(--sb)); display: flex; gap: 8px; z-index: 7; align-items: flex-end; }
@@ -650,7 +651,7 @@ function tileEl(k, cls = '') {
   const d = document.createElement('div');
   d.className = 'tile ' + cls;
   d.dataset.k = k;
-  d.innerHTML = MJTiles.svg(k, Save.get().corners && Game.step < 5);
+  d.innerHTML = MJTiles.svg(k, Save.get().corners && (Game.step < 5 || !!Save.get().cornersHK));
   d.setAttribute('role', 'img');
   d.setAttribute('aria-label', MJ.tileName(k));
   return d;
@@ -789,7 +790,8 @@ function settingsSheet() {
     <div class="srow"><span>Language</span><select id="setLang" style="font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid #d9cfb4;background:#fffdf6;max-width:46%"><option value="auto" data-no-i18n>${MJI18N.t('Automatic')}</option>${Object.entries(MJI18N.LANGS).map(([c, n]) => `<option value="${c}" data-no-i18n ${sv.lang === c ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     ${tog('sound', 'Sound')}
     ${tog('hints', 'Tips', 'The coach, and a glowing tile to throw at the learning tables')}
-    ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile (not at Hong Kong)')}
+    ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile')}
+    ${tog('cornersHK', 'Numbers at Hong Kong too', 'Keep them on at the real game while you learn the characters and winds')}
     ${tog('bigTiles', 'Bigger tiles', 'Larger tiles and stronger colors at the table')}
     ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`) + '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>' : ''}
     <div class="srow" id="adPrivRow" hidden><span>Ad privacy choices</span><button class="ghost" id="adPriv" style="font-size:15px;padding:7px 14px">Change</button></div>
@@ -1005,16 +1007,10 @@ function shopSheet() {
     if (L.event && !open) return '';
     return `<button class="look ${sv.look === L.id || (!sv.look && L.id === 'jade') ? 'cur' : ''} ${open ? '' : 'lockd'}" data-look="${L.id}" style="background:linear-gradient(160deg, ${L.felt[0]}, ${L.felt[1]})"><span class="bk" style="background:${L.back[0]}"></span><span class="bk" style="background:${L.back[0]}"></span><br>${L.name}<small>${open ? (sv.look === L.id ? 'In use' : L.event ? '🧧 New Year' : 'Tap to use') : '🔒 ' + L.need + ' wins'}</small></button>`;
   }).join('');
-  const sec = (key) => {
-    const S = SHOP_SOON[key];
-    return `<h3>${S.h}</h3><div class="items">${S.items.map(([id, name, own, icon]) => {
-      const pv = key === 'skins' ? `<span class="skin-${id}" style="display:flex;gap:3px">${[4, 31].map((k) => tileEl(k).outerHTML).join('')}</span>` : icon;
-      return `<button class="item ${own ? 'cur' : 'soon'}" data-soon="${own ? '' : name}"><div class="pv">${pv}</div>${name}<small>${own ? 'In use' : 'Coming soon'}</small></button>`;
-    }).join('')}</div>`;
-  };
-  box.innerHTML = `<h2>Shop</h2><p class="note">Table looks open as you win. The rest are on the way.</p>
+
+  // tile skins, win effects and calls stay hidden until they can be bought (no "coming soon" in a store build)
+  box.innerHTML = `<h2>Shop</h2><p class="note">Table looks open as you win.</p>
     <h3>Table looks · ${tw} win${tw === 1 ? '' : 's'}</h3><div class="looks">${looks}</div>
-    ${sec('skins')}${sec('wins')}${sec('calls')}
     <div class="row2" style="margin-top:14px"><button class="big" id="shopDone">Done</button></div>`;
   $('resultBg').classList.add('show');
   for (const b of box.querySelectorAll('[data-look]')) b.addEventListener('click', () => {
@@ -1750,12 +1746,15 @@ function renderHand(v) {
 // Last check after layout: if the row still runs past the screen edge (many flowers, a long name,
 // a small phone), shrink the tiles just enough that the drawn tile stays tappable.
 function fitHand() {
-  const last = $('hand').lastElementChild; if (!last) return;
-  const r = unzoom(last.getBoundingClientRect()), lim = W() - 6;
-  if (r.right <= lim) return;
-  const tw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tw')) || 30;
-  const next = Math.max(22, Math.floor(tw - (r.right - lim) / ($('hand').children.length + 0.6)) - 1);
-  if (next < tw) document.documentElement.style.setProperty('--tw', next + 'px');
+  for (let pass = 0; pass < 3; pass++) {
+    const last = $('hand').lastElementChild; if (!last) return;
+    const r = unzoom(last.getBoundingClientRect()), right = r.left + r.width, lim = W() - 8;
+    if (!(right > lim)) return;
+    const tw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tw')) || 30;
+    const next = Math.max(22, Math.floor(tw - (right - lim) / ($('hand').children.length + 0.6)) - 1);
+    if (!(next < tw)) return;
+    document.documentElement.style.setProperty('--tw', next + 'px');
+  }
 }
 
 function onTileTap(i, k) {
@@ -1798,6 +1797,8 @@ function renderCoach(v) {
   const c = $('coach');
   const msg = coachText(v);
   c.hidden = !msg;
+  // claim and win buttons sit at the same height: lift the tip above them so neither covers the other
+  c.classList.toggle('raised', v.options.some((o) => o.type !== 'discard'));
   if (msg) c.innerHTML = msg;
 }
 function waitsFor(v) {
