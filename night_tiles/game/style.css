@@ -184,3 +184,11 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 .short .tipped:not(.coach) .plus .st{display:none}.short .tipped .plus{font-size:15px;margin-bottom:-6px}
 .short .lorded .plus{margin:-3px 0 -8px}
 .short .lorded .saw{display:none}.play.lorded .mid2 .btn.slim{margin-bottom:-9px}
+/* a thrown tile and the two it joins share a color */
+.thr.dud{opacity:.42}.burst.from1{background:#1a5e47}.burst.from2{background:var(--must);color:var(--ink)}
+.rack .t.mate{outline:3px solid var(--red);outline-offset:-1px;filter:none}.rack .loose .t.mate{background-color:var(--cream)}.rack .t.mate.from1{outline-color:#1f8a66}.rack .t.mate.from2{outline-color:var(--must)}.rack .loose .t.mate.sel{background-color:#ffd06a}
+.seat .burst{bottom:0}
+/* the street: where you sit now, and who comes later */
+.street{justify-content:flex-start}.street>.act{margin-top:auto}.sign.now{padding-bottom:4px}.sitters{display:flex;gap:8px;justify-content:space-around;margin-top:8px}.sitters span{display:flex;flex-direction:column;align-items:center;line-height:1.2}.sitters small{font-size:15.5px;white-space:nowrap}
+.sign.ahead{align-items:flex-start;line-height:1.22}.sign.ahead .lord{flex:none;border:2px solid var(--ink)}
+.lb.no.ban{background:var(--red);color:var(--cream);border:1.5px solid var(--ink)}

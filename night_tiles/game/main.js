@@ -37,7 +37,7 @@ function tips(v, w) {
   if (!(s.know < 5)) return ''; const n = s.n, need = n.rent - n.paid; if (n.ready) return n.landed ? (tall < 745 ? '' : 'It landed! Pay the hand for double.') : n.ready.saw && n.ready.saw.length ? '' : 'Every draw costs a tea. A guest’s throw can finish the hand too.';
   if (v.total >= need && Run.has(s, 'tips') && n.paid + v.total < n.rent * 2 && n.cups) return `This covers the rent. Pay ${big(n.rent * 2)} in all and the Tip Jar gives 6 coins.`;
   if (v.total >= need) return v.full ? (tall < 745 ? '' : 'A full hand! Pay it.') : 'This hand covers the rent. Pay it.'; if (v.full) return tall < 745 ? '' : 'A full hand! Pay it, then finish the rent with the next one.';
-  if (n.offers.some((o, i) => !o.gone && Run.options(s, i, v).some(q => q.better))) return s.know < 4 ? 'Tap GRAB to take that tile. Threes can come from any guest, runs only from the first.' : 'A guest threw a tile that finishes a set. Tap it to grab it.';
+  if (n.offers.some((o, i) => !o.gone && Run.options(s, i, v).some(q => q.better && q.view.total > v.total))) return s.know < 4 ? 'GRAB joins that tile to your two lit tiles. Only the first guest gives runs.' : 'A guest threw a tile that finishes a set. Tap it to grab it.';
   if (w) return 'One tile from a full hand! Tap “Ready!” to see what it could win or lose.';
   if (!n.cups) return 'No tea left, so pay. Everything you pay adds up toward the rent.'; const c = s.charms[0], h = c && Run.helping(s, v)[c.u];
   if (s.know === 1 && h && !n.tossed) return h.why ? `${D.CHARMS[c.id].name} is grey for now. ${h.why[1]}` : `${D.CHARMS[c.id].name} is helping this hand. ${D.CHARMS[c.id].text}`;
@@ -52,7 +52,7 @@ const GUIDE = [
   { at: 'score rack', next: 1, t: v => `The run and the pair make ${v.p} points. Fan is 1 to start and 1 for the run. Points times fan is what it pays: ${big(v.total)}.` },
   { at: 'rack act', want: 'toss', t: v => `${big(v.total)} is not enough, so make the hand better. Tap the 3 tiles marked ✕, then <b>Swap</b>. It costs 1 tea.` },
   { at: 'score rack', next: 1, t: v => `You drew a third 9. Three of a kind is a set too, and now the hand pays ${big(v.total)}.` },
-  { at: 'seats rack', want: 'grab', t: () => 'After every swap, each guest throws a tile. This 8 finishes your 6 and 7. Tap it to grab it.' },
+  { at: 'seats rack', want: 'grab', t: () => 'After every swap, each guest throws a random tile. This 8 joins the 6 and 7 that light up. Tap it to grab it.' },
   { at: 'rack act score', want: 'toss', t: () => 'Three sets, and one tile extra. You have 1 and 3 of Dots, so a 2 makes the fourth. Swap the 2 marked tiles.' },
   { at: 'rack act score', want: 'pay', t: () => 'The 2 came. Four sets and a pair is a <b>full hand</b>: 40 more points and 3 more fan. Paying uses 1 of your 3 hands.' }
 ];
@@ -194,7 +194,12 @@ function ownCharm(id) {
 }
 function guest(i) {
   const g = Run.seats(s)[i], str = s.phase === 'play' && Run.canString(s); if (!g) return;
-  openSheet(`<div class="row" style="align-items:flex-start;gap:14px">${U.face(g, 120, i)}<div class="sp"><h2>${D.GUESTS[g].name}</h2><p style="margin-top:7px">${D.GUESTS[g].text}</p><p style="margin-top:7px">${i === 0 ? 'Sits on your left, so you can grab runs from them as well as threes.' : Run.has(s, 'ears') ? 'You can grab runs from anyone.' : 'You can grab threes from them, or the last tile of a full hand.'}</p></div></div>${str ? `<p><b>Pull a string:</b> what should they throw?</p>${pool(g, `string" data-s="${i}`)}` : ''}`);
+  openSheet(`<div class="row" style="align-items:flex-start;gap:14px">${U.face(g, 120, i)}<div class="sp"><h2>${D.GUESTS[g].name}</h2><p style="margin-top:7px">${D.GUESTS[g].text}</p></div></div><p>Every time you swap, they throw a new tile. ${i === 0 || Run.has(s, 'ears') ? 'It can finish a run or a three.' : 'It can finish a three, but only the first guest’s can finish a run.'} Any guest’s tile can complete a full hand.</p>${hoping(i)}${str ? `<p><b>Pull a string:</b> what should they throw?</p>${pool(g, `string" data-s="${i}`)}` : ''}`);
+}
+/* What to hope for from this guest with the hand on the table. */
+function hoping(i) {
+  if (s.phase !== 'play' || s.n.hid.length || guide()) return ''; const h = Run.hopes(s, i); if (!h) return s.n.dem.hush ? '<p class="last">No grabbing at this table.</p>' : ''; if (!h.kinds.length) return '<p class="last">Nothing they throw fits this hand yet. Hold two tiles that need one more.</p>';
+  return `<p class="last">${plural(h.kinds.length, 'tile')} of the ${h.pool} they can throw would help you now:</p><div class="row" style="--tw:30px;gap:4px;flex-wrap:wrap;padding-top:6px">${h.kinds.map(flat).join('')}</div>`;
 }
 const pool = (g, act) => `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:12px 4px;--tw:44px;padding-bottom:6px">${Run.poolOf(s, g).map(k => `<button data-do="${act}" data-k="${k}" aria-label="${R.name(k)}">${flat(k)}</button>`).join('')}</div>`;
 function sleeve() {

@@ -147,17 +147,17 @@ const OWNER = { name: 'The Owner', text: 'Two landlords’ rules at once.' };
    The first seat is on your left: runs may be grabbed from it. */
 const GUESTS = {
   regular:  { cost: 0, name: 'A regular',      text: 'Throws anything.' },
-  pearl:    { cost: 5, name: 'Auntie Pearl',   text: 'Only throws Dots.', pool: span(0, 9) },
-  bo:       { cost: 5, name: 'Gardener Bo',    text: 'Only throws Bamboo.', pool: span(9, 9) },
-  scribe:   { cost: 5, name: 'The Scribe',     text: 'Only throws Characters.', pool: span(18, 9) },
-  sailor:   { cost: 5, name: 'Old Sailor',     text: 'Only throws winds.', pool: span(27, 4) },
-  dancer:   { cost: 6, name: 'Lion Dancer',    text: 'Only throws dragons.', pool: span(31, 3) },
-  student:  { cost: 5, name: 'Night Student',  text: 'Only throws 4s, 5s and 6s.', pool: [3, 4, 5, 12, 13, 14, 21, 22, 23] },
-  watchman: { cost: 4, name: 'Night Watchman', text: 'Only throws 1s and 9s.', pool: [0, 8, 9, 17, 18, 26] },
-  broker:   { cost: 5, name: 'Pawnbroker',     text: 'Throws anything. Every grab from them pays 3 coins.' },
-  cook:     { cost: 5, name: 'Midnight Cook',  text: 'Throws anything. Every grab from them pours a cup of tea.' },
-  twins:    { cost: 7, name: 'The Twins',      text: 'Throw two of the same tile. One more of yours grabs both.', two: true },
-  grandma:  { cost: 8, name: 'Grandma',        text: 'Half the time, throws a tile you already have two of.', kind: true }
+  pearl:    { cost: 5, name: 'Auntie Pearl', habit: 'Throws Dots',   text: 'Only throws Dots.', pool: span(0, 9) },
+  bo:       { cost: 5, name: 'Gardener Bo', habit: 'Throws Bamboo',    text: 'Only throws Bamboo.', pool: span(9, 9) },
+  scribe:   { cost: 5, name: 'The Scribe', habit: 'Characters only',     text: 'Only throws Characters.', pool: span(18, 9) },
+  sailor:   { cost: 5, name: 'Old Sailor', habit: 'Throws winds',     text: 'Only throws winds.', pool: span(27, 4) },
+  dancer:   { cost: 6, name: 'Lion Dancer', habit: 'Throws dragons',    text: 'Only throws dragons.', pool: span(31, 3) },
+  student:  { cost: 5, name: 'Night Student', habit: 'Throws 4, 5, 6',  text: 'Only throws 4s, 5s and 6s.', pool: [3, 4, 5, 12, 13, 14, 21, 22, 23] },
+  watchman: { cost: 4, name: 'Night Watchman', habit: 'Throws 1s, 9s', text: 'Only throws 1s and 9s.', pool: [0, 8, 9, 17, 18, 26] },
+  broker:   { cost: 5, name: 'Pawnbroker', habit: 'Grab: 3 coins',     text: 'Throws anything. Every grab from them pays 3 coins.' },
+  cook:     { cost: 5, name: 'Midnight Cook', habit: 'Grab: 1 tea',  text: 'Throws anything. Every grab from them pours a cup of tea.' },
+  twins:    { cost: 7, name: 'The Twins', habit: 'Throw doubles',      text: 'Throw two of the same tile. One more of yours grabs both.', two: true },
+  grandma:  { cost: 8, name: 'Grandma', habit: 'Helps your pairs',        text: 'Half the time, throws a tile you already have two of.', kind: true }
 };
 
 /* One-use sticks. n: how many tiles to choose (0: none). min: how many at least. */
