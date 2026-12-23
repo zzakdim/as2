@@ -64,6 +64,8 @@
   const farmBoost = (pts) => farmLevel(pts) * 0.01;
   // Pick-up bets pay even money. The pick-up itself is a straight roll at pickupChance.
   const BETS = [0, 2, 5, 10];
+  // A winning bet pays by the odds: a sure thing pays little, a longshot pays big. Never less than 1.
+  const betPay = (bet, chance) => (bet ? Math.max(1, Math.round(bet * (1 - chance) / Math.max(0.05, chance))) : 0);
 
   // Bodyfat creeps up by 1 on this share of days.
   const WEIGHT_CREEP = 0.25;
@@ -87,20 +89,26 @@
 
   // League bosses: once you have a league's wins, its boss stands between you and the next league. Each has one
   // signature rule. Boss days are open (anyone can step up), have no daily event, and the boss stays until beaten.
-  // rule: nogear = gear can't be used; legday = Clavs and Height count ×2, no focus; curve = your worst look counts ×3,
+  // rule: mew = Jaw counts ×3 and gear can't be used; legday = Clavs and Height count ×2, no focus; curve = your worst look counts ×3,
   // no focus; angles = your best look counts ×3, no focus; hidden = the focus counts ×3 and isn't shown until the reveal.
   const BOSSES = [
-    { name: 'Mewcus', title: 'Lord of the Basement', sex: 'm', rule: 'nogear', ruleName: 'Natural only', ruleText: 'Gear is banned. He can smell shoulder pads.', quote: 'I mew 22 hours a day. Lifts are a war crime.' },
+    { name: 'Mewcus', title: 'Lord of the Basement', sex: 'm', rule: 'mew', ruleName: 'Mew check', ruleText: 'Jaw counts ×3 and gear is banned. He can smell a mewing guide.', quote: 'I mew 22 hours a day. Lifts are a war crime.' },
     { name: 'Gymnastacia', title: 'Queen of the Squat Rack', sex: 'f', rule: 'legday', ruleName: 'Leg day', ruleText: 'Clavs (shoulders) and Height count ×2. The judges skip their focus.', quote: 'Never skipped leg day. Never skipped a mog.' },
     { name: 'Dr. Canthia Tilt', title: 'Tenured Mogger', sex: 'f', rule: 'curve', ruleName: 'Graded on a curve', ruleText: 'Your worst look counts ×3. She reads the whole transcript.', quote: 'Your weakest feature is your final grade.' },
     { name: 'Lux Ringlight', title: 'The City\'s Main Character', sex: 'm', rule: 'angles', ruleName: 'Good angles', ruleText: 'Your best look counts ×3. Find your light.', quote: 'Everyone has one angle. Most people never find it.' },
     { name: 'The Hooded Mogger', title: 'Hermit of the Summit', sex: 'm', rule: 'hidden', ruleName: 'Silent judges', ruleText: 'One hidden look counts ×3. Nobody knows which until the reveal.', quote: '...' },
   ];
-  const BOSS_PRIZE = 2; // a boss pays this many times the league prize
-  // Bosses stand at the top of their league's band, a bit past it.
-  const bossBand = (L, asc) => { const [, hi] = bandAt(L, asc); return [Math.max(2, hi - 0.2), Math.min(9.8, hi + 0.3)]; };
+  const BOSS_PRIZE = 2; // a boss pays this many times the league prize; losing to a boss pays nothing
+  // Bosses stand past the top of their league's band, so a lucky early egg can't one-shot them.
+  // Never past the middle of the next league's band, so a boss is a step up, not a wall.
+  const bossBand = (L, asc) => {
+    const i = LEAGUES.indexOf(L), [, hi] = bandAt(L, asc), nx = LEAGUES[i + 1] ? bandAt(LEAGUES[i + 1], asc) : [9.8, 9.8];
+    const top = Math.min(9.8, hi + 0.45, (nx[0] + nx[1]) / 2);
+    return [Math.min(top - 0.1, hi + 0.1), top];
+  };
   // How a boss rule changes the round weights. mineScores: { lookId: my score } for the looks judged.
   function ruleWeights(rule, ids, mineScores) {
+    if (rule === 'mew') return Object.fromEntries(ids.map((id) => [id, id === 'jaw' ? 3 : 1]));
     if (rule === 'legday') return Object.fromEntries(ids.map((id) => [id, id === 'clav' || id === 'height' ? 2 : 1]));
     if (rule === 'curve' || rule === 'angles') {
       const pickId = ids.reduce((best, id) => (best == null || (rule === 'curve' ? mineScores[id] < mineScores[best] : mineScores[id] > mineScores[best]) ? id : best), null);
@@ -128,7 +136,7 @@
     return { rounds, me, them, win: me > them || (me === them && mine.aura && !theirs.aura) };
   }
 
-  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, betPay, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;
