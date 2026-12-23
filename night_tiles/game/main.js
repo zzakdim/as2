@@ -114,7 +114,7 @@ function offer(i) {
 }
 /* The counting show: every set, charm and pattern has its turn, then the total lands on the rent. */
 const pay = act(async () => {
-  const n = s.n, v = V, c = Run.ctx(s), keep = u.sel.length === 1 ? u.sel[0] : undefined; if (s.n.ready && !s.n.landed || !may('pay')) return; if (guide()) { s.guide = null; sv.meta.guide = true; } clearSel(); const hid = n.hid.length; if (hid) { n.hid = []; } render();
+  const n = s.n, v = V, c = Run.ctx(s); if (s.n.ready && !s.n.landed || !may('pay')) return; if (guide()) { s.guide = null; sv.meta.guide = true; } clearSel(); const hid = n.hid.length; if (hid) { n.hid = []; } render();
   const act = $('.act'); if (act) act.style.visibility = 'hidden'; let p = 0, f = 1, i = 0; const pN = $('#pN'), fN = $('#fN'), ti = $('#ti'), tot = $('#total'), title = ti && ti.innerHTML, base = s.know < 4 ? 680 : 430, lit = els => { $$('.play .now').forEach(e => e.classList.remove('now')); els.forEach(e => e && e.classList.add('now')); }, set = () => { pN.textContent = short(p); fN.textContent = fan(f); };
   $('.play').classList.add('counting'); $('#calc').classList.toggle('s', (short(v.p) + fan(v.f)).length > 6); tot.textContent = '';
   if (v.dead) { say('Only full hands pay here.'); Sound.play('no'); set(); await wait(900); }
@@ -131,7 +131,7 @@ const pay = act(async () => {
     }
     lit([]); ti.innerHTML = title; tot.textContent = short(v.total); if (!still) tot.animate([{ transform: 'scale(2.1) rotate(-8deg)' }, { transform: 'scale(1)' }], { duration: 190, easing: 'cubic-bezier(.2,2,.5,1)' }); Sound.play('slam'); strike($('.score .r')); await wait(520); }
   const m = $('.match'), now = n.paid + v.total; $('#paid').textContent = short(now); if (m) m.style.setProperty('--at', Math.max(4, Math.min(100, now / n.rent * 100)) + '%'); if (v.total && !v.dead) Sound.play('match'); await wait(v.total ? 820 : 200);
-  const coins = s.coins, rent = n.rent; Run.pay(s, keep); if (v.full) for (const q of v.pats) sv.meta.pats[q] = (sv.meta.pats[q] || 0) + 1; sv.meta.best = Math.max(sv.meta.best, v.total); if (v.coins) coinPop(v.coins); settle(coins); if (s.phase === 'play') say(s.n.rent > rent ? 'The rent grows to ' + big(s.n.rent) + '.' : `${big(v.total)} paid, ${big(s.n.rent - s.n.paid)} to go. New tiles!`);
+  const coins = s.coins, rent = n.rent; Run.pay(s); if (v.full) for (const q of v.pats) sv.meta.pats[q] = (sv.meta.pats[q] || 0) + 1; sv.meta.best = Math.max(sv.meta.best, v.total); if (v.coins) coinPop(v.coins); settle(coins); if (s.phase === 'play') say(s.n.rent > rent ? 'The rent grows to ' + big(s.n.rent) + '.' : `${big(v.total)} paid, ${big(s.n.rent - s.n.paid)} to go. New tiles!`);
 });
 /* after a hand is over: a new deal, the bill, or the end */
 function settle() {
@@ -150,7 +150,7 @@ const drawOne = act(async () => {
 
 /* ---------- what things say when tapped ---------- */
 const polish = c => (c.fin ? `<p class="grn"><b>${D.POLISH[c.fin].name}.</b> ${D.POLISH[c.fin].text}</p>` : '');
-const now = c => { const m = { moon: () => `Right now: ×${s.moon.toFixed(1)}.`, owl: () => `Right now: ${s.owl * 4} fan.`, photo: () => `Right now: ${s.photo * 2} fan.`, stamps: () => `Right now: ${Object.keys(s.paid).length * 3} fan.` }[c.id]; return m && s ? `<p class="red">${m()}</p>` : ''; };
+const now = c => { const m = { moon: () => `Right now: ×${s.moon.toFixed(1)}.`, owl: () => `Right now: ${s.owl * 4} fan.`, stamps: () => `Right now: ${Object.keys(s.paid).length * 3} fan.` }[c.id] || (D.CHARMS[c.id].grow && c.u && (() => `Grown so far: ${c.g || 0} fan.`)); return m && s ? `<p class="red">${m()}</p>` : ''; };
 const status = c => { const h = Run.helping(s, V)[c.u]; return !h ? '' : h.why ? `<p class="red"><b>Not helping this hand.</b> ${h.why[1]}</p>` : h.always ? '<p class="grn"><b>Always on.</b></p>' : `<p class="grn"><b>Helping this hand:</b> ${[h.x > 1 ? `×${fan(h.x)} fan` : '', h.p ? `+${big(h.p)} points` : '', h.f ? `+${fan(h.f)} fan` : '', h.coins ? `+${plural(h.coins, 'coin')}` : ''].filter(Boolean).join(', ')}.</p>`; };
 const charmCard = (c, more) => `<div class="row" style="align-items:flex-start;gap:14px">${charm(c, { flat: true, cls: 'xl' })}<div class="sp" style="display:flex;flex-direction:column;gap:7px"><h2>${D.CHARMS[c.id].name}</h2><p>${U.charmText(c.id)}</p>${s ? now(c) : ''}${c.u && s && s.phase === 'play' && !s.n.hid.length ? status(c) : ''}${polish(c)}${more || ''}<p style="opacity:.75">${['', 'Common', 'Fine', 'Rare'][D.CHARMS[c.id].tier]}</p></div></div>`;
 function ownCharm(id) {

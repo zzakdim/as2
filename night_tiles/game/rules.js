@@ -17,14 +17,14 @@ const { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, FINS } = root.Data || requi
 /* c: the charms that are on, as { id: how many times }. It also carries c._wind (the round's wind) and c._soot. */
 const memoActs = {};
 function acts(t, c) {
-  const glass = t.fin === 'glass' && !c._soot, key = t.k + (glass ? 'g' : '') + (c.topsy ? 't' : '') + (c.slate ? 's' : '') + (c.vane && t.k > 26 && t.k < 31 ? 'v' + c._wind : '');
+  const glass = t.fin === 'glass' && !c._soot, key = t.k + (glass ? 'g' : '') + (c.topsy ? 't' : '') + (c.slate ? 's' : '');
   if (memoActs[key]) return memoActs[key];
   let l = [t.k];
   if (c.slate && t.k === WHITE) { l = []; for (let i = 0; i < KINDS; i++) l.push(i); }
   else if (t.k < 27) {
     const r = t.k % 9, rs = c.topsy && (r === 5 || r === 8) ? [r, r === 5 ? 8 : 5] : [r];
     l = []; for (const x of rs) if (glass) l.push(x, x + 9, x + 18); else l.push(t.k - r + x);
-  } else if (c.vane && t.k < 31 && c._wind && t.k !== c._wind) l.push(c._wind);
+  }
   return (memoActs[key] = l);
 }
 const memoRuns = {};
@@ -41,7 +41,7 @@ function runShapes(c) {
 }
 
 /* ---------- what one set pays. as: the kinds its tiles act as, fins: their glazes ----------
-   ctx: { on, order, dem, cups, level, paid, once, moon, owl, photo, first, last, ready, ghost, dealt } */
+   ctx: { on, order, dem, cups, level, paid, once, moon, owl, grow, first, last, ready, ghost, dealt } */
 const VOID = { p: 0, f: 0, coins: 0, china: 0, void: true };
 function paySet(type, as, fins, grabbed, ctx, log) {
   const c = ctx.on, d = ctx.dem, b = BASE[type], s = suit(as[0]), one = as.every(k => suit(k) === s); let p = b.p, f = b.f, coins = 0, china = 0;
@@ -51,15 +51,14 @@ function paySet(type, as, fins, grabbed, ctx, log) {
   const hit = (id, dp, df, dc) => { p += dp; f += df; coins += dc || 0; if (log) log.push({ id, p: dp, f: df, coins: dc || 0 }); };
   const by = (id, dp, df, dc) => { for (let i = 0; i < c[id]; i++) hit(id, dp, df, dc); };
   if (log) { log.base = { p: b.p + plain, f: b.f }; if (top) log.push({ id: 'abacus', p: p - b.p - plain, f: 0, coins: 0 }); }
-  if (!d.soot) for (let i = 0; i < (c.kiln ? 2 : 1); i++) for (const x of fins) { if (x === 'jade') hit('fin:jade', 0, 3); else if (x === 'gold') hit('fin:gold', 0, 0, 2); else if (x === 'lacquer') hit('fin:lacquer', 30, 0); else if (x === 'china') china++; }
+  if (!d.soot) for (const x of fins) { if (x === 'jade') hit('fin:jade', 0, 3); else if (x === 'gold') hit('fin:gold', 0, 0, 2); else if (x === 'lacquer') hit('fin:lacquer', 30, 0); else if (x === 'china') china++; }
   const same = type === 'three' || type === 'four';
   if (same && as[0] === c._wind) hit('wind', WIND.p, WIND.f);
   if (type === 'run') by('lantern', 0, 2);
   if (same) by('lion', 0, 4);
   if (type !== 'pair' && one) { if (s === 0) by('pearls', 35, 0); if (s === 1) by('whisk', 0, 4); if (s === 2) by('brush', 25, 0, 1); }
-  if (s === 3) by('chime', 0, 6);
-  if (type === 'four') by('kite', 0, 10);
-  if (grabbed) by('radio', 0, 5);
+  if (s > 2) by('chime', 0, 6);
+  if (grabbed) by('radio', 0, 7);
   if (type === 'pair') { by('thread', 0, s < 3 ? worth(as[0]) : 5); by('thimble', 15, 0); }
   if (c.cap || c.jar) { let e = 0, m = 0; for (const k of as) if (k < 27) { const r = k % 9; if (r === 0 || r === 8) e++; else if (r > 2 && r < 6) m++; } if (e) by('cap', 20 * e, 0); if (m) by('jar', 0, m); }
   if (s === 4) by('envelope', 0, 0, 2 * as.length);
@@ -109,6 +108,8 @@ function payHand(h, P, F, ctx, log) {
   if (ctx.ready) mul('ready', ctx.ready);
   return w;
 }
+/* Charms that grow keep their count in the run: x.grow = { id: fan }. */
+const grown = (id, x, add) => { if (x.grow && x.grow[id]) add(id, 0, x.grow[id]); };
 const HAND_CHARMS = {
   slippers: (h, x, add) => { if (!h.grabbed) add('slippers', 0, 8); },
   buns: (h, x, add) => { if (x.cups) add('buns', 12 * x.cups, 0); },
@@ -117,13 +118,14 @@ const HAND_CHARMS = {
   soup: (h, x, add) => { if (h.rest) add('soup', h.rest, 0); },
   stamps: (h, x, add) => { const n = new Set(Object.keys(x.paid).concat(h.pats)).size; if (n) add('stamps', 0, 3 * n); },
   owl: (h, x, add) => { if (x.owl) add('owl', 0, 4 * x.owl); },
-  photo: (h, x, add) => { if (x.photo) add('photo', 0, 2 * x.photo); },
   gostones: (h, x, add) => { if (h.two) add('gostones', 0, 10); },
+  magpie: (h, x, add) => grown('magpie', x, add), cage: (h, x, add) => grown('cage', x, add), kite: (h, x, add) => grown('kite', x, add), umbrella: (h, x, add) => grown('umbrella', x, add),
+  broom: (h, x, add, mul) => { if (h.swept) mul('broom', 2); },
   cracker: (h, x, add, mul) => mul('cracker', 2),
   gong: (h, x, add, mul) => { if (h.full && h.finish) mul('gong', 2); },
-  jade: (h, x, add, mul) => { for (let i = 0; i < h.dragons; i++) mul('jade', 2); },
-  loom: (h, x, add, mul) => { if (h.runs >= 3) mul('loom', 2); },
-  bowls: (h, x, add, mul) => { for (let i = 0; i < h.match; i++) mul('bowls', 2); },
+  jade: (h, x, add, mul) => { for (let i = 0; i < h.honors; i++) mul('jade', 2); },
+  loom: (h, x, add, mul) => { if (h.runs >= 3) mul('loom', h.runs > 3 ? 3 : 2); },
+  bowls: (h, x, add, mul) => { for (let i = 0; i < h.match; i++) mul('bowls', 3); },
   empty: (h, x, add, mul) => { if (!x.cups) mul('empty', 3); },
   moon: (h, x, add, mul) => mul('moon', x.moon),
   train: (h, x, add, mul) => { if (x.last) mul('train', 3); }
@@ -152,13 +154,13 @@ function best(st, ctx) {
   const laid = st.laid.map(s => Object.assign({}, s, paySet(s.type, s.as, s.tiles.map(t => t.fin || ''), s.grabbed, ctx)));
   const grabbed = st.laid.some(s => s.grabbed) || st.rack.some(t => t.guest), room = 4 - laid.length, left = types.map(t => t.n), pick = [], held = st.rack.reduce((a, t) => a + worth(t.k), 0); let top = null, steps = 0;
   function judge(sets, pair, special) {
-    const all = laid.concat(sets), full = !!special || (all.length === 4 && !!pair); let p = 0, f = 1, coins = 0, runs = 0, dragons = 0, china = 0, used = 0;
-    for (const s of all) { p += s.p; f += s.f; coins += s.coins; china += s.china; if (s.type === 'run') runs++; else if (suit(s.as[0]) === 4 && !s.void) dragons++; }
+    const all = laid.concat(sets), full = !!special || (all.length === 4 && !!pair); let p = 0, f = 1, coins = 0, runs = 0, honors = 0, china = 0, used = 0;
+    for (const s of all) { p += s.p; f += s.f; coins += s.coins; china += s.china; if (s.type === 'run') runs++; else if (suit(s.as[0]) > 2 && !s.void) honors++; }
     if (pair) { p += pair.p; f += pair.f; coins += pair.coins; china += pair.china; } if (special) { p += special.p; f += special.f; coins += special.coins; china += special.china; }
     const pats = !full ? [] : special ? special.pats : patterns(all, pair, grabbed, ctx), any = all.length > 0 || !!pair || !!special;
     if (c.soup) { for (const s of sets) for (const i of s.use) used += worth(types[i].k); if (pair) for (const i of pair.use) used += worth(types[i].k); if (special) for (const t of special.tiles) used += worth(t.k); }
     let two = false; if (c.gostones) { let m = 0; for (const s of all.concat(pair ? [pair] : [])) for (const k of s.as) if (k < 27) m |= 1 << suit(k); if (special) for (const t of special.tiles) if (t.k < 27) m |= 1 << suit(t.k); two = m === 3 || m === 5 || m === 6; }
-    const h = { full, pats, grabbed, finish: st.rack.some(t => t.guest && t.finish) || !!st.finish, runs, dragons, china, two, match: c.bowls ? matching(all) : 0, rest: held - used, any }, w = payHand(h, p, f, ctx);
+    const h = { full, pats, grabbed, finish: st.rack.some(t => t.guest && t.finish) || !!st.finish, runs, honors, swept: all.length > 1 && all.every(q => suit(q.as[0]) === suit(all[0].as[0]) && q.as.every(k => suit(k) === suit(q.as[0]))), china, two, match: c.bowls ? matching(all) : 0, rest: held - used, any }, w = payHand(h, p, f, ctx);
     const dead = !!ctx.dem.full && !full, total = dead ? 0 : Math.round(w.p * w.f), weight = all.length + (pair ? 0.5 : 0);
     if (!top || total > top.total || (total === top.total && weight > top.weight)) top = { total, p: w.p, f: w.f, coins: dead ? 0 : coins, full, pats, sets: sets.slice(), pair, special, h, dead, weight };
   }
@@ -188,7 +190,7 @@ function best(st, ctx) {
   if (!laid.length) {
     const n = new Array(KINDS).fill(0); for (const t of st.rack) n[t.k]++;
     const two = []; for (let k = 0; k < KINDS; k++) if (n[k] >= 2) two.push(k);
-    const bare = { ...ctx, on: { envelope: c.envelope || 0, kiln: c.kiln || 0, cap: c.cap || 0, jar: c.jar || 0 } };   // single tiles: only charms that look at tiles
+    const bare = { ...ctx, on: { envelope: c.envelope || 0, cap: c.cap || 0, jar: c.jar || 0 } };   // single tiles: only charms that look at tiles
     const whole = (ks, id) => {                                  // hands that are not made of sets
       const s = { ks, pats: [id], p: 0, f: 0, coins: 0, china: 0, tiles: [] }; let mask = 0, ends = false; const pool = st.rack.slice();
       for (const k of ks) { const i = pool.findIndex(t => t.k === k); s.tiles.push(pool[i]); const y = paySet('pair', [k], [pool[i].fin || ''], false, bare); s.p += y.p; s.f += y.f; s.coins += y.coins; s.china += y.china; pool.splice(i, 1); mask |= 1 << suit(k); if (k >= 27 || k % 9 % 8 === 0) ends = true; }

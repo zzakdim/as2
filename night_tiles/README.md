@@ -24,3 +24,4 @@ Fonts (SIL Open Font License): Alfa Slab One, Oswald, and a small subset of Noto
 - `s.know` counts the tables a new player has beaten. `NEWS` in `game/run.js` says when each extra turns up (boxes, Ready!, carver, sticks, guests, house). An ordinary run has everything.
 - On the table: `advice` picks the tiles marked ✕, `helping` says what each charm does for the hand (reasons are in `IDLE` in `game/data.js`), and `why` in `game/screens.js` is the line-by-line breakdown.
 - Players "swap" tiles. Guests "throw" them. Keep the two words apart.
+- `tools/builds.js`: how far a bot gets when it commits to one way of building. Rerun it with `tools/charms.js` after changing charms.

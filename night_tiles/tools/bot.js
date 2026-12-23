@@ -2,45 +2,59 @@
    'sharp' also leans into one suit, calls Ready when the odds are good, and picks charms by replaying its recent hands with each one. */
 'use strict';
 const D = require('../game/data.js'), R = require('../game/rules.js'), Run = require('../game/run.js');
+/* Ways to build a run. love: charms it looks for, start: the two it is given, style: how it holds tiles. For tools/builds.js. */
+const PLANS = {
+  runs:   { style: 'runs',   start: ['lantern', 'abacus'],  love: ['lantern', 'abacus', 'loom', 'bowls', 'stones', 'bridge', 'rug', 'ears', 'jar'], pats: ['runs', 'twins', 'straight', 'echoes'] },
+  threes: { style: 'threes', start: ['lion', 'kite'],       love: ['lion', 'fish', 'kite', 'radio', 'jade', 'cap'], pats: ['threes'] },
+  suit:   { style: 'suit',   start: ['whisk', 'pearls'],    love: ['whisk', 'pearls', 'brush', 'gostones', 'slate', 'broom'], pats: ['pure', 'mixed'] },
+  honors: { style: 'honors', start: ['envelope', 'chime'],  love: ['jade', 'envelope', 'chime', 'kite', 'slate', 'lion', 'fish', 'thread'], pats: ['mixed', 'dragons', 'honors'] },
+  grabs:  { style: 'grabs',  start: ['radio', 'ears'],      love: ['radio', 'cat', 'ears', 'stool', 'gong', 'puppet', 'magpie', 'lion'], pats: ['runs', 'threes'] },
+  quiet:  { style: 'quiet',  start: ['slippers', 'warm'],   love: ['slippers', 'warm', 'kettle', 'buns', 'sleeves', 'moon', 'match', 'cage'], pats: ['quiet'] },
+  ready:  { style: 'ready',  start: ['stick', 'umbrella'],  love: ['mask', 'stick', 'umbrella', 'kettle', 'gong', 'empty', 'moon'], pats: ['runs', 'quiet'] },
+  pairs:  { style: 'pairs',  start: ['thimble', 'thread'],  love: ['thimble', 'thread', 'kettle', 'warm', 'sleeves', 'slate', 'cap'], pats: ['pairs'] }
+};
 const clone = x => JSON.parse(JSON.stringify(x));
-const useful = (k, l) => { let v = 0; for (const j of l) { if (j === k) v += 3; else if (k < 27 && j < 27 && Math.floor(j / 9) === Math.floor(k / 9)) { const d = Math.abs(j - k); if (d === 1) v += 2; if (d === 2) v += 1; } } return v; };
-function throws(s, v, sharp) {
+const useful = (k, l, w) => { w = w || [3, 1]; let v = 0; for (const j of l) { if (j === k) v += w[0]; else if (k < 27 && j < 27 && Math.floor(j / 9) === Math.floor(k / 9)) { const d = Math.abs(j - k); if (d === 1) v += 2 * w[1]; if (d === 2) v += w[1]; } } return v; };
+const WEIGH = { runs: [1.6, 1.5], threes: [6, 0.4], honors: [5, 0.6], pairs: [9, 0.1] };
+function throws(s, v, sharp, plan) {
   const n = s.n, lim = Run.limit(s), loose = v.loose.slice(); if (!loose.length) return [];
   const ks = loose.map(t => t.k), need = 4 - v.laid.length - v.sets.length, on = Run.ctx(s).on; let keep = -1;
-  if (sharp) { const c = [0, 0, 0]; for (const t of n.rack) if (t.k < 27) c[R.suit(t.k)]++; for (const l of v.laid) if (l.as[0] < 27) c[R.suit(l.as[0])] += 3; const m = Math.max(...c); if (m >= 8 || (m >= 7 && (on.whisk || on.pearls || on.brush))) keep = c.indexOf(m); }
-  const score = loose.map((t, i) => { let u = useful(t.k, ks.filter((_, j) => j !== i)) + (t.fin ? 1 : 0) + (t.k < 27 && t.k % 9 > 1 && t.k % 9 < 7 ? 0.4 : 0); if (!v.pair && ks.filter(k => k === t.k).length > 1) u += 1; if (on.slate && t.k === 33) u += 20; if (keep >= 0) u += t.k < 27 && R.suit(t.k) === keep ? 3 : t.k >= 27 ? 0 : -2; return { t, u }; }).sort((a, b) => a.u - b.u);
+  const st = plan && plan.style, w = WEIGH[st];
+  if (sharp) { const c = [0, 0, 0]; for (const t of n.rack) if (t.k < 27) c[R.suit(t.k)]++; for (const l of v.laid) if (l.as[0] < 27) c[R.suit(l.as[0])] += 3; const m = Math.max(...c); if (m >= 8 || (st === 'suit' && m >= 6) || (m >= 7 && (on.whisk || on.pearls || on.brush))) keep = c.indexOf(m); }
+  const score = loose.map((t, i) => { let u = useful(t.k, ks.filter((_, j) => j !== i), w) + (st === 'honors' && t.k > 26 ? 2 : 0) + (t.fin ? 1 : 0) + (t.k < 27 && t.k % 9 > 1 && t.k % 9 < 7 ? 0.4 : 0); if (!v.pair && ks.filter(k => k === t.k).length > 1) u += 1; if (on.slate && t.k === 33) u += 20; if (keep >= 0) u += t.k < 27 && R.suit(t.k) === keep ? 3 : t.k >= 27 ? 0 : -2; return { t, u }; }).sort((a, b) => a.u - b.u);
   const hold = Math.max(0, Math.min(need * 2 + (v.pair ? 0 : 1), loose.length - 1)); return score.slice(0, Math.max(1, Math.min(lim, score.length - hold))).map(q => q.t.id);
 }
-function table(s, sharp, log) {
+function table(s, sharp, log, plan) {
+  const st = plan && plan.style;
   let guard = 0; while (s.phase === 'play' && guard++ < 400) {
     if (s.n.ready && !s.n.landed) { Run.readyDraw(s); continue; }
     if (s.n.landed) { log(s, Run.view(s)); Run.pay(s); continue; }
     const f = Run.fours(s); if (f.length && s.n.laid.length < 4) { Run.layFour(s, f[0][0].k); continue; }
     let v = Run.view(s), did = false;
-    for (let i = 0; i < s.n.offers.length && !v.full; i++) { const o = Run.options(s, i, v).filter(q => q.better); if (o.length) { Run.grab(s, i, o[0]); did = true; break; } }
+    for (let i = 0; i < s.n.offers.length && !v.full; i++) { const o = Run.options(s, i, v).filter(q => q.better && !(st === 'quiet' && s.n.cups > 2 && !q.view.full) && !(st === 'threes' && q.type === 'run' && s.n.cups > 4) && !(st === 'pairs' && !q.view.full && v.sets.length < 2)); if (o.length) { Run.grab(s, i, o[0]); did = true; break; } }
     if (did) continue;
     for (let i = 0; i < s.sticks.length; i++) { const id = s.sticks[i], S = D.STICKS[id]; if (!Run.canUse(s, i) || S.seat) continue; if (id === 'pot' && s.n.cups < 3 && Run.useStick(s, i, [])) { did = true; break; } if (S.n && id !== 'mirror') { const l = v.loose.filter(t => !t.guest && Run.canChange(s, S, id, t)).slice(0, S.n).map(t => t.id); if (l.length && S.fin && Run.useStick(s, i, l)) { did = true; break; } } }
     if (did) continue; v = Run.view(s);
     const enough = s.n.paid + v.total >= s.n.rent;
-    if (sharp && !enough && !v.full) { const w = Run.waits(s, v); if (w && w.live >= 5 && s.n.cups >= 3) { Run.callReady(s, w); continue; } }
-    const ids = throws(s, v, sharp); if (enough || v.full || !ids.length || !Run.canThrow(s, ids)) { log(s, v); Run.pay(s); } else Run.toss(s, ids);
+    if (sharp && !enough && !v.full) { const w = Run.waits(s, v); if (w && (st === 'ready' ? w.live >= 3 && s.n.cups >= 2 : w.live >= 5 && s.n.cups >= 3)) { Run.callReady(s, w); continue; } }
+    const ids = throws(s, v, sharp, plan); if (enough || v.full || !ids.length || !Run.canThrow(s, ids)) { log(s, v); Run.pay(s); } else Run.toss(s, ids);
   }
 }
 /* What a charm is worth: scoring charms by replaying recent hands, the rest by a rough guess. */
-const FLAT = { kettle: 1.18, warm: 1.2, sleeves: 1.12, license: 1.3, stool: 1.12, ears: 1.15, magpie: 1.02, stones: 1.2, bridge: 1.08, rug: 1.25, topsy: 1.08, slate: 1.35, cat: 1.05, tips: 1.05, cage: 1.05, broom: 1.02, purse: 1.03, bell: 1.01, shoes: 1.01, fortune: 1.05, vane: 1.08, stick: 1.05, umbrella: 1.05, ticket: 1.02, puppet: 1.1, kiln: 1.05, mask: 1.2, susan: 1.2 };
+const FLAT = { kettle: 1.18, warm: 1.2, sleeves: 1.12, license: 1.3, stool: 1.12, ears: 1.15, stones: 1.2, bridge: 1.08, rug: 1.25, topsy: 1.08, slate: 1.35, cat: 1.05, tips: 1.05, fortune: 1.05, stick: 1.05, puppet: 1.1, mask: 1.2 };
 function gain(s, hist, id) {
   if (FLAT[id]) return FLAT[id]; let a = 1, b = 1;
-  for (const h of hist.slice(-9)) { a += h.v.total; const c = { ...h.c, on: { ...h.c.on, [id]: 1 }, order: h.c.order.filter(o => o.id !== id).concat({ id, fin: '' }) }; if (id === 'moon') c.moon = 1.8; if (id === 'photo') c.photo = 3; if (id === 'owl') c.owl = 1; b += R.best(h.st, c).total; }
+  for (const h of hist.slice(-9)) { a += h.v.total; const c = { ...h.c, on: { ...h.c.on, [id]: 1 }, order: h.c.order.filter(o => o.id !== id).concat({ id, fin: '' }) }; if (id === 'moon') c.moon = 1.8; if (D.CHARMS[id].grow) c.grow = { ...c.grow, [id]: ((s.charms.find(q => q.id === id) || {}).g || 0) + D.CHARMS[id].grow * { cage: 2, magpie: 4, kite: 4, umbrella: 1 }[id] }; if (id === 'owl') c.owl = 1; b += R.best(h.st, c).total; }
   return b / a * (id === 'cracker' ? 0.8 : 1);
 }
 const without = (hist, id) => hist.slice(-9).map(h => { const c = { ...h.c, on: { ...h.c.on, [id]: 0 }, order: h.c.order.filter(o => o.id !== id) }; return { st: h.st, c, v: R.best(h.st, c) }; });
-function shop(s, sharp, hist) {
-  const rate = id => (sharp ? gain(s, hist, id) : 1 + D.CHARMS[id].tier * 0.1);
-  const worst = () => s.charms.filter(c => !c.stuck && c.fin !== 'light').map(c => ({ u: c.u, v: sharp ? gain(s, FLAT[c.id] ? hist : without(hist, c.id), c.id) : rate(c.id) })).sort((a, b) => a.v - b.v)[0];
+function shop(s, sharp, hist, plan) {
+  const loves = id => (plan && plan.love.includes(id) ? 1.35 : 1), rate = id => (sharp ? gain(s, hist, id) * loves(id) : 1 + D.CHARMS[id].tier * 0.1);
+  const worst = () => s.charms.filter(c => !c.stuck && c.fin !== 'light').map(c => ({ u: c.u, v: sharp ? gain(s, FLAT[c.id] ? hist : without(hist, c.id), c.id) * loves(c.id) : rate(c.id) })).sort((a, b) => a.v - b.v)[0];
   const tray = () => { const p = s.pick, l = p.tiles.map(q => s.wall.find(t => t.id === q)), c = Run.suits(s), rare = t => (t.k > 26 ? 3 : 0) + (t.k % 9 % 8 ? 0 : 1) - c[R.suit(t.k)] / 40; const good = ['chisel', 'clean', 'ladder', 'wind', 'pond', 'grove', 'letter', 'paint', 'paper'].includes(p.id) ? l.sort((a, b) => rare(b) - rare(a)) : l.sort((a, b) => rare(a) - rare(b)); if (!Run.doPick(s, good.slice(0, p.n).map(t => t.id))) Run.doPick(s, []); };
   const tin = () => { let g = 0; while (s.phase === 'open' && g++ < 9) { const o = s.open, left = o.items.map((x, i) => i).filter(i => !o.got.includes(i)); let done = false;
     if (o.kind === 'charm') { const l = left.map(i => ({ i, v: rate(o.items[i].id) })).sort((a, b) => b.v - a.v)[0]; if (l && !Run.fitsShelf(s, o.items[l.i].fin)) { const d = worst(); if (d && d.v < l.v) Run.sell(s, d.u); } done = l && Run.take(s, l.i); }
-    else if (o.kind === 'recipe') { const best = left.sort((a, b) => (s.paid[o.items[b]] || 0) * D.PATTERNS[o.items[b]].up - (s.paid[o.items[a]] || 0) * D.PATTERNS[o.items[a]].up)[0]; done = Run.take(s, best); }
+    else if (o.kind === 'recipe') { const worthy = p => ((s.paid[p] || 0) + (plan && plan.pats.includes(p) ? 2 : 0)) * D.PATTERNS[p].up, best = left.sort((a, b) => worthy(o.items[b]) - worthy(o.items[a]))[0]; done = Run.take(s, best); }
     else if (o.kind === 'midnight') { const i = left.find(q => ['tooth', 'cup', 'moon'].includes(o.items[q].id)); done = i !== undefined && Run.take(s, i); }
     else if (o.kind === 'stick') { const i = left.find(q => !D.STICKS[o.items[q]].play); done = i !== undefined && Run.takeAndUse(s, i); if (s.phase === 'pick') tray(); }
     else done = Run.take(s, left[0]); if (!done && s.phase === 'open') Run.shut(s); } };
@@ -56,16 +70,17 @@ function shop(s, sharp, hist) {
   }
   while (s.phase === 'pick') tray(); Run.leave(s);
 }
-function play(seed, skill, max, o, gift) {
-  const s = Run.create(seed, o), sharp = skill === 'sharp', hist = [], tables = []; if (gift) Run.addCharm(s, gift);
+function play(seed, skill, max, o, gift, plan) {
+  if (typeof plan === 'string') plan = PLANS[plan];
+  const s = Run.create(seed, o), sharp = skill === 'sharp', hist = [], tables = []; for (const g of [].concat(gift || [])) Run.addCharm(s, g);
   while (!s.over && Run.tableNo(s) <= (max || 24)) {
     if (s.phase === 'open') { Run.take(s, 0); continue; }
     if (s.phase === 'door') { if (!sharp && s.stats.tables % 7 === 3 && !Run.boss(s) && s.stats.skips < 2) { Run.closeEarly(s); continue; } Run.enter(s); }
     const at = Run.tableNo(s), n = s.n, cups = n.cups; let full = 0, hands = 0, ready = s.stats.ready;
-    table(s, sharp, (q, v) => { hands++; if (v.full) full++; hist.push({ st: clone({ rack: q.n.rack, laid: q.n.laid }), c: clone(Run.ctx(q)), v }); });
+    table(s, sharp, (q, v) => { hands++; if (v.full) full++; hist.push({ st: clone({ rack: q.n.rack, laid: q.n.laid }), c: clone(Run.ctx(q)), v }); }, plan);
     tables.push({ at, rent: n.rent, paid: n.paid, hands, full, cups: cups - n.cups, dem: Object.keys(n.dem).join(), ready: s.stats.ready - ready, coins: s.coins });
-    if (s.over || Run.tableNo(s) >= (max || 24)) break; Run.toMarket(s); shop(s, sharp, hist);
+    if (s.over || Run.tableNo(s) >= (max || 24)) break; Run.toMarket(s); shop(s, sharp, hist, plan);
   }
   return { s, tables, paid: s.stats.tables };
 }
-module.exports = { play };
+module.exports = { play, PLANS };

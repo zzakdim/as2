@@ -37,7 +37,6 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 .charm .fin{position:absolute;left:-5px;top:-6px;width:21px;height:21px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:900 11px/1 TC}
 .fin.shiny{background:var(--cream)}.fin.gilded{background:var(--must)}.fin.blessed{background:var(--red)}.fin.light{background:var(--jade)}
 .charm.nap{filter:grayscale(1) brightness(.62)}.charm.nap:after{content:'z z';position:absolute;right:4px;top:2px;font:400 19px Slab;color:var(--cream)}
-.charm.midl:after{content:'×2';position:absolute;right:0;bottom:2px;font:400 15px/1 Slab;color:var(--ink);background:var(--must);border:2px solid var(--ink);padding:1px 3px}
 .gface{background-image:url(img/guests.webp)}.lord{background-image:url(img/lords.webp)}.tinp{background-image:url(img/tins.webp);width:112px;height:80px}.lamp{background-image:url(img/lamps.webp)}.ic{background-image:url(img/icons.webp);width:22px;height:22px;display:inline-block;vertical-align:-4px}
 .coins{display:inline-flex;align-items:center;gap:4px;font-size:19px;white-space:nowrap}
 .price{position:absolute;right:-7px;top:-8px;min-width:32px;height:32px;border-radius:16px;background:var(--must);border:2px solid var(--ink);display:grid;place-items:center;font:400 17px/1 Slab;color:var(--ink);z-index:2}.price.poor{background:#b9ad90;color:#5c5a55}
