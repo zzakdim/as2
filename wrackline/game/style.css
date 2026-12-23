@@ -123,3 +123,7 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 /* Castles in bottles */
 #bot{display:grid;gap:9px;padding:9px;background:var(--cream);border:2px solid var(--ink)}#runM #bot p{background:none;color:var(--ink);padding:0;text-align:center}#botF{display:grid;grid-template-columns:1fr 84px;gap:9px}#botI{min-height:44px;padding:0 9px;font:inherit;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;user-select:text;-webkit-user-select:text}pre{overflow-wrap:anywhere}
 #vsF .art{grid-auto-flow:row;gap:2px}
+/* Mutations: how hard the next run is */
+#muts{display:grid;grid-template-columns:1.5fr repeat(5,1fr);gap:8px}#muts button{height:44px;background:var(--cream);border:2px solid var(--ink);box-shadow:inset 2px 2px #fff,inset -2px -2px var(--shade),3px 3px var(--ink)}#muts .on{background:#b6e3a0}#muts button:disabled:not(.on){background:#a89a90;color:#4a3a40;box-shadow:none}
+#mutT{display:grid;gap:3px}#mutT b{color:#ffd76a}#mutT .next{color:#a5e2f6}
+#vsB{color:#8f2a40}

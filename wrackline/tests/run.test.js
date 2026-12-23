@@ -105,7 +105,7 @@ test('each captain bends a rule for the whole run', () => {
   const go = c => { const s = R.create(8, 'pail', c); settle(s); R.ready(s); s.tide.left = 999; return s; };
   assert.equal(R.create(8, 'pail', 'pip').run.rerolls, 4); let s = go('pip'); beat(s); assert.equal(s.run.rerolls, 5);
   s = go('bea'); s.sides[0].bucket = 0; assert.ok(S.splash(s, 0, 90, 140)); assert.ok(S.splash(s, 0, 90, 140)); assert.ok(!S.splash(s, 0, 90, 140)); put(s, 0, 'limpet', 90, 180); s.sides[0].shells = 500; assert.equal(S.whyNot(s, 0, 'breakwater'), 'locked');
-  s = go('shelly'); assert.ok(s.units[0].type === 'turtle' && s.units[0].giant && !s.units[0].side); for (let i = 0; i < 12; i++) { assert.ok(!s.run.hand.includes('nipper')); if (i) settle(s), R.ready(s); beat(s); }
+  s = go('shelly'); assert.ok(s.units[0].type === 'turtle' && !s.units[0].giant && !s.units[0].side); for (let i = 0; i < 12; i++) { assert.ok(!s.run.hand.includes('nipper')); if (i) settle(s), R.ready(s); beat(s); }
   s = go('mo'); const plain = go(null); assert.equal(R.income(s, 0) * 2, R.income(plain, 0) + 0); assert.equal(R.lootMult(s, 0), 3); assert.equal(R.lootMult(s, 1), 1);
   s = R.create(8, 'pail', 'gus'); assert.equal(s.sides[0].hp, 310); assert.equal(s.run.offer.tier, 3); assert.equal(R.create(8, 'pail', 'nobody').run.captain, null);
 });
@@ -131,4 +131,26 @@ test('a bottle survives being sent as text, and nonsense does not', () => {
 test('a bottled castle meets you as the tougher opponent, cut to the level, once a run', () => {
   const b = { name: 'BigClam', levels: 20, beach: 'pail', captain: 'gus', hand: ['oldclaw', 'fiddler', 'turtle', 'eel', 'star', 'nipper'], ranks: { oldclaw: 3, fiddler: 3, turtle: 3, eel: 3, star: 1, nipper: 1 }, mods: { golden: 1, ice: 1, shells: 3, claws: 3, feet: 3 }, friend: true };
   const s = fight(); let met = 0; for (let l = 1; l < 12; l++) { s.sides[1].hp = 0; S.step(s); R.advance(s, [b]); const f = s.run.rivals[1]; if (f && f.bottle) { met++; assert.equal(s.run.level, 3); assert.equal(f.name, 'BigClam'); assert.ok(f.hand.length <= 3 && f.prize && Object.keys(f.mods).every(k => Run.CHARMS[k].tier < 3)); assert.ok(Object.values(f.ranks).reduce((a, r) => a + r - 1, 0) <= 1); assert.equal(f.hp, Math.round(f.hp)); settle(s); R.path(s, 1); assert.deepEqual(s.sides[1].hand, f.hand); } else settle(s); R.ready(s); } assert.equal(met, 1);
+});
+test('opponents keep few charms, and their creatures grow by the shown boost instead', () => {
+  const s = fight(); assert.equal(R.boost(1), 1); for (let l = 2; l < 40; l++) assert.ok(R.boost(l) > R.boost(l - 1)); assert.ok(R.boost(4) < 1.25 && R.boost(12) > 3);
+  const f = R.opponent(s, 9), n = Object.values(f.mods).reduce((a, b) => a + b, 0); assert.ok(n <= 5); assert.equal(f.grit, R.boost(9));
+  s.run.foe.grit = 1.5; s.run.ranks[1].nipper = 1; assert.equal(put(s, 1, 'nipper', 90, 100).max, Math.round(S.UNITS.nipper.hp * 1.5));
+});
+test('every charm bought mid-fight makes the next one dearer', () => {
+  const s = fight(), c = R.chestCost(s); s.sides[0].shells = 500; assert.ok(R.chest(s)); assert.equal(R.chestCost(s), c + 30);
+  const old = fight(); delete old.run.bought; delete old.run.heat; assert.equal(R.chestCost(old), c); assert.ok(!R.mutant(old, 'early'));
+});
+test('a crowd of raised Nippers brings out an Urchin', () => {
+  const s = fight(), met = rank => { s.run.ranks[0] = { nipper: rank }; let n = 0; for (let i = 0; i < 200; i++) { const f = R.opponent(s, 6); assert.ok(f.hand.every(k => f.ranks[k] >= 1) && new Set(f.hand).size === f.hand.length); if (f.hand.includes('urchin')) n++; } return n; };
+  assert.ok(met(2) > met(1) + 70);
+});
+test('mutations add up, and each one changes a rule', () => {
+  const go = heat => { const s = R.create(5, 'pail', null, heat); const n = s.run.offer.cards.length; while (s.run.phase === 'pick') R.choose(s, 0); R.ready(s); return { s, n }; };
+  assert.equal(S.count(go(4).s, 1), 0); assert.equal(S.count(go(5).s, 1), 2); assert.equal(R.bucket(go(0).s, 1).cd, 1); assert.equal(R.bucket(go(1).s, 1).cd, 0.5); assert.equal(R.bucket(go(5).s, 0).cd, 1);
+  assert.equal(go(2).n, 3); assert.equal(go(3).n, 2); assert.ok(go(3).s.rules.low > 15); assert.equal(go(4).s.rules.low, 15); assert.equal(go(4).s.run.foe.grit, R.boost(2));
+  for (const heat of [3, 4]) for (const side of [0, 1]) assert.equal(R.tideOf(go(heat).s, { type: 'nipper', side }), heat > 3 && side ? 'holds' : 'swept');
+  for (const [heat, part] of [[1, 0.35], [2, 0.175]]) { const { s } = go(heat); s.sides[0].hp = 100; beat(s); assert.equal(s.run.hp, Math.round(100 + s.run.max * part)); }
+  assert.ok(R.score(Object.assign(go(2).s, {})) >= 0); for (const bad of [-1, 9, 'x', 1.5]) assert.equal(R.create(5, 'pail', null, bad).run.heat, 0);
+  assert.ok(!Run.opens(0, 3) && Run.opens(0, 4) && !Run.opens(1, 4) && Run.opens(1, 8) && !Run.opens(5, 12));
 });

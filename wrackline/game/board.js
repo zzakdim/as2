@@ -6,7 +6,7 @@ let runs = null, id = null, rows = null, state = 'loading', tell = () => {};
 const set = v => { state = v; tell(); };
 const num = (v, max) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 /* Rows come from other people's browsers, so only known fields in sane sizes get through. */
-const tidy = d => { const v = d.data() || {}; return { me: d.id === id, bottle: v.ranks && v.mods ? Run.bottle(v) : null, name: String(v.name || 'someone').slice(0, 16), levels: num(v.levels, 999), secs: num(v.secs, 99999), score: num(v.score, 9999999), hand: (Array.isArray(v.hand) ? v.hand : []).map(k => (k === 'pelican' ? 'fiddler' : k)).filter(k => Object.hasOwn(Sim.UNITS, k)).slice(0, 5) }; };
+const tidy = d => { const v = d.data() || {}; return { me: d.id === id, bottle: v.ranks && v.mods ? Run.bottle(v) : null, name: String(v.name || 'someone').slice(0, 16), levels: num(v.levels, 999), heat: num(v.heat, 5), secs: num(v.secs, 99999), score: num(v.score, 9999999), hand: (Array.isArray(v.hand) ? v.hand : []).map(k => (k === 'pelican' ? 'fiddler' : k)).filter(k => Object.hasOwn(Sim.UNITS, k)).slice(0, 5) }; };
 /* In the app there is no shared page, so bottles go through our own server: leave the best castle, get a few others back. */
 const SERVER = 'https://game-stats.bonepile-games.workers.dev/bottle', native = () => { const c = root.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); };
 let drift = [];
@@ -32,7 +32,7 @@ async function open() {
 async function post(run) {
   trade(run);
   if (!runs || !id) return 'no';
-  try { const old = await runs.doc(id).get(); if (old.exists && num(old.data().score, 9999999) >= run.score) return 'kept'; await runs.doc(id).set({ name: run.name, levels: run.levels, secs: run.secs, score: run.score, hand: run.hand, ranks: run.ranks, mods: run.mods, captain: run.captain, beach: run.beach, at: new Date().toISOString().slice(0, 10) }); return 'posted'; } catch { return 'no'; }
+  try { const old = await runs.doc(id).get(); if (old.exists && num(old.data().score, 9999999) >= run.score) return 'kept'; await runs.doc(id).set({ name: run.name, levels: run.levels, secs: run.secs, score: run.score, hand: run.hand, ranks: run.ranks, mods: run.mods, captain: run.captain, beach: run.beach, heat: run.heat || 0, at: new Date().toISOString().slice(0, 10) }); return 'posted'; } catch { return 'no'; }
 }
 root.Board = { open, post, get drift() { return drift; }, get rows() { return rows; }, get state() { return state; }, onchange(f) { tell = f; } };
 })(window);

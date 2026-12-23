@@ -49,10 +49,20 @@ const FUSIONS = {
 const CAPTAINS = {
   pip:    { name: 'Pip',        face: 'nipper',  text: 'Two more swaps to start, and another after every win.' },
   bea:    { name: 'Bea',        face: 'squirt',  text: 'Throws two buckets in a row. Has no Breakwater.' },
-  shelly: { name: 'Old Shelly', face: 'turtle',  text: 'A giant turtle joins every fight. Nippers stay away.' },
+  shelly: { name: 'Old Shelly', face: 'turtle',  text: 'A Shellback joins every fight for free. Nippers stay away.' },
   mo:     { name: 'Mo',         face: 'hermit',  text: 'Shells picked up pay triple. Shells over time are halved.' },
   gus:    { name: 'Gus',        face: 'oldclaw', text: 'Starts with a storm charm. The castle has half its health.' }
 };
+/* Harder runs, once a run has gone well. Mutation 3 means the first three rules here all apply, and each one changes how to play. */
+const MUTATIONS = [
+  { id: 'pails',  name: 'Quick Buckets', text: 'Opponents throw their bucket twice as often. Spread out.' },
+  { id: 'masons', name: 'Tired Masons',  text: 'Your castle mends half as much between levels.' },
+  { id: 'slim',   name: 'Slim Pickings', text: 'You choose from two cards instead of three.' },
+  { id: 'tide',   name: 'Hungry Tide',   text: 'The tide comes back much sooner, and never sweeps their creatures home.' },
+  { id: 'early',  name: 'Head Start',    text: 'Two of their creatures are already on the sand.' }
+];
+/* Mudge opens the first mutation. After that, beat Captain Brack at the highest one you have to open the next. */
+const opens = (heat, level) => (heat ? level >= 8 : level >= 4) && heat < MUTATIONS.length;
 const TIERS = ['', 'Shell charm', 'Pearl charm', 'Storm charm'];
 const HAND = 5, DECK = 8, RANKS = 3, BOSS_EVERY = 4;
 /* Opponents' decks. Each draws its creatures from one of these, cheapest first, so it plays its own way. */
@@ -111,18 +121,22 @@ function make(S) {
 
   const fused = (s, side, id) => FUSIONS[id].parts.every(k => has(s, side, k)), fusions = mods => Object.keys(FUSIONS).filter(id => FUSIONS[id].parts.every(k => mods[k]));
   const led = (s, side, id) => side === 0 && !!s.run && s.run.captain === id;
+  const mutant = (s, id) => MUTATIONS.findIndex(m => m.id === id) < (s.run.heat || 0);
   const barred = (s, k) => k === 'nipper' && s.run.captain === 'shelly';
 
-  function create(seed, beach, captain) {
-    const s = S.create(seed);
+  function create(seed, beach, captain, heat) {
+    const s = S.create(seed); heat = whole(heat, 0, MUTATIONS.length) ? heat : 0;
     captain = CAPTAINS[captain] ? captain : null; const first = captain === 'shelly' ? 'hermit' : 'nipper', full = captain === 'gus' ? 310 : 620;
-    s.run = { beach: S.beachOf(beach).id, captain, cash: 0, cuts: 0, stall: false, stock: null, level: 1, phase: 'pick', picks: captain === 'gus' ? ['storm', 'unit', 'charm'] : ['unit', 'charm'], offer: null, rerolls: captain === 'pip' ? 4 : 2, chest: false, foe: null, mods: [{}, {}], ranks: [{ [first]: 1 }, {}], hand: [first], hp: full, max: full, tier: 0, time: 0, kills: 0, sent: [0, 0], cannon: [8, 8], gulls: [] };
+    s.run = { beach: S.beachOf(beach).id, captain, heat, bought: 0, cash: 0, cuts: 0, stall: false, stock: null, level: 1, phase: 'pick', picks: captain === 'gus' ? ['storm', 'unit', 'charm'] : ['unit', 'charm'], offer: null, rerolls: captain === 'pip' ? 4 : 2, chest: false, foe: null, mods: [{}, {}], ranks: [{ [first]: 1 }, {}], hand: [first], hp: full, max: full, tier: 0, time: 0, kills: 0, sent: [0, 0], cannon: [8, 8], gulls: [] };
     s.run.rivals = [opponent(s, 1)]; s.run.path = 0; s.run.foe = s.run.rivals[0]; setup(s); deal(s); return s;
   }
+  /* Every mutation puts opponents a quarter of a level further up this climb.
+     Opponents get few charms, so that joining them up stays the player's trick. Instead their creatures' health and damage climb: gently at first,
+     then steeply from level 7, where a good run starts to stack. The opponent's card shows it. */
+  const boost = level => +(1 + (level - 1) * 0.06 + Math.pow(Math.max(0, level - 6), 1.5) * 0.16).toFixed(2);
   /* ---------- the next opponent: a deck, some charms, a beach, and every fourth one a boss ---------- */
   function opponent(s, level, hard) {
     const boss = level % BOSS_EVERY === 0 ? BOSSES[(level / BOSS_EVERY - 1) % 3] : null, last = hard || s.run.foe;
-    // grit steps up after the second boss: by then a good run has stacked enough charms to walk through anything milder
     const deck = boss ? DECKS[boss.deck] : any(s, DECKS.filter(d => !last || d.word !== last.style)), skill = Math.min(1, 0.15 + level / 11);
     const mods = {}, want = Math.floor(level / 2) + Math.floor(Math.max(0, level - 6) / 3) + (level > 4 && boss ? 1 : 0) + (hard ? 2 : 0), give = id => { mods[id] = (mods[id] || 0) + 1; };
     if (boss) boss.buffs.forEach(give);
@@ -134,10 +148,12 @@ function make(S) {
     const hand = deck.cards.slice(0, Math.min(HAND, 2 + Math.floor(level / 3))), ranks = {}; hand.forEach(k => { ranks[k] = 1; });
     // word gets around: against someone who slings pebbles, most opponents bring a Sponge Crab
     if (level > 3 && s.run.hand.includes('fiddler') && !hand.includes('sponge') && S.rnd(s) < 0.75) { hand[1] = 'sponge'; delete ranks[deck.cards[1]]; ranks.sponge = 1; }
+    // and against a crowd of raised Nippers, an Urchin
+    if (level > 3 && s.run.ranks[0].nipper > 1 && !hand.includes('urchin') && S.rnd(s) < 0.75) { const i = Math.min(hand.length - 1, hand[1] === 'sponge' ? 2 : 1); delete ranks[hand[i]]; hand[i] = 'urchin'; ranks.urchin = 1; }
     for (let i = 0; i < Math.floor((level - 2) / 2); i++) { const l = hand.filter(k => ranks[k] < RANKS); if (l.length) ranks[any(s, l)]++; }
     const twist = !boss && level > 1 && S.rnd(s) < 0.65 ? any(s, S.twistsFor(s.run.beach).filter(t => !last || t.id !== last.twist)).id : null;
     return { prize: hard ? any(s, Object.keys(PRIZES)) : null, name: boss ? boss.name : handle(() => S.rnd(s)), boss: boss && boss.kind, style: deck.word, face: boss ? 'b' + boss.kind : deck.face, hand, ranks, mods, twist,
-      hp: Math.round((250 + level * 42) * (boss && level > 8 ? 1.2 : hard ? 1.2 : 1) * (mods.golden ? 0.75 : 1)), mult: +Math.min(2.2, 0.5 + level * 0.05 + (hard ? 0.06 : 0)).toFixed(2), grit: +(1 + Math.pow(Math.max(0, level - 3), 1.6) * 0.03 + (level > 8 ? (boss ? 0.6 : 0.35) + (level - 8) * 0.12 : 0)).toFixed(3),
+      hp: Math.round((250 + level * 42) * (boss && level > 8 ? 1.2 : hard ? 1.2 : 1) * (mods.golden ? 0.75 : 1)), mult: +Math.min(2.2, 0.5 + level * 0.05 + (hard ? 0.06 : 0)).toFixed(2), grit: boost(level + (s.run.heat || 0) * 0.25),
       think: +(2 - skill * 1.45).toFixed(2), smart: +skill.toFixed(2), greed: deck.greed };
   }
   /* A castle from a bottle takes the tougher opponent's place. It keeps its creatures and charms as far as this level allows, so it is a fair fight at any height. */
@@ -152,6 +168,7 @@ function make(S) {
   /* Clears the sand and puts both sides back at their castles. The run itself carries on. */
   function setup(s) {
     const r = s.run, f = r.foe, twist = S.TWISTS.find(t => t.id === f.twist), rules = Object.assign({ king: 4 }, S.beachOf(r.beach).rules, twist && twist.rules);
+    if (mutant(s, 'tide')) { rules.low = Math.min(rules.low || 99, 15); rules.first = Math.min(rules.first || 99, 16); }
     if (has(s, 0, 'flood') || has(s, 1, 'flood')) rules.low = rules.first = 12;
     delete s.boss; Object.assign(s, S.create(s.rng, { rules, boss: f.boss, mult1: f.mult }));
     const [p, q] = s.sides; r.mods[1] = f.mods; r.ranks[1] = f.ranks;
@@ -172,7 +189,7 @@ function make(S) {
   function advance(s, bottles) {
     const r = s.run; if (!s.over || s.over.winner !== 0) return false; const p = s.sides[0], boss = r.foe.boss, prize = r.foe.prize;
     r.time += s.t; r.max = p.max; r.cash += boss ? PAY.boss : prize ? PAY.tough : PAY.win; if (r.captain === 'pip') r.rerolls++;
-    if (boss) { r.max += 80; r.tier = Math.min(3, r.tier + 1); r.rerolls++; } r.hp = Math.min(r.max, Math.round(Math.max(1, p.hp) + r.max * (boss ? 0.6 : prize === 'mend' ? 0.85 : 0.35)));
+    if (boss) { r.max += 80; r.tier = Math.min(3, r.tier + 1); r.rerolls++; } r.hp = Math.min(r.max, Math.round(Math.max(1, p.hp) + r.max * (boss ? 0.6 : prize === 'mend' ? 0.85 : 0.35) * (mutant(s, 'masons') ? 0.5 : 1)));
     r.level++; r.stock = null; r.stall = prize === 'stall' || r.level % STALL_EVERY === STALL_AT; r.foe = opponent(s, r.level); r.rivals = r.foe.boss ? [r.foe] : [r.foe, opponent(s, r.level, r.foe)];
     // a friend's bottle always washes up at the next chance; others about every second level, and never twice in one run
     const seen = r.met || (r.met = []), sea = (bottles || []).filter(b => !seen.includes(pack(b))), mail = sea.filter(b => b.friend); if (!r.foe.boss && r.level >= FROM_LEVEL && sea.length && (mail.length || S.rnd(s) < 0.55)) { const b = any(s, mail.length ? mail : sea); seen.push(pack(b)); uncork(s, r.rivals[1], b); }
@@ -180,20 +197,21 @@ function make(S) {
   }
   function ready(s) {
     if (s.run.phase !== 'vs') return false; s.run.phase = 'fight';
-    if (s.run.captain === 'shelly') { const u = S.add(s, 0, 'turtle', S.LANE.cx, S.frontY(0) - 8); u.giant = true; outfit(s, u); }
+    if (s.run.captain === 'shelly') { const u = S.add(s, 0, 'turtle', S.LANE.cx, S.frontY(0) - 8); outfit(s, u); }
+    if (mutant(s, 'early')) s.run.foe.hand.slice(-2).forEach((k, i) => onSend(s, S.add(s, 1, k, S.LANE.cx + (i ? 16 : -16), S.frontY(1) + 26)));
     return true;
   }
   /* ---------- picks ---------- */
   function deal(s) {
-    const r = s.run, mid = r.chest === 'open'; let cards = [], tier = 0, kind = 'unit';
+    const r = s.run, mid = r.chest === 'open'; const size = mutant(s, 'slim') ? 2 : 3; let cards = [], tier = 0, kind = 'unit';
     for (; r.picks.length && !cards.length; cards.length || r.picks.shift()) {
       kind = r.picks[0];
       if (kind === 'unit') {
         const own = r.level === 1 && r.hand.length < 2 ? [] : r.hand.filter(k => r.ranks[0][k] < RANKS), fresh = r.hand.length < DECK ? all.filter(k => !r.hand.includes(k) && !barred(s, k) && (r.level > 1 || (k !== 'star' && U[k].cost < 100))) : [];
-        while (cards.length < 3 && own.length + fresh.length) { const list = fresh.length && (!own.length || S.rnd(s) < 0.65) ? fresh : own; cards.push(list.splice(Math.floor(S.rnd(s) * list.length), 1)[0]); }
+        while (cards.length < size && own.length + fresh.length) { const list = fresh.length && (!own.length || S.rnd(s) < 0.65) ? fresh : own; cards.push(list.splice(Math.floor(S.rnd(s) * list.length), 1)[0]); }
       } else {
         tier = kind === 'storm' ? 3 : S.rnd(s) < 0.28 + r.level * 0.02 ? 2 : 1;
-        for (let t = tier; cards.length < 3 && t > 0;) { const l = Object.keys(CHARMS).filter(k => CHARMS[k].tier === t && free(s, k) && !cards.includes(k)); if (l.length) cards.push(any(s, l)); else t--; }
+        for (let t = tier; cards.length < size && t > 0;) { const l = Object.keys(CHARMS).filter(k => CHARMS[k].tier === t && free(s, k) && !cards.includes(k)); if (l.length) cards.push(any(s, l)); else t--; }
       }
     }
     if (!cards.length && r.stall && !mid) { r.offer = null; r.phase = 'stall'; if (!r.stock) stock(s); } else if (cards.length) { r.phase = 'pick'; r.offer = { kind: kind === 'unit' ? 'unit' : 'charm', tier, cards }; } else { r.offer = null; r.phase = mid ? 'fight' : 'vs'; if (mid) r.chest = true; }
@@ -240,9 +258,10 @@ function make(S) {
   function cut(s, k) { const r = s.run; if (!canCut(s) || !r.hand.includes(k)) return false; r.cash -= cutCost(s); r.cuts++; r.hand.splice(r.hand.indexOf(k), 1); delete r.ranks[0][k]; brace(s, -BRACE); deck(s, s.sides[0]); return true; }
   function leave(s) { const r = s.run; if (r.phase !== 'stall') return false; r.stall = false; r.stock = null; setup(s); r.phase = 'vs'; return true; }
   /* Once a level, shells can buy a charm in the middle of the fight. */
-  const chestCost = s => 50 + s.run.level * 10;
+  /* The price climbs with the level and with every charm bought before, so buying one is a choice and not a habit. */
+  const chestCost = s => 50 + s.run.level * 10 + (s.run.bought || 0) * 30;
   const canChest = s => !s.over && s.run.phase === 'fight' && !s.run.chest && s.sides[0].shells >= chestCost(s);
-  function chest(s) { if (!canChest(s)) return false; s.sides[0].shells -= chestCost(s); s.run.chest = 'open'; s.run.picks = ['charm']; deal(s); return true; }
+  function chest(s) { if (!canChest(s)) return false; s.sides[0].shells -= chestCost(s); s.run.bought = (s.run.bought || 0) + 1; s.run.chest = 'open'; s.run.picks = ['charm']; deal(s); return true; }
 
   /* ---------- what a creature is worth right now ---------- */
   function outfit(s, u) {
@@ -263,8 +282,8 @@ function make(S) {
   const costMult = (s, i) => Math.pow(0.9, has(s, i, 'sale')) * (tight(s, i) ? 0.85 : 1) * (has(s, i, 'giants') ? 1.15 : 1);
   const income = (s, i) => (S.INCOME.base + S.INCOME.tier * s.sides[i].tier + has(s, i, 'magnet')) * (has(s, i, 'golden') ? 1.7 : 1) * (led(s, i, 'mo') ? 0.5 : 1) * PACE;
   const lootMult = (s, i) => (led(s, i, 'mo') ? 3 : 1), noWall = (s, i) => led(s, i, 'bea'), spare = (s, i) => (led(s, i, 'bea') ? S.BUCKET.cd * bucket(s, i).cd : 0);
-  const bucket = (s, i) => ({ dmg: (1 + s.run.level * 0.06) * (1 + has(s, i, 'pail') * 0.35) * (has(s, i, 'ice') ? 1.5 : 1), r: 1 + has(s, i, 'pail') * 0.18, cd: has(s, i, 'brigade') ? 0.5 : 1, chill: has(s, i, 'ice') ? 4 : 0, freeze: fused(s, i, 'flash'), storm: fused(s, i, 'storm') });
-  const tideOf = (s, u) => { const t = U[u.type].tide; return t !== 'swept' ? t : has(s, u.side, 'legs') ? 'swims' : has(s, u.side, 'flood') ? 'holds' : t; };
+  const bucket = (s, i) => ({ dmg: (1 + s.run.level * 0.06) * (1 + has(s, i, 'pail') * 0.35) * (has(s, i, 'ice') ? 1.5 : 1), r: 1 + has(s, i, 'pail') * 0.18, cd: (has(s, i, 'brigade') ? 0.5 : 1) * (i && mutant(s, 'pails') ? 0.5 : 1), chill: has(s, i, 'ice') ? 4 : 0, freeze: fused(s, i, 'flash'), storm: fused(s, i, 'storm') });
+  const tideOf = (s, u) => { const t = U[u.type].tide; return t !== 'swept' ? t : has(s, u.side, 'legs') ? 'swims' : has(s, u.side, 'flood') || (u.side && mutant(s, 'tide')) ? 'holds' : t; };
 
   function rally(s, i) {
     const cheap = s.sides[i].hand.filter(k => U[k].cost <= 80); s.run.guard[i] = null;
@@ -300,8 +319,9 @@ function make(S) {
   }
   /* Levels first, then the quicker run. One number, so runs sort simply. */
   const beaten = s => s.run.level - (s.over && s.over.winner === 0 ? 0 : 1);
-  const score = s => beaten(s) * 10000 + Math.max(0, 9999 - Math.floor(s.run.time + s.t));
-  return { DECK, BRACE, FUSIONS, CAPTAINS, PAY, adopt, fused, fusions, barred, skip, canSkip, canBuy, buy, canCut, cut, cutCost, leave, lootMult, noWall, spare, PRIZES, path, CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, bucket, tideOf, step, onHigh, onPick, onDeath, score, beaten };
+  /* A mutation is worth 15% more. */
+  const score = s => Math.round(beaten(s) * (1 + (s.run.heat || 0) * 0.15) * 10000) + Math.max(0, 9999 - Math.floor(s.run.time + s.t));
+  return { MUTATIONS, mutant, boost, DECK, BRACE, FUSIONS, CAPTAINS, PAY, adopt, fused, fusions, barred, skip, canSkip, canBuy, buy, canCut, cut, cutCost, leave, lootMult, noWall, spare, PRIZES, path, CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, bucket, tideOf, step, onHigh, onPick, onDeath, score, beaten };
 }
 
 /* Is this a name our generator could have made? */
@@ -326,6 +346,6 @@ function player(rand, avoid) {
   const st = STYLES[Math.floor(rand() * STYLES.length)];
   return { id: 'bot', name, style: st.word, face: st.face, level, mult: +(0.68 + level * 0.46).toFixed(2), think: +(2 - level * 1.45).toFixed(2), smart: +Math.min(1, level * 1.15).toFixed(2), greed: st.greed, picks: st.picks };
 }
-root.Run = { bottle, pack, unpack, UNIT_KEYS, CHARM_KEYS, FUSIONS, CAPTAINS, PRIZES, CHARMS, TIERS, DECKS, make, handle, player, STYLES };
+root.Run = { MUTATIONS, opens, bottle, pack, unpack, UNIT_KEYS, CHARM_KEYS, FUSIONS, CAPTAINS, PRIZES, CHARMS, TIERS, DECKS, make, handle, player, STYLES };
 if (typeof module !== 'undefined') module.exports = root.Run;
 })(typeof window !== 'undefined' ? window : globalThis);
