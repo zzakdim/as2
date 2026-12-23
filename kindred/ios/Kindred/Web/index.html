@@ -164,7 +164,11 @@ button { font-family: inherit; color: inherit; }
 
 /* ---------- sheets ---------- */
 .sheet-bg { position: fixed; inset: 0; background: rgba(35,34,43,.45); z-index: 900; display: none; align-items: flex-end; justify-content: center; }
-.sheet-bg.show { display: flex; }
+.sheet-bg.show { display: flex; animation: fadein .2s ease; }
+.sheet-bg.show > .sheet { animation: sheetup .32s cubic-bezier(.2,.9,.3,1.05); }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes sheetup { from { transform: translateY(40%); opacity: .4; } }
+.screen.show { animation: fadein .22s ease; }
 #ageYear { font: inherit; font-size: 20px; padding: 8px 14px; min-width: 9em; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper, #fffaf0); color: inherit; }
 .sheet { width: 100%; max-width: 520px; background: var(--paper); border-radius: 20px 20px 0 0; padding: 20px 20px calc(24px + var(--safe-bot)); border-top: 2px solid var(--line); text-align: center; max-height: 92vh; overflow-y: auto; }
 .sheet h3 { font-family: var(--display); font-size: calc(26px * var(--fs)); margin: 4px 0 8px; }
@@ -1757,7 +1761,7 @@ const Game = {
     $('table').innerHTML = ''; this.els.clear();
     this.title();
     show('game');
-    this.layout(); this.render(true); this.coach();
+    this.layout(); this.render(true); this.dealIn(); this.coach();
     const sv0 = Save.get();
     track('level_start', { level: lv.daily ? 'daily' : lv.weekly ? 'weekly' : n, day: lv.daily || lv.weekly, step: lv.weekly ? lv.step + 1 : undefined, replay: lv.daily ? (sv0.daily || {})[lv.daily] != null : lv.weekly ? ((sv0.weekly || {})[lv.weekly] || [])[lv.step] != null : !!sv0.done[n] });
   },
@@ -1920,7 +1924,7 @@ const Game = {
         const el = this.cardEl(card); live.add(card);
         const wasDown = el.classList.contains('down');
         const isDown = k < st.down[i];
-        el.classList.toggle('down', isDown);
+        el.classList.remove('dealing'); el.classList.toggle('down', isDown);
         if (isDown) el.setAttribute('aria-label', 'Face-down card'); else el.setAttribute('aria-label', el.dataset.label);
         if (wasDown && !isDown && !first) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
         this.place(el, this.colX(i), ys[k], 10 + k);
@@ -1930,7 +1934,9 @@ const Game = {
     const shown = st.waste.slice(-3);
     st.waste.forEach((card) => {
       const el = this.cardEl(card); live.add(card);
+      const fromDeck = el.classList.contains('down');
       el.classList.remove('down'); el.setAttribute('aria-label', el.dataset.label);
+      if (fromDeck && !first) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
       const k = shown.indexOf(card);
       if (k < 0) { this.place(el, wx - 2 * 18, d.dockY, 1); el.style.visibility = 'hidden'; return; }
       el.style.visibility = '';
@@ -1953,6 +1959,29 @@ const Game = {
       }
       this.els.delete(card);
     }
+  },
+
+  // level start: the pile cards fly out from the deck, one after another (skipped with Reduce Motion)
+  dealIn() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const d = this.dims, st = this.st;
+    const dockX = this.level.cols.length < 4 ? Math.min(d.x0, d.pad) : d.x0, deckX = d.W - dockX - d.cw;
+    const order = [];
+    const depth = Math.max(...st.cols.map((c) => c.length));
+    for (let k = 0; k < depth; k++) st.cols.forEach((col) => { if (col[k]) order.push(col[k]); });
+    const targets = order.map((card) => { const el = this.els.get(card); return [el, el.style.left, el.style.top]; });
+    for (const [el] of targets) { el.style.transition = 'none'; el.style.left = deckX + 'px'; el.style.top = d.dockY + 'px'; }
+    void document.body.offsetWidth;
+    targets.forEach(([el, l, t], i) => {
+      const delay = Math.min(i * 28, 600), up = !el.classList.contains('down');
+      if (up) el.classList.add('down', 'dealing'); // fly face down, turn over on landing
+      el.style.transition = ''; el.style.transitionDelay = delay + 'ms';
+      el.style.left = l; el.style.top = t;
+      setTimeout(() => {
+        el.style.transitionDelay = '';
+        if (up && el.classList.contains('dealing')) { el.classList.remove('down', 'dealing', 'flip'); void el.offsetWidth; el.classList.add('flip'); }
+      }, delay + 260);
+    });
   },
 
   // ads (rewarded help, between-level ads) only once the player has won level ADS_FROM_LEVEL
@@ -2495,7 +2524,9 @@ $('winHome').addEventListener('click', () => { sheet('winBg', false); Game.level
 $('stuckUndo').addEventListener('click', () => { sheet('stuckBg', false); Game.rewind(); });
 $('stuckTray').addEventListener('click', () => { sheet('stuckBg', false); Game.extraTray(); });
 $('stuckRestart').addEventListener('click', () => { sheet('stuckBg', false); Game.restart(); });
-window.addEventListener('resize', () => { if (Game.level && $('game').classList.contains('show')) { Game.layout(); for (const el of Game.els.values()) { el.style.transition = 'none'; } Game.render(); requestAnimationFrame(() => { for (const el of Game.els.values()) el.style.transition = ''; }); } });
+window.addEventListener('resize', () => { if (Game.level && $('game').classList.contains('show')) {
+  const T = $('table'); if (Game.dims && Game.dims.W === T.clientWidth && Game.dims.H === T.clientHeight) return; // same size: nothing to redo (keeps the deal-in animation)
+  Game.layout(); for (const el of Game.els.values()) { el.style.transition = 'none'; } Game.render(); requestAnimationFrame(() => { for (const el of Game.els.values()) el.style.transition = ''; }); } });
 // Also re-measure when the board changes size without a window resize: on a fresh install in the iOS app
 // the first level is laid out before the web view has its final size, which left Undo, Hint and the deck
 // below the bottom of the screen.
