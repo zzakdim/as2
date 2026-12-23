@@ -146,7 +146,7 @@ function best(st, ctx) {
   }
   for (let k = 0; k < KINDS; k++) { const l = can[k]; for (let a = 0; a < l.length; a++) for (let b = a; b < l.length; b++) for (let d = b; d < l.length; d++) put('three', [k, k, k], [l[a], l[b], l[d]]); }
   for (const q of runShapes(c)) if (can[q[0]].length && can[q[1]].length && can[q[2]].length) for (const a of can[q[0]]) for (const b of can[q[1]]) for (const d of can[q[2]]) put('run', q, [a, b, d]);
-  cands.sort((a, b) => b.f * 20 + b.p - a.f * 20 - a.p); if (cands.length > 90) cands.length = 90;
+  cands.sort((a, b) => b.f * 20 + b.p - a.f * 20 - a.p); const every = cands.slice(); if (cands.length > 90) cands.length = 90;
   const pairs = []; for (let k = 0; k < KINDS; k++) { const l = can[k]; for (let a = 0; a < l.length; a++) for (let b = a; b < l.length; b++) if ((a !== b || types[l[a]].n > 1) && (wild(l[a]) + wild(l[b]) < 2 || k === WHITE)) pairs.push(Object.assign({ type: 'pair', as: [k, k], use: [l[a], l[b]] }, paySet('pair', [k, k], [types[l[a]].fin, types[l[b]].fin], false, ctx))); }
 
   const laid = st.laid.map(s => Object.assign({}, s, paySet(s.type, s.as, s.tiles.map(t => t.fin || ''), s.grabbed, ctx)));
@@ -172,6 +172,19 @@ function best(st, ctx) {
       left[u[0]]++; left[u[1]]++; left[u[2]]++;
     }
   })(0);
+  /* Bending charms make too many sets to try them all above, so also look for full hands tile by tile: a full hand has to use each one. */
+  if ((every.length > 90 || steps > 6000) && st.rack.length === room * 3 + 2) {
+    const using = types.map((_, i) => every.filter(q => q.use.includes(i))), twos = types.map((_, i) => pairs.filter(q => q.use.includes(i)).sort((a, b) => b.f * 20 + b.p - a.f * 20 - a.p)), dead = new Set(); let tries = 0;
+    const fill = pair => {                                       // true if any full hand was found from here
+      const i = left.findIndex(x => x > 0); if (i < 0) { if (pair) judge(pick, pair); return !!pair; }
+      const key = left.join() + (pair ? 1 : 0); if (dead.has(key)) return false; let any = false;
+      const tryOut = (q, two) => { if (any && tries > 4000) return; tries++; for (const u of q.use) left[u]--; if (q.use.every(u => left[u] >= 0)) { if (two) any = fill(q) || any; else { pick.push(q); any = fill(pair) || any; pick.pop(); } } for (const u of q.use) left[u]++; };
+      if (pick.length < room) for (const q of using[i]) tryOut(q, false);
+      if (!pair) for (const q of twos[i]) tryOut(q, true);
+      if (!any) dead.add(key); return any;
+    };
+    fill(null);
+  }
   if (!laid.length) {
     const n = new Array(KINDS).fill(0); for (const t of st.rack) n[t.k]++;
     const two = []; for (let k = 0; k < KINDS; k++) if (n[k] >= 2) two.push(k);

@@ -40,6 +40,10 @@ test('every scoring charm changes what some hand pays', () => {
 test('spotting a full hand quickly agrees with the full reading', () => {
   for (let i = 0; i < 300; i++) { const bend = [[], ['stones'], ['bridge'], ['topsy'], ['rug'], ['vane']][rnd(6)], ks = []; for (let j = 0; j < 4; j++) { const s = 9 * rnd(3), k = rnd(7); ks.push(...(rnd(2) ? [s + k, s + k + 1, s + k + 2] : [s + k, s + k, s + k])); } const p = rnd(34); ks.push(p, p); if (rnd(2)) ks[rnd(14)] = rnd(34); const t = T(ks), c = C(bend); if (R.best({ rack: t, laid: [] }, c).full) assert.ok(R.complete(t, 4, c.on), ks.join()); else assert.ok(!R.complete(t, 4, c.on), 'not full ' + ks.join()); }
 });
+test('bending charms never hide a full hand', () => {
+  assert.ok(best([4, 15, 5, 0, 33, 10, 0, 32, 32, 17, 3, 6, 7, 33], ['slate', 'rug']).full);
+  for (let i = 0; i < 300; i++) { const on = [['slate', 'rug'], ['slate'], ['slate', 'rug', 'stones'], ['slate', 'bridge', 'topsy']][i % 4], ks = []; for (let j = 0; j < 4; j++) { const k = rnd(7), s = 9 * rnd(3); ks.push(...(rnd(3) ? [0, 1, 2].map(d => (on.includes('rug') ? 9 * rnd(3) : s) + k + d) : [s + k, s + k, s + k])); } const p = rnd(34); ks.push(p, p); for (let j = rnd(5); j--;) ks[rnd(14)] = 33; const c = C(on), t = T(ks); if (R.complete(t, 4, c.on)) assert.ok(R.best({ rack: t, laid: [] }, c).full, on + ': ' + ks.join()); }
+});
 test('landlords', () => {
   const d = (x, ks, on) => best(ks || FULL, on || [], { dem: { [x]: 1 } }).total, plain = best(FULL).total; for (const x of ['dots', 'bamboo', 'ash', 'ruler']) assert.ok(d(x) < plain, x); assert.strictEqual(d('full', [0, 1, 2, 31, 31]), 0); assert.ok(best(FULL, [], { dem: { echo: 1 }, once: { runs: 1 } }).total < plain);
   const g = { rack: T(FULL, 'jade'), laid: [] }; assert.ok(R.best(g, C([], { dem: { soot: 1 } })).total < R.best(g, C()).total);
