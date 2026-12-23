@@ -59,9 +59,11 @@ const assert = require('assert');
       emoted = true; console.log('  ✓ an emote from Alex reached all four');
     }
     if (!dropped && v.round === 1 && v.phase === 'turn') {
-      await P[2].evaluate(() => window.__mj.Game.transport.drop());
+      // wait for the reconnect banner to show and clear, then for a fresh view from the server
+      await P[2].evaluate(() => { window.__old = window.__mj.Game.view; window.__mj.Game.transport.drop(); });
+      await P[2].waitForSelector('#reconnecting:not([hidden])', { timeout: 5000 });
       await P[2].waitForSelector('#reconnecting[hidden]', { state: 'attached', timeout: 15000 });
-      await P[2].waitForTimeout(400);
+      await P[2].waitForFunction(() => window.__mj.Game.view !== window.__old, null, { timeout: 8000 });
       assert.strictEqual(await P[2].evaluate(() => window.__mj.Game.view.you), 2);
       dropped = true; console.log('  ✓ Mei dropped mid-match and got her seat back');
     }
