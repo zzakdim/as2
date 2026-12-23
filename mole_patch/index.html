@@ -189,8 +189,8 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .cell .glyph { position: absolute; top: 2px; left: 4px; font-size: .72rem; line-height: 1; font-weight: 800; color: rgba(0, 0, 0, .62); display: none; }
 .cb .cell .glyph { display: block; }
 /* with bed labels on, the X moves toward the lower right so it never covers the letter */
-.cb .cell.flag::after, .garden .cb .cell.flag::after { left: 36%; top: 36%; width: 50%; height: 50%; }
-.cell.flag::after { content: ""; position: absolute; left: 28%; top: 28%; width: 44%; height: 44%;
+.cb .cell.flag::after, .garden .cb .cell.flag::after, .cb .cell.pre::after, .garden .cb .cell.pre::after { left: 36%; top: 36%; width: 50%; height: 50%; }
+.cell.flag::after, .cell.pre::after { content: ""; position: absolute; left: 28%; top: 28%; width: 44%; height: 44%;
   background-image: linear-gradient(45deg, transparent 42%, var(--mark) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--mark) 42% 58%, transparent 58%);
 }
 .cell svg.mole { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; animation: pop .38s cubic-bezier(.3, 1.6, .5, 1) both, blink 5.2s var(--bd, 1s) infinite; }
@@ -221,6 +221,9 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .board.intro .cell { animation: cellIn .26s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d); }
 @keyframes cellIn { from { transform: scale(.4); opacity: 0; } }
 .cell.flag::after { animation: xIn .14s ease-out both; animation-delay: var(--xd, 0ms); }
+/* a single tap answers at once: a faint X (or a fading one) until the double-tap window closes and it's settled */
+.cell.pre:not(.flag)::after { opacity: .45; animation: none; }
+.cell.flag.pre::after { opacity: .3; animation: none; }
 .pips i.new { animation: bump .35s ease-out; }
 @keyframes xIn { from { transform: scale(1.6) rotate(-20deg); opacity: 0; } }
 .cell.ripple { animation: ripple .32s ease-out both; animation-delay: var(--rd); }
@@ -291,7 +294,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .adbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .adbar i { display: block; height: 100%; width: 0; background: var(--accent); }
 .native .kbd { display: none; }
-.tip { text-align: center; color: var(--muted); font-size: .82rem; margin: 0; }
+.tip { text-align: center; color: var(--muted); font-size: .82rem; margin: 0 auto; position: relative; z-index: 2; width: fit-content; max-width: 100%; padding: 3px 10px; border-radius: 10px; background: color-mix(in srgb, var(--bg, #fff) 78%, transparent); } /* sits over the meadow art, so it gets a soft backing */
 .status { min-height: 2.6em; text-align: center; font-weight: 800; font-size: .92rem; margin: 0; display: grid; place-items: center; text-wrap: balance; }
 .status.warn { color: var(--bad); }
 
@@ -530,7 +533,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
     linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(0, 0, 0, .05)), var(--c);
   box-shadow: inset 0 0 0 .5px rgba(60, 40, 20, .22);
 }
-.garden .cell.flag::after {
+.garden .cell.flag::after, .garden .cell.pre::after {
   left: 22%; top: 22%; width: 56%; height: 56%;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg stroke-linecap='round'%3E%3Cpath d='M4 4l12 12M16 4L4 16' stroke='%235a3d24' stroke-width='3.6'/%3E%3Cpath d='M4 4l12 12M16 4L4 16' stroke='%23a5703f' stroke-width='1.4' opacity='.8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
@@ -1322,7 +1325,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const w = levelInfo(S.level).world;
     const flips = levelInfo(S.level).guesses;
     $("worldName").textContent = `${w.name} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? "one 50/50" : flips + " 50/50s"}` : ""}`;
-    const left = n - found(), leftEl = $("left");
+    const left = n - S.cells.flat().filter(v => v === "mole").length, leftEl = $("left"); // shown answers don't count as found
     if (leftEl.textContent !== String(left)) { leftEl.textContent = left; if (!rebuild) replay(leftEl, "bump"); }
     const was = S.pipsOn || new Set(); S.pipsOn = new Set(doneBeds); // a bed that just filled gets a little bump in the HUD
     $("pips").innerHTML = Array.from({ length: n }, (_, k) => `<i class="${doneBeds.has(k) ? (was.has(k) ? "on" : "on new") : ""}" style="--c:var(--r${k})"></i>`).join("");
@@ -1343,6 +1346,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     $("tSniff").disabled = S.over || adBusy;
     $("tHint").disabled = S.over || adBusy;
     $("tUndo").disabled = !S.undo.length || S.over;
+    $("tClear").disabled = S.over;
     boardEl.classList.toggle("cb", settings.labels);
     boardEl.classList.toggle("dead", S.over);
   }
@@ -1482,6 +1486,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (!pending) return;
     clearTimeout(pending.timer);
     const { y, x } = pending; pending = null;
+    boardEl.children[y * S.n + x]?.classList.remove("pre");
     if (S.over) return;
     const on = S.cells[y][x] !== "flag", ch = setMark(y, x, on);
     if (!ch) return;
@@ -1833,7 +1838,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     // quickly must not cost a heart
     if (lastTap && !lastTap.wasFlag && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(e.clientX - lastTap.px, e.clientY - lastTap.py) < reach) {
       const { y, x } = lastTap;
-      if (pending) { clearTimeout(pending.timer); pending = null; } // the first tap never becomes an X
+      if (pending) { clearTimeout(pending.timer); boardEl.children[pending.y * S.n + pending.x]?.classList.remove("pre"); pending = null; } // the first tap never becomes an X
       lastTap = null; drag = null;
       dig(y, x); return;
     }
@@ -1878,6 +1883,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (e?.type === "pointercancel" || isMole(S.cells[d.y][d.x])) return;
     const wait = Math.max(0, DOUBLE_TAP_MS - (performance.now() - d.t));
     pending = { y: d.y, x: d.x, timer: setTimeout(commitPending, wait) };
+    d.c.classList.add("pre");
   }
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
