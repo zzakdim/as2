@@ -1227,7 +1227,7 @@ function drawSeats(players, friendly) {
   }
 }
 function enterOnline(step, target, friendly) {
-  Game.step = step;
+  Game.step = step; Game.daily = null;
   show('finding');
   $('findingTitle').textContent = friendly ? 'Friend table' : 'Finding a table…';
   $('friendBox').hidden = !friendly;
@@ -2134,6 +2134,7 @@ function showResult(v) {
   $('resultBg').classList.add('show');
 }
 function leaveTable() {
+  Game.daily = null;
   $('friendBox').hidden = true; $('friendLeave').hidden = true; $('friendStart').hidden = true;
   if (Game.transport) Game.transport.stop();
   Game.transport = null;
