@@ -123,5 +123,6 @@ test('a first run starts softer, and still climbs', () => {
 });
 test('the odds for Ready only count tiles that can still be drawn', () => {
   const s = start(); rack(s, [1, 2, 3, 3, 4, 5, 6, 7, 8, 10, 10, 12, 13, 31]); s.n.dem = { hush: 1 }; s.n.cups = 4; const all = s.n.pile, wait = t => [11, 14].includes(t.k); s.n.pile = all.filter(t => !wait(t)); s.n.thrown = all.filter(wait);
-  assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 0); s.n.pile = s.n.pile.slice(0, 2); assert.ok(Run.readyOdds(s, Run.waits(s)).odds > 0.5); s.n.pile = all.filter(wait).slice(0, 1); assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 1);
+  assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 0); s.n.pile = s.n.pile.slice(0, 2); assert.ok(Run.readyOdds(s, Run.waits(s)).odds > 0.5); s.n.pile = all.filter(t => !wait(t)).slice(0, 3); s.n.thrown = all.filter(wait).slice(0, 1); assert.ok(Math.abs(Run.readyOdds(s, Run.waits(s)).odds - 1 / 5) < 1e-9);
+  s.n.pile = all.filter(wait).slice(0, 1); assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 1);
 });
