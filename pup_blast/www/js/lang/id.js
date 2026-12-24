@@ -143,9 +143,6 @@ PB.I18N.add('id', {
   "Coffee Table": "Meja Tamu",
   "Cold Front": "Front Dingin",
   "Cold Snap": "Cuaca Dingin",
-  "Collect": "Ambil",
-  "Collect & go home": "Ambil & ke beranda",
-  "Collect & play again": "Ambil & main lagi",
   "Combo ×{0}": "Kombo ×{0}",
   "Combo Steps": "Tangga Kombo",
   "Common": "Biasa",
@@ -900,4 +897,6 @@ PB.I18N.add('id', {
   "Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.": "Selamat datang di pesta! Di sini setiap level punya tujuan. Yang ini: hapus baris sebanyak yang tertulis di atas.",
   "You left this run": "Kamu keluar dari permainan ini",
   "Next star target": "Target bintang berikutnya",
+  "Play again": "Main lagi",
+  "Home": "Beranda",
 });

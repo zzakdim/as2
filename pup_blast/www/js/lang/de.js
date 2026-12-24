@@ -143,9 +143,6 @@ PB.I18N.add('de', {
   "Coffee Table": "Couchtisch",
   "Cold Front": "Kaltfront",
   "Cold Snap": "Kälteeinbruch",
-  "Collect": "Einsammeln",
-  "Collect & go home": "Einsammeln & zum Start",
-  "Collect & play again": "Einsammeln & nochmal",
   "Combo ×{0}": "Kombo ×{0}",
   "Combo Steps": "Kombo-Treppe",
   "Common": "Gewöhnlich",
@@ -900,4 +897,6 @@ PB.I18N.add('de', {
   "Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.": "Willkommen auf der Party! Hier hat jedes Level ein Ziel. In diesem: Räume die Reihen, die oben stehen.",
   "You left this run": "Du hast diese Runde verlassen",
   "Next star target": "Nächstes Sternziel",
+  "Play again": "Nochmal spielen",
+  "Home": "Start",
 });
