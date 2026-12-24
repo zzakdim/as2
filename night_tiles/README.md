@@ -12,7 +12,7 @@ Eight rounds win. Design: the "Full list" tab of Lin's design doc. Look: "Matchb
 - `node --test tests/*.test.js`: rules. `node tests/ui.check.js`: the page, needs Playwright.
 - `node tools/play.js <out dir> 390 844 7 5 garden`: taps through a run, takes screenshots, checks for overflow and small buttons.
 - `node tools/balance.js 40 sharp garden`: bots. `node tools/charms.js 24 0/4`: what each charm is worth.
-- `node tools/hear.js <out dir> [name...]`: writes the sounds as WAV files and prints how loud they are.
+- `node tools/sound.js`: renders the sounds and music. `node tools/hear.js <out dir> [name...]`: writes them as WAV files and prints how loud they are.
 - `node tools/build.js`: one HTML file in `dist/`.
 - Testing switch: tap the title picture seven times (or `?dev`). It opens everything and adds test buttons to Settings.
 - Saves: `localStorage` key `nighttiles.v2`. No stats are sent yet; add the Cloudflare hook with the app.
@@ -29,10 +29,12 @@ Fonts (SIL Open Font License): Alfa Slab One, Oswald, and a small subset of Noto
 
 ## Sound
 
-- Direction: a tea house at night. Bamboo tiles clack, money is old brass coins, good news is small temple bells, a slow plucked tune underneath. One pentatonic scale. All made by code in `game/audio.js`.
+- Direction: "Late tea house", picked by Lin on 2026-12-24 over "Midnight radio" and "Matchbox band". Plucked strings, bamboo tiles, old brass coins, small temple bells, rain outside. Everything is in D F G A C.
+- `node tools/sound.js [wav dir]` renders `game/sounds.js` from the recipes in that file (needs ffmpeg; instruments are in `shipping-kit/sound/synth.js`). `game/audio.js` plays it and pitches single notes along the scale.
+- Four tunes: `table` (title and the first table of a round), `late` (second table), `market`, `landlord`. `render` in `game/main.js` picks one.
 - Counting: coins clink on every step, more of them as the hand nears the rent. Then `Sound.pour(share)` plays one of four payouts by how much of the rent the hand covers: small (under 30%), good, big (all of it), huge (twice). The paid number rolls for as long as it lasts, and a tap ends it.
 - Keep it coins and bells. No slot-machine sounds (age rating).
-- With the testing switch on, Settings has buttons that play all four.
+- With the testing switch on, Settings has buttons that play all four. `node tools/hear.js <out dir>` measures them.
 
 ## Playtests
 

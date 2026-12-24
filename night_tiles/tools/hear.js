@@ -1,4 +1,4 @@
-/* node tools/hear.js <out dir> [name...]: writes sounds as WAV files and prints how loud they are. Needs Playwright. */
+/* node tools/hear.js <out dir> [name...]: writes sounds as the game plays them, as WAV files, and prints how loud they are. Needs Playwright. */
 'use strict';
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || 'sounds', only = process.argv.slice(3), SHOW = { small: 0.1, good: 0.5, big: 1.2, huge: 3 };
@@ -6,10 +6,10 @@ const ALL = [...Object.keys(SHOW), 'count', 'coin', 'buy', 'step', 'charm', 'mul
 (async () => {
   fs.mkdirSync(dir, { recursive: true }); const b = await chromium.launch(), p = await b.newPage();
   for (const name of only.length ? only : ALL) {
-    await p.goto('about:blank'); await p.evaluate(() => { window.setInterval = () => 0; window.AudioContext = function () { const c = new OfflineAudioContext(2, 44100 * 4, 44100); Object.defineProperty(c, 'state', { get: () => 'running' }); return (window.ctx = c); }; });
-    await p.addScriptTag({ path: path.join(__dirname, '../game/audio.js') });
+    await p.goto('about:blank'); await p.evaluate(() => { window.setInterval = () => 0; window.AudioContext = function () { const c = new OfflineAudioContext(2, 44100 * 5, 44100); Object.defineProperty(c, 'state', { get: () => 'running' }); return (window.ctx = c); }; });
+    for (const f of ['sounds', 'audio']) await p.addScriptTag({ path: path.join(__dirname, `../game/${f}.js`) });
     const out = await p.evaluate(async ([name, share]) => {
-      Sound.boot(); let len = 0; if (share) len = Sound.pour(share); else if (name === 'count') Sound.play('step', 6, 0.9); else Sound.play(name, 4, 0.5);
+      Sound.boot(); await Sound.ready; let len = 0; if (share) len = Sound.pour(share); else if (name === 'count') Sound.play('step', 6, 0.9); else Sound.play(name, 4, 0.5);
       const r = await ctx.startRendering(), l = r.getChannelData(0), q = r.getChannelData(1), pcm = new Int16Array(l.length * 2); let peak = 0, sum = 0, last = 0; for (let i = 0; i < l.length; i++) { const m = Math.max(Math.abs(l[i]), Math.abs(q[i])); peak = Math.max(peak, m); sum += m * m; if (m > 0.003) last = i; pcm[i * 2] = Math.max(-1, Math.min(1, l[i])) * 32767; pcm[i * 2 + 1] = Math.max(-1, Math.min(1, q[i])) * 32767; }
       const bytes = new Uint8Array(pcm.buffer); let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return { len, peak, rms: Math.sqrt(sum / Math.max(1, last)), secs: last / 44100, data: btoa(s) };
     }, [name, SHOW[name]]);
