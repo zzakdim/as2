@@ -581,7 +581,10 @@
 
   // ------------------------------------------------------------------ views
   const fmt = (n) => (Math.round(n * 10) / 10).toFixed(1);
-  const tierBadge = (s, sex) => { const t = tierOf(s); return `<span class="tier" style="--t:${t.color}">${tierName(t, sex)}</span>`; };
+  const tierBadge = (s, sex) => { const t = tierOf(s); return `<span class="tier" data-act="tiers" data-sx="${sex}" style="--t:${t.color}">${tierName(t, sex)}</span>`; };
+  // Spelled-out tier names, for the ladder you get by tapping a badge.
+  const TIER_LONG = { m: { ltn: 'low tier normie', mtn: 'mid tier normie', htn: 'high tier normie' }, f: { chud: 'below a 5', ltn: 'low tier Becky', mtn: 'mid tier Becky', htn: 'high tier Becky' } };
+  const tierLadder = (sex) => TIERS.map((t) => `${tierName(t, sex)}${TIER_LONG[sex][t.id] ? ` (${TIER_LONG[sex][t.id]})` : ''} ${fmt(t.min)}+`).join(', ');
   const mark = (sex) => `<i class="sx ${sex}">${SEX_MARK[sex]}</i>`;
 
   function renderHud() {
@@ -724,11 +727,11 @@
 
   function showMog(m) {
     const p = ph(m), s = score(m), sx = p.sex;
-    const bars = cats().map((c) => { const v = Genes.catScore(p, c.id), o = optOf(c, sx); return `<div class="stat"><span>${catName(c, sx)}</span><div class="meter"><i style="width:${v * 10}%"></i></div><b>${fmt(v)}${o != null && p[c.id] === o ? ' <i class="opt">★</i>' : ''}</b><small>${(() => { const w = Genes.catSpot(c, p[c.id], sx); return w ? catWord(c, sx, w) : ''; })()}</small></div>`; }).join('');
+    const bars = cats().map((c) => { const v = Genes.catScore(p, c.id), o = optOf(c, sx); return `<div class="stat"><span>${catName(c, sx)}</span><div class="meter"><i style="width:${v * 10}%"></i></div><b>${fmt(v)}${o != null && p[c.id] === o ? ' <i class="opt">★</i>' : ''}</b><small>${(() => { const w = Genes.catSpot(c, p[c.id], sx); return (w ? catWord(c, sx, w) : '') + (c.id === 'hair' && v === 0 ? ' · the common cut, scores 0. Rarer cuts (curtains, mullet) score more.' : ''); })()}</small></div>`; }).join('');
     const hidden = ALL.length - looks().length;
     const careBtns = CARE.filter((c) => known(c.look)).map((c) => `<button class="ghost" data-act="care" data-care="${c.id}" data-id="${m.id}"${S.care[c.id] ? '' : ' disabled'}>${c.name} · ${S.care[c.id]}</button>`).join('');
     const status = [m.glow >= S.day ? `glass skin for ${m.glow - S.day + 1} more day${m.glow > S.day ? 's' : ''}` : '', known('weight') && (m.bulk || 0) < 0 ? 'in a cut' : ''].filter(Boolean).join(' · ');
-    const genes = m.swab ? `<div class="genes">${Genes.GENES.filter((g) => !g.sex && (!g.look || known(g.look))).map((g) => `<span title="${g.domW} / ${g.recW}"><small>${g.name}</small>${m.g[g.k].join('')}</span>`).join('')}</div>` : `<p class="row"><button class="ghost" data-act="swab" data-id="${m.id}"${S.aura < swabCost() ? ' disabled' : ''}>Gene swab · ${swabCost() ? `${swabCost()} aura` : 'free today'}</button></p>`;
+    const genes = m.swab ? `<div class="genes">${Genes.GENES.filter((g) => !g.sex && (!g.look || known(g.look))).map((g) => `<span title="${g.domW} / ${g.recW}"><small>${g.name}</small>${m.g[g.k].join('')}</span>`).join('')}</div><p class="hint genekey">Every mogglet carries two copies of each gene, one from each parent. A capital letter is strong and shows whenever it's there; a small letter is hidden and only shows as a pair (jj). ${[...new Map(Genes.GENES.filter((g) => !g.sex && (!g.look || known(g.look))).map((g) => [g.name, g.domW ? `<b>${g.name}</b> ${g.dom} ${g.domW}, ${g.rec} ${g.recW}` : `<b>${g.name}</b> each ${g.dom} adds to the look`])).values()].join(' · ')}</p>` : `<p class="row"><button class="ghost" data-act="swab" data-id="${m.id}"${S.aura < swabCost() ? ' disabled' : ''}>Gene swab · ${swabCost() ? `${swabCost()} aura` : 'free today'}</button></p>`;
     const ups = Object.entries(m.up || {}).filter(([, v]) => v).map(([id, v]) => `${v > 0 ? '+' : ''}${v} ${catName(LOOK[id], sx)}`).join(', ');
     const gigs = GIGS.filter((g) => g.kind !== 'up' || known(g.look)).map((g) => {
       // A full nest still lets you look at the stranger; the pick-up sheet says why you can't shoot.
@@ -953,6 +956,7 @@
         if (needWelcome) showWelcome();
         break;
       }
+      case 'tiers': toast(`Tiers by PSL, a looks score out of 10: ${tierLadder(b.dataset.sx === 'f' ? 'f' : 'm')}.`); break;
       case 'howclose': $('#how').hidden = true; break;
       case 'how': { const h = $('#how'); if (!h.dataset.sx) { h.innerHTML = sexify(h.innerHTML); h.dataset.sx = 1; } h.hidden = !h.hidden; if (!h.hidden) window.scrollTo(0, 0); break; }
       case 'snd': { Sfx.setOn(!Sfx.isOn()); b.setAttribute('aria-pressed', String(Sfx.isOn())); b.classList.toggle('off', !Sfx.isOn()); break; }
