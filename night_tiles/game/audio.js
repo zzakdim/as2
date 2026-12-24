@@ -23,7 +23,7 @@ function boot() {
 function tune() {
   if (!ac) return; const name = on && tunes ? want : null; if ((cur && cur.name) === name) return; const t = ac.currentTime;
   if (cur) { const c = cur; cur = null; c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, 0.3); c.src.stop(t + 1.6); const e = DATA.music[c.name]; e.buf = e.wait = null; }   // a decoded tune is big, so only one is kept
-  if (!name) return; const e = DATA.music[name]; if (!e.buf) { decode(e).then(b => b && want === name && tune()); return; }
+  if (!name) return; const e = DATA.music[name]; if (!e.buf) { decode(e).then(b => { if (b && want === name && on && tunes) tune(); else if (!cur || cur.name !== name) e.buf = e.wait = null; }); return; }
   const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = e.buf; src.loop = true; src.loopStart = e.head; src.loopEnd = Math.min(e.buf.duration, e.head + e.len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1.2); src.connect(g); g.connect(song); src.start(t, e.head); cur = { name, src, g };
 }
 /* ---------- one sound out of the big file ---------- */
