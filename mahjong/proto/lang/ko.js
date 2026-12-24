@@ -657,4 +657,10 @@ MJI18N.add('ko', {
   "Numbers at Hong Kong too": "홍콩 마작에서도 숫자",
   "Keep them on at the real game while you learn the characters and winds": "만수패와 바람패를 익힐 때까지 실전에서도 표시",
   "Table looks open as you win.": "테이블 꾸미기는 이길수록 열려요.",
+  "Own Flower": "자기 꽃",
+  "Seat Wind": "자풍",
+  "Leave the table?": "테이블을 떠날까요?",
+  "This round won't count.": "이번 판은 기록되지 않아요.",
+  "Keep playing": "계속하기",
+  "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "테이블 1에서는 패 7장을 들고, 한 장 뽑으면 8장이 돼요. 그 8장으로 <b>몸통 두 개와 머리</b>를 만들면 이겨요. 진짜 마작도 같은 원리에 패가 더 많을 뿐. 테이블마다 조금씩 가요.",
 });

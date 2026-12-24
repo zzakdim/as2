@@ -648,4 +648,10 @@ MJI18N.add('fr', {
   "Numbers at Hong Kong too": "Chiffres aussi à Hong Kong",
   "Keep them on at the real game while you learn the characters and winds": "Gardez-les dans le vrai jeu le temps d’apprendre les caractères et les vents",
   "Table looks open as you win.": "Les styles de table s’ouvrent quand vous gagnez.",
+  "Own Flower": "Fleur de sa place",
+  "Seat Wind": "Vent de sa place",
+  "Leave the table?": "Quitter la table ?",
+  "This round won't count.": "Cette manche ne comptera pas.",
+  "Keep playing": "Continuer",
+  "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "À la table 1, vous avez 7 tuiles, et chaque tuile piochée en fait 8. Faites <b>deux combinaisons et une paire</b> avec ces 8 et vous gagnez. Le vrai mahjong, c’est la même idée avec une main plus grande, et on y arrivera table après table.",
 });
