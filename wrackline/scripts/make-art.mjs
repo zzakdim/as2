@@ -26,10 +26,6 @@ const draw = async (file, size, kind) => {
         const x = Math.round(X(13.45 + d * 2.5)), y = Math.round(Y(5.2)); S.rect(x - 2, y, 5, 8, INK); S.rect(x - 2, y, 2, 3, '#ffffff');
       }
       S.rect(27, Math.round(Y(13)), 10, 2, INK); for (const x of [19, 41]) S.rect(x, Math.round(Y(13)), 4, 2, '#ffb7b0');
-      for (const d of SIDES) { // gold epaulettes
-        const x = 32 + d * 13.5; for (let i = -2; i <= 2; i++) S.rect(x + i * 2 - (d < 0 ? 1 : 0), 43, 1, 4, Art.R.gold[i % 2 ? 1 : 0]);
-        S.ell(x, 41.5, 4.6, 2.2, 'gold');
-      }
       return S.canvas();
     }
     /* Admiral's hat: resting on the eyes, its tips clear of the claws, so it reads as worn and not held up. */
