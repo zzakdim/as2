@@ -1,4 +1,4 @@
-/* Night Tiles: everything there is to find. Names, rules text and prices. No logic lives here.
+/* Plum on the Roof: everything there is to find. Names, rules text and prices. No logic lives here.
    "fan" is what a hand's points are multiplied by. */
 (function (root) {
 'use strict';
@@ -21,6 +21,7 @@ const PATTERNS = {
   threes:   { f: 12, up: 6, name: 'All threes',      text: 'Four threes (or fours) of a kind and a pair.', dish: 'Stacked Baskets', cn: '蒸籠' },
   dragons:  { f: 14, up: 6, name: 'Dragon court',    text: 'Two sets of dragons and a pair of the third, or all three sets.', dish: 'Dragon Fruit', cn: '火龍' },
   pure:     { f: 15, up: 7, name: 'One suit',        text: 'Every tile from the same suit.',             dish: 'Plain Congee',      cn: '白粥' },
+  plum:     { f: 10, up: 5, name: 'Plum on the Roof', text: 'A full hand with the plum in it. Lay down four of a kind and the plum is yours.', dish: 'Sour Plum Drink', cn: '酸梅湯' },
   honors:   { f: 24, up: 9, name: 'All honors',      text: 'Only winds and dragons.',                    dish: 'Banquet Duck',      cn: '烤鴨' }
 };
 /* Hidden until someone makes one. They have no recipe. */
@@ -109,6 +110,8 @@ const FINS = {
   china:   { name: 'Porcelain', text: 'Doubles the fan three times, then breaks.' },
   paper:   { name: 'Paper',     text: '2 coins when you swap it away.' }
 };
+/* The plum: one sits on the roof at every table. Whoever lays down four of a kind gets it instead of a drawn tile, for this hand only. */
+const PLUM = { k: 4, name: 'The plum', text: 'One sits on the roof at every table. Lay down four of a kind and it drops into your hand. It can be any tile you like.' };
 const CHOPS = {
   red:    { name: 'Red chop',    text: 'Always in your first hand at a table.' },
   gold:   { name: 'Gold chop',   text: '1 coin every time you draw it.' },
@@ -263,6 +266,6 @@ const HOUSERULES = {
 };
 const WINDS = ['East', 'South', 'West', 'North'], TABLES = ['Early table', 'Late table', 'The landlord'];
 
-const Data = { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, PRICE, IDLE, FINS, CHOPS, POLISH, LANDLORDS, OWNER, GUESTS, STICKS, CRAFTS, BARGAINS, TINS, HOUSE, FAVOURS, CASES, LANTERNS, HOUSERULES, WINDS, TABLES };
+const Data = { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, PRICE, IDLE, FINS, PLUM, CHOPS, POLISH, LANDLORDS, OWNER, GUESTS, STICKS, CRAFTS, BARGAINS, TINS, HOUSE, FAVOURS, CASES, LANTERNS, HOUSERULES, WINDS, TABLES };
 root.Data = Data; if (typeof module !== 'undefined') module.exports = Data;
 })(typeof window !== 'undefined' ? window : globalThis);
