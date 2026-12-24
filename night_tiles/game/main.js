@@ -68,8 +68,11 @@ const guideNo = { toss: 'Tap the marked tiles, then Swap.', grab: 'Tap the 8 the
 const may = what => { const g = guide(); if (!g || g.want === what) return true; no(g.want ? guideNo[g.want] : 'Tap Next to go on.'); return false; };
 const guided = () => { if (guide()) s.guide++; };
 let V = null, W = null;
+/* where each screen was scrolled to, so that a tap or a trip into a box and back never jumps to the top; go() starts afresh */
+let seenAt = {};
+const place = at => (screen === 'run' && s ? at + s.r + '.' + s.t : at);
 function render() {
-  const keep = $('#scroll') && $('#scroll').scrollTop, was = scr.dataset.at; let h = '', at = screen;
+  const was = scr.dataset.at, from = $('#scroll'); if (from) seenAt[scr.dataset.place] = from.scrollTop; let h = '', at = screen;
   if (screen === 'run') {
     if (s.over || s.done) { at = 'over'; h = X.over(s, news, sv.cur === 'day'); }
     else if (s.phase === 'play') { V = Run.view(s); u.glow = glows(); W = u.mode || s.n.ready ? null : Run.waits(s, V); const g = guide(); h = X.play(s, V, u, W, g || tall < 745 && Object.keys(s.n.dem).length ? '' : tips(V, W), g && { at: g.at + (g.want ? ' ' + g.want : ''), next: g.next, t: g.t(V) }, u.mode || !marks() || g && g.want !== 'toss' ? [] : Run.advice(s, V)); at = 'play'; }
@@ -77,10 +80,10 @@ function render() {
     for (const c of s.charms) sv.meta.found[c.id] = 1;
   } else if (screen === 'title') h = X.title(sv, day()); else if (screen === 'setup') h = X.setup(sv, u, open); else if (screen === 'cabinet') { h = X.cabinet(sv, tab); at = 'cabinet' + tab; } else if (screen === 'lesson') h = lesson();
   Sound.track(screen !== 'run' || at === 'over' ? 'table' : s.phase === 'play' && Object.keys(s.n.dem).length ? 'landlord' : ['market', 'open', 'pick'].includes(s.phase) ? 'market' : s.t % 2 ? 'late' : 'table');
-  stage.classList.toggle('nonum', !sv.set.nums); if (at !== was && at !== 'play') $('#say').classList.remove('on'); scr.innerHTML = h; scr.dataset.at = at; if (keep && at === was) $('#scroll').scrollTop = keep;
+  stage.classList.toggle('nonum', !sv.set.nums); if (at !== was && at !== 'play') $('#say').classList.remove('on'); scr.innerHTML = h; scr.dataset.at = at; scr.dataset.place = place(at); if ($('#scroll')) $('#scroll').scrollTop = at === was || at === 'market' || screen === 'cabinet' ? seenAt[place(at)] || 0 : 0;
   if (at !== was && !still) { const el = scr.firstElementChild; el && el.animate([{ transform: 'translateX(46px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'steps(5)' }); }
 }
-const go = to => { screen = to; closeSheet(); render(); };
+const go = to => { if ($('#scroll')) $('#scroll').id = ''; seenAt = {}; screen = to; closeSheet(); render(); };
 
 /* ---------- motion: things move like cut paper ---------- */
 const spots = () => { const m = {}; for (const el of $$('.rack [data-tile]')) m[el.dataset.tile] = box(el); return m; };
@@ -127,7 +130,8 @@ const spend = was => { const e = $('.coins'); if (e && was !== s.coins) { const 
 const deal = (sel, d = 0) => { if (!still) $$(sel).forEach((el, i) => el.animate([{ transform: 'translateY(46px) rotate(2deg)', opacity: 0 }, { transform: 'translateY(-4px)', opacity: 1, offset: 0.75 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: d + i * 85, fill: 'backwards', easing: 'ease-out' })); };
 
 /* ---------- sheets ---------- */
-function openSheet(html, foot) { sheet = true; const e = $('#sheet'); e.innerHTML = `<button class="x" data-do="close" aria-label="Close">✕</button><div class="body">${html}</div>${foot ? `<div class="foot">${foot}</div>` : ''}`; e.hidden = $('#veil').hidden = false; if (!still) e.animate([{ transform: 'translateY(60px)' }, { transform: 'none' }], { duration: 130, easing: 'steps(4)' }); }
+/* the same sheet again (a switch was flipped) keeps its scroll and does not slide in a second time */
+function openSheet(html, foot) { const e = $('#sheet'), head = () => ($('#sheet h2') || {}).textContent, old = sheet && head(), y = old && $('#sheet .body').scrollTop; sheet = true; e.innerHTML = `<button class="x" data-do="close" aria-label="Close">✕</button><div class="body">${html}</div>${foot ? `<div class="foot">${foot}</div>` : ''}`; e.hidden = $('#veil').hidden = false; if (old && old === head()) { $('#sheet .body').scrollTop = y; return; } if (!still) e.animate([{ transform: 'translateY(60px)' }, { transform: 'none' }], { duration: 130, easing: 'steps(4)' }); }
 function closeSheet() { sheet = null; $('#sheet').hidden = $('#veil').hidden = true; }
 
 /* ---------- playing ---------- */
