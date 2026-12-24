@@ -657,4 +657,10 @@ MJI18N.add('zh-Hant', {
   "Numbers at Hong Kong too": "香港麻雀也顯示數字",
   "Keep them on at the real game while you learn the characters and winds": "在學會萬子和風牌之前，正式牌局裡也顯示",
   "Table looks open as you win.": "桌面樣式隨勝利解鎖。",
+  "Own Flower": "正花",
+  "Seat Wind": "門風",
+  "Leave the table?": "離開牌枱？",
+  "This round won't count.": "這一局不會計入。",
+  "Keep playing": "繼續玩",
+  "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "第 1 枱你手上有 7 張牌，每摸一張就變成 8 張。用這 8 張湊成<b>兩組牌加一對眼</b>就贏。真正的麻雀是同一道理，只是牌多一點，我們會一枱一枱慢慢來。",
 });
