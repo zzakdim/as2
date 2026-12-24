@@ -156,8 +156,8 @@ const pay = act(async () => {
     }
     lit([]); ti.innerHTML = title; tot.textContent = short(v.total); if (!still) tot.animate([{ transform: 'scale(2.1) rotate(-8deg)' }, { transform: 'scale(1)' }], { duration: 190, easing: 'cubic-bezier(.2,2,.5,1)' }); Sound.play('slam'); strike($('.score .r')); await wait(520); }
   const m = $('.match'), now = n.paid + v.total; if (m) m.style.setProperty('--at', Math.max(4, Math.min(100, now / n.rent * 100)) + '%'); 
-  if (v.total && !v.dead) {   // the money goes over: coins pour and the number rolls for as long as the hand is worth
-    const share = v.total / Math.max(1, n.rent), len = Sound.pour(share, still || sv.set.fast ? 0.55 : 1) * 1000, el = $('#paid'); Sound.play('match'); el.textContent = short(now); tween(el, n.paid, now, len, q => short(Math.round(q)));
+  if (v.total && !v.dead) {   // the money goes over: coins pour and the number rolls for as long as the hand is worth. Hurrying the count still leaves this part; another tap ends it
+    skip = false; const share = v.total / Math.max(1, n.rent), len = Sound.pour(share, still || sv.set.fast ? 0.55 : 1) * 1000, el = $('#paid'); Sound.play('match'); el.textContent = short(now); tween(el, n.paid, now, len, q => short(Math.round(q)));
     for (let at = 0, k = 0; at < len + 400 && !skip; at += 100, k++) { if (at < len && k % 3 === 0 && Sound.sizeOf(share) > 1) { strike(el); kick(tot, 0.6); } await new Promise(r => setTimeout(r, still ? 0 : 100)); } if (skip) Sound.cut();
   } else { $('#paid').textContent = short(now); await wait(200); }
   const coins = s.coins, rent = n.rent; Run.pay(s); if (v.full) for (const q of v.pats) sv.meta.pats[q] = (sv.meta.pats[q] || 0) + 1; sv.meta.best = Math.max(sv.meta.best, v.total); if (v.coins) coinPop(v.coins); settle(coins); if (s.phase === 'play') say(s.n.rent > rent ? 'The rent grows to ' + big(s.n.rent) + '.' : `${big(v.total)} paid, ${big(s.n.rent - s.n.paid)} to go. New tiles!`);
