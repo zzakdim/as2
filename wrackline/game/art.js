@@ -387,5 +387,5 @@ function icon(name, size) {
   return S.canvas();
 }
 
-root.Art = { INK, R, TEAM, SIZE, BAYER, sprite, rim, castle, bit, prop, roller, captain, logo, icon, u32, hex };
+root.Art = { INK, R, TEAM, SIZE, BAYER, sheet, sprite, rim, castle, bit, prop, roller, captain, logo, icon, u32, hex };
 })(window);

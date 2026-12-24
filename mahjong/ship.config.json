@@ -1,5 +1,5 @@
 {
-  "_comment": "Mahjong Night. TODO before release: admobAppId (create the app in AdMob; this is Google's TEST app id).",
+  "_comment": "Mahjong Night. Real AdMob app id. The ad unit comes from ADMOB_INTERSTITIAL_UNIT in fastlane/.env (see SHIPPING.md).",
   "appName": "Mahjong Night",
   "bundleId": "com.bonepile.mahjongnight",
   "ascAppId": "6851340467",
@@ -28,7 +28,7 @@
       "native/ios/LinksPlugin.swift",
       "native/ios/AppViewController.swift"
     ],
-    "admobAppId": "ca-app-pub-3940256099942544~1458002511",
+    "admobAppId": "ca-app-pub-6694593592282571~1184586434",
     "skadnetworkFile": "native/ios/skadnetwork-items.plist.xml",
     "languages": [
       "en",

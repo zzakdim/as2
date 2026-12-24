@@ -143,9 +143,6 @@ PB.I18N.add('ja', {
   "Coffee Table": "ローテーブル",
   "Cold Front": "寒冷前線",
   "Cold Snap": "寒波",
-  "Collect": "受け取る",
-  "Collect & go home": "受け取ってホームへ",
-  "Collect & play again": "受け取ってもう一回",
   "Combo ×{0}": "コンボ ×{0}",
   "Combo Steps": "コンボの階段",
   "Common": "コモン",
@@ -900,4 +897,6 @@ PB.I18N.add('ja', {
   "Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.": "パーティーへようこそ！ここでは各レベルに目標があります。このレベルは、上に出ている本数のラインを消そう。",
   "You left this run": "このプレイをやめました",
   "Next star target": "次の星の目標",
+  "Play again": "もう一回",
+  "Home": "ホーム",
 });
