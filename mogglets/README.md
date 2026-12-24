@@ -46,6 +46,13 @@ realistic-ish skin tones (5 tones from 2 additive genes, never scored: "everyone
   Success adds an unrelated founder. One stranger per mogglet per day (no rerolls).
 - Gear: mewing (+1 jaw, natural), pads/shades/lifts (+1, caught as fraud 1 in 5, caught look scores zero).
 
+## App Store
+
+App Store Connect app 6851340857. English store text, categories and App Review notes are in `fastlane/metadata/`; the
+recording is still to do. `node scripts/store-shots.mjs` remakes the six 1320x2868 screenshots in `store/screenshots/en-US/`
+(needs Playwright with Chromium). The help sheet links to zzakdim.github.io/mogglets/ for privacy and support.
+TestFlight build 1.0 (1) predates those links, so the build for App Review has to be a newer one.
+
 ## Files
 
 - `www/js/genes.js`: genetics and scoring (pure, seeded). Engine adapted from `good_genes/www/js/genes.js`.

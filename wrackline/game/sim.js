@@ -31,7 +31,7 @@ const UNITS = {
              blurb: 'Hits everyone near it. Hurts to bite.' },
   eel:     { name: 'Eel',      hp: 142, dmg: 17, rate: 0.8, range: 9,  speed: 17, cost: 64,  cd: 5,   r: 7,  tide: 'swims',
              blurb: 'Slow on sand. Fast and fierce in water.' },
-  oldclaw: { name: 'Old Claw', hp: 570, dmg: 40, rate: 1.4, range: 9,  speed: 12, cost: 145, cd: 12,  r: 12, tide: 'holds', siege: 1.8,
+  oldclaw: { name: 'Old Claw', hp: 570, dmg: 40, rate: 1.4, range: 9,  speed: 12, cost: 145, cd: 12,  r: 12, tide: 'holds', siege: 1.5,
              blurb: 'Giant lobster. Breaks castles.' },
   fiddler: { name: 'Fiddler',  hp: 130, dmg: 30, rate: 2.2, range: 74, speed: 15, cost: 122, cd: 9,  r: 9,  tide: 'holds', wary: true, near: 11, splash: 20, shot: 'pebble',
              blurb: 'Slings pebbles at a whole group. Helpless up close or in deep water.' },
@@ -47,8 +47,12 @@ const UNITS = {
              blurb: 'Loses its shell and keeps on fighting.' },
   star:    { name: 'Starfish', hp: 130, dmg: 0,  rate: 1.0, range: 20, speed: 17, cost: 68,  cd: 8,   r: 6,  tide: 'holds', heal: 6,
              blurb: 'Heals the three most hurt friends nearby.' },
-  turtle:  { name: 'Old Shellback', hp: 640, dmg: 24, rate: 1.5, range: 8, speed: 10, cost: 145, cd: 13, r: 12, tide: 'holds', shelter: 36,
+  turtle:  { name: 'Old Turtle', hp: 640, dmg: 24, rate: 1.5, range: 8, speed: 10, cost: 145, cd: 13, r: 12, tide: 'holds', shelter: 36,
              blurb: 'Friends beside it are safe from the tide.' },
+  /* Bosses come down to the sand themselves once their castle is half gone. */
+  bmudge:  { name: 'Mudge',         hp: 760, dmg: 26, rate: 1.5, range: 9,  speed: 9,  cost: 300, cd: 99, r: 14, tide: 'holds', boss: true, blurb: 'A wall with a temper.' },
+  bbrack:  { name: 'Captain Brack', hp: 600, dmg: 46, rate: 1.4, range: 10, speed: 12, cost: 300, cd: 99, r: 14, tide: 'holds', boss: true, siege: 1.3, blurb: 'Leads the charge.' },
+  bgale:   { name: 'Auntie Gale',   hp: 470, dmg: 34, rate: 1,   range: 9,  speed: 21, cost: 300, cd: 99, r: 12, tide: 'holds', boss: true, blurb: 'Fast, and furious.' },
   bare:    { name: 'Bare Hermit', hp: 48, dmg: 9, rate: 0.7, range: 6, speed: 30, cost: 20,  cd: 9,   r: 5,  tide: 'swept', hidden: true,
              blurb: 'No shell, no fear.' },
   breakwater: { name: 'Breakwater', hp: 260, dmg: 0, rate: 9, range: 0, speed: 0, cost: 45, cd: 26, r: 14, tide: 'holds', life: 30,
@@ -81,9 +85,9 @@ const beachOf = id => BEACHES.find(b => b.id === id) || BEACHES[0];
 const twistsFor = id => TWISTS.filter(t => !beachOf(id).skip.includes(t.id));
 /* Boss moves. Each is announced first, so there is a moment to answer it. */
 const BOSS = {
-  mudge: { first: 14, every: 21, tell: 1.6, name: 'Mudslide',  last: 7, half: 20, slow: 0.4 },
-  brack: { first: 16, every: 21, tell: 1.9, name: 'Broadside', dmg: 28, r: 17, balls: 3 },
-  gale:  { first: 15, every: 20, tell: 1.5, name: 'Big Gust',  last: 1.5, push: 34, heavy: 14 }
+  mudge: { first: 9, every: 21, tell: 1.6, name: 'Mudslide',  text: 'Creatures in the mud slow down.', last: 7, half: 20, slow: 0.4 },
+  brack: { first: 11, every: 21, tell: 1.9, name: 'Broadside', text: 'Cannonballs land in the circles.', dmg: 28, r: 17, balls: 3 },
+  gale:  { first: 11, every: 20, tell: 1.5, name: 'Big Gust',  text: 'It blows creatures back. A Breakwater shelters them.', last: 1.5, push: 34, heavy: 14 }
 };
 
 const home = side => (side === 0 ? 1 : -1);
@@ -112,7 +116,7 @@ function create(seed, opts) {
 /* What a side's Tide Run charms are worth here. Always 0 outside a run. */
 const charm = (s, side, id) => s.run ? run.has(s, side, id) : 0;
 const isKing = s => s.tide.n >= s.rules.king;
-const cost = (s, type, side) => s.run && type !== 'breakwater' ? Math.max(5, Math.round(price(s, type) * run.costMult(s, side || 0))) : price(s, type);
+const cost = (s, type, side) => s.run && type !== 'breakwater' ? Math.max(5, Math.round(price(s, type) * run.costMult(s, side || 0, type))) : price(s, type);
 const price = (s, type) => (s.rules.half === type ? Math.round(UNITS[type].cost / 2) : UNITS[type].cost);
 const growCost = (s, side) => { const p = s.sides[side]; return p.tier > 2 ? 0 : GROW[p.tier].cost; };
 const options = (s, tier) => (s.deal ? s.deal[tier] : GROW[tier].pick);
@@ -285,6 +289,10 @@ function stepGull(s) {
 /* The boss across the beach. Its move only ever troubles the player's side. */
 function stepBoss(s) {
   const b = s.boss, d = BOSS[b.kind], mine = s.units.filter(u => u.side === 0 && u.type !== 'breakwater');
+  if (s.run && !b.out && s.sides[1].hp <= s.sides[1].max / 2) {
+    b.out = true; b.tell = b.last = 0; b.at = []; const u = add(s, 1, 'b' + b.kind, LANE.cx, frontY(1) + 6); run.outfit(s, u); u.hp = u.max; s.ev.push({ k: 'boss-in', kind: b.kind, x: u.x, y: u.y });
+  }
+  if (b.out) return;
   if (b.last > 0) {
     b.last -= DT;
     if (b.kind === 'gale') for (const u of mine) if (!sheltered(s, u)) u.y = Math.min(frontY(0) + 4, u.y + (UNITS[u.type].tide === 'holds' ? d.heavy : d.push) * DT);
@@ -463,7 +471,7 @@ function step(s) {
         s.sides[u.side].stats.lost++;
         dropLoot(s, u.x, u.y, Math.max(2, Math.round(UNITS[u.type].cost * 0.12)));
       }
-      s.ev.push({ k: 'die', x: u.x, y: u.y, type: u.type, side: u.side });
+      s.ev.push({ k: 'die', x: u.x, y: u.y, type: u.type, side: u.side, big: u.big });
     }
   }
   s.units = s.units.filter(u => u.hp > 0);

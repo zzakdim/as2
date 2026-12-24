@@ -80,7 +80,7 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 .seat .nm{position:absolute;left:6px;right:0;bottom:1px;text-align:left;font-size:15.5px;line-height:1.2;white-space:nowrap;overflow:hidden}
 .seat .thr{position:absolute;right:2px;top:3px;bottom:22px;width:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;--tw:34px}
 .seat .thr.two .t+.t{position:absolute;margin:9px 0 0 9px}
-.seats.four .seat .gface{opacity:1}.seats.four .thr{width:38px;--tw:30px;right:0}.seats.four .nm{font-size:13.5px}
+.seats.four .seat .gface{opacity:1}.seats.four .thr{width:38px;--tw:30px;right:0}.seats.four .nm{left:5px}
 .burst{position:absolute;right:-5px;bottom:-9px;font:400 16px/1 Slab;color:var(--cream);background:var(--red);border:2px solid var(--ink);padding:3px 5px;transform:rotate(-7deg);z-index:2;animation:thump .9s infinite}
 .burst.weak{background:var(--cream);color:var(--ink);font-size:15px;animation:none}
 .rays{position:absolute;inset:-9px -4px;background:var(--must);clip-path:polygon(50% 0,58% 17%,72% 5%,74% 23%,92% 18%,85% 35%,100% 42%,86% 52%,99% 65%,82% 68%,87% 86%,70% 80%,62% 98%,50% 84%,37% 98%,31% 80%,12% 87%,18% 68%,0 65%,14% 52%,0 41%,15% 35%,8% 17%,26% 23%,28% 5%,42% 17%)}
@@ -171,3 +171,29 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 #sheet p.sum{font:400 21px/1.2 Slab;text-align:center;padding:4px 0}
 .trio{display:flex;gap:2px}.su{display:flex;flex-direction:column;align-items:center;gap:9px}
 .play.tipped .seats{height:calc(90px + 40px*var(--k))}.play.tipped.lorded .seats{height:calc(76px + 54px*var(--k))}.play.tipped .mid2{gap:calc(1px + 5px*var(--k))}.play.tipped .rack{padding-top:9px}
+/* motion */
+.banner{position:absolute;left:-12px;right:-12px;top:41%;background:var(--red);border:3px solid var(--ink);border-width:3px 0;color:var(--cream);text-align:center;padding:8px 20px 10px;display:flex;flex-direction:column;gap:3px;font-size:18px;line-height:1.15;box-shadow:0 5px 0 rgba(10,26,40,.5)}.banner .big{font-size:37px}.banner.lordy{background:var(--must);color:var(--ink)}
+.puff{position:absolute;width:17px;height:17px;border-radius:50%;background:#8fa6b8}
+.dead{position:relative;width:30px;height:78px;margin:0 auto -4px}.dead i{position:absolute;left:12px;top:30px;width:7px;height:48px;background:#e9c98b;border:1.6px solid var(--ink)}.dead i:before{content:'';position:absolute;left:-3px;top:-8px;width:10px;height:13px;border-radius:5px;background:var(--ink)}.dead .flame{position:absolute;left:0;top:-8px;width:32px;height:42px;opacity:.999}
+.sign .new{font:600 15px/1.1 Osw;background:var(--red);color:var(--cream);border:2px solid var(--ink);padding:0 6px;margin-left:9px;vertical-align:2px}
+#sheet p.last{border-top:2px dashed var(--ink);padding-top:6px}
+/* what a hand gets on top of its sets */
+.plus{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 14px;color:#dfe9f0;font-size:15.5px;line-height:1.2}.plus b{color:#7fd0b0;font-weight:600}
+.saw{--tw:27px;gap:5px}.saw:before{display:none}.banner.miss{background:var(--ink)}
+#sheet .x{background:var(--cream);border-radius:50%}.counting .tip{visibility:hidden}
+.short .tipped:not(.coach) .plus .st{display:none}.short .tipped .plus{font-size:15px;margin-bottom:-6px}
+.short .lorded .plus{margin:-3px 0 -8px}
+.short .lorded .saw{display:none}.play.lorded .mid2 .btn.slim{margin-bottom:-9px}
+.short .pan.saw{padding-top:3px;padding-bottom:5px;min-height:0}.short .saw~.rack{gap:31px;padding:3px 0 26px}
+/* a thrown tile and the two it joins share a color */
+.thr.dud{opacity:.42}.burst.from1{background:#1a5e47}.burst.from2{background:var(--must);color:var(--ink)}
+.rack .t.mate{outline:3px solid var(--red);outline-offset:-1px;filter:none}.rack .loose .t.mate{background-color:var(--cream)}.rack .t.mate.from1{outline-color:#1f8a66}.rack .t.mate.from2{outline-color:var(--must)}.rack .loose .t.mate.sel{background-color:#ffd06a}
+.seat .burst{bottom:0}
+/* the street: where you sit now, and who comes later */
+.street{justify-content:flex-start}.street>.act{margin-top:auto}.sign.now{padding-bottom:4px}.sitters{display:flex;gap:8px;justify-content:space-around;margin-top:8px}.sitters span{display:flex;flex-direction:column;align-items:center;line-height:1.2}.sitters small{font-size:15.5px;white-space:nowrap}
+.sign.ahead{align-items:flex-start;line-height:1.22}.sign.ahead .lord{flex:none;border:2px solid var(--ink)}
+.lb.no.ban{background:var(--red);color:var(--cream);border:1.5px solid var(--ink)}
+/* the plum on the roof */
+.roof{background-image:url(img/roof.webp);width:44px;height:33px}.plumb{height:46px;margin:-13px 0 -14px auto;padding:3px 10px 0 14px;display:block}.rent .top #coins{line-height:22px}.roof.in{display:inline-block;width:40px;height:30px;margin:-6px -4px -7px 7px;vertical-align:-3px}
+.t.plum{background:#fbe0d2;box-shadow:inset 0 0 0 2.5px var(--red),0 calc(var(--tw,45px)*.09) 0 -.5px var(--red),0 calc(var(--tw,45px)*.09) 0 1.2px var(--ink)}.rack .loose .t.plum{background-color:#fbe0d2;filter:none}
+.petal{position:absolute;width:13px;height:11px;margin:-6px;background:var(--red);border:1.5px solid var(--ink);border-radius:70% 0 70% 60%}.petal.w{background:var(--pink)}.banner.plumy .big{font-size:31px}

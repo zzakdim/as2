@@ -1,4 +1,4 @@
-/* Night Tiles: what a hand of tiles is worth. Pure functions, no drawing and no randomness.
+/* Plum on the Roof: what a hand of tiles is worth. Pure functions, no drawing and no randomness.
    Kinds 0..33, the same numbering as Mahjong Night: 0-8 dots, 9-17 bamboo, 18-26 characters, 27-30 winds E S W N,
    31-33 dragons red green white. A tile is { id, k, fin } where fin is a finish from the carver ('' for plain). */
 (function (root) {
@@ -13,10 +13,13 @@ const WHITE = 33;
 
 const { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, FINS } = root.Data || require('./data.js');
 
+const isPlum = t => t.fin === 'plum';   // the wild tile from the roof
+
 /* ---------- which tiles can act as which ---------- */
 /* c: the charms that are on, as { id: how many times }. It also carries c._wind (the round's wind) and c._soot. */
-const memoActs = {};
+const memoActs = {}, ANY = Array.from({ length: KINDS }, (_, i) => i);
 function acts(t, c) {
+  if (t.fin === 'plum') return ANY;
   const glass = t.fin === 'glass' && !c._soot, key = t.k + (glass ? 'g' : '') + (c.topsy ? 't' : '') + (c.slate ? 's' : '');
   if (memoActs[key]) return memoActs[key];
   let l = [t.k];
@@ -43,6 +46,8 @@ function runShapes(c) {
 /* ---------- what one set pays. as: the kinds its tiles act as, fins: their glazes ----------
    ctx: { on, order, dem, cups, level, paid, once, moon, owl, grow, first, last, ready, ghost, dealt } */
 const VOID = { p: 0, f: 0, coins: 0, china: 0, void: true };
+/* Does a landlord make this kind of tile worthless? */
+const banned = (k, d) => !!((d.dots && suit(k) === 0) || (d.bamboo && suit(k) === 1) || (d.chars && suit(k) === 2) || (d.ash && suit(k) > 2));
 function paySet(type, as, fins, grabbed, ctx, log) {
   const c = ctx.on, d = ctx.dem, b = BASE[type], s = suit(as[0]), one = as.every(k => suit(k) === s); let p = b.p, f = b.f, coins = 0, china = 0;
   if ((d.dots && one && s === 0) || (d.bamboo && one && s === 1) || (d.chars && one && s === 2) || (d.ash && s > 2)) return VOID;
@@ -137,9 +142,9 @@ const ORPHANS = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
    Returns { total, p, f, x, coins, full, pats, sets, pair, loose, steps }. */
 function best(st, ctx) {
   const c = ctx.on, types = [], at = {};
-  for (const t of st.rack) { const key = t.k * 8 + ['', 'jade', 'gold', 'lacquer', 'glass', 'china', 'paper'].indexOf(t.fin || ''); if (!(key in at)) { at[key] = types.length; types.push({ k: t.k, fin: t.fin || '', n: 0, tiles: [] }); } const y = types[at[key]]; y.n++; y.tiles.push(t); }
+  for (const t of st.rack) { const key = t.k * 8 + ['', 'jade', 'gold', 'lacquer', 'glass', 'china', 'paper', 'plum'].indexOf(t.fin || ''); if (!(key in at)) { at[key] = types.length; types.push({ k: t.k, fin: t.fin || '', n: 0, tiles: [] }); } const y = types[at[key]]; y.n++; y.tiles.push(t); }
   const can = Array.from({ length: KINDS }, () => []); types.forEach((t, i) => { for (const k of acts(t, c)) can[k].push(i); });
-  const cands = [], seen = new Set(), wild = i => (c.slate && types[i].k === WHITE ? 1 : 0);
+  const cands = [], seen = new Set(), wild = i => (types[i].fin === 'plum' || c.slate && types[i].k === WHITE ? 1 : 0);
   function put(type, as, use) {
     const need = {}; for (const i of use) { need[i] = (need[i] || 0) + 1; if (need[i] > types[i].n) return; }
     if (use.length > 2 && use.reduce((a, i) => a + wild(i), 0) > 2 && as[0] !== WHITE) return;
@@ -151,14 +156,15 @@ function best(st, ctx) {
   cands.sort((a, b) => b.f * 20 + b.p - a.f * 20 - a.p); const every = cands.slice(); if (cands.length > 90) cands.length = 90;
   const pairs = []; for (let k = 0; k < KINDS; k++) { const l = can[k]; for (let a = 0; a < l.length; a++) for (let b = a; b < l.length; b++) if ((a !== b || types[l[a]].n > 1) && (wild(l[a]) + wild(l[b]) < 2 || k === WHITE)) pairs.push(Object.assign({ type: 'pair', as: [k, k], use: [l[a], l[b]] }, paySet('pair', [k, k], [types[l[a]].fin, types[l[b]].fin], false, ctx))); }
 
+  const plum = st.rack.some(isPlum) || st.laid.some(s => s.tiles.some(isPlum));
   const laid = st.laid.map(s => Object.assign({}, s, paySet(s.type, s.as, s.tiles.map(t => t.fin || ''), s.grabbed, ctx)));
-  const grabbed = st.laid.some(s => s.grabbed) || st.rack.some(t => t.guest), room = 4 - laid.length, left = types.map(t => t.n), pick = [], held = st.rack.reduce((a, t) => a + worth(t.k), 0); let top = null, steps = 0;
+  const grabbed = st.laid.some(s => s.grabbed) || st.rack.some(t => t.guest), room = 4 - laid.length, left = types.map(t => t.n), pick = [], loose = k => (banned(k, ctx.dem) ? 0 : worth(k)), held = st.rack.reduce((a, t) => a + loose(t.k), 0); let top = null, steps = 0;
   function judge(sets, pair, special) {
     const all = laid.concat(sets), full = !!special || (all.length === 4 && !!pair); let p = 0, f = 1, coins = 0, runs = 0, honors = 0, china = 0, used = 0;
     for (const s of all) { p += s.p; f += s.f; coins += s.coins; china += s.china; if (s.type === 'run') runs++; else if (suit(s.as[0]) > 2 && !s.void) honors++; }
     if (pair) { p += pair.p; f += pair.f; coins += pair.coins; china += pair.china; } if (special) { p += special.p; f += special.f; coins += special.coins; china += special.china; }
-    const pats = !full ? [] : special ? special.pats : patterns(all, pair, grabbed, ctx), any = all.length > 0 || !!pair || !!special;
-    if (c.soup) { for (const s of sets) for (const i of s.use) used += worth(types[i].k); if (pair) for (const i of pair.use) used += worth(types[i].k); if (special) for (const t of special.tiles) used += worth(t.k); }
+    const pats = !full ? [] : special ? special.pats : patterns(all, pair, grabbed, ctx).concat(plum ? 'plum' : []), any = all.length > 0 || !!pair || !!special;
+    if (c.soup) { for (const s of sets) for (const i of s.use) used += loose(types[i].k); if (pair) for (const i of pair.use) used += loose(types[i].k); if (special) for (const t of special.tiles) used += loose(t.k); }
     let two = false; if (c.gostones) { let m = 0; for (const s of all.concat(pair ? [pair] : [])) for (const k of s.as) if (k < 27) m |= 1 << suit(k); if (special) for (const t of special.tiles) if (t.k < 27) m |= 1 << suit(t.k); two = m === 3 || m === 5 || m === 6; }
     const h = { full, pats, grabbed, finish: st.rack.some(t => t.guest && t.finish) || !!st.finish, runs, honors, swept: all.length > 1 && all.every(q => suit(q.as[0]) === suit(all[0].as[0]) && q.as.every(k => suit(k) === suit(q.as[0]))), china, two, match: c.bowls ? matching(all) : 0, rest: held - used, any }, w = payHand(h, p, f, ctx);
     const dead = !!ctx.dem.full && !full, total = dead ? 0 : Math.round(w.p * w.f), weight = all.length + (pair ? 0.5 : 0);
@@ -240,17 +246,17 @@ function complete(tiles, need, c) {
 /* Ways to take one of a guest's tiles with what is on the rack. n: how many copies the guest threw. */
 function grabs(st, t, n, ctx, runsToo) {
   if (st.laid.length >= 4) return []; const c = ctx.on, out = [], seen = new Set();
-  const free = st.rack, put = (type, as, use) => { const key = type + as.join() + use.map(x => x.k + (x.fin || '')).sort().join(); if (!seen.has(key)) { seen.add(key); out.push({ type, as, use }); } };
+  const wild = x => isPlum(x) || c.slate && x.k === WHITE, free = st.rack, put = (type, as, use) => { const key = type + as.join() + use.map(x => x.k + (x.fin || '')).sort().join(); if (!seen.has(key)) { seen.add(key); out.push({ type, as, use }); } };
   for (const k of acts(t, c)) {
     if (c.slate && t.k === WHITE && k !== WHITE) continue;
-    const same = free.filter(x => acts(x, c).includes(k)).sort((a, b) => (a.k === WHITE) - (b.k === WHITE));
+    const same = free.filter(x => acts(x, c).includes(k)).sort((a, b) => (a.k === WHITE || isPlum(a)) - (b.k === WHITE || isPlum(b)));
     if (n === 2) { if (same.length >= 2) put('four', [k, k, k, k], same.slice(0, 2)); if (same.length >= 1) put('three', [k, k, k], same.slice(0, 1)); }
     else { if (same.length >= 3) put('four', [k, k, k, k], same.slice(0, 3)); if (same.length >= 2) put('three', [k, k, k], same.slice(0, 2)); }
-    if (runsToo) for (const q of runShapes(c)) { const i = q.indexOf(k); if (i < 0) continue; const need = q.filter((_, j) => j !== i), a = free.find(x => acts(x, c).includes(need[0]) && !(c.slate && x.k === WHITE)) || free.find(x => acts(x, c).includes(need[0])), b = free.find(x => x !== a && acts(x, c).includes(need[1])); if (a && b) put('run', q, [a, b]); }
+    if (runsToo) for (const q of runShapes(c)) { const i = q.indexOf(k); if (i < 0) continue; const need = q.filter((_, j) => j !== i), a = free.find(x => acts(x, c).includes(need[0]) && !wild(x)) || free.find(x => acts(x, c).includes(need[0])), b = free.find(x => x !== a && acts(x, c).includes(need[1])); if (a && b) put('run', q, [a, b]); }
   }
   return out;
 }
 
-const Rules = { KINDS, HAND, SUITS, FULL, BASE, WHITE, ORPHANS, suit, rank, name, worth, patFan, best, explain, grabs, acts, complete };
+const Rules = { KINDS, HAND, SUITS, FULL, BASE, WHITE, ORPHANS, suit, rank, name, worth, patFan, best, explain, banned, grabs, acts, complete };
 root.Rules = Rules; if (typeof module !== 'undefined') module.exports = Rules;
 })(typeof window !== 'undefined' ? window : globalThis);

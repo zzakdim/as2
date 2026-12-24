@@ -214,7 +214,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .tbar { position: absolute; top: calc(6px + var(--st)); left: calc(8px + var(--sl)); right: calc(8px + var(--sr)); display: flex; align-items: center; gap: 8px; z-index: 5; pointer-events: none; }
 .tbar > * { pointer-events: auto; }
 .tbar .stepname { font-family: var(--display); font-weight: 600; font-size: 16px; opacity: .9; white-space: nowrap; }
-@media (max-width: 760px) { .tbar .stepname .sn { display: none; } }
+@media (max-width: 760px) { .tbar .stepname { line-height: 1.1; } .tbar .stepname .sn { display: block; font-size: 12px; opacity: .75; } .tbar .stepname .dot { display: none; } }
 .tbar .spacer { flex: 1; }
 .tbar .pill { background: rgba(0,0,0,.25); border-radius: 20px; padding: 5px 11px; font-weight: 800; font-size: 13px; }
 .player { position: absolute; display: flex; gap: 8px; align-items: center; z-index: 3; }
@@ -264,6 +264,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 
 .coach { position: absolute; left: calc(var(--vw) * 19 + var(--sl)); bottom: calc(var(--tw) * 1.34 + 36px + var(--sb)); z-index: 6; max-width: min(400px, calc(var(--vw) * 40));
   background: rgba(255,248,230,.97); color: var(--ink); border-radius: 16px; padding: 8px 14px; font-weight: 700; font-size: 14px; line-height: 1.5; box-shadow: 0 4px 14px rgba(0,0,0,.25); pointer-events: none; }
+.coach.raised { bottom: calc(var(--tw) * 1.34 + 36px + 64px + var(--sb)); }
 .coach .ct { display: inline-flex; gap: 2px; --tw: 18px; vertical-align: middle; margin: 0 2px; }
 .coach .ct .tile { box-shadow: 0 2px 0 var(--jade); }
 .acts { position: absolute; right: calc(14px + var(--sr)); bottom: calc(var(--tw) * 1.34 + 36px + var(--sb)); display: flex; gap: 8px; z-index: 7; align-items: flex-end; }
@@ -302,6 +303,8 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 @keyframes rise { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -115vh); } }
 .evbanner b { display: block; font-size: 14.5px; } .evbanner span { display: block; font-size: 12.5px; font-weight: 700; opacity: .95; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.confetti.under, .lanterns.under { z-index: 0; }
+.sheetbg > .sheet { position: relative; z-index: 1; }
 .confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2s cubic-bezier(.3,.6,.6,1) forwards; }
 @keyframes fall { to { transform: translate(var(--dx), calc(var(--vh) * 110)) rotate(var(--r)); } }
 .winhand .tile { animation: reveal .42s cubic-bezier(.3,1.4,.5,1) backwards; animation-delay: calc(var(--i, 0) * 55ms + 150ms); }
@@ -309,6 +312,35 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .winhand .tile.won { animation-name: reveal, glow; animation-duration: .42s, 1.2s; animation-iteration-count: 1, 2; }
 @keyframes glow { 50% { box-shadow: 0 0 0 5px var(--gold), 0 0 18px var(--gold); } }
 @media (prefers-reduced-motion: reduce) { .winhand .tile { animation: none; } }
+/* polish pass: motion that explains what changed */
+@keyframes fadeup { from { opacity: 0; transform: translateY(10px); } }
+@keyframes barfrom { from { width: var(--from, 0%); } }
+@keyframes sfloat { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); } 15% { opacity: 1; transform: translate(-50%, -4px) scale(1.1); } 70% { opacity: 1; transform: translate(-50%, -26px); } 100% { opacity: 0; transform: translate(-50%, -40px); } }
+#home.show .hkcard { animation: fadeup .4s ease-out backwards; }
+#home.show .hkcard:nth-child(2) { animation-delay: .07s; }
+#home.show .hkcard:nth-child(3) { animation-delay: .14s; }
+#home.show .hkcard .rbar i { animation: barfrom 1s cubic-bezier(.2,.8,.2,1) .35s backwards; }
+.rprog .rbar i { animation: barfrom 1s cubic-bezier(.2,.8,.2,1) .45s backwards; }
+.scores > span { animation: popin .35s cubic-bezier(.3,1.4,.5,1) backwards; }
+.scores > span:nth-child(2) { animation-delay: .08s; } .scores > span:nth-child(3) { animation-delay: .16s; } .scores > span:nth-child(4) { animation-delay: .24s; }
+.final .frank { animation: fadeup .35s ease-out backwards; animation-delay: calc(var(--i, 0) * 110ms + .2s); }
+.lrow { animation: fadeup .3s ease-out backwards; animation-delay: calc(min(var(--i, 0), 12) * 22ms); }
+.seat4.new .av { animation: popin .4s cubic-bezier(.3,1.4,.5,1); }
+.sfloat { position: fixed; z-index: 60; pointer-events: none; font-family: var(--display); font-weight: 700; font-size: 20px; text-shadow: 0 2px 6px rgba(0,0,0,.45); animation: sfloat 1.9s ease-out forwards; }
+.sfloat.up { color: #8fe3a0; } .sfloat.down { color: #ff9a8a; }
+.hand { transition: transform .25s ease; }
+#table.myturn .hand { transform: translateY(-5px); }
+.mine .who { position: relative; }
+/* a long name must never push your own tiles off the screen */
+.mine .meta { max-width: 92px; }
+.mine .pname > span[data-no-i18n] { display: inline-block; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+#myMelds:empty { display: none; }
+#myMelds .meld.flw { --tw: 21px; }
+.yturn { position: absolute; left: -2px; top: -22px; white-space: nowrap; font-size: 11px; font-weight: 800; color: var(--ink); background: var(--gold); border-radius: 999px; padding: 1px 7px; vertical-align: 2px; animation: popin .3s cubic-bezier(.3,1.4,.5,1); }
+body:has(#resultBg.show) .toast { bottom: auto; top: calc(12px + var(--st)); }
+#result .row2 { position: sticky; bottom: -12px; z-index: 2; background: linear-gradient(rgba(255,244,220,0), var(--cream) 35%); padding: 10px 0 6px; margin-bottom: -6px; }
+.fhint { margin-top: 5px; font-size: 12.5px; font-weight: 700; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { #home.show .hkcard, #home.show .hkcard .rbar i, .rprog .rbar i, .scores > span, .final .frank, .lrow, .seat4.new .av, .yturn { animation: none; } .sfloat { animation-duration: .01s; } #table.myturn .hand { transform: none; } }
 .winhand .tile.won { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade); }
 .fanlist { display: inline-grid; grid-template-columns: auto auto; gap: 2px 18px; text-align: left; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
 .fanlist .f { text-align: right; color: #8a6a1c; }
@@ -407,9 +439,9 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .rvh .tile.rv-best { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade); transform: translateY(-4px); }
 .rvh .tile.rv-claim { margin-left: 8px; box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade); }
 .hands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.hand1 { border-radius: 12px; padding: 6px 9px; background: rgba(29,36,51,.07); color: #8a8f9b; font-weight: 800; font-size: 13px; text-align: left; }
-.hand1 small { display: block; font-weight: 700; font-size: 11.5px; }
-.hand1.got { background: rgba(242,182,54,.25); color: var(--ink); }
+.hand1 { border-radius: 12px; padding: 5px 8px; background: rgba(255,255,255,.5); border: 1.5px dashed rgba(29,36,51,.22); color: #4a4f5b; font-weight: 800; font-size: 13px; text-align: left; }
+.hand1 small { display: block; font-weight: 700; font-size: 11.5px; color: #6a6f7b; }
+.hand1.got { background: rgba(242,182,54,.25); border: 1.5px solid rgba(242,182,54,.6); color: var(--ink); }
 .hand1.got small { color: #6a6f7b; }
 .stats { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 2px 10px; font-weight: 700; font-size: 14px; }
 .stats b { font-weight: 800; color: #6a6f7b; font-size: 12.5px; }
@@ -621,7 +653,7 @@ function tileEl(k, cls = '') {
   const d = document.createElement('div');
   d.className = 'tile ' + cls;
   d.dataset.k = k;
-  d.innerHTML = MJTiles.svg(k, Save.get().corners && Game.step < 5);
+  d.innerHTML = MJTiles.svg(k, Save.get().corners && (Game.step < 5 || !!Save.get().cornersHK));
   d.setAttribute('role', 'img');
   d.setAttribute('aria-label', MJ.tileName(k));
   return d;
@@ -760,7 +792,8 @@ function settingsSheet() {
     <div class="srow"><span>Language</span><select id="setLang" style="font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid #d9cfb4;background:#fffdf6;max-width:46%"><option value="auto" data-no-i18n>${MJI18N.t('Automatic')}</option>${Object.entries(MJI18N.LANGS).map(([c, n]) => `<option value="${c}" data-no-i18n ${sv.lang === c ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     ${tog('sound', 'Sound')}
     ${tog('hints', 'Tips', 'The coach, and a glowing tile to throw at the learning tables')}
-    ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile (not at Hong Kong)')}
+    ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile')}
+    ${tog('cornersHK', 'Numbers at Hong Kong too', 'Keep them on at the real game while you learn the characters and winds')}
     ${tog('bigTiles', 'Bigger tiles', 'Larger tiles and stronger colors at the table')}
     ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`) + '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>' : ''}
     <div class="srow" id="adPrivRow" hidden><span>Ad privacy choices</span><button class="ghost" id="adPriv" style="font-size:15px;padding:7px 14px">Change</button></div>
@@ -914,7 +947,7 @@ function leagueSheet() {
   const lg = MJMeta.leagueView(sv), ch = MJMeta.challengeFor(), chDone = MJMeta.challengeDone(sv);
   box.className = 'sheet set';
   const zone = (i) => (i < lg.up && !lg.top ? 'up' : lg.down && i >= lg.group - lg.down ? 'down' : '');
-  const rows = lg.board.map((x, i) => `<div class="lrow ${zone(i)} ${x.you ? 'you' : ''}"><span class="n">${i + 1}</span><span class="nm" data-no-i18n>${escapeHTML(x.you ? (x.name === 'You' ? MJI18N.t('You') : x.name) : x.name)}</span><span class="p">${x.pts}</span></div>`).join('');
+  const rows = lg.board.map((x, i) => `<div class="lrow ${zone(i)} ${x.you ? 'you' : ''}" style="--i:${i}"><span class="n">${i + 1}</span><span class="nm" data-no-i18n>${escapeHTML(x.you ? (x.name === 'You' ? MJI18N.t('You') : x.name) : x.name)}</span><span class="p">${x.pts}</span></div>`).join('');
   const line = lg.top ? (lg.place === 1 ? 'You lead the top league!' : `Finish first to be this week's champion.`)
     : lg.place <= lg.up ? `You're in the top ${lg.up}: you move up to ${MJMeta.TIERS[lg.tierNo + 1].name} on Monday.`
     : `${lg.toUp} more point${lg.toUp > 1 ? 's' : ''} to reach the top ${lg.up} and move up.`;
@@ -976,16 +1009,10 @@ function shopSheet() {
     if (L.event && !open) return '';
     return `<button class="look ${sv.look === L.id || (!sv.look && L.id === 'jade') ? 'cur' : ''} ${open ? '' : 'lockd'}" data-look="${L.id}" style="background:linear-gradient(160deg, ${L.felt[0]}, ${L.felt[1]})"><span class="bk" style="background:${L.back[0]}"></span><span class="bk" style="background:${L.back[0]}"></span><br>${L.name}<small>${open ? (sv.look === L.id ? 'In use' : L.event ? '🧧 New Year' : 'Tap to use') : '🔒 ' + L.need + ' wins'}</small></button>`;
   }).join('');
-  const sec = (key) => {
-    const S = SHOP_SOON[key];
-    return `<h3>${S.h}</h3><div class="items">${S.items.map(([id, name, own, icon]) => {
-      const pv = key === 'skins' ? `<span class="skin-${id}" style="display:flex;gap:3px">${[4, 31].map((k) => tileEl(k).outerHTML).join('')}</span>` : icon;
-      return `<button class="item ${own ? 'cur' : 'soon'}" data-soon="${own ? '' : name}"><div class="pv">${pv}</div>${name}<small>${own ? 'In use' : 'Coming soon'}</small></button>`;
-    }).join('')}</div>`;
-  };
-  box.innerHTML = `<h2>Shop</h2><p class="note">Table looks open as you win. The rest are on the way.</p>
+
+  // tile skins, win effects and calls stay hidden until they can be bought (no "coming soon" in a store build)
+  box.innerHTML = `<h2>Shop</h2><p class="note">Table looks open as you win.</p>
     <h3>Table looks · ${tw} win${tw === 1 ? '' : 's'}</h3><div class="looks">${looks}</div>
-    ${sec('skins')}${sec('wins')}${sec('calls')}
     <div class="row2" style="margin-top:14px"><button class="big" id="shopDone">Done</button></div>`;
   $('resultBg').classList.add('show');
   for (const b of box.querySelectorAll('[data-look]')) b.addEventListener('click', () => {
@@ -1017,7 +1044,7 @@ function renderLadder() {
     const done = !locked && i < LAST && wins >= WINS_TO_UNLOCK;
     const b = document.createElement('button');
     b.className = 'step' + (locked ? ' locked' : done ? ' done' : '') + (i === up && !locked ? ' next' : '');
-    const tag = locked ? `Win Table ${tableNo(i - 1)} first` : i === LAST ? (wins ? `${wins} win${wins > 1 ? 's' : ''}` : 'The real game') : done ? `Won ${wins}×` : 'Up next';
+    const tag = locked ? `Win Table ${tableNo(i - 1)} first` : i === LAST ? (wins ? `${wins} win${wins > 1 ? 's' : ''}` : 'The real game') : done ? `${wins} win${wins > 1 ? 's' : ''}` : 'Up next';
     b.innerHTML = `<div class="badge">${locked ? '🔒' : tableNo(i)}</div><h3>${st.name}</h3><p>${TAGS[i]}</p><div class="eg"></div><div class="tag">${tag}</div>`;
     const eg = b.querySelector('.eg');
     MENU_EG[i].forEach((g, gi) => { if (gi) { const s = document.createElement('span'); s.className = 'gap'; eg.appendChild(s); } g.forEach((k) => eg.appendChild(tileEl(k))); });
@@ -1047,10 +1074,10 @@ const LESSONS = [
   { h: 'A set is three the same', p: 'Three of the same tile make a <b>set</b>. Tap three tiles that make a set.', task: 'set', tiles: [D(2), BM(4), D(8), BM(4), D(2), BM(4)] },
   { h: 'Three in a row is a set too', p: 'Three numbers in a row <b>of one suit</b>, like 3-4-5 Dots, also make a set. We call it a <b>run</b>. Tap three tiles that make a run.', task: 'run', tiles: [BM(7), D(4), BM(5), D(9), BM(6), D(5)] },
   { h: 'A pair is two the same', p: 'Two of the same tile make a <b>pair</b>. Tap a pair.', task: 'pair', tiles: [BM(3), D(6), BM(8), D(6), D(1)] },
-  { h: 'Two sets and a pair wins', p: 'At Table 1 your hand is 8 tiles. Make <b>two sets and a pair</b> and you win. Real mahjong is the same idea with a bigger hand, and we\'ll get there one table at a time.',
+  { h: 'Two sets and a pair wins', p: 'At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we\'ll get there one table at a time.',
     vis: () => `<div class="trow">${grp([D(3), D(4), D(5)])}${grp([BM(2), BM(2), BM(2)])}${grp([BM(6), BM(6)])}</div><div style="font-weight:800">set + set + pair = Mahjong!</div>` },
-  { h: 'Your turn: draw one, throw one', p: 'Each turn you draw a tile, then throw one away so you\'re back to the same number. You just drew <b>9 Dots</b>. Now <b>6 Bamboo</b> and <b>9 Dots</b> are both loners. Either is fine to throw: tap one twice.', task: 'throw', tiles: [D(3), D(4), D(5), BM(2), BM(2), BM(2), BM(6), D(9)], answers: [BM(6), D(9)] },
-  { h: 'Then wait for your tile', p: () => `Next turn you draw another <b>${MJ.tileName(Intro.kept)}</b>. Now you have two sets and a pair. Tap <b>Mahjong!</b>`, task: 'win', tiles: () => [D(3), D(4), D(5), BM(2), BM(2), BM(2), Intro.kept, Intro.kept] },
+  { h: 'Your turn: draw one, throw one', p: 'Each turn you draw a tile, then throw one away so you\'re back to the same number. You just drew <b>9 Dots</b>. Now <b>6 Bamboo</b> and <b>9 Dots</b> are both loners. Either is fine to throw: tap one twice.', task: 'throw', tiles: [D(3), D(4), D(5), BM(2), BM(2), BM(2), BM(6), D(9)], answers: [BM(6), D(9)], drawn: true },
+  { h: 'Then wait for your tile', p: () => `Next turn you draw another <b>${MJ.tileName(Intro.kept)}</b>. Now you have two sets and a pair. Tap <b>Mahjong!</b>`, task: 'win', tiles: () => [D(3), D(4), D(5), BM(2), BM(2), BM(2), Intro.kept, Intro.kept], drawn: true },
   { h: 'You know enough to play', p: 'At Table 1 you\'ll sit with three other players. The coach makes a good tile to throw glow. Win a round to open Table 2, which adds one new idea.',
     vis: () => `<div class="trow">${grp([D(3), D(4), D(5)])}${grp([BM(2), BM(2), BM(2)])}${grp([BM(6), BM(6)])}</div>` },
 ];
@@ -1068,7 +1095,8 @@ const Intro = {
     const last = this.i === LESSONS.length - 1;
     let vis = L.vis ? L.vis() : '';
     const tiles = typeof L.tiles === 'function' ? L.tiles() : L.tiles;
-    if (L.task) vis = `<div class="trow pick" id="pick">${tiles.map((k, j) => tileEl(k).outerHTML.replace('class="tile', `data-j="${j}" class="tile`)).join('')}</div>`;
+    // a just-drawn tile sits a little apart, as it does at the table
+    if (L.task) vis = `<div class="trow pick" id="pick">${tiles.map((k, j) => tileEl(k).outerHTML.replace('class="tile', `data-j="${j}"${L.drawn && j === tiles.length - 1 ? ' style="margin-left:14px"' : ''} class="tile`)).join('')}</div>`;
     if (L.task === 'win') vis += `<button class="act win" id="introWin" style="margin-top:12px">Mahjong!</button>`;
     $('lesson').innerHTML = `<h2>${L.h}</h2><p>${typeof L.p === 'function' ? L.p() : L.p}</p><div class="vis" style="${L.small ? '--tw:34px' : ''}">${vis}</div><div class="say" id="say"></div>`;
     $('introBack').style.visibility = this.i ? 'visible' : 'hidden';
@@ -1237,19 +1265,19 @@ function drawSeats(players, friendly) {
     const pl = players[i];
     const d = document.createElement('div'); d.className = 'seat4' + (pl ? ' in' : '');
     d.innerHTML = '<div class="av"></div><div class="nm">&nbsp;</div>';
-    if (pl) { d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; d.querySelector('.nm').dataset.noI18n = ''; }
+    if (pl) { const seen = drawSeats.seen || (drawSeats.seen = new Set()); if (!seen.has(pl.name)) { d.classList.add('new'); seen.add(pl.name); } d.querySelector('.av').style.background = pl.color; d.querySelector('.av').textContent = pl.name[0]; d.querySelector('.nm').textContent = pl.name; d.querySelector('.nm').dataset.noI18n = ''; }
     else if (friendly) d.querySelector('.nm').textContent = 'open seat';
     box.appendChild(d);
   }
 }
 function enterOnline(step, target, friendly) {
-  Game.step = step; Game.daily = null;
+  Game.step = step; Game.daily = null; Game.lastScores = null; drawSeats.seen = new Set();
   show('finding');
   $('findingTitle').textContent = friendly ? 'Friend table' : 'Finding a table…';
   $('friendBox').hidden = !friendly;
   $('friendLeave').hidden = !friendly;
   $('friendStart').hidden = true;
-  $('stepName').innerHTML = 'Table ' + tableNo(step) + '<span class="sn"> · ' + MJ.STEPS[step].name + '</span>';
+  $('stepName').innerHTML = 'Table ' + tableNo(step) + '<span class="sn"><i class="dot"> · </i>' + MJ.STEPS[step].name + '</span>';
   drawSeats([], friendly);
   if (Game.transport) Game.transport.stop();
   Game.sel = null;
@@ -1289,7 +1317,8 @@ const FRIEND_OPTS = [
 ];
 function friendOpts(o, host) {
   const box = $('friendOpts');
-  box.innerHTML = FRIEND_OPTS.map(([k, , label]) => `<button data-k="${k}"${host ? '' : ' disabled'}>${label(o[k])}</button>`).join('');
+  box.innerHTML = FRIEND_OPTS.map(([k, , label]) => `<button data-k="${k}"${host ? '' : ' disabled'}>${label(o[k])}</button>`).join('')
+    + `<div class="fhint" style="flex-basis:100%">${host ? 'Tap an option to change it.' : 'The host picks these.'}</div>`;
   if (!host) return;
   box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     const [k, vals] = FRIEND_OPTS.find((x) => x[0] === b.dataset.k);
@@ -1478,11 +1507,12 @@ const Emote = {
 
 function startTable(step, seats, opt = {}) {
   if (Game.transport) Game.transport.stop();
+  Game.lastScores = null;
   Game.sel = null;
   Game.daily = opt.daily || null;
   Game.transport = localTransport(step, seats, opt);
   $('emoteBtn').hidden = false; $('emotes').hidden = true;
-  $('stepName').innerHTML = opt.daily ? `Daily Deal <span class="sn">#${Daily.no()}</span>` : 'Table ' + tableNo(step) + '<span class="sn"> · ' + MJ.STEPS[step].name + '</span>';
+  $('stepName').innerHTML = opt.daily ? `Daily Deal <span class="sn">#${Daily.no()}</span>` : 'Table ' + tableNo(step) + '<span class="sn"><i class="dot"> · </i>' + MJ.STEPS[step].name + '</span>';
   show('table');
   Review.reset();
   Game.transport.start(onView);
@@ -1590,6 +1620,23 @@ function callout(p, text) {
   if (text === 'Mahjong!') { Sound.chime(); MJNative.haptic('HEAVY'); } else Sound.clack(0.7);
 }
 
+// After a round, each player's gain or loss rises from their avatar, so the payout reads at a glance.
+function scoreFloats(v) {
+  const now = v.players.map((x) => x.score), was = Game.lastScores;
+  Game.lastScores = now;
+  if (!was || now.every((x) => x === 0)) return; // first view, or a fresh match
+  now.forEach((sc, p) => {
+    const d = sc - was[p]; if (!d) return;
+    const av = $(posOf(v, p)) && $(posOf(v, p)).querySelector('.avatar'); if (!av) return;
+    const r = unzoom(av.getBoundingClientRect());
+    const f = document.createElement('div'); f.className = 'sfloat ' + (d > 0 ? 'up' : 'down');
+    f.textContent = (d > 0 ? '+' : '−') + Math.abs(d); f.dataset.noI18n = '';
+    f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top - 16) + 'px';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 2000);
+  });
+}
+
 function playerHTML(v, p, el, side) {
   const pl = v.players[p];
   el.innerHTML = '';
@@ -1598,7 +1645,8 @@ function playerHTML(v, p, el, side) {
   av.className = 'avatar av'; av.style.background = pl.color; av.textContent = pl.name[0]; av.dataset.noI18n = '';
   av.innerHTML += `<span class="wind ${pl.wind === 0 ? 'east' : ''}">${'ESWN'[pl.wind]}</span>`;
   const meta = document.createElement('div'); meta.className = 'meta';
-  const thinking = v.phase === 'turn' && v.turn === p && p !== v.you ? '<span class="thinking"><i></i><i></i><i></i></span>' : '';
+  const thinking = v.phase === 'turn' && v.turn === p && p !== v.you ? '<span class="thinking"><i></i><i></i><i></i></span>'
+    : p === v.you && myTurnToDiscard(v) ? '<span class="yturn">Your turn</span>' : '';
   const ricon = v.step === LAST ? `<span class="ricon" aria-hidden="true">${p === v.you ? MJMeta.rankOf(Save.get().rp).icon : botRankIcon(pl.name)}</span>` : '';
   meta.innerHTML = `<span class="pname">${ricon}<span data-no-i18n>${escapeHTML(p === v.you && pl.name === 'You' ? MJI18N.t('You') : pl.name)}</span>${thinking}</span><span class="pscore">${pl.score >= 0 ? '' : '−'}${Math.abs(pl.score)} pts</span>`;
   const who = document.createElement('div'); who.className = 'who'; who.style.display = 'flex'; who.style.gap = '8px'; who.style.alignItems = 'center';
@@ -1623,6 +1671,8 @@ function render() {
   if (Game.view) MJI18N.setNames(Game.view.players.map((x) => x.name).filter((n) => n !== 'You'));
   const v = Game.view; if (!v) return;
   for (let p = 0; p < 4; p++) playerHTML(v, p, $(posOf(v, p)), posOf(v, p));
+  $('table').classList.toggle('myturn', myTurnToDiscard(v));
+  scoreFloats(v);
   // ponds
   for (let p = 0; p < 4; p++) {
     const box = $('d' + ((p - v.you + 4) % 4)); box.innerHTML = '';
@@ -1638,7 +1688,7 @@ function render() {
   // my melds
   const mm = $('myMelds'); mm.innerHTML = '';
   v.melds[v.you].forEach((m) => mm.appendChild(meldEl(m)));
-  if (v.flowers[v.you].length) { const f = document.createElement('div'); f.className = 'meld'; v.flowers[v.you].forEach((k) => f.appendChild(tileEl(k))); mm.appendChild(f); }
+  if (v.flowers[v.you].length) { const f = document.createElement('div'); f.className = 'meld flw'; v.flowers[v.you].forEach((k) => f.appendChild(tileEl(k))); mm.appendChild(f); }
   renderHand(v);
   renderActions(v);
   renderCoach(v);
@@ -1661,10 +1711,12 @@ function fitPonds() {
 }
 
 function sizeTiles(v) {
-  const meldTiles = v.melds[v.you].reduce((a, m) => a + (m.type === 'kong' ? 4 : 3), 0) + v.flowers[v.you].length;
-  const avail = W() - 90 - meldTiles * 31 - v.melds[v.you].length * 6 - 40;
+  const meldTiles = v.melds[v.you].reduce((a, m) => a + (m.type === 'kong' ? 4 : 3), 0) + v.flowers[v.you].length * 0.7;
+  // what the avatar and name really take (long names, rank icon), not a guess
+  const me = $('p0') ? $('p0').offsetWidth : 90;
+  const avail = W() - Math.max(90, me) - 12 - meldTiles * 33 - v.melds[v.you].length * 8 - 40;
   const big = !!Save.get().bigTiles;
-  const tw = Math.max(30, Math.min(big ? 74 : 62, Math.floor(avail / (v.hand.length + 0.6) - (big ? 2 : 3)), Math.floor(H() * (big ? 0.2 : 0.17))));
+  const tw = Math.max(W() < 700 ? 27 : 30, Math.min(big ? 74 : 62, Math.floor(avail / (v.hand.length + 0.6) - (big ? 2 : 3)), Math.floor(H() * (big ? 0.2 : 0.17))));
   document.documentElement.style.setProperty('--tw', tw + 'px');
 }
 
@@ -1679,7 +1731,7 @@ function renderHand(v) {
   const ordered = hand.map((k) => ({ k, drawn: false })).concat(drawnK != null ? [{ k: drawnK, drawn: true }] : []);
   const canDiscard = myTurnToDiscard(v);
   box.classList.toggle('wait', !canDiscard);
-  const tip = canDiscard && Save.get().hints && Game.step < LAST ? bestDiscard(v) : null; // every learning table; Hong Kong is the real game
+  const tip = canDiscard && !v.options.some((o) => o.type === 'win') && Save.get().hints && Game.step < LAST ? bestDiscard(v) : null; // every learning table; Hong Kong is the real game
   let tipShown = false;
   ordered.forEach((t, i) => {
     const el = tileEl(t.k, (t.drawn ? 'drawn ' : '') + (Game.sel === i ? 'sel ' : ''));
@@ -1692,6 +1744,20 @@ function renderHand(v) {
     el.addEventListener('click', () => onTileTap(i, t.k));
     box.appendChild(el);
   });
+  fitHand();
+}
+// Last check after layout: if the row still runs past the screen edge (many flowers, a long name,
+// a small phone), shrink the tiles just enough that the drawn tile stays tappable.
+function fitHand() {
+  for (let pass = 0; pass < 3; pass++) {
+    const last = $('hand').lastElementChild; if (!last) return;
+    const r = unzoom(last.getBoundingClientRect()), right = r.left + r.width, lim = W() - 8;
+    if (!(right > lim)) return;
+    const tw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tw')) || 30;
+    const next = Math.max(22, Math.floor(tw - (right - lim) / ($('hand').children.length + 0.6)) - 1);
+    if (!(next < tw)) return;
+    document.documentElement.style.setProperty('--tw', next + 'px');
+  }
 }
 
 function onTileTap(i, k) {
@@ -1734,7 +1800,31 @@ function renderCoach(v) {
   const c = $('coach');
   const msg = coachText(v);
   c.hidden = !msg;
+  // claim and win buttons sit at the same height: lift the tip above them so neither covers the other
+  c.classList.toggle('raised', v.options.some((o) => o.type !== 'discard'));
   if (msg) c.innerHTML = msg;
+  dodgePond(c);
+}
+// keep the tip off your own discards: narrow it to the space left of them, or else sit it above them
+function dodgePond(c) {
+  c.style.maxWidth = ''; c.style.bottom = ''; c.style.left = '';
+  if (c.hidden) return;
+  const ts = document.querySelectorAll('#d0 .tile'); if (!ts.length) return;
+  let L = Infinity, T = Infinity, R = -Infinity, B = -Infinity;
+  for (const t of ts) { const q = unzoom(t.getBoundingClientRect()); L = Math.min(L, q.left); T = Math.min(T, q.top); R = Math.max(R, q.left + q.width); B = Math.max(B, q.top + q.height); }
+  const hit = (r) => !(r.left + r.width < L || r.left > R || r.top + r.height < T || r.top > B);
+  const cr = unzoom(c.getBoundingClientRect());
+  if (!hit(cr)) return;
+  // first in place, then slid to the left edge
+  for (const edge of [false, true]) {
+    if (edge) c.style.left = 'calc(var(--sl) + 10px)';
+    const w = Math.floor(L - unzoom(c.getBoundingClientRect()).left - 12);
+    if (w < 150) continue;
+    c.style.maxWidth = w + 'px';
+    if (!hit(unzoom(c.getBoundingClientRect()))) return;
+  }
+  c.style.maxWidth = ''; c.style.left = '';
+  c.style.bottom = (parseFloat(getComputedStyle(c).bottom) + cr.top + cr.height - T + 8) + 'px';
 }
 function waitsFor(v) {
   const cfg = MJ.STEPS[v.step];
@@ -1806,6 +1896,8 @@ function liveStreak(sv) {
   const now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
   return sv.winDay === dayKey(now) || sv.winDay === dayKey(y) ? sv.streak || 0 : 0;
 }
+// fan names said from the winner's side, for when someone else won
+const THEIR_FAN = { 'Your Flower': 'Own Flower', 'Your Seat Wind': 'Seat Wind' };
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('fast')) return;
   const colors = ['#f2b636', '#e2674f', '#5b8fd9', '#6aa86b', '#fff4dc', '#c9607e'];
@@ -1820,7 +1912,9 @@ function confetti() {
     c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
     box.appendChild(c);
   }
-  document.body.appendChild(box);
+  // over a sheet, fall behind the card so the buttons stay clear
+  const bg = document.querySelector('.sheetbg.show');
+  if (bg) { box.classList.add('under'); bg.prepend(box); } else document.body.appendChild(box);
   setTimeout(() => box.remove(), 3600);
 }
 // The New Year win screen: lanterns and gold coins float up instead of confetti.
@@ -1836,7 +1930,8 @@ function lanterns() {
     c.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
     box.appendChild(c);
   }
-  document.body.appendChild(box);
+  const bg = document.querySelector('.sheetbg.show');
+  if (bg) { box.classList.add('under'); bg.prepend(box); } else document.body.appendChild(box);
   setTimeout(() => box.remove(), 5200);
 }
 // ---------- hand review: the 2 or 3 moments that mattered this round ----------
@@ -2090,6 +2185,7 @@ function dailySheet() {
 }
 
 function showResult(v) {
+  let gotHands = [], party = null;
   if (v.phase !== 'over') return;
   Emote.afterRound(v);
   const r = v.result;
@@ -2108,8 +2204,8 @@ function showResult(v) {
     if (r.fan) sv.bestFan = Math.max(sv.bestFan || 0, Math.min(13, r.fan));
     streakUp = bumpStreak(sv);
     MJNative.askForRating(sv, totalWins(sv));
-    if (MJ.STEPS[step].scoring) { const got = collectHands(sv, r.items); if (got.length) setTimeout(() => toast(`New hand collected: ${got.join(', ')}! See them all on the Hong Kong screen.`), 1200); }
-    if (MJMeta.activeEvent(Date.now(), sv)) lanterns(); else confetti();
+    if (MJ.STEPS[step].scoring) gotHands = collectHands(sv, r.items);
+    party = MJMeta.activeEvent(Date.now(), sv) ? lanterns : confetti;
     const nl = lookUnlockedBy(totalWins(sv) - 1, totalWins(sv));
     if (nl) toast(`New table look unlocked: ${nl.name}. Try it in the Shop.`);
     if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; Stats.track('table_open', { table: tableNo(step + 1) }); prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; opened = step + 1; }
@@ -2130,11 +2226,13 @@ function showResult(v) {
     html += `<h2>${r.winner === v.you ? 'You won! 🎉' : name + ' won'}</h2>`;
     html += `<p class="sub">${r.selfDraw ? (r.winner === v.you ? 'You drew the winning tile yourself' : 'Drew the winning tile themselves') : (r.from === v.you ? 'Won on your discard' : (r.winner === v.you ? 'You won' : 'Won') + ' on ' + escapeHTML(v.players[r.from].name) + "'s discard")}</p>`;
     html += '<div class="winhand" id="winhand"></div>';
-    if (r.items && r.items.length) html += '<div class="fanlist">' + r.items.map((x) => `<span>${escapeHTML(x[0])}</span><span class="f">${x[1]} fan</span>`).join('') + `<span><b>Total</b></span><span class="f"><b>${r.fan} fan</b></span></div>`;
+    if (r.items && r.items.length) html += '<div class="fanlist">' + r.items.map((x) => `<span>${escapeHTML(won ? x[0] : (THEIR_FAN[x[0]] || x[0]))}</span><span class="f">${x[1]} fan</span>`).join('') + `<span><b>Total</b></span><span class="f"><b>${r.fan} fan</b></span></div>`;
   }
   html += '<div class="scores">' + v.players.map((pl, i) => { const d = r.pay ? r.pay[i] : 0; return `<span>${escapeHTML(i === v.you ? 'You' : pl.name)} <span class="d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + -d : '±0'}</span></span>`; }).join('') + '</div>';
   const rk = MJMeta.rankOf(sv.rp);
-  html += `<div class="rprog"><span>+${meta.pts} point${meta.pts === 1 ? '' : 's'}</span><span class="rbar"><i style="width:${Math.round(rk.progress * 100)}%"></i></span><span>${rk.icon} ${rk.title}</span></div>`;
+  const rkWas = MJMeta.rankOf(Math.max(0, sv.rp - meta.pts));
+  const fromPct = rkWas.title === rk.title ? Math.round(rkWas.progress * 100) : 0;
+  html += `<div class="rprog"><span>+${meta.pts} point${meta.pts === 1 ? '' : 's'}</span><span class="rbar"><i style="--from:${fromPct}%;width:${Math.round(rk.progress * 100)}%"></i></span><span>${rk.icon} ${rk.title}</span></div>`;
   if (meta.rankUp) html += `<div class="prog">⬆️ New rank: <b>${meta.rankUp.icon} ${meta.rankUp.title}</b>!</div>`;
   if (meta.challenge) html += `<div class="prog">🗓️ Weekly challenge done: ${meta.challenge.goal}!</div>`;
   if (meta.envelopes) html += `<div class="prog">🧧 +${meta.envelopes} red envelope${meta.envelopes > 1 ? 's' : ''} (${meta.envTotal} of ${MJMeta.ENVELOPE_GOAL})</div>`;
@@ -2142,6 +2240,7 @@ function showResult(v) {
   if (Game.daily && meta.event) html += `<div class="prog">🏮 Fortune Deal: double points today.</div>`;
   if (streakUp && sv.streak >= 2) html += `<div class="prog">🔥 ${sv.streak}-day win streak! Win a round tomorrow to keep it going.</div>`;
   if (prog) html += `<div class="prog">${prog}</div>`;
+  if (gotHands.length) html += `<div class="prog">📖 New hand collected: ${handList(gotHands.map((n) => [n]))}</div>`;
   Review.end(v);
   const nrev = Review.top().length;
   html += `<button class="revbtn" id="resReview">🔍 Hand review${nrev ? ` · ${nrev} moment${nrev > 1 ? 's' : ''}` : ''}</button>`;
@@ -2150,8 +2249,8 @@ function showResult(v) {
   const final = v.match && v.match.over;
   if (final) {
     const order = [0, 1, 2, 3].sort((a, b) => v.players[b].score - v.players[a].score || a - b);
-    const top = v.players[order[0]].score;
-    html += `<div class="final"><h3>🏁 Final scores after ${v.match.of} rounds</h3>` + order.map((i, n) => `<div class="frank${i === v.you ? ' you' : ''}"><span>${v.players[i].score === top ? '👑' : n + 1}</span>${i === v.you ? '<span>You</span>' : `<span data-no-i18n>${escapeHTML(v.players[i].name)}</span>`}<b>${v.players[i].score}</b></div>`).join('') + '</div>';
+    const top = v.players[order[0]].score, allTied = v.players.every((x) => x.score === top);
+    html += `<div class="final"><h3>🏁 Final scores after ${v.match.of} rounds</h3>${allTied ? '<p class="sub">Everyone tied. Rematch to settle it!</p>' : ''}` + order.map((i, n) => `<div class="frank${i === v.you ? ' you' : ''}" style="--i:${n}"><span>${!allTied && v.players[i].score === top ? '👑' : n + 1}</span>${i === v.you ? '<span>You</span>' : `<span data-no-i18n>${escapeHTML(v.players[i].name)}</span>`}<b>${v.players[i].score}</b></div>`).join('') + '</div>';
   }
   html += final ? `<div class="row2"><button class="ghost" id="resLeave">Leave table</button><button class="big" id="resRematch">Rematch</button></div>`
     : drec ? `<div class="row2"><button class="ghost" id="resLeave">Done</button><button class="big" id="resShare">Share</button></div>`
@@ -2181,6 +2280,7 @@ function showResult(v) {
   };
   wire();
   $('resultBg').classList.add('show');
+  if (party) party();
 }
 function leaveTable() {
   Game.daily = null;
@@ -2349,7 +2449,19 @@ $('hkDaily').addEventListener('click', dailySheet);
 $('hkDrills').addEventListener('click', () => Drills.open());
 $('drBack').addEventListener('click', () => goMenu());
 $('drNext').addEventListener('click', () => Drills.next());
-$('tableBack').addEventListener('click', leaveTable);
+// mid-round, ask before leaving: a misclick shouldn't throw away a hand
+$('tableBack').addEventListener('click', () => {
+  const v = Game.view;
+  if (!v || v.phase === 'over' || Q.has('fast')) return leaveTable();
+  const box = $('result');
+  box.className = 'sheet';
+  box.innerHTML = `<h2>Leave the table?</h2><p class="sub">This round won't count.</p>
+    <div class="row2"><button class="ghost" id="lvGo">Leave</button><button class="big" id="lvStay">Keep playing</button></div>`;
+  const close = () => $('resultBg').classList.remove('show');
+  $('lvStay').addEventListener('click', close);
+  $('lvGo').addEventListener('click', () => { close(); leaveTable(); });
+  $('resultBg').classList.add('show');
+});
 $('emoteBtn').addEventListener('click', () => { const e = $('emotes'); if (!e.hidden) { e.hidden = true; return; } e.innerHTML = EMOTES.map((t) => `<button>${t}</button>`).join(''); e.hidden = false; });
 $('emotes').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) Emote.mine(EMOTES[[...$('emotes').children].indexOf(b)]); });
 $('rulesBtn').addEventListener('click', rulesSheet);

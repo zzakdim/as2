@@ -1,7 +1,7 @@
 # Age of Crab: getting it on the App Store
 
 The game is the web app in `game/`, wrapped for iPhone with Capacitor (`ios/`). It ships with the same kit as our other
-games (`../shipping-kit/README.md`). **Never built on a Mac yet**, and nothing exists in App Store Connect or AdMob.
+games (`../shipping-kit/README.md`). Build 1.0 (1) is on TestFlight and the App Store Connect entry exists (2026-12-23).
 
 ## Ready in the repo
 
@@ -12,6 +12,8 @@ games (`../shipping-kit/README.md`). **Never built on a Mac yet**, and nothing e
 | Settings, ads, Remove Ads $4.99, second copy of saves, share sheet, haptics, rating prompt | `app/app.js` |
 | Tests of all that with stand-in plugins | `npm run test:app` (needs playwright) |
 | Settings for shipping, privacy manifest, the purchase | `ship.config.json`, `store/iap/` |
+| Store text (English), categories, App Review notes (the recording is still to do) | `fastlane/metadata/` |
+| 6 screenshots, iPhone 6.9" portrait 1320x2868 | `store/screenshots/en-US/` (`npm run build && node scripts/store-shots.mjs` remakes them) |
 
 Ads: none until five matches are finished (a Tide Run counts as two), then at most one for every two matches and every four
 minutes, only when leaving a result screen. Non-personalized, no tracking prompt. A neutral age question comes before the first ad.
@@ -24,12 +26,12 @@ minutes, only when leaving a result screen. Non-personalized, no tracking prompt
 ## Needs Lin
 
 1. **The name**: a trademark check (notes below) before anything goes to the store.
-2. App Store Connect: create the app (`com.bonepile.ageofcrab`), put its Apple ID in `ship.config.json` as `ascAppId`, then `npm run iaps`.
-3. AdMob: an iOS app and one interstitial unit. App ID in `ship.config.json` as `ios.admobAppId`; unit in `fastlane/.env` as
-   `ADMOB_INTERSTITIAL_UNIT`. Until then builds use Google's test ad.
+2. App Store Connect: the app and Remove Ads exist; Remove Ads is $4.99.
+3. AdMob: done 2026-12-24, app `ca-app-pub-6694593592282571~6262662455`. Every build needs this line in `fastlane/.env`:
+   `ADMOB_INTERSTITIAL_UNIT=ca-app-pub-6694593592282571/8520150978`. Without it, builds use Google's test ad.
 4. Castles in bottles between players: `npm run db:init` and a redeploy of `game-stats` (`../analytics`). Until then a player
    meets their own earlier castles and friends' bottles.
-5. Privacy and support pages at zzakdim.github.io/ageofcrab/ (Settings links to them), store text and screenshots.
+5. Privacy and support pages at zzakdim.github.io/ageofcrab/ (Settings links to them): live.
 6. App Privacy: AdMob's answers, our statistics (Product Interaction and Device ID, analytics, not linked), and Gameplay Content
    for the bottles (app functionality, not linked).
 7. Every line of `../shipping-kit/SUBMISSION_CHECKLIST.md`, then Lin's yes.
@@ -43,4 +45,5 @@ minutes, only when leaving a result screen. Non-personalized, no tracking prompt
   its screenshots and confused reviews. So: never "AoC" next to "AoE", no Age of Empires words in keywords, no look-alike logo.
 - **"Age of War"** has a 2022 application for game software (owner not shown). Closest in kind of game, so never mention it in a listing.
 - **Crab names in use for games:** King of Crabs, Crab War, Crab Champions, Crab God, Crab Castles. Avoid those words in a subtitle.
-- **Still open:** a search of the USPTO and EU registers themselves by exact and similar names. The sites used here are copies and can lag.
+- **Searched 2026-12-23:** TMview, the EU office's shared database (EU, US, UK, Canada, Japan and more), finds no mark containing "age of crab".
+  It is a search tool, not the registers themselves, and this is not legal advice.

@@ -1,4 +1,5 @@
-/* Bots that play Night Tiles, for balance. 'casual' keeps obvious pairs and neighbours and buys what it sees;
+/* Bots that play Plum on the Roof, for balance. 'casual' keeps obvious pairs and neighbours and buys what it sees;
+   'eye' is a person without hints: it buys like sharp, but misjudges some loose tiles and overlooks some throws.
    'sharp' also leans into one suit, calls Ready when the odds are good, and picks charms by replaying its recent hands with each one. */
 'use strict';
 const D = require('../game/data.js'), R = require('../game/rules.js'), Run = require('../game/run.js');
@@ -13,6 +14,8 @@ const PLANS = {
   ready:  { style: 'ready',  start: ['stick', 'umbrella'],  love: ['mask', 'stick', 'umbrella', 'kettle', 'gong', 'empty', 'moon'], pats: ['runs', 'quiet'] },
   pairs:  { style: 'pairs',  start: ['thimble', 'thread'],  love: ['thimble', 'thread', 'kettle', 'warm', 'sleeves', 'slate', 'cap'], pats: ['pairs'] }
 };
+/* slips for 'eye', from their own seed so that runs repeat */
+let slip = 0, dice = 1; const err = () => { dice = Math.imul(dice ^ (dice >>> 15), 2246822519) + 1013904223 | 0; return ((dice ^ (dice >>> 13)) >>> 0) / 4294967296; };
 const clone = x => JSON.parse(JSON.stringify(x));
 const useful = (k, l, w) => { w = w || [3, 1]; let v = 0; for (const j of l) { if (j === k) v += w[0]; else if (k < 27 && j < 27 && Math.floor(j / 9) === Math.floor(k / 9)) { const d = Math.abs(j - k); if (d === 1) v += 2 * w[1]; if (d === 2) v += w[1]; } } return v; };
 const WEIGH = { runs: [1.6, 1.5], threes: [6, 0.4], honors: [5, 0.6], pairs: [9, 0.1] };
@@ -21,7 +24,7 @@ function throws(s, v, sharp, plan) {
   const ks = loose.map(t => t.k), need = 4 - v.laid.length - v.sets.length, on = Run.ctx(s).on; let keep = -1;
   const st = plan && plan.style, w = WEIGH[st];
   if (sharp) { const c = [0, 0, 0]; for (const t of n.rack) if (t.k < 27) c[R.suit(t.k)]++; for (const l of v.laid) if (l.as[0] < 27) c[R.suit(l.as[0])] += 3; const m = Math.max(...c); if (m >= 8 || (st === 'suit' && m >= 6) || (m >= 7 && (on.whisk || on.pearls || on.brush))) keep = c.indexOf(m); }
-  const score = loose.map((t, i) => { let u = useful(t.k, ks.filter((_, j) => j !== i), w) + (st === 'honors' && t.k > 26 ? 2 : 0) + (t.fin ? 1 : 0) + (t.k < 27 && t.k % 9 > 1 && t.k % 9 < 7 ? 0.4 : 0); if (!v.pair && ks.filter(k => k === t.k).length > 1) u += 1; if (on.slate && t.k === 33) u += 20; if (keep >= 0) u += t.k < 27 && R.suit(t.k) === keep ? 3 : t.k >= 27 ? 0 : -2; return { t, u }; }).sort((a, b) => a.u - b.u);
+  const score = loose.map((t, i) => { let u = useful(t.k, ks.filter((_, j) => j !== i), w) + (st === 'honors' && t.k > 26 ? 2 : 0) + (t.fin ? 1 : 0) + (t.k < 27 && t.k % 9 > 1 && t.k % 9 < 7 ? 0.4 : 0); if (!v.pair && ks.filter(k => k === t.k).length > 1) u += 1; if (on.slate && t.k === 33 || t.fin === 'plum') u += 20; if (keep >= 0) u += t.k < 27 && R.suit(t.k) === keep ? 3 : t.k >= 27 ? 0 : -2; if (slip && err() < slip) u += (err() - 0.5) * 10; return { t, u }; }).sort((a, b) => a.u - b.u);
   const hold = Math.max(0, Math.min(need * 2 + (v.pair ? 0 : 1), loose.length - 1)); return score.slice(0, Math.max(1, Math.min(lim, score.length - hold))).map(q => q.t.id);
 }
 function table(s, sharp, log, plan) {
@@ -29,9 +32,9 @@ function table(s, sharp, log, plan) {
   let guard = 0; while (s.phase === 'play' && guard++ < 400) {
     if (s.n.ready && !s.n.landed) { Run.readyDraw(s); continue; }
     if (s.n.landed) { log(s, Run.view(s)); Run.pay(s); continue; }
-    const f = Run.fours(s); if (f.length && s.n.laid.length < 4) { Run.layFour(s, f[0][0].k); continue; }
+    const f = Run.fours(s); if (f.length) { Run.layFour(s, f[0][0].k); continue; }
     let v = Run.view(s), did = false;
-    for (let i = 0; i < s.n.offers.length && !v.full; i++) { const o = Run.options(s, i, v).filter(q => q.better && !(st === 'quiet' && s.n.cups > 2 && !q.view.full) && !(st === 'threes' && q.type === 'run' && s.n.cups > 4) && !(st === 'pairs' && !q.view.full && v.sets.length < 2)); if (o.length) { Run.grab(s, i, o[0]); did = true; break; } }
+    for (let i = 0; i < s.n.offers.length && !v.full; i++) { const o = Run.options(s, i, v).filter(q => q.better && !(st === 'quiet' && s.n.cups > 2 && !q.view.full) && !(st === 'threes' && q.type === 'run' && s.n.cups > 4) && !(st === 'pairs' && !q.view.full && v.sets.length < 2)); if (o.length && !(slip && !o[0].view.full && err() < slip)) { Run.grab(s, i, o[0]); did = true; break; } }
     if (did) continue;
     for (let i = 0; i < s.sticks.length; i++) { const id = s.sticks[i], S = D.STICKS[id]; if (!Run.canUse(s, i) || S.seat) continue; if (id === 'pot' && s.n.cups < 3 && Run.useStick(s, i, [])) { did = true; break; } if (S.n && id !== 'mirror') { const l = v.loose.filter(t => !t.guest && Run.canChange(s, S, id, t)).slice(0, S.n).map(t => t.id); if (l.length && S.fin && Run.useStick(s, i, l)) { did = true; break; } } }
     if (did) continue; v = Run.view(s);
@@ -71,8 +74,8 @@ function shop(s, sharp, hist, plan) {
   while (s.phase === 'pick') tray(); Run.leave(s);
 }
 function play(seed, skill, max, o, gift, plan) {
-  if (typeof plan === 'string') plan = PLANS[plan];
-  const s = Run.create(seed, o), sharp = skill === 'sharp', hist = [], tables = []; for (const g of [].concat(gift || [])) Run.addCharm(s, g);
+  if (typeof plan === 'string') plan = PLANS[plan]; slip = skill === 'eye' ? 0.3 : 0; dice = seed | 1;
+  const s = Run.create(seed, o), sharp = skill !== 'casual', hist = [], tables = []; for (const g of [].concat(gift || [])) Run.addCharm(s, g);
   while (!s.over && Run.tableNo(s) <= (max || 24)) {
     if (s.phase === 'open') { Run.take(s, 0); continue; }
     if (s.phase === 'door') { if (!sharp && s.stats.tables % 7 === 3 && !Run.boss(s) && s.stats.skips < 2) { Run.closeEarly(s); continue; } Run.enter(s); }

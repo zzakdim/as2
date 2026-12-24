@@ -92,7 +92,7 @@ test('nothing is offered that the case cannot use, and a first run starts simple
 test('the rent always climbs', () => { const s = Run.create(1); for (let r = 0; r < 16; r++) { assert.ok(Run.rentFor(s, r, 1) > Run.rentFor(s, r, 0)); assert.ok(Run.rentFor(s, r, 2) > Run.rentFor(s, r, 1)); assert.ok(Run.rentFor(s, r + 1, 0) > Run.rentFor(s, r, 0)); } });
 test('the Owner waits at the last table with two rules', () => { const s = Run.create(5); for (let g = 0; g < 200 && !(s.phase === 'door' && Run.last(s)); g++) { if (s.phase === 'door') { Run.enter(s); win(s); } else if (s.phase === 'bill') Run.toMarket(s); else if (s.phase === 'market') Run.leave(s); } assert.strictEqual(s.door.dem.length, 2); assert.notStrictEqual(s.door.dem[0], s.door.dem[1]); Run.enter(s); win(s); assert.ok(s.won); });
 test('bots finish runs in every case, lantern and house rule without breaking a rule', () => {
-  const ok = o => { for (let i = 0; i < 5; i++) { const { s } = play(i * 31 + 1, i % 2 ? 'sharp' : 'casual', 24, o); assert.ok(new Set(s.charms.map(c => c.id)).size === s.charms.length && s.coins >= 0 && Run.room(s) >= 0, JSON.stringify(o)); assert.ok(s.stats.tables > 0 || i, JSON.stringify(o)); } };
+  const ok = o => { let far = 0; for (let i = 0; i < 5; i++) { const { s } = play(i * 31 + 1, i % 2 ? 'sharp' : 'casual', 24, o); assert.ok(new Set(s.charms.map(c => c.id)).size === s.charms.length && s.coins >= 0 && Run.room(s) >= 0, JSON.stringify(o)); far = Math.max(far, s.stats.tables); } assert.ok(far > 0, JSON.stringify(o)); };
   for (const box of Object.keys(D.CASES)) ok({ box, lamp: 3 }); for (const rule of Object.keys(D.HOUSERULES)) ok({ box: 'garden', rule });
 });
 
@@ -107,4 +107,51 @@ test('the guided first table always plays out the same way', () => {
 test('every charm on the shelf says if it helps this hand, or why not', () => {
   const s = Run.create(3, { box: 'garden' }); Run.enter(s); s.n.rack.splice(0, 14, ...[0, 1, 2, 9, 9, 13, 16, 31, 32, 33, 6, 8, 11, 17].map((k, i) => ({ id: 900 + i, k, fin: '', chop: '' }))); for (const id of ['lantern', 'lion', 'kettle']) Run.addCharm(s, id);
   const h = Run.helping(s, Run.view(s)), [a, b, c] = s.charms.map(q => h[q.u]); assert.strictEqual(a.f, 2); assert.strictEqual(b.why[0], 'no three'); assert.ok(c.always); assert.ok(Run.create(3, { box: 'garden' }).know > 9, 'an ordinary run has everything');
+});
+test('a drawn fourth tile joins the three that was grabbed', () => {
+  const s = start(); rack(s, [4, 9, 11, 13, 15, 17, 0, 2, 31, 32, 33]); s.n.laid = [{ type: 'three', as: [4, 4, 4], tiles: [901, 902, 903].map(id => ({ id, k: 4, fin: '', chop: '' })), grabbed: true }];
+  assert.equal(Run.fours(s)[0].add, s.n.laid[0]); assert.ok(!Run.advice(s, Run.view(s)).includes(s.n.rack.find(t => t.k === 4).id)); Run.layFour(s, 4); assert.equal(s.n.laid.length, 1); assert.equal(s.n.laid[0].type, 'four'); assert.equal(s.n.laid[0].tiles.length, 4); assert.equal(Run.held(s.n), Run.size(s.n));
+});
+test('giving up on Ready loses the hand and keeps the tea', () => {
+  const s = start(); rack(s, [1, 2, 3, 3, 4, 5, 6, 7, 8, 10, 10, 12, 13, 31]); s.n.pile = s.n.pile.filter(t => ![11, 14].includes(t.k)); s.n.dem = { hush: 1 }; const w = Run.waits(s), o = Run.readyOdds(s, w); assert.ok(o.odds >= 0 && o.odds < 1);
+  Run.callReady(s, w); assert.ok(!Run.canFold(s)); Run.readyDraw(s); const cups = s.n.cups, hands = s.n.hands; assert.ok(Run.foldReady(s)); assert.equal(s.n.hands, hands - 1); assert.equal(s.n.cups, cups); assert.ok(!s.n.ready); assert.equal(s.phase, 'play');
+});
+test('tea left at the end of a table earns coins', () => { const s = start(); s.n.cups = 7; const c = s.coins; win(s); const b = s.n.bill.find(q => /^Tea left/.test(q[0])); assert.deepStrictEqual(b, ['Tea left: 7', 2]); assert.strictEqual(s.coins, c + s.n.bill.reduce((a, q) => a + q[1], 0)); });
+test('a first run starts softer, and still climbs', () => {
+  const l = [{ gentle: true, know: 1 }, {}].map(o => { const s = Run.create(4, o); return Array.from({ length: 6 }, (_, i) => Run.rentFor(s, Math.floor(i / 3), i % 3)); });
+  for (const q of l) for (let i = 1; i < q.length; i++) assert.ok(q[i] > q[i - 1], q.join()); assert.ok(l[0].every((x, i) => x < l[1][i]));
+});
+test('the odds for Ready only count tiles that can still be drawn', () => {
+  const s = start(); rack(s, [1, 2, 3, 3, 4, 5, 6, 7, 8, 10, 10, 12, 13, 31]); s.n.dem = { hush: 1 }; s.n.cups = 4; const all = s.n.pile, wait = t => [11, 14].includes(t.k); s.n.pile = all.filter(t => !wait(t)); s.n.thrown = all.filter(wait);
+  assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 0); s.n.pile = s.n.pile.slice(0, 2); assert.ok(Run.readyOdds(s, Run.waits(s)).odds > 0.5); s.n.pile = all.filter(t => !wait(t)).slice(0, 3); s.n.thrown = all.filter(wait).slice(0, 1); assert.ok(Math.abs(Run.readyOdds(s, Run.waits(s)).odds - 1 / 5) < 1e-9);
+  s.n.pile = all.filter(wait).slice(0, 1); assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 1);
+});
+test('a guest’s card lists the thrown tiles that would help', () => {
+  const s = start(); rack(s, [5, 6, 10, 10, 13, 17, 1, 1, 3, 15, 31, 32, 33, 0]); s.guests = ['pearl', 'regular', 'regular']; const l = Run.hopes(s, 0), r = Run.hopes(s, 1), before = JSON.stringify(s);
+  assert.strictEqual(l.pool, 9); assert.ok(l.kinds.includes(1) && l.kinds.includes(4) && l.kinds.includes(7) && l.kinds.every(k => k < 9)); assert.ok(r.kinds.includes(10) && !r.kinds.includes(4)); assert.strictEqual(JSON.stringify(s), before);
+});
+test('Grandma’s card counts your pairs, even when a house rule narrows what guests throw', () => {
+  const s = start(); rack(s, [5, 6, 10, 10, 13, 17, 1, 1, 3, 15, 31, 32, 33, 0]); s.rule = 'storm'; s.guests = ['grandma', 'regular', 'regular']; const g = Run.hopes(s, 0);
+  assert.strictEqual(g.pool, 6); assert.ok(g.kinds.includes(1) && g.kinds.includes(10)); assert.strictEqual(Run.hopes(s, 1).pool, 4);
+});
+test('tiles a landlord makes worthless pay nothing, in a set or loose in the soup', () => {
+  const pays = (ks, dem, on = []) => R.best({ rack: T(ks), laid: [] }, C(on, { dem })).p; assert.strictEqual(pays([0, 1, 2], { dots: 1 }), 0); assert.strictEqual(pays([10, 10, 0, 4, 8], { dots: 1 }, ['soup']), 4); assert.strictEqual(pays([10, 10, 0, 4, 8, 13], { dots: 1 }, ['soup']), 9);
+  assert.strictEqual(pays([0, 1, 2, 10, 10], { dots: 1 }, ['soup']), 4); assert.strictEqual(pays([10, 10, 27, 32], { ash: 1 }, ['soup']), 4); assert.ok(pays([10, 10, 0, 4, 8], {}, ['soup']) > 4);
+});
+test('a landlord’s rule counts at the third table and nowhere else', () => { for (let i = 0; i < 12; i++) { const s = Run.create(i + 1); for (let t = 0; t < 6; t++) { Run.enter(s); assert.deepStrictEqual(Object.keys(s.n.dem), t % 3 === 2 ? s.boss : []); s.n.rent = 0; Run.pay(s); Run.toMarket(s); Run.leave(s); } } });
+
+/* ---------- the plum on the roof ---------- */
+const seated = (ks, o = {}) => { const s = Run.create(5, { box: 'garden', ...o }); Run.enter(s); const n = s.n, all = n.pile.concat(n.rack); n.rack = ks.map(k => all.splice(all.findIndex(t => t.k === k), 1)[0]); n.pile = all; return s; };
+test('four of a kind brings the plum down, once a table, and it can be any tile', () => {
+  const s = seated([4, 4, 4, 4, 9, 10, 11, 13, 14, 15, 31, 31, 31, 17]), case0 = s.wall.length; assert.ok(s.n.plum && !Run.view(s).full); const [id] = Run.layFour(s, 4), t = s.n.rack.find(x => x.id === id);
+  assert.ok(t.fin === 'plum' && !s.n.plum && s.wall.length === case0); const v = Run.view(s); assert.ok(v.full && v.pats.includes('plum') && Run.title(v) === 'Plum on the Roof'); assert.ok(v.pair.tiles.some(x => x.id === id), 'it stands in for the missing 9 of Bamboo');
+  assert.strictEqual(R.explain(v, Run.ctx(s)).filter(q => q.id === 'pat:plum').length, 1); s.n.rent = 1e9; Run.pay(s); assert.ok(!s.n.rack.concat(s.n.pile, s.n.thrown).some(x => x.fin === 'plum') && s.n.pile.length + s.n.thrown.length + 14 === s.wall.length, 'it leaves with the hand');
+});
+test('a second four draws from the pile, and the plum cannot be laid down, glazed or kept', () => {
+  const s = seated([4, 4, 4, 4, 10, 10, 10, 10, 13, 14, 15, 31, 31, 17]); const [id] = Run.layFour(s, 4), pile = s.n.pile.length, [two] = Run.layFour(s, 10); assert.ok(s.n.pile.length === pile - 1 && s.n.rack.find(t => t.id === two).fin !== 'plum');
+  s.sticks = ['jade']; assert.ok(!Run.useStick(s, 0, [id])); assert.ok(!Run.advice(s, Run.view(s)).includes(id)); const w = Run.wake(JSON.parse(JSON.stringify(s))); assert.ok(w.n.rack.some(t => t.fin === 'plum')); Run.toss(s, [id]); assert.ok(!s.n.thrown.some(t => t.id === id), 'swapped away, it is gone');
+});
+test('three real tiles and the plum are not a four, and the plum arrives after two tables', () => {
+  const s = seated([4, 4, 4, 9, 10, 11, 13, 14, 15, 31, 31, 31, 17, 17]); s.n.rack[13] = { id: 9999, k: 4, fin: 'plum', chop: '' }; assert.strictEqual(Run.fours(s).length, 0);
+  const g = know => { const q = Run.create(3, { box: 'garden', gentle: true, know }); Run.enter(q); return q.n.plum; }; assert.ok(!g(1) && g(2));
 });

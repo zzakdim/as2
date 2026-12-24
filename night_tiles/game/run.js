@@ -1,4 +1,4 @@
-/* Night Tiles: a run. Rounds, tables, rent, tea, guests, the market. Deterministic from its seed, plain JSON state, no drawing.
+/* Plum on the Roof: a run. Rounds, tables, rent, tea, guests, the market. Deterministic from its seed, plain JSON state, no drawing.
    A round is three tables: early, late and the landlord's. Eight rounds win the run; after that it goes on until the rent wins. */
 (function (root) {
 'use strict';
@@ -7,13 +7,14 @@ const { CHARMS, PATTERNS, LANDLORDS, GUESTS, STICKS, CRAFTS, BARGAINS, TINS, HOU
 const SLOTS = 5, HANDS = 3, CUPS = 9, THROW = 5, ROUNDS = 8, SLEEVE = 2;
 
 /* The first table's rent in each round. The late table costs half as much again, the landlord twice as much. */
-const RENT = [600, 1800, 3800, 6800, 11500, 17500, 26000, 38000];
+const RENT = [1500, 3400, 6200, 10800, 17500, 26000, 37000, 53000];
 const round = v => { const m = Math.pow(10, Math.max(1, Math.floor(Math.log10(v)) - 1)); return Math.round(v / m) * m; };
 function baseRent(r) { if (r < ROUNDS) return RENT[r]; let v = RENT[ROUNDS - 1]; for (let i = ROUNDS; i <= r; i++) v *= 2.2 + (i - ROUNDS) * 0.35; return v; }
 /* A first run starts softer, and new things arrive a table at a time: know counts the tables beaten so far. */
-const SOFT = [0.7, 0.75, 0.9], KNOWN = 99, NEWS = { boxes: 2, ready: 3, early: 3, recipe: 3, carver: 4, sticks: 5, guests: 6, house: 7, midnight: 9 };
+const TEA = 3;   // cups of tea left over that earn a coin
+const SOFT = [0.65, 0.7, 0.85], KNOWN = 99, NEWS = { boxes: 2, plum: 2, ready: 3, early: 3, recipe: 3, carver: 4, sticks: 5, guests: 6, house: 7, midnight: 9 };
 const knows = (s, x) => (s.know === undefined ? KNOWN : s.know) >= NEWS[x];
-function rentFor(s, r, t) { return round(baseRent(r) * (s.gentle && s.know !== undefined ? SOFT[r] || 1 : 1) * [1, 1.5, 2][t] * s.dear * (s.lamp > 0 ? 1 + 0.07 * r : 1) * (s.rule === 'rush' ? 1 / 3 : 1) * (s.rule === 'heir' ? (r < 3 ? 4 - r : 1.5) : 1) * (t === 2 && s.redmoon ? 2 : 1)); }
+function rentFor(s, r, t) { return round(baseRent(r) * (s.gentle && s.know !== undefined ? SOFT[r] || 1 : 1) * [1, 1.5, 2][t] * s.dear * (s.lamp > 0 ? 1 + 0.07 * r : 1) * ({ rush: 1 / 3, silent: 0.6, storm: 0.55 }[s.rule] || 1) * (s.rule === 'heir' ? (r < 3 ? 4 - r : 1.5) : 1) * (t === 2 && s.redmoon ? 2 : 1)); }
 
 const rnd = s => { s.rng = (s.rng + 0x6D2B79F5) | 0; let t = s.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const roll = (s, l) => l[Math.floor(rnd(s) * l.length)];
@@ -88,7 +89,7 @@ function enter(s) {
   const base = s.rule === 'drought' ? 3 : CUPS, cups = Math.max(2, base + (CASES[s.box].cups || 0) + [0, 1, 3][own(s, 'stove')] + (has(s, 'kettle') ? 3 : 0) - (has(s, 'cracker') ? 2 : 0) - (dem.dry ? 3 : 0) - (s.lamp > 1 ? 1 : 0) - s.fewercups + (useFavour(s, 'baker') ? 3 : 0));
   const hands = (s.rule === 'rush' ? 1 : s.rule === 'drought' ? 6 : HANDS) + (has(s, 'license') ? 1 : 0) + s.morehands + (boss(s) && useFavour(s, 'clock') ? 1 : 0);
   const pile = shuffle(s, s.wall.slice()); if (!dem.soot) pile.sort((a, b) => (a.chop === 'red') - (b.chop === 'red'));
-  s.n = { rent: d.rent, dem, paid: 0, cups, hands, first: true, pile, thrown: [], rack: [], laid: [], offers: [], warm: false, nap: null, hid: [], ready: null, once: {}, strings: false, brolly: false, dealt: true, done: null, tossed: 0 };
+  s.n = { rent: d.rent, dem, paid: 0, cups, hands, first: true, pile, thrown: [], rack: [], laid: [], offers: [], warm: false, nap: null, hid: [], ready: null, once: {}, strings: false, brolly: false, dealt: true, done: null, tossed: 0, plum: knows(s, 'plum') };
   s.phase = 'play'; s.door = null; dealHand(s); return true;
 }
 /* The very first table: a set hand, set draws and set throws, so that every new idea turns up on time. s.guide is the step the
@@ -130,14 +131,16 @@ function toss(s, ids) {
   for (const id of ids) drop(s, id);
   s.stats.throws++; const got = draw(s, Math.max(0, size(n) - held(n))); offer(s); return got;
 }
-function drop(s, id) { const n = s.n, i = n.rack.findIndex(t => t.id === id); if (i < 0) return; const [t] = n.rack.splice(i, 1); if (t.guest) return; n.thrown.push(t); if (t.fin === 'paper' && !n.dem.soot) s.coins += 2; }
+function drop(s, id) { const n = s.n, i = n.rack.findIndex(t => t.id === id); if (i < 0) return; const [t] = n.rack.splice(i, 1); if (t.guest || t.fin === 'plum') return; n.thrown.push(t); if (t.fin === 'paper' && !n.dem.soot) s.coins += 2; }
 const seats = s => s.guests.slice(0, has(s, 'stool') || s.rule === 'crowd' ? 4 : 3).map((g, i) => (s.ghost && i === 2 ? null : g));
 const mine = s => [...new Set(s.wall.map(t => t.k))].sort((a, b) => a - b);
 function poolOf(s, g) { const G = GUESTS[g], m = mine(s); if (s.rule === 'storm') return [27, 28, 29, 30]; if (!G.pool) return m; const l = G.pool.filter(k => m.includes(k)); return l.length ? l : G.pool; }
+/* The kinds you hold exactly two of: what Grandma likes to throw, whatever her usual tiles are. */
+function twos(n) { const two = []; for (let q = 0; q < 34; q++) if (n.rack.filter(t => t.k === q).length === 2) two.push(q); return two; }
 function offer(s) {
   const n = s.n, set = s.guide !== null && s.guide !== undefined && FIRST.throws[n.tossed - 1]; n.offers = seats(s).map((g, seat) => {
     if (!g) return { seat, guest: null, gone: true }; const G = GUESTS[g]; let k = set ? set[seat] : roll(s, poolOf(s, g));
-    if (G.kind && rnd(s) < 0.5) { const two = []; for (let q = 0; q < 34; q++) if (n.rack.filter(t => t.k === q).length === 2) two.push(q); if (two.length) k = roll(s, two); }
+    if (G.kind && rnd(s) < 0.5) { const two = twos(n); if (two.length) k = roll(s, two); }
     return { seat, guest: g, k, n: G.two ? 2 : 1, id: s.id++, gone: false };
   });
 }
@@ -150,9 +153,14 @@ const guestTile = o => ({ id: o.id, k: o.k, fin: '', chop: '', guest: true });
 function options(s, i, now) {
   const n = s.n, o = n.offers[i]; if (!o || o.gone || n.done || n.dem.hush || n.ready) return [];
   const c = ctx(s), t = guestTile(o); now = now || view(s); c.dealt = false; const out = R.grabs(n, t, o.n, c, o.seat === 0 || c.on.ears).map(q => ({ ...q, sets: 0 }));
-  for (const q of out) { const v = R.best(after(n, q, o, t), c); q.view = v; q.better = v.laid.length + v.sets.length > now.laid.length + now.sets.length || (v.full && !now.full); }
+  for (const q of out) { const v = R.best(after(n, q, o, t), c); q.view = v; q.better = v.laid.length + v.sets.length > now.laid.length + now.sets.length || (v.full && !now.full) || (q.type === 'four' && v.total > now.total && v.laid.length + v.sets.length === now.laid.length + now.sets.length && !(now.full && !v.full)); }
   if (!now.full) { const v = R.best({ rack: n.rack.concat({ ...t, finish: true }), laid: n.laid }, c); if (v.full && !out.some(q => q.view.full && q.view.total >= v.total)) out.push({ type: 'finish', as: [o.k], use: [], view: v, better: true }); }
   return out.sort((a, b) => b.view.total - a.view.total);
+}
+/* The tiles guest i might throw that would help the hand right now, out of everything they throw. */
+function hopes(s, i) {
+  const g = seats(s)[i]; if (!g || s.n.dem.hush || s.n.ready) return null; const usual = poolOf(s, g), pool = GUESTS[g].kind ? [...new Set(usual.concat(twos(s.n)))].sort((a, b) => a - b) : usual, now = view(s), two = GUESTS[g].two ? 2 : 1;
+  return { pool: pool.length, kinds: pool.filter(k => { const offers = s.n.offers.slice(); offers[i] = { seat: i, guest: g, k, n: two, id: -5, gone: false }; return options({ ...s, n: { ...s.n, offers } }, i, now).some(q => q.better); }) };
 }
 function after(n, q, o, t) {
   if (q.type === 'finish') return { rack: n.rack.concat({ ...t, finish: true }), laid: n.laid };
@@ -165,6 +173,11 @@ function grab(s, i, q) {
   n.rack = st.rack; n.laid = st.laid; n.dealt = false; n.hid = []; sort(n); o.gone = true; s.stats.grabs++; if (!was && view(s).full) n.finish = true;
   return tookFrom(s, o, q.type === 'four');
 }
+/* What the last hand would pay with the charms on the shelf now, and with one more. */
+function withCharm(s, id, fin) {
+  const m = s.memo; if (!m || has(s, id)) return null; const l = s.charms.map(c => ({ id: c.id, fin: c.fin })), on = { _wind: m.c.on._wind, _soot: m.c.on._soot }, grow = {}; for (const c of s.charms) { on[c.id] = 1; if (CHARMS[c.id].grow) grow[c.id] = c.g || 0; }
+  const paid = q => R.best(m.st, { ...m.c, grow, on: q ? { ...on, [q.id]: 1 } : on, order: q ? l.concat(q) : l }).total, same = l.map(c => c.id).join() === m.c.order.map(c => c.id).join(); return { paid: m.total, was: same ? m.total : paid(), now: paid({ id, fin: fin || '' }), same };
+}
 /* Some charms gain fan for good. */
 function grow(s, id, times) { if (times > 0) for (const c of s.charms) if (c.id === id && !(s.n && s.n.nap === c.u)) c.g = (c.g || 0) + CHARMS[id].grow * times; }
 function tookFrom(s, o, four) {
@@ -174,21 +187,27 @@ function tookFrom(s, o, four) {
 /* Which loose tiles to swap away: the ones with the fewest partners, keeping enough to build the sets that are still missing. */
 const partners = (k, l) => { let v = 0; for (const j of l) { if (j === k) v += 3; else if (k < 27 && j < 27 && suit(j) === suit(k)) { const d = Math.abs(j - k); if (d === 1) v += 2; if (d === 2) v += 1; } } return v; };
 function advice(s, v) {
-  const n = s.n, l = v.loose; if (v.full || v.special || !l.length || n.ready || n.hid.length || !(n.cups > 0 || free(s))) return []; const ks = l.map(t => t.k), on = ctx(s).on, need = 4 - v.laid.length - v.sets.length;
+  const n = s.n, l = v.loose; if (v.full || v.special || !l.length || n.ready || n.hid.length || !(n.cups > 0 || free(s))) return []; const ks = l.map(t => t.k), on = ctx(s).on, need = 4 - v.laid.length - v.sets.length, four = fours(s).map(q => q[0].k);
   if (s.guide !== null && s.guide !== undefined && FIRST.away[n.tossed]) return FIRST.away[n.tossed].map(k => l.find(t => t.k === k)).filter(Boolean).map(t => t.id);
-  const rate = l.map((t, i) => { let u = partners(t.k, ks.filter((_, j) => j !== i)) + (t.fin ? 1 : 0) + (t.k < 27 && t.k % 9 > 1 && t.k % 9 < 7 ? 0.4 : 0); if (!v.pair && ks.filter(k => k === t.k).length > 1) u++; if (on.slate && t.k === R.WHITE) u += 20; else if (n.dem[['dots', 'bamboo', 'chars', 'ash', 'ash'][suit(t.k)]]) u = -1; return { id: t.id, u }; }).sort((a, b) => a.u - b.u);
+  const rate = l.map((t, i) => { let u = partners(t.k, ks.filter((_, j) => j !== i)) + (t.fin ? 1 : 0) + (t.k < 27 && t.k % 9 > 1 && t.k % 9 < 7 ? 0.4 : 0); if (!v.pair && ks.filter(k => k === t.k).length > 1) u++; if (four.includes(t.k) || t.fin === 'plum') u += 20; if (on.slate && t.k === R.WHITE) u += 20; else if (n.dem[['dots', 'bamboo', 'chars', 'ash', 'ash'][suit(t.k)]]) u = -1; return { id: t.id, u }; }).sort((a, b) => a.u - b.u);
   const hold = Math.max(0, Math.min(need * 2 + (v.pair ? 0 : 1), l.length - 1)); return rate.slice(0, Math.max(1, Math.min(limit(s), l.length - hold))).map(q => q.id);
 }
 /* What each charm on the shelf does for the hand on the table: { id: { on, p, f, x, coins } } or { why: [short, long] }, or { always }. */
 function helping(s, v) {
   const out = {}, got = {}; if (!v.dead) for (const q of R.explain(v, ctx(s))) if (q.kind === 'charm' && CHARMS[q.id]) { const g = got[q.id] = got[q.id] || { on: true, p: 0, f: 0, x: 1, coins: 0 }; g.p += q.p || 0; g.f += q.f || 0; g.coins += q.coins || 0; if (q.x) g.x *= q.x; }
-  for (const c of s.charms) out[c.u] = s.n.nap === c.u ? { why: ['asleep', 'Doctor Doze sent it to sleep for this hand.'] } : got[c.id] || (D.IDLE[c.id] ? { why: v.dead ? ['no full', 'Only full hands pay at this table.'] : D.IDLE[c.id] } : { always: true }); return out;
+  const jar = s.n.paid + v.total >= s.n.rent * 2 ? { on: true, p: 0, f: 0, x: 1, coins: 6 } : { why: ['at ' + (s.n.rent * 2).toLocaleString('en-US'), `Pay ${(s.n.rent * 2).toLocaleString('en-US')} in all at this table for its 6 coins.`] };
+  for (const c of s.charms) out[c.u] = c.id === 'tips' && s.n.nap !== c.u ? jar : s.n.nap === c.u ? { why: ['asleep', 'Doctor Doze sent it to sleep for this hand.'] } : got[c.id] || (D.IDLE[c.id] ? { why: v.dead ? ['no full', 'Only full hands pay at this table.'] : D.IDLE[c.id] } : { always: true }); return out;
 }
-/* Four of a kind on the rack: lay it down and draw one more. */
-function fours(s) { const n = s.n; if (!n || n.done || n.ready || n.laid.length >= 4) return []; const m = {}; for (const t of n.rack) (m[t.k] = m[t.k] || []).push(t); return Object.values(m).filter(l => l.length >= 4).map(l => l.slice(0, 4)); }
+/* Four of a kind on the rack, or the fourth of a three that already lies down: lay it down and draw one more. */
+function fours(s) {
+  const n = s.n; if (!n || n.done || n.ready) return []; const m = {}, out = []; for (const t of n.rack) if (t.fin !== 'plum') (m[t.k] = m[t.k] || []).push(t);
+  for (const q of n.laid) if (q.type === 'three' && m[q.as[0]]) out.push(Object.assign([m[q.as[0]][0]], { add: q })); if (n.laid.length < 4) out.push(...Object.values(m).filter(l => l.length >= 4).map(l => l.slice(0, 4))); return out;
+}
 function layFour(s, k) {
   const n = s.n, l = fours(s).find(q => q[0].k === k); if (!l) return null; n.rack = n.rack.filter(t => !l.includes(t)); n.dealt = false;
-  n.laid.push({ type: 'four', as: [k, k, k, k], tiles: l, grabbed: l.some(t => t.guest) }); if (ctx(s).on.kite) n.cups += 2; return draw(s, Math.max(0, size(n) - held(n)));
+  if (l.add) { l.add.type = 'four'; l.add.as = [k, k, k, k]; l.add.tiles.push(l[0]); } else n.laid.push({ type: 'four', as: [k, k, k, k], tiles: l, grabbed: l.some(t => t.guest) }); if (ctx(s).on.kite) n.cups += 2;
+  if (n.plum && size(n) > held(n)) { n.plum = false; const t = tile(s, D.PLUM.k, 'plum'); n.rack.push(t); sort(n); return [t.id]; }
+  return draw(s, Math.max(0, size(n) - held(n)));
 }
 /* ---------- calling "Ready!" ----------
    One tile away: throw one tile, lock the hand, and every cup of tea is a draw until it lands or the tea runs out. */
@@ -202,8 +221,15 @@ function waits(s, v) {
   }
   return top;
 }
+/* How likely "Ready!" is to land with the tea that is left. */
+function readyOdds(s, w) {
+  const n = s.n, draws = n.cups + (awake(s, 'stick') ? 2 : 0); let miss = 1, none = 1; for (const g of n.dem.hush ? [] : seats(s)) if (g) { const p = poolOf(s, g); miss *= 1 - p.filter(k => w.kinds.includes(k)).length / p.length; }
+  // Draws come off the pile first. Thrown tiles only return once it is empty.
+  const count = l => l.filter(t => t.id !== w.id && w.kinds.includes(t.k)).length, off = (hits, size, k) => { for (let i = 0; i < k; i++) none *= Math.max(0, size - hits - i) / (size - i); }, first = Math.min(draws, n.pile.length), back = n.thrown.length + 1 + first, rest = Math.min(draws - first, back);   // back: the pile’s own misses return too
+  off(count(n.pile), n.pile.length, first); off(count(n.thrown), back, rest); return { draws, odds: 1 - none * Math.pow(miss, draws) };
+}
 function callReady(s, w) {
-  w = w || waits(s); if (!w) return false; const n = s.n; drop(s, w.id); n.dealt = false; n.hid = []; n.offers = []; n.ready = { kinds: w.kinds, extra: awake(s, 'stick') ? 2 : 0, draws: 0 }; s.stats.ready++; return true;
+  w = w || waits(s); if (!w) return false; const n = s.n; drop(s, w.id); n.dealt = false; n.hid = []; n.offers = []; n.ready = { kinds: w.kinds, extra: awake(s, 'stick') ? 2 : 0, draws: 0, saw: [] }; s.stats.ready++; return true;
 }
 /* One draw. Returns { tile, offers, landed: 'draw' | seat | null, lost, back }. */
 function readyDraw(s) {
@@ -211,11 +237,15 @@ function readyDraw(s) {
   const c = ctx(s), [id] = draw(s, 1), t = n.rack.find(x => x.id === id), out = { tile: t, offers: [], landed: null, lost: false };
   const fullWith = rack => R.best({ rack, laid: n.laid }, c).full;
   if (t && fullWith(n.rack)) { n.landed = true; out.landed = 'draw'; grow(s, 'umbrella', 1); return out; }
-  if (t) drop(s, id); offer(s); out.offers = n.offers.slice();
+  if (t) { drop(s, id); (y.saw = y.saw || []).push(t.k); } offer(s); out.offers = n.offers.slice();
   if (!n.dem.hush) for (const o of n.offers) if (!o.gone && y.kinds.includes(o.k)) { const g = { ...guestTile(o), finish: true }; if (!fullWith(n.rack.concat(g))) continue; n.rack.push(g); sort(n); n.finish = true; n.landed = true; o.gone = true; s.stats.grabs++; out.got = tookFrom(s, o, false); out.landed = o.seat; grow(s, 'umbrella', 1); return out; }
-  if (!y.extra && n.cups <= 0) { out.lost = true; out.back = awake(s, 'stick') && !n.brolly; if (out.back) n.brolly = true; else n.hands--; endHand(s, null); }
+  if (!y.extra && n.cups <= 0) { out.lost = true; s.stats.missed = (s.stats.missed || 0) + 1; n.missed = 1; out.back = awake(s, 'stick') && !n.brolly; if (out.back) n.brolly = true; else n.hands--; endHand(s, null); }
   return out;
 }
+
+/* Stop waiting: the hand is lost, but the tea that is left stays for the next one. */
+const canFold = s => { const n = s.n; return !!(s.phase === 'play' && n.ready && !n.landed && n.hands > 1 && n.cups > 0 && n.ready.draws); };
+function foldReady(s) { if (!canFold(s)) return false; s.n.hands--; endHand(s, null); return true; }
 
 /* Pay with the hand on the table. */
 function pay(s) {
@@ -226,19 +256,20 @@ function pay(s) {
   if (!n.dem.soot) glazeAfter(s, v);
   if (n.dem.creep && n.paid < n.rent) n.rent = Math.round(n.rent * 1.1);
   if (v.total && !v.h.grabbed) grow(s, 'cage', 1); grow(s, 'kite', v.laid.concat(v.sets).filter(q => q.type !== 'run' && !q.void).length);
+  s.memo = JSON.parse(JSON.stringify({ st: { rack: n.rack, laid: n.laid, finish: !!n.finish }, c, total: v.total }));   // so the market can say what a charm would have done
   n.first = false; endHand(s, v); return v;
 }
 /* Porcelain wears out, and purple chops copy themselves. */
 function glazeAfter(s, v) {
   const used = v.special ? v.special.tiles : v.laid.concat(v.sets, v.pair ? [v.pair] : []).filter(q => !q.void).flatMap(q => q.tiles);
-  for (const t of used) { if (t.fin === 'china') { t.hits = (t.hits || 0) + 1; if (t.hits >= 3) { s.wall = s.wall.filter(x => x !== t); t.broken = true; } } if (t.chop === 'purple') { const l = v.loose.filter(x => !x.guest && x.k !== t.k); if (l.length) roll(s, l).k = t.k; } }
+  for (const t of used) { if (t.fin === 'china') { t.hits = (t.hits || 0) + 1; if (t.hits >= 3) { s.wall = s.wall.filter(x => x !== t); t.broken = true; } } if (t.chop === 'purple') { const l = v.loose.filter(x => !x.guest && x.fin !== 'plum' && x.k !== t.k); if (l.length) roll(s, l).k = t.k; } }
 }
 function endHand(s, v) {
-  const n = s.n; for (const t of n.rack.concat(...n.laid.map(l => l.tiles))) if (!t.guest && !t.broken) n.thrown.push(t);
+  const n = s.n; for (const t of n.rack.concat(...n.laid.map(l => l.tiles))) if (!t.guest && !t.broken && t.fin !== 'plum') n.thrown.push(t);
   if (n.paid >= n.rent) n.done = 'won'; else if (n.hands <= 0) n.done = 'lost'; else dealHand(s);
   if (n.done) { n.offers = []; close(s); }
 }
-const ORDER = ['heaven', 'gates', 'winds', 'green', 'orphans', 'honors', 'pure', 'dragons', 'threes', 'pairs', 'echoes', 'mixed', 'straight', 'twins', 'runs', 'simple', 'quiet'];
+const ORDER = ['heaven', 'plum', 'gates', 'winds', 'green', 'orphans', 'honors', 'pure', 'dragons', 'threes', 'pairs', 'echoes', 'mixed', 'straight', 'twins', 'runs', 'simple', 'quiet'];
 const patName = p => (PATTERNS[p] || D.LEGENDS[p]).name;
 const title = v => (v.full ? (v.pats.length ? patName(ORDER.find(p => v.pats.includes(p))) : 'Full hand') : ['Nothing yet', 'One set', 'Two sets', 'Three sets', 'Four sets'][v.laid.length + v.sets.length] + (v.pair ? ' and a pair' : '')).replace('Nothing yet and a pair', 'A pair');
 
@@ -247,7 +278,7 @@ const savingsCap = s => 25 + (own(s, 'safe') ? 10 : 0);
 const savings = s => (s.nosave ? 0 : Math.floor(Math.min(s.coins, savingsCap(s)) / 5) * (own(s, 'safe') > 1 ? 2 : 1));
 function close(s) {
   const n = s.n; if (n.done === 'lost') { s.over = true; s.phase = 'over'; return; }
-  const bill = [[boss(s) ? 'Beat the landlord' : 'Rent paid', [4, 5, 8][s.t]]]; if (n.hands) bill.push([`Hands left: ${n.hands}`, n.hands]);
+  const bill = [[boss(s) ? 'Beat the landlord' : 'Rent paid', [4, 5, 8][s.t]]]; if (n.hands) bill.push([`Hands left: ${n.hands}`, n.hands]); const sip = Math.floor(n.cups / TEA); if (sip) bill.push([`Tea left: ${n.cups}`, sip]);
   const save = savings(s); if (save) bill.push(['Savings', save]); if (has(s, 'tips') && n.paid >= n.rent * 2) bill.push(['Tip Jar', 6]); if (s.debts) { s.debts--; bill.push(['The Moneylender', -Math.min(5, s.coins + 4)]); }
   n.bill = bill; n.owe = 0; for (const b of bill) s.coins += b[1]; s.stats.tables++; s.owl++;
   for (const c of s.charms) if (c.fin === 'gilded') c.extra += 2;
@@ -342,7 +373,7 @@ function useStick(s, i, ids, seat, k) {
   if (!canUse(s, i)) return false; const id = s.sticks[i], S = STICKS[id];
   if (S.seat) { if (!setThrow(s, seat, k)) return false; s.sticks.splice(i, 1); return true; }
   if (id === 'friend' && room(s) <= 0) return false;
-  if (S.n && s.phase === 'play') { const l = ids.map(q => s.n.rack.find(t => t.id === q)).filter(t => t && !t.guest); if (l.length < (S.min || 1) || l.length > S.n || l.length !== ids.length || !l.every(t => canChange(s, S, id, t))) return false; s.sticks.splice(i, 1); change(s, S, id, l); if (id === 'clean') draw(s, Math.max(0, size(s.n) - held(s.n))); sort(s.n); s.n.dealt = false; return true; }
+  if (S.n && s.phase === 'play') { const l = ids.map(q => s.n.rack.find(t => t.id === q)).filter(t => t && !t.guest && t.fin !== 'plum'); if (l.length < (S.min || 1) || l.length > S.n || l.length !== ids.length || !l.every(t => canChange(s, S, id, t))) return false; s.sticks.splice(i, 1); change(s, S, id, l); if (id === 'clean') draw(s, Math.max(0, size(s.n) - held(s.n))); sort(s.n); s.n.dealt = false; return true; }
   s.sticks.splice(i, 1); applyStick(s, id, ids); return true;
 }
 function applyStick(s, id) {
@@ -364,6 +395,6 @@ function change(s, S, id, l) {
   else if (id === 'chisel' || id === 'clean') { const gone = new Set(l); s.wall = s.wall.filter(t => !gone.has(t)); if (s.n) for (const key of ['rack', 'pile', 'thrown']) s.n[key] = s.n[key].filter(t => !gone.has(t)); }
 }
 
-const Run = { knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyDraw, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
+const Run = { hopes, TEA, SOFT, withCharm, knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyOdds, readyDraw, canFold, foldReady, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
 root.Run = Run; if (typeof module !== 'undefined') module.exports = Run;
 })(typeof window !== 'undefined' ? window : globalThis);

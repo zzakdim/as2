@@ -98,5 +98,7 @@
  "{0} · test slot",
  "event-card {0}",
  "event-sheet {0}",
- "+50 event points"
+ "+50 event points",
+ "One move left",
+ "Reach the goal"
 ]

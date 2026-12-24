@@ -1338,7 +1338,7 @@
     const lvl = run.lvl;
     const chal = run.chal;
     const chalBest = chal ? Challenge.record(state, chal.week).best : 0;
-    const isBest = !lvl && (chal ? g.score > chalBest : g.score > state.best);
+    const isBest = !lvl && (chal ? g.score > chalBest : g.score > state.best && state.best > 0); // a very first run has nothing to beat
     const bones = runBones();
     if (run.eventAtEnd === undefined) run.eventAtEnd = evLive(); // snowflakes go by when the game ended, not when it's collected
     const evEnd = run.eventAtEnd;
@@ -1361,20 +1361,32 @@
       : `<p class="eyebrow">${isBest ? 'New best score' : 'Out of room'}</p>
          <p class="go-score">${g.score.toLocaleString()}</p>
          ${nextMilestone ? `<p class="go-sub">Reach ${nextMilestone[0].toLocaleString()} for a ${nextMilestone[1]}-bone prize</p>` : ''}`);
+    const tut = !state.tutorial.done;
+    const pv = lvl ? previewLevel(lvl, g.score, goalDone(g)) : null;
+    const nxt = lvl ? Levels.next(lvl) : null;
+    const lvlRewards = pv ? [...pv.rewards, ...previewBond(run.pup, g.score)] : [];
+    const revive = run.revived || run.perfect || run.goalEnd === 'done' || !state.tutorial.done ? '' : `<button type="button" class="btn ad${lvl && pv.got ? ' alt' : ''}" data-act="revive"><span class="ad-chip">AD</span>${run.goalEnd === 'moves' ? `Keep playing: +${GOAL_EXTRA_MOVES} moves` : 'Keep playing'}</button>`;
+    const double = run.doubled || bones <= 0 || !state.tutorial.done ? '' : `<button type="button" class="btn ad alt" data-act="double"><span class="ad-chip">AD</span>Double to ${(bones * 2).toLocaleString()} bones</button>`;
+    // One sheet ends a run: the pick to carry on comes first, the ad offers below it.
+    const actions = lvl
+      ? (tut ? '<button type="button" class="btn" data-act="home">Continue</button>'
+        : pv.got && nxt
+          ? `<button type="button" class="btn" data-act="next">Next level</button>${revive}${double}
+             <div class="pull-row"><button type="button" class="btn ghost" data-act="retry">Retry</button><button type="button" class="btn ghost" data-act="map">Map</button></div>`
+          : `${revive}<button type="button" class="btn${revive ? ' ghost' : ''}" data-act="retry">Retry</button>${double}
+             <div class="pull-row"><button type="button" class="btn ghost" data-act="map">Map</button></div>`)
+      : `<button type="button" class="btn" data-act="again">Play again</button>
+        ${revive}${double}
+        <div class="pull-row"><button type="button" class="btn ghost" data-act="home">Home</button>${isBest && g.score > 0 && !chal ? shareButton() : ''}</div>
+        ${boards.kind === 'gamecenter' ? '<button type="button" class="btn ghost small" data-act="boards">See the leaderboard</button>' : ''}`;
     const sheet = openModal(`
       ${head}
       ${bones > 0 ? `<p class="go-bones">${BONE_SVG}<span>+${bones.toLocaleString()}</span> ${bones === 1 ? 'bone' : 'bones'}</p>` : ''}
       ${evEnd && g.linesCleared > 0 ? `<p class="go-flakes ${evEnd.theme}">${tokIcon(evEnd)}<span>+${g.linesCleared * evEnd.perLine}</span> ${Event.tokens(evEnd, evEnd.perLine * g.linesCleared)}</p>` : ''}
-      <div class="stack">
-        ${run.revived || run.perfect || run.goalEnd === 'done' || !state.tutorial.done ? '' : `<button type="button" class="btn ad" data-act="revive"><span class="ad-chip">AD</span>${run.goalEnd === 'moves' ? `Keep playing: +${GOAL_EXTRA_MOVES} moves` : 'Keep playing'}</button>`}
-        ${run.doubled || bones <= 0 || !state.tutorial.done ? '' : `<button type="button" class="btn ad alt" data-act="double"><span class="ad-chip">AD</span>Double to ${(bones * 2).toLocaleString()} bones</button>`}
-        ${lvl ? '<button type="button" class="btn" data-act="collect">Collect</button>'
-    : `<button type="button" class="btn" data-act="again">Collect &amp; play again</button>
-        <button type="button" class="btn ghost" data-act="home">Collect &amp; go home</button>
-        ${boards.kind === 'gamecenter' ? '<button type="button" class="btn ghost small" data-act="boards">See the leaderboard</button>' : ''}
-        ${isBest && g.score > 0 && !chal ? shareButton() : ''}`}
-      </div>`, { cls: 'gameover' });
+      ${lvlRewards.length ? `<ul class="reward-list">${lvlRewards.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
+      <div class="stack">${actions}</div>`, { cls: lvl ? 'gameover level-result' : 'gameover' });
     if (isBest && g.score > 0) markHappy();
+    if (lvl && !recount && !tut && !pv.newWorld && pv.got === 3 && pv.prev.stars < 3) markHappy();
     if (!recount) countUp(sheet.querySelector('.go-score'), g.score);
     { const b = sheet.querySelector('.go-bones span'); if (b) countUp(b, bones, (v) => `+${v.toLocaleString()}`, () => { if (!recount) sfx.coin(); }); }
     const thisRun = run; // an ad's reward only ever lands on the run it was asked for
@@ -1437,30 +1449,50 @@
     return paid;
   }
 
-  // Saves a finished level run: best score, stars, first-clear reward, and the 3-star world sweep.
-  function recordLevel(lvl, score, done) {
+  // What a finished level run will earn, without saving anything: the result sheet shows it before
+  // the player picks Next, Retry or Map, and recordLevel then pays exactly this.
+  function previewLevel(lvl, score, done) {
     const got = Levels.starsForScore(lvl, score, done);
     const prev = state.levels[lvl.id] || { stars: 0, best: 0 };
     const firstClear = got >= 1 && prev.stars === 0;
-    state.levels[lvl.id] = { stars: Math.max(prev.stars, got), best: Math.max(prev.best, score) };
     const rewards = [];
-    let newWorld = null;
+    const newWorlds = firstClear ? Levels.WORLDS.filter((w) => w.unlockAfter === lvl.id) : [];
     if (firstClear) {
-      if (lvl.reward.type === 'dig') { state.tokens.dig++; rewards.push(`A free ${verb().toLowerCase()} at the ${gachaName()}`); }
-      else { state.bones += lvl.reward.amount; rewards.push(`+${lvl.reward.amount} bones for clearing it`); }
+      if (lvl.reward.type === 'dig') rewards.push(`A free ${verb().toLowerCase()} at the ${gachaName()}`);
+      else rewards.push(`+${lvl.reward.amount} bones for clearing it`);
     }
-    if (firstClear) track('level_first_clear', { level: lvl.id, world: lvl.world, stars: got, score, attempts: (state.attempts && state.attempts[lvl.id]) || 1 });
-    if (firstClear) {
-      Levels.WORLDS.filter((w) => w.unlockAfter === lvl.id).forEach((w) => { rewards.push(`New world open: the ${w.name}!`); track('world_open', { world: w.id }); newWorld = w; });
-    }
+    newWorlds.forEach((w) => rewards.push(`New world open: the ${w.name}!`));
     const world = Levels.WORLDS.find((w) => w.id === lvl.world);
-    let sweep = false;
-    if (!state.sweeps[world.id] && world.levels.every((l) => (state.levels[l.id] || {}).stars === 3)) {
-      state.sweeps[world.id] = true;
-      state.tokens.epic++;
-      sweep = true;
+    const starsAfter = (l) => (l.id === lvl.id ? Math.max(prev.stars, got) : (state.levels[l.id] || {}).stars);
+    const sweep = !state.sweeps[world.id] && world.levels.every((l) => starsAfter(l) === 3);
+    if (sweep) rewards.push(`Every level at 3 stars! A crown for this world and a free Epic ${verb().toLowerCase()}`);
+    return { got, prev, firstClear, rewards, sweep, world, newWorld: newWorlds[newWorlds.length - 1] || null, newBest: score > prev.best && prev.best > 0 };
+  }
+
+  // Saves a finished level run: best score, stars, first-clear reward, and the 3-star world sweep.
+  function recordLevel(lvl, score, done) {
+    const p = previewLevel(lvl, score, done);
+    const { got, prev, firstClear, sweep, world } = p;
+    state.levels[lvl.id] = { stars: Math.max(prev.stars, got), best: Math.max(prev.best, score) };
+    if (firstClear) {
+      if (lvl.reward.type === 'dig') state.tokens.dig++;
+      else state.bones += lvl.reward.amount;
+      track('level_first_clear', { level: lvl.id, world: lvl.world, stars: got, score, attempts: (state.attempts && state.attempts[lvl.id]) || 1 });
+      if (p.newWorld) Levels.WORLDS.filter((w) => w.unlockAfter === lvl.id).forEach((w) => track('world_open', { world: w.id }));
     }
-    return { got, prevStars: prev.stars, newBest: score > prev.best && prev.best > 0, firstClear, rewards, sweep, newWorld };
+    if (sweep) { state.sweeps[world.id] = true; state.tokens.epic++; }
+    return { got, prevStars: prev.stars, newBest: p.newBest, firstClear, rewards: p.rewards.slice(), sweep, newWorld: p.newWorld };
+  }
+
+  // The bond line a run will add, without adding it (for the level result sheet).
+  function previewBond(pup, score) {
+    const rec = state.pups[pup.id];
+    const xp = Pups.bondXpForRun(score);
+    if (!rec || xp <= 0 || Pups.bondToNext(rec.bond) === 0) return [];
+    const { from, to } = Pups.addBond({ bond: rec.bond }, xp);
+    const out = [`+${xp} bond with ${pup.name}`];
+    if (to > from) out.push(`${pup.name} reached Bond ${to}: ${pct(Pups.bondBonus(to))} score`);
+    return out;
   }
 
   // Gives the buddy bond XP for a run. Returns reward lines for the result sheet.
@@ -1476,6 +1508,7 @@
 
   async function finishRun(next) {
     const g = run.game;
+    const quit = !!run.quit; // read now: the run is gone by the time the result sheet opens
     const lvl = run.lvl;
     const gift = run.giftResult;
     const bones = runBones();
@@ -1504,34 +1537,59 @@
       track('ad_interstitial', {});
       await ads.interstitial();
     }
-    if (lvl) { showLevelResult(lvl, g.score, bones, summary, gift); return; }
+    if (lvl && quit) { showLevelResult(lvl, g.score, bones, summary, gift, quit); return; }
+    if (lvl) { afterLevel(lvl, summary, gift, next, evNotes.filter((x) => !x.startsWith('+'))); return; }
     const notes = [...(chalRes && chalRes.bones ? [`Weekly Challenge done! +${chalRes.bones} bones`] : []), ...milestones.map(([m, b]) => `Milestone ${m.toLocaleString()}! +${b} bones`), ...bondNotes.filter((x) => x.includes('Bond ')), ...evNotes.filter((x) => !x.startsWith('+'))];
     notes.forEach((x, k) => setTimeout(() => toast(x), 300 + k * 2700));
     if (chalRes) renderBones();
     if (next === 'again') startRun(chal ? { challenge: Challenge.current(Date.now()) } : undefined); else show('home');
   }
 
-  function showLevelResult(lvl, score, bones, sum, gift) {
+  // A finished level's one result sheet already showed the rewards and took the player's pick
+  // (next, retry, map, or home in the tutorial). Here comes a freed gift pup's reveal, then a new
+  // world's moment, then the pick.
+  function afterLevel(lvl, sum, gift, next, notes) {
+    if (gift) {
+      const sheet = openModal('', { cls: 'reveal' });
+      PullFX.showResult(sheet, gift, Object.assign({}, fxCtx, {
+        actions: () => '<button type="button" class="btn" data-act="done">Continue</button>',
+      }));
+      sheet.onclick = (e) => { if (e.target.closest('[data-act]')) { closeModal(); afterLevel(lvl, sum, null, next, notes); } };
+      return;
+    }
+    const tutorial = !state.tutorial.done && state.tutorial.step === TUT.POSTRUN;
+    const nxt = Levels.next(lvl);
+    notes.forEach((x, k) => setTimeout(() => toast(x), 300 + k * 2700));
+    const go = () => {
+      if (tutorial || next === 'home') show('home');
+      else if (next === 'next' && nxt) startRun({ level: nxt });
+      else if (next === 'retry') startRun({ level: lvl });
+      else { show('map'); renderMap(); }
+    };
+    if (sum.newWorld && !tutorial) { show('map'); announceWorld(sum.newWorld, go); } else go();
+  }
+
+  // Only a quit level run lands here (it never had a result sheet).
+  function showLevelResult(lvl, score, bones, sum, gift, quit) {
     // A freed gift pup gets its full reveal first.
     if (gift) {
       const sheet = openModal('', { cls: 'reveal' });
       PullFX.showResult(sheet, gift, Object.assign({}, fxCtx, {
         actions: () => '<button type="button" class="btn" data-act="done">Continue</button>',
       }));
-      sheet.onclick = (e) => { if (e.target.closest('[data-act]')) showLevelResult(lvl, score, bones, sum, null); };
+      sheet.onclick = (e) => { if (e.target.closest('[data-act]')) showLevelResult(lvl, score, bones, sum, null, quit); };
       return;
     }
     show('map');
     const nxt = Levels.next(lvl);
     const tutorial = !state.tutorial.done && state.tutorial.step === TUT.POSTRUN;
     const lines = [...(bones > 0 ? [`+${bones.toLocaleString()} ${bones === 1 ? 'bone' : 'bones'}`] : []), ...sum.rewards];
-    if (sum.sweep) lines.push(`Every level at 3 stars! A crown for this world and a free Epic ${verb().toLowerCase()}`);
     const sheet = openModal(`
       <div class="res-buddy ${sum.got ? 'happy' : 'sad'}" aria-hidden="true">${Pups.renderPup(Pups.BY_ID[state.buddy], { plain: true })}</div>
       <p class="eyebrow">Level ${lvl.n} · ${lvl.name}</p>
       ${starRow(sum.got)}
       <p class="go-score">${score.toLocaleString()}</p>
-      <p class="go-sub">${sum.got ? (sum.newBest ? 'New best for this level' : sum.got > sum.prevStars && sum.prevStars ? 'New star record' : 'Level cleared') : 'Not quite. Try again!'}</p>
+      <p class="go-sub">${sum.got ? (sum.newBest ? 'New best for this level' : sum.got > sum.prevStars && sum.prevStars ? 'New star record' : 'Level cleared') : quit ? 'You left this run' : 'Not quite. Try again!'}</p>
       <ul class="reward-list">${lines.map((x) => `<li>${x}</li>`).join('')}</ul>
       <div class="stack">
         ${tutorial ? '<button type="button" class="btn" data-act="home">Continue</button>' : `
@@ -1539,11 +1597,8 @@
         <div class="pull-row"><button type="button" class="btn ${sum.got && nxt ? 'ghost' : ''}" data-act="retry">Retry</button><button type="button" class="btn ghost" data-act="map">Map</button></div>`}
       </div>`, { cls: 'gameover level-result' });
     if (!tutorial && !sum.newWorld && sum.got === 3 && sum.prevStars < 3) markHappy();
-    countUp(sheet.querySelector('.go-score'), score);
-    sheet.querySelectorAll('.result-stars span').forEach((el, k) => {
-      el.classList.remove('on');
-      if (k < sum.got) setTimeout(() => { if (!el.isConnected) return; el.classList.add('on', 'pop'); sfx.ding(k + 2); haptic('LIGHT'); }, 350 + k * 320);
-    });
+    // The score and stars already counted up on the sheet before this one (unless the player quit), so
+    // here they just sit there: this sheet is about the rewards, not a second win.
     sheet.onclick = (e) => {
       const a = e.target.closest('[data-act]');
       if (!a) return;
@@ -1846,7 +1901,7 @@
       ${buddyRow()}
       ${bondOf(state.buddy) > 1 ? `<p class="go-sub">${Pups.BY_ID[state.buddy].name}'s bond: <b>${pct(Pups.bondBonus(bondOf(state.buddy)))} score</b></p>` : ''}
       <p class="go-sub">First clear: ${rec && rec.stars ? 'claimed' : reward}${rec ? ` · Best ${rec.best.toLocaleString()}` : ''}</p>
-      <div class="stack"><button type="button" class="btn big" data-act="play">Play</button><button type="button" class="btn ghost" data-act="close">Close</button></div>`)
+      <div class="stack ls-actions"><button type="button" class="btn big" data-act="play">Play</button><button type="button" class="btn ghost" data-act="close">Close</button></div>`, { cls: 'level-sheet' })
       .onclick = (e) => {
         const a = e.target.closest('[data-act]');
         if (!a) return;
