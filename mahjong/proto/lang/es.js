@@ -656,4 +656,5 @@ MJI18N.add('es', {
   "This round won't count.": "Esta ronda no contará.",
   "Keep playing": "Seguir jugando",
   "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "En la mesa 1 tienes 7 fichas, y cada ficha que robas hace 8. Haz <b>dos combinaciones y una pareja</b> con esas 8 y ganas. El mahjong real es la misma idea con una mano más grande, y llegaremos mesa a mesa.",
+  "No ads": "Sin anuncios",
 });

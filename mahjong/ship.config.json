@@ -76,7 +76,7 @@
     ]
   },
   "iaps": {
-    "reviewNote": "Open the menu (Play on the title screen), tap the gear button at the top right to open Settings, then tap Remove Ads. It removes the ads shown between rounds.",
+    "reviewNote": "Open the menu (Play on the title screen), tap Shop at the top right, then tap the $4.99 Remove Ads button. It removes the ads shown between rounds. Restore purchases is in the Shop and in Settings (the gear button).",
     "screenshot": "store/iap/remove-ads.png",
     "products": [
       {
