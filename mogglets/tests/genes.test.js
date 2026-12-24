@@ -243,3 +243,18 @@ test('league bosses: one per league before the Gigamog, each rule changes the ro
   assert.equal(worst.w, 3);
   assert.equal(cur.filter((x) => x.w === 3).length, 1);
 });
+
+test('upgrades: one unlocks per league, prices rise, and the lucky incubator raises egg odds exactly as eggs do', () => {
+  const { UPGRADES } = Rules;
+  assert.deepEqual(UPGRADES.map((u) => u.unlock), [0, 1, 2, 3, 4]);
+  for (const u of UPGRADES) { assert.ok(u.costs.length >= 1 && u.text); u.costs.forEach((c, i) => assert.ok(c > 0 && (!i || c > u.costs[i - 1]))); }
+  const mom = genesInBand(5, 5.6, 0, 'f', Genes.looksAt(2)), dad = genesInBand(5, 5.6, 0, 'm', Genes.looksAt(2));
+  const looks = Genes.looksAt(2), bar = 6.2;
+  const p1 = Genes.eggOdds(mom, dad, bar, looks), p3 = Genes.eggOdds(mom, dad, bar, looks, 3);
+  assert.notEqual(p1, p3);
+  // Thousands of real eggs at boost 3 land on the boosted odds.
+  seeded(11);
+  let hit = 0; const N = 6000;
+  for (let i = 0; i < N; i++) if (mogScore(phen(Genes.inherit(mom, dad, 3).g), looks) >= bar) hit++;
+  assert.ok(Math.abs(hit / N - p3) < 0.025, `${hit / N} vs ${p3}`);
+});
