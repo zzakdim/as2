@@ -1433,3 +1433,14 @@ body.in-game .toast { top: auto; bottom: calc(118px + env(safe-area-inset-bottom
   .level-sheet .ls-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
   .level-sheet .ls-actions .btn { min-height: 0; padding-block: 12px; font-size: 18px; }
 }
+/* Short phones: the one result sheet (score, rewards, the next pick and the ad offers) fits without scrolling. */
+@media (max-height: 640px) {
+  .sheet.gameover { gap: 8px; padding-top: 16px; }
+  .sheet.gameover .res-buddy { display: none; }
+  .sheet.gameover .result-stars { font-size: 32px; }
+  .sheet.gameover .go-score { font-size: 42px; }
+  .sheet.gameover .reward-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .sheet.gameover .reward-list li { padding: 3px 9px; font-size: 13px; border-radius: 999px; }
+  .sheet.gameover .stack { gap: 8px; }
+  .sheet.gameover .stack .btn { min-height: 0; padding-block: 11px; font-size: 17px; }
+}

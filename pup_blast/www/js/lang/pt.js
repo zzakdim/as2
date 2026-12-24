@@ -143,9 +143,6 @@ PB.I18N.add('pt', {
   "Coffee Table": "Mesa de centro",
   "Cold Front": "Frente fria",
   "Cold Snap": "Onda de frio",
-  "Collect": "Coletar",
-  "Collect & go home": "Coletar e voltar ao início",
-  "Collect & play again": "Coletar e jogar de novo",
   "Combo ×{0}": "Combo ×{0}",
   "Combo Steps": "Degraus de combo",
   "Common": "Comum",
@@ -900,4 +897,6 @@ PB.I18N.add('pt', {
   "Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.": "Bem-vindo à festa! Aqui cada fase tem um objetivo. Nesta: limpe as linhas mostradas lá em cima.",
   "You left this run": "Você saiu desta partida",
   "Next star target": "Próxima meta de estrela",
+  "Play again": "Jogar de novo",
+  "Home": "Início",
 });

@@ -143,9 +143,6 @@ PB.I18N.add('ko', {
   "Coffee Table": "커피 테이블",
   "Cold Front": "한랭 전선",
   "Cold Snap": "한파",
-  "Collect": "받기",
-  "Collect & go home": "받고 홈으로",
-  "Collect & play again": "받고 다시 하기",
   "Combo ×{0}": "콤보 ×{0}",
   "Combo Steps": "콤보 계단",
   "Common": "일반",
@@ -900,4 +897,6 @@ PB.I18N.add('ko', {
   "Welcome to the party! Each level here has a goal. This one: clear the lines shown up top.": "파티에 온 걸 환영해요! 여기서는 레벨마다 목표가 있어요. 이번 목표: 위에 보이는 만큼 줄을 지우세요.",
   "You left this run": "이번 판을 그만뒀어요",
   "Next star target": "다음 별 목표",
+  "Play again": "다시 하기",
+  "Home": "홈",
 });
