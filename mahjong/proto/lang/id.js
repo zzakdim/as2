@@ -645,4 +645,10 @@ MJI18N.add('id', {
   "Numbers at Hong Kong too": "Angka juga di Hong Kong",
   "Keep them on at the real game while you learn the characters and winds": "Tetap tampilkan di permainan asli selagi kamu belajar karakter dan angin",
   "Table looks open as you win.": "Tampilan meja terbuka saat kamu menang.",
+  "Own Flower": "Bunga kursinya",
+  "Seat Wind": "Angin kursinya",
+  "Leave the table?": "Tinggalkan meja?",
+  "This round won't count.": "Ronde ini tidak akan dihitung.",
+  "Keep playing": "Lanjut main",
+  "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "Di Meja 1 kamu pegang 7 ubin, dan tiap ubin yang kamu ambil jadi 8. Buat <b>dua set dan satu pasang</b> dari 8 ubin itu dan kamu menang. Mahjong asli idenya sama dengan tangan lebih besar, dan kita akan sampai ke sana meja demi meja.",
 });

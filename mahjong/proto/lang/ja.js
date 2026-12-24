@@ -657,4 +657,10 @@ MJI18N.add('ja', {
   "Numbers at Hong Kong too": "香港麻雀でも数字",
   "Keep them on at the real game while you learn the characters and winds": "萬子と風牌を覚えるまで、本番でも表示",
   "Table looks open as you win.": "テーブルの見た目は勝つたびに開きます。",
+  "Own Flower": "席の花",
+  "Seat Wind": "自風",
+  "Leave the table?": "テーブルを離れますか？",
+  "This round won't count.": "この局は数えられません。",
+  "Keep playing": "続ける",
+  "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "テーブル1では手牌は7枚で、1枚引くと8枚になります。その8枚で<b>面子2つと雀頭</b>を作ればアガリです。本物の麻雀も同じ考え方で牌が多いだけ。テーブルごとに少しずつ進みます。",
 });
