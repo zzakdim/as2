@@ -12,6 +12,7 @@ Eight rounds win. Design: the "Full list" tab of Lin's design doc. Look: "Matchb
 - `node --test tests/*.test.js`: rules. `node tests/ui.check.js`: the page, needs Playwright.
 - `node tools/play.js <out dir> 390 844 7 5 garden`: taps through a run, takes screenshots, checks for overflow and small buttons.
 - `node tools/balance.js 40 sharp garden`: bots. `node tools/charms.js 24 0/4`: what each charm is worth.
+- `node tools/hear.js <out dir> [name...]`: writes the sounds as WAV files and prints how loud they are.
 - `node tools/build.js`: one HTML file in `dist/`.
 - Testing switch: tap the title picture seven times (or `?dev`). It opens everything and adds test buttons to Settings.
 - Saves: `localStorage` key `nighttiles.v2`. No stats are sent yet; add the Cloudflare hook with the app.
@@ -25,6 +26,13 @@ Fonts (SIL Open Font License): Alfa Slab One, Oswald, and a small subset of Noto
 - On the table: `advice` picks the tiles marked ✕, `helping` says what each charm does for the hand (reasons are in `IDLE` in `game/data.js`), and `why` in `game/screens.js` is the line-by-line breakdown.
 - Players "swap" tiles. Guests "throw" them. Keep the two words apart.
 - `tools/builds.js`: how far a bot gets when it commits to one way of building. Rerun it with `tools/charms.js` after changing charms.
+
+## Sound
+
+- Direction: a tea house at night. Bamboo tiles clack, money is old brass coins, good news is small temple bells, a slow plucked tune underneath. One pentatonic scale. All made by code in `game/audio.js`.
+- Counting: coins clink on every step, more of them as the hand nears the rent. Then `Sound.pour(share)` plays one of four payouts by how much of the rent the hand covers: small (under 30%), good, big (all of it), huge (twice). The paid number rolls for as long as it lasts, and a tap ends it.
+- Keep it coins and bells. No slot-machine sounds (age rating).
+- With the testing switch on, Settings has buttons that play all four.
 
 ## Playtests
 
