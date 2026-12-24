@@ -663,4 +663,5 @@ MJI18N.add('ko', {
   "This round won't count.": "이번 판은 기록되지 않아요.",
   "Keep playing": "계속하기",
   "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "테이블 1에서는 패 7장을 들고, 한 장 뽑으면 8장이 돼요. 그 8장으로 <b>몸통 두 개와 머리</b>를 만들면 이겨요. 진짜 마작도 같은 원리에 패가 더 많을 뿐. 테이블마다 조금씩 가요.",
+  "No ads": "광고 없음",
 });

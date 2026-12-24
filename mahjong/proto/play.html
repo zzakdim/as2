@@ -795,16 +795,15 @@ function settingsSheet() {
     ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile')}
     ${tog('cornersHK', 'Numbers at Hong Kong too', 'Keep them on at the real game while you learn the characters and winds')}
     ${tog('bigTiles', 'Bigger tiles', 'Larger tiles and stronger colors at the table')}
-    ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`) + '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>' : ''}
+    ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : '') + restoreRow() : ''}
     <div class="srow" id="adPrivRow" hidden><span>Ad privacy choices</span><button class="ghost" id="adPriv" style="font-size:15px;padding:7px 14px">Change</button></div>
     <h3>Your games</h3><div class="stats"><b>Table</b><b>Played</b><b>Won</b><b>Win rate</b>${rows}</div>
     <div class="row2" style="margin-top:14px"><button class="big" id="setDone">Done</button></div>`;
   $('resultBg').classList.add('show');
   for (const t of box.querySelectorAll('.tog')) t.addEventListener('click', () => { sv[t.dataset.key] = !sv[t.dataset.key]; Save.put(); applyBig(); t.classList.toggle('on', sv[t.dataset.key]); t.setAttribute('aria-checked', sv[t.dataset.key]); Sound.clack(1.3); });
-  if ($('buyNoAds')) $('buyNoAds').addEventListener('click', async () => { const r = await MJNative.Store.buy(); if (r.ok) settingsSheet(); else if (r.pending) toast('Waiting for approval. Ads will go away once it goes through.'); else if (!r.cancelled) toast('The purchase didn\u2019t go through. Please try again.'); });
   MJNative.Ads.privacyRequired().then((req) => { if (req && $('adPrivRow')) $('adPrivRow').hidden = false; });
   $('adPriv').addEventListener('click', () => MJNative.Ads.privacyForm());
-  if ($('restoreBuy')) $('restoreBuy').addEventListener('click', async () => { const r = await MJNative.Store.restore(); toast(r.ok ? 'Purchases restored.' : 'No purchases found for this Apple Account.'); settingsSheet(); });
+  wireStore(settingsSheet);
   const saveName = () => { const n = $('setName').value.trim().slice(0, 14); sv.name = n || 'You'; Save.put(); };
   $('setName').addEventListener('change', saveName);
   // a new language redraws every screen, so reload into the menu with it
@@ -999,6 +998,26 @@ function sheetX(box, doneId) {
   box.scrollTop = 0;
 }
 
+// Remove Ads lives in the Shop; Restore purchases is in both the Shop and Settings, where App Review looks for it
+function restoreRow() { return '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>'; }
+function noAdsBlock(sv) {
+  if (!MJNative.Store.available()) return '';
+  const row = sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>'
+    : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`;
+  return `<h3>No ads</h3>${row}${restoreRow()}`;
+}
+function wireStore(redraw) {
+  // one purchase at a time: the button stays off from the first tap until the store answers
+  const buy = $('buyNoAds');
+  if (buy) buy.addEventListener('click', async () => {
+    if (buy.disabled || Save.get().noAds) return;
+    buy.disabled = true;
+    let r = {};
+    try { r = await MJNative.Store.buy(); } finally { if (!r.ok) buy.disabled = false; }
+    if (r.ok || Save.get().noAds) redraw(); else if (r.pending) toast('Waiting for approval. Ads will go away once it goes through.'); else if (!r.cancelled) toast('The purchase didn\u2019t go through. Please try again.');
+  });
+  if ($('restoreBuy')) $('restoreBuy').addEventListener('click', async () => { const r = await MJNative.Store.restore(); toast(r.ok ? 'Purchases restored.' : 'No purchases found for this Apple Account.'); redraw(); });
+}
 function shopSheet() {
   const sv = Save.get();
   const tw = totalWins(sv);
@@ -1011,10 +1030,12 @@ function shopSheet() {
   }).join('');
 
   // tile skins, win effects and calls stay hidden until they can be bought (no "coming soon" in a store build)
-  box.innerHTML = `<h2>Shop</h2><p class="note">Table looks open as you win.</p>
-    <h3>Table looks · ${tw} win${tw === 1 ? '' : 's'}</h3><div class="looks">${looks}</div>
+  box.innerHTML = `<h2>Shop</h2>
+    ${noAdsBlock(sv)}
+    <h3>Table looks · ${tw} win${tw === 1 ? '' : 's'}</h3><p class="note">Table looks open as you win.</p><div class="looks">${looks}</div>
     <div class="row2" style="margin-top:14px"><button class="big" id="shopDone">Done</button></div>`;
   $('resultBg').classList.add('show');
+  wireStore(shopSheet);
   for (const b of box.querySelectorAll('[data-look]')) b.addEventListener('click', () => {
     const L = LOOKS.find((x) => x.id === b.dataset.look);
     if (!lookOpen(L, sv)) { toast(`Win ${L.need - tw} more round${L.need - tw > 1 ? 's' : ''} to unlock ${L.name}.`); return; }

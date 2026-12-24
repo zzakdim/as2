@@ -663,4 +663,5 @@ MJI18N.add('ja', {
   "This round won't count.": "この局は数えられません。",
   "Keep playing": "続ける",
   "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "テーブル1では手牌は7枚で、1枚引くと8枚になります。その8枚で<b>面子2つと雀頭</b>を作ればアガリです。本物の麻雀も同じ考え方で牌が多いだけ。テーブルごとに少しずつ進みます。",
+  "No ads": "広告なし",
 });
