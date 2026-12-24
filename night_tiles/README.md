@@ -28,7 +28,9 @@ Fonts (SIL Open Font License): Alfa Slab One, Oswald, and a small subset of Noto
 
 ## Faces
 
-- `person()` in `art/people.js` builds every guest and landlord: head shape, tilt, lids, where the eyes look, brows, mouth, nose, then hair, hat and props. Eyes stay level; the mood comes from lids and brows. No stereotypes, and Captain Ruler keeps the cream cap (a green one with a star read as a real army).
+- Every face is drawn by hand in `art/faces.js`: its own head, eyes, brows, nose, mouth and shadow. Nobody shares a part. Lin, 2026-12-24: "not reuse any direct asset on a face, like same exact eye style, lend a somewhat more handcrafted appearance". A new person needs a new drawing. Clothes, hair and hats are in `art/people.js`.
+- `b` is a brush stroke that swells and thins, `rim` an outline that is heavier on the shadow side, `slit` an eye cut out of paper.
+- No stereotypes, and Captain Ruler keeps the cream cap (a green one with a star read as a real army).
 
 ## Teaching
 
