@@ -155,3 +155,50 @@ test('three real tiles and the plum are not a four, and the plum arrives after t
   const s = seated([4, 4, 4, 9, 10, 11, 13, 14, 15, 31, 31, 31, 17, 17]); s.n.rack[13] = { id: 9999, k: 4, fin: 'plum', chop: '' }; assert.strictEqual(Run.fours(s).length, 0);
   const g = know => { const q = Run.create(3, { box: 'garden', gentle: true, know }); Run.enter(q); return q.n.plum; }; assert.ok(!g(1) && g(2));
 });
+
+/* ---------- bugs found by the December playtests ---------- */
+const give = (s, ...ids) => { for (const id of ids) s.charms.push({ id, fin: '', u: ++s.id }); };
+const mk = (s, k, fin = '', chop = '') => { const t = { id: ++s.id, k, fin, chop }; s.wall.push(t); return t; };
+test('“Ready!” lands on every tile it listed, even when an unfinished reading pays more', () => {
+  const s = start({ box: 'garden' }); give(s, 'fish', 'lion'); rack(s, [15, 15, 15, 6, 7, 8, 4, 4, 4, 31, 15, 8, 8, 16]); const n = s.n; n.cups = 1; n.offers = []; n.pile.push(mk(s, 17));
+  const w = Run.waits(s); assert.ok(w && w.kinds.includes(17)); assert.ok(Run.callReady(s, w)); Run.readyDraw(s); assert.ok(s.n.landed && Run.view(s).full);
+});
+test('a Big Stick cup lets you choose tiles for the first stick and still gives the second', () => {
+  const s = start(); win(s); Run.toMarket(s); s.phase = 'open'; s.open = { kind: 'stick', items: ['jade', 'gold', 'door'], picks: 2, back: 'market', got: [] }; s.sticks = ['pot', 'pot', 'pot'];
+  assert.ok(Run.takeAndUse(s, 0)); assert.strictEqual(s.phase, 'pick'); Run.doPick(s, [s.pick.tiles[0]]); assert.strictEqual(s.phase, 'open'); assert.ok(Run.takeAndUse(s, 1)); Run.doPick(s, [s.pick.tiles[0]]); assert.strictEqual(s.phase, 'market');
+});
+test('a run grabbed from The Twins takes one of the two tiles, whatever bent tile helps', () => {
+  const s = start({ box: 'garden' }); give(s, 'topsy'); rack(s, [6, 5, 1, 2, 3, 9, 9, 13, 14, 15, 31, 31, 32, 33]); const n = s.n, count = n.rack.length + n.laid.length * 3; s.guests[0] = 'twins'; n.offers = [{ seat: 0, guest: 'twins', k: 7, n: 2, id: ++s.id }];
+  for (const [i, q] of Run.options(s, 0).entries()) { const c = Run.wake(JSON.parse(JSON.stringify(s))); assert.ok(Run.grab(c, 0, Run.options(c, 0)[i])); const have = c.n.rack.length + c.n.laid.reduce((a, l) => a + l.tiles.length, 0), own = new Set(c.n.rack.concat(...c.n.laid.map(l => l.tiles)).map(t => t.id)); assert.ok(n.rack.every(t => own.has(t.id)), q.type + ' keeps every tile of yours'); assert.ok(have > count); }
+});
+test('a charm is never sold twice, and the market offers nothing that would do nothing', () => {
+  for (let i = 1; i < 60; i++) {
+    const s = Run.create(i, { box: 'garden', rule: i % 4 ? null : 'paper' }); Run.enter(s); win(s); Run.toMarket(s); const m = s.market; s.coins = 99;
+    for (const c of m.crafts) if (c.id === 'paint') assert.ok(s.wall.some(t => t.k < 27 && R.suit(t.k) !== c.suit)); else if (D.CRAFTS[c.id].fin) assert.ok(s.wall.some(t => !t.fin), 'a glaze needs a bare tile');
+    for (const c of m.charms) { if (Run.has(s, c.id)) { const q = s.coins; assert.ok(!Run.buyCharm(s, m.charms.indexOf(c)) && s.coins === q); } }
+  }
+});
+test('Thimble, Red Thread and Wind Chime count in seven pairs, and the show adds up', () => {
+  const ks = [0, 0, 3, 3, 5, 5, 12, 12, 15, 15, 31, 31, 32, 32], a = best(ks), b = best(ks, ['thimble']), c = best(ks, ['thread']), d = best(ks, ['chime']);
+  assert.ok(a.pats.includes('pairs')); assert.strictEqual(b.p - a.p, 105); assert.strictEqual(c.f - a.f, 7); assert.strictEqual(d.f - a.f, 12); for (const on of [['thimble'], ['thread'], ['chime'], ['thread', 'thimble', 'chime']]) check({ rack: T(ks), laid: [] }, C(on));
+});
+test('charms sell for what they cost, haggling included, so buying and selling never earns', () => {
+  const s = start(); win(s); Run.toMarket(s); s.house = { shelf: 1, haggle: 2 }; s.coins = 50; const c = s.market.charms.find(q => !q.sold), i = s.market.charms.indexOf(c); s.market.rerolls = 0; const was = s.coins; c.cost = Math.max(1, D.PRICE[D.CHARMS[c.id].tier] + (c.fin ? D.POLISH[c.fin].cost : 0) - 2); assert.ok(Run.buyCharm(s, i)); Run.sell(s, s.charms.length - 1); assert.ok(s.coins <= was);
+});
+test('Judge Marrow’s unpaid hands do not wear anything out or grow the kite', () => {
+  const s = start(); give(s, 'kite'); s.n.dem = { full: 1 }; s.n.rent = 1e9; rack(s, [4, 4, 4, 9, 10, 13, 15, 17, 0, 2, 31, 32, 33, 7]); const t = s.n.rack[0]; t.fin = 'china'; t.hits = 0; Run.pay(s); assert.ok(!t.hits && !(s.charms[0].grow || 0));
+});
+test('a blue chop pours once a table, and every four brings the plum', () => {
+  const s = start({ box: 'garden' }); rack(s, [4, 4, 4, 9, 10, 11, 13, 14, 15, 31, 31, 31, 17, 17]); const n = s.n; s.guests[0] = 'regular'; n.offers = [{ seat: 0, guest: 'regular', k: 4, n: 1, id: ++s.id }]; n.plum = true;
+  assert.ok(Run.grab(s, 0, Run.options(s, 0).find(q => q.type === 'four'))); assert.ok(!n.plum && n.rack.some(t => t.fin === 'plum')); assert.strictEqual(n.rack.length, 12);
+  const c = start({ box: 'garden' }), b = mk(c, 2, '', 'blue'); rack(c, FULL); c.n.cups = 5; c.n.pile.push(b); Run.toss(c, [c.n.rack[0].id]); assert.ok(c.n.rack.includes(b) && c.n.cups === 5, 'a cup for a cup');
+  c.n.rack = c.n.rack.filter(t => t !== b).concat(mk(c, 5)); c.n.pile.push(b); Run.toss(c, [c.n.rack[0].id]); assert.ok(c.n.rack.includes(b) && c.n.cups === 4, 'and no second one');
+});
+test('sleeping charms earn nothing when the table closes, and a skipped table is not stamped as paid', () => {
+  const s = start(); give(s, 'tips'); s.n.nap = s.charms[0].u; win(s); assert.ok(!s.n.bill.some(b => b[0] === 'Tip Jar')); const q = Run.create(4, { box: 'garden' }); q.door.favour = 'fish'; Run.closeEarly(q); assert.deepStrictEqual(q.shut, ['0.0']);
+});
+test('“Ready!” odds count Grandma’s habit', () => {
+  const s = start({ box: 'garden' }); rack(s, [0, 1, 2, 3, 4, 5, 9, 10, 11, 14, 14, 16, 16, 31]); s.n.offers = []; s.guests = ['regular', 'regular', 'regular']; const w = Run.waits(s), a = Run.readyOdds(s, w).odds; s.guests[1] = 'grandma'; assert.ok(w.kinds.includes(14) && Run.readyOdds(s, w).odds > a);
+});
+test('Colonel Frost’s hidden tiles give nothing away', () => { const s = start(); rack(s, [4, 4, 4, 4, 9, 10, 11, 13, 14, 15, 31, 31, 31, 17]); s.n.hid = [s.n.rack[0].id]; assert.strictEqual(Run.fours(s).length, 0); assert.ok(!Run.waits(s)); });
+test('the count finds the good reading with Clean Slate and Patchwork Rug together', () => { assert.ok(best([4, 5, 6, 8, 14, 33, 13, 33, 15, 1, 28, 1, 12, 3], ['slate', 'rug']).total >= 678); });

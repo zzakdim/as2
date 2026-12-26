@@ -139,6 +139,7 @@ const HAND_CHARMS = {
 const ORPHANS = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
 /* ---------- the best way to read a hand ----------
    st: { rack: tiles, laid: [{ type, as, tiles, grabbed }] }, ctx: { on: {charm:true}, demand, cups, special, moon }
+   ctx.whole: a full hand comes first, even when the same tiles read as an unfinished one would pay more ("Ready!", finishing with a guest's tile).
    Returns { total, p, f, x, coins, full, pats, sets, pair, loose, steps }. */
 function best(st, ctx) {
   const c = ctx.on, types = [], at = {};
@@ -153,7 +154,11 @@ function best(st, ctx) {
   }
   for (let k = 0; k < KINDS; k++) { const l = can[k]; for (let a = 0; a < l.length; a++) for (let b = a; b < l.length; b++) for (let d = b; d < l.length; d++) put('three', [k, k, k], [l[a], l[b], l[d]]); }
   for (const q of runShapes(c)) if (can[q[0]].length && can[q[1]].length && can[q[2]].length) for (const a of can[q[0]]) for (const b of can[q[1]]) for (const d of can[q[2]]) put('run', q, [a, b, d]);
-  cands.sort((a, b) => b.f * 20 + b.p - a.f * 20 - a.p); const every = cands.slice(); if (cands.length > 90) cands.length = 90;
+  cands.sort((a, b) => b.f * 20 + b.p - a.f * 20 - a.p); const every = cands.slice();
+  if (cands.length > 90) {                                       // the best 90, and the best few for each tile so that none is left out
+    const keep = new Set(every.slice(0, 90)), per = types.map(() => 0); for (const q of every) { let few = false; for (const i of new Set(q.use)) if (per[i]++ < 9) few = true; if (few) keep.add(q); }
+    cands.length = 0; for (const q of every) if (keep.has(q)) cands.push(q);
+  }
   const pairs = []; for (let k = 0; k < KINDS; k++) { const l = can[k]; for (let a = 0; a < l.length; a++) for (let b = a; b < l.length; b++) if ((a !== b || types[l[a]].n > 1) && (wild(l[a]) + wild(l[b]) < 2 || k === WHITE)) pairs.push(Object.assign({ type: 'pair', as: [k, k], use: [l[a], l[b]] }, paySet('pair', [k, k], [types[l[a]].fin, types[l[b]].fin], false, ctx))); }
 
   const plum = st.rack.some(isPlum) || st.laid.some(s => s.tiles.some(isPlum));
@@ -167,8 +172,8 @@ function best(st, ctx) {
     if (c.soup) { for (const s of sets) for (const i of s.use) used += loose(types[i].k); if (pair) for (const i of pair.use) used += loose(types[i].k); if (special) for (const t of special.tiles) used += loose(t.k); }
     let two = false; if (c.gostones) { let m = 0; for (const s of all.concat(pair ? [pair] : [])) for (const k of s.as) if (k < 27) m |= 1 << suit(k); if (special) for (const t of special.tiles) if (t.k < 27) m |= 1 << suit(t.k); two = m === 3 || m === 5 || m === 6; }
     const h = { full, pats, grabbed, finish: st.rack.some(t => t.guest && t.finish) || !!st.finish, runs, honors, swept: all.length > 1 && all.every(q => suit(q.as[0]) === suit(all[0].as[0]) && q.as.every(k => suit(k) === suit(q.as[0]))), china, two, match: c.bowls ? matching(all) : 0, rest: held - used, any }, w = payHand(h, p, f, ctx);
-    const dead = !!ctx.dem.full && !full, total = dead ? 0 : Math.round(w.p * w.f), weight = all.length + (pair ? 0.5 : 0);
-    if (!top || total > top.total || (total === top.total && weight > top.weight)) top = { total, p: w.p, f: w.f, coins: dead ? 0 : coins, full, pats, sets: sets.slice(), pair, special, h, dead, weight };
+    const dead = !!ctx.dem.full && !full, total = dead ? 0 : Math.round(w.p * w.f), weight = all.length + (pair ? 0.5 : 0), better = !top || (ctx.whole && full !== top.full ? full : total > top.total || (total === top.total && weight > top.weight));
+    if (better) top = { total, p: w.p, f: w.f, coins: dead ? 0 : coins, full, pats, sets: sets.slice(), pair, special, h, dead, weight };
   }
   (function dig(from) {
     if (++steps > 6000) return;
@@ -200,7 +205,7 @@ function best(st, ctx) {
     const whole = (ks, id) => {                                  // hands that are not made of sets
       const s = { ks, pats: [id], p: 0, f: 0, coins: 0, china: 0, tiles: [] }; let mask = 0, ends = false; const pool = st.rack.slice();
       for (const k of ks) { const i = pool.findIndex(t => t.k === k); s.tiles.push(pool[i]); const y = paySet('pair', [k], [pool[i].fin || ''], false, bare); s.p += y.p; s.f += y.f; s.coins += y.coins; s.china += y.china; pool.splice(i, 1); mask |= 1 << suit(k); if (k >= 27 || k % 9 % 8 === 0) ends = true; }
-      if (ctx.dealt) s.pats.push('heaven'); if (!grabbed) s.pats.push('quiet'); if (id === 'pairs') { if (!ends) s.pats.push('simple'); suits(mask, s.pats); } judge([], null, s);
+      if (ctx.dealt) s.pats.push('heaven'); if (!grabbed) s.pats.push('quiet'); if (id === 'pairs') { if (!ends) s.pats.push('simple'); suits(mask, s.pats); s.extra = pairCharms(ks.filter((_, i) => i % 2), c); for (const q of s.extra) { s.p += q.p; s.f += q.f; } } judge([], null, s);
     };
     if (two.length >= 7) whole(two.sort((a, b) => worth(b) - worth(a)).slice(0, 7).flatMap(k => [k, k]), 'pairs');
     if (ORPHANS.every(k => n[k]) && ORPHANS.some(k => n[k] > 1)) whole(ORPHANS.concat(ORPHANS.find(k => n[k] > 1)), 'orphans');
@@ -212,11 +217,18 @@ function best(st, ctx) {
   r.laid = laid; return r;
 }
 
+/* Seven pairs: the charms that look at pairs. Red Thread speaks of one pair, so it takes the best of the seven. */
+function pairCharms(ks, c) {
+  const out = [], by = (id, p, f) => { for (let i = 0; i < (c[id] || 0); i++) if (p || f) out.push({ id, p, f }); }, honors = ks.filter(k => k > 26).length;
+  by('thimble', 15 * ks.length, 0); by('thread', 0, Math.max(...ks.map(k => (k < 27 ? worth(k) : 5)))); by('chime', 0, 6 * honors); return out;
+}
+
 /* The same hand again, as a list of steps for the counting-up show. */
 function explain(r, ctx) {
+  const sum = (l, k) => (l || []).reduce((a, q) => a + q[k], 0);
   const out = [], one = (s, i, where) => { const log = []; paySet(s.type, s.as, s.tiles.map(t => t.fin || ''), s.grabbed, ctx, log); out.push(s.void ? { kind: 'set', where, i, ids: s.tiles.map(t => t.id), p: 0, f: 0, void: true } : { kind: 'set', where, i, ids: s.tiles.map(t => t.id), p: log.base.p, f: log.base.f, type: s.type }); for (const l of log) out.push(Object.assign({ kind: l.id.startsWith('fin:') ? 'fin' : 'charm', ids: s.tiles.map(t => t.id) }, l)); };
   r.laid.forEach((s, i) => one(s, i, 'laid')); r.sets.forEach((s, i) => one(s, i, 'rack')); if (r.pair) one(r.pair, 0, 'rack');
-  if (r.special) out.push({ kind: 'set', where: 'rack', ids: r.special.tiles.map(t => t.id), p: r.special.p, f: r.special.f, type: 'pair' });
+  if (r.special) out.push({ kind: 'set', where: 'rack', ids: r.special.tiles.map(t => t.id), p: r.special.p - sum(r.special.extra, 'p'), f: r.special.f - sum(r.special.extra, 'f'), type: 'pair' }, ...(r.special.extra || []).map(q => ({ kind: 'charm', ids: r.special.tiles.map(t => t.id), coins: 0, ...q })));
   const P = out.reduce((a, q) => a + (q.p || 0), 0), F = 1 + out.reduce((a, q) => a + (q.f || 0), 0), log = []; payHand(r.h, P, F, ctx, log);
   for (const l of log) { const [a, b] = l.id.split(':'); out.push(Object.assign({ kind: a === 'full' ? 'full' : a === 'pat' ? 'pat' : a === 'fin' ? 'china' : a === 'ready' ? 'ready' : 'charm' }, l, a === 'shiny' ? { id: b, shiny: true } : {})); }
   return out;
