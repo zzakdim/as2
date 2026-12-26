@@ -13,7 +13,9 @@
   function level(key = dayKey()) {
     if (cache[key]) return cache[key];
     const day = dayNumber(key);
-    const ch = CHAPTERS[((day % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length];
+    // trips 3 onward: a new player has only just played the first two, so the daily feels fresh
+    const pool = CHAPTERS.slice(2);
+    const ch = pool[((day % pool.length) + pool.length) % pool.length];
     const rng = E.rngFrom(day * 2654435761);
     const sp = G.spec(27, 60); // a mid-game level (not a breather): 5-6 categories, a decoy or two
     sp.stuck = [15, 40];

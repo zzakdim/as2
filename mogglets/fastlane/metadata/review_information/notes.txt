@@ -1,0 +1,7 @@
+1. SCREEN RECORDING: recorded on a physical iPhone (latest iOS), starting at app launch: the age question, pairing two mogglets, hatching eggs, a mog-off, the club and the shop. [LINK OR ATTACHMENT: record before submitting]
+2. PURPOSE AND AUDIENCE: Mogglets is a single-player breeding game and a parody of "looksmaxxing" internet slang, for teens and adults. All characters are made-up cartoon creatures; no real people, photos or camera are used. Skin tone is never scored, and the game says so. It gives no health or beauty advice.
+3. HOW TO ACCESS THE FEATURES: No account or login. Plays offline. After the age question, tap a male and a female, then Lay eggs, then End day to hatch them. Tap Mog-off to send one to a contest. The i button on a mogglet opens its looks, gigs and family tree. Club and Shop are tabs at the bottom. The ? button opens the help, with the privacy policy and support links at its end.
+4. EXTERNAL SERVICES: Our own anonymous gameplay statistics endpoint (Cloudflare Workers; hashed random install ID, no personal data). No ads, no analytics SDKs, no AI services.
+5. REGIONS: Works the same in every region.
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL: Not applicable. All art, sound and text are our own. Fonts (Fredoka, Nunito) are under the SIL Open Font License.
+7. IN-APP PURCHASE: None. "Aura" is a play currency earned in the game. It cannot be bought, sold or cashed out. In the Club tab the player can stake a few aura on a chance event (simulated only).

@@ -1,8 +1,8 @@
 {
-  "_comment": "Mahjong Night. TODO before the first upload: ascAppId (create the app in App Store Connect), admobAppId (create the app in AdMob; this is Google's TEST app id).",
+  "_comment": "Mahjong Night. Real AdMob app id. The ad unit comes from ADMOB_INTERSTITIAL_UNIT in fastlane/.env (see SHIPPING.md).",
   "appName": "Mahjong Night",
   "bundleId": "com.bonepile.mahjongnight",
-  "ascAppId": "TODO",
+  "ascAppId": "6851340467",
   "xcodeproj": "ios/App/App.xcodeproj",
   "scheme": "App",
   "outputName": "MahjongNight",
@@ -28,7 +28,7 @@
       "native/ios/LinksPlugin.swift",
       "native/ios/AppViewController.swift"
     ],
-    "admobAppId": "ca-app-pub-3940256099942544~1458002511",
+    "admobAppId": "ca-app-pub-6694593592282571~1184586434",
     "skadnetworkFile": "native/ios/skadnetwork-items.plist.xml",
     "languages": [
       "en",
@@ -76,7 +76,7 @@
     ]
   },
   "iaps": {
-    "reviewNote": "Open the menu (Play on the title screen), tap the gear button at the top right to open Settings, then tap Remove Ads. It removes the ads shown between rounds.",
+    "reviewNote": "Open the menu (Play on the title screen), tap Shop at the top right, then tap the $4.99 Remove Ads button. It removes the ads shown between rounds. Restore purchases is in the Shop and in Settings (the gear button).",
     "screenshot": "store/iap/remove-ads.png",
     "products": [
       {

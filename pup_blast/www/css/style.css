@@ -291,7 +291,7 @@ p.count-done { display: block; }
 .icon-btn.undo { position: relative; flex: none; color: var(--ink); background: var(--well, #2a2560); }
 .icon-btn.undo:disabled { opacity: .35; cursor: default; }
 .icon-btn.undo.nudge { animation: pulse 1s ease-in-out infinite; }
-.undo-ad { position: absolute; top: -6px; right: -6px; padding: 1px 4px; border-radius: 6px; background: var(--legend); color: #2a1630; font: 800 9px var(--display); line-height: 1.3; }
+.undo-ad { position: absolute; top: -6px; right: -6px; padding: 1px 4px; border-radius: 6px; background: var(--legend); color: #2a1630; font: 800 10px var(--display); line-height: 1.3; }
 
 /* ---------- gacha */
 .gacha { align-items: stretch; }
@@ -1407,3 +1407,40 @@ body:has(#modal:not([hidden])) .coach:not(.over-sheet), body:has(#modal:not([hid
 .wipe-note.goal-note { display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 360px) { .gb-what { display: none; } }
 @media (max-height: 640px) { .ls-goal { padding: 6px 12px; font-size: 14px; margin: 2px auto 0; } .ls-goal .goal-icon { width: 24px; height: 24px; } }
+
+/* ---------- 2.0 clarity + motion pass */
+/* In a game, toasts sit just above the buddy bar, by the tray and the power button, instead of over the score. */
+body.in-game .toast { top: auto; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+.hud-bump { animation: hudBump .32s cubic-bezier(.3, 1.6, .5, 1); }
+#score.hud-bump, #gb-have.hud-bump { display: inline-block; }
+@keyframes hudBump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.lb-star.on { animation: lbStarOn .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes lbStarOn { 0% { transform: translate(-50%, -50%) scale(.6); } 50% { transform: translate(-50%, -50%) scale(1.6) rotate(18deg); } 100% { transform: translate(-50%, -50%) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .hud-bump, .lb-star.on { animation: none; } }
+.lb-row { display: flex; justify-content: center; align-items: baseline; gap: 8px; min-width: 0; }
+.lb-row .lb-name { min-width: 0; }
+.lb-next { flex: none; color: var(--legend); font: 800 12.5px var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lb-next:empty { display: none; }
+/* Short phones: the "No room!" bar stays on one line so the power and undo buttons below it stay on screen. */
+@media (max-height: 640px) {
+  .stuck-bar { flex-wrap: nowrap; gap: 8px; font-size: 13px; white-space: nowrap; }
+  .stuck-bar .btn.small { padding: 6px 12px; min-height: 0; font-size: 13px; }
+  .screen.game:has(.stuck-bar:not([hidden])) .tray { height: auto; min-height: 0; }
+}
+/* Short phones: a tall level card keeps Play in reach, pinned to the bottom while the rest scrolls. */
+@media (max-height: 640px) {
+  .level-sheet .ls-actions { position: sticky; bottom: -18px; z-index: 2; width: calc(100% + 36px); margin: 0 -18px -18px; padding: 10px 18px 18px; background: var(--panel); box-shadow: 0 -12px 14px -6px var(--panel); }
+  .level-sheet .ls-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+  .level-sheet .ls-actions .btn { min-height: 0; padding-block: 12px; font-size: 18px; }
+}
+/* Short phones: the one result sheet (score, rewards, the next pick and the ad offers) fits without scrolling. */
+@media (max-height: 640px) {
+  .sheet.gameover { gap: 8px; padding-top: 16px; }
+  .sheet.gameover .res-buddy { display: none; }
+  .sheet.gameover .result-stars { font-size: 32px; }
+  .sheet.gameover .go-score { font-size: 42px; }
+  .sheet.gameover .reward-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .sheet.gameover .reward-list li { padding: 3px 9px; font-size: 13px; border-radius: 999px; }
+  .sheet.gameover .stack { gap: 8px; }
+  .sheet.gameover .stack .btn { min-height: 0; padding-block: 11px; font-size: 17px; }
+}

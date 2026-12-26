@@ -169,6 +169,16 @@ private final class SimulatedAdViewController: UIViewController {
 #if canImport(GoogleMobileAds)
 import GoogleMobileAds
 
+/// Magic Boba shows no tracking prompt and its store notes say ads are non-personalized, so every ad
+/// request asks for non-personalized ads only (npa=1), the same as Kindred, Muster and Mole Patch.
+private func nonPersonalizedRequest() -> Request {
+    let request = Request()
+    let extras = Extras()
+    extras.additionalParameters = ["npa": "1"]
+    request.register(extras)
+    return request
+}
+
 /// Rewarded ads through Google Mobile Ads SDK 12.x (the Swift-named API: `MobileAds`, `RewardedAd`,
 /// `Request`, `FullScreenContentDelegate`). If you use SDK 11.x, the same calls carry a `GAD` prefix.
 /// NOT compiled or tested in this repo yet. Build it once with the package added, then test with
@@ -197,7 +207,7 @@ final class AdMobRewardedProvider: NSObject, RewardedAdProvider, FullScreenConte
     }
 
     private func load() {
-        RewardedAd.load(with: adUnitID, request: Request()) { [weak self] ad, error in
+        RewardedAd.load(with: adUnitID, request: nonPersonalizedRequest()) { [weak self] ad, error in
             if let error { print("Rewarded ad failed to load: \(error.localizedDescription)") }
             self?.ad = ad
             ad?.fullScreenContentDelegate = self
@@ -254,7 +264,7 @@ final class AdMobInterstitialProvider: NSObject, InterstitialAdProvider, FullScr
     private func load() {
         guard started, !loading, ad == nil else { return }
         loading = true
-        InterstitialAd.load(with: adUnitID, request: Request()) { [weak self] ad, error in
+        InterstitialAd.load(with: adUnitID, request: nonPersonalizedRequest()) { [weak self] ad, error in
             guard let self else { return }
             self.loading = false
             self.ad = ad
