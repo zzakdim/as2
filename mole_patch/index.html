@@ -931,8 +931,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   // ---------- language: the English text is the key; i18n.js holds the other languages ----------
   // Settings > Language can pin one (settings.lang); otherwise the phone's language list picks, falling back to English.
   const LANGS = window.MOLE_I18N || {};
-  const LANG = (() => {
-    let pin = ""; try { pin = JSON.parse(localStorage.getItem("molepatch.progress.v1") || "{}").settings?.lang || ""; } catch {}
+  let pinnedLang = ""; try { pinnedLang = JSON.parse(localStorage.getItem("molepatch.progress.v1") || "{}").settings?.lang || ""; } catch {}
+  const LANG = pickLang(pinnedLang);
+  function pickLang(pin) {
     for (const l of pin ? [pin] : (navigator.languages?.length ? navigator.languages : [navigator.language || "en"])) {
       const k = String(l).toLowerCase();
       if (k.startsWith("en")) return "en";
@@ -941,7 +942,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       if (hit) return hit;
     }
     return "en";
-  })();
+  }
   const T = LANG === "en" ? {} : LANGS[LANG].strings;
   const t = (s, v) => { const r = T[s] ?? s; return v ? r.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "") : r; };
   const LOCALE = LANG === "en" ? "en-US" : LANGS[LANG].locale;
@@ -1207,7 +1208,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     async function enter(raw) {
       const code = clean(raw), s = st();
       if (!/^[A-Z2-9]{6}$/.test(code)) return t("That code should be 6 letters and numbers.");
-      if (code === s.code) return "That's your own code. Send it to a friend!";
+      if (code === s.code) return t("That's your own code. Send it to a friend!");
       if (!cleared(1)) { s.pending = code; saveProgress(); track("invite_redeem", { result: "pending" }); return t("Saved! Clear Level 1 and the Snowy Mole is yours (and your friend's)."); }
       const r = await redeem(code);
       const m = { ok: "", offline: "Couldn't reach the garden. We'll try again next time you open the game.", "unknown code": "That code doesn't match anyone. Check the letters?",
@@ -2030,6 +2031,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       if (Array.isArray(data.hatsSeen)) progress.hatsSeen = [...new Set([...(Array.isArray(progress.hatsSeen) ? progress.hatsSeen : []), ...data.hatsSeen])];
       if (data.invite && typeof data.invite === "object") progress.invite = Object.assign({}, data.invite, progress.invite || {});
     } catch { return; }
+    // the language was chosen before these saved settings came back (web storage had been cleared): if they pin
+    // another language, keep everything and start again in it
+    if (pickLang(settings.lang || "") !== LANG) { saveProgress(); location.reload(); return; }
     document.documentElement.classList.toggle("garden", garden()); // a restored look applies right away
     document.documentElement.classList.toggle("skin-snow", !!progress.snowy && settings.snow !== false);
     Hats.apply();
