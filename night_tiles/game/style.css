@@ -115,7 +115,7 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 .act{display:flex;gap:8px;height:62px}
 .act .btn{padding:0;white-space:nowrap;min-width:0}.act.three{gap:6px}.act.three .btn{font-size:18.5px}.act.three small{font-size:15px}
 .tip{display:flex;gap:8px;align-items:center;font-size:17px;line-height:1.2}.tip:before{content:'!';font:400 25px/1 Slab;color:var(--red)}
-.waits{display:flex;gap:4px;align-items:center;--tw:27px}
+.waits{display:flex;gap:4px;align-items:center;--tw:24px;padding-bottom:2px}
 /* sheets */
 #veil{position:absolute;inset:0;z-index:4;background:rgba(10,22,34,.72)}
 #sheet{z-index:5;position:absolute;left:8px;right:8px;bottom:8px;max-height:calc(100% - 24px);display:flex;flex-direction:column;border:12px solid transparent;border-image:url(img/panel-creamred.webp) 33 fill/12px round}
@@ -197,3 +197,9 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 .roof{background-image:url(img/roof.webp);width:44px;height:33px}.plumb{height:46px;margin:-13px 0 -14px auto;padding:3px 10px 0 14px;display:block}.rent .top #coins{line-height:22px}.roof.in{display:inline-block;width:40px;height:30px;margin:-6px -4px -7px 7px;vertical-align:-3px}
 .t.plum{background:#fbe0d2;box-shadow:inset 0 0 0 2.5px var(--red),0 calc(var(--tw,45px)*.09) 0 -.5px var(--red),0 calc(var(--tw,45px)*.09) 0 1.2px var(--ink)}.rack .loose .t.plum{background-color:#fbe0d2;filter:none}
 .petal{position:absolute;width:13px;height:11px;margin:-6px;background:var(--red);border:1.5px solid var(--ink);border-radius:70% 0 70% 60%}.petal.w{background:var(--pink)}.banner.plumy .big{font-size:31px}
+/* longer numbers, tighter boxes */
+.score .r .big.long{font-size:23px;line-height:29px}.act .btn.long{font-size:16px}
+.bdg.tight{left:23px;padding:0 3px}.pan.must .red,.btn.must .red{color:#8e1f10}.pan.must .grn{color:#0c4532}
+.sitters.four{gap:4px}.sitters.four small{white-space:normal;width:78px;text-align:center;line-height:1.05}
+#sheet:focus{outline:0}#sheet .body>h2:first-child{position:sticky;top:-4px;z-index:1;background:var(--cream);margin:-4px 0 0;padding-top:4px;padding-bottom:4px}
+#stage:has(.coach) #say{top:26%}
