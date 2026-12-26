@@ -291,3 +291,4 @@ button:not(:disabled):active{transform:scale(.97)}
 .endmini{flex:0 0 auto;padding:0 14px;font-size:14px}
 .howx{float:right;font-size:14px;padding:4px 12px}
 .genekey{font-size:12px;line-height:1.45}
+.fight .duel .me>b,.fight .duel .them>b,.fight .duel b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

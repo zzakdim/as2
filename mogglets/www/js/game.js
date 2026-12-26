@@ -121,11 +121,12 @@
   const loadJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
   let tipsSeen = loadJSON(TIPS, []);
+  if (!Array.isArray(tipsSeen)) tipsSeen = [];
   // First-days coaching: one tip at a time, each retires for good once its lesson is done (or it's dismissed).
   const TIP_LIST = [
     { id: 'pair', step: 1, done: () => S.record.eggs > 0, text: 'Breed: tap a ♂ and a ♀ (the glowing ones are your best pair), then Lay eggs. Kids mix their parents\' genes.', coach: () => (tab !== 'nest' ? '.tabs [data-tab=nest]' : sel.length === 2 ? '[data-act=lay]' : coachPair()) },
     { id: 'mog', step: 2, done: () => S.record.w + S.record.l > 0, text: 'Mog off: open the Mog-off tab and hit MOG OFF. Your mogglet and the rival are scored look by look. Win more looks to win.', coach: () => (tab === 'mog' ? '#bar [data-act=fight]' : '.tabs [data-tab=mog]') },
-    { id: 'end', step: 3, show: () => S.record.eggs > 0 && S.record.w + S.record.l > 0, done: () => S.day > 1, text: 'End the day: eggs hatch overnight and everyone rests. Every mogglet can breed or mog off once a day.', coach: () => (tab === 'nest' ? '[data-act=end]' : '.tabs [data-tab=nest]') },
+    { id: 'end', step: 3, show: () => S.record.eggs > 0 && S.record.w + S.record.l > 0, done: () => S.day > 1, text: 'End the day: eggs hatch overnight and everyone rests. Each day a mogglet can breed once and mog off once.', coach: () => (tab === 'nest' ? '[data-act=end]' : '.tabs [data-tab=nest]') },
     { id: 'gigs', show: () => S.day >= 2, done: () => (S.record.gigN || 0) > 0, text: 'Tap i on a mogglet for gigs: the gym, bonesmashing, jobs and aura farming. A gig takes its whole day.' },
     { id: 'club', show: () => S.day >= 3, done: () => (S.record.shots || 0) > 0, text: 'The Club tab: send a mogglet out to pick up fresh blood. Bet aura on them if you believe.' },
     { id: 'ups', show: () => S.aura >= 30, done: () => Object.keys(S.ups || {}).length > 0, text: 'Sitting on aura? The Shop has permanent upgrades, and a new one unlocks in every league.' },
@@ -253,12 +254,14 @@
     const sex = S.format === 'open' ? (r() < 0.5 ? 'm' : 'f') : S.format;
     const [lo, hi] = band(L);
     const g = Genes.genesInBand(lo, hi, L.boss ? 1 : 0.05, sex, looks());
-    S.rival = { name: L.boss ? 'THE GIGAMOG' : `${name(sex)} ${pick(RIVAL_TITLES[sex].filter((t) => S.league === 0 || t !== 'of the Basement'))}`, g };
+    S.rival = { name: L.boss ? (sex === 'f' ? 'THE GIGASTACY' : 'THE GIGAMOG') : `${name(sex)} ${pick(RIVAL_TITLES[sex].filter((t) => S.league === 0 || t !== 'of the Basement'))}`, g };
   }
   function load() {
     try {
       const raw = JSON.parse(localStorage.getItem(SAVE));
-      if (raw && (raw.v === VERSION || raw.v === 3) && Array.isArray(raw.nest)) {
+      const ok = raw && (raw.v === VERSION || raw.v === 3) && Array.isArray(raw.nest) && raw.nest.length && raw.rival && raw.rival.g &&
+        raw.record && raw.gear && raw.care && Array.isArray(raw.eggs) && raw.nest.every((m) => m && m.g && m.g.S);
+      if (ok) {
         S = raw; rng = Rng.create(S.seed); rng.setState(S.rng); Genes.setRng(r);
         return true;
       }
@@ -340,6 +343,8 @@
     save(); render(); showMog(m);
   }
   function release(m) {
+    if (!m) return;
+    if (!S.nest.some((x) => x !== m && sexOf(x) === sexOf(m))) return toast(`${m.name} is your last ${sexOf(m) === 'm' ? '♂' : '♀'}. Keep them, or there's no one left to breed.`);
     remember(m);
     S.nest = S.nest.filter((x) => x.id !== m.id);
     sel = sel.filter((id) => id !== m.id);
@@ -460,7 +465,7 @@
     const tp = phen(t.g), ts = mogScore(tp, looks()), ch = clubChance(score(w), ts);
     const left = r() * (1 - ch), pos = r();
     const hit = pos >= left && pos < left + ch;
-    const bet = clubBet;
+    const bet = clubBet; clubBet = 0;
     // Settle it now.
     w.gig = 'pickup'; S.record.shots = (S.record.shots || 0) + 1;
     S.club.list = S.club.list.filter((x) => x.id !== t.id); clubPick = null;
@@ -557,7 +562,7 @@
         S.format = 'open'; S.event = null;
       } else if (S.wins >= L.need || B) {
         if (B) { S.boss = false; S.record.bosses = [...new Set([...(S.record.bosses || []), S.league])]; }
-        if (L.boss) { S.won = true; result.champion = true; saveBest(); }
+        if (L.boss) { S.won = true; S.champId = m.id; result.champion = true; saveBest(); }
         else {
           S.league += 1; S.wins = 0; result.promoted = true;
           result.unlocked = Genes.UNLOCKS[S.league].map((id) => LOOK[id]);
@@ -581,7 +586,7 @@
 
   // ------------------------------------------------------------------ views
   const fmt = (n) => (Math.round(n * 10) / 10).toFixed(1);
-  const tierBadge = (s, sex) => { const t = tierOf(s); return `<span class="tier" data-act="tiers" data-sx="${sex}" style="--t:${t.color}">${tierName(t, sex)}</span>`; };
+  const tierBadge = (s, sex, tap) => { const t = tierOf(s); return `<span class="tier"${tap ? ` data-act="tiers" data-sx="${sex}"` : ''} style="--t:${t.color}">${tierName(t, sex)}</span>`; };
   // Spelled-out tier names, for the ladder you get by tapping a badge.
   const TIER_LONG = { m: { ltn: 'low tier normie', mtn: 'mid tier normie', htn: 'high tier normie' }, f: { chud: 'below a 5', ltn: 'low tier Becky', mtn: 'mid tier Becky', htn: 'high tier Becky' } };
   const tierLadder = (sex) => TIERS.map((t) => `${tierName(t, sex)}${TIER_LONG[sex][t.id] ? ` (${TIER_LONG[sex][t.id]})` : ''} ${fmt(t.min)}+`).join(', ');
@@ -597,6 +602,8 @@
   function render() {
     renderInner();
     coach();
+    // Keep the last row of the page clear of the action bar, however tall the bar gets on a small phone.
+    const main = app.closest('main'); if (main) main.style.paddingBottom = `calc(${bar.offsetHeight + 14}px + env(safe-area-inset-bottom, 0px))`;
   }
   function renderInner() {
     renderHud();
@@ -713,17 +720,18 @@
   }
 
   function renderWon() {
-    const champ = S.nest.slice().sort((a, b) => score(b) - score(a))[0];
+    const champ = byId(S.champId) || S.nest.slice().sort((a, b) => score(b) - score(a))[0];
     let best = 0; try { best = +localStorage.getItem(BEST) || 0; } catch (e) { /* ignore */ }
-    app.innerHTML = sexify`<section class="won"><h1>You mogged the Gigamog${S.asc ? ` (Ascension ${S.asc})` : ''}.</h1>${champ ? Draw.mogglet(ph(champ), { mood: 'win', title: champ.name }) : ''}<p>Ascended on day <b>${S.day}</b>${best ? ` (best: day ${best})` : ''}. ${S.record.w} wins, ${S.record.l} losses, ${S.record.eggs} eggs laid. We're so back.</p><p class="row"><button class="ghost" data-act="share">Share</button><button class="ghost" data-act="restart">New run</button></p>
+    app.innerHTML = sexify`<section class="won"><h1>You mogged the Gigamog${S.asc ? ` (Ascension ${S.asc})` : ''}.</h1>${champ ? Draw.mogglet(ph(champ), { mood: 'win', title: champ.name }) : ''}<p>Ascended on day <b>${S.day}</b>${best ? ` (best: day ${best})` : ''}. ${S.record.w} wins, ${S.record.l} losses, ${S.record.eggs} eggs laid. We're so back.</p><p class="row"><button class="ghost" data-act="share">Share</button><button class="ghost" data-act="restart" data-confirm="Tap again: start over">New run</button></p>
       <h2>Ascend <small>start over, harder</small></h2><p class="hint">Take one champion into a fresh run. It keeps its name, aura farming and gig upgrades. Every rival gets tougher (Ascension ${(S.asc || 0) + 1}).</p>
       <div class="strip">${S.nest.slice().sort((a, b) => score(b) - score(a)).slice(0, 6).map((m) => `<button class="mini" data-act="ascend" data-id="${m.id}">${Draw.mogglet(ph(m))}<span>${mark(sexOf(m))} ${m.name}</span><span>${fmt(score(m))} ✦${farmLevel(m.farm || 0)}</span></button>`).join('')}</div></section>`;
     bar.innerHTML = '';
+    if (renderWon.top !== S.seed) { renderWon.top = S.seed; window.scrollTo(0, 0); } // open at the title, once
   }
 
   // ------------------------------------------------------------------ sheets
-  function openSheet(html) { sheet.innerHTML = sexify(`<div class="panel">${html}</div>`); sheet.hidden = false; }
-  function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; }
+  function openSheet(html) { sheet.innerHTML = sexify(`<div class="panel">${html}</div>`); sheet.hidden = false; $('#toast').classList.add('top'); }
+  function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; $('#toast').classList.remove('top'); }
 
   function showMog(m) {
     const p = ph(m), s = score(m), sx = p.sex;
@@ -739,12 +747,12 @@
       const tag = g.kind === 'pickup' ? 'opens the club' : g.kind === 'farm' ? `+${g.farm} aura farmed` : g.kind === 'up' ? (gigCost(g) ? `${gigCost(g)} aura` : 'free') : `+${(g.id === 'buxx' ? buxxPay(s) : g.pay) * (ev('payday') ? 2 : 1)} aura`;
       return `<button class="gig ${g.kind}" data-act="gig" data-gig="${g.id}" data-id="${m.id}"${why ? ` disabled title="${why}"` : ''}><b>${g.name}</b><small>${tag}${why && !m.gig && !m.laid && !m.fought ? ` · ${why}` : ''}</small><span>${g.text}</span></button>`;
     }).join('');
-    const gigHead = m.gig ? `Busy today: ${busyWith(m)}` : m.laid || m.fought ? 'Already busy today' : 'Send on a gig instead of a mog-off or pairing';
+    const gigHead = m.gig ? `Busy today: ${busyWith(m)}` : m.laid || m.fought ? 'Already busy today' : 'Send on a gig (it takes the whole day)';
     const parents = m.from ? `a pick-up by ${(anyMog(m.from) || { name: 'a legend' }).name}` : m.parents ? m.parents.map((id) => (anyMog(id) || { name: 'someone who touched grass' }).name).join(' and ') : 'a founder';
     const lv = farmLevel(m.farm || 0), nextAt = FARM_LEVELS[lv];
     const farmLine = `<p class="hint farm"><b class="gold">✦ Aura Lv ${lv}</b>${lv ? ` · +${lv}% to every look` : ''} · ${nextAt ? `${m.farm || 0}/${nextAt} farmed to Lv ${lv + 1}` : 'max level'}. Farm it with wins, pick-ups and the aura farming gig. This is the mogglet's own aura, not the aura you spend, and it isn't inherited.</p>`;
     const renameRow = m.wins >= 1 ? `<p class="row rn"><input id="rn" maxlength="16" value="${m.name}" aria-label="New name"><button class="ghost" data-act="rename" data-id="${m.id}">Rename</button></p>` : `<p class="hint">Win a mog-off to unlock renaming.</p>`;
-    openSheet(`<button class="x" data-act="close" aria-label="Close">×</button><div class="mhead"><div class="hero">${Draw.mogglet(p, { title: m.name })}</div><div><h2>${mark(sx)} ${m.name}</h2><p>${tierBadge(s, sx)} <b class="bigs">${fmt(s)}</b> PSL</p><p class="quip">${TIER_LINE[sx][tierOf(s).id]}</p></div></div>
+    openSheet(`<button class="x" data-act="close" aria-label="Close">×</button><div class="mhead"><div class="hero">${Draw.mogglet(p, { title: m.name })}</div><div><h2>${mark(sx)} ${m.name}</h2><p>${tierBadge(s, sx, true)} <b class="bigs">${fmt(s)}</b> PSL</p><p class="quip">${TIER_LINE[sx][tierOf(s).id]}</p></div></div>
       ${farmLine}${bars}${hidden ? `<p class="hint">${hidden} more looks are hidden. Climb leagues to discover them.</p>` : ''}${careBtns ? `<p class="row care">${careBtns}</p>` : ''}${status ? `<p class="hint gold">${status}</p>` : ''}${S.day > 1 ? `<h3 class="gh">Gigs <small>${gigHead}</small></h3><div class="gigs">${gigs}</div>` : '<p class="hint">Gigs (the gym, bonesmashing, jobs) open tomorrow. Today: breed and mog off.</p>'}${ups ? `<p class="hint gold">Changes: ${ups} (not passed to eggs)</p>` : ''}<p class="hint">${Genes.COLORS[p.color].label} · ${p.hairName}${p.aura ? ' · halo effect' : ''} · gen ${m.gen} · from ${parents}</p>${genes}
       ${renameRow}<p class="row"><button class="ghost" data-act="tree" data-id="${m.id}">Family tree</button><button class="ghost danger" data-act="release" data-id="${m.id}" data-confirm="Tap again: gone forever">Send to touch grass</button></p>`);
   }
@@ -798,20 +806,22 @@
     openSheet(`<div class="bossin"><p class="kick">${LEAGUES[S.league].name} boss</p><div class="hero">${Draw.mogglet(rp, { mood: 'smug', title: B.name, crown: true })}</div><h2>${mark(B.sex)} ${B.name}</h2><p class="ttl">${B.title}</p><p>${tierBadge(rs, B.sex)} <b>${fmt(rs)}</b> PSL</p><p class="quote">“${B.quote}”</p><div class="rule"><b>${B.ruleName}</b><span>${B.ruleText}</span></div><p class="hint c">Boss days are open, so anyone can step up. Beat ${B.sex === 'f' ? 'her' : 'him'} to move up, for ${BOSS_PRIZE}× the prize.</p><p class="row"><button class="go" data-act="close">Bring it</button></p></div>`);
     Sfx.boom(0);
   }
-  let lastFight = null, hudHold = 0;
+  let lastFight = null, hudHold = 0, tapLock = null;
   function showFight(res) {
     const mp = ph(res.m), rp = phen(res.rival.g), sx = mp.sex;
     lastFight = res.win ? { mp, rp, res, score: score(res.m), league: LEAGUES[res.league].name } : null;
     const cross = mp.sex !== rp.sex;
     const rows = res.rounds.map((x, i) => {
       const vd = x.caught ? `FRAUD: ${GEAR_BY[x.caught].name.toLowerCase()}` : x.res === 'win' ? x.cat.mog : x.res === 'lose' ? `got ${x.cat.mog.toLowerCase()}` : 'tie';
-      return `<div class="rnd" style="--d:${0.4 + i * 0.5}s"><span class="cn">${catName(x.cat, sx)}${x.w > 1 ? ` <i>×${x.w}</i>` : ''}</span><span class="a ${x.res === 'win' ? 'w' : ''}">${x.caught ? '0' : fmt(x.a)}</span><span class="vd ${x.res}">${vd}</span><span class="b ${x.res === 'lose' ? 'w' : ''}">${fmt(x.b)}</span></div>`;
+      // Equal after rounding but not a tie: show the hundredths so the call doesn't look wrong.
+      const f2 = !x.caught && x.res !== 'tie' && fmt(x.a) === fmt(x.b) ? (n) => n.toFixed(2) : fmt;
+      return `<div class="rnd" style="--d:${0.4 + i * 0.5}s"><span class="cn">${catName(x.cat, sx)}${x.w > 1 ? ` <i>×${x.w}</i>` : ''}</span><span class="a ${x.res === 'win' ? 'w' : ''}">${x.caught ? '0' : f2(x.a)}</span><span class="vd ${x.res}">${vd}</span><span class="b ${x.res === 'lose' ? 'w' : ''}">${f2(x.b)}</span></div>`;
     }).join('');
     const end = 0.4 + res.rounds.length * 0.5 + 0.2;
     const verdict = res.champion ? 'ASCENDED' : res.win ? "WE'RE SO BACK" : "IT'S OVER";
     const sub = res.win ? `${res.m.name} mogged ${res.rival.name} ${res.me}-${res.them}${cross ? ' in an ambiguous mog-off' : ''}.` : `${res.m.name} got mogged by ${res.rival.name}, ${res.me}-${res.them}. Cope.`;
     const bossLine = res.bossUp ? `<p class="c gold">The boss heard about this. ${res.bossUp.name} wants a word.</p>` : res.boss && res.win ? `<p class="c gold">Boss down: ${res.boss.name} got mogged.</p>` : res.boss ? `<p class="c">${res.boss.name} is still standing. Try again with someone else, or tomorrow.</p>` : '';
-    const extra = bossLine + (res.promoted ? `<p class="c up">Promoted to the ${LEAGUES[S.league].name}!</p>${res.unlocked && res.unlocked.length ? `<p class="c gold">New looks discovered: ${res.unlocked.map((c) => catName(c, sx)).join(', ')}. The judges see more now, so everyone's PSL is re-scored on them.</p>` : ''}` : '');
+    const extra = bossLine + (res.promoted ? `<p class="c up">Promoted to ${/^the /i.test(LEAGUES[S.league].name) ? '' : 'the '}${LEAGUES[S.league].name}!</p>${res.unlocked && res.unlocked.length ? `<p class="c gold">New looks discovered: ${res.unlocked.map((c) => catName(c, sx)).join(', ')}. The judges see more now, so everyone's PSL is re-scored on them.</p>` : ''}` : '');
     openSheet(`<div class="fight ${res.win ? 'won' : 'lost'}" style="--end:${end}s"><div class="duel"><div class="me">${Draw.mogglet(mp, { title: res.m.name })}<div class="after">${Draw.mogglet(mp, { mood: res.win ? 'win' : 'mogged', crown: !!res.boss && res.win })}</div><b>${mark(mp.sex)} ${res.m.name}</b></div><div class="them">${Draw.mogglet(rp, { title: res.rival.name, crown: !!res.boss })}<div class="after">${Draw.mogglet(rp, { mood: res.win ? 'mogged' : 'win', crown: !!res.boss && !res.win })}</div><b>${mark(rp.sex)} ${res.rival.name}</b></div></div>
       <div class="rounds">${rows}</div><div class="verdict"><h2>${verdict}</h2><p>${sub} +${res.prize} aura.</p><p class="fine c">Each look you win scores its weight (a ×2 look scores 2).${res.me === res.them ? (res.win ? ' A tied mog-off goes to the halo.' : ' A tied mog-off goes to the rival, who defends the spot.') : ''}</p>${res.farmUp ? `<p class="c gold">${res.farmUp}</p>` : ''}${res.m.wins === 1 && res.win ? `<p class="c">First win! ${res.m.name} can be renamed now (tap i).</p>` : ''}${extra}<p class="row">${res.win ? '<button class="ghost" data-act="sharefight">Share</button>' : ''}<button class="go" data-act="close">${res.champion ? 'Take the crown' : 'Back'}</button></p></div></div>`);
     res.rounds.forEach((x, i) => Sfx.hit(x.caught ? 'lose' : x.res, 0.4 + i * 0.5));
@@ -835,7 +845,7 @@
       const back = sheet.innerHTML;
       sheet.innerHTML = sexify(`<div class="panel"><img class="card" src="${image}" alt="${escHtml(opts.headline)}"><p class="c sm">Long-press or right-click the picture to save it.</p><p class="row"><button class="go" data-act="cardback">Back</button></p></div>`);
       sheet.hidden = false;
-      sheet.querySelector('[data-act="cardback"]').onclick = (e) => { e.stopPropagation(); if (back) sheet.innerHTML = back; else closeSheet(); };
+      sheet.querySelector('[data-act="cardback"]').onclick = (e) => { e.stopPropagation(); if (back) { sheet.innerHTML = back; const f = sheet.querySelector('.fight'); if (f) f.classList.add('skip'); } else closeSheet(); };
     }
   }
 
@@ -873,6 +883,11 @@
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
     const act = b.dataset.act, id = +b.dataset.id;
+    // A quick second tap lands on whatever button replaced the first one (End day under Lay eggs, and so on).
+    // So a second tap in the same spot within 400ms is ignored.
+    const now = performance.now(), near = tapLock && Math.abs(e.clientX - tapLock.x) < 40 && Math.abs(e.clientY - tapLock.y) < 40;
+    if (tapLock && near && now - tapLock.t < 400 && b !== tapLock.b) return;
+    tapLock = { t: now, x: e.clientX, y: e.clientY, b };
     // Buttons that can't be undone ask for a second tap.
     if (b.dataset.confirm && !b.dataset.armed) {
       b.dataset.armed = '1'; b.dataset.was = b.textContent; b.textContent = b.dataset.confirm; b.classList.add('armed');
@@ -914,7 +929,7 @@
       case 'ascend': {
         const m = byId(id); if (!m) break;
         const carry = { asc: (S.asc || 0) + 1, m: JSON.parse(JSON.stringify(m, (k, v) => (k === '_base' ? undefined : v))) };
-        closeSheet(); sel = []; tab = 'nest'; newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, carry); render(); window.scrollTo(0, 0);
+        closeSheet(); sel = []; tab = 'nest'; newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0, carry); renderHud.last = null; render(); window.scrollTo(0, 0);
         toast(`Ascension ${S.asc}: ${m.name} is back in the Basement. Everyone else got harder.`);
         break;
       }
@@ -925,9 +940,9 @@
       case 'approach': approach(); break;
       case 'release': release(byId(id)); break;
       case 'hatchnext': hatchNext(); break;
-      case 'restart': closeSheet(); sel = []; tab = 'nest'; newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); render(); break;
+      case 'restart': closeSheet(); sel = []; tab = 'nest'; newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); renderHud.last = null; render(); window.scrollTo(0, 0); break;
       case 'share': {
-        const champ = S.nest.slice().sort((x, y) => score(y) - score(x))[0];
+        const champ = byId(S.champId) || S.nest.slice().sort((x, y) => score(y) - score(x))[0];
         const p = champ && ph(champ), s = champ ? score(champ) : 0;
         shareCard(b, {
           hero: champ ? Draw.mogglet(p, { mood: 'win' }) : '',
@@ -963,6 +978,11 @@
       default: break;
     }
   });
+  // Keyboard: Escape closes a sheet (not the age screen or a hatch), Enter in the rename box renames.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !sheet.hidden && !sheet.querySelector('.hatch, .age') && !(rizz && !rizz.done)) { const x = sheet.querySelector('[data-act=close]'); if (x) x.click(); else { closeSheet(); render(); } }
+    if (e.key === 'Enter' && e.target.id === 'rn') { const btn = sheet.querySelector('[data-act=rename]'); if (btn) btn.click(); }
+  });
   sheet.addEventListener('click', (e) => { if (e.target === sheet && !sheet.querySelector('.hatch, .age') && !(rizz && !rizz.done)) { closeSheet(); render(); } });
 
   // ------------------------------------------------------------------ start
@@ -974,9 +994,13 @@
   let needWelcome = fresh && !seedParam && !tipsSeen.length; // seed links are for testing
   const sb = document.querySelector('[data-act="snd"]');
   sb.setAttribute('aria-pressed', String(Sfx.isOn())); sb.classList.toggle('off', !Sfx.isOn());
-  render();
+  try { render(); } catch (e) {
+    // A save we can't draw shouldn't brick the game: start a fresh run instead.
+    newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0); render();
+  }
   if (!ageAnswer() && (Native.native || params.has('age'))) askAge();
   else if (needWelcome) showWelcome();
+  else if (bossNow() && S.bossSeen !== S.league) showBoss(); // reloaded before the boss intro was seen
   // Hooks for tests.
   window.MG.Game = { get state() { return S; }, score, ph, doGig, related, room, eligible };
 })();
