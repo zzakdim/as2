@@ -122,3 +122,19 @@ test('invite calls the right route with the anonymous install hash', async () =>
   assert.match(sent[1].user, /^[0-9a-f]{64}$/);
   assert.equal(sent[1].code, 'K7QX2M');
 });
+
+test('a script-driven browser (navigator.webdriver) always sends test data, events and ranking alike', async () => {
+  const nav = globalThis.navigator;
+  if (!nav) return; // Node without navigator: nothing to check
+  Object.defineProperty(nav, 'webdriver', { value: true, configurable: true });
+  try {
+    const sent = [];
+    const a = HomeAnalytics.create({ app: 'molepatch', endpoint: 'https://stats.test/e', storage: memStore(), testMode: () => false,
+      fetch: async (u, i) => { sent.push(JSON.parse(i.body)); return { ok: true, status: 200, json: async () => ({ players: 1, top: null, beat: null }) }; } });
+    a.track('app_open', {});
+    await a.flush();
+    await a.rank('levels', 37);
+    assert.equal(sent[0].ctx.test, true);
+    assert.equal(sent[1].test, true);
+  } finally { delete nav.webdriver; }
+});

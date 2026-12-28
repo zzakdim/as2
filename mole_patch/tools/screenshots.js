@@ -62,6 +62,8 @@ const frame = async (p, d, raw) => {
   for (const d of DEVICES) {
     const ctx = await browser.newContext({ viewport: { width: d.width, height: d.height }, deviceScaleFactor: d.scale, colorScheme: "light", reducedMotion: "reduce" });
     await ctx.addInitScript(fakeNative);
+    // the page pretends to be the iOS app, so keep it off the network: its stats and ranking scores would count as real
+    await ctx.route(/^https?:/, r => r.abort());
     const p = await ctx.newPage();
     const errors = []; p.on("pageerror", e => errors.push(e.message));
     await p.goto("file://" + path.join(root, "www", "index.html"));
