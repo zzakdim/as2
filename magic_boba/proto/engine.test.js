@@ -205,13 +205,39 @@ t('Winter Café: 12 brews a season, distinct winter colours, every proven soluti
     for (let k = 1; k < ls.length; k++) assert.ok(+ls[k].baseId > +ls[k - 1].baseId, 'brews climb');
   }
 });
+t('Sweetheart Café: 1-21 Feb, never overlaps winter, 12 brews in its own six colours, every proven solution still wins', () => {
+  const { hearts: H, BobaEvents: E } = require('./winter.js');
+  assert.strictEqual(H.season('2027-01-31'), null);
+  assert.strictEqual(H.season('2027-02-01'), '2027');
+  assert.strictEqual(H.season('2027-02-21'), '2027');
+  assert.strictEqual(H.season('2027-02-22'), null);
+  assert.strictEqual(H.daysLeft('2027-02-14'), 8);
+  assert.strictEqual(H.key('2027'), 'hearts-2027');
+  for (let d = Date.UTC(2026, 0, 1); d < Date.UTC(2028, 0, 1); d += 864e5) {
+    const day = new Date(d).toISOString().slice(0, 10), on = E.list.filter((e) => e.season(day));
+    assert.ok(on.length <= 1, day + ': at most one event');
+  }
+  assert.strictEqual(E.current('2027-02-14'), H); assert.strictEqual(E.current('2026-12-25').id, 'winter'); assert.strictEqual(E.current('2027-03-01'), null);
+  const all = new Set();
+  for (const e of E.list) for (const c of e.CODES) { assert.ok(B.FLAVORS[c], c); assert.ok(!all.has(c), c + ' is in one event only'); all.add(c); }
+  for (const s of ['2027', '2028']) {
+    const ls = H.levels(L, s);
+    assert.strictEqual(ls.length, H.COUNT);
+    assert.ok(ls.every((l) => l.id.startsWith('hearts-' + s + '-') && l.event === 'hearts'));
+    for (const l of ls) {
+      const liquids = new Set([...l.cups.join(''), ...(l.orders || []).join('')].filter((c) => c !== 'P' && c !== 'F'));
+      for (const c of liquids) assert.ok(H.CODES.includes(c), `${l.id}: ${c} is a sweetheart flavour`);
+      let st = B.initState(l); for (const m of l.solution) st = B.applyMove(st, m); assert.ok(B.isWon(st), l.id);
+    }
+  }
+});
 t('every mechanic, once introduced, comes back within 8 levels, all the way to the end', () => {
   assert.deepStrictEqual(require('./concepts').coverage(L), []);
 });
-t('recipe book: 36 café recipes + 6 winter, unique names, every Endless order and winter brew is collectable', () => {
+t('recipe book: 36 café recipes + 6 winter + 6 sweetheart, unique names, every Endless order and event brew is collectable', () => {
   const R = require('./recipes.js'), E = require('./endless.js'), W = require('./winter.js');
-  assert.strictEqual(R.ALL.length, 42);
-  assert.strictEqual(new Set(R.ALL.map((r) => r.name)).size, 42, 'names are unique');
+  assert.strictEqual(R.ALL.length, 48);
+  assert.strictEqual(new Set(R.ALL.map((r) => r.name)).size, 48, 'names are unique');
   for (const r of R.ALL) assert.strictEqual(R.classify(R.drinkOf(r)), r, `${r.id}: its picture is itself`);
   assert.strictEqual(R.classify('PPPP'), null); assert.strictEqual(R.classify('FFFF'), null); assert.strictEqual(R.classify('TT'), null);
   assert.strictEqual(R.classify('TTTTTT').id, 'classic:T', 'a full tall jar is a plain drink');
@@ -230,6 +256,12 @@ t('recipe book: 36 café recipes + 6 winter, unique names, every Endless order a
     const f = B.finished(st); st.cups.forEach((c, i) => f[i] && R.classify(c) && ws.add(R.classify(c).id));
   }
   assert.deepStrictEqual([...ws].sort(), R.WINTER.map((f) => 'classic:' + f).sort(), 'the winter brews fill the winter page');
+  const hs = new Set();
+  for (const l of W.hearts.levels(L, '2027')) {
+    let st = B.initState(l); for (const m of l.solution) st = B.applyMove(st, m);
+    const f = B.finished(st); st.cups.forEach((c, i) => f[i] && R.classify(c) && hs.add(R.classify(c).id));
+  }
+  assert.deepStrictEqual([...hs].sort(), R.HEARTS.map((f) => 'classic:' + f).sort(), 'the sweetheart brews fill the sweetheart page');
 });
 t('one-way jar: after the lesson, choosing what goes in the jar matters (only 1-2 flavours win in most levels)', () => {
   const ow = L.filter((l) => (l.kind || []).includes('oneway') && !l.tutorial);

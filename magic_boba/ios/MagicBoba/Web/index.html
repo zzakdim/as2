@@ -392,6 +392,17 @@
   @keyframes snowfall { to { background-position: 31px 452px, -27px 524px, 12px 474px, -43px 404px; } }
   .window-snow { position: absolute; inset: 0; display: none; animation-duration: 5s; mask-image: none; -webkit-mask-image: none; }
   body.d-snow .window-snow, body.winter-on .window-snow { display: block; }
+  /* Sweetheart Café: rose petals drift past the window (and over the café, once the 12-brew prize is placed) */
+  body.d-petals #decor .petals { display: block; }
+  .petals, .window-petals { background:
+      radial-gradient(ellipse 3.2px 2.2px at 23% 31%, rgba(255,140,175,.85) 0 90%, transparent) 0 0 / 97px 113px,
+      radial-gradient(ellipse 2.6px 1.8px at 71% 64%, rgba(232,69,122,.7) 0 90%, transparent) 0 0 / 83px 131px,
+      radial-gradient(ellipse 2px 1.4px at 48% 12%, rgba(255,200,215,.6) 0 90%, transparent) 0 0 / 59px 79px,
+      radial-gradient(ellipse 3px 2px at 87% 83%, rgba(255,120,160,.75) 0 90%, transparent) 0 0 / 139px 101px;
+    animation: snowfall 14s linear infinite; mask-image: linear-gradient(180deg, #000, transparent 80%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 80%); }
+  .window-petals { position: absolute; inset: 0; display: none; animation-duration: 7s; mask-image: none; -webkit-mask-image: none; }
+  body.d-petals .window-petals, body.hearts-on .window-petals { display: block; }
+  .winter-card.hearts .dicon { background: color-mix(in srgb, #ff8fb4 30%, transparent); }
   #winterBtn[hidden] { display: none; }
   .winter-card .dicon { background: color-mix(in srgb, #8fd8ff 28%, transparent); }
   .cards.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -810,6 +821,7 @@
       <div class="sky" id="titleSky"><i class="moon"></i></div>
       <div class="window-rain"></div>
       <div class="window-snow"></div>
+      <div class="window-petals"></div>
       <span class="open-sign">open</span>
     </div>
     <div class="guests" id="titleGuests"></div>
@@ -826,7 +838,7 @@
     <button class="btn cta" id="playBtn"><span class="play-label">Play</span><small id="playSub"></small><span class="pbar" aria-hidden="true"><i id="playBar"></i></span></button>
     <div class="cards" id="cards">
     <button class="btn daily-card" id="dailyBtn"><span class="dicon" aria-hidden="true">☕</span><span class="dtext"><b>Daily Brew</b><small id="dailySub"></small></span><span class="dnew" id="dailyNew" hidden>NEW</span></button>
-    <button class="btn daily-card winter-card" id="winterBtn" hidden><span class="dicon" aria-hidden="true">❄️</span><span class="dtext"><b>Winter Café</b><small id="winterSub"></small></span><span class="dnew" id="winterNew" hidden>NEW</span></button>
+    <button class="btn daily-card winter-card" id="winterBtn" hidden><span class="dicon" id="eventIcon" aria-hidden="true">❄️</span><span class="dtext"><b id="eventName">Winter Café</b><small id="winterSub"></small></span><span class="dnew" id="winterNew" hidden>NEW</span></button>
     </div>
     <div class="row three"><button class="btn tile" id="levelsBtn"><span aria-hidden="true">🗺️</span>Levels</button><button class="btn tile" id="guestBtn"><span aria-hidden="true">📖</span>Book<i class="badge" id="guestBadge" hidden></i></button><button class="btn tile" id="shopBtn"><span aria-hidden="true">🛍️</span>Shop</button><button class="btn tile" id="endlessBtn"><span aria-hidden="true">♾️</span>Endless<small class="best" id="endlessBest"></small><i class="badge beta" aria-hidden="true">BETA</i></button></div>
   </div>
@@ -943,6 +955,13 @@
     U: { name: 'Spiced Plum', color: '#9a5cc8' },
     Y: { name: 'Frost Mint', color: '#4fd8c4' },
     Z: { name: 'Snowberry', color: '#6f9dff' },
+    // Sweetheart Café flavours (February)
+    A: { name: 'Strawberry Milk', color: '#ffa8c5' },
+    O: { name: 'Rose', color: '#e2457c' },
+    D: { name: 'Dark Chocolate', color: '#4b2a20' },
+    V: { name: 'Vanilla Cream', color: '#fff1d2' },
+    H: { name: 'Lavender', color: '#b58cff' },
+    J: { name: 'Cherry', color: '#b5122f' },
   };
 
   const isPearl = (c) => c === 'P';
@@ -2078,28 +2097,17 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
 
 </script>
 <script>
-// Winter Café: a seasonal event, every year from 1 December to 18 January.
+// Seasonal café events. Each one is a short run of brews that are campaign levels recoloured one-for-one into
+// the event's six flavours. Swapping liquid flavours changes how a level looks but not how it plays, so every
+// brew keeps its proven solution: no solver at runtime, and none can be unsolvable. Pearls and soda keep their
+// roles. Only levels with at most six liquid flavours are used, so every event colour on a shelf is distinct.
 //
-// Twelve winter brews, the same for everyone in a season. Like the Daily Brew, each one is a campaign level
-// recoloured one-for-one, here into six winter flavours (cocoa, peppermint, eggnog, spiced plum, frost mint,
-// snowberry). Swapping liquid flavours changes how a level looks but not how it plays, so every brew keeps
-// its proven solution: no solver at runtime, and none can be unsolvable. Pearls and soda keep their roles.
-// Only levels with at most six liquid flavours are used, so every winter colour on a shelf is distinct.
+//   Winter Café      1 Dec – 18 Jan   cocoa, peppermint, eggnog, spiced plum, frost mint, snowberry
+//   Sweetheart Café  1 Feb – 21 Feb   strawberry milk, rose, dark chocolate, vanilla cream, lavender, cherry
+//
+// The events never overlap, so at most one is on (BobaEvents.current()).
 (function (root) {
   const LIQUIDS = ['T', 'M', 'G', 'S', 'B', 'R', 'L', 'K', 'W'];
-  const WINTER = ['C', 'N', 'E', 'U', 'Y', 'Z'];
-  const FLAVORS = {
-    C: { name: 'Hot Cocoa', color: '#7a4630' },
-    N: { name: 'Peppermint', color: '#ff5f7a' },
-    E: { name: 'Eggnog', color: '#f6e4a6' },
-    U: { name: 'Spiced Plum', color: '#9a5cc8' },
-    Y: { name: 'Frost Mint', color: '#4fd8c4' },
-    Z: { name: 'Snowberry', color: '#6f9dff' },
-  };
-  const COUNT = 12;
-  const REWARDS = { 6: 'snowman', 12: 'snow' };   // décor unlocked after that many winter brews
-  const TITLES = ['First Snow', 'Cocoa Corner', 'Mitten Mug', 'Peppermint Swirl', 'Frosty Window', 'Eggnog Eve',
-    'Snowball Fizz', 'Plum Pudding', 'Fireside Sip', 'Twinkle Lights', 'Midwinter Moon', 'Snow Globe'];
 
   function rng(seed) {
     return () => {
@@ -2110,59 +2118,96 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
     };
   }
   const hash = (text) => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 2166136261);
-
-  // The event runs on the player's local calendar: 1 Dec to 18 Jan. A season is named by its December's year.
   const pad = (n) => String(n).padStart(2, '0');
-  // (tests pin the event calendar with window.__BOBA_TODAY__ = 'YYYY-MM-DD')
+  // Events run on the player's local calendar. (tests pin it with window.__BOBA_TODAY__ = 'YYYY-MM-DD')
   const localDate = (d = new Date()) => root.__BOBA_TODAY__ || `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  function season(date = localDate()) {
-    const [y, m, d] = date.split('-').map(Number);
-    if (m === 12) return String(y);
-    if (m === 1 && d <= 18) return String(y - 1);
-    return null;
-  }
-  // Days left, counting today (for "ends in N days").
-  function daysLeft(date = localDate()) {
-    const s = season(date);
-    if (!s) return 0;
-    const end = Date.UTC(+s + 1, 0, 18), [y, m, d] = date.split('-').map(Number);
-    return Math.round((end - Date.UTC(y, m - 1, d)) / 864e5) + 1;
-  }
-
   const liquidsOf = (l) => LIQUIDS.filter((f) => l.cups.some((c) => c.includes(f)) || (l.orders || []).some((o) => o.includes(f)));
-  // The pool: levels 15–130, no lesson levels, at most six liquid flavours. Picked from three bands so the
-  // event climbs: four gentle, four middling, four tougher brews.
-  function pool(levels) {
-    return levels.slice(14, 130).filter((l) => !l.tutorial && liquidsOf(l).length <= WINTER.length);
-  }
-  function levels(all, s) {
-    if (!s) return [];
-    const r = rng(hash('boba-winter:' + s));
-    const list = pool(all), bands = [list.filter((l) => +l.id < 50), list.filter((l) => +l.id >= 50 && +l.id < 90), list.filter((l) => +l.id >= 90)];
-    const picked = [];
-    for (const band of bands) {
-      const b = band.slice();
-      for (let n = 0; n < COUNT / 3 && b.length; n++) picked.push(b.splice(Math.floor(r() * b.length), 1)[0]);
-      picked.sort((a, c) => +a.id - +c.id);
+
+  // cfg: id, name, icon, noun (one brew), codes (6 flavour letters), flavors, titles (COUNT), rewards
+  // ({ n: décor id }), start/end ([month, day]; an event may run over New Year), seedKey.
+  function makeEvent(cfg) {
+    const COUNT = cfg.titles.length;
+    const wraps = cfg.end[0] < cfg.start[0];
+    const md = (m, d) => m * 100 + d;
+    // A season is named by the year the event starts in.
+    function season(date = localDate()) {
+      const [y, m, d] = date.split('-').map(Number), x = md(m, d), a = md(...cfg.start), b = md(...cfg.end);
+      if (!wraps) return x >= a && x <= b ? String(y) : null;
+      if (x >= a) return String(y);
+      if (x <= b) return String(y - 1);
+      return null;
     }
-    return picked.map((base, k) => {
-      const used = liquidsOf(base), targets = WINTER.slice();
-      for (let i = targets.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [targets[i], targets[j]] = [targets[j], targets[i]]; }
-      const map = {};
-      used.forEach((f, n) => (map[f] = targets[n]));
-      const swap = (x) => [...x].map((c) => map[c] || c).join('');
-      const level = JSON.parse(JSON.stringify(base));
-      level.cups = level.cups.map(swap);
-      if (level.orders) level.orders = level.orders.map(swap);
-      Object.assign(level, { id: `winter-${s}-${k + 1}`, baseId: base.id, winter: true, step: k + 1, title: TITLES[k] });
-      delete level.tutorial;
-      return level;
-    });
+    // Days left, counting today (for "ends in N days").
+    function daysLeft(date = localDate()) {
+      const s = season(date);
+      if (!s) return 0;
+      const end = Date.UTC(+s + (wraps ? 1 : 0), cfg.end[0] - 1, cfg.end[1]), [y, m, d] = date.split('-').map(Number);
+      return Math.round((end - Date.UTC(y, m - 1, d)) / 864e5) + 1;
+    }
+    // Where a season's progress is saved (Winter keeps the plain year it shipped with in 1.3).
+    const key = (s) => (cfg.id === 'winter' ? s : `${cfg.id}-${s}`);
+    // The pool: levels 15–130, no lesson levels, at most six liquid flavours. Picked from three bands so the
+    // event climbs: a third gentle, a third middling, a third tougher.
+    function pool(levels) {
+      return levels.slice(14, 130).filter((l) => !l.tutorial && liquidsOf(l).length <= cfg.codes.length);
+    }
+    function levels(all, s) {
+      if (!s) return [];
+      const r = rng(hash(cfg.seedKey + s));
+      const list = pool(all), bands = [list.filter((l) => +l.id < 50), list.filter((l) => +l.id >= 50 && +l.id < 90), list.filter((l) => +l.id >= 90)];
+      const picked = [];
+      for (const band of bands) {
+        const b = band.slice();
+        for (let n = 0; n < COUNT / 3 && b.length; n++) picked.push(b.splice(Math.floor(r() * b.length), 1)[0]);
+        picked.sort((a, c) => +a.id - +c.id);
+      }
+      return picked.map((base, k) => {
+        const used = liquidsOf(base), targets = cfg.codes.slice();
+        for (let i = targets.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [targets[i], targets[j]] = [targets[j], targets[i]]; }
+        const map = {};
+        used.forEach((f, n) => (map[f] = targets[n]));
+        const swap = (x) => [...x].map((c) => map[c] || c).join('');
+        const level = JSON.parse(JSON.stringify(base));
+        level.cups = level.cups.map(swap);
+        if (level.orders) level.orders = level.orders.map(swap);
+        Object.assign(level, { id: `${cfg.id}-${s}-${k + 1}`, baseId: base.id, event: cfg.id, winter: true, step: k + 1, title: cfg.titles[k] });
+        delete level.tutorial;
+        return level;
+      });
+    }
+    return { id: cfg.id, name: cfg.name, short: cfg.short, icon: cfg.icon, noun: cfg.noun, FLAVORS: cfg.flavors, CODES: cfg.codes, WINTER: cfg.codes, COUNT, REWARDS: cfg.rewards,
+      opens: cfg.opens, closed: cfg.closed, season, daysLeft, key, localDate, levels, pool };
   }
 
-  const api = { FLAVORS, WINTER, COUNT, REWARDS, season, daysLeft, localDate, levels, pool };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.BobaWinter = api;
+  const winter = makeEvent({
+    id: 'winter', name: 'Winter Café', short: 'Winter Café', icon: '❄️', noun: 'winter brew', seedKey: 'boba-winter:', start: [12, 1], end: [1, 18],
+    codes: ['C', 'N', 'E', 'U', 'Y', 'Z'],
+    flavors: {
+      C: { name: 'Hot Cocoa', color: '#7a4630' }, N: { name: 'Peppermint', color: '#ff5f7a' }, E: { name: 'Eggnog', color: '#f6e4a6' },
+      U: { name: 'Spiced Plum', color: '#9a5cc8' }, Y: { name: 'Frost Mint', color: '#4fd8c4' }, Z: { name: 'Snowberry', color: '#6f9dff' },
+    },
+    titles: ['First Snow', 'Cocoa Corner', 'Mitten Mug', 'Peppermint Swirl', 'Frosty Window', 'Eggnog Eve',
+      'Snowball Fizz', 'Plum Pudding', 'Fireside Sip', 'Twinkle Lights', 'Midwinter Moon', 'Snow Globe'],
+    rewards: { 6: 'snowman', 12: 'snow' },   // décor unlocked after that many brews
+    closed: 'The Winter Café is closed for now. It comes back every December.',
+  });
+  const hearts = makeEvent({
+    id: 'hearts', name: 'Sweetheart Café', short: 'Sweetheart', icon: '💗', noun: 'sweetheart brew', seedKey: 'boba-hearts:', start: [2, 1], end: [2, 21],
+    codes: ['A', 'O', 'D', 'V', 'H', 'J'],
+    flavors: {
+      A: { name: 'Strawberry Milk', color: '#ffa8c5' }, O: { name: 'Rose', color: '#e2457c' }, D: { name: 'Dark Chocolate', color: '#4b2a20' },
+      V: { name: 'Vanilla Cream', color: '#fff1d2' }, H: { name: 'Lavender', color: '#b58cff' }, J: { name: 'Cherry', color: '#b5122f' },
+    },
+    titles: ['First Crush', 'Love Letter', 'Pink Ribbon', 'Rose Petal', 'Cocoa Kiss', 'Sweet Nothing',
+      'Heart Sprinkles', 'Cherry Blush', 'Cupid\'s Cup', 'Lavender Date', 'Candlelit Table', 'Forever Float'],
+    rewards: { 6: 'teddy', 12: 'petals' },
+    closed: 'The Sweetheart Café is closed for now. It comes back every February.',
+  });
+  const LIST = [winter, hearts];
+  const BobaEvents = { list: LIST, byId: Object.fromEntries(LIST.map((e) => [e.id, e])), current: (date) => LIST.find((e) => e.season(date)) || null, localDate };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = Object.assign({}, winter, { BobaEvents, winter, hearts });
+  else { root.BobaWinter = winter; root.BobaHearts = hearts; root.BobaEvents = BobaEvents; }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2170,12 +2215,13 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
 // Recipe book: every drink you make, collected.
 //
 // Four styles for each of the nine café flavours (a plain cup, with pearls, with sparkle soda, and a layered
-// drink built on it), plus the six Winter Café flavours (plain cups, while the event runs). A recipe is
+// drink built on it), plus the six flavours of each seasonal event (Winter Café, Sweetheart Café: plain cups, while it runs). A recipe is
 // collected the first time you make it anywhere in the game: a finished cup on a sort level, or a drink a
 // customer takes (campaign, Daily Brew, Winter Café or Endless). Pure data and rules; play.html draws the book.
 (function (root) {
   const CLASSIC = ['T', 'M', 'G', 'S', 'B', 'R', 'L', 'K', 'W'];
   const WINTER = ['C', 'N', 'E', 'U', 'Y', 'Z'];
+  const HEARTS = ['A', 'O', 'D', 'V', 'H', 'J'];
   const STYLES = ['classic', 'pearl', 'fizz', 'layer'];
   // Drink names, per flavour: [plain, with pearls, with soda, layered].
   const NAMES = {
@@ -2189,12 +2235,14 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
     K: ['Black Tea Night', 'Classic Pearl Milk Tea', 'Black Tea Tonic', 'Midnight Layer'],
     W: ['Moon Milk', 'Moon Pearl Milk', 'Moonbeam Fizz', 'Moon Halo'],
     C: ['Hot Cocoa'], N: ['Peppermint Swirl'], E: ['Snowy Eggnog'], U: ['Spiced Plum'], Y: ['Frost Mint'], Z: ['Snowberry'],
+    A: ['Strawberry Milk'], O: ['Rose Latte'], D: ['Cocoa Kiss'], V: ['Vanilla Cream'], H: ['Lavender Love'], J: ['Cherry Blossom'],
   };
   const ID = (style, f) => `${style}:${f}`;
   // The whole book, in page order: one page per café flavour, then the winter page.
   const BOOK = [
     ...CLASSIC.map((f) => ({ page: f, items: STYLES.map((s, k) => ({ id: ID(s, f), style: s, f, name: NAMES[f][k] })) })),
-    { page: 'winter', items: WINTER.map((f) => ({ id: ID('classic', f), style: 'classic', f, name: NAMES[f][0], winter: true })) },
+    { page: 'winter', items: WINTER.map((f) => ({ id: ID('classic', f), style: 'classic', f, name: NAMES[f][0], winter: true, event: 'winter' })) },
+    { page: 'hearts', items: HEARTS.map((f) => ({ id: ID('classic', f), style: 'classic', f, name: NAMES[f][0], event: 'hearts' })) },
   ];
   const ALL = BOOK.flatMap((p) => p.items);
   const BY_ID = Object.fromEntries(ALL.map((r) => [r.id, r]));
@@ -2211,7 +2259,8 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
   }
   // A short how-to for a recipe not yet made.
   function hint(r, flavourName) {
-    return r.winter ? `Fill a cup with ${flavourName} at the Winter Café`
+    return r.event === 'winter' ? `Fill a cup with ${flavourName} at the Winter Café`
+      : r.event === 'hearts' ? `Fill a cup with ${flavourName} at the Sweetheart Café`
       : r.style === 'classic' ? `Fill a cup with ${flavourName}`
       : r.style === 'pearl' ? `Serve ${flavourName} with pearls`
       : r.style === 'fizz' ? `Serve ${flavourName} with sparkle soda`
@@ -2225,7 +2274,7 @@ window.EXPERIMENTS = [{"id":"X1","title":"Fat Jar: pairs","note":"Experimental: 
   // Coins for each new recipe, and for completing a café flavour's page.
   const REWARD = { recipe: 5, page: 40 };
 
-  const api = { BOOK, ALL, BY_ID, CLASSIC, WINTER, classify, hint, drinkOf, REWARD };
+  const api = { BOOK, ALL, BY_ID, CLASSIC, WINTER, HEARTS, classify, hint, drinkOf, REWARD };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BobaRecipes = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2589,7 +2638,7 @@ function applySkin(name, announce) {
 
 let idx = 0, level, state, history = [], sel = null, moves = 0, hintCups = [], vialsUsed = 0, adTimer = null, hinted = false;
 let hintsUsed = 0, undosUsed = 0; // per level, for analytics
-const levelKind = (i) => (i === DAILY ? 'daily' : i === ENDLESS ? 'endless' : isWinter(i) ? 'winter' : i >= 0 ? 'campaign' : 'experiment');
+const levelKind = (i) => (i === DAILY ? 'daily' : i === ENDLESS ? 'endless' : isWinter(i) ? EVT().id : i >= 0 ? 'campaign' : 'experiment');
 let levelStart = 0, wasStuck = false, lastServed = null;
 let busy = false, streak = 0, quietMoves = 0, hiddenCup = null, flying = null, knownOpen = new Set(), lastProgress = 0;
 
@@ -2629,16 +2678,19 @@ function setCoins(n, bump = true) {
 
 // ------------------------------------------------------------------------------------------
 // idx: a campaign level (0…), an experiment (-1, -2, …) or today's Daily Brew (DAILY).
-const DAILY = -1000, ENDLESS = -2000, WINTER = -3000;   // Winter Café brew k (0-11) is WINTER - k
+const DAILY = -1000, ENDLESS = -2000, WINTER = -3000;   // brew k (0-11) of the seasonal event that is on is WINTER - k
 const isWinter = (i) => i <= WINTER && i > WINTER - 100;
+// The seasonal event that is on now (Winter Café, Sweetheart Café), or the Winter Café when none is.
+const EVT = () => BobaEvents.current() || BobaWinter;
+const evKey = () => { const e = EVT(), s = e.season(); return s ? e.key(s) : null; }; // where its progress is saved
 let winterCache = null;
 function winterLevels() {   // this season's brews ([] out of season)
-  const s = BobaWinter.season();
-  if (!winterCache || winterCache.s !== s) winterCache = { s, levels: BobaWinter.levels(LEVELS, s) };
+  const e = EVT(), s = e.season(), k = e.id + s;
+  if (!winterCache || winterCache.k !== k) winterCache = { k, levels: e.levels(LEVELS, s) };
   return winterCache.levels;
 }
-const winterDone = (s = BobaWinter.season()) => (s && Save.get().winter[s]) || [];
-const winterOpen = () => !!BobaWinter.season() && dailyOpen();
+const winterDone = (key = evKey()) => (key && Save.get().winter[key]) || [];
+const winterOpen = () => !!EVT().season() && dailyOpen();
 const nextWinter = () => { const done = winterDone(); const k = winterLevels().findIndex((l) => !done.includes(l.step)); return WINTER - (k < 0 ? 0 : k); };
 let endless = null; // the current endless run: { run, served }
 function load(i) {
@@ -2650,9 +2702,9 @@ function load(i) {
   idx = i; level = i === ENDLESS ? endless.level : i === DAILY ? BobaDaily.brew(LEVELS) : isWinter(i) ? winterLevels()[WINTER - i] : i >= 0 ? LEVELS[i] : EXPERIMENTS[-i - 1];
   if (i >= 0) pick.value = i;
   clearInterval(adTimer); $('ad').classList.remove('show');
-  $('lvlTitle').textContent = i === ENDLESS ? endlessTitle() : i === DAILY ? `☕ Daily Brew · ${BobaDaily.label(level.date)}` : isWinter(i) ? `❄️ Winter Café · ${level.step} of ${BobaWinter.COUNT}` : i >= 0 ? `${innerWidth < 360 ? '' : 'Level '}${level.id} · ${level.title}` : `🧪 ${level.title}`; // narrow phones: the name needs the room
+  $('lvlTitle').textContent = i === ENDLESS ? endlessTitle() : i === DAILY ? `☕ Daily Brew · ${BobaDaily.label(level.date)}` : isWinter(i) ? `${EVT().icon} ${EVT().short} · ${level.step} of ${EVT().COUNT}` : i >= 0 ? `${innerWidth < 360 ? '' : 'Level '}${level.id} · ${level.title}` : `🧪 ${level.title}`; // narrow phones: the name needs the room
   $('over').classList.remove('show');
-  $('winNext').textContent = i === DAILY ? 'Back to the café' : isWinter(i) ? 'Next winter brew ›' : 'Next level ›';
+  $('winNext').textContent = i === DAILY ? 'Back to the café' : isWinter(i) ? `Next ${EVT().noun} ›` : 'Next level ›';
   hideCoach(); levelStart = Date.now();
   state = Boba.initState(level); history = []; sel = null; moves = 0; hintCups = []; vialsUsed = 0; hinted = false; hintsUsed = 0; undosUsed = 0;
   streak = 0; quietMoves = 0; busy = false; lastProgress = 0; celebrating = false; newRecipes = []; recipeCoins = 0;
@@ -2691,7 +2743,7 @@ function progress(s) {
 }
 
 // One shape per flavour (Settings ▸ Colour symbols). Pearls already have a texture.
-const SYMBOLS = { T: '◆', M: '●', G: '▲', S: '♥', B: '■', R: '✚', L: '★', K: '◗', W: '☾', F: '✦', C: '◼', N: '❄', E: '○', U: '◇', Y: '△', Z: '♣' };
+const SYMBOLS = { T: '◆', M: '●', G: '▲', S: '♥', B: '■', R: '✚', L: '★', K: '◗', W: '☾', F: '✦', C: '◼', N: '❄', E: '○', U: '◇', Y: '△', Z: '♣', A: '♡', O: '✿', D: '▼', V: '✱', H: '♪', J: '♠' };
 function layerEl(code, { ghost = false, surface = false, seam = false } = {}) {
   const d = document.createElement('div');
   d.className = 'layer ' + code + (ghost ? ' ghost' : '') + (surface ? ' surface' : '') + (seam ? ' seam' : '');
@@ -3425,15 +3477,15 @@ async function celebrate() {
     Save.write();
     if (clean) Native.post('dailyScore', { board: DAILY_BOARD, value: moves, day: +level.date.replaceAll('-', '') });
   }
-  const winter = isWinter(idx), season = winter && BobaWinter.season();
+  const winter = isWinter(idx), ev = EVT(), season = winter && evKey();
   const firstWinter = winter && !!season && !winterDone(season).includes(level.step);
   let winterGift = null;
   if (firstWinter) {
     sv.winter[season] = [...winterDone(season), level.step].sort((a, b) => a - b);
-    const gift = BobaWinter.REWARDS[sv.winter[season].length];
+    const gift = ev.REWARDS[sv.winter[season].length];
     if (gift && !sv.owned.decor.includes(gift)) { sv.owned.decor.push(gift); sv.placed.push(gift); winterGift = SHOP.decor.find((d) => d.id === gift); applyDecor(); }
     Save.write();
-    track('winter_brew', { step: level.step, done: sv.winter[season].length, gift: winterGift ? winterGift.id : null });
+    track('winter_brew', { event: ev.id, step: level.step, done: sv.winter[season].length, gift: winterGift ? winterGift.id : null });
   }
   if (campaign) {
     if (stars > best) sv.stars[level.id] = stars;
@@ -3469,9 +3521,10 @@ async function celebrate() {
   }
   if (winter) {
     const n = winterDone(season).length;
-    $('winTitle').textContent = n >= BobaWinter.COUNT && firstWinter ? 'Winter Café complete! ❄️' : 'Cozy brew! ❄️';
-    $('winText').textContent = `${n} of ${BobaWinter.COUNT} winter brews` + (n < 6 ? ' · ☃️ a snowman at 6' : n < BobaWinter.COUNT ? ' · ❄️ snowy window at 12' : '');
-    $('winNext').textContent = n >= BobaWinter.COUNT ? 'Back to the café' : 'Next winter brew ›';
+    const at = Object.keys(ev.REWARDS).map(Number).find((k) => k > n), prize = at && SHOP.decor.find((d) => d.id === ev.REWARDS[at]);
+    $('winTitle').textContent = n >= ev.COUNT && firstWinter ? `${ev.name} complete! ${ev.icon}` : ev.id === 'hearts' ? 'Sweet brew! 💗' : 'Cozy brew! ❄️';
+    $('winText').textContent = `${n} of ${ev.COUNT} ${ev.noun}s` + (prize ? ` · ${prize.icon} ${prize.name.toLowerCase()} at ${at}` : '');
+    $('winNext').textContent = n >= ev.COUNT ? 'Back to the café' : `Next ${ev.noun} ›`;
     if (winterGift) later(() => { toast(`${winterGift.icon} ${winterGift.name} unlocked! It's in your café now.`, 3800); A.golden(); }, 900);
   }
   renderDailyRecord(daily);
@@ -3577,7 +3630,7 @@ $('winNext').onclick = () => { A.tap(); afterInterstitial(winNext); };
 function winNext() {
   if (isWinter(idx)) {
     $('win').classList.remove('show');
-    if (winterDone().length < BobaWinter.COUNT && BobaWinter.season()) return load(nextWinter());
+    if (winterDone().length < EVT().COUNT && EVT().season()) return load(nextWinter());
     screenStack = []; load(Math.min(Save.get().current, unlockedUpTo())); return showScreen('titleScreen');
   }
   if (idx === DAILY) { $('win').classList.remove('show'); screenStack = []; load(Math.min(Save.get().current, unlockedUpTo())); return showScreen('titleScreen'); }
@@ -3710,7 +3763,8 @@ const Save = (() => {
     if (isObj(raw.tutorials)) for (const [k, v] of Object.entries(raw.tutorials)) if (v) d.tutorials[k] = true;
     if (isObj(raw.stats)) { d.stats.served = nat(raw.stats.served); d.stats.golden = nat(raw.stats.golden); }
     if (isObj(raw.best)) for (const [k, v] of Object.entries(raw.best)) if (LEVELS.some((l) => l.id === k) && nat(v) > 0) d.best[k] = nat(v);
-    if (isObj(raw.winter)) for (const [k, v] of Object.entries(raw.winter)) if (/^\d{4}$/.test(k) && Array.isArray(v)) d.winter[k] = [...new Set(v.map((x) => nat(x)).filter((x) => x >= 1 && x <= BobaWinter.COUNT))].sort((a, b) => a - b);
+    // event progress: Winter Café seasons are saved under the plain year ('2026'), other events as 'hearts-2027'
+    if (isObj(raw.winter)) for (const [k, v] of Object.entries(raw.winter)) { const m = /^(?:([a-z]+)-)?\d{4}$/.exec(k), e = m && BobaEvents.byId[m[1] || 'winter']; if (e && e.key(k.slice(-4)) === k && Array.isArray(v)) d.winter[k] = [...new Set(v.map((x) => nat(x)).filter((x) => x >= 1 && x <= e.COUNT))].sort((a, b) => a - b); }
     if (isObj(raw.recipes)) for (const [k, v] of Object.entries(raw.recipes)) if (BobaRecipes.BY_ID[k] && nat(v) > 0) d.recipes[k] = nat(v);
     d.recipesSeen = Math.min(nat(raw.recipesSeen), Object.keys(d.recipes).length);
     if (isObj(raw.endless)) { d.endless.best = nat(raw.endless.best); d.endless.runs = nat(raw.endless.runs); }
@@ -3808,18 +3862,19 @@ window.BobaNative = {
     toast('Synced with your other devices ☁️');
   },
   pad(button) { Pad.press(button); }, // game controller (Controller.swift)
-  // boba:// links (Links.swift), e.g. from the Winter Café In-App Event card on the App Store.
+  // boba:// links (Links.swift), e.g. from an In-App Event card on the App Store: boba://winter, boba://valentine.
   // Opens that part of the game when it can, and says why when it can't; unknown paths do nothing.
   openLink(path) {
-    const go = { winter: 1, daily: 1, endless: 1, book: 1, recipes: 1, regulars: 1 };
+    const go = { winter: 1, valentine: 1, hearts: 1, event: 1, daily: 1, endless: 1, book: 1, recipes: 1, regulars: 1 };
     if (!go[path]) return;
     if (busy) { setTimeout(() => BobaNative.openLink(path), 700); return; } // finish the pour first
     track('link', { path });
     $('win').classList.remove('show'); hideCoach();
     const title = () => { closeScreens(); showScreen('titleScreen'); };
-    if (path === 'winter') {
-      if (winterOpen()) { closeScreens(); load(nextWinter()); }
-      else { title(); toast(BobaWinter.season() ? '❄️ The Winter Café opens after level 10.' : '❄️ The Winter Café is closed for now. It comes back every December.', 3200); }
+    if (path === 'winter' || path === 'valentine' || path === 'hearts' || path === 'event') {
+      const want = path === 'event' ? EVT() : path === 'winter' ? BobaWinter : BobaHearts;
+      if (want === EVT() && winterOpen()) { closeScreens(); load(nextWinter()); }
+      else { title(); toast(`${want.icon} ` + (want.season() ? `The ${want.name} opens after level 10.` : want.closed), 3200); }
     } else if (path === 'daily') {
       if (dailyOpen()) { closeScreens(); load(DAILY); } else { title(); toast('☕ The Daily Brew opens after level 10.', 3000); }
     } else if (path === 'endless') {
@@ -3964,18 +4019,21 @@ const SHOP = {
     { id: 'plant', icon: '🪴', name: 'Potted fern', price: 80, desc: 'Likes the window seat' },
     { id: 'books', icon: '📚', name: 'Recipe books', price: 90, desc: 'Well thumbed' },
     { id: 'lantern', icon: '🏮', name: 'Paper lantern', price: 100, desc: 'For late-night regulars' },
-    { id: 'snowman', icon: '☃️', name: 'Little snowman', price: null, winter: 6, desc: 'Winter Café: 6 brews' },
-    { id: 'snow', icon: '❄️', name: 'Snowy window', price: null, winter: 12, desc: 'Winter Café: all 12 brews' },
+    { id: 'snowman', icon: '☃️', name: 'Little snowman', price: null, event: 'winter', need: 6, desc: 'Winter Café: 6 brews' },
+    { id: 'snow', icon: '❄️', name: 'Snowy window', price: null, event: 'winter', need: 12, desc: 'Winter Café: all 12 brews' },
+    { id: 'teddy', icon: '🧸', name: 'Sweetheart bear', price: null, event: 'hearts', need: 6, desc: 'Sweetheart Café: 6 brews' },
+    { id: 'petals', icon: '🌹', name: 'Falling petals', price: null, event: 'hearts', need: 12, desc: 'Sweetheart Café: all 12 brews' },
     { id: 'trophy', icon: '🏆', name: 'Head brewer trophy', price: null, book: true, desc: 'Fill every café page of the recipe book' },
     ...REGULARS.map((r) => ({ ...r.gift, price: null, from: r, desc: `A gift from ${r.name}` })),
   ],
 };
-const DECOR_SCENE = new Set(['lights', 'rain', 'snow']); // effects, not objects on the shelf
+const DECOR_SCENE = new Set(['lights', 'rain', 'snow', 'petals']); // effects, not objects on the shelf
 function applyDecor() {
   const placed = new Set(Save.get().placed);
   document.body.classList.toggle('d-lights', placed.has('lights'));
   document.body.classList.toggle('d-rain', placed.has('rain') && !REDUCE);
   document.body.classList.toggle('d-snow', placed.has('snow') && !REDUCE);
+  document.body.classList.toggle('d-petals', placed.has('petals') && !REDUCE);
   A.setRain(placed.has('rain'));
   $('shopCat').hidden = !placed.has('cat');
   const lights = document.querySelector('#decor .lights');
@@ -4054,13 +4112,16 @@ function renderTitle() {
   $('dailySub').textContent = !open ? 'Opens after level 10' : sv.daily[today] ? `Brewed ✓ · ${brewedNote}` : rec.streak ? `Keep your 🔥 ${rec.streak}-day streak` : days ? `Today's brew is ready · ${days} day${days > 1 ? 's' : ''} so far` : 'A new puzzle every day';
   askDailyRanks();
   // Winter Café (1 Dec – 18 Jan): a second card beside the Daily Brew, and snow in the window.
-  const wOn = winterOpen(), wDone = winterDone().length, wLeft = BobaWinter.daysLeft();
+  // Sweetheart Café (1 – 21 Feb) uses the same card, in pink, with rose petals at the window.
+  const ev = EVT(), wOn = winterOpen(), wDone = winterDone().length, wLeft = ev.daysLeft();
   $('winterBtn').hidden = !wOn; $('cards').classList.toggle('pair', wOn);
-  document.body.classList.toggle('winter-on', !!BobaWinter.season() && !REDUCE);
+  $('winterBtn').classList.toggle('hearts', ev.id === 'hearts'); $('eventIcon').textContent = ev.icon; $('eventName').textContent = ev.name;
+  document.body.classList.toggle('winter-on', ev.id === 'winter' && !!ev.season() && !REDUCE);
+  document.body.classList.toggle('hearts-on', ev.id === 'hearts' && !!ev.season() && !REDUCE);
   $('winterNew').hidden = !wOn || wDone > 0;
-  $('winterSub').textContent = wDone >= BobaWinter.COUNT ? 'All 12 brewed ✓' : wLeft <= 7 ? `${wDone} of ${BobaWinter.COUNT} · ${wLeft} day${wLeft > 1 ? 's' : ''} left` : `${wDone} of ${BobaWinter.COUNT} brewed`;
+  $('winterSub').textContent = wDone >= ev.COUNT ? `All ${ev.COUNT} brewed ✓` : wLeft <= 7 ? `${wDone} of ${ev.COUNT} · ${wLeft} day${wLeft > 1 ? 's' : ''} left` : `${wDone} of ${ev.COUNT} brewed`;
   if (wOn && open) $('dailySub').textContent = sv.daily[today] ? 'Brewed ✓' : rec.streak ? `🔥 ${rec.streak}-day streak` : 'New puzzle';
-  $('winterBtn').setAttribute('aria-label', `Winter Café: ${wDone} of ${BobaWinter.COUNT} winter brews, ${wLeft} days left`);
+  $('winterBtn').setAttribute('aria-label', `${ev.name}: ${wDone} of ${ev.COUNT} ${ev.noun}s, ${wLeft} days left`);
   // A badge when a regular has opened up since the book was last read.
   const eo = endlessOpen();
   $('endlessBtn').classList.toggle('locked', !eo);
@@ -4108,7 +4169,7 @@ $('endlessBtn').onclick = () => {
 
 // ==== Recipe book ==========================================================================
 let newRecipes = [], recipeCoins = 0; // recipes made for the first time on this level, and the coins they paid (the win card lists them)
-const CAFE_RECIPES = BobaRecipes.ALL.filter((r) => !r.winter);
+const CAFE_RECIPES = BobaRecipes.ALL.filter((r) => !r.event); // event recipes have their own pages
 const recipeCount = () => Object.keys(Save.get().recipes).length;
 function bookServe(drink) {
   const r = BobaRecipes.classify(drink);
@@ -4119,7 +4180,7 @@ function bookServe(drink) {
   newRecipes.push(r);
   let coins = BobaRecipes.REWARD.recipe;
   const page = BobaRecipes.BOOK.find((p) => p.items.includes(r));
-  const pageDone = page.page !== 'winter' && page.items.every((x) => sv.recipes[x.id]);
+  const pageDone = !page.items[0].event && page.items.every((x) => sv.recipes[x.id]);
   if (pageDone) coins += BobaRecipes.REWARD.page;
   sv.coins += coins; recipeCoins += coins;
   const full = grantTrophy();
@@ -4152,26 +4213,27 @@ function renderRecipes() {
   // the newest finds glow until the book is next opened
   const order = Object.keys(got);
   const freshIds = new Set(fresh > 0 ? newestRecipes(fresh) : []);
-  const pages = BobaRecipes.BOOK.filter((p) => p.page !== 'winter' || BobaWinter.season() || p.items.some((r) => got[r.id]));
+  const evOf = (p) => p.items[0].event && BobaEvents.byId[p.items[0].event]; // a seasonal page shows while its event is on, or once started
+  const pages = BobaRecipes.BOOK.filter((p) => !evOf(p) || evOf(p).season() || p.items.some((r) => got[r.id]));
   $('recipeList').innerHTML = pages.map((p) => {
-    const winter = p.page === 'winter', f = winter ? p.items[0].f : p.page, n = p.items.filter((r) => got[r.id]).length;
+    const pe = evOf(p), winter = !!pe, f = winter ? p.items[0].f : p.page, n = p.items.filter((r) => got[r.id]).length;
     const fan = winter ? null : flavourFan(p.page);
-    const title = winter ? '❄️ Winter specials' : FLAVORS[p.page].name;
-    const sub = winter ? 'Winter Café only' : fan && sv.regulars[fan.name] ? `${fan.emoji} ${fan.name}'s favourite` : '';
+    const title = winter ? (pe.id === 'hearts' ? '💗 Sweetheart specials' : '❄️ Winter specials') : FLAVORS[p.page].name;
+    const sub = winter ? `${pe.name} only` : fan && sv.regulars[fan.name] ? `${fan.emoji} ${fan.name}'s favourite` : '';
     return `<div class="rpage${n === p.items.length ? ' done' : ''}${winter ? ' wide' : ''}" style="--fav:${FLAVORS[f].color}">
       <h3><i aria-hidden="true"></i>${title}${sub ? ` <small>${sub}</small>` : ''}<span class="pdone">${n === p.items.length ? '✓ complete' : `${n} / ${p.items.length}`}</span></h3>
       <div class="rgrid">${p.items.map((r) => {
         const c = got[r.id];
         const label = c ? `${r.name}, made ${c} time${c > 1 ? 's' : ''}` : `Not made yet. ${BobaRecipes.hint(r, FLAVORS[r.f].name)}`;
         return `<div class="rcard${c ? '' : ' locked'}${freshIds.has(r.id) ? ' fresh' : ''}" data-id="${r.id}" style="--fav:${FLAVORS[r.f].color}" role="img" aria-label="${label}">
-          <div class="mini-cup" aria-hidden="true"></div><b>${c ? r.name : '???'}</b><small>${c ? `×${c}` : BobaRecipes.hint(r, FLAVORS[r.f].name).replace(/^(Fill a cup with|Serve a layered drink with|Serve) /, '').replace(/ at the bottom$/, ' layered').replace(/ at the Winter Café$/, '')}</small></div>`;
+          <div class="mini-cup" aria-hidden="true"></div><b>${c ? r.name : '???'}</b><small>${c ? `×${c}` : BobaRecipes.hint(r, FLAVORS[r.f].name).replace(/^(Fill a cup with|Serve a layered drink with|Serve) /, '').replace(/ at the bottom$/, ' layered').replace(/ at the (Winter|Sweetheart) Café$/, '')}</small></div>`;
       }).join('')}</div></div>`;
   }).join('');
   $('recipeList').querySelectorAll('.rcard').forEach((card) => {
     const r = BobaRecipes.BY_ID[card.dataset.id];
     miniCup(card.querySelector('.mini-cup'), BobaRecipes.drinkOf(r), FLAVORS[r.f].color);
   });
-  $('guestTotal').textContent = `${Object.keys(got).filter((k) => !BobaRecipes.BY_ID[k].winter).length} / ${CAFE_RECIPES.length} recipes`;
+  $('guestTotal').textContent = `${Object.keys(got).filter((k) => !BobaRecipes.BY_ID[k].event).length} / ${CAFE_RECIPES.length} recipes`;
   sv.recipesSeen = Object.keys(got).length; Save.write();
   syncBookBadges();
 }
@@ -4291,14 +4353,14 @@ function renderDecor(sv, grid) {
   SHOP.decor.forEach((it) => {
     const owned = sv.owned.decor.includes(it.id), placed = sv.placed.includes(it.id);
     if (it.from && !owned && !heartsOf(it.from)) return; // gifts from regulars you haven't met stay a surprise
-    if (it.winter && !owned && !BobaWinter.season()) return; // Winter Café prizes show while the event is on
+    if (it.event && !owned && !BobaEvents.byId[it.event].season()) return; // event prizes show while that event is on
     if (it.book && !owned && !Object.keys(sv.recipes).length) return; // the trophy shows once the book has started
     const card = document.createElement('div');
     card.className = 'item' + (placed ? ' equipped' : '');
-    const label = placed ? 'Put away' : owned ? 'Place' : it.from ? `${it.from.emoji} at ♥♥♥` : it.winter ? `❄️ ${it.winter} brews` : it.book ? '📖 Full book' : '🪙 ' + it.price;
+    const label = placed ? 'Put away' : owned ? 'Place' : it.from ? `${it.from.emoji} at ♥♥♥` : it.event ? `${BobaEvents.byId[it.event].icon} ${it.need} brews` : it.book ? '📖 Full book' : '🪙 ' + it.price;
     card.innerHTML = `<div class="preview big" aria-hidden="true">${it.icon}</div><b>${it.name}</b><div class="desc">${it.desc}</div><button class="${owned ? 'owned' : 'buy'}">${label}</button>`;
     const btn = card.querySelector('button');
-    btn.disabled = !owned && (!!it.from || !!it.winter || !!it.book);
+    btn.disabled = !owned && (!!it.from || !!it.event || !!it.book);
     btn.onclick = () => buyDecor(it, card);
     grid.appendChild(card);
   });
