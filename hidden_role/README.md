@@ -9,11 +9,12 @@ in `game/rules.js`, and the "how this table plays" text is written from them. Ou
 - `game/bots.js` bots, playing from `view()` only
 - `game/hub.js` a room: joining, host, reconnecting, bots, timers (used by the server and by "Play with bots")
 - `game/theme.js` every word of the theme; colors are at the top of `game/index.html`
-- `server/` Cloudflare Worker, one Durable Object per room. **Not deployed.**
+- `server/` Cloudflare Worker, one Durable Object per room. The page is read from this public repo at the commit in `SITE_BASE`
 
 ```bash
 node hidden_role/tests/engine.test.js
 node hidden_role/build.js && node hidden_role/tests/solo.test.js
+python3 -m http.server 8099 -d hidden_role/game &
 (cd hidden_role/server && npx wrangler dev --var FAST_BOTS:1)   # then: node hidden_role/tests/phones.test.js
 node hidden_role/tools/sim.js 1000 rounds=9 witness=off         # who wins, with any settings
 ```

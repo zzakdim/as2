@@ -1,9 +1,8 @@
 // Cloudflare Worker + one Durable Object per room, and the game page itself.
-//   GET  /            -> the game
+//   GET  /            -> the game. The page and its scripts come from the repo at env.SITE_BASE (a pinned commit).
 //   POST /rooms       -> { code }
 //   GET  /room/<code> -> WebSocket. First message { token, name }, then see game/hub.js.
 import { Room } from '../game/hub.js';
-import page from '../dist/index.html';
 
 const CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
 const cors = { 'access-control-allow-origin': '*' };
@@ -11,7 +10,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const room = (code) => env.ROOM.get(env.ROOM.idFromName(code));
-    if (url.pathname === '/' && req.method === 'GET') return new Response(page.replace('name="hr-server" content=""', `name="hr-server" content="${url.origin}"`), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+    if (url.pathname in FILES && req.method === 'GET') return site(url, env);
     if (url.pathname === '/rooms' && req.method === 'POST') {
       for (let i = 0; i < 8; i++) {
         const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => CHARS[b % CHARS.length]).join('');
@@ -24,6 +23,16 @@ export default {
     return new Response('Not found', { status: 404 });
   },
 };
+
+const FILES = { '/': 'index.html', '/rules.js': '', '/engine.js': '', '/bots.js': '', '/hub.js': '', '/theme.js': '', '/client.js': '' };
+async function site(url, env) {
+  const file = FILES[url.pathname] || url.pathname.slice(1), html = file.endsWith('.html');
+  const r = await fetch(env.SITE_BASE + file, { cf: { cacheTtl: 3600, cacheEverything: true } });
+  if (!r.ok) return new Response('The game page could not be loaded. Try again in a minute.', { status: 502 });
+  let body = await r.text();
+  if (html) body = body.replace('name="hr-server" content=""', `name="hr-server" content="${url.origin}"`);
+  return new Response(body, { headers: { 'content-type': (html ? 'text/html' : 'text/javascript') + '; charset=utf-8', 'cache-control': html ? 'no-cache' : 'public, max-age=300' } });
+}
 
 export class HiddenRoom {
   constructor(state, env) { this.env = env; this.room = null; this.timer = null; }
