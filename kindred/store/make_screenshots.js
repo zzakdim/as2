@@ -1,11 +1,13 @@
 // Builds the 6.9" App Store screenshots (1320 x 2868) from the real game:
-//   node kindred/store/make_screenshots.js
+//   node kindred/store/make_screenshots.js        (English, into screenshots/)
+//   node kindred/store/make_screenshots.js es     (Spanish, into screenshots/es/)
 // Each shot: a caption on paper, then the game running at 440 x 956 points underneath.
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 const GAME = 'file://' + path.join(__dirname, '..', 'proto', 'play.html');
-const OUT = path.join(__dirname, 'screenshots');
+const LANG = process.argv[2] || 'en';
+const OUT = path.join(__dirname, 'screenshots', LANG === 'en' ? '' : LANG);
 const FONTS = path.join(__dirname, '..', 'ios', 'Kindred', 'Web', 'fonts');
 
 // play the solver's moves until `stop(state)` says so
@@ -34,12 +36,25 @@ const SHOTS = [
   { file: '7-weekly.png', title: 'A themed trip\nevery week', sub: 'Pizza Night, Movie Night, Pet Show and more',
     setup: async (p) => { await p.evaluate(async () => { const { Game, E } = window.__kindred; document.getElementById('winBg').classList.remove('show'); await Game.start(window.Weekly.level('2027-01-04', 1)); for (let i = 0; i < 9 && !E.isWon(Game.st); i++) { const r = E.solve({ ...Game.level, trays: Game.st.trays.length }, 80000, Game.st); for (const m of E.realMoves(Game.st, r.path[0])) { if (m[0] === 'draw') Game.draw(); else Game.move(m); } } }); await p.waitForTimeout(1200); } },
 ];
+// captions in other languages, by file
+const CAPTIONS = {
+  es: {
+    '1-play.png': ['Agrupa las palabras\nque van juntas', 'Un juego de palabras tranquilo, como un solitario'],
+    '2-tricky.png': ['Categorías listas,\npalabras trampa', '¿Júpiter es un dios griego? No exactamente.'],
+    '3-daily.png': ['Un reto nuevo\ncada día', 'Mantén tu racha'],
+    '4-trips.png': ['Sal de viaje', 'Cada nivel añade un dibujo a la postal'],
+    '5-bigwords.png': ['Palabras grandes\ny claras', 'Fáciles de leer, con opción extragrande'],
+    '6-fair.png': ['Sin límite de jugadas.\nDeshacer gratis.', '¿Atascado? La pista te muestra una buena jugada'],
+    '7-weekly.png': ['Un viaje temático\ncada semana', 'Noche italiana, Noche de cine y mucho más'],
+  },
+};
+for (const s of SHOTS) { const c = (CAPTIONS[LANG] || {})[s.file]; if (c) [s.title, s.sub] = c; }
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3 });
-  await p.goto(GAME + '?dev');
+  await p.goto(GAME + '?dev' + (LANG === 'en' ? '' : '&lang=' + LANG));
   await p.evaluate(() => { localStorage.clear(); });
   await p.reload();
   // hide the simulated-ad toast and the AD badge text from test runs
