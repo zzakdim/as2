@@ -69,6 +69,7 @@ stored. While the routes aren't deployed (status answers 404) the game hides all
 `POST /bottle` (`worker/src/bottle.js`, table `bottles`). The app leaves the castle from its best run and gets up to 12 other
 players' castles back, which its bot then plays as opponents. A bottle holds a made-up name, creatures and charms, under a random
 ID of its own. **Not deployed yet:** it needs `npm run db:init` for the table and a redeploy, with Lin's OK.
+Checked 2026-12-28: the live Worker equals `worker/src` apart from `bottle.js` and its lines in `index.js`, so the redeploy adds only this.
 
 ## Live setup (done 2026-12-16)
 

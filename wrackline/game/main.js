@@ -16,7 +16,7 @@ saved = modern(saved);
 if (!open && (myRuns().some(r => r.levels >= 4) || (saved && saved.s.run.level > 4))) store.set('mutations', open = 1); // Mudge was beaten before there were mutations
 // Anonymous play statistics to our own analytics Worker (home-analytics.js, as2/analytics). Only an iPhone build counts as
 // real data; the web prototype sends test data, which the dashboard keeps apart.
-const Stats = (() => { try { const cap = window.Capacitor; return window.HomeAnalytics ? window.HomeAnalytics.create({ app: 'wrackline', version: '1.0',
+const Stats = (() => { try { const cap = window.Capacitor; return window.HomeAnalytics ? window.HomeAnalytics.create({ app: 'wrackline', version: '1.1',
   testMode: () => !(cap && cap.isNativePlatform && cap.isNativePlatform()), onResume: () => track('app_open', { resumed: true }),
   context: () => ({ beach }) }) : null; } catch (e) { return null; } })();
 function track(event, params) { try { if (Stats) Stats.track(event, params || {}); } catch (e) { /* never break the game */ } }
@@ -215,7 +215,7 @@ function runOver() {
     $('ovT').textContent = `You beat ${levelsWord(run.levels)}`; $('ovP').textContent = `${f.name} washed your castle away on level ${s.run.level}${s.run.heat ? `, mutation ${s.run.heat}` : ''}. ${advice()}${place === 0 && run.levels ? ' That is your best run yet.' : ''}`;
     $('ovShare').hidden = true; $('ovBottle').hidden = !run.levels || stage() < 2; $('again').classList.add('main'); $('ovBottle').textContent = 'Send it in a bottle'; $('ovBottle').onclick = () => { $('shareB').hidden = true; $('ovShare').hidden = !!(window.CrabApp && CrabApp.share); copyText($('shareT'), $('ovBottle'), bottleText(run)); }; $('ovStars').replaceChildren(); $('ovS').replaceChildren(...[['Time', clockText(run.secs)], ['Creatures beaten', s.run.kills], ['Charms', Object.values(s.run.mods[0]).reduce((a, b) => a + b, 0)], ['Your best', myRuns()[0].levels]].map(([k, v]) => { const d = el('div'); d.append(el('b', '', v), el('span', '', k)); return d; }));
     const deck = el('div', 'deck'); deck.append(...s.run.hand.map(k => { const e = el('div'); e.append(pic(Art.sprite(k, 0, 0), Art.SIZE[k][0] > 38 ? 1 : 1.34), pips(s.run.ranks[0][k])); return e; })); $('ovU').replaceChildren(...(news ? [el('p', 'news', news)] : []), deck);
-    $('ovNext').hidden = true; $('again').textContent = 'Run again'; $('home').textContent = 'Leaderboard'; show('over');
+    $('ovNext').hidden = true; $('again').textContent = 'Run again'; $('home').textContent = Board.state === 'on' ? 'Leaderboard' : 'Your best runs'; show('over');
     sent.then(r => { if (r === 'posted' && s === here) $('ovP').textContent += ' It is on the leaderboard.'; }); }, 1900);
 }
 /* With a run waiting, this shows that run. Setting up a new one opens every choice again, and the old run stays until the new one starts. */
