@@ -68,3 +68,10 @@ Same day, Lin: "the boss condition isnt shown, and does it apply?". The street s
 - A second tap in the same spot within 0.4 seconds of a screen change does nothing (`stale` in `game/main.js`), so hurrying the count no longer pays the next hand. A new run asks before it replaces one that is going. Practice never overwrites tonight's first result, and an unfinished table from an earlier night can still be continued. Saved runs that cannot be drawn are dropped on load.
 - Carver work and house upgrades show a card before they cost coins, like everything else in the market.
 - 280 runs of the careful bot: 26 wins before, 35 after. The median went from 8 tables to 10, mostly from the plum on grabbed fours.
+
+2026-12-28, Lin picked the first three ideas from that round (list: "Plum on the Roof: ranked improvements" in Claude Docs):
+
+- **Tables of two or three hands.** A hand that leaves rent to pay is followed by 4 more teas (`REFILL`; 1 under Tea Shortage, with rents a quarter lower). Rents are about twice what they were (1,500 to 3,000 for the first table, 53,000 to 110,000 for the last round). The plan was 1.6 times, but the new "Ready!" pays so much more that bots won 25% of runs there, against 15% before. A first run starts softer (`SOFT`), and Rush Hour asks for a sixth of the rent.
+- **"Ready!" pays by risk** (`readyPays`): ×3 when waiting for one kind of tile, ×2 for two, ×1.5 for more. The card lets the player choose what to wait for (`calls`). Tiger Mask doubles it.
+- **Burn the Case** takes 12 tiles of a suit, not all of it. Rent still goes up by a quarter: with half, bots that took it won 5% of runs, against 14% with a quarter and 17% without the bargain.
+- Careful bot, Garden case: one-hand tables 70% before, 46% now; wins 15% before, 17% now; median tables 11 before, 8 now. A slip-prone bot on a soft first run beats table 6 in 92% of runs (77% before).

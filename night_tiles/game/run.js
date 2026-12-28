@@ -4,17 +4,18 @@
 'use strict';
 const R = root.Rules || require('./rules.js'), D = root.Data || require('./data.js');
 const { CHARMS, PATTERNS, LANDLORDS, GUESTS, STICKS, CRAFTS, BARGAINS, TINS, HOUSE, FAVOURS, CASES, HOUSERULES, POLISH, FINS, CHOPS, PRICE } = D, { suit } = R;
-const SLOTS = 5, HANDS = 3, CUPS = 9, THROW = 5, ROUNDS = 8, SLEEVE = 2;
+const SLOTS = 5, HANDS = 3, CUPS = 9, REFILL = 4, THROW = 5, ROUNDS = 8, SLEEVE = 2;
 
-/* The first table's rent in each round. The late table costs half as much again, the landlord twice as much. */
-const RENT = [1500, 3400, 6200, 10800, 17500, 26000, 37000, 53000];
+/* The first table's rent in each round. The late table costs half as much again, the landlord twice as much.
+   Most tables take two or three hands: every hand that leaves rent to pay is followed by REFILL more cups of tea. */
+const RENT = [3000, 7000, 13000, 22000, 36000, 55000, 77000, 110000];
 const round = v => { const m = Math.pow(10, Math.max(1, Math.floor(Math.log10(v)) - 1)); return Math.round(v / m) * m; };
 function baseRent(r) { if (r < ROUNDS) return RENT[r]; let v = RENT[ROUNDS - 1]; for (let i = ROUNDS; i <= r; i++) v *= 2.2 + (i - ROUNDS) * 0.35; return v; }
 /* A first run starts softer, and new things arrive a table at a time: know counts the tables beaten so far. */
 const TEA = 3;   // cups of tea left over that earn a coin
-const SOFT = [0.65, 0.7, 0.85], KNOWN = 99, NEWS = { boxes: 2, plum: 2, ready: 3, early: 3, recipe: 3, carver: 4, sticks: 5, guests: 6, house: 7, midnight: 9 };
+const SOFT = [0.5, 0.6, 0.8], KNOWN = 99, NEWS = { boxes: 2, plum: 2, ready: 3, early: 3, recipe: 3, carver: 4, sticks: 5, guests: 6, house: 7, midnight: 9 };
 const knows = (s, x) => (s.know === undefined ? KNOWN : s.know) >= NEWS[x];
-function rentFor(s, r, t) { return round(baseRent(r) * (s.gentle && s.know !== undefined ? SOFT[r] || 1 : 1) * [1, 1.5, 2][t] * s.dear * (s.lamp > 0 ? 1 + 0.07 * r : 1) * ({ rush: 1 / 3, silent: 0.6, storm: 0.55 }[s.rule] || 1) * (s.rule === 'heir' ? (r < 3 ? 4 - r : 1.5) : 1) * (t === 2 && s.redmoon ? 2 : 1)); }
+function rentFor(s, r, t) { return round(baseRent(r) * (s.gentle && s.know !== undefined ? SOFT[r] || 1 : 1) * [1, 1.5, 2][t] * s.dear * (s.lamp > 0 ? 1 + 0.07 * r : 1) * ({ rush: 1 / 6, silent: 0.6, storm: 0.55, drought: 0.75 }[s.rule] || 1) * (s.rule === 'heir' ? (r < 3 ? 4 - r : 1.5) : 1) * (t === 2 && s.redmoon ? 2 : 1)); }
 
 const rnd = s => { s.rng = (s.rng + 0x6D2B79F5) | 0; let t = s.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const roll = (s, l) => l[Math.floor(rnd(s) * l.length)];
@@ -119,7 +120,7 @@ function dealHand(s) {
 function ctx(s) {
   const n = s.n, on = { _wind: 27 + s.r % 4, _soot: !!(n && n.dem.soot) }, order = [], grow = {};
   for (const c of s.charms) if (!n || n.nap !== c.u) { on[c.id] = 1; if (CHARMS[c.id].grow) grow[c.id] = c.g || 0; order.push({ id: c.id, fin: c.fin }); }
-  return { on, order, dem: n ? n.dem : {}, cups: n ? n.cups : 0, level: s.level, paid: s.paid, once: n && n.once, moon: s.moon, owl: s.owl, grow, first: !!n && n.first, last: !!n && n.hands === 1, ready: n && n.landed ? (on.mask ? 4 : 2) : 0, ghost: s.ghost, dealt: !!n && n.dealt };
+  return { on, order, dem: n ? n.dem : {}, cups: n ? n.cups : 0, level: s.level, paid: s.paid, once: n && n.once, moon: s.moon, owl: s.owl, grow, first: !!n && n.first, last: !!n && n.hands === 1, ready: n && n.landed && n.ready ? readyPays(n.ready.kinds.length, on.mask) : 0, ghost: s.ghost, dealt: !!n && n.dealt };
 }
 const view = s => { const n = s.n, v = R.best(n, { ...ctx(s), whole: !!n.landed || n.rack.some(t => t.finish) }); if (s.n.finish) v.h.finish = true; return v; };
 const limit = s => (s.n.dem.short ? 3 : awake(s, 'sleeves') ? 7 : THROW);
@@ -217,15 +218,23 @@ function layFour(s, k) {
 }
 /* ---------- calling "Ready!" ----------
    One tile away: throw one tile, lock the hand, and every cup of tea is a draw until it lands or the tea runs out. */
-function waits(s, v) {
-  const n = s.n; if (!knows(s, 'ready') || s.phase !== 'play' || n.done || n.ready || n.hid.length || held(n) !== size(n) || !(n.cups + (awake(s, 'stick') ? 2 : 0))) return null; v = v || view(s); if (v.full) return null;
-  const c = ctx(s).on, need = 4 - n.laid.length, kinds = mine(s), seen = {}, sure = v.laid.length + v.sets.length; let pairs = 0, top = null; const cnt = {}; for (const t of n.rack) cnt[t.k] = (cnt[t.k] || 0) + 1; for (const k in cnt) if (cnt[k] > 1) pairs++;
-  if (sure < 2 && pairs < 5 && Object.keys(cnt).filter(k => R.ORPHANS.includes(+k)).length < 11) return null;
+/* The fewer kinds of tile you wait for, the more it pays. */
+const readyPays = (kinds, mask) => (kinds < 2 ? 3 : kinds < 3 ? 2 : 1.5) * (mask ? 2 : 1);
+const waits = (s, v) => waitList(s, v)[0] || null;
+/* What can be called right now: for each rate the wait most likely to come in, safest first. */
+function calls(s, v) {
+  const on = ctx(s).on, best = {}; for (const w of waitList(s, v)) { const pays = readyPays(w.kinds.length, on.mask), o = { ...w, pays, ...readyOdds(s, w) }; if (!best[pays] || o.odds > best[pays].odds) best[pays] = o; }
+  return Object.values(best).sort((a, b) => a.pays - b.pays).filter((o, i, l) => !l.some(q => q !== o && q.pays >= o.pays && q.odds >= o.odds));
+}
+function waitList(s, v) {
+  const n = s.n; if (!knows(s, 'ready') || s.phase !== 'play' || n.done || n.ready || n.hid.length || held(n) !== size(n) || !(n.cups + (awake(s, 'stick') ? 2 : 0))) return []; v = v || view(s); if (v.full) return [];
+  const c = ctx(s).on, need = 4 - n.laid.length, kinds = mine(s), seen = {}, sure = v.laid.length + v.sets.length; let pairs = 0; const list = [], cnt = {}; for (const t of n.rack) cnt[t.k] = (cnt[t.k] || 0) + 1; for (const k in cnt) if (cnt[k] > 1) pairs++;
+  if (sure < 2 && pairs < 5 && Object.keys(cnt).filter(k => R.ORPHANS.includes(+k)).length < 11) return [];
   for (const t of n.rack) {
     const key = t.k + t.fin; if (seen[key]) continue; seen[key] = 1; const rest = n.rack.filter(x => x !== t), hit = kinds.filter(k => R.complete(rest.concat({ k, fin: '' }), need, c)); if (!hit.length) continue;
-    const live = n.pile.concat(n.thrown).filter(x => x !== t && hit.includes(x.k)).length, score = live + hit.length * 0.5 - (t.fin || t.chop ? 0.3 : 0); if (!top || score > top.score) top = { id: t.id, k: t.k, kinds: hit, live, score };
+    const live = n.pile.concat(n.thrown).filter(x => x !== t && hit.includes(x.k)).length, score = live + hit.length * 0.5 - (t.fin || t.chop ? 0.3 : 0); list.push({ id: t.id, k: t.k, kinds: hit, live, score });
   }
-  return top;
+  return list.sort((a, b) => b.score - a.score);
 }
 /* How likely "Ready!" is to land with the tea that is left. */
 function readyOdds(s, w) {
@@ -253,6 +262,8 @@ function readyDraw(s) {
 const canFold = s => { const n = s.n; return !!(s.phase === 'play' && n.ready && !n.landed && n.hands > 1 && n.cups > 0 && n.ready.draws); };
 function foldReady(s) { if (!canFold(s)) return false; s.n.hands--; endHand(s, null); return true; }
 
+/* A new hand at the same table comes with more tea. */
+const refill = s => (s.rule === 'drought' ? 1 : REFILL);
 /* Pay with the hand on the table. */
 function pay(s) {
   const n = s.n; if (s.phase !== 'play' || n.done || (n.ready && !n.landed)) return null; const c = ctx(s), v = view(s); if (n.finish) v.h.finish = true;
@@ -272,7 +283,7 @@ function glazeAfter(s, v) {
 }
 function endHand(s, v) {
   const n = s.n; for (const t of n.rack.concat(...n.laid.map(l => l.tiles))) if (!t.guest && !t.broken && t.fin !== 'plum') n.thrown.push(t);
-  if (n.paid >= n.rent) n.done = 'won'; else if (n.hands <= 0) n.done = 'lost'; else dealHand(s);
+  if (n.paid >= n.rent) n.done = 'won'; else if (n.hands <= 0) n.done = 'lost'; else { dealHand(s); n.cups += refill(s); }
   if (n.done) { n.offers = []; close(s); }
 }
 const ORDER = ['heaven', 'plum', 'gates', 'winds', 'green', 'orphans', 'honors', 'pure', 'dragons', 'threes', 'pairs', 'echoes', 'mixed', 'straight', 'twins', 'runs', 'simple', 'quiet'];
@@ -368,7 +379,7 @@ function bargain(s, x) {
   const id = x.id;
   if (id === 'shelf') { s.charms = []; const got = []; for (let i = 0; i < 2; i++) { const l = spare(s, 3, got); if (l.length) got.push(roll(s, l)); } got.forEach(c => addCharm(s, c)); }
   else if (id === 'tooth') { s.tooth++; s.sticks.length = Math.min(s.sticks.length, sleeve(s)); for (const p in PATTERNS) learnRecipe(s, p); }
-  else if (id === 'burn') { s.wall = s.wall.filter(t => suit(t.k) !== x.suit); s.dear *= 1.25; } else if (id === 'ghost') s.ghost = true; else if (id === 'moon') s.redmoon = true;
+  else if (id === 'burn') { const gone = new Set(some(s, s.wall.filter(t => suit(t.k) === x.suit), D.BURN)); s.wall = s.wall.filter(t => !gone.has(t)); s.dear *= 1.25; } else if (id === 'ghost') s.ghost = true; else if (id === 'moon') s.redmoon = true;
   else if (id === 'cup') { s.morehands++; s.fewercups += 2; } else if (id === 'debt') { s.coins += 30; s.nosave = true; }
   else if (id === 'blank') for (const t of some(s, s.wall.filter(t => t.k !== R.WHITE), 8)) { t.k = R.WHITE; t.fin = ''; t.chop = ''; }
 }
@@ -405,6 +416,6 @@ function change(s, S, id, l) {
   else if (id === 'chisel' || id === 'clean') { const gone = new Set(l); s.wall = s.wall.filter(t => !gone.has(t)); if (s.n) for (const key of ['rack', 'pile', 'thrown']) s.n[key] = s.n[key].filter(t => !gone.has(t)); }
 }
 
-const Run = { hopes, TEA, SOFT, withCharm, knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyOdds, readyDraw, canFold, foldReady, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
+const Run = { hopes, calls, readyPays, refill, TEA, SOFT, withCharm, knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyOdds, readyDraw, canFold, foldReady, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
 root.Run = Run; if (typeof module !== 'undefined') module.exports = Run;
 })(typeof window !== 'undefined' ? window : globalThis);
