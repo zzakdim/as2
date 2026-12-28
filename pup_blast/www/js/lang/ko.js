@@ -899,4 +899,8 @@ PB.I18N.add('ko', {
   "Next star target": "다음 별 목표",
   "Play again": "다시 하기",
   "Home": "홈",
+  "{0} starts today!": "{0} 오늘 시작!",
+  "Clear lines to earn {0} and win {1}, a Legendary pup.": "줄을 지워 {0}을(를) 모으고 전설 강아지 {1}을(를) 얻어요.",
+  "Last day of {0}": "{0} 마지막 날",
+  "{0} more {1} to win {2}. Today is your last chance!": "{2}까지 {1} {0}개 남았어요. 오늘이 마지막 기회예요!",
 });
