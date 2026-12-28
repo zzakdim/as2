@@ -1,5 +1,7 @@
 // Weekly trip: every theme deals 3 winnable, different levels; weeks start on Monday.
 // Run: node kindred/proto/weekly.test.js
+// KINDRED_LANG=es runs the same checks on the Spanish decks and weekly themes
+if (process.env.KINDRED_LANG === 'es') { globalThis.WordDecks = require('./decks_es'); globalThis.KINDRED_WEEKLY_THEMES = require('./weekly_es'); }
 const assert = require('assert');
 const E = require('./engine');
 const W = require('./weekly');

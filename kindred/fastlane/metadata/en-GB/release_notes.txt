@@ -5,3 +5,6 @@ A weekly trip: every Monday, a new theme with 3 levels, from Pizza Night to Pet 
 Share your daily puzzle stamp with friends, and turn on an optional daily reminder in Settings.
 
 Easier to read: long words split neatly over two lines, and a trick word now tells you why it fooled you.
+
+
+Kindred now speaks Spanish: the whole game, with word lists written in Spanish and their own trick words. It follows your phone's language, or switch it in Settings.
