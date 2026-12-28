@@ -247,7 +247,7 @@ test('every opponent and every twist says in plain words what to expect', () => 
   for (let i = 1; i < 60; i++) { const f = R.opponent(R.create(i), 1 + i % 12); assert.ok(R.tipOf(f), f.style); } for (const t of S.TWISTS) assert.ok(t.text, t.id); assert.equal(R.tipOf({ style: 'Castle in a bottle' }), '');
 });
 test('a boss comes down to the sand once its castle is half gone, and stays down when beaten', () => {
-  for (const kind of ['mudge', 'brack', 'gale']) {
+  for (const kind of ['mudge', 'brack', 'gale', 'octa']) {
     const s = fight(); s.boss = { kind, wait: 99, tell: 0, last: 0, at: [] }; secs(s, 0.2); assert.ok(!s.boss.out); s.sides[1].hp = s.sides[1].max * 0.49; secs(s, 0.2);
     const b = s.units.filter(u => u.type === 'b' + kind); assert.equal(b.length, 1, kind); assert.equal(b[0].side, 1); b[0].hp = 0; secs(s, 0.5); assert.equal(s.units.filter(u => u.type === 'b' + kind).length, 0); assert.ok(s.boss.out);
   }
@@ -258,4 +258,19 @@ test('winning without the mid-fight charm pays sand dollars, and mending is no p
 });
 test('a raised Nipper costs a little more to send, other ranks do not', () => {
   const s = fight(), r = s.run.ranks[0]; r.nipper = 1; r.squirt = 3; const c = S.cost(s, 'nipper', 0), q = S.cost(s, 'squirt', 0); r.nipper = 3; r.squirt = 1; assert.equal(c, 20); assert.equal(S.cost(s, 'nipper', 0), 28); assert.equal(S.cost(s, 'squirt', 0), q);
+});
+test('bosses: Mudge, then Brack or Gale, then the queen on the crown level, then everyone in turn', () => {
+  const at = (l, i = 1) => R.opponent(R.create(i), l).boss, second = new Set(); for (let i = 1; i < 40; i++) { assert.equal(at(4, i), 'mudge'); second.add(at(8, i)); assert.equal(at(12, i), 'octa'); } assert.deepEqual([...second].sort(), ['brack', 'gale']);
+  assert.equal(Run.CROWN, 12); assert.equal(new Set([16, 20, 24, 28].map(l => at(l))).size, 4);
+  const s = fight(); s.run.level = 12; assert.ok(!R.crowned(s)); s.sides[1].hp = 0; S.step(s); assert.ok(R.crowned(s)); R.advance(s); assert.equal(s.run.level, 13); assert.ok(!R.crowned(s));
+});
+test('the queen tosses the biggest creatures home, but not from behind a Breakwater', () => {
+  const s = fight(); s.boss = { kind: 'octa', wait: 0, tell: 0, last: 0, at: [] }; const big = [1, 2, 3].map(i => put(s, 0, 'oldclaw', 50 + i * 20, 130)), small = put(s, 0, 'nipper', 60, 135); S.step(s); assert.deepEqual(s.boss.at.map(q => q.id).sort(), big.map(u => u.id).sort());
+  const was = big[0].y, hp = big[0].hp; let near = small.y; for (let i = 0; i < 90 && s.boss.tell > 0; i++) { near = small.y; S.step(s); } assert.ok(big[0].y > was + 30 && big[0].hp < hp); assert.ok(small.y < near + 10);
+  const q = fight(); q.boss = { kind: 'octa', wait: 0, tell: 0, last: 0, at: [] }; put(q, 0, 'breakwater', S.LANE.cx, 120); put(q, 0, 'oldclaw', S.LANE.cx, 132); put(q, 0, 'oldclaw', S.LANE.cx, 134); S.step(q); assert.equal(q.boss.at.length, 0);
+});
+test('a guided first run forgives one lost fight, once', () => {
+  const s = R.create(4, 'pail', 'pip', 0, 'bucket', true); while (s.run.phase === 'pick') R.choose(s, 0); R.ready(s); const foe = s.run.foe; assert.ok(!R.canRetry(s)); s.sides[0].hp = 0; S.step(s); assert.ok(R.retry(s));
+  assert.equal(s.run.phase, 'vs'); assert.equal(s.run.level, 1); assert.equal(s.run.foe, foe); assert.equal(s.sides[0].hp, s.sides[0].max); assert.ok(!s.over); R.ready(s); s.sides[0].hp = 0; S.step(s); assert.ok(!R.canRetry(s) && !R.retry(s));
+  const t = fight(); t.sides[0].hp = 0; S.step(t); assert.ok(!R.canRetry(t));
 });
