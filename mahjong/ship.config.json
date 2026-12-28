@@ -26,6 +26,7 @@
     "swiftFiles": [
       "native/ios/ReviewPlugin.swift",
       "native/ios/LinksPlugin.swift",
+      "native/ios/RemindersPlugin.swift",
       "native/ios/AppViewController.swift"
     ],
     "admobAppId": "ca-app-pub-6694593592282571~1184586434",

@@ -269,8 +269,34 @@
     return fresh;
   }
 
+  // ---------- Daily Deal reminder (opt-in, local notifications only) ----------
+  // sv.remind = { on, hour }: hour is a slow average of when the player plays, kept between 10:00 and 20:00.
+  const REMIND_DAYS = 7, REMIND_EARLY = 10, REMIND_LATE = 20;
+  function notePlayHour(sv, now) {
+    const r = sv.remind = sv.remind || {};
+    const d = new Date(now), h = d.getHours() + d.getMinutes() / 60;
+    r.hour = Number.isFinite(r.hour) ? r.hour * 0.7 + h * 0.3 : h;
+  }
+  const remindHour = (sv) => { const h = sv.remind && sv.remind.hour; return Math.min(REMIND_LATE, Math.max(REMIND_EARLY, Number.isFinite(h) ? Math.round(h) : 19)); };
+  // [{ id, at, title, body }] for the next week, one a day at the player's hour, skipping a deal already played.
+  // d = { key(date), no(date), streak } from the game's Daily (deal days run on UTC).
+  function reminderPlan(sv, now, d) {
+    if (!sv.remind || !sv.remind.on) return [];
+    const hour = remindHour(sv), out = [];
+    for (let k = 0; k < REMIND_DAYS; k++) {
+      const when = new Date(now); when.setHours(0, 0, 0, 0); when.setDate(when.getDate() + k); when.setHours(hour);
+      if (when.getTime() <= now) continue;
+      if ((sv.daily || {})[d.key(when)]) continue;
+      const no = d.no(when);
+      const keep = k <= 1 && d.streak >= 2;
+      out.push({ id: 'daily' + k, at: when.getTime(), title: `Daily Deal #${no} is ready`,
+        body: keep ? `Keep your ${d.streak}-day streak going.` : 'Same tiles for everyone today. How will you do?' });
+    }
+    return out;
+  }
+
   const api = { DAY, hash, rng, weekStart, weekKey, roundPoints, RANKS, rankOf, backfill, recordRound, statsView, TIERS, league, settle, standings, leagueView, regulars, regularAt,
-    CHALLENGES, challengeFor, challengeDone, LNY, activeEvent, ENVELOPE_GOAL, envelopes: envelopesOf, envelopeGoalMet, BADGES, newBadges };
+    CHALLENGES, challengeFor, challengeDone, LNY, activeEvent, ENVELOPE_GOAL, envelopes: envelopesOf, envelopeGoalMet, BADGES, newBadges, notePlayHour, remindHour, reminderPlan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.MJMeta = api;
 })(typeof window !== 'undefined' ? window : globalThis);

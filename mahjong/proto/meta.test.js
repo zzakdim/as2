@@ -87,4 +87,22 @@ t('every fan lesson has a working quiz, checked by the real scoring', () => {
     q.opts.forEach((o, i) => { const has = !!(o.w && o.w.items.some(([x]) => x === name || / Dragon set$/.test(x) && name === 'Dragon set')); assert.equal(has, i === q.right, name + ' choice ' + i); });
   }
 });
+t('daily reminder: off by default, one a day at the play hour, skips deals already played', () => {
+  const now = new Date(2027, 0, 5, 12, 0).getTime();
+  const D = { key: (w) => w.toISOString().slice(0, 10), no: (w) => w.getDate(), streak: 0 };
+  assert.deepEqual(M.reminderPlan({}, now, D), []);
+  const sv = { remind: { on: true, hour: 23.4 } };
+  assert.equal(M.remindHour(sv), 20);
+  let plan = M.reminderPlan(sv, now, D);
+  assert.equal(plan.length, 7);
+  assert(plan.every((r) => new Date(r.at).getHours() === 20 && r.at > now));
+  assert.equal(new Set(plan.map((r) => new Date(r.at).getDate())).size, 7);
+  sv.daily = { [D.key(new Date(plan[0].at))]: { won: true } };
+  plan = M.reminderPlan(sv, now, D);
+  assert.equal(plan.length, 6);
+  const late = new Date(2027, 0, 5, 21, 0).getTime();
+  assert.equal(M.reminderPlan({ remind: { on: true, hour: 19 } }, late, D).length, 6);
+  assert(/streak/.test(M.reminderPlan({ remind: { on: true } }, now, Object.assign({}, D, { streak: 3 }))[0].body));
+  const s2 = {}; M.notePlayHour(s2, new Date(2027, 0, 5, 8, 0).getTime()); assert.equal(Math.round(s2.remind.hour), 8); assert.equal(M.remindHour(s2), 10);
+});
 console.log(n + ' meta tests passed');

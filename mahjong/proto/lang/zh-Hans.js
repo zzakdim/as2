@@ -664,4 +664,13 @@ MJI18N.add('zh-Hans', {
   "Keep playing": "继续玩",
   "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "第 1 桌你手上有 7 张牌，每摸一张就变成 8 张。用这 8 张凑成<b>两组牌加一对将</b>就赢。真正的麻将是同一道理，只是牌多一点，我们会一桌一桌慢慢来。",
   "No ads": "无广告",
+  "Daily Deal reminder": "每日一局提醒",
+  "One note a day when a new deal is ready": "新的一局准备好时，每天提醒一次",
+  "Notifications are off for Mahjong Night. Turn them on in the iPhone Settings app.": "Mahjong Night 的通知已关闭。请在 iPhone 的“设置”App 中打开。",
+  "We’ll let you know when the next deal is ready.": "下一局准备好时我们会通知你。",
+  "No thanks": "不用了",
+  "🔔 Remind me tomorrow": "🔔 明天提醒我",
+  "Daily Deal #{0} is ready": "每日一局 #{0} 已准备好",
+  "Keep your {0}-day streak going.": "保持你的 {0} 天连胜。",
+  "Same tiles for everyone today. How will you do?": "今天大家的牌都一样。你会打得怎样？",
 });
