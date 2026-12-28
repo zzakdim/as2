@@ -9,6 +9,10 @@ const { chromium } = require('playwright'), assert = require('assert'), path = r
     await p.goto('file://' + path.join(__dirname, '../dist/index.html')); assert.ok(!(await p.$('[data-do=create]')), 'no rooms without a server');
     await p.click('[data-do=practice]'); await p.waitForSelector('[data-do=start]');
     await p.evaluate((x) => window.__hr.link.send({ t: 'setup', rules: x, size: 5 + Math.floor(Math.random() * 6) }), r); await p.click('[data-do=start]');
+    if (i === 0) { // you can leave mid-game, after a second tap
+      await p.waitForSelector('[data-v=rules]'); await p.click('[data-v=rules]'); await p.click('[data-do=askleave]'); await p.click('[data-do=leave]');
+      await p.click('[data-do=practice]'); await p.click('[data-do=start]');
+    }
     // tap random visible controls; this also opens sheets, accuses, claims and unmasks
     const res = await p.evaluate(async () => {
       const seen = new Set(); let bad = '';

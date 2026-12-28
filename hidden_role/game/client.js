@@ -256,6 +256,7 @@
         b += '<h2>How this table plays</h2>';
       }
       b += rulesText(res, n);
+      if (g) b += ui.leaving ? '<p class="note">A bot takes your seat, and the game goes on without you.</p><button class="btn red" data-do="leave">Leave now</button>' : '<button class="btn" data-do="askleave">Leave this game</button>';
     } else if (ui.sheet === 'claim') {
       const h = g.history[g.history.length - 1], held = h.holders.includes(me());
       const k = held ? h.seen[me()].length : g.rules.dealt - 1;
@@ -299,8 +300,8 @@
     },
     join() { const c = $('code').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(c)) { ui.err = 'Room codes are 4 letters and numbers.'; return render(); } online(c); },
     practice, how() { ui.sheet = 'how'; render(); },
-    leave() { leave(); },
-    sheet(v) { ui.sheet = v; render(); const s = $('sheet').firstElementChild; if (s) { s.scrollTop = 0; s.querySelector('button').focus({ preventScroll: true }); } },
+    leave() { leave(); }, askleave() { ui.leaving = true; render(); },
+    sheet(v) { ui.sheet = v; ui.leaving = false; render(); const s = $('sheet').firstElementChild; if (s) { s.scrollTop = 0; s.querySelector('button').focus({ preventScroll: true }); } },
     close() { ui.sheet = null; render(); },
     start() { link.send({ t: 'start' }); }, lobby() { link.send({ t: 'lobby' }); },
     less(k) { step(k, -1); }, more(k) { step(k, 1); },
