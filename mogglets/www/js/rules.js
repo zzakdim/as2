@@ -7,8 +7,8 @@
     { name: 'Gym League', band: [5.1, 5.9], need: 2, prize: 9 },
     { name: 'Campus League', band: [6.0, 6.8], need: 3, prize: 12 },
     { name: 'City League', band: [6.9, 7.7], need: 3, prize: 16 },
-    { name: 'Mog Summit', band: [7.8, 8.6], need: 3, prize: 20 },
-    { name: 'The Gigamog', band: [8.9, 9.2], need: 1, prize: 50, boss: true },
+    { name: 'Mog Summit', band: [7.4, 8.2], need: 3, prize: 20 },
+    { name: 'The Gigamog', band: [8.6, 8.9], need: 1, prize: 50, boss: true },
   ];
   const GEAR = [
     { id: 'mew', name: 'Mewing guide', cat: 'jaw', cost: 5, fraud: 0, text: '+1 Jaw for one mog-off. 100% natural, never fraud.' },
@@ -110,6 +110,10 @@
     { name: 'Lux Ringlight', title: 'The City\'s Main Character', sex: 'm', rule: 'angles', ruleName: 'Good angles', ruleText: 'Your best look counts ×3. Find your light.', quote: 'Everyone has one angle. Most people never find it.' },
     { name: 'The Hooded Mogger', title: 'Hermit of the Summit', sex: 'm', rule: 'hidden', ruleName: 'Silent judges', ruleText: 'One hidden look counts ×3. Nobody knows which until the reveal.', quote: '...' },
   ];
+  // Hard mog: winning a look by this many points (out of 10) scores the bonus on top of the look's weight.
+  const HARD_MOG = { gap: 2.5, bonus: 1 };
+  // The first mog-off of a fresh save is against a soft rival (below the Basement band), so a newcomer's first fight can be won.
+  const FIRST_RIVAL = [3.6, 4.2];
   const BOSS_PRIZE = 2; // a boss pays this many times the league prize; losing to a boss pays nothing
   // Bosses stand past the top of their league's band, so a lucky early egg can't one-shot them.
   // Never past the middle of the next league's band, so a boss is a step up, not a wall.
@@ -129,6 +133,25 @@
     return null;
   }
 
+  // How well a look set does under a boss rule: the rule's weighted average (no rule: the plain average).
+  function ruleFit(ph, rule, ids) {
+    const sc = Object.fromEntries(ids.map((id) => [id, Genes.catScore(ph, id)]));
+    const rw = ruleWeights(rule, ids, sc) || Object.fromEntries(ids.map((id) => [id, 1]));
+    const tw = ids.reduce((n, id) => n + rw[id], 0);
+    return ids.reduce((n, id) => n + sc[id] * rw[id], 0) / tw;
+  }
+  // A boss is built for its own rule: of a few rolls in its band, it keeps the one that fits the rule best,
+  // so the rule's key look is the boss's strength and the highest PSL alone doesn't beat it.
+  const BOSS_ROLLS = 5;
+  function bossGenes(B, lo, hi, ids) {
+    let best = null, bf = -1;
+    for (let i = 0; i < BOSS_ROLLS; i++) {
+      const g = Genes.genesInBand(lo, hi, 0.05, B.sex, ids), f = ruleFit(Genes.phen(g), B.rule, ids);
+      if (f > bf) { best = g; bf = f; }
+    }
+    return best;
+  }
+
   // One round per look. The judges' focus counts double (triple on a Hungover judges day: focusW). bonus: raw points from gear; caught: looks zeroed for fraud.
   // looks: the ids being judged (the ones unlocked so far), defaulting to all of them.
   // rule: a boss rule (see BOSSES); it can replace the focus weights.
@@ -140,15 +163,21 @@
     const rounds = ids.map((id) => Genes.LOOK[id]).map((c) => {
       const a = score[c.id], b = Genes.catScore(theirs, c.id);
       const res = a > b + 1e-9 ? 'win' : b > a + 1e-9 ? 'lose' : 'tie';
-      return { cat: c, a, b, w: rw ? rw[c.id] : c.id === focus ? fw : 1, res, caught: (caught && caught[c.id]) || null };
+      const w = rw ? rw[c.id] : c.id === focus ? fw : 1;
+      // A look won by a wide gap is a hard mog: it scores an extra point, so a big lead counts for more than a hair.
+      const hard = res !== 'tie' && Math.abs(a - b) >= HARD_MOG.gap - 1e-9;
+      return { cat: c, a, b, w, res, hard, pts: w + (hard ? HARD_MOG.bonus : 0), caught: (caught && caught[c.id]) || null };
     });
-    const me = rounds.reduce((n, x) => n + (x.res === 'win' ? x.w : 0), 0);
-    const them = rounds.reduce((n, x) => n + (x.res === 'lose' ? x.w : 0), 0);
-    // A dead even mog-off goes to whoever has the aura, else the defending rival.
-    return { rounds, me, them, win: me > them || (me === them && mine.aura && !theirs.aura) };
+    const me = rounds.reduce((n, x) => n + (x.res === 'win' ? x.pts : 0), 0);
+    const them = rounds.reduce((n, x) => n + (x.res === 'lose' ? x.pts : 0), 0);
+    // A tie on points goes to whoever has more total look score (weighted), then the aura, then the defending rival.
+    const tot = (side) => rounds.reduce((n, x) => n + x[side] * x.w, 0);
+    const edge = tot('a') - tot('b');
+    const tieBreak = Math.abs(edge) > 1e-9 ? (edge > 0 ? 'total' : 'rtotal') : mine.aura && !theirs.aura ? 'halo' : 'defend';
+    return { rounds, me, them, tieBreak: me === them ? tieBreak : null, win: me > them || (me === them && (tieBreak === 'total' || tieBreak === 'halo')) };
   }
 
-  const Rules = { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, betPay, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, UPGRADES, UPGRADES_BY, VIP_STEP, VIP_MAX, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { HARD_MOG, FIRST_RIVAL, ruleFit, bossGenes, BOSS_ROLLS, LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, betPay, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, UPGRADES, UPGRADES_BY, VIP_STEP, VIP_MAX, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;

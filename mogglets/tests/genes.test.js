@@ -217,7 +217,7 @@ test('events and ascension: events are well formed, ascension raises rival bands
   // A hungover-judges day makes the focus round count triple.
   const a = { sex: 'm', jaw: 8, clav: 0, height: 5, hair: 0 }, b = { sex: 'm', jaw: 0, clav: 6, height: 5, hair: 0 };
   const ls = ['jaw', 'clav', 'height', 'hair'];
-  assert.equal(Rules.judge(a, b, 'jaw', null, null, ls, 3).me, 3);
+  assert.equal(Rules.judge(a, b, 'jaw', null, null, ls, 3).rounds.find((x) => x.cat.id === 'jaw').w, 3);
 });
 
 test('league bosses: one per league before the Gigamog, each rule changes the round weights as described; bets pay by the odds', () => {
@@ -257,4 +257,30 @@ test('upgrades: one unlocks per league, prices rise, and the lucky incubator rai
   let hit = 0; const N = 6000;
   for (let i = 0; i < N; i++) if (mogScore(phen(Genes.inherit(mom, dad, 3).g), looks) >= bar) hit++;
   assert.ok(Math.abs(hit / N - p3) < 0.025, `${hit / N} vs ${p3}`);
+});
+
+test('a hard mog scores an extra point, and a points tie goes to the higher total', () => {
+  const ls = ['jaw', 'clav', 'height', 'hair'];
+  const a = { sex: 'm', jaw: 8, clav: 4, height: 5, hair: 0 }, b = { sex: 'm', jaw: 4, clav: 5, height: 5, hair: 0 };
+  const res = Rules.judge(a, b, 'height', null, null, ls, 2);
+  const jaw = res.rounds.find((x) => x.cat.id === 'jaw');
+  assert.ok(jaw.hard && jaw.pts === 1 + Rules.HARD_MOG.bonus);
+  assert.ok(!res.rounds.find((x) => x.cat.id === 'clav').hard);
+  assert.equal(res.me, 2); assert.equal(res.them, 1);
+  // 1 to 1 on points, but a's looks add up to more: a wins the tie.
+  const c = { sex: 'm', jaw: 6, clav: 4, height: 5, hair: 0 }, d = { sex: 'm', jaw: 5, clav: 4.5, height: 5, hair: 0 };
+  const t = Rules.judge(c, d, 'height', null, null, ls, 2);
+  assert.equal(t.me, t.them); assert.equal(t.tieBreak, 'total'); assert.equal(t.win, true);
+  assert.equal(Rules.judge(d, c, 'height', null, null, ls, 2).win, false);
+});
+
+test('bosses are built for their rule', () => {
+  seeded(5);
+  const ls = Genes.looksAt(0), B = Rules.BOSSES[0];
+  let fitBoss = 0, fitPlain = 0;
+  for (let i = 0; i < 40; i++) {
+    fitBoss += Rules.ruleFit(phen(Rules.bossGenes(B, 5.2, 5.6, ls)), B.rule, ls);
+    fitPlain += Rules.ruleFit(phen(genesInBand(5.2, 5.6, 0.05, B.sex, ls)), B.rule, ls);
+  }
+  assert.ok(fitBoss > fitPlain, `${fitBoss} vs ${fitPlain}`);
 });

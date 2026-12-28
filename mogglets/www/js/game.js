@@ -7,7 +7,7 @@
   const Native = window.MG.Native || { backup() {}, impact() {}, notify() {}, pattern() {}, share() { return null; } };
   const { LOOK, ALL, TIERS, tierOf, tierName, catName, catWord, phen, mogScore, optOf } = Genes;
   const CAT = LOOK;
-  const { LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, betPay, EVENTS, EVENTS_BY, EVENT_CHANCE, bandAt, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, UPGRADES, UPGRADES_BY, VIP_STEP, VIP_MAX, NEST, SWAB_COST, START_AURA, LOSS_AURA } = Rules;
+  const { HARD_MOG, FIRST_RIVAL, LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, betPay, EVENTS, EVENTS_BY, EVENT_CHANCE, bandAt, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, UPGRADES, UPGRADES_BY, VIP_STEP, VIP_MAX, NEST, SWAB_COST, START_AURA, LOSS_AURA } = Rules;
   const $ = (s) => document.querySelector(s);
   const app = $('#app'), bar = $('#bar'), sheet = $('#sheet'), hud = $('#hud');
   const SAVE = 'mg-run', BEST = 'mg-best', TIPS = 'mg-tips', DEX_KEY = 'mg-dex', VERSION = 4;
@@ -103,6 +103,9 @@
   // The league boss you're facing, if any (see Rules.BOSSES).
   const bossNow = () => (S.boss ? BOSSES[S.league] : null);
   const rule = () => (bossNow() ? bossNow().rule : null);
+  // The very first mog-off of a fresh save (no ascension) is a soft one, so the guide's first fight can be won.
+  const firstFight = () => !S.asc && S.record.w + S.record.l === 0;
+  const wouldWin = (m) => Rules.judge(ph(m), phen(S.rival.g), S.focus, null, null, looks(), focusW(), rule()).win;
   // Round weights for the pre-fight table, from the fighter's own scores (curve and angles depend on them).
   const weightsFor = (m, gb) => {
     const ids = looks(), R = rule();
@@ -248,11 +251,11 @@
     const L = LEAGUES[S.league], B = bossNow();
     if (B) {
       const [lo, hi] = bossBand(L, S.asc || 0);
-      S.rival = { name: B.name, g: Genes.genesInBand(lo, hi, 0.05, B.sex, looks()), boss: S.league };
+      S.rival = { name: B.name, g: Rules.bossGenes(B, lo, hi, looks()), boss: S.league };
       return;
     }
     const sex = S.format === 'open' ? (r() < 0.5 ? 'm' : 'f') : S.format;
-    const [lo, hi] = band(L);
+    const [lo, hi] = firstFight() ? FIRST_RIVAL : band(L);
     const g = Genes.genesInBand(lo, hi, L.boss ? 1 : 0.05, sex, looks());
     S.rival = { name: L.boss ? (sex === 'f' ? 'THE GIGASTACY' : 'THE GIGAMOG') : `${name(sex)} ${pick(RIVAL_TITLES[sex].filter((t) => S.league === 0 || t !== 'of the Basement'))}`, g };
   }
@@ -548,9 +551,9 @@
       if (r() < g.fraud) caught[g.cat] = id;
     }
     const B = bossNow();
-    const { rounds, me, them, win } = Rules.judge(mine, theirs, S.focus, bonus, caught, looks(), focusW(), rule());
-    m.fought = true;
-    const result = { m, rival: S.rival, rounds, me, them, win, league: S.league, prize: win ? L.prize * (B ? BOSS_PRIZE : 1) : B ? 0 : LOSS_AURA, promoted: false, champion: false, boss: B, bossUp: null };
+    const { rounds, me, them, win, tieBreak } = Rules.judge(mine, theirs, S.focus, bonus, caught, looks(), focusW(), rule());
+    m.fought = true; S.rival.seen = true; // you've seen their looks now: the pre-fight table keeps them
+    const result = { m, rival: S.rival, rounds, me, them, win, tieBreak, league: S.league, prize: win ? L.prize * (B ? BOSS_PRIZE : 1) : B ? 0 : LOSS_AURA, promoted: false, champion: false, boss: B, bossUp: null };
     S.aura += result.prize;
     result.farmUp = farm(m, win ? FARM.win : FARM.loss);
     if (win) {
@@ -674,9 +677,12 @@
 
   function renderMog() {
     const L = LEAGUES[S.league], rp = phen(S.rival.g), rs = mogScore(rp, looks());
-    const ready = S.nest.filter((m) => !m.fought && !m.gig && eligible(m)).sort((a, b) => score(b) - score(a));
+    // On a boss day, rank contestants by how well they fit the boss's rule, not by PSL.
+    const fitRule = rule() && rule() !== 'hidden' ? rule() : null;
+    const fit = (m) => Rules.ruleFit(ph(m), fitRule, looks());
+    const ready = S.nest.filter((m) => !m.fought && !m.gig && eligible(m)).sort((a, b) => (fitRule ? fit(b) - fit(a) : score(b) - score(a)));
     if (pickedFighter && !ready.some((m) => m.id === pickedFighter)) pickedFighter = null;
-    if (!pickedFighter && ready.length) pickedFighter = ready[0].id;
+    if (!pickedFighter && ready.length) pickedFighter = (firstFight() && ready.find((m) => wouldWin(m))) ? ready.find((m) => wouldWin(m)).id : ready[0].id;
     const f = pickedFighter && byId(pickedFighter);
     const fs = f ? sexOf(f) : rp.sex;
     const ladder = LEAGUES.map((x, i) => `<li class="${i < S.league ? 'done' : i === S.league ? 'now' : ''}">${x.name.replace(' League', '')}</li>`).join('');
@@ -684,7 +690,7 @@
     const gear = GEAR.filter((g) => known(g.cat)).map((g) => `<button class="gear${equipped.has(g.id) && !noGear ? ' on' : ''}" data-act="equip" data-id="${g.id}"${S.gear[g.id] && !noGear ? '' : ' disabled'} aria-pressed="${equipped.has(g.id)}"><b>${g.name}</b><small>+1 ${catName(CAT[g.cat], fs)} · ${S.gear[g.id]}</small></button>`).join('');
     const gb = {}; for (const id of equipped) if (S.gear[id] && !noGear) gb[GEAR_BY[id].cat] = 1;
     const wts = f ? weightsFor(f, gb) : {};
-    const vs = f ? cats().map((c) => `<tr class="${wts[c.id] > 1 ? 'fx' : ''}"><th>${catName(c, fs)}${wts[c.id] > 1 ? ` ×${wts[c.id]}` : ''}</th><td>${fmt(Genes.catScore(ph(f), c.id, gb))}${gb[c.id] ? '<small class="gd">gear</small>' : ''}</td><td class="vsb">vs</td><td>${lvl('scout') ? fmt(Genes.catScore(rp, c.id)) : '?'}</td></tr>`).join('') : '';
+    const vs = f ? cats().map((c) => `<tr class="${wts[c.id] > 1 ? 'fx' : ''}"><th>${catName(c, fs)}${wts[c.id] > 1 ? ` ×${wts[c.id]}` : ''}</th><td>${fmt(Genes.catScore(ph(f), c.id, gb))}${gb[c.id] ? '<small class="gd">gear</small>' : ''}</td><td class="vsb">vs</td><td>${lvl('scout') || S.rival.seen ? fmt(Genes.catScore(rp, c.id)) : '?'}</td></tr>`).join('') : '';
     const empty = S.nest.some((m) => !m.fought && !m.gig) ? `No one free today fits the ${fmtOf().name}. End the day for a new bracket.` : 'Everyone has mogged today. End the day to rest.';
     const left = L.need - S.wins;
     const st = tipNow();
@@ -695,9 +701,9 @@
         <div class="vs">VS</div>
         <div class="side">${Draw.mogglet(rp, { title: S.rival.name, crown: !!bossNow() })}<p><b>${mark(rp.sex)} ${S.rival.name}</b><br>${tierBadge(rs, rp.sex)} ${fmt(rs)}</p></div>
       </section>
-      ${f ? `<table class="pre"><tr class="hd"><th>Look</th><td>${f.name}</td><td></td><td>${lvl('scout') ? 'Rival' : 'Rival (revealed in the fight)'}</td></tr>${vs}</table>` : ''}
-      <h2>Contestant <small>${ready.length} eligible</small></h2>
-      <div class="strip">${ready.map((m) => `<button class="mini${m.id === pickedFighter ? ' on' : ''}" data-act="pickf" data-id="${m.id}">${Draw.mogglet(ph(m))}<span>${mark(sexOf(m))} ${m.name}</span><span>${fmt(score(m))}</span></button>`).join('') || '<p class="hint">No one eligible.</p>'}</div>
+      ${f ? `<table class="pre"><tr class="hd"><th>Look</th><td>${f.name}</td><td></td><td>${lvl('scout') ? 'Rival' : S.rival.seen ? 'Rival (seen last fight)' : 'Rival (revealed in the fight)'}</td></tr>${vs}</table>` : ''}
+      <h2>Contestant <small>${ready.length} eligible${fitRule ? ', best fit first' : ''}</small></h2>
+      <div class="strip">${ready.map((m) => `<button class="mini${m.id === pickedFighter ? ' on' : ''}" data-act="pickf" data-id="${m.id}">${Draw.mogglet(ph(m))}<span>${mark(sexOf(m))} ${m.name}</span><span>${fitRule ? `fit <b>${fmt(fit(m))}</b>` : fmt(score(m))}</span></button>`).join('') || '<p class="hint">No one eligible.</p>'}</div>${fitRule ? `<p class="hint">Fit is the score under ${bossNow().name}'s rule. It can beat a higher PSL.</p>` : ''}
       <h2>Gear <small>${noGear ? 'banned by the boss' : 'one use each'}</small></h2>
       <div class="gears">${gear}</div>`;
     bar.innerHTML = sexify`<div class="inner"><div class="row"><button class="ghost endmini" data-act="end">End day</button><button class="go big" data-act="fight" data-id="${f ? f.id : ''}"${f ? '' : ' disabled'}>MOG OFF</button></div>${tabs()}</div>`;
@@ -815,7 +821,7 @@
       const vd = x.caught ? `FRAUD: ${GEAR_BY[x.caught].name.toLowerCase()}` : x.res === 'win' ? x.cat.mog : x.res === 'lose' ? `got ${x.cat.mog.toLowerCase()}` : 'tie';
       // Equal after rounding but not a tie: show the hundredths so the call doesn't look wrong.
       const f2 = !x.caught && x.res !== 'tie' && fmt(x.a) === fmt(x.b) ? (n) => n.toFixed(2) : fmt;
-      return `<div class="rnd" style="--d:${0.4 + i * 0.5}s"><span class="cn">${catName(x.cat, sx)}${x.w > 1 ? ` <i>×${x.w}</i>` : ''}</span><span class="a ${x.res === 'win' ? 'w' : ''}">${x.caught ? '0' : f2(x.a)}</span><span class="vd ${x.res}">${vd}</span><span class="b ${x.res === 'lose' ? 'w' : ''}">${f2(x.b)}</span></div>`;
+      return `<div class="rnd" style="--d:${0.4 + i * 0.5}s"><span class="cn">${catName(x.cat, sx)}${x.w > 1 ? ` <i>×${x.w}</i>` : ''}${x.hard && !x.caught ? ' <i class="hard">+1 hard</i>' : ''}</span><span class="a ${x.res === 'win' ? 'w' : ''}">${x.caught ? '0' : f2(x.a)}</span><span class="vd ${x.res}">${vd}</span><span class="b ${x.res === 'lose' ? 'w' : ''}">${f2(x.b)}</span></div>`;
     }).join('');
     const end = 0.4 + res.rounds.length * 0.5 + 0.2;
     const verdict = res.champion ? 'ASCENDED' : res.win ? "WE'RE SO BACK" : "IT'S OVER";
@@ -823,7 +829,7 @@
     const bossLine = res.bossUp ? `<p class="c gold">The boss heard about this. ${res.bossUp.name} wants a word.</p>` : res.boss && res.win ? `<p class="c gold">Boss down: ${res.boss.name} got mogged.</p>` : res.boss ? `<p class="c">${res.boss.name} is still standing. Try again with someone else, or tomorrow.</p>` : '';
     const extra = bossLine + (res.promoted ? `<p class="c up">Promoted to ${/^the /i.test(LEAGUES[S.league].name) ? '' : 'the '}${LEAGUES[S.league].name}!</p>${res.unlocked && res.unlocked.length ? `<p class="c gold">New looks discovered: ${res.unlocked.map((c) => catName(c, sx)).join(', ')}. The judges see more now, so everyone's PSL is re-scored on them.</p>` : ''}` : '');
     openSheet(`<div class="fight ${res.win ? 'won' : 'lost'}" style="--end:${end}s"><div class="duel"><div class="me">${Draw.mogglet(mp, { title: res.m.name })}<div class="after">${Draw.mogglet(mp, { mood: res.win ? 'win' : 'mogged', crown: !!res.boss && res.win })}</div><b>${mark(mp.sex)} ${res.m.name}</b></div><div class="them">${Draw.mogglet(rp, { title: res.rival.name, crown: !!res.boss })}<div class="after">${Draw.mogglet(rp, { mood: res.win ? 'mogged' : 'win', crown: !!res.boss && !res.win })}</div><b>${mark(rp.sex)} ${res.rival.name}</b></div></div>
-      <div class="rounds">${rows}</div><div class="verdict"><h2>${verdict}</h2><p>${sub} +${res.prize} aura.</p><p class="fine c">Each look you win scores its weight (a ×2 look scores 2).${res.me === res.them ? (res.win ? ' A tied mog-off goes to the halo.' : ' A tied mog-off goes to the rival, who defends the spot.') : ''}</p>${res.farmUp ? `<p class="c gold">${res.farmUp}</p>` : ''}${res.m.wins === 1 && res.win ? `<p class="c">First win! ${res.m.name} can be renamed now (tap i).</p>` : ''}${extra}<p class="row">${res.win ? '<button class="ghost" data-act="sharefight">Share</button>' : ''}<button class="go" data-act="close">${res.champion ? 'Take the crown' : 'Back'}</button></p></div></div>`);
+      <div class="rounds">${rows}</div><div class="verdict"><h2>${verdict}</h2><p>${sub} +${res.prize} aura.</p><p class="fine c">Each look you win scores its weight (a ×2 look scores 2), plus 1 for a hard mog (won by ${HARD_MOG.gap} or more).${res.me === res.them ? ({ total: ' Tied on points: the higher total look score wins, and that was you.', rtotal: ' Tied on points: the higher total look score wins, and that was the rival.', halo: ' Dead even: a tie goes to the halo.', defend: ' Dead even: a tie goes to the rival, who defends the spot.' })[res.tieBreak] || '' : ''}</p>${res.farmUp ? `<p class="c gold">${res.farmUp}</p>` : ''}${res.m.wins === 1 && res.win ? `<p class="c">First win! ${res.m.name} can be renamed now (tap i).</p>` : ''}${extra}<p class="row">${res.win ? '<button class="ghost" data-act="sharefight">Share</button>' : ''}<button class="go" data-act="close">${res.champion ? 'Take the crown' : 'Back'}</button></p></div></div>`);
     res.rounds.forEach((x, i) => Sfx.hit(x.caught ? 'lose' : x.res, 0.4 + i * 0.5));
     if (res.win) Sfx.fanfare(end); else { Sfx.boom(end); Sfx.sad(end + 0.3); }
     res.rounds.forEach((x, i) => setTimeout(() => Native.impact(x.res === 'win' ? 'MEDIUM' : 'LIGHT'), (0.4 + i * 0.5) * 1000));

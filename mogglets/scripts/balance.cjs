@@ -21,7 +21,7 @@ function play(seed, maxDays) {
   let boss = false; const rule = () => (boss ? Rules.BOSSES[league].rule : null);
   const rollFormat = () => { if (LEAGUES[league].boss || boss) return 'open'; let x = r(); for (const f of Rules.FORMATS) if ((x -= f.w) < 0) return f.id; return 'open'; };
   let format = rollFormat();
-  const rivalOf = () => { const L = LEAGUES[league]; if (boss) { const [lo, hi] = Rules.bossBand(L, ASC); return Genes.phen(Genes.genesInBand(lo, hi, 0.05, Rules.BOSSES[league].sex, looks())); } const sex = format === 'open' ? (r() < 0.5 ? 'm' : 'f') : format; const [lo, hi] = Rules.bandAt(L, ASC); return Genes.phen(Genes.genesInBand(lo, hi, L.boss ? 1 : 0.05, sex, looks())); };
+  const rivalOf = () => { const L = LEAGUES[league]; if (boss) { const [lo, hi] = Rules.bossBand(L, ASC); return Genes.phen(Rules.bossGenes(Rules.BOSSES[league], lo, hi, looks())); } const sex = format === 'open' ? (r() < 0.5 ? 'm' : 'f') : format; const [lo, hi] = Rules.bandAt(L, ASC); return Genes.phen(Genes.genesInBand(lo, hi, L.boss ? 1 : 0.05, sex, looks())); };
   let rival = rivalOf(), focus = pick(looks());
   const eligible = (m) => format === 'open' || m.ph.sex === format;
   const related = (a, b) => (a.parents && a.parents.includes(b.id)) || (b.parents && b.parents.includes(a.id)) || !!(a.parents && b.parents && a.parents.some((p) => b.parents.includes(p)));
