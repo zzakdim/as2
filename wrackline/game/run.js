@@ -91,7 +91,7 @@ const MUTATIONS = [
   { id: 'tide',   name: 'Hungry Tide',   text: 'The tide comes back much sooner, and never sweeps their creatures home.' },
   { id: 'early',  name: 'Head Start',    text: 'Two of their creatures are already on the sand.' }
 ];
-/* Mudge opens the first mutation. After that, beat Captain Brack at the highest one you have to open the next. */
+/* Mudge opens the first mutation. After that, beat the level 8 boss at the highest one you have to open the next. */
 const opens = (heat, level) => (heat ? level >= 8 : level >= 4) && heat < MUTATIONS.length;
 const TIERS = ['', 'Shell charm', 'Pearl charm', 'Storm charm'];
 const HAND = 5, DECK = 8, RANKS = 3, BOSS_EVERY = 4;
@@ -108,8 +108,11 @@ const DECKS = [
 const BOSSES = [
   { kind: 'mudge', name: 'Mudge',         deck: 3, buffs: ['shells'] },
   { kind: 'brack', name: 'Captain Brack', deck: 1, buffs: ['claws', 'barrel'] },
-  { kind: 'gale',  name: 'Auntie Gale',   deck: 4, buffs: ['feet', 'drum'] }
+  { kind: 'gale',  name: 'Auntie Gale',   deck: 4, buffs: ['feet', 'drum'] },
+  { kind: 'octa',  name: 'Queen Octavia', deck: 6, buffs: ['shells', 'leech'] }
 ];
+/* Beating the queen on this level wins the run. It can go on after that, for as long as the castle stands. */
+const CROWN = 12;
 
 /* What a tougher opponent pays when beaten. */
 const PRIZES = { storm: 'a storm charm', unit: 'a second creature pick', mend: 'most of your castle mended', stall: 'a stop at the beach stall' };
@@ -179,8 +182,10 @@ function make(S) {
      then steeply from level 7, where a good run starts to stack. The opponent's card shows it. */
   const boost = level => +(1 + (level - 1) * 0.06 + Math.pow(Math.max(0, level - 6), 1.5) * 0.16).toFixed(2);
   /* ---------- the next opponent: a deck, some charms, a beach, and every fourth one a boss ---------- */
+  /* Mudge comes first, Brack or Gale second, and the queen third. Past her, all four take turns. */
+  const bossAt = (s, level) => { const n = level / BOSS_EVERY - 1; return n === 0 ? BOSSES[0] : n === 1 ? BOSSES[S.rnd(s) < 0.5 ? 1 : 2] : n === 2 ? BOSSES[3] : BOSSES[(n + 1) % 4]; };
   function opponent(s, level, hard) {
-    const boss = level % BOSS_EVERY === 0 ? BOSSES[(level / BOSS_EVERY - 1) % 3] : null, last = hard || s.run.foe;
+    const boss = level % BOSS_EVERY === 0 ? bossAt(s, level) : null, last = hard || s.run.foe;
     const deck = boss ? DECKS[boss.deck] : any(s, DECKS.filter(d => !last || d.word !== last.style)), skill = Math.min(1, 0.15 + level / 11);
     const mods = {}, want = Math.floor(level / 2) + Math.floor(Math.max(0, level - 6) / 3) + (level > 4 && boss ? 1 : 0) + (hard ? 2 : 0), give = id => { mods[id] = (mods[id] || 0) + 1; };
     const hand = deck.cards.slice(0, Math.min(HAND, 2 + Math.floor(level / 3))), ranks = {}; hand.forEach(k => { ranks[k] = 1; });
@@ -231,6 +236,11 @@ function make(S) {
   function path(s, i) { const r = s.run; if (r.phase !== 'vs' || !r.rivals[i]) return false; r.path = i; r.foe = r.rivals[i]; setup(s); return true; }
   /* Going without the mid-fight charm pays a few sand dollars, so holding back a win just to buy one is not the obvious thing to do. */
   const saved = s => (shows(s, 'chest') && !s.run.chest ? PAY.thrift : 0);
+  /* The run is won the moment the queen's castle falls. */
+  const crowned = s => !!s.over && s.over.winner === 0 && s.run.level === CROWN;
+  /* A guided first run forgives one lost fight: the same opponent again, with a mended castle. */
+  const canRetry = s => !!s.over && s.over.winner === 1 && !!s.run.guide && !s.run.again;
+  function retry(s) { if (!canRetry(s)) return false; const r = s.run; r.again = true; r.time += s.t; r.max = s.sides[0].max; r.hp = r.max; r.picks = []; r.offer = null; setup(s); r.phase = 'vs'; return true; }
   /* Call once a level is won and its castle has finished falling. */
   function advance(s, bottles) {
     const r = s.run; if (!s.over || s.over.winner !== 0) return false; const p = s.sides[0], boss = r.foe.boss, prize = r.foe.prize;
@@ -411,7 +421,7 @@ function make(S) {
     if (id === 'snack') { const secs = (4 + n) * (storm ? 2 : 1); s.snacks.push({ side: i, x, y, left: secs, all: secs, r: 50 * (1 + n * 0.18), ice }); }
     if (id === 'moon') { const t = s.tide; t.called = 1; t.phase = 'rise'; t.left = S.TIDE.rise; t.reach = Math.min(S.TIDE.kingReach, Math.max(t.reach, 60) + n * 14); s.ev.push({ k: 'rise', king: false }); }
   }
-  return { saved, shows, tipOf: f => (DECKS.find(d => d.word === f.style) || {}).tip || '', POWERS, powerOf, act, heir, suits, nerve, onFell, crash, knock, moveIn, lookout, lasting, soaked, MUTATIONS, mutant, boost, DECK, BRACE, FUSIONS, CAPTAINS, PAY, adopt, fused, fusions, barred, skip, canSkip, canBuy, buy, canCut, cut, cutCost, leave, lootMult, noWall, spare, PRIZES, path, CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, bucket, tideOf, step, onHigh, onPick, onDeath, score, beaten };
+  return { crowned, canRetry, retry, saved, shows, tipOf: f => (DECKS.find(d => d.word === f.style) || {}).tip || '', POWERS, powerOf, act, heir, suits, nerve, onFell, crash, knock, moveIn, lookout, lasting, soaked, MUTATIONS, mutant, boost, DECK, BRACE, FUSIONS, CAPTAINS, PAY, adopt, fused, fusions, barred, skip, canSkip, canBuy, buy, canCut, cut, cutCost, leave, lootMult, noWall, spare, PRIZES, path, CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, bucket, tideOf, step, onHigh, onPick, onDeath, score, beaten };
 }
 
 /* Is this a name our generator could have made? */
@@ -436,6 +446,6 @@ function player(rand, avoid) {
   const st = STYLES[Math.floor(rand() * STYLES.length)];
   return { id: 'bot', name, style: st.word, face: st.face, level, mult: +(0.68 + level * 0.46).toFixed(2), think: +(2 - level * 1.45).toFixed(2), smart: +Math.min(1, level * 1.15).toFixed(2), greed: st.greed, picks: st.picks };
 }
-root.Run = { POWERS, MUTATIONS, opens, bottle, pack, unpack, UNIT_KEYS, CHARM_KEYS, FUSIONS, CAPTAINS, PRIZES, CHARMS, TIERS, DECKS, make, handle, player, STYLES };
+root.Run = { CROWN, POWERS, MUTATIONS, opens, bottle, pack, unpack, UNIT_KEYS, CHARM_KEYS, FUSIONS, CAPTAINS, PRIZES, CHARMS, TIERS, DECKS, make, handle, player, STYLES };
 if (typeof module !== 'undefined') module.exports = root.Run;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -262,9 +262,24 @@ Object.assign(DRAW, {
   bbrack(S, team, f) { const B = big(S, 1.45); DRAW.oldclaw(B, team, f); // captain's hat and an eye patch
     B.poly([[11.5, 10], [13.5, 4.5], [20, 1.5], [26.5, 4.5], [28.5, 10], [20, 8]], 'plum'); B.cap(12.5, 10, 27.5, 10, 1, 1, 'gold'); B.ell(20, 5.6, 1.7, 1.7, 'pearl'); B.rect(21.5, 11, 4.4, 4, INK); B.cap(16, 9.5, 22, 12, 0.35, 0.35, INK, { line: false }); },
   bgale(S, team, f) { const B = big(S, 1.45); DRAW.bird(B, team, f); // rain bonnet and shawl
-    B.ell(22.5, 3.2, 5, 2.9, 'gold'); B.cap(17.5, 5, 28.5, 5, 1.1, 0.9, 'gold'); B.cap(19.5, 6, 21, 10.5, 0.8, 0.8, 'gold'); B.poly([[17, 11], [25, 12], [22, 17.5]], team); }
+    B.ell(22.5, 3.2, 5, 2.9, 'gold'); B.cap(17.5, 5, 28.5, 5, 1.1, 0.9, 'gold'); B.cap(19.5, 6, 21, 10.5, 0.8, 0.8, 'gold'); B.poly([[17, 11], [25, 12], [22, 17.5]], team); },
+  bocta(S, team, f) { // an octopus queen: arms that curl, a pearl crown and a sash in her side's color
+    const B = big(S, 1.5), cx = 22, cy = 17, b = f < 4 && f % 2 ? 1 : 0, reach = f === 5 ? 1 : f === 4 ? -1 : 0;
+    for (const [i, d, w, h] of [[0, -1, 17, 11], [1, 1, 17, 11], [2, -1, 11, 16], [3, 1, 11, 16], [4, -1, 4, 17], [5, 1, 4, 17]]) {
+      const s = Math.sin(f * 1.57 + i * 1.3) * (f < 4 ? 1.3 : 0), up = i < 2 && reach ? reach * 9 : 0, x = cx + d * w, y = cy + h - up + s * 0.5;
+      B.cap(cx + d * w * 0.35, cy + 6 + b, cx + d * w * 0.85, y, 3, 2.1, 'plum'); B.cap(cx + d * w * 0.85, y, x + d * 1.5, y - 3 - Math.max(0, up) * 0.4 + s, 2, 1.1, 'plum');
+      for (let k = 0; k < 3; k++) { const t = 0.35 + k * 0.25; B.rect(cx + d * w * (0.35 + 0.5 * t), cy + 6 + b + (y - cy - 6 - b) * t + 0.4, 1, 1, R.pearl[1]); }
+    }
+    B.ell(cx, cy - 3 + b, 11, 10.5, 'plum'); B.ell(cx, cy + 5 + b, 8.4, 5, 'plum', { line: false });
+    B.cap(cx - 7.5, cy + 7.5 + b, cx + 7.5, cy + 7.5 + b, 1.5, 1.5, team); B.ell(cx, cy + 7.8 + b, 1.8, 1.7, 'gold');
+    B.ell(cx - 6, cy - 6 + b, 1.6, 1.2, R.plum[3], { line: false }); B.ell(cx - 7.4, cy - 2.6 + b, 0.9, 0.8, R.plum[3], { line: false });
+    for (const d of [-1, 1]) { B.ell(cx + d * 4, cy + 0.5 + b, 2.9, 3, 'shell'); B.rect(cx + d * 4 - 0.6, cy - 0.3 + b, 1.8, 2.6, INK); B.cap(cx + d * 1.6, cy - 3.4 + b, cx + d * 6.8, cy - 4.8 + b, 0.7, 0.7, INK, { line: false }); }
+    B.cap(cx - 1.6, cy + 4.9 + b, cx + 1.6, cy + 4.9 + b, 0.5, 0.5, INK, { line: false });
+    B.poly([[cx - 7, cy - 11 + b], [cx - 8, cy - 16.5 + b], [cx - 4, cy - 13.4 + b], [cx, cy - 16.8 + b], [cx + 4, cy - 13.4 + b], [cx + 8, cy - 16.5 + b], [cx + 7, cy - 11 + b]], 'gold');
+    for (const x of [-8, 0, 8]) B.ell(cx + x, cy - 15.6 + b, 1.2, 1.2, 'pearl');
+  }
 });
-const SIZE = { bmudge: [50, 41], bbrack: [61, 56], bgale: [60, 45],  nipper: [27, 20], squirt: [19, 22], limpet: [29, 23], runner: [31, 22], urchin: [27, 26], eel: [30, 21], oldclaw: [42, 38], fiddler: [40, 30], breakwater: [66, 24], hermit: [30, 23], sponge: [30, 26], boxer: [34, 22], mantis: [38, 25], decor: [30, 25], bare: [18, 17], star: [24, 25], turtle: [46, 31], gull: [41, 22] };
+const SIZE = { bocta: [66, 56], bmudge: [50, 41], bbrack: [61, 56], bgale: [60, 45],  nipper: [27, 20], squirt: [19, 22], limpet: [29, 23], runner: [31, 22], urchin: [27, 26], eel: [30, 21], oldclaw: [42, 38], fiddler: [40, 30], breakwater: [66, 24], hermit: [30, 23], sponge: [30, 26], boxer: [34, 22], mantis: [38, 25], decor: [30, 25], bare: [18, 17], star: [24, 25], turtle: [46, 31], gull: [41, 22] };
 const cache = new Map();
 function sprite(type, side, f, flip, white, k) {
   const key = type + side + f + (flip ? 'l' : 'r') + (white ? 'w' : '') + (k > 1 ? k : '');

@@ -61,12 +61,12 @@ async function showAd() {
 function watchResults() {
   const box = $('over'); let busy = false, pass = false;
   new MutationObserver(() => {
-    if (box.hidden) return; const s = window.Wrackline.s, n = s.run ? 2 : 1; tally.done = (tally.done || 0) + n; tally.since = tally.done >= RULES.from ? (tally.since || 0) + n : 0; set('ads', tally);
+    if (box.hidden || box.dataset.mid) return; const s = window.Wrackline.s, n = s.run ? 2 : 1; tally.done = (tally.done || 0) + n; tally.since = tally.done >= RULES.from ? (tally.since || 0) + n : 0; set('ads', tally);
     if (sellsAds() && setup === null && get('child', null) !== null && tally.done >= RULES.from - 2) start().then(load, () => {}); else if (setup && sellsAds() && !ready) setup.then(load, () => {});
     if (!s.run && s.over && !s.over.winner) { const w = get('wins', 0) + 1; set('wins', w); if (RATE_AT.includes(w) && !due() && P.InAppReview) setTimeout(() => quiet(P.InAppReview.requestReview()), 1800); }
   }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
   box.addEventListener('click', async e => {
-    const b = e.target.closest('#ovNext,#again,#home'); if (!b || pass) return; if (busy) { e.stopPropagation(); return; } if (!due()) return;
+    const b = e.target.closest('#ovNext,#again,#home'); if (!b || pass || box.dataset.mid) return; if (busy) { e.stopPropagation(); return; } if (!due()) return;
     e.stopPropagation(); busy = true; await showAd(); busy = false; pass = true; b.click(); pass = false;
   }, true);
 }

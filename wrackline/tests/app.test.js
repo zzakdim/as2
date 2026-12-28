@@ -69,3 +69,14 @@ test('bottles and results go through the share sheet; everything keeps clear of 
   assert.ok(await page.evaluate(() => document.querySelector('#runS header').getBoundingClientRect().top) >= 47);
   await page.click('#runS .home'); await fits(); await done(page);
 });
+test('beating the queen crowns the captain without an ad, and the run goes on', async () => {
+  const page = await open({ prefs: { ...veteran, 'wrackline.ads': JSON.stringify({ done: 9, since: 9 }) } }); await page.click('#toRun'); await page.click('#runGo');
+  const on = async () => { for (let i = 0; i < 9 && !(await page.isVisible('#vs')); i++) { if (await page.isVisible('#take')) await page.locator('.pick').first().click(); else if (await page.isVisible('#stall')) await page.click('#stGo'); } };
+  await on(); await page.click('#vsGo'); await page.evaluate(() => { Wrackline.s.run.level = 12; Wrackline.s.sides[1].hp = 0; }); await page.waitForSelector('#over:not([hidden])'); assert.equal(await page.textContent('#ovT'), 'You rule the beach!'); assert.equal(await page.evaluate(() => JSON.parse(localStorage['wrackline.crowns']).pip), 0);
+  await page.click('#ovNext'); await page.waitForSelector('#take:not([hidden])'); assert.equal((await calls(page, 'show')).length, 0, 'no ad in the middle of a run'); assert.equal(await page.evaluate(() => Wrackline.s.run.level), 13);
+  await on(); assert.equal(await page.textContent('#vsT'), 'Level 13'); await done(page);
+});
+test('a first run that is lost gets one more try', async () => {
+  const page = await open(); await page.click('#toRun'); const lose = async () => { await page.click('#vsGo'); await page.evaluate(() => { Wrackline.s.sides[0].hp = 0; }); await page.waitForSelector('#over:not([hidden])'); }; await page.locator('.pick').first().click();
+  await lose(); assert.equal(await page.textContent('#ovT'), 'One more try!'); await page.click('#ovNext'); await page.waitForSelector('#vs:not([hidden])'); await lose(); assert.equal(await page.textContent('#ovT'), 'You beat 0 levels'); assert.equal(await page.isVisible('#again'), true); assert.equal(await page.isVisible('#ovNext'), false); await done(page);
+});
