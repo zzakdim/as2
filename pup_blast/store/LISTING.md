@@ -143,19 +143,7 @@ The game has no servers; save data stays on the device. The label covers **Googl
 
 ## Notes for the reviewer
 
-Paste into App Review Information → Notes:
-
-```
-Pup Blast is a single-player block puzzle. No account or login is needed.
-
-- Remove Ads (non-consumable): open the menu (top-left on the home screen) → Remove ads. "Restore purchases" is in the same menu.
-- Game Center: the trophy button on the home screen opens the leaderboards. Scores are sent after Endless runs and level runs.
-- Ads: Google AdMob. Rewarded ads are optional (bonus digs, "Keep playing", double bones). Interstitials appear between games, never in the first 3 games.
-- The iOS tracking prompt (and, in regions that require it, Google's consent form just before it) appears right after the short tutorial ends, not at first launch. To reach it quickly: during the first game tap the back arrow, then "Skip tutorial". "Privacy choices" in the menu reopens the consent form.
-- The privacy policy is linked in the menu.
-
-Thank you!
-```
+The notes live in `fastlane/metadata/review_information/notes.txt`, which `fastlane deliver` sends. Update that file for every version.
 
 - **Sign-in required:** No.
 - **Contact info:** your name, phone and email (only Apple sees these).

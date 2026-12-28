@@ -1,5 +1,19 @@
-Magic Boba is a native iOS puzzle game. Its gameplay engine is bundled in the app and runs fully offline; nothing is downloaded. Native features: haptics (Taptic Engine), Game Center achievements and leaderboards, iCloud key-value save sync, game controller support, StoreKit 2 in-app purchase with Restore Purchases (Settings), and the ambient audio session.
-- No login required.
-- Ads (Google AdMob): an interstitial ad plays every 3 levels, after the win screen when the player taps Next. Rewarded ads are optional: they only play if the player taps the vial button under the shelf during a level, for a bonus vial.
-- Remove Ads (non-consumable, Settings > Remove Ads) turns off the interstitials. Bonus vials still use the optional rewarded ad. Restore purchases is in Settings.
-- Developer tools are disabled in Release builds.
+1. SCREEN RECORDING: This is an update to a live app; the steps below show how to reach each new feature. We can provide a recording on request.
+
+2. PURPOSE AND AUDIENCE: Magic Boba is a calm sorting puzzle for teens and adults. Pour bubble tea between cups until each holds one flavour or matches a customer's order. 200 levels, a Daily Brew and an Endless mode.
+
+3. HOW TO ACCESS THE FEATURES: No account or login. Tap Play; level 1 shows the controls (tap a cup, then tap another to pour). New in 1.4:
+- Recipe book: Book tile on the home screen > Recipes. Every finished drink is added as you play and pays free in-game coins.
+- Regular stories: Book tile > Regulars. New chapters open as each regular visits more often.
+Daily Brew and, from December 1 to January 18, the Winter Café open after level 10; Endless opens after level 20.
+- Age screen: the app asks once "What year were you born?" before any ad loads. Under 13, ads are requested as child-directed and under the age of consent. Only the under-13 yes/no is stored, on the device.
+
+4. EXTERNAL SERVICES: Google AdMob (non-personalized ads, with Google's consent form where required), Apple StoreKit, Game Center and iCloud key-value storage (saves). Anonymous gameplay statistics go to TelemetryDeck and to our own server on Cloudflare Workers, identified only by a random install ID. No AI services. The game itself is bundled in the app and plays offline.
+
+5. REGIONS: Works the same in every region, except that Google's ad consent form appears only where the law requires it.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL: Not applicable; all art, puzzles and sounds are our own.
+
+7. IN-APP PURCHASE: One non-consumable, "Remove Ads" (com.bonepile.magicboba.noads), already live. Settings > Remove Ads, with Restore purchases in Settings too. It turns off the ads between levels; the optional ad for a bonus vial stays. Coins can't be bought.
+
+ADS: The app does not track users and does not show the App Tracking Transparency prompt. An ad plays after every third win, when the player taps Next. Rewarded ads are optional: they play only if the player taps the vial button under the shelf for a bonus vial.
