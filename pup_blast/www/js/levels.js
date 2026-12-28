@@ -330,7 +330,7 @@
     ['Party Invites', 0, 130, [E, E, E, E, E, '#......#', '##....##', '###..###'], Object.assign(G('lines', 6, 20), { note: 'Goals' })],
     ['Bone Cake', 0, 130, [E, E, '..b..b..', E, '.##..##.', '.#b..b#.', '.######.', E], G('treats', 6, 22)],
     ['Hide and Seek', 0, 130, [E, E, E, E, E, '..Q..Q..', '.##..##.', '###Q.###'], Object.assign(G('pups', 3, 16), { note: 'Lost pups' })],
-    ['Balloon Pop', 0, 130, [E, E, '.u....u.', E, '...uu...', E, '#u....u#', '##....##'], Object.assign(G('clean', 0, 20), { suds: { every: 5 } })],
+    ['Splash Party', 0, 130, [E, E, '.u....u.', E, '...uu...', E, '#u....u#', '##....##'], Object.assign(G('clean', 0, 20), { suds: { every: 5 } })],
     ['Gift Wrap', 0, 'dig', ['#......#', E, '..####..', E, E, '..####..', E, '#......#'], G('lines', 10, 30)],
     ['Treasure Map', 0, 150, [E, '.o....o.', E, '...##...', '..#..#..', '.O....O.', E, '#......#'], G('dig', 4, 26)],
     ['Pass the Parcel', 0, 150, [E, E, '.Q....Q.', '.##..##.', E, '..#QQ#..', '..####..', E], G('pups', 4, 20)],

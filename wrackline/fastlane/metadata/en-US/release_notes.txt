@@ -1,1 +1,1 @@
-First release.
+Small fixes and clearer button names.

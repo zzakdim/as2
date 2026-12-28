@@ -180,7 +180,7 @@
     else if (rand() < MUT_GLITCH * b) {
       const gene = pick(GRADED), i = int(2);
       g[gene.k][i] = g[gene.k][i] === gene.dom ? gene.rec : gene.dom;
-      mutation = `${gene.name} gene glitched`;
+      mutation = `${gene.name} gene glitched ${g[gene.k][i] === gene.dom ? 'up (a lucky mutation)' : 'down (an unlucky mutation)'}`;
     }
     return { g, mutation };
   }

@@ -1,0 +1,255 @@
+Semaine du {d}
+Mole Patch · Jardin difficile de la semaine
+10×10 en {t}
+Top {p} % cette semaine
+Mole Patch · Parcelle du jour
+{n}×{n} en {t}
+Série de {n} jours
+Top {p} % aujourd'hui
+J'ai trouvé toutes les taupes de la Parcelle du jour de Mole Patch en {t} 🌱 Tu peux faire mieux ?
+Essaie Mole Patch, un puzzle logique tout doux : trouve où les taupes se cachent dans les plates-bandes, sans deviner 🌱 Une nouvelle Parcelle du jour chaque jour.
+Entre mon code {c} dans Réglages et on gagne tous les deux la Taupe des neiges !
+Inviter un ami
+Partage ton résultat
+Invitation copiée. Colle-la pour un ami.
+Résultat copié. Colle-le où tu veux pour le partager.
+Le partage n'est pas disponible ici
+Tu fais partie du top {p} % des joueurs !
+Tu fais partie du top {p} % des joueurs de la semaine !
+Tu fais partie du top {p} % des joueurs du jour !
+Tu as réussi plus de niveaux que {p} % des joueurs
+Plus rapide que {p} % des joueurs de la semaine
+Plus rapide que {p} % des joueurs du jour
+Ta Parcelle du jour {n}×{n} la plus rapide !
+Merci d'avoir rejoint ton ami ! Vous gagnez tous les deux une Taupe des neiges bien au chaud. Change de style quand tu veux dans Réglages.
+Un ami t'a rejoint avec ton code (ça fait {n}) ! Vous gagnez tous les deux une Taupe des neiges bien au chaud. Change de style quand tu veux dans Réglages.
+Un ami t'a rejoint avec ton code ! Vous gagnez tous les deux une Taupe des neiges bien au chaud. Change de style quand tu veux dans Réglages.
+Taupe des neiges débloquée !
+Trop douillet !
+Le code doit contenir 6 lettres et chiffres.
+Enregistré ! Réussis le niveau 1 et la Taupe des neiges est à toi (et à ton ami).
+La Parcelle du jour est prête 🌱
+Garde ta série de {n} jours. Un nouveau jardin t'attend.
+Un nouveau jardin t'attend, le même pour tout le monde aujourd'hui.
+Jardin difficile
+Parcelle du jour
+Niveau {n}
+Touche une case pour la marquer vide. Touche deux fois une case pour creuser à la recherche d'une taupe.
+Ligne {r}, colonne {c}, plate-bande {b}
+taupe
+{u} (et {k} autre(s)) n'a plus de place pour sa taupe. Un de tes X est faux.
+{u} n'a plus de place pour sa taupe. Un de tes X est faux.
+‹ Accueil
+‹ Niveaux
+un 50/50
+{n} 50/50
+GRATUIT
+PUB
+Temps écoulé
+Les taupes ont filé dans leurs tunnels avant que tu les trouves toutes.
+Le X auto a marqué les cases qui ne peuvent pas cacher de taupe. Tu peux le désactiver dans Réglages.
+Trou vide ! Ça t'a coûté un cœur.
+Plus de cœurs
+Trois erreurs. Les taupes rigolent sous terre.
+Il y a une taupe là-dessous ! Ce X t'a coûté un cœur, alors la voici.
+Les {n} taupes trouvées en {t}.
+Niveau suivant
+Niveaux
+Rejouer
+Parcelle du jour résolue !
+Série de {n} jours !
+Reviens demain pour un nouveau jardin.
+Partager
+Me le rappeler
+Jardin difficile réussi !
+Ça fait {n} jardins de la semaine résolus.
+Un nouveau pousse chaque lundi.
+Accueil
+Rappel activé ✓
+Les notifications de Mole Patch sont désactivées. Tu peux les activer dans les Réglages de l'iPhone.
+Réessayer
+Voir la solution
+Voici où étaient les taupes. Touche Recommencer pour réessayer.
+{n} cœurs sur {m} gardés
+Flairer
+Obtenir l'indice
+Pub récompensée longue
+Pub récompensée
+Simulation d'une pub vidéo. Regarde jusqu'au bout pour flairer une taupe.
+Simulation d'une pub vidéo. Regarde jusqu'au bout pour obtenir ton indice.
+Récompense obtenue
+Récompense dans {n} s
+Passer, sans flairer
+Passer, sans indice
+Pas de flair cette fois. Regarde la pub jusqu'au bout pour l'obtenir.
+Pas d'indice cette fois. Regarde la pub jusqu'au bout pour l'obtenir.
+Aucune pub disponible pour l'instant, alors ce flair est gratuit.
+Aucune pub disponible pour l'instant, alors cet indice est gratuit.
+Cette case partage une ligne, une colonne, une plate-bande ou un coin avec une taupe trouvée, elle est donc vide.
+Ces cases partagent une ligne, une colonne, une plate-bande ou un coin avec une taupe trouvée, elles sont donc vides.
+La logique s'arrête ici. {u} a deux cases libres et l'une ou l'autre complète le jardin. C'est un vrai 50/50, alors choisis-en une.
+Aucune étape trouvée. Essaie Flairer pour révéler une taupe.
+Le même indice qu'avant :
+Indice gratuit utilisé.
+Tous les X effacés. Annuler les remet.
+Taupe flairée.
+Le X auto a marqué les cases qui ne peuvent pas cacher de taupe (Réglages permet de le désactiver).
+Touche encore Recommencer pour vider la grille et repartir de zéro.
+{n} niveaux sur {m} réussis
+Résolu en {t}
+{n} jours
+reviens demain
+nouveau chaque jour
+top {p} %
+nouveau demain
+nouveau lundi
+dernier jour
+encore {n} jours
+réussi avec {n} cœurs
+verrouillé
+{n} sur {m} réussis
+{n} sur {m}
+de {a} à {b}
+Niveaux {a}–{b}
+Nouveau chapeau : {h} !
+Le porter
+Tu as réussi tous les jardins de {w}. Tes taupes peuvent le porter.
+Pour avoir réussi tous les jardins de {w}. Retrouve-le dans Réglages > Chapeaux.
+Tu as gagné {n} chapeaux pour les jardins déjà réussis. Choisis celui que tu veux dans Réglages > Chapeaux.
+{n} nouveaux chapeaux !
+Pas de chapeau
+Aucun
+Verrouillé : réussis tous les niveaux de {w}
+Porté : {h}
+{n} chapeaux sur {m} gagnés
+{h} : réussis tous les niveaux de {w} ({a}–{b}).
+En attente d'approbation. Les pubs disparaîtront dès que ce sera approuvé.
+L'App Store n'a pas pu finaliser l'achat. Réessaie.
+Vérification de tes achats…
+La restauration fonctionne dans l'app iPhone.
+Restauré. Les pubs ont disparu.
+Aucun achat Sans pubs trouvé pour cet identifiant Apple.
+Pubs supprimées
+Sans pubs
+Merci de soutenir Mole Patch ! Pas de pubs, et les indices en plus et Flairer sont gratuits.
+Pas de pubs entre les niveaux, et les indices en plus et Flairer gratuits pour toujours. Un seul paiement.
+Code enregistré. Réussis le niveau 1 pour obtenir ta Taupe des neiges.
+Effacer la progression
+Active d'abord les notifications de Mole Patch dans les Réglages de l'iPhone.
+Touche encore pour tout effacer
+Progression effacée
+Ligne {k}
+Colonne {k}
+Plate-bande {k}
+{u} n'a plus qu'une case libre, donc la taupe est là. Touche-la deux fois.
+{b} ne tient que dans la ligne {k}, donc le reste de cette ligne est vide.
+{b} ne tient que dans la colonne {k}, donc le reste de cette colonne est vide.
+{b} ne tiennent que dans les lignes {k}, donc aucune autre plate-bande ne peut utiliser ces lignes.
+{b} ne tiennent que dans les colonnes {k}, donc aucune autre plate-bande ne peut utiliser ces colonnes.
+{u} ne touche que la plate-bande {b}, donc le reste de cette plate-bande est vide.
+Les lignes {k} ne touchent que les plates-bandes {b}, donc le reste de ces plates-bandes est vide.
+Les colonnes {k} ne touchent que les plates-bandes {b}, donc le reste de ces plates-bandes est vide.
+Une taupe ici ne laisserait aucune place à {u}, donc cette case prend un X.
+{u} devrait avoir sa taupe ligne {r}, colonne {c}
+, puis 
+Imagine une taupe ici : {via}, et alors {u} n'a plus aucune place. Donc cette case prend un X.
+Parcelle nettoyée !
+Jardin rangé !
+Toutes les taupes trouvées !
+Joli coup de pelle !
+Impossible de joindre le jardin. On réessaiera la prochaine fois que tu ouvres le jeu.
+Ce code ne correspond à personne. Tu vérifies les lettres ?
+C'est ton propre code. Envoie-le à un ami !
+Tu as déjà utilisé le code d'un ami.
+Un problème est survenu. Réessaie plus tard.
+Pousse
+Chapeau de paille
+Pomme
+Casque de mineur
+Chapeau de gland
+Trèfle porte-bonheur
+Bonnet de nuit
+Couronne de haie
+Couronne du jardin
+Semis
+Petits jardins. Cherche les plates-bandes et les lignes avec une seule case libre.
+Rangs du potager
+Demande-toi où une taupe laisserait une plate-bande sans place.
+Verger
+Deux plates-bandes serrées dans deux lignes ou colonnes.
+Terriers profonds
+Des étaux à trois, où les plates-bandes s'enferment entre elles.
+Vieilles racines
+Imagine une taupe ici : suis où elle force les autres, et vois ce qui manque de place.
+Pré à pile ou face
+La logique s'arrête en route : deux cases conviennent, un vrai 50/50 que tes cœurs te permettent. Les niveaux 96–100 en ont deux.
+Jardin au clair de lune
+Fini le pile ou face. Chaque étape se déduit, mais il y en a davantage.
+Haie emmêlée
+Les plates-bandes s'enroulent les unes autour des autres, et presque chaque taupe demande un étau ou un « et si ».
+Grand jardin
+Dix plates-bandes, dix taupes : les jardins les plus grands et les plus durs.
+Une taupe se cache dans chaque plate-bande. Trouve où, sans deviner.
+Jouer
+Semaine :
+Choisir un niveau
+Pub
+Petite question 🌱
+En quelle année es-tu né(e) ?
+Année
+Continuer
+On ne le demande qu'une fois, pour que les pubs du jeu te conviennent. Ta réponse reste sur cet appareil.
+Réglages
+Son
+Vibration
+Langue
+Automatique
+Chrono
+Bats le chrono à chaque niveau, sinon tu perds le niveau
+Rappel quotidien
+Un petit signal quand une nouvelle Parcelle du jour est prête
+Style
+Classique
+Jardinière en bois
+Taupe des neiges ❄️
+Un style d'hiver douillet pour toutes les taupes
+Invite un ami. Quand il entre ton code et réussit le niveau 1, vous l'obtenez tous les deux.
+Ton code
+Utiliser
+Chapeaux
+Réussis tous les niveaux d'un jardin pour gagner son chapeau.
+Restaurer
+X auto
+Trouver une taupe barre sa ligne, sa colonne, sa plate-bande et ses voisines
+Lettres des plates-bandes
+Une lettre sur chaque case, pour jouer sans les couleurs
+Comment jouer
+Chaque plate-bande colorée, ligne et colonne cache exactement une taupe, et les taupes ne se touchent jamais, même en diagonale.
+Touche une case pour la marquer vide avec un X. Glisse sur plusieurs cases pour les marquer. Touche deux fois pour creuser à la recherche d'une taupe. Quand tu en trouves une, le X auto marque sa ligne, sa colonne, sa plate-bande et ses voisines (Réglages permet de le désactiver). Creuser au mauvais endroit, ou mettre un X sur une case avec une taupe, coûte un cœur. Trois cœurs par niveau.
+Ton premier indice de chaque niveau est gratuit. Les suivants lancent une courte pub ; Flairer en lance une plus longue et révèle une taupe.
+La Parcelle du jour, c'est un nouveau jardin par jour, le même pour tous : petit le lundi, grand le week-end. Résous-la plusieurs jours de suite pour faire une série, et partage ton temps.
+Le Jardin difficile de la semaine s'ouvre après le niveau 30 : un grand jardin 10×10 par semaine, plus dur que n'importe quel niveau, le même pour tous. Il change chaque lundi.
+Clavier : flèches pour bouger, Espace pour marquer, Entrée pour creuser.
+Noter Mole Patch
+Reste
+Temps
+Une taupe par plate-bande
+Une par ligne et colonne
+Les taupes ne se touchent pas
+Nouveau record
+Une pub arrive. Supprimer les pubs ?
+Annuler
+Effacer
+Indice
+Flairer
+
+Recommencer
+Glisse sur plusieurs cases pour les marquer d'un coup. Les Réglages ont toutes les explications.
+Ton année de naissance
+Fermer
+Code d'invitation de ton ami
+Un code d'ami ?
+Vies
+Règles
+Jardin
+X

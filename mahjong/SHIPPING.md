@@ -20,9 +20,8 @@ shipping kit as Pup Blast (`../shipping-kit/README.md`): `npm run ship` builds, 
 
 1. **App Store Connect**: create the app (bundle ID `com.bonepile.mahjongnight`, name "Mahjong Night: Learn & Play";
    if the name is taken, try "Mahjong Night: Learn Mahjong"). Put its Apple ID in `ship.config.json` → `ascAppId`.
-2. **AdMob**: add an iOS app "Mahjong Night" and one **Interstitial** unit "Between rounds". Put the app ID in
-   `ship.config.json` → `ios.admobAppId` (it's Google's TEST app ID now) and the unit in `fastlane/.env` as
-   `ADMOB_INTERSTITIAL_UNIT`. Without it, builds use Google's test ad.
+2. **AdMob**: done 2026-12-24, app `ca-app-pub-6694593592282571~1184586434`. Every build needs this line in `fastlane/.env`:
+   `ADMOB_INTERSTITIAL_UNIT=ca-app-pub-6694593592282571/3636499110`. Without it, builds use Google's test ad.
 3. In Xcode once: Signing & Capabilities → team, **+ In-App Purchase**. Then `npm run iaps` (creates Remove Ads).
 4. Merge the site PR so the privacy and support URLs work.
 5. App Privacy in App Store Connect: same answers as the other AdMob games (from AdMob's privacy manifest), plus our

@@ -1,8 +1,8 @@
 {
-  "_comment": "Age of Crab. TODO before the first upload: ascAppId (create the app in App Store Connect) and admobAppId (create the app in AdMob; this is Google's TEST app id).",
+  "_comment": "Age of Crab. Real AdMob app id. The ad unit comes from ADMOB_INTERSTITIAL_UNIT in fastlane/.env (see SHIPPING.md).",
   "appName": "Age of Crab",
   "bundleId": "com.bonepile.ageofcrab",
-  "ascAppId": "TODO",
+  "ascAppId": "6851340672",
   "xcodeproj": "ios/App/App.xcodeproj",
   "scheme": "App",
   "outputName": "AgeOfCrab",
@@ -27,7 +27,7 @@
     "statusBar": "light",
     "launchBackground": "#46a9d6",
     "gameCenter": false,
-    "admobAppId": "ca-app-pub-3940256099942544~1458002511",
+    "admobAppId": "ca-app-pub-6694593592282571~6262662455",
     "skadnetworkFile": "app/skadnetwork-items.plist.xml",
     "languages": [
       "en"

@@ -60,7 +60,7 @@ const pbx = fs.readFileSync(path.join(root, "ios", "App", "App.xcodeproj", "proj
 const ver = (pbx.match(/MARKETING_VERSION = ([^;]+);/) || [])[1];
 if (ver) out = out.replace('<p class="fine" id="appVersion">Mole Patch</p>', `<p class="fine" id="appVersion">Mole Patch ${ver.trim()}</p>`);
 fs.writeFileSync(path.join(www, "index.html"), out);
-for (const f of ["engine.js", "levels.js", "daily.js", "weekly.js", "home-analytics.js", "analytics.js"]) fs.copyFileSync(path.join(root, f), path.join(www, f));
+for (const f of ["engine.js", "levels.js", "daily.js", "weekly.js", "i18n.js", "home-analytics.js", "analytics.js"]) fs.copyFileSync(path.join(root, f), path.join(www, f));
 fs.copyFileSync(path.join(root, "assets", "fonts.css"), path.join(www, "fonts.css"));
 for (const f of fs.readdirSync(path.join(root, "assets", "fonts"))) fs.copyFileSync(path.join(root, "assets", "fonts", f), path.join(www, "fonts", f));
 console.log("built www/:", fs.readdirSync(www).join(", "));

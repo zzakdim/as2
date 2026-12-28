@@ -164,7 +164,7 @@ npx cap open ios
    - In App Store Connect, give each leaderboard a score range, so obviously faked scores are rejected.
    - Add crash reporting (for example Sentry or Firebase Crashlytics) so errors on players' phones reach you.
    - Fill in the App Store privacy labels for ads, tracking, purchases and Game Center.
-   - Answer the age rating questionnaire as in `store/LISTING.md` (expected 4+) and do **not** choose "Made for Kids". The Kids category forbids most ad networks. A cute art style is fine, but the audience should be general.
+   - Answer the age rating questionnaire as in `store/LISTING.md` (9+ since 2.0) and do **not** choose "Made for Kids". The Kids category forbids most ad networks. A cute art style is fine, but the audience should be general.
 
 ## Languages
 

@@ -6,6 +6,8 @@ const SHEETS = { charms: z => sheet(Object.keys(Data.CHARMS), BOXW, BOXH, 10, bo
 Object.assign(SHEETS, { guests: z => sheet(Object.keys(Data.GUESTS).concat('regular1', 'regular2', 'regular3'), GW, GH, 5, guest, z), lords: z => sheet(Object.keys(Data.LANDLORDS).concat('owner'), LW, LH, 5, lord, z) });
 const nums = n => Array.from({ length: n }, (_, i) => i);
 Object.assign(SHEETS, {
-  faces: z => sheet(nums(34), TW, TH, 9, face, z), tins: z => sheet(Object.keys(Data.TINS), TINW, TINH, 5, tin, z),
-  lamps: z => sheet(nums(4), 80, 76, 4, lamp, z), icons: z => sheet(Object.keys(ICONS), 44, 44, 3, k => ICONS[k], z), clouds: z => sheet([0], CLOUDW, CLOUDH, 1, clouds, z), lid: z => sheet([0], LIDW, LIDH, 1, lid, z)
+  faces: z => sheet(nums(35), TW, TH, 9, face, z), tins: z => sheet(Object.keys(Data.TINS), TINW, TINH, 5, tin, z),
+  lamps: z => sheet(nums(4), 80, 76, 4, lamp, z), icons: z => sheet(Object.keys(ICONS), 44, 44, 3, k => ICONS[k], z), clouds: z => sheet([0], CLOUDW, CLOUDH, 1, clouds, z), lid: z => sheet([0], LIDW, LIDH, 1, lid, z), roof: z => sheet(['plum', 'bare'], ROOFW, ROOFH, 2, small, z)
 });
+/* the icon has clean edges: stores and phones round it off themselves */
+function iconSheet() { document.body.innerHTML = `<svg width="1024" height="1024" viewBox="0 0 256 256">${icon()}</svg>`; }

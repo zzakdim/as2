@@ -3,27 +3,28 @@
     "category": "ADVERTISING_DATA",
     "purposes": [
       "ANALYTICS",
-      "THIRD_PARTY_ADVERTISING"
+      "THIRD_PARTY_ADVERTISING",
+      "DEVELOPERS_ADVERTISING"
     ],
     "data_protections": [
-      "DATA_NOT_LINKED_TO_YOU"
+      "DATA_LINKED_TO_YOU"
     ]
   },
   {
     "category": "COARSE_LOCATION",
     "purposes": [
       "ANALYTICS",
-      "THIRD_PARTY_ADVERTISING"
+      "THIRD_PARTY_ADVERTISING",
+      "DEVELOPERS_ADVERTISING"
     ],
     "data_protections": [
-      "DATA_NOT_LINKED_TO_YOU"
+      "DATA_LINKED_TO_YOU"
     ]
   },
   {
     "category": "CRASH_DATA",
     "purposes": [
-      "ANALYTICS",
-      "THIRD_PARTY_ADVERTISING"
+      "ANALYTICS"
     ],
     "data_protections": [
       "DATA_NOT_LINKED_TO_YOU"
@@ -34,17 +35,19 @@
     "purposes": [
       "APP_FUNCTIONALITY",
       "ANALYTICS",
-      "THIRD_PARTY_ADVERTISING"
+      "THIRD_PARTY_ADVERTISING",
+      "DEVELOPERS_ADVERTISING"
     ],
     "data_protections": [
-      "DATA_NOT_LINKED_TO_YOU"
+      "DATA_LINKED_TO_YOU"
     ]
   },
   {
     "category": "OTHER_DIAGNOSTIC_DATA",
     "purposes": [
       "ANALYTICS",
-      "THIRD_PARTY_ADVERTISING"
+      "THIRD_PARTY_ADVERTISING",
+      "DEVELOPERS_ADVERTISING"
     ],
     "data_protections": [
       "DATA_NOT_LINKED_TO_YOU"
@@ -54,7 +57,8 @@
     "category": "PERFORMANCE_DATA",
     "purposes": [
       "ANALYTICS",
-      "THIRD_PARTY_ADVERTISING"
+      "THIRD_PARTY_ADVERTISING",
+      "DEVELOPERS_ADVERTISING"
     ],
     "data_protections": [
       "DATA_NOT_LINKED_TO_YOU"
@@ -65,10 +69,11 @@
     "purposes": [
       "APP_FUNCTIONALITY",
       "ANALYTICS",
-      "THIRD_PARTY_ADVERTISING"
+      "THIRD_PARTY_ADVERTISING",
+      "DEVELOPERS_ADVERTISING"
     ],
     "data_protections": [
-      "DATA_NOT_LINKED_TO_YOU"
+      "DATA_LINKED_TO_YOU"
     ]
   },
   {

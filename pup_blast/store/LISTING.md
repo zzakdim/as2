@@ -110,20 +110,20 @@ Create these in App Store Connect → your app → Game Center. The IDs must mat
 |---|---|---|---|---|---|
 | Endless all time | `com.bonepile.pupblast.endless` | Classic | Integer | High to low | 0 – 100,000,000 |
 | Endless this week | `com.bonepile.pupblast.endless.weekly` | Recurring, every 7 days, starting a Monday | Integer | High to low | 0 – 100,000,000 |
-| Total stars | `com.bonepile.pupblast.stars` | Classic | Integer | High to low | 0 – 600 |
+| Total stars | `com.bonepile.pupblast.stars` | Classic | Integer | High to low | 0 – 3,000 |
 
-The score range only rejects obviously faked scores; Game Center silently drops anything above the max, so the Endless cap is generous (combos stack with no limit). Stars top out at exactly 600 (200 levels x 3). Display names: "Endless: All Time", "Endless: This Week", "Total Stars".
+The score range only rejects obviously faked scores; Game Center silently drops anything above the max, so the Endless cap is generous (combos stack with no limit). Stars top out at 780 in 2.0 (260 levels x 3); raise the App Store Connect maximum before a version adds levels past it. Display names: "Endless: All Time", "Endless: This Week", "Total Stars".
 
 ## Age rating
 
 Answer Apple's questionnaire truthfully. For this game:
 - No violence, horror, profanity, mature themes, medical content or user-generated content.
-- **Gambling:** none. The pup "digs" are random rewards paid for with in-game bones or watching an ad, never with money.
-- **Loot boxes:** No. Apple defines them as randomized items *for purchase*; digs can't be bought. (If bone packs are ever sold, this becomes Yes, and the odds must show before purchase.)
+- **Gambling:** none. Digs never pay out anything with real-world value.
+- **Loot boxes:** Yes. Bone packs are sold in the Bone Shop, bones pay for random digs, and the Starter Pack includes one. The odds show on the Pup-a-Matic screen and in the menu.
 - **Contests:** Infrequent (Game Center leaderboards).
 - **Advertising:** yes, the app shows ads. Ads are capped to "General" content in the code; also set AdMob → Blocking controls → Maximum ad content rating → G.
 - **Parental controls / age assurance:** none. **User-generated content:** none (pup names stay on the device).
-- Expected result: **4+**.
+- Result for 2.0: **9+** (Australia 16+, Brazil 18+, Vietnam 12+), because of the loot box answer. 1.9 was 4+.
 - **Made for Kids:** **No.** Kids-category apps can't use most ad networks.
 
 ## App Privacy ("nutrition label")
@@ -132,30 +132,21 @@ The game has no servers; save data stays on the device. The label covers **Googl
 
 | Data type | Used for | Linked to user | Used for tracking |
 |---|---|---|---|
-| Identifiers → Device ID | Third-party advertising, Analytics | No | Yes (only after the player allows tracking) |
-| Location → Coarse location (from IP) | Third-party advertising, Analytics | No | No |
-| Usage data → Product interaction, Advertising data | Third-party advertising, Analytics | No | No |
-| Diagnostics → Crash data, Performance data, Other diagnostic data | Analytics | No | No |
+| Identifiers → Device ID | Third-party advertising, Developer's advertising, Analytics | Yes | Yes (only after the player allows tracking) |
+| Location → Coarse location (from IP) | Third-party advertising, Developer's advertising, Analytics | Yes | No |
+| Usage data → Product interaction, Advertising data | Third-party advertising, Developer's advertising, Analytics | Yes | No |
+| Diagnostics → Crash data | Analytics | No | No |
+| Diagnostics → Performance data, Other diagnostic data | Third-party advertising, Developer's advertising, Analytics | No | No |
 | Purchases → Purchase history | Analytics | No | No |
+
+Linked, tracking and developer's advertising follow the privacy file inside Google's ads SDK 13.11.0 (`PrivacyInfo.xcprivacy`, read December 28 2026). Check it again when the SDK changes.
 
 - **Purchases:** declare Purchase history (Analytics, not linked, not tracking): the anonymous statistics note when Remove Ads is bought. Payment details are Apple's and never reach the game.
 - **Game Center:** Apple's own service; nothing to declare for it.
 
 ## Notes for the reviewer
 
-Paste into App Review Information → Notes:
-
-```
-Pup Blast is a single-player block puzzle. No account or login is needed.
-
-- Remove Ads (non-consumable): open the menu (top-left on the home screen) → Remove ads. "Restore purchases" is in the same menu.
-- Game Center: the trophy button on the home screen opens the leaderboards. Scores are sent after Endless runs and level runs.
-- Ads: Google AdMob. Rewarded ads are optional (bonus digs, "Keep playing", double bones). Interstitials appear between games, never in the first 3 games.
-- The iOS tracking prompt (and, in regions that require it, Google's consent form just before it) appears right after the short tutorial ends, not at first launch. To reach it quickly: during the first game tap the back arrow, then "Skip tutorial". "Privacy choices" in the menu reopens the consent form.
-- The privacy policy is linked in the menu.
-
-Thank you!
-```
+The notes live in `fastlane/metadata/review_information/notes.txt`, which `fastlane deliver` sends. Update that file for every version.
 
 - **Sign-in required:** No.
 - **Contact info:** your name, phone and email (only Apple sees these).

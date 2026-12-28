@@ -1,0 +1,255 @@
+Semana del {d}
+Mole Patch · Jardín difícil semanal
+10×10 en {t}
+Top {p}% esta semana
+Mole Patch · Parcela diaria
+{n}×{n} en {t}
+Racha de {n} días
+Top {p}% hoy
+Encontré todos los topos de la Parcela diaria de hoy de Mole Patch en {t} 🌱 ¿Puedes superarme?
+Prueba Mole Patch, un puzle de lógica acogedor: descubre dónde se esconden los topos en los bancales, sin adivinar 🌱 Hay una Parcela diaria nueva cada día.
+¡Introduce mi código {c} en Ajustes y los dos conseguimos el Topo nevado!
+Invita a un amigo
+Comparte tu resultado
+Invitación copiada. Pégasela a un amigo.
+Resultado copiado. Pégalo donde quieras para compartirlo.
+Aquí no se puede compartir
+¡Estás en el top {p}% de los jugadores!
+¡Estás en el top {p}% de los jugadores de esta semana!
+¡Estás en el top {p}% de los jugadores de hoy!
+Has superado más niveles que el {p}% de los jugadores
+Más rápido que el {p}% de los jugadores de esta semana
+Más rápido que el {p}% de los jugadores de hoy
+¡Tu Parcela diaria de {n}×{n} más rápida!
+¡Gracias por unirte con tu amigo! Los dos conseguís un Topo nevado muy abrigado. Cambia de aspecto cuando quieras en Ajustes.
+¡Un amigo se unió con tu código (ya van {n})! Los dos conseguís un Topo nevado muy abrigado. Cambia de aspecto cuando quieras en Ajustes.
+¡Un amigo se unió con tu código! Los dos conseguís un Topo nevado muy abrigado. Cambia de aspecto cuando quieras en Ajustes.
+¡Topo nevado desbloqueado!
+¡Qué calentito!
+El código debe tener 6 letras y números.
+¡Guardado! Supera el nivel 1 y el Topo nevado será tuyo (y de tu amigo).
+La Parcela diaria de hoy está lista 🌱
+Mantén tu racha de {n} días. Te espera un jardín nuevo.
+Te espera un jardín nuevo, el mismo para todos hoy.
+Jardín difícil
+Parcela diaria
+Nivel {n}
+Toca una casilla para marcarla como vacía. Toca dos veces para cavar en busca de un topo.
+Fila {r}, columna {c}, bancal {b}
+topo
+{u} (y {k} más) no tiene sitio para su topo. Una de tus X está mal.
+{u} no tiene sitio para su topo. Una de tus X está mal.
+‹ Inicio
+‹ Niveles
+un 50/50
+{n} 50/50
+GRATIS
+VÍDEO
+Se acabó el tiempo
+Los topos se escaparon por sus túneles antes de que los encontraras.
+El tachado automático marcó las casillas que no pueden tener topo. Puedes desactivarlo en Ajustes.
+¡Agujero vacío! Eso te costó un corazón.
+Sin corazones
+Tres errores. Los topos se ríen bajo tierra.
+¡Hay un topo ahí debajo! Esa X te costó un corazón, así que aquí lo tienes.
+Los {n} topos encontrados en {t}.
+Siguiente nivel
+Niveles
+Jugar otra vez
+¡Parcela diaria resuelta!
+¡Racha de {n} días!
+Vuelve mañana para un jardín nuevo.
+Compartir
+Recuérdamelo
+¡Jardín difícil superado!
+Ya llevas {n} jardines semanales resueltos.
+Cada lunes crece uno nuevo.
+Inicio
+Recordatorio activado ✓
+Las notificaciones de Mole Patch están desactivadas. Puedes activarlas en los Ajustes del iPhone.
+Reintentar
+Ver solución
+Aquí estaban los topos. Toca Reiniciar para volver a intentarlo.
+{n} de {m} corazones conservados
+Olfatear
+Ver pista
+Anuncio con recompensa largo
+Anuncio con recompensa
+Simulación de un anuncio en vídeo. Míralo hasta el final para olfatear un topo.
+Simulación de un anuncio en vídeo. Míralo hasta el final para conseguir tu pista.
+Recompensa conseguida
+Recompensa en {n} s
+Saltar, sin olfatear
+Saltar, sin pista
+Esta vez no hay olfateo. Mira el anuncio hasta el final para conseguirlo.
+Esta vez no hay pista. Mira el anuncio hasta el final para conseguirla.
+No hay anuncios ahora mismo, así que este olfateo es gratis.
+No hay anuncios ahora mismo, así que esta pista es gratis.
+Esta casilla comparte fila, columna, bancal o esquina con un topo que encontraste, así que está vacía.
+Estas casillas comparten fila, columna, bancal o esquina con un topo que encontraste, así que están vacías.
+Aquí se acaba la lógica. {u} tiene dos casillas libres y cualquiera completa el jardín. Es un 50/50 de verdad, así que elige una.
+No se encontró ningún paso. Prueba a Olfatear para descubrir un topo.
+La misma pista de antes:
+Pista gratis usada.
+Se borraron todas las X. Deshacer las recupera.
+Topo olfateado.
+El tachado automático marcó las casillas que no pueden tener topo (puedes desactivarlo en Ajustes).
+Toca Reiniciar otra vez para borrar el tablero y empezar de nuevo.
+{n} de {m} niveles superados
+Resuelto en {t}
+{n} días
+vuelve mañana
+uno nuevo cada día
+top {p}%
+nuevo mañana
+nuevo el lunes
+último día
+quedan {n} días
+superado con {n} corazones
+bloqueado
+{n} de {m} superados
+{n} de {m}
+de {a} a {b}
+Niveles {a}–{b}
+Sombrero nuevo: ¡{h}!
+Ponérselo
+Superaste todos los jardines de {w}. Tus topos ya pueden llevarlo.
+Por superar todos los jardines de {w}. Lo tienes en Ajustes > Sombreros.
+Has ganado {n} sombreros por jardines que ya superaste. Elige el que quieras en Ajustes > Sombreros.
+¡{n} sombreros nuevos!
+Sin sombrero
+Ninguno
+Bloqueado: supera todos los niveles de {w}
+Llevas: {h}
+{n} de {m} sombreros ganados
+{h}: supera todos los niveles de {w} ({a}–{b}).
+Esperando aprobación. Los anuncios desaparecerán en cuanto se apruebe.
+El App Store no pudo completar la compra. Inténtalo de nuevo.
+Comprobando tus compras…
+Restaurar funciona en la app del iPhone.
+Restaurado. Adiós a los anuncios.
+No se encontró ninguna compra de Quitar anuncios para este Apple ID.
+Anuncios quitados
+Quitar anuncios
+¡Gracias por apoyar Mole Patch! Sin anuncios, y las pistas extra y Olfatear son gratis.
+Sin anuncios entre niveles, y las pistas extra y Olfatear son gratis para siempre. Un solo pago.
+Código guardado. Supera el nivel 1 para conseguir tu Topo nevado.
+Borrar progreso
+Primero activa las notificaciones de Mole Patch en los Ajustes del iPhone.
+Toca otra vez para borrar todo el progreso
+Progreso borrado
+Fila {k}
+Columna {k}
+Bancal {k}
+{u} solo tiene una casilla libre, así que el topo está ahí. Tócala dos veces.
+{b} solo cabe en la fila {k}, así que el resto de esa fila está vacío.
+{b} solo cabe en la columna {k}, así que el resto de esa columna está vacío.
+{b} solo caben en las filas {k}, así que ningún otro bancal puede usar esas filas.
+{b} solo caben en las columnas {k}, así que ningún otro bancal puede usar esas columnas.
+{u} solo toca el bancal {b}, así que el resto de ese bancal está vacío.
+Las filas {k} solo tocan los bancales {b}, así que el resto de esos bancales está vacío.
+Las columnas {k} solo tocan los bancales {b}, así que el resto de esos bancales está vacío.
+Un topo aquí dejaría a {u} sin sitio, así que lleva una X.
+{u} necesitaría su topo en la fila {r}, columna {c}
+, luego 
+Imagina que aquí hubiera un topo: {via}, y eso deja a {u} sin sitio. Así que esta casilla lleva una X.
+¡Parcela despejada!
+¡Jardín arreglado!
+¡Todos los topos encontrados!
+¡Qué bien cavado!
+No se pudo conectar con el jardín. Lo volveremos a intentar la próxima vez que abras el juego.
+Ese código no coincide con nadie. ¿Revisas las letras?
+Ese es tu propio código. ¡Envíaselo a un amigo!
+Ya has usado el código de un amigo.
+Algo salió mal. Inténtalo más tarde.
+Brote
+Sombrero de paja
+Manzana
+Casco de minero
+Gorro de bellota
+Trébol de la suerte
+Gorro de dormir
+Corona de seto
+Corona del jardín
+Semilleros
+Jardines pequeños. Busca bancales y líneas con una sola casilla libre.
+Hileras del huerto
+Pregúntate dónde un topo dejaría a un bancal sin sitio.
+Huerto de frutales
+Dos bancales apretados en dos filas o columnas.
+Madrigueras profundas
+Apretones a tres bandas, donde los bancales se encierran entre sí.
+Raíces viejas
+Imagina que aquí hubiera un topo: sigue adónde obliga a ir a los demás y mira qué se queda sin sitio.
+Prado de la moneda
+La lógica se acaba a medio camino: dos casillas encajan, un 50/50 de verdad para el que tienes corazones. Los niveles 96–100 tienen dos.
+Jardín de luna
+Se acabaron las monedas al aire. Cada paso se puede razonar, pero hay más pasos.
+Seto enredado
+Los bancales se enroscan entre sí, y casi cada topo pide un apretón o un «¿y si?».
+Gran jardín
+Diez bancales, diez topos: los jardines más grandes y difíciles de todos.
+En cada bancal del jardín se esconde un topo. Descubre dónde, sin adivinar.
+Jugar
+Semanal:
+Elegir nivel
+Anuncio
+Una pregunta rápida 🌱
+¿En qué año naciste?
+Año
+Continuar
+Lo preguntamos una vez para que los anuncios del juego sean adecuados para ti. Tu respuesta se queda en este dispositivo.
+Ajustes
+Sonido
+Vibración
+Idioma
+Automático
+Temporizador
+Gana al reloj en cada nivel, o pierdes el nivel
+Recordatorio diario
+Un aviso cuando haya una Parcela diaria nueva
+Aspecto
+Clásico
+Jardinera de madera
+Topo nevado ❄️
+Un abrigado aspecto invernal para todos los topos
+Invita a un amigo. Cuando introduzca tu código y supere el nivel 1, los dos lo conseguís.
+Tu código
+Usar
+Sombreros
+Supera todos los niveles de un jardín para ganar su sombrero.
+Restaurar
+Tachado automático
+Al encontrar un topo se tachan su fila, su columna, su bancal y sus vecinos
+Letras en bancales
+Una letra en cada casilla, para jugar sin distinguir colores
+Cómo se juega
+Cada bancal de color, cada fila y cada columna esconde exactamente un topo, y los topos nunca se tocan, ni siquiera en diagonal.
+Toca una casilla para marcarla como vacía con una X. Arrastra por varias casillas para marcarlas. Toca dos veces para cavar en busca de un topo. Cuando encuentres uno, el tachado automático marca su fila, su columna, su bancal y sus vecinos (puedes desactivarlo en Ajustes). Cavar donde no hay topo, o poner una X sobre una casilla con topo, cuesta un corazón. Tres corazones por nivel.
+Tu primera pista de cada nivel es gratis. Las demás pistas muestran un anuncio corto; Olfatear muestra uno más largo y descubre un topo.
+La Parcela diaria es un jardín nuevo cada día, el mismo para todos: pequeño el lunes, grande el fin de semana. Resuélvela varios días seguidos para hacer una racha y comparte tu tiempo.
+El Jardín difícil semanal se abre tras el nivel 30: un gran jardín de 10×10 cada semana, más difícil que cualquier nivel y el mismo para todos. Cambia cada lunes.
+Teclado: flechas para moverte, Espacio marca, Intro cava.
+Valorar Mole Patch
+Quedan
+Tiempo
+Un topo en cada bancal
+Uno por fila y columna
+Los topos nunca se tocan
+Nuevo récord
+Ahora viene un anuncio. ¿Quitar anuncios?
+Deshacer
+Borrar
+Pista
+Olfatear
+
+Reiniciar
+Arrastra por varias casillas para marcarlas de una vez. En Ajustes tienes las instrucciones completas.
+Año en que naciste
+Cerrar
+Código de invitación de tu amigo
+¿Tienes el código de un amigo?
+Vidas
+Reglas
+Jardín
+X

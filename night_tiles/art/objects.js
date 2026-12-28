@@ -1,4 +1,4 @@
-/* Night Tiles charm drawings: plain shapes on a 100 x 100 square, inked by ink.js.
+/* Plum on the Roof: charm drawings: plain shapes on a 100 x 100 square, inked by ink.js.
    main and alt are filled with the label's two inks, line and thin are strokes, thick is a tube, hole is solid dark ink, bead is a row of beads. */
 (function () {
 const c = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, el = (x, y, a, b) => `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0Z`, r = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;

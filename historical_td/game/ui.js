@@ -77,7 +77,7 @@ function show(id) {
   screen = id; anims.length = 0;
   $('hud').hidden = id !== null; if (id) $('hud').hidden = true;
 }
-function modal(id, on) { $(id).hidden = !on; }
+function modal(id, on) { $(id).hidden = !on; if (on) { $('toast').hidden = true; clearTimeout(toast.h); } }
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => { S.play('tap'); b.closest('.modal').hidden = true; });
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, Math.max(1800, msg.length * 55)); }
 
@@ -253,6 +253,7 @@ function showMap(sheet) {
   $('m-stars').textContent = totalStars() + '/' + LEVELS.length * 3;
   const nextRank = Math.min(...Object.keys(COUNCIL).map(k => (save.council[k] || 0) < 3 ? (save.council[k] || 0) + 1 : 99));
   $('council-dot').hidden = councilFree() < nextRank;
+  $('b-weekly').classList.toggle('lockd', !standOpen());
   $('weekly-dot').hidden = !standOpen() || (save.weekly.wk === weekNow() && save.weekly.stars > 0);
   $('bands-dot').hidden = !WARBAND_ORDER.some(k => save.unlocked.includes(k) && save.cards[k].lv < CARD.max && save.cards[k].c >= CARD.need[save.cards[k].lv]);
   // hero medallion and the next-battle banner
@@ -284,7 +285,8 @@ function showMap(sheet) {
     const [x, y] = NODES[i]; const open = unlockedLevel(i); const st = save.stars[L.id] || 0;
     const next = open && !st;
     const shield = 'M-24,-30 H24 V-4 C24,14 10,24 0,30 C-10,24 -24,14 -24,-4 Z';
-    o.push(`<g class="node${open ? '' : ' locked'}" data-level="${i}" transform="translate(${x},${y})">`);
+    const opened = mapFresh && mapFresh.unlock === L.id && open;
+    o.push(`<g class="node${open ? '' : ' locked'}" data-level="${i}" transform="translate(${x},${y})">${opened ? '<g class="nodein">' : '<g>'}`);
     o.push('<circle r="58" fill="transparent"/>');
     if (next) o.push('<path d="M-34,-40 H34 V-6 C34,20 14,34 0,42 C-14,34 -34,20 -34,-6 Z" fill="none" stroke="#a32c22" stroke-width="3" stroke-dasharray="6 6"><animateTransform attributeName="transform" type="scale" values="1;1.08;1" dur="1.4s" repeatCount="indefinite"/></path>');
     o.push(`<path d="${shield}" fill="#2b1b14" transform="translate(0,5)"/>`);
@@ -297,16 +299,17 @@ function showMap(sheet) {
       o.push(`<path d="${shield}" fill="#a39985" stroke="#2b1b14" stroke-width="3.5" stroke-linejoin="round"/><path d="M-24,-10 H24 M-24,8 H22 M0,-30 V30" stroke="#2b1b14" stroke-width="1.4" opacity="0.35"/>`);
       o.push('<path d="M-7,-1 v-5 a7,7 0 0 1 14,0 v5" fill="none" stroke="#2b1b14" stroke-width="3.4"/><rect x="-10" y="-1" width="20" height="14" rx="2" fill="#5e5242" stroke="#2b1b14" stroke-width="3"/>');
     }
-    for (let k = 0; k < 3; k++) o.push(`<path d="${starPath(-26 + k * 26, 50, 12)}" fill="${k < st ? '#f2c84b' : '#e6d4a8'}" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/>`);
+    const fresh = mapFresh && mapFresh.id === L.id ? mapFresh : null;
+    for (let k = 0; k < 3; k++) { const pop = fresh && k >= fresh.from && k < fresh.to; o.push(`<path class="${pop ? 'mstar pop' : 'mstar'}" style="${pop ? `animation-delay:${0.35 + (k - fresh.from) * 0.22}s` : ''}" d="${starPath(-26 + k * 26, 50, 12)}" fill="${k < st ? '#f2c84b' : '#e6d4a8'}" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/>`); }
     if (save.iron[L.id]) o.push('<path d="M22,-34 l6,8 l6,-10 l6,10 l6,-8 v14 h-24 z" fill="#8c96a0" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/>');
     if (save.stand[L.id]) o.push(`<g transform="translate(-46,-24)"><path d="M0,0 V-18 l12,4 l-12,4" fill="#6d2f86" stroke="#2b1b14" stroke-width="2" stroke-linejoin="round"/><text x="0" y="16" text-anchor="middle" font-family="Alegreya SC, serif" font-weight="800" font-size="15" fill="#2b1b14" stroke="#f0dfb6" stroke-width="4" paint-order="stroke">${save.stand[L.id]}</text></g>`);
     o.push(`<text y="-44" text-anchor="middle" font-family="Alegreya SC, serif" font-weight="800" font-size="25" fill="#2b1b14" stroke="#f0dfb6" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${L.name}</text>`);
-    o.push('</g>');
+    o.push('</g></g>');
   });
   // sail between the sheets: south across the Ember Sea once the Ash Gate falls
   const firstSouth = LEVELS.findIndex(L => L.act === 3);
   if (firstSouth > 0) o.push(mapSheet === 1 ? sailRibbon(1165, 446, act3Open ? 'Sail south' : 'Act III', act3Open) : sailRibbon(1130, 150, 'Sail north', true));
-  const svg = $('mapsvg'); svg.innerHTML = o.join('');
+  const svg = $('mapsvg'); svg.innerHTML = o.join(''); mapFresh = null;
   const sail = svg.querySelector('.sail');
   if (sail) sail.addEventListener('click', () => {
     if (!act3Open) { S.play('leak'); toast('Take the Ash Gate to open the way south'); return; }
@@ -546,6 +549,7 @@ function showBands() {
 $('b-bands-back').addEventListener('click', () => { S.play('tap'); showMap(); });
 
 // ------------------------------------------------------------ battle
+let mapFresh = null; // stars just won and the battle just opened, animated once on the map
 let battle = null, mode = 'menu', speed = 1, paused = false, levelIdx = 0;
 const ui = {sel: null, pick: null, rally: false, powerAim: null, aimAt: null, rallyFlash: null, heroAim: false};
 const hudAnims = []; // portraits on the battle hud (hero button, foe card)
@@ -648,7 +652,7 @@ function ringTap(i, btn) {
     return;
   }
   // confirm
-  if (o.cost > battle.gold) { S.play('leak'); toast('Not enough gold'); return; }
+  if (o.cost > battle.gold) { S.play('leak'); toast(`Not enough gold: ${o.cost - battle.gold} more`); chipPop('h-gold', 'need ' + o.cost, 'bad'); return; }
   if (o.wb) { if (battle.build(ui.sel.plot, o.wb)) { closeRing(); if (hintStep === 'confirm' || hintStep === 'pick' || hintStep === 'build') hintStep = 'wave'; } }
   else if (o.id === 'up') { const tw = ui.sel.tower; if (battle.upgrade(tw.id)) openTowerRing(tw); }
   else if (o.id === 'sell') { battle.sell(ui.sel.tower.id); closeRing(); }
@@ -688,14 +692,14 @@ for (const b of document.querySelectorAll('.power[data-power]')) b.addEventListe
   if (mode !== 'battle' || paused) return; const k = b.dataset.power; closeRing();
   if (ui.powerAim === k) { cancelAim(); return; }
   if (battle.powers[k].cd > 0) { S.play('leak'); toast(POWERS[k].name + ' is recharging'); return; }
-  cancelAim(); ui.powerAim = k; b.classList.add('aim'); S.play('tap');
+  cancelAim(); ui.powerAim = k; b.classList.add('aim'); S.play('tap'); $('banner').hidden = true; $('foecard').hidden = true;
   toast(k === 'volley' ? 'Tap where the arrows should fall' : 'Tap the road to call the levy');
 });
 function heroButton() {
   if (mode !== 'battle' || paused || !battle.hero) return; closeRing();
   if (ui.heroAim) { cancelAim(); return; }
   const h = battle.hero; if (h.state === 'dead' || h.state === 'dying') { S.play('leak'); toast(HEROES[h.hero].name + ' is recovering'); return; }
-  cancelAim(); ui.heroAim = true; $('b-hero').classList.add('aim'); S.play('tap');
+  cancelAim(); ui.heroAim = true; $('b-hero').classList.add('aim'); S.play('tap'); $('banner').hidden = true;
   toast('Tap where ' + HEROES[h.hero].name.toLowerCase() + ' should go');
 }
 $('b-hero').addEventListener('click', heroButton);
@@ -767,13 +771,17 @@ function updateWaveButtons() {
   const show = battle && battle.canCallWave() && mode === 'battle';
   if (!show) { if (box.childElementCount) box.innerHTML = ''; return; }
   const bonus = battle.waveBonus();
-  const lab = battle.wave === 0 ? 'Start!' : 'Next wave' + (bonus ? ' +' + bonus : '');
+  const lab = battle.wave === 0 ? 'Start!' : 'Next wave' + (bonus ? ' · +' + bonus + ' gold' : '');
   const want = battle.paths.map((p, i) => {
     // first on-screen point of each road, nudged inside
     const q = p.pts.find(v => v[0] > 30 && v[0] < 1250 && v[1] > 30 && v[1] < 570) || p.pts[0];
     const [sx, sy] = view.toScreen(q[0], q[1]);
     let x = Math.max(50, Math.min(AW - 60, sx)), y = Math.max(70, Math.min(AH - 50, sy));
     if (x > AW - 170 && y < 120) y = 120; // keep clear of the speed and pause seals
+    // and of build spots: a tap meant for a spot must never call a wave early
+    const spots = battle.plots.map(q => view.toScreen(q.x, q.y));
+    const clear = (cx, cy) => spots.every(([px, py]) => Math.abs(px - cx) > 44 || Math.abs(py - 10 - cy) > 58);
+    if (!clear(x, y)) { const c = [[0, 60], [0, -60], [-70, 0], [0, 110], [0, -110], [-70, 60], [-70, -60]].map(([dx, dy]) => [x + dx, y + dy]).find(([cx, cy]) => cx > 40 && cx < AW - 40 && cy > 70 && cy < AH - 50 && !(cx > AW - 170 && cy < 120) && clear(cx, cy)); if (c) [x, y] = c; }
     return [x, y, i];
   });
   // only roads that this next wave uses (all of them for the start)
@@ -781,7 +789,7 @@ function updateWaveButtons() {
   const used = new Set(groups.map(g => Math.min(g[4], battle.paths.length - 1)));
   const key = lab + want.filter(w => used.has(w[2])).map(w => w.join(',')).join('|');
   if (box.dataset.key === key) return; box.dataset.key = key;
-  box.innerHTML = want.filter(w => used.has(w[2])).map(([x, y]) => `<button class="wavebtn" style="left:${x}px;top:${y}px" aria-label="${lab}"><span class="disc"><svg viewBox="0 0 32 32"><path d="M6 20 C6 12 12 8 22 8 L26 5 L26 23 L22 20 Z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 20 L10 27 L14 27 L13 20" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span class="lab">${lab}</span></button>`).join('');
+  box.innerHTML = want.filter(w => used.has(w[2])).map(([x, y]) => `<button class="wavebtn" style="left:${x}px;top:${y}px" aria-label="${lab}"><span class="disc"><svg viewBox="0 0 32 32"><path d="M6 20 C6 12 12 8 22 8 L26 5 L26 23 L22 20 Z" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 20 L10 27 L14 27 L13 20" fill="#f2c84b" stroke="#2b1b14" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span class="lab">${lab.replace(' · ', '<br>')}</span></button>`).join('');
   for (const b of box.querySelectorAll('.wavebtn')) b.addEventListener('click', () => { if (paused) return; if (battle.callWave()) { box.dataset.key = ''; haptic('heavy'); if (hintStep === 'wave') { hintStep = 'later'; setHint(null); } } });
 }
 
@@ -792,11 +800,20 @@ function setHint(text, wx, wy) {
   h.textContent = text; h.hidden = false;
   const [x, y] = view.toScreen(wx, wy); h.style.left = Math.max(8, Math.min(AW - 300, x - 110)) + 'px'; h.style.top = Math.max(60, Math.min(AH - 60, y)) + 'px';
 }
+// tutorial hint for the open ring, in screen space
+function ringHint(text) {
+  const h = $('hint'), r = $('ring'); h.textContent = text; h.hidden = false;
+  // beside the ring (the warband tip already takes the space above or below it)
+  const x = parseFloat(r.style.left), y = parseFloat(r.style.top), hw = h.offsetWidth || 200, hh = h.offsetHeight || 40;
+  h.style.left = (x - 100 - hw > 8 ? x - 100 - hw : Math.min(AW - hw - 8, x + 100)) + 'px';
+  h.style.top = Math.max(60, Math.min(AH - hh - 8, y - hh / 2)) + 'px';
+}
 function updateHints(dt) {
   if (!hintStep || !battle) return;
+  if (!$('banner').hidden) { $('hint').hidden = true; return; } // one message at a time: the ribbon first
   if (hintStep === 'build') { const p = battle.plots.find(q => !q.tower); if (p) setHint('Tap a build spot', p.x, p.y + 26); else setHint(null); }
-  else if (hintStep === 'pick') setHint('Pick a warband', ui.sel ? ui.sel.x : 600, (ui.sel ? ui.sel.y : 300) + 60);
-  else if (hintStep === 'confirm') setHint('Tap it again to build', ui.sel ? ui.sel.x : 600, (ui.sel ? ui.sel.y : 300) + 60);
+  else if (hintStep === 'pick') ringHint('Pick a warband');
+  else if (hintStep === 'confirm') ringHint('Tap it again to build'); // never over the ring's options
   else if (hintStep === 'wave') { if (!$('ring').hidden) { setHint(null); return; } const q = battle.paths[0].pts.find(v => v[0] < 1250); setHint('Build more, then tap the horn', q[0] - 160, q[1] + 50); }
   else if (hintStep === 'later') { hintT += dt; if (hintT > 6 && battle.towers.length) { const t = battle.towers[0]; setHint('Tap a barracks to upgrade it or move its flag', t.x, t.y + 30); } if (hintT > 13) { setHint(null); hintStep = null; save.hints.tutorial = 1; persist(); } }
 }
@@ -824,7 +841,7 @@ function updateCoach(dt) {
     if (coachT > 9 || save.hints[coachK] || !C.when()) { coachK = null; coachCool = 14; el.hidden = true; for (const b of document.querySelectorAll('.power.coach')) b.classList.remove('coach'); }
     return;
   }
-  if ((coachCool -= dt) > 0) return;
+  if ((coachCool -= dt) > 0 || !$('banner').hidden) return;
   const seen = battle.coachN || (battle.coachN = {});
   const C = COACH.find(c => !save.hints[c.k] && (seen[c.k] || 0) < 2 && (c.k !== 'skill' || battle.heroSk) && (c.k !== 'hero' || battle.hero) && c.btn() && !c.btn().hidden && c.when());
   if (!C) return;
@@ -836,10 +853,19 @@ function updateCoach(dt) {
 }
 
 // hud
-let lastHud = '';
+let lastHud = '', hudLives = null, hudGold = null;
+// A number that floats off a HUD chip: lost lives in red, big gold gains in gold, so neither goes unnoticed.
+function chipPop(id, text, cls) {
+  const chip = $(id).parentElement; chip.classList.remove('flash-' + cls); void chip.offsetWidth; chip.classList.add('flash-' + cls);
+  const p = document.createElement('span'); p.className = 'chippop ' + cls; p.textContent = text; chip.appendChild(p); setTimeout(() => p.remove(), 1100);
+}
 function updateHud(force) {
   if (!battle) return;
   const s = battle.lives + '|' + battle.gold + '|' + battle.wave;
+  if (force) { hudLives = battle.lives; hudGold = battle.gold; }
+  if (!force && hudLives !== null && battle.lives < hudLives) chipPop('h-lives', '−' + (hudLives - battle.lives), 'bad');
+  if (!force && hudGold !== null && battle.gold - hudGold >= 10) chipPop('h-gold', '+' + (battle.gold - hudGold), 'good');
+  hudLives = battle.lives; hudGold = battle.gold;
   if (force || s !== lastHud) { lastHud = s; $('h-lives').textContent = battle.lives; $('h-gold').textContent = battle.gold; $('h-wave').textContent = 'Wave ' + battle.wave + (battle.endless ? '' : '/' + battle.waves); refreshRingAfford(); }
   const h = battle.hero;
   if (h) {
@@ -879,7 +905,7 @@ function handleEvents() {
       case 'boulder': S.play('slam'); view.shake = Math.max(view.shake, 3); break;
       case 'summon': S.play('summon'); break;
       case 'newfoe': if (!save.seen.includes(ev.type)) { save.seen.push(ev.type); persist(); showFoeCard(ev.type); } break;
-      case 'win': if (ev.k === 'win') victoryMoment(); setTimeout(() => endBattle('win'), 2000); break;
+      case 'win': hintStep = null; setHint(null); if (ev.k === 'win') victoryMoment(); setTimeout(() => endBattle('win'), 2000); break;
       case 'lose': setTimeout(() => endBattle('lose'), 1200); break;
     }
   }
@@ -1055,6 +1081,7 @@ function endBattle(kind) {
     S.play('win'); haptic('success');
     const prev = save.stars[L.id] || 0, st = battle.stars; const first = !prev;
     save.stars[L.id] = Math.max(prev, st);
+    if (st > prev) mapFresh = {id: L.id, from: prev, to: st, unlock: first ? L.id + 1 : 0}; // played on the map next time it opens
     const ironFirst = battle.iron && !save.iron[L.id];
     if (battle.iron) save.iron[L.id] = 1;
     $('r-title').textContent = battle.iron ? 'Iron victory!' : 'Victory!';
@@ -1071,14 +1098,14 @@ function endBattle(kind) {
     const finish = () => {
       btns.innerHTML = `<button id="r-again">Replay</button><button class="big" id="r-next">${levelIdx + 1 < LEVELS.length ? 'Next level' : 'Map'}</button>`;
       $('r-again').onclick = () => { const i = levelIdx; leaveResult(() => startBattle(i)); };
-      $('r-next').onclick = () => { const i = levelIdx; leaveResult(() => { showMap(); if (i + 1 < LEVELS.length) openMuster(i + 1); }); };
+      $('r-next').onclick = () => { const i = levelIdx; leaveResult(() => { const fresh = !!mapFresh; showMap(); if (i + 1 < LEVELS.length) { if (fresh) setTimeout(() => { if (mode === 'menu' && $('m-muster').hidden && !$('s-map').hidden) openMuster(i + 1); }, 1500); else openMuster(i + 1); } }); }; // let the new stars land on the map first
     };
     ch.addEventListener('click', () => {
       S.play('chest'); haptic('success');
       const res = rollDraws(save.pendingChest || nDraws); save.pendingChest = 0; persist(); track('chest', {draws: res.map(r => r.k).join(',')});
       ch.parentElement.outerHTML = showDraws(res);
       // rewarded: a second, smaller chest
-      btns.innerHTML = `<button class="big" id="r-bonus">${noAds() ? 'Open bonus chest' : '<span class="adtag">▶ Ad: </span>Bonus chest'}</button><button id="r-skip">No thanks</button>`;
+      btns.innerHTML = `<button class="big" id="r-bonus">${noAds() ? 'Open bonus chest' : '<span class="adtag">▶ Ad: </span>Bonus chest'}</button><button id="r-skip">Continue</button>`;
       $('r-skip').onclick = finish;
       $('r-bonus').onclick = () => rewarded('bonus_chest').then(ok => {
         if (!ok) { toast('No reward this time'); finish(); return; }
@@ -1122,7 +1149,12 @@ function endBattle(kind) {
     $('r-stars').innerHTML = '';
     const canRevive = !battle.revived && !battle.iron && !battle.weekly;
     if (battle.weekly) $('r-sub').textContent = `You held ${Math.max(0, battle.wave - 1)} of ${battle.waves} waves. Orders allow no rally, but you can try as often as you like this week.`;
-    btns.innerHTML = (canRevive ? `<button class="big" id="r-revive">${noAds() ? '' : '<span class="adtag">▶ Ad: </span>'}Rally! +5 lives</button>` : '') + '<button id="r-map">Map</button><button id="r-retry">Try again</button>';
+    // a second loss on the same battle offers Casual right here, rather than only in the tip
+    const plain = !battle.iron && !battle.weekly && !battle.endless;
+    if (plain) { save.losses = save.losses || {}; save.losses[L.id] = (save.losses[L.id] || 0) + 1; }
+    const offerCasual = plain && save.diff !== 'casual' && save.losses[L.id] >= 2;
+    btns.innerHTML = (canRevive ? `<button class="big" id="r-revive">${noAds() ? '' : '<span class="adtag">▶ Ad: </span>'}Rally! +5 lives</button>` : '') + '<button id="r-map">Map</button><button id="r-retry">Try again</button>' + (offerCasual ? '<button id="r-casual">On Casual</button>' : '');
+    if (offerCasual) $('r-casual').onclick = () => { const i = levelIdx; save.diff = 'casual'; persist(); toast('Casual: foes have less health. Change it any time before a battle'); leaveResult(() => startBattle(i)); };
     if (canRevive) $('r-revive').onclick = () => rewarded('revive').then(ok => {
       if (!ok) { toast('No reward this time'); return; }
       reviveBattle();

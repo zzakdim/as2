@@ -79,7 +79,7 @@ test('a run saved by an older version is brought up to date', () => {
 });
 test('a stall opens after levels 2 and 6, sells, and lets cards go', () => {
   const s = fight(), open = []; for (let l = 1; l < 9; l++) { while (s.run.phase === 'pick') R.choose(s, 0); if (s.run.phase === 'stall') open.push(l); R.leave(s); if (l < 9) { R.ready(s); beat(s); } } assert.deepEqual(open, [3, 7]);
-  const q = fight(); beat(q); settle(q); R.ready(q); beat(q); while (q.run.phase === 'pick') R.choose(q, 0); assert.equal(q.run.phase, 'stall'); assert.equal(q.run.cash, 6); assert.ok(!R.ready(q));
+  const q = fight(); beat(q); settle(q); R.ready(q); beat(q); while (q.run.phase === 'pick') R.choose(q, 0); assert.equal(q.run.phase, 'stall'); assert.equal(q.run.cash, 12, 'two wins, neither with a charm bought'); assert.ok(!R.ready(q));
   q.run.cash = 50; const i = q.run.stock.findIndex(c => c.kind === 'unit' && !q.run.hand.includes(c.id)), n = q.run.hand.length, id = q.run.stock[i].id; assert.ok(R.buy(q, i)); assert.ok(!R.buy(q, i)); assert.equal(q.run.hand.length, n + 1); assert.equal(q.run.cash, 46);
   assert.equal(R.cutCost(q), 2); assert.ok(R.cut(q, id)); assert.equal(R.cutCost(q), 4); assert.ok(!q.run.hand.includes(id) && !q.sides[0].hand.includes(id)); while (R.cut(q, q.run.hand[0])); assert.equal(q.run.hand.length, 2);
   assert.ok(R.leave(q)); assert.equal(q.run.phase, 'vs'); q.run.cash = 0; assert.ok(!R.canBuy(q, 0));
@@ -125,7 +125,7 @@ test('a bottle survives being sent as text, and nonsense does not', () => {
   const b = { name: 'salty_crab', levels: 12, beach: 'gull', captain: 'mo', hand: ['nipper', 'fiddler', 'turtle'], ranks: { nipper: 3, fiddler: 2, turtle: 1 }, mods: { shells: 2, ice: 1, tight: 1 } }, code = Run.pack(b);
   assert.deepEqual(Run.unpack(`Open this!\n${code} have fun`), b); assert.equal(Run.unpack(code.replace('~12~', '~99~')), null); assert.equal(Run.unpack('hello'), null); assert.ok(code.length < 80);
   assert.equal(Run.bottle({ ...b, name: 'visit my site' }).name, 'someone'); assert.deepEqual(Run.bottle({ ...b, mods: { shells: 99, nope: 1 }, ranks: { nipper: 50 } }).mods, {}); assert.equal(Run.bottle({ ...b, hand: ['cat'] }), null);
-  assert.deepEqual([...Run.UNIT_KEYS].sort(), Object.keys(S.UNITS).filter(k => k !== 'breakwater' && k !== 'bare').sort()); assert.deepEqual([...Run.CHARM_KEYS].sort(), Object.keys(Run.CHARMS).sort());
+  assert.deepEqual([...Run.UNIT_KEYS].sort(), Object.keys(S.UNITS).filter(k => k !== 'breakwater' && k !== 'bare' && !S.UNITS[k].boss).sort()); assert.deepEqual([...Run.CHARM_KEYS].sort(), Object.keys(Run.CHARMS).sort());
   const rare = { ...b, mods: Object.fromEntries(Run.CHARM_KEYS.slice(-9).map(k => [k, 1])) }; assert.deepEqual(Run.unpack(Run.pack(rare)), Run.bottle(rare));
   const d = { rng: 3 }; for (let i = 0; i < 500; i++) { const n = Run.handle(() => S.rnd(d)); assert.equal(Run.bottle({ ...b, name: n }).name, n); }
 });
@@ -245,4 +245,17 @@ test('the first run is a guided one: one pick, then a breakwater, then charms mi
 });
 test('every opponent and every twist says in plain words what to expect', () => {
   for (let i = 1; i < 60; i++) { const f = R.opponent(R.create(i), 1 + i % 12); assert.ok(R.tipOf(f), f.style); } for (const t of S.TWISTS) assert.ok(t.text, t.id); assert.equal(R.tipOf({ style: 'Castle in a bottle' }), '');
+});
+test('a boss comes down to the sand once its castle is half gone, and stays down when beaten', () => {
+  for (const kind of ['mudge', 'brack', 'gale']) {
+    const s = fight(); s.boss = { kind, wait: 99, tell: 0, last: 0, at: [] }; secs(s, 0.2); assert.ok(!s.boss.out); s.sides[1].hp = s.sides[1].max * 0.49; secs(s, 0.2);
+    const b = s.units.filter(u => u.type === 'b' + kind); assert.equal(b.length, 1, kind); assert.equal(b[0].side, 1); b[0].hp = 0; secs(s, 0.5); assert.equal(s.units.filter(u => u.type === 'b' + kind).length, 0); assert.ok(s.boss.out);
+  }
+});
+test('winning without the mid-fight charm pays sand dollars, and mending is no prize for a whole castle', () => {
+  const go = buy => { const s = fight(); if (buy) { s.sides[0].shells = 500; assert.ok(R.chest(s)); R.choose(s, 0); } const c = s.run.cash; beat(s); return s.run.cash - c; }; assert.equal(go(false), go(true) + R.PAY.thrift);
+  for (let i = 1; i < 60; i++) { const s = R.create(i); assert.notEqual(R.opponent(s, 5, { style: '' }).prize, 'mend'); }
+});
+test('a raised Nipper costs a little more to send, other ranks do not', () => {
+  const s = fight(), r = s.run.ranks[0]; r.nipper = 1; r.squirt = 3; const c = S.cost(s, 'nipper', 0), q = S.cost(s, 'squirt', 0); r.nipper = 3; r.squirt = 1; assert.equal(c, 20); assert.equal(S.cost(s, 'nipper', 0), 28); assert.equal(S.cost(s, 'squirt', 0), q);
 });

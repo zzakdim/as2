@@ -120,7 +120,7 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 #stD>button{position:relative;display:grid;place-items:center;height:56px;padding-bottom:9px;background:#fff;border:2px solid var(--shade);overflow:hidden}#stD>button.on{background:var(--gold);border-color:var(--ink)}#stD{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
 .pick small.join{background:#b23245}.charms .fuse{grid-template-columns:auto 1fr;background:#ffd6cc;border-color:#b23245}.charms .fuse .art{display:flex}.charms.short .fuse{grid-column:1/3}
 #next{position:absolute;left:8px;bottom:64px;z-index:1;display:flex;align-items:center;gap:5px;height:30px;padding:0 7px;background:var(--ink);color:#fff;pointer-events:none}[data-mode=title] #next{display:none}
-#wallB.none{opacity:.35;cursor:default}#pailB.two::after{content:'2';position:absolute;right:3px;bottom:1px;font-size:19px;line-height:1;background:var(--ink);color:#fff;padding:1px 4px;z-index:2}
+#wallB.none{opacity:.35;cursor:default}#pailB.twice::after{content:'x2';position:absolute;right:2px;top:2px;font-size:19px;line-height:1;background:var(--ink);color:#fff;padding:1px 4px;z-index:2}
 @media(max-height:640px){#stall .ware{min-height:44px;padding-top:2px;padding-bottom:2px}#stall h2{font-size:24px}#stD>button{height:46px}#stC{gap:6px}#stD{grid-template-columns:repeat(auto-fit,minmax(34px,1fr));gap:4px}#stD canvas{max-width:32px;object-fit:contain}#stall .ware .art canvas{max-height:36px;object-fit:contain}#stall .panel{gap:6px}#stall .ware span{line-height:.95}}
 /* Castles in bottles */
 #bot{display:grid;gap:9px;padding:9px;background:var(--cream);border:2px solid var(--ink)}#runM #bot p{background:none;color:var(--ink);padding:0;text-align:center}#botF{display:grid;grid-template-columns:1fr 84px;gap:9px}#botI{min-height:44px;padding:0 9px;font:inherit;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;user-select:text;-webkit-user-select:text}pre{overflow-wrap:anywhere}
@@ -137,3 +137,23 @@ h2{margin:0;font-size:29px;line-height:1.1;text-align:center}.panel p{margin:0;t
 #ovU .news{margin:0 0 9px;padding:7px 9px;background:var(--gold);border:2px solid var(--ink)}
 #runGo{position:sticky;bottom:0;z-index:2}
 #arrow.small{translate:-50% -20px}#arrow.small svg{width:33px;height:30px;display:block}.card.aimed{outline:3px solid #fff}
+
+/* Motion. Everything here is short, and off for people who ask for less of it. */
+.top .hp,.side .hp{position:relative}.side .hp i{position:relative}.hp u{position:absolute;inset:0 auto 0 0;background:#fff;transition:width .5s .3s}.foe .hp u{inset:0 0 0 auto}
+#banner{position:absolute;z-index:6;left:0;right:0;top:26%;padding:9px 16px 11px;display:grid;justify-items:center;text-align:center;color:#fff;background:var(--ink);border-block:4px solid var(--gold);pointer-events:none;animation:ribbon .3s ease-out}
+#banner b{font-size:38px;line-height:1}#banner span{font-size:21px;color:#ffe6a3;max-width:320px}#banner.boss{border-color:var(--coral)}#banner.won{background:#1d5c4f}#banner.join{background:#8f2a40}
+@keyframes ribbon{from{clip-path:inset(0 50%);transform:scaleY(.4)}60%{transform:scaleY(1.1)}to{clip-path:inset(0)}}
+.veil:not(#title)>.panel{animation:panel .2s ease-out}@keyframes panel{from{transform:translateY(22px) scale(.95);opacity:0}}
+.sheet{animation:sheet .18s ease-out}@keyframes sheet{from{transform:translateY(26px);opacity:0}}
+.pick,.ware,.foeCard>*{animation:deal .24s ease-out backwards}@keyframes deal{from{transform:translateX(26px);opacity:0}}
+.pick:nth-child(2),.ware:nth-child(2),.foeCard>:nth-child(2){animation-delay:.06s}.pick:nth-child(3),.ware:nth-child(3){animation-delay:.12s}.ware:nth-child(n+4){animation-delay:.17s}
+.card.up,#wallB.up{animation:up .26s ease-out}@keyframes up{40%{transform:translateY(-6px)}}
+#purse.bump{animation:bump .2s}@keyframes bump{40%{background:#ffe6a3;transform:scale(1.07)}}
+.card{-webkit-touch-callout:none}
+#stage.low::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 5px #ee5f55,inset 0 -34px 40px -14px #ee5f5599;animation:low 1s steps(3) infinite alternate}@keyframes low{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#banner,.veil>.panel,.sheet,.pick,.ware,.foeCard>*,.card.up,#wallB.up,#purse.bump,#stage.low::after{animation:none!important}}
+#vsGo{position:sticky;bottom:0;z-index:1}
+
+.calm *{pointer-events:none}
+.charms.short>.open{grid-column:1/3}.charms.short>.open span{display:block}.charms.short>div{cursor:pointer}
+#stB{position:sticky;bottom:0;z-index:1;background:var(--cream);padding-top:4px}#stD.many{grid-template-columns:repeat(auto-fit,minmax(34px,1fr));gap:4px}#stD.many canvas{max-width:34px;object-fit:contain}

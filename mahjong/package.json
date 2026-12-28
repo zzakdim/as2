@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node proto/engine.test.js && node proto/room.test.js && node proto/meta.test.js && node server/hub.test.js && node proto/i18n.test.js",
     "test:ui": "node proto/ui.test.js && node proto/intro.test.js",
+    "test:online": "node proto/online.test.js && node proto/friends4.test.js",
     "sim": "node proto/sim.js 150",
     "server": "cd server && npx wrangler dev",
     "build": "node scripts/build-www.mjs",

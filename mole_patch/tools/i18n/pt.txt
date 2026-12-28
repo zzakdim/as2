@@ -1,0 +1,255 @@
+Semana de {d}
+Mole Patch · Jardim difícil semanal
+10×10 em {t}
+Top {p}% nesta semana
+Mole Patch · Canteiro do dia
+{n}×{n} em {t}
+Sequência de {n} dias
+Top {p}% hoje
+Encontrei todas as toupeiras do Canteiro do dia de hoje no Mole Patch em {t} 🌱 Consegue me vencer?
+Experimente o Mole Patch, um quebra-cabeça de lógica aconchegante: descubra onde as toupeiras se escondem nos canteiros, sem chutar 🌱 Tem um Canteiro do dia novo todo dia.
+Digite meu código {c} em Ajustes e nós dois ganhamos a Toupeira de neve!
+Convide um amigo
+Compartilhe seu resultado
+Convite copiado. Cole para um amigo.
+Resultado copiado. Cole onde quiser para compartilhar.
+Não dá para compartilhar aqui
+Você está no top {p}% dos jogadores!
+Você está no top {p}% dos jogadores desta semana!
+Você está no top {p}% dos jogadores de hoje!
+Você passou mais níveis que {p}% dos jogadores
+Mais rápido que {p}% dos jogadores desta semana
+Mais rápido que {p}% dos jogadores de hoje
+Seu Canteiro do dia {n}×{n} mais rápido!
+Obrigado por entrar com seu amigo! Vocês dois ganham uma Toupeira de neve bem quentinha. Troque o visual quando quiser em Ajustes.
+Um amigo entrou com seu código (já são {n})! Vocês dois ganham uma Toupeira de neve bem quentinha. Troque o visual quando quiser em Ajustes.
+Um amigo entrou com seu código! Vocês dois ganham uma Toupeira de neve bem quentinha. Troque o visual quando quiser em Ajustes.
+Toupeira de neve desbloqueada!
+Que quentinha!
+O código deve ter 6 letras e números.
+Salvo! Passe o nível 1 e a Toupeira de neve é sua (e do seu amigo).
+O Canteiro do dia de hoje está pronto 🌱
+Mantenha sua sequência de {n} dias. Um jardim novo está esperando.
+Um jardim novo está esperando, o mesmo para todos hoje.
+Jardim difícil
+Canteiro do dia
+Nível {n}
+Toque numa casa para marcá-la como vazia. Toque duas vezes para cavar atrás de uma toupeira.
+Linha {r}, coluna {c}, canteiro {b}
+toupeira
+{u} (e mais {k}) ficou sem espaço para a toupeira. Um dos seus X está errado.
+{u} ficou sem espaço para a toupeira. Um dos seus X está errado.
+‹ Início
+‹ Níveis
+um 50/50
+{n} 50/50
+GRÁTIS
+VÍDEO
+Acabou o tempo
+As toupeiras fugiram pelos túneis antes de você achar todas.
+O X automático marcou as casas que não podem ter toupeira. Você pode desligar isso em Ajustes.
+Buraco vazio! Isso custou um coração.
+Sem corações
+Três erros. As toupeiras estão rindo debaixo da terra.
+Tem uma toupeira aí embaixo! Esse X custou um coração, então aqui está ela.
+Todas as {n} toupeiras achadas em {t}.
+Próximo nível
+Níveis
+Jogar de novo
+Canteiro do dia resolvido!
+Sequência de {n} dias!
+Volte amanhã para um jardim novo.
+Compartilhar
+Me lembre
+Jardim difícil concluído!
+Já são {n} jardins semanais resolvidos.
+Um novo cresce toda segunda-feira.
+Início
+Lembrete ativado ✓
+As notificações do Mole Patch estão desligadas. Você pode ativá-las nos Ajustes do iPhone.
+Tentar de novo
+Ver resposta
+Aqui estavam as toupeiras. Toque em Recomeçar para tentar de novo.
+{n} de {m} corações mantidos
+Farejar
+Ver dica
+Anúncio premiado longo
+Anúncio premiado
+Simulação de um anúncio em vídeo. Assista até o fim para farejar uma toupeira.
+Simulação de um anúncio em vídeo. Assista até o fim para ganhar sua dica.
+Prêmio ganho
+Prêmio em {n} s
+Pular, sem farejar
+Pular, sem dica
+Sem farejada desta vez. Assista ao anúncio até o fim para ganhar uma.
+Sem dica desta vez. Assista ao anúncio até o fim para ganhar uma.
+Nenhum anúncio disponível agora, então esta farejada é grátis.
+Nenhum anúncio disponível agora, então esta dica é grátis.
+Esta casa divide linha, coluna, canteiro ou canto com uma toupeira que você achou, então está vazia.
+Estas casas dividem linha, coluna, canteiro ou canto com uma toupeira que você achou, então estão vazias.
+A lógica acaba aqui. {u} tem duas casas livres e qualquer uma completa o jardim. É um 50/50 de verdade, então escolha uma.
+Nenhum passo encontrado. Tente Farejar para revelar uma toupeira.
+A mesma dica de antes:
+Dica grátis usada.
+Todos os X apagados. Desfazer traz de volta.
+Toupeira farejada.
+O X automático marcou as casas que não podem ter toupeira (dá para desligar em Ajustes).
+Toque em Recomeçar de novo para limpar o tabuleiro e começar outra vez.
+{n} de {m} níveis concluídos
+Resolvido em {t}
+{n} dias
+volte amanhã
+um novo todo dia
+top {p}%
+novo amanhã
+novo na segunda
+último dia
+faltam {n} dias
+concluído com {n} corações
+bloqueado
+{n} de {m} concluídos
+{n} de {m}
+de {a} a {b}
+Níveis {a}–{b}
+Chapéu novo: {h}!
+Usar
+Você concluiu todos os jardins de {w}. Suas toupeiras já podem usá-lo.
+Por concluir todos os jardins de {w}. Ele está em Ajustes > Chapéus.
+Você ganhou {n} chapéus por jardins que já concluiu. Escolha qualquer um em Ajustes > Chapéus.
+{n} chapéus novos!
+Sem chapéu
+Nenhum
+Bloqueado: conclua todos os níveis de {w}
+Usando: {h}
+{n} de {m} chapéus ganhos
+{h}: conclua todos os níveis de {w} ({a}–{b}).
+Aguardando aprovação. Os anúncios somem assim que for aprovado.
+A App Store não conseguiu concluir a compra. Tente de novo.
+Verificando suas compras…
+Restaurar funciona no app do iPhone.
+Restaurado. Os anúncios sumiram.
+Nenhuma compra de Remover anúncios encontrada para este Apple ID.
+Anúncios removidos
+Remover anúncios
+Obrigado por apoiar o Mole Patch! Sem anúncios, e dicas extras e Farejar são grátis.
+Sem anúncios entre níveis, e dicas extras e Farejar grátis para sempre. Um só pagamento.
+Código salvo. Passe o nível 1 para ganhar sua Toupeira de neve.
+Apagar progresso
+Primeiro ative as notificações do Mole Patch nos Ajustes do iPhone.
+Toque de novo para apagar todo o progresso
+Progresso apagado
+Linha {k}
+Coluna {k}
+Canteiro {k}
+{u} só tem uma casa livre, então a toupeira está ali. Toque duas vezes nela.
+{b} só cabe na linha {k}, então o resto dessa linha está vazio.
+{b} só cabe na coluna {k}, então o resto dessa coluna está vazio.
+{b} só cabem nas linhas {k}, então nenhum outro canteiro pode usar essas linhas.
+{b} só cabem nas colunas {k}, então nenhum outro canteiro pode usar essas colunas.
+{u} só toca o canteiro {b}, então o resto desse canteiro está vazio.
+As linhas {k} só tocam os canteiros {b}, então o resto desses canteiros está vazio.
+As colunas {k} só tocam os canteiros {b}, então o resto desses canteiros está vazio.
+Uma toupeira aqui deixaria {u} sem lugar, então esta casa leva um X.
+{u} precisaria da toupeira na linha {r}, coluna {c}
+, depois 
+Suponha que houvesse uma toupeira aqui: {via}, e isso deixa {u} sem lugar. Então esta casa leva um X.
+Canteiro limpo!
+Jardim arrumado!
+Todas as toupeiras achadas!
+Que bela escavação!
+Não deu para alcançar o jardim. Vamos tentar de novo na próxima vez que você abrir o jogo.
+Esse código não é de ninguém. Confere as letras?
+Esse é o seu próprio código. Mande para um amigo!
+Você já usou o código de um amigo.
+Algo deu errado. Tente mais tarde.
+Broto
+Chapéu de palha
+Maçã
+Capacete de mineiro
+Gorro de bolota
+Trevo da sorte
+Touca de dormir
+Coroa de cerca-viva
+Coroa do jardim
+Mudinhas
+Jardins pequenos. Procure canteiros e linhas com uma casa livre só.
+Fileiras da horta
+Pergunte onde uma toupeira deixaria um canteiro sem lugar.
+Pomar
+Dois canteiros apertados em duas linhas ou colunas.
+Tocas profundas
+Apertos triplos, onde os canteiros se prendem uns aos outros.
+Raízes antigas
+Suponha que houvesse uma toupeira aqui: siga para onde ela empurra as outras e veja o que fica sem espaço.
+Campo da moeda
+A lógica acaba no meio: duas casas servem, um 50/50 de verdade que seus corações aguentam. Os níveis 96–100 têm dois.
+Jardim ao luar
+Sem mais cara ou coroa. Todo passo pode ser deduzido, mas são mais passos.
+Cerca-viva enrolada
+Os canteiros se enroscam, e quase toda toupeira pede um aperto ou um "e se".
+Grande jardim
+Dez canteiros, dez toupeiras: os jardins maiores e mais difíceis de todos.
+Uma toupeira se esconde em cada canteiro. Descubra onde, sem chutar.
+Jogar
+Semanal:
+Escolher nível
+Anúncio
+Uma perguntinha 🌱
+Em que ano você nasceu?
+Ano
+Continuar
+Perguntamos uma vez, para que os anúncios do jogo combinem com você. Sua resposta fica neste aparelho.
+Ajustes
+Som
+Vibração
+Idioma
+Automático
+Cronômetro
+Vença o relógio em cada nível, ou perde o nível
+Lembrete diário
+Um aviso quando um Canteiro do dia novo estiver pronto
+Visual
+Clássico
+Floreira de madeira
+Toupeira de neve ❄️
+Um visual de inverno quentinho para todas as toupeiras
+Convide um amigo. Quando ele digitar seu código e passar do nível 1, vocês dois ganham.
+Seu código
+Usar
+Chapéus
+Conclua todos os níveis de um jardim para ganhar o chapéu dele.
+Restaurar
+X automático
+Achar uma toupeira marca com X a linha, a coluna, o canteiro e os vizinhos dela
+Letras nos canteiros
+Uma letra em cada casa, para quem não distingue cores
+Como jogar
+Cada canteiro colorido, linha e coluna esconde exatamente uma toupeira, e as toupeiras nunca se tocam, nem na diagonal.
+Toque numa casa para marcá-la como vazia com um X. Arraste por várias casas para marcar todas. Toque duas vezes para cavar atrás de uma toupeira. Quando achar uma, o X automático marca a linha, a coluna, o canteiro e os vizinhos dela (dá para desligar em Ajustes). Cavar errado, ou pôr um X numa casa com toupeira, custa um coração. Três corações por nível.
+Sua primeira dica em cada nível é grátis. As outras mostram um anúncio curto; Farejar mostra um mais longo e revela uma toupeira.
+O Canteiro do dia é um jardim novo por dia, o mesmo para todos: pequeno na segunda, grande no fim de semana. Resolva em dias seguidos para fazer uma sequência e compartilhe seu tempo.
+O Jardim difícil semanal abre depois do nível 30: um grande jardim 10×10 por semana, mais difícil que qualquer nível, o mesmo para todos. Muda toda segunda-feira.
+Teclado: setas movem, Espaço marca, Enter cava.
+Avaliar o Mole Patch
+Faltam
+Tempo
+Uma toupeira em cada canteiro
+Uma por linha e coluna
+Toupeiras nunca se tocam
+Novo recorde
+Agora vem um anúncio. Remover anúncios?
+Desfazer
+Limpar
+Dica
+Farejar
+
+Recomeçar
+Arraste por várias casas para marcar todas de uma vez. Ajustes tem as instruções completas.
+Ano em que você nasceu
+Fechar
+Código de convite do amigo
+Tem o código de um amigo?
+Vidas
+Regras
+Jardim
+X

@@ -1,41 +1,70 @@
-/* Night Tiles sound, all synthesized: tile clacks, a rising count, and a slow plucked tune in a pentatonic scale. */
+/* The game's sound: plays sounds.js (made by tools/sound.js). The direction, "Late tea house": plucked strings, bamboo tiles, old brass
+   coins, small temple bells. Notes are pitched here along one scale (D F G A C), so a count climbs in tune with the music. */
 (function (root) {
 'use strict';
-let ac = null, master, music, fx, noise, next = 0, beat = 0, on = true, tense = false;
-try { on = localStorage.getItem('nighttiles.mute') !== '1'; } catch { /* private mode */ }
-const f = n => 440 * Math.pow(2, (n - 69) / 12), SCALE = [0, 2, 4, 7, 9], deg = d => 57 + SCALE[((d % 5) + 5) % 5] + 12 * Math.floor(d / 5);
-/* sixteen eighth notes a line, null rests. A bass note opens each half. */
-const TUNE = [[[0, -5], [null], [4], [5], [7], [null], [5], [null], [4, -2], [null], [2], [4], [5], [null], [null], [null]], [[7, -3], [null], [9], [7], [5], [null], [4], [2], [4, -5], [null], [null], [null], [2], [4], [null], [null]],
-  [[5, -1], [null], [7], [null], [9], [10], [9], [7], [5, -3], [null], [4], [null], [5], [null], [null], [null]], [[2, -4], [4], [5], [null], [4], [null], [2], [null], [0, -5], [null], [null], [null], [null], [null], [null], [null]]];
+const DATA = root.SOUND_DATA, HEAD = 1105 / 44100, MUSIC = 0.5, takes = {}, keep = { all: 'nighttiles.mute', music: 'nighttiles.nomusic' };
+let ac = null, out, fx, song, duck, want = null, cur = null, pouring = null, hidden = false, done; const ready = new Promise(r => { done = r; });
+const saved = k => { try { return localStorage.getItem(k) !== '1'; } catch { return true; /* private mode */ } }, save = (k, v) => { try { localStorage.setItem(k, v ? '0' : '1'); } catch { /* fine */ } };
+let on = saved(keep.all), tunes = saved(keep.music);
+for (const n of Object.keys(DATA.fx.at)) (takes[n.split('~')[0]] ||= []).push(n);
+
+function decode(e) {
+  return e.wait ||= new Promise((yes, no) => { const s = atob(e.mp3), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); const p = ac.decodeAudioData(a.buffer, yes, no); if (p && p.catch) p.catch(no); })
+    .then(buf => { e.head = buf.duration - e.len > 0.024 ? HEAD : 0; return e.buf = buf; }, () => { e.wait = null; });   // some browsers leave in the silence an MP3 starts with
+}
 function boot() {
-  if (ac) { if (ac.state !== 'running') ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  ac = new C(); master = ac.createGain(); master.gain.value = on ? 0.8 : 0; master.connect(ac.destination);
-  music = ac.createGain(); music.gain.value = 0.34; const echo = ac.createDelay(1), back = ac.createGain(), wet = ac.createGain(); echo.delayTime.value = 0.36; back.gain.value = 0.32; wet.gain.value = 0.3; music.connect(master); music.connect(echo); echo.connect(back); back.connect(echo); echo.connect(wet); wet.connect(master);
-  fx = ac.createGain(); fx.gain.value = 0.75; fx.connect(master);
-  noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  next = ac.currentTime + 0.4; setInterval(schedule, 80);
+  if (ac) { if (ac.state !== 'running' && !hidden) ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* older iOS */ }
+  ac = new C(); const press = ac.createDynamicsCompressor(); press.threshold.value = -9; press.knee.value = 6; press.ratio.value = 8; press.attack.value = 0.003; press.release.value = 0.18; press.connect(ac.destination);
+  const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }; out = gain(on ? 1 : 0, press); fx = gain(1, out); duck = gain(1, out); song = gain(tunes ? MUSIC : 0, duck);
+  decode(DATA.fx).then(done); tune();
 }
-function tone(t, freq, len, vol, type, out, slide) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(out || fx); o.start(t); o.stop(t + len + 0.02); }
-function hiss(t, len, vol, freq, q, type) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; b.type = type || 'bandpass'; b.frequency.value = freq; b.Q.value = q || 1; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(b); b.connect(g); g.connect(fx); s.start(t, Math.random() * 0.5); s.stop(t + len); }
-const pluck = (t, n, v) => { tone(t, f(n) * 1.008, 0.9, v, 'triangle', music, f(n)); tone(t, f(n) * 2, 0.35, v * 0.3, 'sine', music); tone(t, f(n) * 5.02, 0.05, v * 0.25, 'sine', music); };
-function schedule() {
-  if (ac.state !== 'running') return; if (next < ac.currentTime - 0.3) next = ac.currentTime + 0.05;
-  while (next < ac.currentTime + 0.25) { const step = 60 / (tense ? 92 : 74) / 2, line = TUNE[Math.floor(beat / 16) % 8 % 4], q = line[beat % 16], up = Math.floor(beat / 64) % 3 === 2 ? 5 : 0, low = tense ? -3 : 0; if (q[0] !== null) pluck(next + Math.random() * 0.012, deg(q[0] + up) + low, 0.2); if (q.length > 1) { tone(next, f(deg(q[1]) + low), 1.6, 0.24, 'sine', music); pluck(next, deg(q[1] + 5) + low, 0.09); } if (tense && beat % 4 === 0) tone(next, 82, 0.16, 0.3, 'sine', music, 48); next += step; beat++; }
+/* ---------- music ---------- */
+function tune() {
+  if (!ac) return; const name = on && tunes ? want : null; if ((cur && cur.name) === name) return; const t = ac.currentTime;
+  if (cur) { const c = cur; cur = null; c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, 0.3); c.src.stop(t + 1.6); const e = DATA.music[c.name]; e.buf = e.wait = null; }   // a decoded tune is big, so only one is kept
+  if (!name) return; const e = DATA.music[name]; if (!e.buf) { decode(e).then(b => { if (b && want === name && on && tunes) tune(); else if (!cur || cur.name !== name) e.buf = e.wait = null; }); return; }
+  const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = e.buf; src.loop = true; src.loopStart = e.head; src.loopEnd = Math.min(e.buf.duration, e.head + e.len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1.2); src.connect(g); g.connect(song); src.start(t, e.head); cur = { name, src, g };
 }
-const clack = (t, v) => { hiss(t, 0.03, 0.5 * v, 3200 + Math.random() * 900, 3); tone(t, 1150 + Math.random() * 260, 0.045, 0.22 * v, 'triangle', fx, 640); };
+/* ---------- one sound out of the big file ---------- */
+function shot(name, at, vol, rate, to, side) {
+  const l = takes[name], [start, len] = DATA.fx.at[l[Math.floor(Math.random() * l.length)]], s = ac.createBufferSource(), g = ac.createGain(); s.buffer = DATA.fx.buf; s.playbackRate.value = rate || 1; g.gain.value = vol === undefined ? 1 : vol; s.connect(g); let end = g;
+  if (side && ac.createStereoPanner) { end = ac.createStereoPanner(); end.pan.value = side; g.connect(end); } end.connect(to || fx); s.start(at, DATA.fx.head + start, len);
+}
+const any = (a, b) => a + Math.random() * (b - a), SCALE = [0, 3, 5, 7, 10], semi = d => SCALE[((d % 5) + 5) % 5] + 12 * Math.floor(d / 5), up = n => Math.pow(2, n / 12);
+const string = (t, d, vol, to) => { const n = semi(d); n < 8 ? shot('d4', t, vol, up(n), to) : shot('d5', t, vol, up(n - 12), to); }, ding = (t, d, vol, to) => shot('bell', t, vol, up(semi(d) - 12), to);
+const clink = (t, vol, rate, to) => shot('coin', t, vol * any(0.7, 1), any(0.95, 1.06) * (rate || 1), to, any(-0.5, 0.5)), tap = (t, vol, rate) => shot('tile', t, vol, any(0.96, 1.05) * (rate || 1), fx, any(-0.3, 0.3));
+/* a few coins on top of a counting step: the nearer the hand is to the rent, the more of them and the brighter */
+const jingle = (t, heat) => { const n = Math.min(5, 1 + Math.floor((heat || 0) * 4)); for (let i = 0; i < n; i++) clink(t + i * any(0.028, 0.05), 0.6, 1 + Math.min(1, heat || 0) * 0.22); };
+
+/* The payout. share is how much of the rent this one hand covers: a few coins, a handful, or the whole purse with bells climbing over
+   it. Returns how long it runs in seconds, sound on or off, so that the numbers can roll along with it. */
+const sizeOf = share => (share >= 2 ? 3 : share >= 1 ? 2 : share >= 0.3 ? 1 : 0), live = () => ac && on && ac.state === 'running' && DATA.fx.buf;
+function pour(share, pace) {
+  const z = sizeOf(share), len = [0.4, 0.8, 1.35, 2][z] * (pace || 1); if (!live()) return len; cut();
+  const t = ac.currentTime + 0.01, to = ac.createGain(), end = t + len; to.connect(fx); pouring = to;
+  const coins = Math.round([5, 14, 30, 50][z] * Math.sqrt(pace || 1)); for (let i = 0; i < coins; i++) { const q = i / coins; clink(t + len * Math.pow(q, 0.8) + any(0, 0.03), 0.55 + 0.35 * q, 0.92 + q * 0.3, to); }
+  const steps = [0, 5, 8, 12][z], from = z === 3 ? 0 : 2; for (let i = 0; i < steps; i++) ding(t + len * 0.94 * Math.pow(i / steps, 0.85), from + i, 0.5 + 0.4 * i / steps, to);
+  if (z > 1) {
+    shot('mult', t, 0.5, 1, to); const m = duck.gain; m.cancelScheduledValues(t); m.setTargetAtTime(0.3, t, 0.06); m.setTargetAtTime(1, end + 0.6, 0.5); shot(z === 3 ? 'jackpot' : 'end', end, 1, 1, to);
+    if (z === 3) for (let i = 0; i < 16; i++) clink(end + 0.12 + 0.6 * Math.pow(i / 16, 1.5), 0.7 * (1 - i / 20), 1.25, to);
+  }
+  return len;
+}
+/* a tap that hurries the count also ends the coins */
+function cut() { if (pouring) { pouring.gain.setTargetAtTime(0, ac.currentTime, 0.05); pouring = null; } }
+
+const n0 = (n, top) => Math.min(top, n || 0), many = (t, n, gap, vol) => { for (let i = 0; i < n; i++) tap(t + i * gap, vol); };
 const SFX = {
-  tap: t => clack(t, 0.45), untap: t => tone(t, 520, 0.05, 0.12, 'triangle', fx, 380), ui: t => tone(t, 660, 0.06, 0.14, 'triangle', fx, 880), no: t => { tone(t, 180, 0.13, 0.14, 'square', fx, 140); },
-  throw: (t, n) => { for (let i = 0; i < Math.min(7, n || 1); i++) clack(t + i * 0.045, 0.8); }, deal: (t, n) => { for (let i = 0; i < Math.min(14, n || 4); i++) clack(t + i * 0.05, 0.5); },
-  guest: (t, n) => clack(t + (n || 0) * 0.02, 0.7), grab: t => { clack(t, 1); clack(t + 0.07, 1); [0, 2, 4].forEach((d, i) => tone(t + 0.1 + i * 0.06, f(deg(d + 5)), 0.2, 0.17, 'triangle')); },
-  four: t => { for (let i = 0; i < 4; i++) clack(t + i * 0.08, 1); tone(t + 0.34, f(69), 0.4, 0.2, 'triangle'); },
-  step: (t, n) => { tone(t, f(deg(Math.min(17, n || 0) + 3)), 0.16, 0.2, 'triangle'); hiss(t, 0.02, 0.18, 4200, 2); }, charm: (t, n) => { tone(t, f(deg(Math.min(17, n || 0) + 5)), 0.22, 0.16, 'sine'); tone(t + 0.03, f(deg(Math.min(17, n || 0) + 8)), 0.18, 0.11, 'sine'); },
-  mult: (t, n) => { tone(t, 110, 0.3, 0.4, 'sine', fx, 55); hiss(t, 0.15, 0.3, 600, 0.7, 'lowpass'); tone(t, f(deg(Math.min(17, n || 0) + 5)), 0.35, 0.18, 'sawtooth', fx, f(deg(Math.min(17, n || 0) + 10))); },
-  slam: t => { hiss(t, 0.3, 0.45, 380, 0.6, 'lowpass'); tone(t, 130, 0.35, 0.5, 'sine', fx, 45); [0, 2, 4, 7].forEach(d => tone(t, f(deg(d + 5)), 0.6, 0.09, 'triangle')); },
-  coin: t => { tone(t, 1320, 0.06, 0.12, 'square', fx); tone(t + 0.06, 1760, 0.18, 0.11, 'square', fx); }, buy: t => { tone(t, 880, 0.06, 0.13, 'square', fx); tone(t + 0.06, 1175, 0.06, 0.12, 'square', fx); tone(t + 0.12, 1568, 0.16, 0.11, 'square', fx); },
-  win: t => [0, 2, 4, 5, 7, 9, 10].forEach((d, i) => tone(t + i * 0.09, f(deg(d + 5)), 0.45, 0.17, 'triangle')), lose: t => [7, 5, 4, 2, 0].forEach((d, i) => tone(t + i * 0.2, f(deg(d) - 3), 0.5, 0.18, 'triangle')),
-  match: t => { hiss(t, 0.1, 0.5, 2600, 1.2); hiss(t + 0.09, 0.45, 0.3, 900, 0.5, 'lowpass'); tone(t + 0.08, 210, 0.3, 0.1, 'sawtooth', fx, 90); }, stamp: t => { hiss(t, 0.09, 0.6, 260, 0.6, 'lowpass'); tone(t, 105, 0.16, 0.55, 'sine', fx, 50); }, box: t => { hiss(t, 0.16, 0.24, 1500, 0.8); clack(t + 0.15, 0.7); },
-  boss: t => { for (let i = 0; i < 3; i++) { tone(t + i * 0.3, 98, 0.28, 0.4, 'sawtooth', fx, 82); hiss(t + i * 0.3, 0.2, 0.3, 300, 0.7, 'lowpass'); } }, gong: t => { [110, 167, 221, 293].forEach(q => tone(t, q, 1.6, 0.14, 'sine')); }
+  tap: t => tap(t, 0.7, 1.05), untap: t => tap(t, 0.5, 0.85), ui: t => shot('ui', t), no: t => shot('no', t), guest: (t, n) => tap(t + n0(n, 9) * 0.02, 0.9),
+  throw: (t, n) => many(t, Math.min(7, n || 1), 0.045, 1), deal: (t, n) => many(t, Math.min(14, n || 4), 0.05, 0.65), grab: t => shot('grab', t), four: t => shot('four', t),
+  step: (t, n, heat) => { string(t, n0(n, 14), 0.9); jingle(t + 0.02, heat); }, charm: (t, n, heat) => { shot('charm', t, 0.7); ding(t + 0.02, n0(n, 14), 0.6); if (heat !== undefined) jingle(t + 0.03, heat); },
+  mult: (t, n, heat) => { shot('mult', t); string(t, n0(n, 12), 0.9); string(t + 0.05, n0(n, 12) + 2, 0.8); jingle(t + 0.06, heat); }, slam: t => shot('slam', t),
+  coin: t => { clink(t, 1); clink(t + 0.07, 1, 1.15); ding(t + 0.02, 8, 0.4); }, buy: t => { clink(t, 0.9, 1.1); clink(t + 0.06, 1); clink(t + 0.13, 1, 0.9); tap(t + 0.2, 1); },
+  win: t => shot('win', t), lose: t => shot('lose', t), match: t => shot('match', t), stamp: t => shot('stamp', t), box: t => shot('box', t), boss: t => shot('boss', t), gong: t => shot('gong', t)
 };
-root.Sound = { boot, get on() { return on; }, toggle() { on = !on; try { localStorage.setItem('nighttiles.mute', on ? '0' : '1'); } catch { /* fine */ } if (master) master.gain.setTargetAtTime(on ? 0.8 : 0, ac.currentTime, 0.03); return on; },
-  tense(v) { tense = !!v; }, hush(q) { if (ac) q ? ac.suspend() : ac.resume(); }, play(name, n) { if (!ac || !on || ac.state !== 'running') return; SFX[name](ac.currentTime + 0.005, n); } };
+root.Sound = { boot, ready, pour, cut, sizeOf, get on() { return on; }, get music() { return tunes; }, get playing() { return cur && cur.name; },
+  toggle() { on = !on; save(keep.all, on); if (ac) { out.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, 0.03); tune(); } return on; },
+  toggleMusic() { tunes = !tunes; save(keep.music, tunes); if (ac) { song.gain.setTargetAtTime(tunes ? MUSIC : 0, ac.currentTime, 0.1); tune(); } return tunes; },
+  track(name) { if (want !== name) { want = name; tune(); } }, hush(q) { hidden = q; if (ac) q ? ac.suspend() : ac.resume(); }, play(name, n, heat) { if (live()) SFX[name](ac.currentTime + 0.005, n, heat); } };
 })(window);

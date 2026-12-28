@@ -9,11 +9,11 @@ WELPEN AUSGRABEN
 • Baue beim Spielen eine Bindung zu deinem Begleiter auf und hol dir einen Punktebonus
 • Gib deinen Welpen Namen und verkleide sie mit den Accessoires der Epischen und Legendären
 
-240 LEVEL, 6 WELTEN
-• Wohnzimmer, Hundepark, Strand, Schneehügel und der Herbstgarten
+260 LEVEL, 7 WELTEN
+• Wohnzimmer, Hundepark, Strand, Schneehügel, der Herbstgarten, Badezeit und die Welpenparty
 • Zaunpfähle, geformte Bretter, vergrabene Knochen, Pfützen, Eis und Matsch
 • Freche Eichhörnchen, die übers Brett hüpfen, und ein Laubbläser als Boss
-• Befreie in Level 20 und 40 jeder Welt einen gefangenen Welpen
+• Befreie in Level 20 und 40 der ersten 6 Welten einen gefangenen Welpen
 • Bis zu 3 Sterne pro Level. Die letzten sind eine echte Herausforderung!
 
 ENDLOS-MODUS

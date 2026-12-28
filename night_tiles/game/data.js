@@ -1,4 +1,4 @@
-/* Night Tiles: everything there is to find. Names, rules text and prices. No logic lives here.
+/* Plum on the Roof: everything there is to find. Names, rules text and prices. No logic lives here.
    "fan" is what a hand's points are multiplied by. */
 (function (root) {
 'use strict';
@@ -21,13 +21,14 @@ const PATTERNS = {
   threes:   { f: 12, up: 6, name: 'All threes',      text: 'Four threes (or fours) of a kind and a pair.', dish: 'Stacked Baskets', cn: '蒸籠' },
   dragons:  { f: 14, up: 6, name: 'Dragon court',    text: 'Two sets of dragons and a pair of the third, or all three sets.', dish: 'Dragon Fruit', cn: '火龍' },
   pure:     { f: 15, up: 7, name: 'One suit',        text: 'Every tile from the same suit.',             dish: 'Plain Congee',      cn: '白粥' },
+  plum:     { f: 10, up: 5, name: 'Plum on the Roof', text: 'A full hand with the plum in it. Lay down or grab four of a kind and the plum is yours.', dish: 'Sour Plum Drink', cn: '酸梅湯' },
   honors:   { f: 24, up: 9, name: 'All honors',      text: 'Only winds and dragons.',                    dish: 'Banquet Duck',      cn: '烤鴨' }
 };
 /* Hidden until someone makes one. They have no recipe. */
 const LEGENDS = {
   orphans: { f: 26, name: 'Thirteen Orphans', text: 'One of every 1, 9, wind and dragon, and a second of any of them.' },
   green:   { f: 28, name: 'All Green',        text: 'Only 2, 3, 4, 6 and 8 Bamboo and Green Dragons.' },
-  gates:   { f: 30, name: 'Nine Gates',       text: '1-1-1-2-3-4-5-6-7-8-9-9-9 in one suit, and any tile of it.' },
+  gates:   { f: 30, name: 'Nine Gates',       text: '1-1-1-2-3-4-5-6-7-8-9-9-9 in one suit and any tile of it, with nothing grabbed.' },
   winds:   { f: 30, name: 'Four Winds',       text: 'A set of every wind.' },
   heaven:  { f: 40, name: 'Heavenly Hand',    text: 'Full the moment it is dealt.' }
 };
@@ -37,7 +38,7 @@ const CHARMS = {
   chime:    { tier: 1, name: 'Wind Chime',     cn: '風鈴', text: 'Sets and pairs of winds or dragons pay 6 more fan each.' },
   cage:     { tier: 1, name: 'Songbird',       cn: '鳥籠', text: 'Gains 3 fan for good every time you pay without a grab.', grow: 3 },
   magpie:   { tier: 2, name: 'Magpie',         cn: '喜鵲', text: 'Gains 1 fan for good every time you grab a tile.', grow: 1 },
-  kite:     { tier: 2, name: 'Long Kite',      cn: '風箏', text: 'Gains 1 fan for good for every three or four of a kind you pay.', grow: 1 },
+  kite:     { tier: 2, name: 'Long Kite',      cn: '風箏', text: 'Gains 1 fan for good for every three or four of a kind you pay. Laying down or grabbing a four pours 2 cups of tea.', grow: 1 },
   umbrella: { tier: 2, name: 'Paper Umbrella', cn: '紙傘', text: 'Gains 6 fan for good every time “Ready!” comes in.', grow: 6 },
   jade:     { tier: 3, name: 'Jade Dragon',    cn: '玉龍', text: 'Every set of winds or dragons doubles the fan.' },
   broom:    { tier: 3, name: 'Street Broom',   cn: '掃把', text: 'Double fan when every set is from the same suit, two sets or more.' },
@@ -77,14 +78,14 @@ const CHARMS = {
   fortune:  { tier: 2, name: 'Fortune Cup',    cn: '籤筒', text: 'Beat a table with a hand to spare and get a fortune stick.' },
   owl:      { tier: 2, name: 'Night Owl',      cn: '夜貓', text: 'Each table you beat adds 4 fan until the round ends.' },
   gostones: { tier: 2, name: 'Go Stones',      cn: '圍棋', text: '10 more fan when a hand uses exactly two suits.' },
-  stick:    { tier: 2, name: 'Walking Stick',  cn: '手杖', text: '2 extra draws when you call “Ready!”' },
+  stick:    { tier: 2, name: 'Walking Stick',  cn: '手杖', text: '2 extra draws when you call “Ready!”. A miss gives the hand back, once a table.' },
   puppet:   { tier: 2, name: 'Marionette',     cn: '木偶', text: 'Once a table, choose what one guest throws. Tap the guest.' },
   fish:     { tier: 3, name: 'Twin Fish',      cn: '雙魚', text: 'Threes and fours of a kind pay twice.' },
   loom:     { tier: 3, name: 'Silk Loom',      cn: '織機', text: 'Double fan with three runs, triple with four.' },
   empty:    { tier: 3, name: 'Empty Pot',      cn: '空壺', text: 'Triple fan when there is no tea left.' },
   moon:     { tier: 3, name: 'Growing Moon',   cn: '月亮', text: 'Multiplies fan by 1.2, and by 0.2 more after every full hand.' },
-  bowls:    { tier: 3, name: 'Wedding Bowls',  cn: '喜碗', text: 'Triple fan when the same run is there twice.' },
-  mask:     { tier: 3, name: 'Tiger Mask',     cn: '虎面', text: '“Ready!” pays four times instead of double.' },
+  bowls:    { tier: 3, name: 'Wedding Bowls',  cn: '喜碗', text: 'Triple fan for every run that is there twice.' },
+  mask:     { tier: 3, name: 'Tiger Mask',     cn: '虎面', text: '“Ready!” pays twice as much as usual.' },
   train:    { tier: 3, name: 'Midnight Train', cn: '夜車', text: 'Triple fan on your last hand at a table.' }
 };
 const PRICE = [0, 5, 7, 10];
@@ -109,10 +110,12 @@ const FINS = {
   china:   { name: 'Porcelain', text: 'Doubles the fan three times, then breaks.' },
   paper:   { name: 'Paper',     text: '2 coins when you swap it away.' }
 };
+/* The plum: one sits on the roof at every table. Whoever lays down or grabs four of a kind gets it instead of a drawn tile, for this hand only. */
+const PLUM = { k: 4, name: 'The plum', text: 'One sits on the roof at every table. Lay down or grab four of a kind and it drops into your hand. It can be any tile you like.' };
 const CHOPS = {
   red:    { name: 'Red chop',    text: 'Always in your first hand at a table.' },
   gold:   { name: 'Gold chop',   text: '1 coin every time you draw it.' },
-  blue:   { name: 'Blue chop',   text: 'Draw it and pour a cup of tea.' },
+  blue:   { name: 'Blue chop',   text: 'Draw it and pour a cup of tea, once a table.' },
   purple: { name: 'Purple chop', text: 'When it pays, a loose tile becomes its twin.' }
 };
 /* Things a charm can wear. */
@@ -132,14 +135,14 @@ const LANDLORDS = {
   short:  { name: 'Tight Cuffs',     text: 'Swap at most 3 tiles at a time.' },
   toll:   { name: 'Penny Pike',      text: 'Every swap also costs a coin.' },
   full:   { name: 'Judge Marrow',    text: 'Only full hands pay.' },
-  nap:    { name: 'Doctor Doze',     text: 'One of your charms sleeps through each hand.' },
+  nap:    { name: 'Doctor Doze',     text: 'One charm sleeps through each hand.' },
   ash:    { name: 'Widow Ash',       text: 'Winds and dragons pay nothing.' },
   ruler:  { name: 'Captain Ruler',   text: 'Runs pay half.' },
   echo:   { name: 'Miss Echo',       text: 'Each pattern pays only once at this table.' },
   soot:   { name: 'Baron Soot',      text: 'Glazes and chop marks do nothing.' },
-  creep:  { name: 'Baroness Creep',  text: 'Rent grows a tenth with every hand you pay.' },
+  creep:  { name: 'Baroness Creep',  text: 'Rent grows 10% with every hand you pay.' },
   frost:  { name: 'Colonel Frost',   text: 'Half your tiles start face down.' },
-  movers: { name: 'The Movers',      text: 'Your charms change places before every hand.' }
+  movers: { name: 'The Movers',      text: 'Charms change places before every hand.' }
 };
 const OWNER = { name: 'The Owner', text: 'Two landlords’ rules at once.' };
 
@@ -147,17 +150,17 @@ const OWNER = { name: 'The Owner', text: 'Two landlords’ rules at once.' };
    The first seat is on your left: runs may be grabbed from it. */
 const GUESTS = {
   regular:  { cost: 0, name: 'A regular',      text: 'Throws anything.' },
-  pearl:    { cost: 5, name: 'Auntie Pearl',   text: 'Only throws Dots.', pool: span(0, 9) },
-  bo:       { cost: 5, name: 'Gardener Bo',    text: 'Only throws Bamboo.', pool: span(9, 9) },
-  scribe:   { cost: 5, name: 'The Scribe',     text: 'Only throws Characters.', pool: span(18, 9) },
-  sailor:   { cost: 5, name: 'Old Sailor',     text: 'Only throws winds.', pool: span(27, 4) },
-  dancer:   { cost: 6, name: 'Lion Dancer',    text: 'Only throws dragons.', pool: span(31, 3) },
-  student:  { cost: 5, name: 'Night Student',  text: 'Only throws 4s, 5s and 6s.', pool: [3, 4, 5, 12, 13, 14, 21, 22, 23] },
-  watchman: { cost: 4, name: 'Night Watchman', text: 'Only throws 1s and 9s.', pool: [0, 8, 9, 17, 18, 26] },
-  broker:   { cost: 5, name: 'Pawnbroker',     text: 'Throws anything. Every grab from them pays 3 coins.' },
-  cook:     { cost: 5, name: 'Midnight Cook',  text: 'Throws anything. Every grab from them pours a cup of tea.' },
-  twins:    { cost: 7, name: 'The Twins',      text: 'Throw two of the same tile. One more of yours grabs both.', two: true },
-  grandma:  { cost: 8, name: 'Grandma',        text: 'Half the time, throws a tile you already have two of.', kind: true }
+  pearl:    { cost: 5, name: 'Auntie Pearl', habit: 'Throws Dots',   text: 'Only throws Dots.', pool: span(0, 9) },
+  bo:       { cost: 5, name: 'Gardener Bo', habit: 'Throws Bamboo',    text: 'Only throws Bamboo.', pool: span(9, 9) },
+  scribe:   { cost: 5, name: 'The Scribe', habit: 'Characters only',     text: 'Only throws Characters.', pool: span(18, 9) },
+  sailor:   { cost: 5, name: 'Old Sailor', habit: 'Throws winds',     text: 'Only throws winds.', pool: span(27, 4) },
+  dancer:   { cost: 6, name: 'Lion Dancer', habit: 'Throws dragons',    text: 'Only throws dragons.', pool: span(31, 3) },
+  student:  { cost: 5, name: 'Night Student', habit: 'Throws 4, 5, 6',  text: 'Only throws 4s, 5s and 6s.', pool: [3, 4, 5, 12, 13, 14, 21, 22, 23] },
+  watchman: { cost: 4, name: 'Night Watchman', habit: 'Throws 1s, 9s', text: 'Only throws 1s and 9s.', pool: [0, 8, 9, 17, 18, 26] },
+  broker:   { cost: 5, name: 'Pawnbroker', habit: 'Grab: 3 coins',     text: 'Throws anything. Every grab from them pays 3 coins.' },
+  cook:     { cost: 5, name: 'Midnight Cook', habit: 'Grab: 1 tea',  text: 'Throws anything. Every grab from them pours a cup of tea.' },
+  twins:    { cost: 7, name: 'The Twins', habit: 'Throw doubles',      text: 'Throw two of the same tile. One more of yours grabs both.', two: true },
+  grandma:  { cost: 8, name: 'Grandma', habit: 'Helps your pairs',        text: 'Half the time, throws a tile you already have two of.', kind: true }
 };
 
 /* One-use sticks. n: how many tiles to choose (0: none). min: how many at least. */
@@ -192,20 +195,21 @@ const CRAFTS = {
   paper:   { cost: 3, n: 4, cn: '紙', name: 'Paper cuts',  text: 'Turn up to 4 tiles to paper: 2 coins when you swap one away.', fin: 'paper' },
   red:     { cost: 3, n: 2, cn: '印', name: 'Red chop',    text: 'Stamp 2 tiles: always in your first hand at a table.', chop: 'red' },
   coin:    { cost: 3, n: 2, cn: '印', name: 'Gold chop',   text: 'Stamp 2 tiles: 1 coin every time you draw one.', chop: 'gold' },
-  blue:    { cost: 4, n: 1, cn: '印', name: 'Blue chop',   text: 'Stamp a tile: draw it and pour a cup of tea.', chop: 'blue' },
+  blue:    { cost: 4, n: 1, cn: '印', name: 'Blue chop',   text: 'Stamp a tile: draw it and pour a cup of tea, once a table.', chop: 'blue' },
   purple:  { cost: 4, n: 1, cn: '印', name: 'Purple chop', text: 'Stamp a tile: when it pays, a loose tile becomes its twin.', chop: 'purple' }
 };
 /* Midnight bargains. */
 const BARGAINS = {
   shelf:  { cn: '空', name: 'Empty the Shelf', get: 'Two rare charms.', give: 'Every charm you own.' },
   tooth:  { cn: '牙', name: 'Pull a Tooth',    get: 'A recipe for every pattern.', give: 'One place in your sleeve.' },
-  burn:   { cn: '燒', name: 'Burn the Case',   get: 'Every {suit} tile in your case is gone.', give: 'Rent is a quarter higher from now on.' },
+  burn:   { cn: '燒', name: 'Burn the Case',   get: '12 {suit} tiles in your case are gone.', give: 'Rent is a quarter higher from now on.' },
   ghost:  { cn: '鬼', name: 'Ghost Guest',     get: 'Sets you grab pay double.', give: 'One seat stays empty.' },
   moon:   { cn: '月', name: 'Red Moon',        get: 'A finished rare charm for beating the next landlord.', give: 'That landlord’s rent doubles.' },
   cup:    { cn: '杯', name: 'Last Cup',        get: 'One more hand at every table.', give: '2 cups of tea at every table.' },
   debt:   { cn: '債', name: 'Long Debt',       get: '30 coins now.', give: 'Savings pay nothing from now on.' },
   blank:  { cn: '無', name: 'Faceless',        get: '8 of your tiles become White Dragons.', give: 'Their glazes and chop marks.' }
 };
+const BURN = 12;   // tiles that Burn the Case takes
 const TINS = {
   tile:     { cn: '牌',   cost: 4, show: 3, name: 'Tile tin',     text: 'Choose a set of three tiles to add to your case.' },
   stick:    { cn: '籤',   cost: 4, show: 3, name: 'Stick cup',    text: 'Choose a fortune stick.' },
@@ -215,7 +219,7 @@ const TINS = {
 };
 /* House upgrades come in pairs: the second is only offered once you own the first. */
 const HOUSE = {
-  stove:   [{ name: 'Bigger Stove',     text: '1 more cup of tea at every table.' }, { name: 'Second Stove', text: '2 more cups of tea at every table.' }],
+  stove:   [{ name: 'Bigger Stove',     text: '1 more cup of tea at every table.' }, { name: 'Second Stove', text: '2 more cups of tea at every table, 3 in all.' }],
   sleeve:  [{ name: 'Deep Sleeves',     text: 'Room for a third fortune stick.' }, { name: 'Stick Seller', text: 'The market always sells a fortune stick.' }],
   haggle:  [{ name: 'Polite Haggling',  text: 'Everything costs 1 coin less.' }, { name: 'Old Friends', text: 'Everything costs 2 coins less.' }],
   counter: [{ name: 'Long Counter',     text: 'One more charm for sale.' }, { name: 'Display Window', text: 'Charms for sale are often finished.' }],
@@ -240,7 +244,7 @@ const CASES = {
   garden: { name: 'Garden case',         text: 'Dots, Bamboo and dragons. A good place to start.', kinds: [...span(0, 18), 31, 32, 33] },
   harbor: { name: 'Harbor case',         text: 'Bamboo, Characters and winds.', kinds: span(9, 22) },
   short:  { name: 'Short case',          text: 'All three suits and dragons, but no 7s, 8s or 9s.', kinds: [...span(0, 27).filter(k => k % 9 < 6), 31, 32, 33] },
-  trade:  { name: 'Merchant’s case',     text: 'Three suits, no winds or dragons. Start with 20 coins, but savings pay nothing.', kinds: span(0, 27), coins: 20, nosave: true, cups: 2 },
+  trade:  { name: 'Merchant’s case',     text: 'Three suits, no winds or dragons. Start with 20 coins and 2 more cups of tea, but savings pay nothing.', kinds: span(0, 27), coins: 20, nosave: true, cups: 2 },
   teller: { name: 'Fortune teller’s case', text: 'Dots, Characters and dragons. Start with 2 fortune sticks and 1 cup of tea fewer.', kinds: [...span(0, 9), ...span(18, 9), 31, 32, 33], sticks: 2, cups: -1 },
   full:   { name: 'Old master’s case',   text: 'The whole set, all 136 tiles, and 4 more cups of tea.', kinds: span(0, 34), cups: 4 }
 };
@@ -253,16 +257,16 @@ const LANTERNS = [
 ];
 const HOUSERULES = {
   silent:  { name: 'Silent House',    text: 'No grabbing from the guests, all run.' },
-  drought: { name: 'Tea Shortage',    text: '3 cups of tea, but 6 hands.' },
+  drought: { name: 'Tea Shortage',    text: '3 cups of tea and 1 more after each hand, but 6 hands. The rent is a quarter lower.' },
   crowd:   { name: 'Full House',      text: 'Four guests, and room for only three charms.' },
   window:  { name: 'Window Shopping', text: 'No charms for sale. Every landlord you beat leaves one.' },
   storm:   { name: 'Storm Warning',   text: 'Every guest throws only winds. You start with all four winds in your case.' },
-  rush:    { name: 'Rush Hour',       text: 'One hand at every table, for a third of the rent.' },
+  rush:    { name: 'Rush Hour',       text: 'One hand at every table, for a sixth of the rent.' },
   heir:    { name: 'Inheritance',     text: 'Start with five rare charms you can never sell. The rent starts four times higher.' },
   paper:   { name: 'Paper House',     text: 'Every tile you own is paper, and savings pay nothing.' }
 };
 const WINDS = ['East', 'South', 'West', 'North'], TABLES = ['Early table', 'Late table', 'The landlord'];
 
-const Data = { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, PRICE, IDLE, FINS, CHOPS, POLISH, LANDLORDS, OWNER, GUESTS, STICKS, CRAFTS, BARGAINS, TINS, HOUSE, FAVOURS, CASES, LANTERNS, HOUSERULES, WINDS, TABLES };
+const Data = { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, PRICE, IDLE, FINS, PLUM, CHOPS, POLISH, LANDLORDS, OWNER, GUESTS, STICKS, CRAFTS, BURN, BARGAINS, TINS, HOUSE, FAVOURS, CASES, LANTERNS, HOUSERULES, WINDS, TABLES };
 root.Data = Data; if (typeof module !== 'undefined') module.exports = Data;
 })(typeof window !== 'undefined' ? window : globalThis);

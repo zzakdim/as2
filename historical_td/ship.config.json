@@ -21,7 +21,7 @@
     "prepare": []
   },
   "ios": {
-    "iphoneOnly": true,
+    "iphoneOnly": false,
     "ads": {
       "enabled": true,
       "admobAppId": "ca-app-pub-6694593592282571~9468275298",

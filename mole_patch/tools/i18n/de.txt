@@ -1,0 +1,255 @@
+Woche vom {d}
+Mole Patch · Schwerer Garten der Woche
+10×10 in {t}
+Top {p} % diese Woche
+Mole Patch · Tagesbeet
+{n}×{n} in {t}
+{n} Tage in Folge
+Top {p} % heute
+Ich habe alle Maulwürfe im heutigen Tagesbeet von Mole Patch in {t} gefunden 🌱 Schaffst du das schneller?
+Probier Mole Patch, ein gemütliches Logikrätsel: Finde heraus, wo sich die Maulwürfe in den Beeten verstecken, ganz ohne Raten 🌱 Jeden Tag gibt es ein neues Tagesbeet.
+Gib meinen Code {c} in den Einstellungen ein, und wir bekommen beide den Schneemaulwurf!
+Freund einladen
+Teile dein Ergebnis
+Einladung kopiert. Füg sie für einen Freund ein.
+Ergebnis kopiert. Füg es irgendwo ein, um es zu teilen.
+Teilen geht hier nicht
+Du gehörst zu den besten {p} % aller Spieler!
+Du gehörst zu den besten {p} % der Spieler dieser Woche!
+Du gehörst zu den besten {p} % der Spieler von heute!
+Du hast mehr Level geschafft als {p} % der Spieler
+Schneller als {p} % der Spieler dieser Woche
+Schneller als {p} % der Spieler von heute
+Dein schnellstes {n}×{n}-Tagesbeet bisher!
+Danke, dass du deinem Freund gefolgt bist! Ihr bekommt beide einen kuscheligen Schneemaulwurf. Den Look kannst du jederzeit in den Einstellungen wechseln.
+Ein Freund ist mit deinem Code dabei (schon {n})! Ihr bekommt beide einen kuscheligen Schneemaulwurf. Den Look kannst du jederzeit in den Einstellungen wechseln.
+Ein Freund ist mit deinem Code dabei! Ihr bekommt beide einen kuscheligen Schneemaulwurf. Den Look kannst du jederzeit in den Einstellungen wechseln.
+Schneemaulwurf freigeschaltet!
+Wie kuschelig!
+Der Code sollte aus 6 Buchstaben und Zahlen bestehen.
+Gespeichert! Schaff Level 1, dann gehört der Schneemaulwurf dir (und deinem Freund).
+Das heutige Tagesbeet ist bereit 🌱
+Halte deine Serie von {n} Tagen. Ein neuer Garten wartet.
+Ein neuer Garten wartet, heute für alle derselbe.
+Schwerer Garten
+Tagesbeet
+Level {n}
+Tippe auf ein Feld, um es als leer zu markieren. Tippe doppelt, um nach einem Maulwurf zu graben.
+Reihe {r}, Spalte {c}, Beet {b}
+Maulwurf
+{u} (und {k} weitere) hat keinen Platz mehr für seinen Maulwurf. Eines deiner X ist falsch.
+{u} hat keinen Platz mehr für seinen Maulwurf. Eines deiner X ist falsch.
+‹ Start
+‹ Level
+ein 50/50
+{n} × 50/50
+GRATIS
+VIDEO
+Zeit um
+Die Maulwürfe sind durch ihre Tunnel entwischt, bevor du alle gefunden hast.
+Auto-X hat die Felder markiert, auf denen kein Maulwurf sein kann. Du kannst es in den Einstellungen ausschalten.
+Leeres Loch! Das hat ein Herz gekostet.
+Keine Herzen mehr
+Drei Fehler. Die Maulwürfe lachen unter der Erde.
+Da drunter ist ein Maulwurf! Das X hat ein Herz gekostet, also hier ist er.
+Alle {n} Maulwürfe in {t} gefunden.
+Nächstes Level
+Level
+Nochmal spielen
+Tagesbeet gelöst!
+{n} Tage in Folge!
+Komm morgen für einen neuen Garten wieder.
+Teilen
+Erinnere mich
+Schwerer Garten geschafft!
+Das sind schon {n} gelöste Wochengärten.
+Jeden Montag wächst ein neuer.
+Start
+Erinnerung an ✓
+Mitteilungen für Mole Patch sind aus. Du kannst sie in den iPhone-Einstellungen einschalten.
+Nochmal
+Lösung zeigen
+Hier waren die Maulwürfe. Tippe auf Neustart, um es nochmal zu versuchen.
+{n} von {m} Herzen behalten
+Erschnüffeln
+Tipp holen
+Lange Belohnungswerbung
+Belohnungswerbung
+Platzhalter für eine echte Videowerbung. Schau bis zum Ende, um einen Maulwurf zu erschnüffeln.
+Platzhalter für eine echte Videowerbung. Schau bis zum Ende, um deinen Tipp zu bekommen.
+Belohnung verdient
+Belohnung in {n} s
+Überspringen, ohne Schnüffeln
+Überspringen, ohne Tipp
+Diesmal kein Schnüffeln. Schau die Werbung bis zum Ende, um es zu bekommen.
+Diesmal kein Tipp. Schau die Werbung bis zum Ende, um ihn zu bekommen.
+Gerade ist keine Werbung verfügbar, also ist dieses Schnüffeln gratis.
+Gerade ist keine Werbung verfügbar, also ist dieser Tipp gratis.
+Dieses Feld teilt Reihe, Spalte, Beet oder Ecke mit einem gefundenen Maulwurf, also ist es leer.
+Diese Felder teilen Reihe, Spalte, Beet oder Ecke mit einem gefundenen Maulwurf, also sind sie leer.
+Hier endet die Logik. {u} hat zwei freie Felder und beide vervollständigen den Garten. Es ist ein echtes 50/50, also wähl eines.
+Kein Schritt gefunden. Versuch Erschnüffeln, um einen Maulwurf aufzudecken.
+Derselbe Tipp wie vorhin:
+Gratis-Tipp genutzt.
+Alle X gelöscht. Rückgängig holt sie zurück.
+Maulwurf erschnüffelt.
+Auto-X hat die Felder markiert, auf denen kein Maulwurf sein kann (lässt sich in den Einstellungen ausschalten).
+Tippe nochmal auf Neustart, um das Feld zu leeren und neu anzufangen.
+{n} von {m} Level geschafft
+Gelöst in {t}
+{n} Tage
+morgen wieder
+jeden Tag neu
+Top {p} %
+morgen neu
+Montag neu
+letzter Tag
+noch {n} Tage
+mit {n} Herzen geschafft
+gesperrt
+{n} von {m} geschafft
+{n} von {m}
+{a} bis {b}
+Level {a}–{b}
+Neuer Hut: {h}!
+Aufsetzen
+Du hast jeden Garten in {w} geschafft. Deine Maulwürfe können ihn jetzt tragen.
+Für alle Gärten in {w}. Du findest ihn unter Einstellungen > Hüte.
+Du hast {n} Hüte für schon geschaffte Gärten verdient. Such dir unter Einstellungen > Hüte einen aus.
+{n} neue Hüte!
+Kein Hut
+Keiner
+Gesperrt: Schaff jedes Level in {w}
+Trägt: {h}
+{n} von {m} Hüten verdient
+{h}: Schaff jedes Level in {w} ({a}–{b}).
+Warte auf Zustimmung. Die Werbung verschwindet, sobald sie erteilt ist.
+Der App Store konnte den Kauf nicht abschließen. Bitte versuch es nochmal.
+Käufe werden geprüft…
+Wiederherstellen geht in der iPhone-App.
+Wiederhergestellt. Die Werbung ist weg.
+Kein Werbefrei-Kauf für diese Apple-ID gefunden.
+Werbung entfernt
+Werbung entfernen
+Danke, dass du Mole Patch unterstützt! Keine Werbung, und zusätzliche Tipps und Erschnüffeln sind gratis.
+Keine Werbung zwischen den Leveln, und zusätzliche Tipps und Erschnüffeln für immer gratis. Einmal zahlen.
+Code gespeichert. Schaff Level 1, um deinen Schneemaulwurf zu bekommen.
+Fortschritt löschen
+Schalte zuerst die Mitteilungen für Mole Patch in den iPhone-Einstellungen ein.
+Nochmal tippen, um alles zu löschen
+Fortschritt gelöscht
+Reihe {k}
+Spalte {k}
+Beet {k}
+{u} hat nur noch ein freies Feld, also ist der Maulwurf dort. Tippe es doppelt an.
+{b} passt nur in Reihe {k}, also ist der Rest dieser Reihe leer.
+{b} passt nur in Spalte {k}, also ist der Rest dieser Spalte leer.
+{b} passen nur in die Reihen {k}, also kann kein anderes Beet diese Reihen nutzen.
+{b} passen nur in die Spalten {k}, also kann kein anderes Beet diese Spalten nutzen.
+{u} berührt nur Beet {b}, also ist der Rest dieses Beets leer.
+Die Reihen {k} berühren nur die Beete {b}, also ist der Rest dieser Beete leer.
+Die Spalten {k} berühren nur die Beete {b}, also ist der Rest dieser Beete leer.
+Ein Maulwurf hier ließe {u} keinen Platz, also bekommt das Feld ein X.
+{u} bräuchte seinen Maulwurf in Reihe {r}, Spalte {c}
+, dann 
+Angenommen, hier wäre ein Maulwurf: {via}, und dann hat {u} keinen Platz mehr. Also bekommt dieses Feld ein X.
+Beet geräumt!
+Garten sortiert!
+Alle Maulwürfe gefunden!
+Schön gegraben!
+Der Garten war nicht erreichbar. Wir versuchen es beim nächsten Öffnen nochmal.
+Dieser Code gehört zu niemandem. Stimmen die Buchstaben?
+Das ist dein eigener Code. Schick ihn einem Freund!
+Du hast schon den Code eines Freundes benutzt.
+Etwas ist schiefgegangen. Versuch es später nochmal.
+Spross
+Strohhut
+Apfel
+Bergmannshelm
+Eichelhut
+Glücksklee
+Schlafmütze
+Heckenkranz
+Gartenkrone
+Setzlinge
+Kleine Gärten. Such nach Beeten und Linien mit nur einem freien Feld.
+Gemüsereihen
+Frag dich, wo ein Maulwurf einem Beet keinen Platz mehr ließe.
+Obstgarten
+Zwei Beete eingeklemmt in zwei Reihen oder Spalten.
+Tiefe Baue
+Dreifache Klemmen, bei denen sich Beete gegenseitig einschließen.
+Alte Wurzeln
+Angenommen, hier wäre ein Maulwurf: Verfolge, wohin er die anderen zwingt, und sieh, was keinen Platz mehr hat.
+Münzwurfwiese
+Die Logik endet mittendrin: Zwei Felder passen, ein echtes 50/50, für das deine Herzen reichen. Level 96–100 haben zwei.
+Mondgarten
+Keine Münzwürfe mehr. Jeder Schritt lässt sich ableiten, aber es sind mehr.
+Verworrene Hecke
+Beete winden sich umeinander, und fast jeder Maulwurf braucht eine Klemme oder ein Was-wäre-wenn.
+Großer Garten
+Zehn Beete, zehn Maulwürfe: die größten und schwersten Gärten von allen.
+In jedem Gartenbeet versteckt sich ein Maulwurf. Finde heraus, wo, ohne zu raten.
+Spielen
+Wöchentlich:
+Level wählen
+Werbung
+Kurze Frage 🌱
+In welchem Jahr bist du geboren?
+Jahr
+Weiter
+Wir fragen nur einmal, damit die Werbung im Spiel zu dir passt. Deine Antwort bleibt auf diesem Gerät.
+Einstellungen
+Ton
+Vibration
+Sprache
+Automatisch
+Zeitlimit
+Schlag die Uhr in jedem Level, sonst ist das Level verloren
+Tägliche Erinnerung
+Ein Hinweis, wenn ein neues Tagesbeet bereit ist
+Look
+Klassisch
+Holzkasten
+Schneemaulwurf ❄️
+Ein kuscheliger Winterlook für jeden Maulwurf
+Lade einen Freund ein. Wenn er deinen Code eingibt und Level 1 schafft, bekommt ihr ihn beide.
+Dein Code
+Einlösen
+Maulwurfhüte
+Schaff jedes Level eines Gartens, um seinen Hut zu verdienen.
+Wiederherstellen
+Auto-X
+Ein gefundener Maulwurf streicht Reihe, Spalte, Beet und Nachbarn
+Beet-Buchstaben
+Ein Buchstabe auf jedem Feld, zum Spielen ohne Farben
+So wird gespielt
+Jedes farbige Beet, jede Reihe und jede Spalte versteckt genau einen Maulwurf, und Maulwürfe berühren sich nie, auch nicht diagonal.
+Tippe auf ein Feld, um es mit einem X als leer zu markieren. Wische über Felder, um mehrere zu markieren. Tippe doppelt, um nach einem Maulwurf zu graben. Findest du einen, markiert Auto-X seine Reihe, Spalte, sein Beet und seine Nachbarn (lässt sich in den Einstellungen ausschalten). Falsch graben oder ein X auf einen Maulwurf setzen kostet ein Herz. Drei Herzen pro Level.
+Dein erster Tipp in jedem Level ist gratis. Weitere Tipps zeigen kurze Werbung; Erschnüffeln zeigt längere und deckt einen Maulwurf auf.
+Das Tagesbeet ist ein neuer Garten pro Tag, für alle gleich: klein am Montag, groß am Wochenende. Löse es an mehreren Tagen hintereinander für eine Serie und teile deine Zeit.
+Der Schwere Garten der Woche öffnet nach Level 30: ein großer 10×10-Garten pro Woche, schwerer als jedes Level, für alle gleich. Er wechselt jeden Montag.
+Tastatur: Pfeile bewegen, Leertaste markiert, Enter gräbt.
+Mole Patch bewerten
+Übrig
+Zeit
+Ein Maulwurf pro Beet
+Einer pro Reihe und Spalte
+Maulwürfe berühren sich nie
+Neuer Rekord
+Gleich kommt Werbung. Werbung entfernen?
+Zurück
+Leeren
+Tipp
+Schnüffeln
+
+Neustart
+Wische über Felder, um mehrere auf einmal zu markieren. In den Einstellungen steht die ganze Anleitung.
+Dein Geburtsjahr
+Schließen
+Einladungscode deines Freundes
+Code von einem Freund?
+Leben
+Regeln
+Garten
+X
