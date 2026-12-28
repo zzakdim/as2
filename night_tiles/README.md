@@ -12,7 +12,7 @@ Eight rounds win. Design: the "Full list" tab of Lin's design doc. Look: "Matchb
   deterministic from its seed, plain JSON state (`Run.wake` after loading a save).
 - `game/ui.js`, `screens.js`, `main.js`, `audio.js`: parts, screens, taps and saving, sound made by code.
 - `art/`: the drawings, as code. `node tools/bake.js [sheet]` prints them to `game/img` (seven inks, see `ink.js`; skin has an eighth) and the app icon to `art/icon.png`. Change art there, never in `game/img`.
-- `node --test tests/*.test.js`: rules. `node tests/ui.check.js`: the page, needs Playwright.
+- `node --test tests/*.test.js`: rules. `tests/each.test.js` holds every charm, stick, landlord, guest and so on against its own text, and fails when a new one has no test. `node tests/ui.check.js`: the page, needs Playwright.
 - `node tools/play.js <out dir> 390 844 7 5 garden`: taps through a run, takes screenshots, checks for overflow and small buttons.
 - `node tools/balance.js 40 sharp garden`: bots (`eye` swaps like a person without hints). `node tools/charms.js 24 0/4`: what each charm is worth.
 - `node tools/sound.js`: renders the sounds and music. `node tools/hear.js <out dir> [name...]`: writes them as WAV files and prints how loud they are.
