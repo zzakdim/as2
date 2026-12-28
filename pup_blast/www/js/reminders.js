@@ -3,6 +3,7 @@
 // time the player was here and stop for good 30 days after that.
 //   - tomorrow: today's Daily Treats are waiting (mentions the streak once it's 2+ days)
 //   - Monday: the free weekly dig
+//   - a limited event (event.js): the day it starts, and its last day if the event pup isn't won yet
 //   - day 3, 7, 14 and 30 away: the buddy misses you (day 7 and later: a free dig is waiting, see
 //     State.comebackGift)
 // All at the hour the player usually plays, kept between 10:00 and 20:00, and never two on one day.
@@ -11,6 +12,8 @@
   'use strict';
 
   const DAY = 86400000;
+  const Event = root.PB && root.PB.Event ? root.PB.Event : (typeof require === 'function' ? require('./event.js') : null);
+  const Pups = root.PB && root.PB.Pups ? root.PB.Pups : (typeof require === 'function' ? require('./pups.js') : null);
   const WINBACK_DAYS = [3, 7, 14, 30];
   const EARLIEST = 10;
   const LATEST = 20;
@@ -43,6 +46,22 @@
       days.add(dayOffset);
       out.push({ id, at: at(now, dayOffset, hour), title, body });
     };
+    // Calendar days from today to a [y, m, d] date.
+    const dayOff = (ymd) => {
+      const today = new Date(now); today.setHours(0, 0, 0, 0);
+      return Math.round((new Date(ymd[0], ymd[1] - 1, ymd[2]).getTime() - today.getTime()) / DAY);
+    };
+    // A limited event comes first: it wins any day it shares. Nothing past day 30 (the plan stops there).
+    for (const ev of o.events || (Event && Event.EVENTS) || []) {
+      const pupName = (Pups && Pups.BY_ID[ev.pup] && Pups.BY_ID[ev.pup].name) || ev.pup;
+      const toks = t(ev.token[1]);
+      const ds = dayOff(ev.start), de = dayOff(ev.end);
+      if (ds >= 1 && ds <= 30) add('event-start:' + ev.id, ds, fill('{0} starts today!', t(ev.name)), fill('Clear lines to earn {0} and win {1}, a Legendary pup.', toks, pupName));
+      const rec = (state.events && state.events[ev.id]) || { pts: 0 };
+      const pupAt = (ev.track.find((st) => st.pup) || {}).at || 0;
+      const pts = Math.max(0, Math.floor(Number(rec.pts) || 0));
+      if (de >= 1 && de <= 30 && pts < pupAt) add('event-end:' + ev.id, de, fill('Last day of {0}', t(ev.name)), fill('{0} more {1} to win {2}. Today is your last chance!', String(pupAt - pts), toks, pupName));
+    }
     // Monday's free dig goes first, so it wins a day it shares with another reminder.
     const daysToMonday = (8 - new Date(now).getDay()) % 7 || 7;
     if (daysToMonday <= 6) add('weekly', daysToMonday, t('Free weekly dig!'), fill('{0} found a fresh spot to dig. Your free weekly dig is ready.', buddy));

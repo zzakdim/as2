@@ -899,4 +899,8 @@ PB.I18N.add('de', {
   "Next star target": "Nächstes Sternziel",
   "Play again": "Nochmal spielen",
   "Home": "Start",
+  "{0} starts today!": "{0} beginnt heute!",
+  "Clear lines to earn {0} and win {1}, a Legendary pup.": "Räum Reihen ab, sammle {0} und gewinne {1}, einen legendären Welpen.",
+  "Last day of {0}": "Letzter Tag von {0}",
+  "{0} more {1} to win {2}. Today is your last chance!": "Noch {0} {1} bis zu {2}. Heute ist deine letzte Chance!",
 });
