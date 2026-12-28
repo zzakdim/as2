@@ -45,6 +45,10 @@
     return { p, os: ios ? [ios[2], ios[3], ios[4]].filter(Boolean).join('.') : undefined, m: ios ? ios[1] : undefined, l: l || undefined, r: r || undefined };
   }
 
+  // A browser driven by a script (Playwright store screenshots, UI tests) reports navigator.webdriver: whatever the
+  // game thinks it is, that is never a real player, so its events and scores go in as test data. WKWebView in the
+  // real app never sets it.
+  const automated = () => !!(root.navigator && root.navigator.webdriver);
   // opts: { app: 'pupblast', version, testMode: () => bool, context: () => ({...}), onResume,
   //         install: { id, since } to reuse an existing install record (so old installs keep their start day),
   //         endpoint (tests), storage (tests), fetch (tests) }
@@ -115,7 +119,7 @@
       const n = params && params._value;
       if (typeof n === 'number' && Number.isFinite(n)) e.n = n;
       let test = false;
-      try { test = !!(o.testMode && o.testMode()); } catch (err) { /* treat as real */ }
+      try { test = !!(o.testMode && o.testMode()) || automated(); } catch (err) { /* treat as real */ }
       if (test) e.test = true;
       queue.push(e);
       if (queue.length > MAX_QUEUE) queue = queue.slice(-MAX_QUEUE);
@@ -140,7 +144,7 @@
     async function rank(board, score) {
       if (!endpoint || !app || !doFetch) return null;
       let test = false;
-      try { test = !!(o.testMode && o.testMode()); } catch (err) { /* treat as real */ }
+      try { test = !!(o.testMode && o.testMode()) || automated(); } catch (err) { /* treat as real */ }
       const ctl = typeof AbortController === 'function' ? new AbortController() : null;
       const stop = ctl ? setTimeout(() => ctl.abort(), 8000) : null;
       try {
