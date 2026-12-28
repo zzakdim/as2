@@ -654,4 +654,13 @@ MJI18N.add('de', {
   "Keep playing": "Weiterspielen",
   "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "An Tisch 1 hast du 7 Steine, und mit jedem gezogenen Stein sind es 8. Bilde aus diesen 8 <b>zwei Sets und ein Paar</b> und du gewinnst. Echtes Mahjong ist dieselbe Idee mit mehr Steinen, und wir kommen Tisch für Tisch dahin.",
   "No ads": "Keine Werbung",
+  "Daily Deal reminder": "Erinnerung an den Daily Deal",
+  "One note a day when a new deal is ready": "Eine Nachricht am Tag, wenn ein neuer Deal bereit ist",
+  "Notifications are off for Mahjong Night. Turn them on in the iPhone Settings app.": "Mitteilungen für Mahjong Night sind aus. Schalte sie in der iPhone-App „Einstellungen“ ein.",
+  "We’ll let you know when the next deal is ready.": "Wir sagen dir Bescheid, wenn der nächste Deal bereit ist.",
+  "No thanks": "Nein danke",
+  "🔔 Remind me tomorrow": "🔔 Morgen erinnern",
+  "Daily Deal #{0} is ready": "Daily Deal Nr. {0} ist bereit",
+  "Keep your {0}-day streak going.": "Halte deine Serie von {0} Tagen am Leben.",
+  "Same tiles for everyone today. How will you do?": "Heute haben alle dieselben Steine. Wie schlägst du dich?",
 });

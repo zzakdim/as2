@@ -84,6 +84,31 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     assert.match(await p.textContent("#weeklySub"), /Solved in/);
     await done(p);
   }]);
+  jobs.push(["Endless Garden opens after level 12, grows a fresh garden and keeps a best time per size", async () => {
+    const q = await open({ cleared: 11 }); await q.click("#openLevels");
+    assert.match(await q.textContent("#endless"), /Opens after level 12/); assert.equal(await q.locator("#endless .kind").count(), 0); await done(q);
+    const p = await open({ cleared: 12 }); await p.click("#openLevels");
+    assert.equal(await p.locator("#endless .kind").count(), 4);
+    await p.click("#endless .kind[data-kind='0']"); await p.waitForTimeout(300);
+    assert.equal(await p.locator(".cell").count(), 49); assert.equal(await p.textContent("#toLevels"), "‹ Levels");
+    assert.equal(await p.textContent("#title"), "Endless Garden");
+    const first = await p.evaluate(() => window.__state().S.level);
+    for (let i = 0; i < 200 && !(await p.evaluate(() => window.__state().S.over)); i++) {
+      await p.evaluate(() => { window.__state().S.freeHints = 1; document.getElementById("tHint").click(); });
+      if (/Double-tap/.test(await p.textContent("#status"))) await p.locator(".cell.hint").first().dblclick();
+    }
+    await p.locator("#overlay").waitFor({ timeout: 5000 }); await shot(p, "endless-win");
+    assert.match(await p.textContent("#overlay"), /Easy gardens solved: 1/);
+    const rec = await p.evaluate(KEY => JSON.parse(localStorage.getItem(KEY)).endless, KEY);
+    assert.equal(rec.easy.solved, 1); assert.ok(rec.easy.best >= 0);
+    await p.waitForTimeout(900); // the next garden grows behind the card
+    await p.click("#overlay button:has-text('Next garden')"); await p.waitForTimeout(300);
+    const second = await p.evaluate(() => window.__state().S);
+    assert.notEqual(second.level, first); assert.equal(second.over, false); assert.equal(second.n, 7);
+    await p.click("#toLevels"); await p.waitForTimeout(200);
+    assert.match(await p.textContent("#endless .kind[data-kind='0'] .kstat"), /^✓1 · /);
+    await done(p);
+  }]);
   jobs.push(["the age screen is asked once and keeps only under-13 or not", async () => {
     const p = await open({ query: "?age" });
     await p.locator("#age").waitFor(); assert.ok(await p.locator("#ageDone").isDisabled());

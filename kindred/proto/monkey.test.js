@@ -9,7 +9,9 @@ const path = require('path');
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.stack.split('\n').slice(0,3).join(' | ')));
-  await p.goto('file://' + path.join(__dirname, 'play.html') + '?dev');
+  await p.goto('file://' + path.join(__dirname, 'play.html') + '?dev' + (process.env.KINDRED_LANG ? '&lang=' + process.env.KINDRED_LANG : ''));
+  // the Language button reloads the page on purpose; random taps leave it alone
+  await p.evaluate(() => (document.getElementById('langBtn').style.display = 'none'));
   for (let i = 0; i < taps && !errs.length; i++) {
     const r = rnd();
     if (r < 0.03) await p.evaluate((n) => window.__kindred.Game.start(n), 1 + Math.floor(rnd() * 60));

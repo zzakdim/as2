@@ -43,7 +43,7 @@ const CHARMS = {
   jade:     { tier: 3, name: 'Jade Dragon',    cn: '玉龍', text: 'Every set of winds or dragons doubles the fan.' },
   broom:    { tier: 3, name: 'Street Broom',   cn: '掃把', text: 'Double fan when every set is from the same suit, two sets or more.' },
   rug:      { tier: 3, name: 'Patchwork Rug',  cn: '百家毯', text: 'Runs can mix suits.', cost: 13 },
-  slate:    { tier: 3, name: 'Clean Slate',    cn: '白板', text: 'White Dragons stand in for any tile.', cost: 12 },
+  slate:    { tier: 3, name: 'Clean Slate',    cn: '白板', text: 'White Dragons in your hand stand in for any tile.', cost: 12 },
   kettle:   { tier: 1, name: 'Big Kettle',     cn: '大壺', text: '3 more cups of tea at every table.' },
   warm:     { tier: 1, name: 'Warm Pot',       cn: '暖壺', text: 'The first swap of every hand costs no tea.' },
   lantern:  { tier: 1, name: 'Paper Lantern',  cn: '燈籠', text: 'Runs pay 2 more fan each.' },
@@ -98,6 +98,7 @@ const IDLE = {
   cap: ['no 1 or 9', 'No 1 or 9 is in a set or pair.'], jar: ['no 4-6', 'No 4, 5 or 6 is in a set or pair.'], soup: ['no loose', 'There are no loose tiles.'], stamps: ['no stamp', 'You have not paid with a pattern yet.'], gong: ['not yet', 'A guest’s tile has to finish a full hand.'],
   kite: ['new', 'It grows when you pay with a three or four of a kind.'], magpie: ['new', 'It grows when you grab a tile.'], cage: ['new', 'It grows when you pay without a grab.'], umbrella: ['new', 'It grows when “Ready!” comes in.'], broom: ['mixed', 'It needs two sets or more, all from the same suit.'],
   envelope: ['no dragon', 'No dragons are in a set or pair.'], owl: ['not yet', 'Beat a table this round first.'], gostones: ['not 2 suits', 'The sets and pair must use exactly two suits.'],
+  stones: ['not yet', 'No run in this hand climbs by twos yet.'], bridge: ['not yet', 'No run in this hand goes around the end yet.'], rug: ['not yet', 'No run in this hand mixes suits yet.'], topsy: ['not yet', 'No 6 is a 9 here, and no 9 is a 6.'], slate: ['not yet', 'No White Dragon stands in for another tile yet.'],
   jade: ['no honor', 'This hand has no set of winds or dragons.'], fish: ['no three', 'This hand has no three or four of a kind yet.'], loom: ['3 runs', 'This hand needs three runs.'], empty: ['tea left', 'There is still tea left.'], bowls: ['no twins', 'This hand has no two runs that are the same.'],
   train: ['last hand', 'It waits for your last hand at the table.'], cracker: ['no set', 'This hand has nothing to pay with yet.'], moon: ['no set', 'This hand has nothing to pay with yet.']
 };

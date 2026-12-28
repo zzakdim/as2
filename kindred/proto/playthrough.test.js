@@ -8,7 +8,7 @@ const path = require('path');
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('file://' + path.join(__dirname, 'play.html'));
+  await p.goto('file://' + path.join(__dirname, 'play.html') + (process.env.KINDRED_LANG ? '?lang=' + process.env.KINDRED_LANG : ''));
   let fails = 0;
   for (let n = from; n <= to; n++) {
     const res = await p.evaluate(async (n) => {

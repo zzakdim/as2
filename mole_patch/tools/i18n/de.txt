@@ -253,3 +253,14 @@ Leben
 Regeln
 Garten
 X
+Endlos-Garten
+Leicht
+Mittel
+Schwer
+Experte
+Jedes Mal ein neuer Garten, nur für dich.
+Öffnet nach Level {n}.
+Gelöste Gärten ({k}): {n}
+Bestzeit: {t}
+Nächster Garten
+Wächst…
