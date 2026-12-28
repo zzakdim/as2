@@ -85,7 +85,7 @@ const CHARMS = {
   empty:    { tier: 3, name: 'Empty Pot',      cn: '空壺', text: 'Triple fan when there is no tea left.' },
   moon:     { tier: 3, name: 'Growing Moon',   cn: '月亮', text: 'Multiplies fan by 1.2, and by 0.2 more after every full hand.' },
   bowls:    { tier: 3, name: 'Wedding Bowls',  cn: '喜碗', text: 'Triple fan for every run that is there twice.' },
-  mask:     { tier: 3, name: 'Tiger Mask',     cn: '虎面', text: '“Ready!” pays four times instead of double.' },
+  mask:     { tier: 3, name: 'Tiger Mask',     cn: '虎面', text: '“Ready!” pays twice as much as usual.' },
   train:    { tier: 3, name: 'Midnight Train', cn: '夜車', text: 'Triple fan on your last hand at a table.' }
 };
 const PRICE = [0, 5, 7, 10];
@@ -202,13 +202,14 @@ const CRAFTS = {
 const BARGAINS = {
   shelf:  { cn: '空', name: 'Empty the Shelf', get: 'Two rare charms.', give: 'Every charm you own.' },
   tooth:  { cn: '牙', name: 'Pull a Tooth',    get: 'A recipe for every pattern.', give: 'One place in your sleeve.' },
-  burn:   { cn: '燒', name: 'Burn the Case',   get: 'Every {suit} tile in your case is gone.', give: 'Rent is a quarter higher from now on.' },
+  burn:   { cn: '燒', name: 'Burn the Case',   get: '12 {suit} tiles in your case are gone.', give: 'Rent is a quarter higher from now on.' },
   ghost:  { cn: '鬼', name: 'Ghost Guest',     get: 'Sets you grab pay double.', give: 'One seat stays empty.' },
   moon:   { cn: '月', name: 'Red Moon',        get: 'A finished rare charm for beating the next landlord.', give: 'That landlord’s rent doubles.' },
   cup:    { cn: '杯', name: 'Last Cup',        get: 'One more hand at every table.', give: '2 cups of tea at every table.' },
   debt:   { cn: '債', name: 'Long Debt',       get: '30 coins now.', give: 'Savings pay nothing from now on.' },
   blank:  { cn: '無', name: 'Faceless',        get: '8 of your tiles become White Dragons.', give: 'Their glazes and chop marks.' }
 };
+const BURN = 12;   // tiles that Burn the Case takes
 const TINS = {
   tile:     { cn: '牌',   cost: 4, show: 3, name: 'Tile tin',     text: 'Choose a set of three tiles to add to your case.' },
   stick:    { cn: '籤',   cost: 4, show: 3, name: 'Stick cup',    text: 'Choose a fortune stick.' },
@@ -256,16 +257,16 @@ const LANTERNS = [
 ];
 const HOUSERULES = {
   silent:  { name: 'Silent House',    text: 'No grabbing from the guests, all run.' },
-  drought: { name: 'Tea Shortage',    text: '3 cups of tea, but 6 hands.' },
+  drought: { name: 'Tea Shortage',    text: '3 cups of tea and 1 more after each hand, but 6 hands. The rent is a quarter lower.' },
   crowd:   { name: 'Full House',      text: 'Four guests, and room for only three charms.' },
   window:  { name: 'Window Shopping', text: 'No charms for sale. Every landlord you beat leaves one.' },
   storm:   { name: 'Storm Warning',   text: 'Every guest throws only winds. You start with all four winds in your case.' },
-  rush:    { name: 'Rush Hour',       text: 'One hand at every table, for a third of the rent.' },
+  rush:    { name: 'Rush Hour',       text: 'One hand at every table, for a sixth of the rent.' },
   heir:    { name: 'Inheritance',     text: 'Start with five rare charms you can never sell. The rent starts four times higher.' },
   paper:   { name: 'Paper House',     text: 'Every tile you own is paper, and savings pay nothing.' }
 };
 const WINDS = ['East', 'South', 'West', 'North'], TABLES = ['Early table', 'Late table', 'The landlord'];
 
-const Data = { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, PRICE, IDLE, FINS, PLUM, CHOPS, POLISH, LANDLORDS, OWNER, GUESTS, STICKS, CRAFTS, BARGAINS, TINS, HOUSE, FAVOURS, CASES, LANTERNS, HOUSERULES, WINDS, TABLES };
+const Data = { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, PRICE, IDLE, FINS, PLUM, CHOPS, POLISH, LANDLORDS, OWNER, GUESTS, STICKS, CRAFTS, BURN, BARGAINS, TINS, HOUSE, FAVOURS, CASES, LANTERNS, HOUSERULES, WINDS, TABLES };
 root.Data = Data; if (typeof module !== 'undefined') module.exports = Data;
 })(typeof window !== 'undefined' ? window : globalThis);

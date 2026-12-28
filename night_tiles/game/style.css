@@ -203,3 +203,4 @@ button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 .sitters.four{gap:4px}.sitters.four small{white-space:normal;width:78px;text-align:center;line-height:1.05}
 #sheet:focus{outline:0}#sheet .body>h2:first-child{position:sticky;top:-4px;z-index:1;background:var(--cream);margin:-4px 0 0;padding-top:4px;padding-bottom:4px}
 #stage:has(.coach) #say{top:26%}
+.rdy{min-height:78px;flex:none}.rdy>.big{font-size:32px;width:74px;text-align:center;flex:none}.rdy .trio{padding:2px 0 7px;align-items:center}.card.rdy .tx b.in{display:inline;font:inherit;font-weight:700}.card.rdy .trio b{font:inherit;margin:0 0 0 4px}

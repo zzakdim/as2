@@ -56,8 +56,8 @@ test('grabbing: runs only from the left seat, threes from anyone, any guest can 
 });
 test('a grab leaves one tile too many, and the next throw draws one fewer', () => { const s = start(); rack(s, [1, 2, 9, 9, 13, 16, 31, 32, 33, 6, 7, 11, 0, 17]); s.n.offers = [{ seat: 0, guest: 'regular', k: 9, n: 1, id: 90001, gone: false }]; Run.grab(s, 0, Run.options(s, 0)[0]); assert.strictEqual(Run.held(s.n), 15); assert.strictEqual(Run.toss(s, s.n.rack.slice(0, 3).map(t => t.id)).length, 2); assert.strictEqual(Run.held(s.n), 14); });
 test('four of a kind draws a tile to replace the fourth', () => { const s = start(); rack(s, [4, 4, 4, 4, 9, 11, 13, 15, 17, 0, 2, 31, 32, 33]); Run.layFour(s, 4); assert.strictEqual(Run.held(s.n), 15); assert.strictEqual(s.n.rack.length, 11); });
-test('Ready: one tile away, it lands for double or loses the hand', () => {
-  let won = 0, lost = 0; for (let i = 0; i < 40; i++) { const s = start('garden', i + 1); rack(s, [0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 31, 31, 9]); assert.strictEqual(Run.waits({ ...s, n: { ...s.n, cups: 0 } }), null); const w = Run.waits(s); assert.ok(w.kinds.includes(17) && w.kinds.includes(14)); s.n.cups = 2; const hands = s.n.hands; Run.callReady(s, w); assert.ok(!Run.canThrow(s, [s.n.rack[0].id])); let q; do q = Run.readyDraw(s); while (q.landed === null && !q.lost); if (q.lost) { lost++; assert.strictEqual(s.n.hands, hands - 1); assert.strictEqual(s.n.paid, 0); } else { won++; const v = Run.view(s); assert.ok(v.full); assert.strictEqual(Run.ctx(s).ready, 2); assert.ok(Run.pay(s).total > 0); } } assert.ok(won > 5 && lost > 5, `${won} ${lost}`);
+test('Ready: one tile away, it lands and pays more, or loses the hand', () => {
+  let won = 0, lost = 0; for (let i = 0; i < 40; i++) { const s = start('garden', i + 1); rack(s, [0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 31, 31, 9]); assert.strictEqual(Run.waits({ ...s, n: { ...s.n, cups: 0 } }), null); const w = Run.waits(s); assert.ok(w.kinds.includes(17) && w.kinds.includes(14)); s.n.cups = 2; const hands = s.n.hands; Run.callReady(s, w); assert.ok(!Run.canThrow(s, [s.n.rack[0].id])); let q; do q = Run.readyDraw(s); while (q.landed === null && !q.lost); if (q.lost) { lost++; assert.strictEqual(s.n.hands, hands - 1); assert.strictEqual(s.n.paid, 0); } else { won++; const v = Run.view(s); assert.ok(v.full); assert.strictEqual(Run.ctx(s).ready, 1.5); assert.ok(Run.pay(s).total > 0); } } assert.ok(won > 5 && lost > 5, `${won} ${lost}`);
   const s = start('garden', 5); Run.addCharm(s, 'stick'); rack(s, [0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 31, 31, 9]); s.n.pile = s.n.pile.filter(t => ![11, 14, 17].includes(t.k)); s.guests = ['dancer', 'dancer', 'dancer', 'regular']; s.n.cups = 1; const h = s.n.hands; Run.callReady(s); let q; do q = Run.readyDraw(s); while (!q.lost && q.landed === null); assert.ok(q.lost && q.back); assert.strictEqual(s.n.hands, h);
 });
 test('sticks change tiles, on the rack and in the market', () => {
@@ -114,7 +114,7 @@ test('a drawn fourth tile joins the three that was grabbed', () => {
 });
 test('giving up on Ready loses the hand and keeps the tea', () => {
   const s = start(); rack(s, [1, 2, 3, 3, 4, 5, 6, 7, 8, 10, 10, 12, 13, 31]); s.n.pile = s.n.pile.filter(t => ![11, 14].includes(t.k)); s.n.dem = { hush: 1 }; const w = Run.waits(s), o = Run.readyOdds(s, w); assert.ok(o.odds >= 0 && o.odds < 1);
-  Run.callReady(s, w); assert.ok(!Run.canFold(s)); Run.readyDraw(s); const cups = s.n.cups, hands = s.n.hands; assert.ok(Run.foldReady(s)); assert.equal(s.n.hands, hands - 1); assert.equal(s.n.cups, cups); assert.ok(!s.n.ready); assert.equal(s.phase, 'play');
+  Run.callReady(s, w); assert.ok(!Run.canFold(s)); Run.readyDraw(s); const cups = s.n.cups, hands = s.n.hands; assert.ok(Run.foldReady(s)); assert.equal(s.n.hands, hands - 1); assert.equal(s.n.cups, cups + 4); assert.ok(!s.n.ready); assert.equal(s.phase, 'play');
 });
 test('tea left at the end of a table earns coins', () => { const s = start(); s.n.cups = 7; const c = s.coins; win(s); const b = s.n.bill.find(q => /^Tea left/.test(q[0])); assert.deepStrictEqual(b, ['Tea left: 7', 2]); assert.strictEqual(s.coins, c + s.n.bill.reduce((a, q) => a + q[1], 0)); });
 test('a first run starts softer, and still climbs', () => {
@@ -202,3 +202,17 @@ test('“Ready!” odds count Grandma’s habit', () => {
 });
 test('Colonel Frost’s hidden tiles give nothing away', () => { const s = start(); rack(s, [4, 4, 4, 4, 9, 10, 11, 13, 14, 15, 31, 31, 31, 17]); s.n.hid = [s.n.rack[0].id]; assert.strictEqual(Run.fours(s).length, 0); assert.ok(!Run.waits(s)); });
 test('the count finds the good reading with Clean Slate and Patchwork Rug together', () => { assert.ok(best([4, 5, 6, 8, 14, 33, 13, 33, 15, 1, 28, 1, 12, 3], ['slate', 'rug']).total >= 678); });
+
+/* ---------- tables of two or three hands (Lin's pick, 2026-12-28) ---------- */
+test('a hand that leaves rent to pay is followed by 4 more teas, and the one that covers it is not', () => {
+  const s = start(); s.n.rent = 1e9; const cups = s.n.cups; rack(s, FULL); Run.pay(s); assert.strictEqual(s.n.cups, cups + 4); s.n.rent = 1; rack(s, FULL); Run.pay(s); assert.strictEqual(s.phase, 'bill'); assert.strictEqual(s.n.cups, cups + 4);
+  const d = start({ rule: 'drought' }), c = d.n.cups; d.n.rent = 1e9; rack(d, FULL); Run.pay(d); assert.strictEqual(d.n.cups, c + 1);
+});
+test('“Ready!” pays by risk, and offers a narrow wait next to a wide one', () => {
+  assert.deepStrictEqual([1, 2, 3, 9].map(k => Run.readyPays(k)), [3, 2, 1.5, 1.5]); assert.strictEqual(Run.readyPays(1, 1), 6);
+  const s = start({ box: 'garden' }); rack(s, [0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 31, 31, 31]); s.n.cups = 4; const l = Run.calls(s); assert.ok(l.length > 1); for (let i = 1; i < l.length; i++) assert.ok(l[i].pays > l[i - 1].pays && l[i].odds < l[i - 1].odds);
+  for (const o of l) { const q = Run.wake(JSON.parse(JSON.stringify(s))); q.n.cups = 40; assert.ok(Run.callReady(q, o)); let r; do r = Run.readyDraw(q); while (r.landed === null && !r.lost); if (r.landed !== null) { assert.strictEqual(Run.ctx(q).ready, o.pays); assert.ok(Run.view(q).full); } }
+});
+test('Burn the Case takes 12 tiles of one suit', () => {
+  const s = start({ box: 'garden' }); win(s); Run.toMarket(s); const was = Run.suits(s).slice(), rent = Run.rentFor(s, 3, 0); s.phase = 'open'; s.open = { kind: 'midnight', items: [{ id: 'burn', suit: 0 }], picks: 1, back: 'market', got: [] }; assert.ok(Run.take(s, 0)); assert.deepStrictEqual(Run.suits(s).slice(0, 2), [was[0] - 12, was[1]]); assert.ok(Run.rentFor(s, 3, 0) > rent);
+});
