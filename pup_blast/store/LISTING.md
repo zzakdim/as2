@@ -123,7 +123,7 @@ Answer Apple's questionnaire truthfully. For this game:
 - **Contests:** Infrequent (Game Center leaderboards).
 - **Advertising:** yes, the app shows ads. Ads are capped to "General" content in the code; also set AdMob → Blocking controls → Maximum ad content rating → G.
 - **Parental controls / age assurance:** none. **User-generated content:** none (pup names stay on the device).
-- Expected result: **4+**.
+- Result for 2.0: **9+** (Australia 16+, Brazil 18+, Vietnam 12+), because of the loot box answer. 1.9 was 4+.
 - **Made for Kids:** **No.** Kids-category apps can't use most ad networks.
 
 ## App Privacy ("nutrition label")
@@ -132,11 +132,14 @@ The game has no servers; save data stays on the device. The label covers **Googl
 
 | Data type | Used for | Linked to user | Used for tracking |
 |---|---|---|---|
-| Identifiers → Device ID | Third-party advertising, Analytics | No | Yes (only after the player allows tracking) |
-| Location → Coarse location (from IP) | Third-party advertising, Analytics | No | No |
-| Usage data → Product interaction, Advertising data | Third-party advertising, Analytics | No | No |
-| Diagnostics → Crash data, Performance data, Other diagnostic data | Analytics | No | No |
+| Identifiers → Device ID | Third-party advertising, Developer's advertising, Analytics | Yes | Yes (only after the player allows tracking) |
+| Location → Coarse location (from IP) | Third-party advertising, Developer's advertising, Analytics | Yes | No |
+| Usage data → Product interaction, Advertising data | Third-party advertising, Developer's advertising, Analytics | Yes | No |
+| Diagnostics → Crash data | Third-party advertising, Analytics | No | No |
+| Diagnostics → Performance data, Other diagnostic data | Third-party advertising, Developer's advertising, Analytics | No | No |
 | Purchases → Purchase history | Analytics | No | No |
+
+Linked, tracking and developer's advertising follow the privacy file inside Google's ads SDK 13.11.0 (`PrivacyInfo.xcprivacy`, read December 28 2026). Check it again when the SDK changes.
 
 - **Purchases:** declare Purchase history (Analytics, not linked, not tracking): the anonymous statistics note when Remove Ads is bought. Payment details are Apple's and never reach the game.
 - **Game Center:** Apple's own service; nothing to declare for it.
