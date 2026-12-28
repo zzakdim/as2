@@ -1,0 +1,21 @@
+1. SCREEN RECORDING: This is an update to a live app; the steps below show how to reach each new feature. We can provide a recording on request.
+
+2. PURPOSE AND AUDIENCE: Pup Blast is a single-player block puzzle for teens and adults. Drop blocks on the board, clear lines and collect hand-drawn puppies, each with its own power.
+
+3. HOW TO ACCESS THE FEATURES: No account or login. The first launch starts a short tutorial; to skip it, tap the back arrow and then "Skip tutorial". New in 2.0:
+- World 6, Bath Time: 40 new levels, reached by playing through the Adventure map in order.
+- Three new pups (Boomer, Bijou, Skippy), found by digging in the Pup-a-Matic. Digs cost bones earned by playing or an optional rewarded ad. They can't be bought with money.
+- Weekly Challenge: the strip under Adventure and Endless on the home screen. One board a week, the same for everyone.
+- Winter Pups event, December 30 to January 18: every line cleared earns a snowflake towards free rewards. Nothing in it is sold. Before it starts, the home screen shows a countdown card.
+- Age screen: once, after the tutorial and before any ad loads, the app asks "What year were you born?". Under 13, there is no tracking prompt and ads are requested as child-directed and under the age of consent. Only the under-13 yes/no is stored, on the device.
+Game Center: the trophy button on the home screen opens the leaderboards.
+
+4. EXTERNAL SERVICES: Google AdMob (ads, with Google's consent form where required), Apple StoreKit and Game Center. Anonymous gameplay statistics go to TelemetryDeck and to our own server on Cloudflare Workers, identified only by a random install ID. No AI services.
+
+5. REGIONS: Works the same in every region, except that Google's ad consent form appears only where the law requires it.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL: Not applicable; all art, puzzles and sounds are our own.
+
+7. IN-APP PURCHASE: One non-consumable, "Remove Ads" (com.bonepile.pupblast.removeads), already live. Open the menu (top left on the home screen) > Remove ads. "Restore purchases" is in the same menu. It turns off the ads between games; optional rewarded ads stay.
+
+ADS AND TRACKING: The iOS tracking prompt appears after the tutorial and the age screen, not at first launch, and not for players under 13. Ads between games never show in the first 3 games, then at most every second game and at least 90 seconds apart. Rewarded ads are optional ("Keep playing", double bones, one bonus dig a day). All ads are limited to general-audience content.
