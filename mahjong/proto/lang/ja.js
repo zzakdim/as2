@@ -664,4 +664,13 @@ MJI18N.add('ja', {
   "Keep playing": "続ける",
   "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "テーブル1では手牌は7枚で、1枚引くと8枚になります。その8枚で<b>面子2つと雀頭</b>を作ればアガリです。本物の麻雀も同じ考え方で牌が多いだけ。テーブルごとに少しずつ進みます。",
   "No ads": "広告なし",
+  "Daily Deal reminder": "デイリーディールのお知らせ",
+  "One note a day when a new deal is ready": "新しいディールが出たら1日1回お知らせ",
+  "Notifications are off for Mahjong Night. Turn them on in the iPhone Settings app.": "Mahjong Night の通知はオフです。iPhone の設定アプリでオンにしてください。",
+  "We’ll let you know when the next deal is ready.": "次のディールが出たらお知らせします。",
+  "No thanks": "結構です",
+  "🔔 Remind me tomorrow": "🔔 明日お知らせ",
+  "Daily Deal #{0} is ready": "デイリーディール #{0} の準備ができました",
+  "Keep your {0}-day streak going.": "{0}日連続をキープしよう。",
+  "Same tiles for everyone today. How will you do?": "今日はみんな同じ牌。あなたの結果は？",
 });

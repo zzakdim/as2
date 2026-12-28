@@ -664,4 +664,13 @@ MJI18N.add('ko', {
   "Keep playing": "계속하기",
   "At Table 1 you hold 7 tiles, and each tile you draw makes 8. Make <b>two sets and a pair</b> out of those 8 and you win. Real mahjong is the same idea with a bigger hand, and we'll get there one table at a time.": "테이블 1에서는 패 7장을 들고, 한 장 뽑으면 8장이 돼요. 그 8장으로 <b>몸통 두 개와 머리</b>를 만들면 이겨요. 진짜 마작도 같은 원리에 패가 더 많을 뿐. 테이블마다 조금씩 가요.",
   "No ads": "광고 없음",
+  "Daily Deal reminder": "데일리 딜 알림",
+  "One note a day when a new deal is ready": "새 딜이 준비되면 하루 한 번 알려 드려요",
+  "Notifications are off for Mahjong Night. Turn them on in the iPhone Settings app.": "Mahjong Night 알림이 꺼져 있어요. iPhone 설정 앱에서 켜 주세요.",
+  "We’ll let you know when the next deal is ready.": "다음 딜이 준비되면 알려 드릴게요.",
+  "No thanks": "괜찮아요",
+  "🔔 Remind me tomorrow": "🔔 내일 알려 주세요",
+  "Daily Deal #{0} is ready": "데일리 딜 #{0} 준비 완료",
+  "Keep your {0}-day streak going.": "{0}일 연속 기록을 이어가세요.",
+  "Same tiles for everyone today. How will you do?": "오늘은 모두 같은 패예요. 결과는 어떨까요?",
 });
