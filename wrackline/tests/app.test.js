@@ -64,6 +64,8 @@ test('bottles and results go through the share sheet; everything keeps clear of 
   const page = await open({ prefs: played, size: { width: 375, height: 667 } }); await page.addStyleTag({ content: ':root{--cut:47px!important;--bar:34px!important}' });
   const fits = async () => { const b = await page.locator('#toSet').boundingBox(); assert.ok(b.y + b.height <= 667 - 34, 'settings sits above the home bar'); assert.ok(b.height >= 40); }; await fits();
   await page.click('#toRun'); await page.click('#runGo'); for (let l = 0; l < 2; l++) { for (let i = 0; i < 6 && !(await page.isVisible('#vs')); i++) { if (await page.isVisible('#take')) await page.locator('.pick').first().click(); else if (await page.isVisible('#stall')) await page.click('#stGo'); } await page.click('#vsGo'); await page.evaluate(w => { Wrackline.s.sides[w].hp = 0; }, l ? 0 : 1); await page.waitForSelector(l ? '#over:not([hidden])' : '#take:not([hidden])'); }
-  await page.click('#ovBottle'); assert.match((await calls(page, 'share'))[0][1].text, /CRAB1~/); await page.click('#home'); assert.ok(await page.evaluate(() => document.querySelector('#runS header').getBoundingClientRect().top) >= 47);
+  await page.click('#ovBottle'); assert.match((await calls(page, 'share'))[0][1].text, /CRAB1~/); assert.equal(await page.textContent('#home'), 'Your best runs', 'the app has no shared leaderboard'); await page.click('#home'); await page.waitForSelector('#runS:not([hidden])');
+  await page.evaluate(() => Promise.all(document.getElementById('runS').getAnimations().map(a => a.finished))); // measure once the sheet has slid in
+  assert.ok(await page.evaluate(() => document.querySelector('#runS header').getBoundingClientRect().top) >= 47);
   await page.click('#runS .home'); await fits(); await done(page);
 });
