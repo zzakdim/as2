@@ -5,8 +5,9 @@
 3. HOW TO ACCESS THE FEATURES: No account or login. Tap Play; level 1 shows the controls (tap a cup, then tap another to pour). New in 1.4:
 - Recipe book: Book tile on the home screen > Recipes. Every finished drink is added as you play and pays free in-game coins.
 - Regular stories: Book tile > Regulars. New chapters open as each regular visits more often.
-Daily Brew and, from December 1 to January 18, the Winter Café open after level 10; Endless opens after level 20.
-- Age screen: the app asks once "What year were you born?" before any ad loads. Under 13, ads are requested as child-directed and under the age of consent. Only the under-13 yes/no is stored, on the device.
+- Hard and Super Hard levels: marked with chillies on the level map, with a coin bonus the first time each is cleared.
+Already in the live version: Daily Brew and, from December 1 to January 18, the Winter Café open after level 10; Endless opens after level 20.
+The app asks once "What year were you born?" before any ad loads. Under 13, ads are requested as child-directed and under the age of consent. Only the under-13 yes/no is stored, on the device.
 
 4. EXTERNAL SERVICES: Google AdMob (non-personalized ads, with Google's consent form where required), Apple StoreKit, Game Center and iCloud key-value storage (saves). Anonymous gameplay statistics go to TelemetryDeck and to our own server on Cloudflare Workers, identified only by a random install ID. No AI services. The game itself is bundled in the app and plays offline.
 
