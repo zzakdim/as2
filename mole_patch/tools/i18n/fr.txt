@@ -253,3 +253,14 @@ Vies
 Règles
 Jardin
 X
+Jardin sans fin
+Facile
+Moyen
+Difficile
+Expert
+Un nouveau jardin à chaque fois, rien que pour vous.
+S'ouvre après le niveau {n}.
+Jardins {k} résolus : {n}
+Meilleur temps : {t}
+Jardin suivant
+Ça pousse…

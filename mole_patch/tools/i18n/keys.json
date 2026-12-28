@@ -253,5 +253,16 @@
  "Lives",
  "Rules",
  "Garden",
- "X's"
+ "X's",
+ "Endless Garden",
+ "Easy",
+ "Medium",
+ "Hard",
+ "Expert",
+ "A fresh garden every time, grown just for you.",
+ "Opens after level {n}.",
+ "{k} gardens solved: {n}",
+ "Best time: {t}",
+ "Next garden",
+ "Growing…"
 ]
