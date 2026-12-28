@@ -492,11 +492,41 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     });
     assert.deepStrictEqual(w.errors, []);
     await w.context().close();
-    w = await open({ save: { ...owned, current: 10, wins: 10, stars: ten, owned: { ...owned.owned, decor: ['snow'] }, placed: ['snow'] }, today: '2027-02-01' });
+    w = await open({ save: { ...owned, current: 10, wins: 10, stars: ten, owned: { ...owned.owned, decor: ['snow'] }, placed: ['snow'] }, today: '2027-03-01' });
     await step('Winter Café: out of season the card is gone, prizes you won stay', async () => {
       assert.ok(!(await w.isVisible('#winterBtn')));
       assert.ok(await w.evaluate(() => document.body.classList.contains('d-snow')));
     });
+    await w.context().close();
+    w = await open({ save: { ...owned, coins: 0, current: 10, wins: 10, stars: ten, tutorials: allTips, winter: { 2026: [1, 2, 3] } }, today: '2027-02-15' });
+    await step('Sweetheart Café: the same card in pink, 12 sweetheart brews, a bear at 6 and falling petals at 12; winter progress kept', async () => {
+      assert.ok(await w.isVisible('#winterBtn'));
+      assert.strictEqual(await w.textContent('#eventName'), 'Sweetheart Café');
+      assert.ok(await w.evaluate(() => $('winterBtn').classList.contains('hearts') && document.body.classList.contains('hearts-on') && !document.body.classList.contains('winter-on')));
+      assert.match(await w.textContent('#winterSub'), /^0 of 12 · 7 days left$/);
+      await w.click('#winterBtn'); await w.waitForTimeout(700);
+      assert.match(await w.textContent('#lvlTitle'), /^💗 Sweetheart · 1 of 12$/);
+      assert.match(await w.evaluate(() => String(level.id)), /^hearts-2027-1$/);
+      for (let k = 1; k <= 12; k++) {
+        assert.strictEqual(await w.evaluate(() => level.step), k);
+        await solveCurrent(w);
+        assert.strictEqual(await w.evaluate(() => Save.get().winter['hearts-2027'].length), k);
+        if (k === 1) assert.match(await w.textContent('#winText'), /1 of 12 sweetheart brews · 🧸 sweetheart bear at 6/);
+        if (k === 6) assert.ok(await w.evaluate(() => Save.get().placed.includes('teddy')));
+        if (k < 12) { await w.evaluate(() => $('winNext').click()); await w.waitForTimeout(600); }
+      }
+      assert.strictEqual(await w.textContent('#winTitle'), 'Sweetheart Café complete! 💗');
+      assert.ok(await w.evaluate(() => Save.get().owned.decor.includes('petals') && document.body.classList.contains('d-petals')));
+      assert.deepStrictEqual(await w.evaluate(() => Save.get().winter['2026']), [1, 2, 3], 'last winter is untouched');
+      await w.evaluate(() => $('winNext').click()); await w.waitForTimeout(600);
+      assert.match(await w.textContent('#winterSub'), /All 12 brewed/);
+      await w.reload(); await w.waitForTimeout(900);
+      assert.strictEqual(await w.evaluate(() => Save.get().winter['hearts-2027'].length), 12, 'sweetheart progress survives a reload');
+      await w.click('#guestBtn'); await w.waitForTimeout(300);
+      await w.click('#tabRecipes'); await w.waitForTimeout(300);
+      assert.ok(await w.evaluate(() => [...document.querySelectorAll('#recipeList h3')].some((h) => /Sweetheart specials/.test(h.textContent))));
+    });
+    assert.deepStrictEqual(w.errors, []);
     await w.context().close();
     w = await open({ native: true, save: { ...owned, current: 0 } });
     await step('age screen: asked when the app says so, no year preselected, only under-13 or not is sent', async () => {
@@ -589,7 +619,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     await step('recipe book: a full page pays a bonus, a full book places the head brewer trophy', async () => {
       const res = await r.evaluate(() => {
         const sv = Save.get(); sv.recipes = {};
-        for (const x of BobaRecipes.ALL) if (!x.winter && x.id !== 'layer:W') sv.recipes[x.id] = 1;
+        for (const x of BobaRecipes.ALL) if (!x.event && x.id !== 'layer:W') sv.recipes[x.id] = 1;
         Save.write(); const before = sv.coins;
         bookServe('WWKK');
         return { paid: Save.get().coins - before, trophy: Save.get().owned.decor.includes('trophy'), placed: Save.get().placed.includes('trophy') };
@@ -604,7 +634,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       assert.deepStrictEqual(await r.evaluate(() => Save.get().recipes), { 'classic:T': 3, 'fizz:B': 2 });
       // two half books that make a whole one between them bring the trophy
       const half = await r.evaluate(() => {
-        const ids = BobaRecipes.ALL.filter((x) => !x.winter).map((x) => x.id);
+        const ids = BobaRecipes.ALL.filter((x) => !x.event).map((x) => x.id);
         const sv = Save.get(); sv.recipes = Object.fromEntries(ids.slice(0, 18).map((k) => [k, 1])); sv.owned.decor = sv.owned.decor.filter((d) => d !== 'trophy'); Save.write();
         BobaNative.cloudSave({ v: 1, wins: 0, recipes: Object.fromEntries(ids.slice(18).map((k) => [k, 1])) });
         return [Object.keys(Save.get().recipes).length, Save.get().owned.decor.includes('trophy')];
@@ -652,6 +682,10 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       await z.evaluate(() => BobaNative.openLink('winter')); await z.waitForTimeout(500);
       assert.ok(await z.isVisible('#titleScreen'));
       assert.match(await z.locator('.toast').last().textContent(), /closed for now/);
+    });
+    await step('boba://valentine out of season: the Sweetheart Café says when it comes back', async () => {
+      await z.evaluate(() => BobaNative.openLink('valentine')); await z.waitForTimeout(500);
+      assert.match(await z.locator('.toast').last().textContent(), /Sweetheart Café is closed for now. It comes back every February/);
     });
     await z.context().close();
   }

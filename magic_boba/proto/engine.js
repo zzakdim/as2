@@ -42,6 +42,13 @@
     U: { name: 'Spiced Plum', color: '#9a5cc8' },
     Y: { name: 'Frost Mint', color: '#4fd8c4' },
     Z: { name: 'Snowberry', color: '#6f9dff' },
+    // Sweetheart Café flavours (February)
+    A: { name: 'Strawberry Milk', color: '#ffa8c5' },
+    O: { name: 'Rose', color: '#e2457c' },
+    D: { name: 'Dark Chocolate', color: '#4b2a20' },
+    V: { name: 'Vanilla Cream', color: '#fff1d2' },
+    H: { name: 'Lavender', color: '#b58cff' },
+    J: { name: 'Cherry', color: '#b5122f' },
   };
 
   const isPearl = (c) => c === 'P';
