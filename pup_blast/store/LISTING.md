@@ -110,16 +110,16 @@ Create these in App Store Connect → your app → Game Center. The IDs must mat
 |---|---|---|---|---|---|
 | Endless all time | `com.bonepile.pupblast.endless` | Classic | Integer | High to low | 0 – 100,000,000 |
 | Endless this week | `com.bonepile.pupblast.endless.weekly` | Recurring, every 7 days, starting a Monday | Integer | High to low | 0 – 100,000,000 |
-| Total stars | `com.bonepile.pupblast.stars` | Classic | Integer | High to low | 0 – 600 |
+| Total stars | `com.bonepile.pupblast.stars` | Classic | Integer | High to low | 0 – 3,000 |
 
-The score range only rejects obviously faked scores; Game Center silently drops anything above the max, so the Endless cap is generous (combos stack with no limit). Stars top out at exactly 600 (200 levels x 3). Display names: "Endless: All Time", "Endless: This Week", "Total Stars".
+The score range only rejects obviously faked scores; Game Center silently drops anything above the max, so the Endless cap is generous (combos stack with no limit). Stars top out at 780 in 2.0 (260 levels x 3); raise the App Store Connect maximum before a version adds levels past it. Display names: "Endless: All Time", "Endless: This Week", "Total Stars".
 
 ## Age rating
 
 Answer Apple's questionnaire truthfully. For this game:
 - No violence, horror, profanity, mature themes, medical content or user-generated content.
-- **Gambling:** none. The pup "digs" are random rewards paid for with in-game bones or watching an ad, never with money.
-- **Loot boxes:** No. Apple defines them as randomized items *for purchase*; digs can't be bought. (If bone packs are ever sold, this becomes Yes, and the odds must show before purchase.)
+- **Gambling:** none. Digs never pay out anything with real-world value.
+- **Loot boxes:** Yes. Bone packs are sold in the Bone Shop, bones pay for random digs, and the Starter Pack includes one. The odds show on the Pup-a-Matic screen and in the menu.
 - **Contests:** Infrequent (Game Center leaderboards).
 - **Advertising:** yes, the app shows ads. Ads are capped to "General" content in the code; also set AdMob → Blocking controls → Maximum ad content rating → G.
 - **Parental controls / age assurance:** none. **User-generated content:** none (pup names stay on the device).

@@ -4,7 +4,7 @@ A Pup Blast egy nyugis blokkos kirakós: minden kikapart kiskutya csatlakozik a 
 
 • 30 kézzel rajzolt kiskutya: corgi, mopsz, husky, shiba és még sok más
 • Ritka, Epikus és Legendás kölykök erősebb képességekkel
-• 240 pálya 6 világban, a Nappalitól az Őszi Kertig
+• 260 pálya 7 világban
 • Végtelen mód: nincs időzítő, döntsd meg a rekordod a Game Centerben
 • Offline is játszható. Választható jutalomhirdetések; a reklámok egyszeri vásárlással eltüntethetők
 
