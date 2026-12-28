@@ -135,7 +135,7 @@ The game has no servers; save data stays on the device. The label covers **Googl
 | Identifiers → Device ID | Third-party advertising, Developer's advertising, Analytics | Yes | Yes (only after the player allows tracking) |
 | Location → Coarse location (from IP) | Third-party advertising, Developer's advertising, Analytics | Yes | No |
 | Usage data → Product interaction, Advertising data | Third-party advertising, Developer's advertising, Analytics | Yes | No |
-| Diagnostics → Crash data | Third-party advertising, Analytics | No | No |
+| Diagnostics → Crash data | Analytics | No | No |
 | Diagnostics → Performance data, Other diagnostic data | Third-party advertising, Developer's advertising, Analytics | No | No |
 | Purchases → Purchase history | Analytics | No | No |
 

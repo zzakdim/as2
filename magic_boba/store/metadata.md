@@ -60,8 +60,8 @@ These answers cover AdMob, TelemetryDeck and our own statistics server. Re-check
 - **Data linked to you:** Coarse Location, Device ID, Product Interaction and Advertising Data, as in the privacy file
   inside Google's ads SDK 12.14.0 (`PrivacyInfo.xcprivacy`, read December 28 2026). Uses: Third-Party Advertising,
   Developer's Advertising, Analytics.
-- **Data not linked to you:** Crash Data (Third-Party Advertising, Analytics); Performance Data and Other Diagnostic
-  Data (those two plus Developer's Advertising); Purchase History (Analytics).
+- **Data not linked to you:** Crash Data (Analytics); Performance Data and Other Diagnostic Data (Third-Party
+  Advertising, Developer's Advertising, Analytics); Purchase History (Analytics).
 - Without AdMob (simulated ads only): **Data Not Collected**.
 
 ## Age rating questionnaire

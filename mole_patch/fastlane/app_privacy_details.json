@@ -24,8 +24,7 @@
   {
     "category": "CRASH_DATA",
     "purposes": [
-      "ANALYTICS",
-      "THIRD_PARTY_ADVERTISING"
+      "ANALYTICS"
     ],
     "data_protections": [
       "DATA_NOT_LINKED_TO_YOU"
