@@ -124,6 +124,20 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 .levels-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .levels-head h1 { font-family: var(--display); font-size: 1.6rem; margin: 0; }
 .world { display: flex; flex-direction: column; gap: 10px; }
+.endless { display: flex; flex-direction: column; gap: 10px; padding: 12px 13px; border-radius: 18px;
+  background: color-mix(in srgb, var(--r3) 30%, var(--panel)); border: 2px solid color-mix(in srgb, var(--r3) 70%, var(--ink)); }
+.endless.locked { opacity: .7; }
+.endless .ehead { display: flex; align-items: center; gap: 11px; }
+.endless .ehead .wicon { font-size: 1.9rem; line-height: 1; }
+.endless h2 { font-family: var(--display); font-size: 1.2rem; margin: 0; }
+.endless small { display: block; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.endless .kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.endless .kind { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; border-radius: 14px; cursor: pointer;
+  background: var(--panel); color: var(--ink); border: 2px solid var(--line); box-shadow: var(--shadow); }
+.endless .kind b { font-family: var(--display); font-size: .95rem; }
+.endless .kind small { font-size: .72rem; }
+.endless .kind .kstat { color: var(--ink); font-weight: 800; }
+.endless .kind.growing { animation: bump .5s ease-in-out infinite; }
 .world h2 { font-family: var(--display); font-size: 1.2rem; margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .world h2 small { font-family: var(--body); font-size: .8rem; color: var(--muted); font-weight: 800; }
 .world p { margin: 0; color: var(--muted); font-size: .85rem; font-weight: 600; }
@@ -778,6 +792,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     <button class="iconbtn" id="gearLevels" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" fill="currentColor" d="M10.26 4.5L10.42 1.52A10.6 10.6 0 0 1 13.58 1.52L13.74 4.5A7.7 7.7 0 0 1 16.07 5.47L18.3 3.47A10.6 10.6 0 0 1 20.53 5.7L18.53 7.93A7.7 7.7 0 0 1 19.5 10.26L22.48 10.42A10.6 10.6 0 0 1 22.48 13.58L19.5 13.74A7.7 7.7 0 0 1 18.53 16.07L20.53 18.3A10.6 10.6 0 0 1 18.3 20.53L16.07 18.53A7.7 7.7 0 0 1 13.74 19.5L13.58 22.48A10.6 10.6 0 0 1 10.42 22.48L10.26 19.5A7.7 7.7 0 0 1 7.93 18.53L5.7 20.53A10.6 10.6 0 0 1 3.47 18.3L5.47 16.07A7.7 7.7 0 0 1 4.5 13.74L1.52 13.58A10.6 10.6 0 0 1 1.52 10.42L4.5 10.26A7.7 7.7 0 0 1 5.47 7.93L3.47 5.7A10.6 10.6 0 0 1 5.7 3.47L7.93 5.47A7.7 7.7 0 0 1 10.26 4.5ZM12 8.7a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 1 0 0-6.6Z"/></svg></button>
   </div>
   <div class="total" id="total"></div>
+  <div class="endless" id="endless"></div>
   <div id="worlds"></div>
 </section>
 
@@ -982,7 +997,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   // ---------- analytics: anonymous play statistics (analytics.js, TelemetryDeck); set up once progress loads ----------
   let analytics = null;
   function track(event, params) { try { analytics?.track(event, params || {}); } catch { } }
-  const lvlTag = level => typeof level === "string" ? (level[0] === "W" ? "weekly" : "daily") : level;
+  const lvlTag = level => typeof level === "string" ? (level[0] === "W" ? "weekly" : level[0] === "F" ? "endless" : "daily") : level;
 
   // ---------- sound: small synthesized effects (no audio files), quiet and short ----------
   const Sfx = (() => {
@@ -1050,7 +1065,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   const DAILY = window.MOLE_DAILY, APP_URL = "https://apps.apple.com/app/id6840511251";
   const isSpecial = level => typeof level === "string"; // Daily Patch or Weekly Hard Garden: played from home, not the level list
   const isWeekly = level => isSpecial(level) && level[0] === "W";
-  const isDaily = level => isSpecial(level) && level[0] !== "W";
+  const isFree = level => isSpecial(level) && level[0] === "F";
+  const isDaily = level => isSpecial(level) && level[0] !== "W" && level[0] !== "F";
   const pad2 = v => String(v).padStart(2, "0");
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   const keyDate = key => new Date(key + "T12:00:00");
@@ -1247,15 +1263,47 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     },
   };
 
+  // ---------- Endless Garden: a fresh garden grown on the phone, as many as you like (opens after Seedlings) ----------
+  // Its `level` is "F" + difficulty + ":" + seed. Boards come from engine.js generate(), the same generator and grader as
+  // the levels, so each has one answer and needs no guessing. The next garden of the same kind is grown while the
+  // player looks at the win card, so "Next garden" starts at once.
+  const ENDLESS = [
+    { id: "easy", name: "Easy", n: 7, grade: [2, 3] },
+    { id: "medium", name: "Medium", n: 8, grade: [4, 4] },
+    { id: "hard", name: "Hard", n: 9, grade: [5, 6] },
+    { id: "expert", name: "Expert", n: 10, grade: [5, 6] },
+  ];
+  const ENDLESS_FROM = 12, endlessBoards = new Map(), endlessNext = {};
+  const endlessKind = level => ENDLESS[+level.slice(1, level.indexOf(":"))];
+  function growEndless(d) {
+    const k = ENDLESS[d];
+    for (let tries = 0; tries < 20; tries++) {
+      const seed = 1 + Math.floor(Math.random() * 2e9), b = E.generate({ n: k.n, grade: k.grade, guesses: 0 }, seed, 4000);
+      if (b) { const key = `F${d}:${seed}`; endlessBoards.set(key, { n: k.n, sol: b.sol, beds: b.beds }); return key; }
+    }
+    return null;
+  }
+  function startEndless(d) {
+    let key = endlessNext[d]; delete endlessNext[d];
+    if (!key) key = growEndless(d);
+    if (!key) return;
+    for (const k of [...endlessBoards.keys()]) if (k !== key && !Object.values(endlessNext).includes(k)) endlessBoards.delete(k);
+    showView("game"); newGame(key);
+  }
+  // grows the next garden of this kind after the current one is won, in a quiet moment
+  const growNextEndless = d => setTimeout(() => { if (!endlessNext[d]) endlessNext[d] = growEndless(d); }, 700);
+
   function levelInfo(level) {
+    if (isFree(level)) { const k = endlessKind(level); return { n: k.n, guesses: 0, world: { name: k.name } }; }
     if (isWeekly(level)) return { n: WEEKLY.n, guesses: 0, world: { name: weekLabel(level.slice(1)) } };
     if (isDaily(level)) return { n: dailyBoard(level).n, guesses: 0, world: { name: dayLabel(level) } };
     const L = LEVELS[level];
     const w = WORLDS.find(w => level >= w.from && level <= w.to);
     return { n: L.n, guesses: L.guesses, world: w };
   }
-  const levelName = level => isWeekly(level) ? t("Hard Garden") : isDaily(level) ? t("Daily Patch") : t("Level {n}", { n: level });
+  const levelName = level => isFree(level) ? t("Endless Garden") : isWeekly(level) ? t("Hard Garden") : isDaily(level) ? t("Daily Patch") : t("Level {n}", { n: level });
   function makeLevel(level) {
+    if (isFree(level)) { const B = endlessBoards.get(level); return { n: B.n, sol: [...B.sol], beds: B.beds.map(r => [...r]) }; }
     const L = isWeekly(level) ? weeklyBoard(level.slice(1)) : isDaily(level) ? dailyBoard(level) : LEVELS[level];
     return { n: L.n, sol: [...L.sol].map(Number), beds: L.beds.map(r => [...r].map(c => GLYPHS.indexOf(c))) };
   }
@@ -1276,9 +1324,9 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     };
     if (!quiet) {
       progress.attempts = progress.attempts || {};
-      const k = String(level); progress.attempts[k] = (progress.attempts[k] || 0) + 1;
-      track("level_start", { level: lvlTag(level), day: isSpecial(level) ? level.replace("W", "") : null, size: n, attempt: progress.attempts[k],
-        replay: isWeekly(level) ? !!progress.weekly[level.slice(1)] : isDaily(level) ? !!progress.daily[level] : cleared(level), timer: settings.timer });
+      const k = String(level); if (!isFree(level)) progress.attempts[k] = (progress.attempts[k] || 0) + 1;
+      track("level_start", { level: lvlTag(level), day: isSpecial(level) && !isFree(level) ? level.replace("W", "") : null, size: n, attempt: isFree(level) ? 1 : progress.attempts[k],
+        replay: isFree(level) ? false : isWeekly(level) ? !!progress.weekly[level.slice(1)] : isDaily(level) ? !!progress.daily[level] : cleared(level), timer: settings.timer });
     }
     if (pending) { clearTimeout(pending.timer); pending = null; }
     drag = null; lastTap = null;
@@ -1357,7 +1405,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       : t("{u} has no room left for its mole. One of your X's is wrong.", { u: brokenNames[0] }), true, true);
     else if (!broken.size && $("status").dataset.broken) say("");
     $("title").textContent = levelName(S.level);
-    $("toLevels").textContent = isSpecial(S.level) ? t("‹ Home") : t("‹ Levels");
+    $("toLevels").textContent = isSpecial(S.level) && !isFree(S.level) ? t("‹ Home") : t("‹ Levels");
     const w = levelInfo(S.level).world;
     const flips = levelInfo(S.level).guesses;
     $("worldName").textContent = `${t(w.name)} · ${S.n}×${S.n}${flips ? ` · ${flips === 1 ? t("one 50/50") : t("{n} 50/50s", { n: flips })}` : ""}`;
@@ -1540,6 +1588,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   function win() {
     if (isWeekly(S.level)) return winWeekly();
     if (isDaily(S.level)) return winDaily();
+    if (isFree(S.level)) return winEndless();
     S.over = true; say(""); render(); Native.haptic("success");
     const before = progress.best[S.level] || 0, improved = before > 0 && S.lives > before;
     track("level_win", { ...runStats(), _value: S.elapsed, firstClear: before === 0, improved });
@@ -1585,11 +1634,36 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       showOverlay(t("Daily Patch solved!"), t("All {n} moles found in {t}.", { n: S.n, t: fmtTime(used) }) + " " + (streak > 1 ? `🔥 ${t("{n}-day streak!", { n: streak })}` : t("Come back tomorrow for a new garden.")),
         [[t("Share"), () => shareText(dailyShareText(key)), false, true],
          ...(offerRemind ? [[t("Remind me"), askRemind, true, true]] : []),
-         ["Home", afterAd(game, () => showView("home")), true]],
+         [t("Home"), afterAd(game, () => showView("home")), true]],
         { kept: S.lives, best: improved, rank: rankText(rankFor(`daily:${key}`), true) || dailyRecordText(key) });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
       ranked.then(r => { const t = rankText(r, true); if (t && S === game && !$("overlay").hidden) showRankLine($("ovRank"), t); });
+    }, wave);
+  }
+  function winEndless() {
+    S.over = true; say(""); render(); Native.haptic("success");
+    const d = +S.level.slice(1, S.level.indexOf(":")), kind = ENDLESS[d], used = S.elapsed, game = S;
+    progress.endless = progress.endless || {};
+    const rec = progress.endless[kind.id] = progress.endless[kind.id] || { solved: 0, best: 0, perfect: 0 };
+    const improved = rec.solved > 0 && used < rec.best;
+    rec.solved++; if (!rec.best || used < rec.best) rec.best = used; if (S.lives === LIVES) rec.perfect++;
+    saveProgress(); countWinForAds();
+    track("endless_win", { ...runStats(), _value: used, kind: kind.id, solved: rec.solved, improved });
+    growNextEndless(d);
+    const wave = calm.matches ? 0 : 380 + S.n * 60;
+    if (wave) boardEl.querySelectorAll("svg.mole").forEach(m => {
+      const c = m.parentElement; m.style.setProperty("--wd", `${+c.dataset.y * 60}ms`); m.classList.add("cheer");
+    });
+    Sfx.play("win");
+    setTimeout(() => {
+      if (S !== game) return;
+      showOverlay(t(WIN_TITLES[rec.solved % WIN_TITLES.length]), t("All {n} moles found in {t}.", { n: S.n, t: fmtTime(used) }) + " " +
+        t("{k} gardens solved: {n}", { n: rec.solved, k: t(kind.name) }),
+        [[t("Next garden"), afterAd(game, () => startEndless(d))], [t("Levels"), afterAd(game, () => showView("levels")), true]],
+        { kept: S.lives, best: improved, rank: rec.solved > 1 ? t("Best time: {t}", { t: fmtTime(rec.best) }) : "" });
+      petals();
+      for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
     }, wave);
   }
   function winWeekly() {
@@ -1970,7 +2044,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   };
   $("toLevels").onclick = () => {
     if (!S.over && S.started) track("level_quit", runStats());
-    Sfx.play("ui"); showView(isSpecial(S.level) ? "home" : "levels");
+    Sfx.play("ui"); showView(isSpecial(S.level) && !isFree(S.level) ? "home" : "levels");
   };
   $("levelsBack").onclick = () => { Sfx.play("ui"); showView("home"); };
   $("openLevels").onclick = () => { Sfx.play("ui"); showView("levels"); };
@@ -2116,8 +2190,24 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       html += `<div class="world" style="--wc:var(${w.color})"><div class="whead"><span class="wicon" aria-hidden="true">${w.icon}</span><div><h2>${t(w.name)}</h2><small>${t("Levels {a}–{b}", { a: w.from, b: w.to })} · ${range}</small></div><span class="wcount">${d === size ? "✓ " : ""}${d}/${size}</span><div class="bar"><i style="width:${d / size * 100}%"></i></div></div><p>${t(w.desc)}</p><div class="tiles">${tiles.join("")}</div></div>`;
     }
     $("worlds").innerHTML = html;
+    renderEndless();
     requestAnimationFrame(() => $("worlds").querySelector(".tile.next")?.scrollIntoView({ block: "center" }));
   }
+  function renderEndless() {
+    const open = cleared(ENDLESS_FROM), rec = progress.endless || {};
+    $("endless").classList.toggle("locked", !open);
+    $("endless").innerHTML = `<div class="ehead"><span class="wicon" aria-hidden="true">🌻</span><div><h2>${t("Endless Garden")}</h2>
+      <small>${open ? t("A fresh garden every time, grown just for you.") : t("Opens after level {n}.", { n: ENDLESS_FROM })}</small></div></div>` +
+      (open ? `<div class="kinds">${ENDLESS.map((k, d) => { const r = rec[k.id];
+        return `<button type="button" class="kind" data-kind="${d}"><b>${t(k.name)}</b><small>${k.n}×${k.n}</small>` +
+          `<small class="kstat">${r?.solved ? `✓${r.solved} · ${fmtTime(r.best)}` : "&nbsp;"}</small></button>`; }).join("")}</div>` : "");
+  }
+  $("endless").addEventListener("click", e => {
+    const b = e.target.closest(".kind"); if (!b) return;
+    Sfx.play("ui"); b.classList.add("growing"); b.querySelector(".kstat").textContent = t("Growing…");
+    // growing a big garden can take a moment: let the button show it first
+    setTimeout(() => { startEndless(+b.dataset.kind); b.classList.remove("growing"); }, 40);
+  });
   $("worlds").addEventListener("click", e => {
     const t = e.target.closest(".tile"); if (!t) return;
     if (t.classList.contains("locked")) { replay(t, "bonk-tile"); Sfx.play("unmark"); return; }

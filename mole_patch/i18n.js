@@ -259,7 +259,18 @@ window.MOLE_I18N = {
    "Lives": "Vidas",
    "Rules": "Reglas",
    "Garden": "Jardín",
-   "X's": "X"
+   "X's": "X",
+   "Endless Garden": "Jardín sin fin",
+   "Easy": "Fácil",
+   "Medium": "Medio",
+   "Hard": "Difícil",
+   "Expert": "Experto",
+   "A fresh garden every time, grown just for you.": "Un jardín nuevo cada vez, creado solo para ti.",
+   "Opens after level {n}.": "Se abre tras el nivel {n}.",
+   "{k} gardens solved: {n}": "Jardines {k} resueltos: {n}",
+   "Best time: {t}": "Mejor tiempo: {t}",
+   "Next garden": "Siguiente jardín",
+   "Growing…": "Creciendo…"
   }
  },
  "pt": {
@@ -520,7 +531,18 @@ window.MOLE_I18N = {
    "Lives": "Vidas",
    "Rules": "Regras",
    "Garden": "Jardim",
-   "X's": "X"
+   "X's": "X",
+   "Endless Garden": "Jardim sem fim",
+   "Easy": "Fácil",
+   "Medium": "Médio",
+   "Hard": "Difícil",
+   "Expert": "Especialista",
+   "A fresh garden every time, grown just for you.": "Um jardim novo a cada vez, feito só para você.",
+   "Opens after level {n}.": "Abre após o nível {n}.",
+   "{k} gardens solved: {n}": "Jardins {k} resolvidos: {n}",
+   "Best time: {t}": "Melhor tempo: {t}",
+   "Next garden": "Próximo jardim",
+   "Growing…": "Crescendo…"
   }
  },
  "fr": {
@@ -781,7 +803,18 @@ window.MOLE_I18N = {
    "Lives": "Vies",
    "Rules": "Règles",
    "Garden": "Jardin",
-   "X's": "X"
+   "X's": "X",
+   "Endless Garden": "Jardin sans fin",
+   "Easy": "Facile",
+   "Medium": "Moyen",
+   "Hard": "Difficile",
+   "Expert": "Expert",
+   "A fresh garden every time, grown just for you.": "Un nouveau jardin à chaque fois, rien que pour vous.",
+   "Opens after level {n}.": "S'ouvre après le niveau {n}.",
+   "{k} gardens solved: {n}": "Jardins {k} résolus : {n}",
+   "Best time: {t}": "Meilleur temps : {t}",
+   "Next garden": "Jardin suivant",
+   "Growing…": "Ça pousse…"
   }
  },
  "de": {
@@ -1042,7 +1075,18 @@ window.MOLE_I18N = {
    "Lives": "Leben",
    "Rules": "Regeln",
    "Garden": "Garten",
-   "X's": "X"
+   "X's": "X",
+   "Endless Garden": "Endlos-Garten",
+   "Easy": "Leicht",
+   "Medium": "Mittel",
+   "Hard": "Schwer",
+   "Expert": "Experte",
+   "A fresh garden every time, grown just for you.": "Jedes Mal ein neuer Garten, nur für dich.",
+   "Opens after level {n}.": "Öffnet nach Level {n}.",
+   "{k} gardens solved: {n}": "Gelöste Gärten ({k}): {n}",
+   "Best time: {t}": "Bestzeit: {t}",
+   "Next garden": "Nächster Garten",
+   "Growing…": "Wächst…"
   }
  },
  "it": {
@@ -1303,7 +1347,18 @@ window.MOLE_I18N = {
    "Lives": "Vite",
    "Rules": "Regole",
    "Garden": "Giardino",
-   "X's": "X"
+   "X's": "X",
+   "Endless Garden": "Giardino infinito",
+   "Easy": "Facile",
+   "Medium": "Medio",
+   "Hard": "Difficile",
+   "Expert": "Esperto",
+   "A fresh garden every time, grown just for you.": "Un giardino nuovo ogni volta, creato solo per te.",
+   "Opens after level {n}.": "Si apre dopo il livello {n}.",
+   "{k} gardens solved: {n}": "Giardini {k} risolti: {n}",
+   "Best time: {t}": "Tempo migliore: {t}",
+   "Next garden": "Giardino successivo",
+   "Growing…": "Sta crescendo…"
   }
  },
  "ja": {
@@ -1564,7 +1619,18 @@ window.MOLE_I18N = {
    "Lives": "ライフ",
    "Rules": "ルール",
    "Garden": "庭",
-   "X's": "×"
+   "X's": "×",
+   "Endless Garden": "エンドレス菜園",
+   "Easy": "かんたん",
+   "Medium": "ふつう",
+   "Hard": "むずかしい",
+   "Expert": "エキスパート",
+   "A fresh garden every time, grown just for you.": "毎回あなただけの新しい菜園。",
+   "Opens after level {n}.": "レベル{n}クリアで解放。",
+   "{k} gardens solved: {n}": "{k}の菜園クリア数：{n}",
+   "Best time: {t}": "ベストタイム：{t}",
+   "Next garden": "次の菜園",
+   "Growing…": "育てています…"
   }
  },
  "ko": {
@@ -1825,7 +1891,18 @@ window.MOLE_I18N = {
    "Lives": "생명",
    "Rules": "규칙",
    "Garden": "정원",
-   "X's": "X"
+   "X's": "X",
+   "Endless Garden": "무한 정원",
+   "Easy": "쉬움",
+   "Medium": "보통",
+   "Hard": "어려움",
+   "Expert": "전문가",
+   "A fresh garden every time, grown just for you.": "매번 나만을 위한 새 정원.",
+   "Opens after level {n}.": "레벨 {n} 클리어 후 열려요.",
+   "{k} gardens solved: {n}": "{k} 정원 해결: {n}",
+   "Best time: {t}": "최고 기록: {t}",
+   "Next garden": "다음 정원",
+   "Growing…": "자라는 중…"
   }
  },
  "zh": {
@@ -2086,7 +2163,18 @@ window.MOLE_I18N = {
    "Lives": "生命",
    "Rules": "规则",
    "Garden": "花园",
-   "X's": "X"
+   "X's": "X",
+   "Endless Garden": "无尽花园",
+   "Easy": "简单",
+   "Medium": "中等",
+   "Hard": "困难",
+   "Expert": "专家",
+   "A fresh garden every time, grown just for you.": "每次都是为你新长出的花园。",
+   "Opens after level {n}.": "通过第 {n} 关后开放。",
+   "{k} gardens solved: {n}": "已解{k}花园：{n}",
+   "Best time: {t}": "最佳用时：{t}",
+   "Next garden": "下一个花园",
+   "Growing…": "生长中…"
   }
  }
 };

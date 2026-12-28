@@ -253,3 +253,14 @@ Vidas
 Reglas
 Jardín
 X
+Jardín sin fin
+Fácil
+Medio
+Difícil
+Experto
+Un jardín nuevo cada vez, creado solo para ti.
+Se abre tras el nivel {n}.
+Jardines {k} resueltos: {n}
+Mejor tiempo: {t}
+Siguiente jardín
+Creciendo…

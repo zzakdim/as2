@@ -253,3 +253,14 @@ Vite
 Regole
 Giardino
 X
+Giardino infinito
+Facile
+Medio
+Difficile
+Esperto
+Un giardino nuovo ogni volta, creato solo per te.
+Si apre dopo il livello {n}.
+Giardini {k} risolti: {n}
+Tempo migliore: {t}
+Giardino successivo
+Sta crescendo…
