@@ -53,6 +53,7 @@ const UNITS = {
   bmudge:  { name: 'Mudge',         hp: 760, dmg: 26, rate: 1.5, range: 9,  speed: 9,  cost: 300, cd: 99, r: 14, tide: 'holds', boss: true, blurb: 'A wall with a temper.' },
   bbrack:  { name: 'Captain Brack', hp: 600, dmg: 46, rate: 1.4, range: 10, speed: 12, cost: 300, cd: 99, r: 14, tide: 'holds', boss: true, siege: 1.3, blurb: 'Leads the charge.' },
   bgale:   { name: 'Auntie Gale',   hp: 470, dmg: 34, rate: 1,   range: 9,  speed: 21, cost: 300, cd: 99, r: 12, tide: 'holds', boss: true, blurb: 'Fast, and furious.' },
+  bocta:   { name: 'Queen Octavia', hp: 880, dmg: 36, rate: 1.1, range: 13, speed: 11, cost: 300, cd: 99, r: 15, tide: 'swims', boss: true, siege: 1.2, blurb: 'Eight arms and no patience.' },
   bare:    { name: 'Bare Hermit', hp: 48, dmg: 9, rate: 0.7, range: 6, speed: 30, cost: 20,  cd: 9,   r: 5,  tide: 'swept', hidden: true,
              blurb: 'No shell, no fear.' },
   breakwater: { name: 'Breakwater', hp: 260, dmg: 0, rate: 9, range: 0, speed: 0, cost: 45, cd: 26, r: 14, tide: 'holds', life: 30,
@@ -87,7 +88,8 @@ const twistsFor = id => TWISTS.filter(t => !beachOf(id).skip.includes(t.id));
 const BOSS = {
   mudge: { first: 9, every: 21, tell: 1.6, name: 'Mudslide',  text: 'Creatures in the mud slow down.', last: 7, half: 20, slow: 0.4 },
   brack: { first: 11, every: 21, tell: 1.9, name: 'Broadside', text: 'Cannonballs land in the circles.', dmg: 28, r: 17, balls: 3 },
-  gale:  { first: 11, every: 20, tell: 1.5, name: 'Big Gust',  text: 'It blows creatures back. A Breakwater shelters them.', last: 1.5, push: 34, heavy: 14 }
+  gale:  { first: 11, every: 20, tell: 1.5, name: 'Big Gust',  text: 'It blows creatures back. A Breakwater shelters them.', last: 1.5, push: 34, heavy: 14 },
+  octa:  { first: 10, every: 19, tell: 2, name: 'Long Arms', text: 'They toss your biggest creatures home. A Breakwater shelters them.', dmg: 22, toss: 78, arms: 3 }
 };
 
 const home = side => (side === 0 ? 1 : -1);
@@ -299,9 +301,11 @@ function stepBoss(s) {
     return;
   }
   if (b.tell > 0) {
-    b.tell -= DT; if (b.tell > 0) return;
+    b.tell -= DT; if (b.kind === 'octa') b.at = b.at.map(q => { const u = s.units.find(e => e.id === q.id); return u ? { id: u.id, x: u.x, y: u.y } : q; }); // the arms follow whoever they are after
+    if (b.tell > 0) return;
     b.wait = d.every;
     if (b.kind === 'brack') { for (const q of b.at) { for (const u of s.units) if (u.side === 0 && Math.hypot(u.x - q.x, u.y - q.y) < d.r + UNITS[u.type].r * 0.5) hurt(s, u, d.dmg, true); s.ev.push({ k: 'boom', x: q.x, y: q.y, type: 'fiddler' }); } b.at = []; }
+    else if (b.kind === 'octa') { for (const q of b.at) { const u = s.units.find(e => e.id === q.id); if (!u || sheltered(s, u)) continue; hurt(s, u, d.dmg); u.y = Math.min(frontY(0) + 4, u.y + d.toss); s.ev.push({ k: 'tossed', x: q.x, y: q.y }); } b.at = []; }
     else b.last = d.last;
     s.ev.push({ k: 'boss', kind: b.kind }); return;
   }
@@ -310,6 +314,7 @@ function stepBoss(s) {
   b.tell = d.tell; mine.sort((p, q) => p.y - q.y || p.id - q.id);
   if (b.kind === 'mudge') b.at = [{ x: LANE.cx, y: Math.min(frontY(0) - 30, mine[mine.length >> 1].y - 20) }];
   if (b.kind === 'brack') b.at = Array.from({ length: d.balls }, (_, i) => { const u = i ? mine[Math.floor(rnd(s) * mine.length)] : mine[0]; return { x: u.x + (rnd(s) - 0.5) * 14, y: u.y - 4 - (u.st === 'walk' ? UNITS[u.type].speed * d.tell * 0.6 : 0) }; });
+  if (b.kind === 'octa') b.at = mine.filter(u => !sheltered(s, u)).sort((p, q) => q.hp - p.hp || p.id - q.id).slice(0, d.arms).map(u => ({ id: u.id, x: u.x, y: u.y }));
   s.ev.push({ k: 'tell', kind: b.kind });
 }
 const inMud = (s, u) => !!s.boss && s.boss.kind === 'mudge' && s.boss.last > 0 && u.side === 0 && Math.abs(u.y - s.boss.at[0].y) < BOSS.mudge.half;

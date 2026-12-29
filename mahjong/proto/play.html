@@ -303,6 +303,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 @keyframes rise { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -115vh); } }
 .evbanner b { display: block; font-size: 14.5px; } .evbanner span { display: block; font-size: 12.5px; font-weight: 700; opacity: .95; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.remrow { display: flex; justify-content: center; gap: 8px; margin: 4px 0 8px; } .remrow .ghost { font-size: 14px; padding: 6px 12px; }
 .confetti.under, .lanterns.under { z-index: 0; }
 .sheetbg > .sheet { position: relative; z-index: 1; }
 .confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2s cubic-bezier(.3,.6,.6,1) forwards; }
@@ -795,16 +796,17 @@ function settingsSheet() {
     ${tog('corners', 'Tile numbers', 'Small numbers in the corner of each tile')}
     ${tog('cornersHK', 'Numbers at Hong Kong too', 'Keep them on at the real game while you learn the characters and winds')}
     ${tog('bigTiles', 'Bigger tiles', 'Larger tiles and stronger colors at the table')}
-    ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`) + '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>' : ''}
+    ${MJNative.Reminders.available() ? `<div class="srow"><span>Daily Deal reminder<small>One note a day when a new deal is ready</small></span><button class="tog ${(sv.remind || {}).on ? 'on' : ''}" id="remindTog" role="switch" aria-checked="${!!(sv.remind || {}).on}" aria-label="Daily Deal reminder"></button></div>` : ''}
+    ${MJNative.Store.available() ? (sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>' : '') + restoreRow() : ''}
     <div class="srow" id="adPrivRow" hidden><span>Ad privacy choices</span><button class="ghost" id="adPriv" style="font-size:15px;padding:7px 14px">Change</button></div>
     <h3>Your games</h3><div class="stats"><b>Table</b><b>Played</b><b>Won</b><b>Win rate</b>${rows}</div>
     <div class="row2" style="margin-top:14px"><button class="big" id="setDone">Done</button></div>`;
   $('resultBg').classList.add('show');
-  for (const t of box.querySelectorAll('.tog')) t.addEventListener('click', () => { sv[t.dataset.key] = !sv[t.dataset.key]; Save.put(); applyBig(); t.classList.toggle('on', sv[t.dataset.key]); t.setAttribute('aria-checked', sv[t.dataset.key]); Sound.clack(1.3); });
-  if ($('buyNoAds')) $('buyNoAds').addEventListener('click', async () => { const r = await MJNative.Store.buy(); if (r.ok) settingsSheet(); else if (r.pending) toast('Waiting for approval. Ads will go away once it goes through.'); else if (!r.cancelled) toast('The purchase didn\u2019t go through. Please try again.'); });
+  if ($('remindTog')) $('remindTog').addEventListener('click', () => setRemind(!(sv.remind || {}).on, 'settings').then(() => { const on = !!(Save.get().remind || {}).on; $('remindTog').classList.toggle('on', on); $('remindTog').setAttribute('aria-checked', on); }));
+  for (const t of box.querySelectorAll('.tog[data-key]')) t.addEventListener('click', () => { sv[t.dataset.key] = !sv[t.dataset.key]; Save.put(); applyBig(); t.classList.toggle('on', sv[t.dataset.key]); t.setAttribute('aria-checked', sv[t.dataset.key]); Sound.clack(1.3); });
   MJNative.Ads.privacyRequired().then((req) => { if (req && $('adPrivRow')) $('adPrivRow').hidden = false; });
   $('adPriv').addEventListener('click', () => MJNative.Ads.privacyForm());
-  if ($('restoreBuy')) $('restoreBuy').addEventListener('click', async () => { const r = await MJNative.Store.restore(); toast(r.ok ? 'Purchases restored.' : 'No purchases found for this Apple Account.'); settingsSheet(); });
+  wireStore(settingsSheet);
   const saveName = () => { const n = $('setName').value.trim().slice(0, 14); sv.name = n || 'You'; Save.put(); };
   $('setName').addEventListener('change', saveName);
   // a new language redraws every screen, so reload into the menu with it
@@ -999,6 +1001,26 @@ function sheetX(box, doneId) {
   box.scrollTop = 0;
 }
 
+// Remove Ads lives in the Shop; Restore purchases is in both the Shop and Settings, where App Review looks for it
+function restoreRow() { return '<div class="srow"><span>Bought it before?</span><button class="ghost" id="restoreBuy" style="font-size:15px;padding:7px 14px">Restore purchases</button></div>'; }
+function noAdsBlock(sv) {
+  if (!MJNative.Store.available()) return '';
+  const row = sv.noAds ? '<div class="srow"><span>Ads removed<small>Thank you for supporting the game!</small></span><span>✓</span></div>'
+    : `<div class="srow"><span>Remove Ads<small>One purchase, no more ads between rounds</small></span><button class="big" id="buyNoAds" style="font-size:16px;padding:8px 18px">${MJNative.Store.price()}</button></div>`;
+  return `<h3>No ads</h3>${row}${restoreRow()}`;
+}
+function wireStore(redraw) {
+  // one purchase at a time: the button stays off from the first tap until the store answers
+  const buy = $('buyNoAds');
+  if (buy) buy.addEventListener('click', async () => {
+    if (buy.disabled || Save.get().noAds) return;
+    buy.disabled = true;
+    let r = {};
+    try { r = await MJNative.Store.buy(); } finally { if (!r.ok) buy.disabled = false; }
+    if (r.ok || Save.get().noAds) redraw(); else if (r.pending) toast('Waiting for approval. Ads will go away once it goes through.'); else if (!r.cancelled) toast('The purchase didn\u2019t go through. Please try again.');
+  });
+  if ($('restoreBuy')) $('restoreBuy').addEventListener('click', async () => { const r = await MJNative.Store.restore(); toast(r.ok ? 'Purchases restored.' : 'No purchases found for this Apple Account.'); redraw(); });
+}
 function shopSheet() {
   const sv = Save.get();
   const tw = totalWins(sv);
@@ -1011,10 +1033,12 @@ function shopSheet() {
   }).join('');
 
   // tile skins, win effects and calls stay hidden until they can be bought (no "coming soon" in a store build)
-  box.innerHTML = `<h2>Shop</h2><p class="note">Table looks open as you win.</p>
-    <h3>Table looks · ${tw} win${tw === 1 ? '' : 's'}</h3><div class="looks">${looks}</div>
+  box.innerHTML = `<h2>Shop</h2>
+    ${noAdsBlock(sv)}
+    <h3>Table looks · ${tw} win${tw === 1 ? '' : 's'}</h3><p class="note">Table looks open as you win.</p><div class="looks">${looks}</div>
     <div class="row2" style="margin-top:14px"><button class="big" id="shopDone">Done</button></div>`;
   $('resultBg').classList.add('show');
+  wireStore(shopSheet);
   for (const b of box.querySelectorAll('[data-look]')) b.addEventListener('click', () => {
     const L = LOOKS.find((x) => x.id === b.dataset.look);
     if (!lookOpen(L, sv)) { toast(`Win ${L.need - tw} more round${L.need - tw > 1 ? 's' : ''} to unlock ${L.name}.`); return; }
@@ -2164,6 +2188,34 @@ async function shareText(text, what) {
   } catch (e) { if (e && /cancel|abort/i.test(String(e.name || e.message || e))) return; }
   try { await navigator.clipboard.writeText(text); toast('Copied. Paste it anywhere to share.'); } catch (e) { toast(text); }
 }
+// ---------- Daily Deal reminder ----------
+// Off until the player asks for it. Re-planned whenever the app goes to the background, so it counts from the last visit.
+function syncReminders() {
+  if (!MJNative.Reminders.available()) return;
+  const sv = Save.get();
+  const plan = MJMeta.reminderPlan(sv, Date.now(), { key: (w) => Daily.key(w), no: (w) => Daily.no(w), streak: Daily.streak(sv) });
+  MJNative.Reminders.schedule(plan.map((r) => Object.assign({}, r, { title: MJI18N.t(r.title), body: MJI18N.t(r.body) })));
+}
+async function setRemind(on, from) {
+  const sv = Save.get(); sv.remind = sv.remind || {};
+  if (on) {
+    const st = await MJNative.Reminders.status();
+    if (st === 'denied') { toast('Notifications are off for Mahjong Night. Turn them on in the iPhone Settings app.'); on = false; }
+    else if (st !== 'granted') on = await MJNative.Reminders.request();
+  }
+  sv.remind.on = !!on; sv.remind.asked = true; Save.put(); syncReminders();
+  Stats.track('reminder', { on: !!on, from });
+  if (on && from !== 'settings') toast('We\u2019ll let you know when the next deal is ready.');
+  return on;
+}
+// a quiet offer after a Daily Deal, once, until the player answers it
+const remindOffer = (sv) => MJNative.Reminders.available() && !(sv.remind || {}).on && !(sv.remind || {}).asked
+  ? '<div class="remrow"><button class="ghost" id="remindNo">No thanks</button><button class="ghost" id="remindMe">🔔 Remind me tomorrow</button></div>' : '';
+function wireRemindOffer() {
+  const hide = () => { const r = $('remindMe') && $('remindMe').parentElement; if (r) r.remove(); };
+  if ($('remindMe')) $('remindMe').addEventListener('click', () => { hide(); setRemind(true, 'daily'); });
+  if ($('remindNo')) $('remindNo').addEventListener('click', () => { const sv = Save.get(); sv.remind = sv.remind || {}; sv.remind.asked = true; Save.put(); Stats.track('reminder', { on: false, from: 'daily' }); hide(); });
+}
 function dailySheet() {
   const sv = Save.get(), rec = Daily.get(sv);
   const box = $('result');
@@ -2172,7 +2224,7 @@ function dailySheet() {
   box.innerHTML = rec
     ? `<h2>Daily Deal #${Daily.no()}</h2><p class="sub">${Daily.line(rec)}${st >= 2 ? ` · 🔥 ${st} days in a row` : ''}</p>
        ${rec.items && rec.items.length ? `<p>${rec.items.map(escapeHTML).join(' · ')}</p>` : ''}
-       <p>A new deal in ${Daily.untilNext()}.</p>
+       <p>A new deal in ${Daily.untilNext()}.</p>${remindOffer(sv)}
        <div class="row2"><button class="ghost" id="dClose">Close</button><button class="big" id="dShare">Share</button></div>`
     : `<h2>Daily Deal #${Daily.no()}</h2><p class="sub">One Hong Kong hand a day. Everyone gets the same tiles and the same bots.</p>
        <ul><li>One try. Leaving the table uses it up.</li><li>No help from the table: just you and the tiles.</li><li>Win with the most fan you can, then share it.</li></ul>
@@ -2181,6 +2233,7 @@ function dailySheet() {
   const close = () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; };
   $('dClose').addEventListener('click', close);
   if ($('dShare')) $('dShare').addEventListener('click', () => shareText(Daily.shareText(rec), 'daily'));
+  wireRemindOffer();
   if ($('dGo')) $('dGo').addEventListener('click', () => { close(); Daily.start(); });
 }
 
@@ -2212,6 +2265,7 @@ function showResult(v) {
   }
   if (!prog && step < LAST && !(sv.wins[step] >= WINS_TO_UNLOCK)) prog = 'Win a round here to open the next table.';
   const won = r.winner === v.you;
+  MJMeta.notePlayHour(sv, Date.now());
   const meta = MJMeta.recordRound(sv, { won, draw: r.winner === null, dealtIn: !won && r.winner !== null && !r.selfDraw && r.from === v.you, selfDraw: won && r.selfDraw,
     fan: won ? r.fan || 0 : 0, items: won ? r.items || [] : [], hk: step === LAST, daily: !!Game.daily });
   const badges = MJMeta.newBadges(sv);
@@ -2245,7 +2299,7 @@ function showResult(v) {
   const nrev = Review.top().length;
   html += `<button class="revbtn" id="resReview">🔍 Hand review${nrev ? ` · ${nrev} moment${nrev > 1 ? 's' : ''}` : ''}</button>`;
   const drec = Game.daily ? Daily.finish(v) : null;
-  if (drec) html += `<div class="prog">📅 Daily Deal #${Daily.no()}: ${Daily.line(drec)}. A new deal in ${Daily.untilNext()}.</div>`;
+  if (drec) html += `<div class="prog">📅 Daily Deal #${Daily.no()}: ${Daily.line(drec)}. A new deal in ${Daily.untilNext()}.</div>` + remindOffer(sv);
   const final = v.match && v.match.over;
   if (final) {
     const order = [0, 1, 2, 3].sort((a, b) => v.players[b].score - v.players[a].score || a - b);
@@ -2271,6 +2325,7 @@ function showResult(v) {
   // An ad, when one is due, plays as the player leaves the result sheet (never during a round).
   const thenAd = (fn) => async () => { $('resultBg').classList.remove('show'); await MJNative.Ads.between(sv, () => Save.put()); fn(); };
   const wire = () => {
+    wireRemindOffer();
     if ($('resNext')) $('resNext').addEventListener('click', thenAd(() => Game.transport.act({ type: 'next' })));
     if ($('resShare')) $('resShare').addEventListener('click', () => shareText(Daily.shareText(drec), 'daily'));
     if ($('resRematch')) $('resRematch').addEventListener('click', thenAd(() => Game.transport.act({ type: 'rematch' })));
@@ -2421,6 +2476,8 @@ Stats.track('app_open');
     take(); L.addListener('open', take);
   }
 })();
+// reminders count from the last visit: re-plan on start and whenever the app goes to the background
+if (MJNative.Reminders.available()) { syncReminders(); document.addEventListener('visibilitychange', () => { if (document.hidden) syncReminders(); }); }
 if (!MJNative.isNative) askName(() => { if (inviteCode(location.search)) setTimeout(() => offerJoin(inviteCode(location.search)), 400); });
 applyLook(); applyBig();
 $('tipsBtn').addEventListener('click', () => { const sv = Save.get(); sv.hints = !sv.hints; Save.put(); renderLadder(); });

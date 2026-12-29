@@ -55,12 +55,13 @@ in-app purchase with Restore Purchases (Settings), and the ambient audio session
 - Developer tools are disabled in Release builds.
 
 ## App Privacy ("nutrition label")
-These answers assume AdMob is on and no analytics SDK is connected. Re-check them if you add SDKs.
-- **Data used to track you:** none (no ATT prompt; non-personalised by default outside consent).
-- **Data linked to you:** none.
-- **Data collected by Google AdMob:** declare what Google lists in its own App Store data disclosure for the
-  Mobile Ads SDK (typically Identifiers › Device ID, Usage Data › Advertising Data and Diagnostics, for third-party
-  advertising and analytics). Copy it from Google's current page rather than from here: it changes between SDK versions.
+These answers cover AdMob, TelemetryDeck and our own statistics server. Re-check them if you add SDKs.
+- **Data used to track you:** none (no ATT prompt; every ad request is non-personalized).
+- **Data linked to you:** Coarse Location, Device ID, Product Interaction and Advertising Data, as in the privacy file
+  inside Google's ads SDK 12.14.0 (`PrivacyInfo.xcprivacy`, read December 28 2026). Uses: Third-Party Advertising,
+  Developer's Advertising, Analytics.
+- **Data not linked to you:** Crash Data (Analytics); Performance Data and Other Diagnostic Data (Third-Party
+  Advertising, Developer's Advertising, Analytics); Purchase History (Analytics).
 - Without AdMob (simulated ads only): **Data Not Collected**.
 
 ## Age rating questionnaire

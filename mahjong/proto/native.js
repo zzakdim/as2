@@ -121,6 +121,17 @@
     },
   };
 
+  // Daily Deal reminders: local notifications through RemindersPlugin.swift (no server, no push).
+  const RP = P.Reminders;
+  const Reminders = {
+    available: () => isNative && !!RP,
+    // 'granted', 'denied', 'notDetermined' or 'unavailable'
+    async status() { if (!RP) return 'unavailable'; try { return (await RP.permission()).status; } catch (e) { return 'unavailable'; } },
+    async request() { if (!RP) return false; try { return !!(await RP.request()).granted; } catch (e) { return false; } },
+    // replaces everything this app has pending
+    async schedule(items) { if (!RP) return; try { if (items.length) await RP.schedule({ items }); else await RP.cancelAll(); } catch (e) { /* old build */ } },
+  };
+
   // Apple's rating prompt, after a player's 3rd, 10th and 25th win (iOS itself shows it at most 3 times a year).
   const RATE_AT = [3, 10, 25];
   function askForRating(sv, wins) {
@@ -130,5 +141,5 @@
   }
   const haptic = (style) => { if (P.Haptics && P.Haptics.impact) P.Haptics.impact({ style: style || 'LIGHT' }).catch(() => {}); };
 
-  root.MJNative = { isNative, SaveMirror, Ads, Store, haptic, askForRating, PRODUCT, RULES, AD_CONFIG };
+  root.MJNative = { isNative, SaveMirror, Ads, Store, Reminders, haptic, askForRating, PRODUCT, RULES, AD_CONFIG };
 })(typeof window !== 'undefined' ? window : globalThis);

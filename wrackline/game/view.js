@@ -133,12 +133,23 @@ function bossUnder(s) {
     for (let j = -D.half; j <= D.half; j++) { const w = Math.round((64 + hash(j, 3) * 7) * Math.sqrt(1 - (j / (D.half + 2)) ** 2) * k); g.fillStyle = b.tell > 0 && blink ? '#a57a5c' : j < -D.half + 4 ? '#8b5a40' : '#6e4a3c'; g.fillRect(X(LANE.cx) - w, y + j, w * 2, 1); }
     if (b.last > 0) for (let i = 0; i < 14; i++) { const a = X(LANE.cx - 50 + hash(i, 1) * 100), c = y - 12 + Math.round(hash(i, 2) * 24), r = 1 + Math.floor((clock * 1.5 + hash(i, 4) * 3) % 3); ring(a, c, r + 1, r > 2 ? 1 : 0, '#a57a5c'); } }
   if (b.kind === 'brack' && b.tell > 0) for (const q of b.at) { const x = X(q.x), y = Y(q.y), r = Math.round(D.r + b.tell * 9); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283 + clock * 2; g.fillStyle = blink ? '#ffffff' : '#b23245'; g.fillRect(x + Math.round(Math.cos(a) * r), y + Math.round(Math.sin(a) * r * 0.75), 2, 2); } }
+  if (b.kind === 'octa' && b.tell > 0) for (const q of b.at) { const x = X(q.x), y = Y(q.y); ring(x, y, 15, 5, blink ? '#ffffff' : '#6a3f86'); ring(x, y, 13, 4, '#3f2550'); }
+}
+/* Arms come up out of the sand around whoever they are after, then snap. */
+function arms(b, D) {
+  if (b.kind !== 'octa' || !(b.tell > 0)) return; const k = Math.min(1, (D.tell - b.tell) / D.tell * 1.4);
+  for (const q of b.at) for (const d of [-1, 1]) {
+    const x = X(q.x) + d * 15, y = Y(q.y) + 4, n = Math.round(30 * k), at = i => { const t = i / 30; return [x + Math.round(Math.sin(t * 3.5 + clock * 5) * 2 - d * Math.max(0, t - 0.45) * 20), t < 0.4 ? 3 : t < 0.75 ? 2 : 1]; };
+    g.fillStyle = INK; for (let i = 0; i <= n; i++) { const [c, r] = at(i); g.fillRect(c - r - 1, y - i - 1, r * 2 + 3, 3); }
+    for (let i = 0; i <= n; i++) { const [c, r] = at(i); g.fillStyle = '#6a3f86'; g.fillRect(c - r, y - i, r * 2 + 1, 1); g.fillStyle = '#9a68b8'; g.fillRect(c - r, y - i, r, 1); if (i % 4 === 2) { g.fillStyle = '#d9c8ea'; g.fillRect(c - (d > 0 ? r : -r), y - i, 1, 2); } }
+  }
 }
 function bossOver(s, dt) {
   const b = s.boss; if (!b || b.out) return; const D = BOSS[b.kind], type = 'b' + b.kind, [w, h] = Art.SIZE[type], fly = b.kind === 'gale', busy = b.tell > 0, gone = s.over && s.over.winner === 0;
   const x = X(LANE.cx - 62), y = Y(frontY(1) + 10) - (busy ? Math.abs(Math.round(Math.sin(clock * 12) * 3)) : 0) - (fly ? 6 + Math.round(Math.sin(clock * 3) * 2) : 0) - (gone ? Math.round((s.over.age || 0) * 60) : 0);
   if (!gone) ring(x, Y(frontY(1) + 10), Math.round(w * 0.34), 3, '#1c6476'); g.drawImage(Art.sprite(type, 1, busy ? 4 + Math.floor(clock * 6) % 2 : fly ? Math.floor(clock * 4) % 4 : Math.floor(clock * 2) % 2), x - (w >> 1), y - h + 2);
   if (b.kind === 'brack' && b.tell > 0 && b.tell < 0.8) for (const q of b.at) { const k = 1 - b.tell / 0.8, a = x + (X(q.x) - x) * k, c = y - 30 + (Y(q.y) - y + 30) * k - Math.sin(k * 3.14) * 50; ring(Math.round(a), Math.round(c), 4, 3, INK); ring(Math.round(a) - 1, Math.round(c) - 1, 1, 1, '#8b86a0'); }
+  arms(b, D);
   if (b.kind === 'gale' && (busy || b.last > 0)) { const v = b.last > 0 ? 260 : 60; for (let i = 0; i < (b.last > 0 ? 34 : 12); i++) { const px0 = Math.round(hash(i, 21) * W + Math.sin(clock * 5 + i) * 3), len = b.last > 0 ? 16 + i % 9 : 6, py = Math.round((hash(i, 22) * H + clock * v * (0.7 + hash(i, 23) * 0.6)) % (H + 30)) - 30; g.fillStyle = i % 3 ? '#ffffff' : '#bde8f6'; g.fillRect(px0, py, 1, len); } }
 }
 
@@ -160,6 +171,7 @@ function events(s) {
     if (e.k === 'house') puff(e.x, e.y - 8, 12, ['#ead2c4', '#ffffff', '#f4d791'], 50, 30);
     if (e.k === 'snatch') { puff(e.x, e.y - 4, 14, ['#ffffff', '#ead2c4', '#f4d791'], 70, 40); parts.push({ x: e.x, y: e.y - 6, vx: 34, vy: -120, g: 0, life: 1.6, bird: 1, prey: e.type, side: e.side, c: '' }); }
     if (e.k === 'boss-in') { shake = Math.max(shake, 0.5); puff(e.x, e.y, 34, ['#f4d791', '#b98a4e', '#ffffff'], 120, 50); }
+    if (e.k === 'tossed') puff(e.x, e.y, 14, ['#6a3f86', '#d3a4e6', '#f4d791'], 90, 40);
     if (e.k === 'boss') { shake = Math.max(shake, 0.3); if (e.kind === 'mudge') puff(LANE.cx, s.boss.at[0].y, 30, ['#6e4a3c', '#a57a5c', '#8b5a40'], 110, 40); }
     if (e.k === 'mend') puff(LANE.cx, 250, 30, ['#f4d791', '#ffffff', '#c4f7dc'], 90, 60);
     if (e.k === 'num' && e.val > 0) parts.push({ x: e.x + (Math.random() * 6 - 3), y: e.y - 16, vx: 0, vy: -26, g: 0, life: 0.9, txt: String(Math.min(999, e.val)), c: '#ffffff' });

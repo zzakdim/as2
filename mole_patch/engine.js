@@ -10,6 +10,8 @@
     for (let i = start; i < arr.length; i++) yield* subsets(arr, k, i + 1, [...pre, arr[i]]);
   }
   const numList = a => a.map(v => v + 1).join(", ");
+  // Hint sentences are English templates with {names}; the game page sets api.tr to its translator.
+  const tr = (s, v) => (api.tr ? api.tr(s, v) : s.replace(/\{(\w+)\}/g, (_, k) => v[k]));
   const conflictIdx = (n, beds, a, b) => {
     const ay = Math.floor(a / n), ax = a % n, by = Math.floor(b / n), bx = b % n;
     return ay === by || ax === bx || beds[ay][ax] === beds[by][bx] || (Math.abs(ay - by) < 2 && Math.abs(ax - bx) < 2);
@@ -28,7 +30,7 @@
       const r = [], c = [], b = [];
       for (let j = 0; j < n; j++) { r.push(i * n + j); c.push(j * n + i); }
       for (let k = 0; k < n * n; k++) if (beds[Math.floor(k / n)][k % n] === i) b.push(k);
-      u.push({ kind: "row", i, name: `Row ${i + 1}`, cells: r }, { kind: "col", i, name: `Column ${i + 1}`, cells: c }, { kind: "bed", i, name: `Bed ${GLYPHS[i]}`, cells: b });
+      u.push({ kind: "row", i, name: tr("Row {k}", { k: i + 1 }), cells: r }, { kind: "col", i, name: tr("Column {k}", { k: i + 1 }), cells: c }, { kind: "bed", i, name: tr("Bed {k}", { k: GLYPHS[i] }), cells: b });
     }
     return u;
   }
@@ -40,19 +42,19 @@
     const live = liveUnits(st);
     if (live.some(u => !u.open.length)) return { type: "stuck" };
     for (const u of live) if (u.open.length === 1)
-      return { type: "place", g: 1, cells: [u.open[0]], why: [u], text: `${u.name} has only one open square left, so the mole is there. Double-tap it.` };
+      return { type: "place", g: 1, cells: [u.open[0]], why: [u], text: tr("{u} has only one open square left, so the mole is there. Double-tap it.", { u: u.name }) };
     const liveBeds = live.filter(u => u.kind === "bed"), bedOf = c => beds[Math.floor(c / n)][c % n];
     const squeeze = size => {
       for (const kind of ["row", "col"]) {
-        const lineOf = c => kind === "row" ? Math.floor(c / n) : c % n, word = kind === "row" ? "row" : "column";
+        const lineOf = c => kind === "row" ? Math.floor(c / n) : c % n, rows = kind === "row";
         for (const sub of subsets(liveBeds, size)) {
           const L = [...new Set(sub.flatMap(b => b.open.map(lineOf)))].sort((a, b) => a - b);
           if (L.length !== size) continue;
           const ids = new Set(sub.map(b => b.i)), kill = [];
           for (let c = 0; c < n * n; c++) if (open[c] && L.includes(lineOf(c)) && !ids.has(bedOf(c))) kill.push(c);
           if (kill.length) return { cells: kill, why: [...sub, ...L.map(i => ({ kind, i }))], text: size === 1
-            ? `${sub[0].name} fits only in ${word} ${L[0] + 1}, so the rest of that ${word} is empty.`
-            : `${sub.map(b => b.name).join(", ")} fit only in ${word}s ${numList(L)}, so no other bed can use those ${word}s.` };
+            ? tr(rows ? "{b} fits only in row {k}, so the rest of that row is empty." : "{b} fits only in column {k}, so the rest of that column is empty.", { b: sub[0].name, k: L[0] + 1 })
+            : tr(rows ? "{b} fit only in rows {k}, so no other bed can use those rows." : "{b} fit only in columns {k}, so no other bed can use those columns.", { b: sub.map(b => b.name).join(", "), k: numList(L) }) };
         }
         for (const sub of subsets(live.filter(u => u.kind === kind), size)) {
           const B = [...new Set(sub.flatMap(l => l.open.map(bedOf)))].sort((a, b) => a - b);
@@ -60,8 +62,8 @@
           const ids = new Set(sub.map(l => l.i)), kill = [];
           for (let c = 0; c < n * n; c++) if (open[c] && B.includes(bedOf(c)) && !ids.has(lineOf(c))) kill.push(c);
           if (kill.length) return { cells: kill, why: [...sub, ...B.map(i => ({ kind: "bed", i }))], text: size === 1
-            ? `${sub[0].name} only touches bed ${GLYPHS[B[0]]}, so the rest of that bed is empty.`
-            : `${word[0].toUpperCase() + word.slice(1)}s ${numList(sub.map(l => l.i))} only touch beds ${B.map(k => GLYPHS[k]).join(", ")}, so the rest of those beds is empty.` };
+            ? tr("{u} only touches bed {b}, so the rest of that bed is empty.", { u: sub[0].name, b: GLYPHS[B[0]] })
+            : tr(rows ? "Rows {k} only touch beds {b}, so the rest of those beds is empty." : "Columns {k} only touch beds {b}, so the rest of those beds is empty.", { k: numList(sub.map(l => l.i)), b: B.map(k => GLYPHS[k]).join(", ") }) };
         }
       }
       return null;
@@ -71,7 +73,7 @@
     for (let c = 0; c < n * n; c++) {
       if (!open[c]) continue;
       for (const v of live) if (!v.cells.includes(c) && v.open.every(o => conflictIdx(n, beds, c, o)))
-        return { type: "elim", g: 3, cells: [c], why: [v], text: `A mole here would leave ${v.name} with nowhere to go, so it gets an X.` };
+        return { type: "elim", g: 3, cells: [c], why: [v], text: tr("A mole here would leave {u} with nowhere to go, so it gets an X.", { u: v.name }) };
     }
     for (let size = 2; size < liveBeds.length; size++) if ((sq = squeeze(size))) return { type: "elim", g: size === 2 ? 4 : 5, ...sq };
     const chain = chainStep(st);
@@ -82,7 +84,7 @@
   // of its row, column or bed), and then some row, column or bed would have nowhere to go.
   // Grade 3 is the same idea with no forced moles in between.
   const MAX_CHAIN = 2;
-  const sqName = (n, c) => `row ${Math.floor(c / n) + 1}, column ${c % n + 1}`;
+
   function chainStep(st) {
     const { n, open } = st;
     for (let c = 0; c < n * n; c++) {
@@ -93,9 +95,9 @@
         const live = liveUnits(alt), dead = live.find(u => !u.open.length);
         if (dead) {
           if (!forced.length) break; // a grade 3 step; logicStep already looked for those
-          const via = forced.map(([u, m]) => `${u.name} would need its mole at ${sqName(n, m)}`).join(", then ");
+          const via = forced.map(([u, m]) => tr("{u} would need its mole at row {r}, column {c}", { u: u.name, r: Math.floor(m / n) + 1, c: m % n + 1 })).join(tr(", then "));
           return { cells: [c], chain: forced.length, why: [dead, ...forced.map(([u]) => u)],
-            text: `Suppose a mole were here: ${via}, and that leaves ${dead.name} with nowhere to go. So this square gets an X.` };
+            text: tr("Suppose a mole were here: {via}, and that leaves {u} with nowhere to go. So this square gets an X.", { via, u: dead.name }) };
         }
         if (forced.length >= MAX_CHAIN) break;
         const single = live.find(u => u.open.length === 1);

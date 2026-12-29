@@ -100,5 +100,7 @@
  "event-sheet {0}",
  "+50 event points",
  "One move left",
- "Reach the goal"
+ "Reach the goal",
+ "event-end:",
+ "event-start:"
 ]

@@ -12,7 +12,7 @@ Eight rounds win. Design: the "Full list" tab of Lin's design doc. Look: "Matchb
   deterministic from its seed, plain JSON state (`Run.wake` after loading a save).
 - `game/ui.js`, `screens.js`, `main.js`, `audio.js`: parts, screens, taps and saving, sound made by code.
 - `art/`: the drawings, as code. `node tools/bake.js [sheet]` prints them to `game/img` (seven inks, see `ink.js`; skin has an eighth) and the app icon to `art/icon.png`. Change art there, never in `game/img`.
-- `node --test tests/*.test.js`: rules. `node tests/ui.check.js`: the page, needs Playwright.
+- `node --test tests/*.test.js`: rules. `tests/each.test.js` holds every charm, stick, landlord, guest and so on against its own text, and fails when a new one has no test. `node tests/ui.check.js`: the page, needs Playwright.
 - `node tools/play.js <out dir> 390 844 7 5 garden`: taps through a run, takes screenshots, checks for overflow and small buttons.
 - `node tools/balance.js 40 sharp garden`: bots (`eye` swaps like a person without hints). `node tools/charms.js 24 0/4`: what each charm is worth.
 - `node tools/sound.js`: renders the sounds and music. `node tools/hear.js <out dir> [name...]`: writes them as WAV files and prints how loud they are.
@@ -24,11 +24,13 @@ Fonts (SIL Open Font License): Alfa Slab One, Oswald, and a small subset of Noto
 
 ## The plum
 
-- Each table has one plum on its roof (`n.plum`). Laying down four of a kind brings it down instead of a drawn tile (`layFour`). It is wild (`fin: 'plum'`), lasts one hand and never joins the case. A full hand with it is the pattern "Plum on the Roof". Bots get it about once in nine tables.
+- Each table has one plum on its roof (`n.plum`). Any four of a kind brings it down: laid from the hand (instead of a drawn tile), a fourth added to a three, or grabbed from a guest (`dropPlum`). It is wild (`fin: 'plum'`), lasts one hand and never joins the case. A full hand with it is the pattern "Plum on the Roof". Bots get it about once in nine tables.
 
 ## Faces
 
-- `person()` in `art/people.js` builds every guest and landlord: head shape, tilt, lids, where the eyes look, brows, mouth, nose, then hair, hat and props. Eyes stay level; the mood comes from lids and brows. No stereotypes, and Captain Ruler keeps the cream cap (a green one with a star read as a real army).
+- Every face is drawn by hand in `art/faces.js`: its own head, eyes, brows, nose, mouth and shadow. Nobody shares a part. Lin, 2026-12-24: "not reuse any direct asset on a face, like same exact eye style, lend a somewhat more handcrafted appearance". A new person needs a new drawing. Clothes, hair and hats are in `art/people.js`.
+- `b` is a brush stroke that swells and thins, `rim` an outline that is heavier on the shadow side, `slit` an eye cut out of paper.
+- No stereotypes, and Captain Ruler keeps the cream cap (a green one with a star read as a real army).
 
 ## Teaching
 
@@ -59,3 +61,17 @@ Same day: that player cleared every table of round 1 with one hand, so early ren
 Same day, Lin: "the boss condition isnt shown, and does it apply?". The street showed the landlord's rule in full before tables 1 and 2, where it doesn't count. Now the street leads with the table you are at, and the landlord's card says "Only at that table". Loose tiles a landlord bans no longer pay through Stone Soup.
 
 2026-12-24, Lin: "its fun now. albeit a bit easy". Besides the hints, bots paid most early tables with one hand of three, so the rents went up: by two thirds in the early rounds and two fifths in the last (900 to 1,500 for the first table, softer on a first run). Over 140 runs a careful bot went from 14% to 10% wins, and from a median of 11 tables to 8, with the plum's help counted in. Silent House and Storm Warning ask for less, since they take the guests away.
+
+2026-12-26, Lin: "spawn some subagents to bugtest and suggest potential improvements". Four agents: rules and scoring, a first-time player, breaking the screens, an experienced roguelike player. What changed:
+
+- "Ready!" now lands on every tile it lists (`ctx.whole` makes a full reading win over an unfinished one that pays more). Grab previews count everything the grab brings. Thimble, Red Thread and Wind Chime work in seven pairs. A blue chop pours once a table, which ends an endless-tea loop. The market never offers the same charm twice or work that would change nothing.
+- A second tap in the same spot within 0.4 seconds of a screen change does nothing (`stale` in `game/main.js`), so hurrying the count no longer pays the next hand. A new run asks before it replaces one that is going. Practice never overwrites tonight's first result, and an unfinished table from an earlier night can still be continued. Saved runs that cannot be drawn are dropped on load.
+- Carver work and house upgrades show a card before they cost coins, like everything else in the market.
+- 280 runs of the careful bot: 26 wins before, 35 after. The median went from 8 tables to 10, mostly from the plum on grabbed fours.
+
+2026-12-28, Lin picked the first three ideas from that round (list: "Plum on the Roof: ranked improvements" in Claude Docs):
+
+- **Tables of two or three hands.** A hand that leaves rent to pay is followed by 4 more teas (`REFILL`; 1 under Tea Shortage, with rents a quarter lower). Rents are about twice what they were (1,500 to 3,000 for the first table, 53,000 to 110,000 for the last round). The plan was 1.6 times, but the new "Ready!" pays so much more that bots won 25% of runs there, against 15% before. A first run starts softer (`SOFT`), and Rush Hour asks for a sixth of the rent.
+- **"Ready!" pays by risk** (`readyPays`): ×3 when waiting for one kind of tile, ×2 for two, ×1.5 for more. The card lets the player choose what to wait for (`calls`). Tiger Mask doubles it.
+- **Burn the Case** takes 12 tiles of a suit, not all of it. Rent still goes up by a quarter: with half, bots that took it won 5% of runs, against 14% with a quarter and 17% without the bargain.
+- Careful bot, Garden case: one-hand tables 70% before, 46% now; wins 15% before, 17% now; median tables 11 before, 8 now. A slip-prone bot on a soft first run beats table 6 in 92% of runs (77% before).

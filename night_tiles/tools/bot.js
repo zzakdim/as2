@@ -39,7 +39,7 @@ function table(s, sharp, log, plan) {
     for (let i = 0; i < s.sticks.length; i++) { const id = s.sticks[i], S = D.STICKS[id]; if (!Run.canUse(s, i) || S.seat) continue; if (id === 'pot' && s.n.cups < 3 && Run.useStick(s, i, [])) { did = true; break; } if (S.n && id !== 'mirror') { const l = v.loose.filter(t => !t.guest && Run.canChange(s, S, id, t)).slice(0, S.n).map(t => t.id); if (l.length && S.fin && Run.useStick(s, i, l)) { did = true; break; } } }
     if (did) continue; v = Run.view(s);
     const enough = s.n.paid + v.total >= s.n.rent;
-    if (sharp && !enough && !v.full) { const w = Run.waits(s, v); if (w && (st === 'ready' ? w.live >= 3 && s.n.cups >= 2 : w.live >= 5 && s.n.cups >= 3)) { Run.callReady(s, w); continue; } }
+    if (sharp && !enough && !v.full) { const low = st === 'ready' ? 0.45 : 0.6, w = Run.calls(s, v).filter(q => q.odds >= low).sort((a, b) => b.odds * b.pays - a.odds * a.pays)[0]; if (w && s.n.cups >= (st === 'ready' ? 2 : 3)) { Run.callReady(s, w); continue; } }
     const ids = throws(s, v, sharp, plan); if (enough || v.full || !ids.length || !Run.canThrow(s, ids)) { log(s, v); Run.pay(s); } else Run.toss(s, ids);
   }
 }

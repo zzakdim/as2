@@ -7,7 +7,7 @@
   const D = root.Daily || require('./daily');
 
   const c = (id, name, words, extra = {}) => ({ id, name, words, ...extra });
-  const THEMES = [
+  const THEMES_EN = [
     { id: 'sports', name: 'Sports Day', cats: [
       c('ballgames', 'Ball Games', ['football', 'tennis', 'cricket', 'rugby', 'golf', 'volleyball', 'basketball', 'baseball', 'netball', 'handball']),
       c('trackfield', 'Track & Field', ['sprint', 'hurdles', 'long jump', 'high jump', 'pole vault', 'javelin', 'discus', 'shot put', 'relay', 'marathon']),
@@ -129,6 +129,8 @@
       c('petbirds', 'Pet Birds', ['parrot', 'budgie', 'canary', 'cockatiel', 'lovebird', 'zebra finch', 'cockatoo', 'macaw', 'parakeet', 'myna'], { hard: true }),
     ] },
   ];
+  // another language's themes (weekly_es.js sets them when the game runs in Spanish)
+  const THEMES = root.KINDRED_WEEKLY_THEMES || THEMES_EN;
   // clashes go both ways
   for (const t of THEMES) for (const k of t.cats) for (const o of k.clash || []) {
     const other = t.cats.find((x) => x.id === o);

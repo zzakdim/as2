@@ -899,4 +899,8 @@ PB.I18N.add('ja', {
   "Next star target": "次の星の目標",
   "Play again": "もう一回",
   "Home": "ホーム",
+  "{0} starts today!": "{0}が今日スタート！",
+  "Clear lines to earn {0} and win {1}, a Legendary pup.": "ラインを消して{0}を集め、レジェンドの子犬{1}をゲットしよう。",
+  "Last day of {0}": "{0}は今日が最終日",
+  "{0} more {1} to win {2}. Today is your last chance!": "{2}まであと{0}{1}。今日がラストチャンス！",
 });

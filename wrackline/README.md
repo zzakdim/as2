@@ -28,7 +28,7 @@ Twists live in a match's `rules` and apply to both sides: double shells, cheap N
 Every creature is open from the start. The old coast of 15 stops, its stars and the keepsakes are gone.
 
 - **Shooters and their answer:** Fiddlers sling pebbles at a group but can only pinch what reaches them. Sponge Crabs take a third of the damage from shots, spray and buckets, and a third more from bites. Bots field them against shooters, and most Tide Run opponents bring one to someone who owns a Fiddler.
-- **Bosses** (`BOSS`, in Tide Run): Mudge's mudslide, Brack's broadside, Gale's gust. Each move is announced first and only hits the player's side. When its castle is half gone a boss wades onto the sand as a creature (`boss: true` in `UNITS`) and its move stops.
+- **Bosses** (`BOSS`, in Tide Run): Mudge's mudslide on level 4, Brack's broadside or Gale's gust on 8, Queen Octavia's long arms on 12, then all four in turn. Each move is announced first and only hits the player's side. When its castle is half gone a boss wades onto the sand as a creature (`boss: true` in `UNITS`) and its move stops.
 - **Daily Tide** (`daily`): foe, two twists and seed come from the local date alone, so it is the same for everyone. There is no server, so results are shared as text.
 
 ## Tide Run
@@ -45,6 +45,8 @@ A roguelite climb (`game/run.js`). Beat an opponent's castle, pick a creature or
 - **The first run is guided** (`guide` in run.js, `stage()` and `coach()` in main.js): one button on the menu, one pick, and an arrow at what to tap. The Breakwater arrives on level 2, the mid-fight charm and a choice of opponents on level 3. Powers and beaches open after the first run, captains, bottles and the charm lists after the second or once Mudge is beaten. "Replay tips" under Creatures brings it back.
 - **Castles in bottles** (`bottle`, `pack`, `unpack`): a finished run's castle can wash up in someone else's run from level 3, in place of the tougher opponent, and the game's bot plays it. They come from friends (a line of text pasted on the Tide Run screen), other people's best runs on the leaderboard, or your own earlier runs, and the card says which. In the app they go through `POST /bottle` on our stats server (`analytics/worker/src/bottle.js`).
 - **The deck:** up to 8 creatures, 5 showing. Past five, a card just sent goes to the back of the line. Every creature adds 25 castle health, and a new one can be turned down for sand dollars.
+- **The crown** (`CROWN`, level 12): beating Queen Octavia wins the run. Her crown goes to that captain (`wrackline.crowns`: captain to highest mutation), and the run can go on or end there.
+- **A guided first run forgives one lost fight** (`retry`): the same opponent again with a mended castle.
 - **The beach stall** opens after levels 2, 6, 10 and so on, or as a tougher opponent's prize. Sand dollars from wins buy creatures, ranks, a charm or a patch-up, or let a card go; that costs 2 more each time. Winning a level without its mid-fight charm pays 3 extra (`PAY.thrift`). A raised Nipper costs 20% more to send per rank; no other creature does.
 - **Rally:** from level 3, a castle that loses a third of its health in one fight calls three free creatures, once, on either side.
 - Opponents step up again after the second boss, because a good run stacks charms faster than they do.

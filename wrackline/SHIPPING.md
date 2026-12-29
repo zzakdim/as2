@@ -1,7 +1,8 @@
 # Age of Crab: getting it on the App Store
 
 The game is the web app in `game/`, wrapped for iPhone with Capacitor (`ios/`). It ships with the same kit as our other
-games (`../shipping-kit/README.md`). Build 1.0 (1) is on TestFlight and the App Store Connect entry exists (2026-12-23).
+games (`../shipping-kit/README.md`). 1.0 (build 4) was approved on 2026-12-27.
+`main` is now 1.1, not uploaded yet.
 
 ## Ready in the repo
 
@@ -30,7 +31,8 @@ minutes, only when leaving a result screen. Non-personalized, no tracking prompt
 3. AdMob: done 2026-12-24, app `ca-app-pub-6694593592282571~6262662455`. Every build needs this line in `fastlane/.env`:
    `ADMOB_INTERSTITIAL_UNIT=ca-app-pub-6694593592282571/8520150978`. Without it, builds use Google's test ad.
 4. Castles in bottles between players: `npm run db:init` and a redeploy of `game-stats` (`../analytics`). Until then a player
-   meets their own earlier castles and friends' bottles.
+   meets their own earlier castles and friends' bottles. 1.0 already has the app side, so this needs no new
+   build. When it goes live, change line 4 of the review notes, which says trading is off.
 5. Privacy and support pages at zzakdim.github.io/ageofcrab/ (Settings links to them): live.
 6. App Privacy: AdMob's answers, our statistics (Product Interaction and Device ID, analytics, not linked), and Gameplay Content
    for the bottles (app functionality, not linked).

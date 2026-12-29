@@ -9,11 +9,11 @@ DÉTERRE DES CHIOTS
 • Crée un lien avec ton compagnon en jouant pour un bonus de points
 • Donne un nom à tes chiots et habille-les avec les accessoires des Épiques et Légendaires
 
-240 NIVEAUX, 6 MONDES
-• Salon, Parc à chiens, Plage, Colline enneigée et le Jardin d’Automne
+260 NIVEAUX, 7 MONDES
+• Salon, Parc à chiens, Plage, Colline enneigée, Jardin d’Automne, L’heure du bain et la Fête des chiots
 • Piquets de clôture, grilles de formes variées, os enterrés, flaques, glace et boue
 • Des écureuils farceurs qui sautent sur la grille et un boss : le Souffleur de Feuilles
-• Libère un chiot piégé aux niveaux 20 et 40 de chaque monde
+• Libère un chiot piégé aux niveaux 20 et 40 des 6 premiers mondes
 • Jusqu’à 3 étoiles par niveau. Les dernières sont un vrai défi !
 
 MODE INFINI

@@ -899,4 +899,8 @@ PB.I18N.add('id', {
   "Next star target": "Target bintang berikutnya",
   "Play again": "Main lagi",
   "Home": "Beranda",
+  "{0} starts today!": "{0} dimulai hari ini!",
+  "Clear lines to earn {0} and win {1}, a Legendary pup.": "Hapus baris untuk dapat {0} dan menangkan {1}, anak anjing Legendaris.",
+  "Last day of {0}": "Hari terakhir {0}",
+  "{0} more {1} to win {2}. Today is your last chance!": "Kurang {0} {1} lagi untuk dapat {2}. Hari ini kesempatan terakhir!",
 });

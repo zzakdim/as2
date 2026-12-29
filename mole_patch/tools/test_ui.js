@@ -84,6 +84,31 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     assert.match(await p.textContent("#weeklySub"), /Solved in/);
     await done(p);
   }]);
+  jobs.push(["Endless Garden opens after level 12, grows a fresh garden and keeps a best time per size", async () => {
+    const q = await open({ cleared: 11 }); await q.click("#openLevels");
+    assert.match(await q.textContent("#endless"), /Opens after level 12/); assert.equal(await q.locator("#endless .kind").count(), 0); await done(q);
+    const p = await open({ cleared: 12 }); await p.click("#openLevels");
+    assert.equal(await p.locator("#endless .kind").count(), 4);
+    await p.click("#endless .kind[data-kind='0']"); await p.waitForTimeout(300);
+    assert.equal(await p.locator(".cell").count(), 49); assert.equal(await p.textContent("#toLevels"), "‹ Levels");
+    assert.equal(await p.textContent("#title"), "Endless Garden");
+    const first = await p.evaluate(() => window.__state().S.level);
+    for (let i = 0; i < 200 && !(await p.evaluate(() => window.__state().S.over)); i++) {
+      await p.evaluate(() => { window.__state().S.freeHints = 1; document.getElementById("tHint").click(); });
+      if (/Double-tap/.test(await p.textContent("#status"))) await p.locator(".cell.hint").first().dblclick();
+    }
+    await p.locator("#overlay").waitFor({ timeout: 5000 }); await shot(p, "endless-win");
+    assert.match(await p.textContent("#overlay"), /Easy gardens solved: 1/);
+    const rec = await p.evaluate(KEY => JSON.parse(localStorage.getItem(KEY)).endless, KEY);
+    assert.equal(rec.easy.solved, 1); assert.ok(rec.easy.best >= 0);
+    await p.waitForTimeout(900); // the next garden grows behind the card
+    await p.click("#overlay button:has-text('Next garden')"); await p.waitForTimeout(300);
+    const second = await p.evaluate(() => window.__state().S);
+    assert.notEqual(second.level, first); assert.equal(second.over, false); assert.equal(second.n, 7);
+    await p.click("#toLevels"); await p.waitForTimeout(200);
+    assert.match(await p.textContent("#endless .kind[data-kind='0'] .kstat"), /^✓1 · /);
+    await done(p);
+  }]);
   jobs.push(["the age screen is asked once and keeps only under-13 or not", async () => {
     const p = await open({ query: "?age" });
     await p.locator("#age").waitFor(); assert.ok(await p.locator("#ageDone").isDisabled());
@@ -142,6 +167,34 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     assert.equal((await st()).lives, 3, "three quick taps on an X don't dig it");
     const my = n - 2; await p.locator(".cell").nth(my * n + s.sol[my]).click(); await p.waitForTimeout(500);
     s = await st(); assert.equal(s.lives, 2); assert.equal(s.cells[my][s.sol[my]], "mole", "the mole is shown");
+    await done(p);
+  }]);
+  // Every language: walk home, levels, Settings, a game with a hint and a win card, and look for English left behind
+  // (a missing line in tools/i18n/<lang>.txt or a string that skips t()).
+  for (const lang of ["es", "pt", "fr", "de", "it", "ja", "ko", "zh"]) jobs.push([`the game is fully in ${lang}`, async () => {
+    const p = await open({ size: "se", cleared: 40, settings: { lang, look: "garden" } });
+    const english = () => p.evaluate(() => {
+      const ok = /^(Mole Patch.*|App Store|Apple ID|iPhone|X|Look|Level \d+.*|Timer|Vibration|Sound|Restore|Home|Levels|Top .*|top .*|Garden|Ad|Undo|Clear|Hint|Sniff|out|Left|Time|Use|Year|Continue|English|Español|Português|Français|Deutsch|Italiano)$/;
+      const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("script, style, [hidden], option") ? 2 : 1 });
+      const en = /\b(the|and|your|you|with|this|that|every|from|moles?|tap|cleared|found|days|new|free|hearts?|garden|hint|squares?|choose|play|invite|friend|settings)\b/i;
+      for (let n; (n = w.nextNode());) { const k = n.nodeValue.trim(); if (en.test(k.replace(/Mole Patch/g, ""))) out.push(k); }
+      return out.filter(k => !ok.test(k));
+    });
+    const leaks = new Set();
+    const add = async () => (await english()).forEach(k => leaks.add(k));
+    assert.equal(await p.evaluate(() => document.documentElement.lang), lang === "zh" ? "zh-Hans" : lang);
+    await add();
+    await p.click("#openLevels"); await p.waitForTimeout(150); await add();
+    await p.click("#gearLevels"); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector(".howto").open = true); await add();
+    await p.click("#setClose"); await p.click(".tile.next"); await p.waitForTimeout(200);
+    await p.click("#tHint"); await p.waitForTimeout(200); await add();
+    assert.ok((await p.textContent("#status")).length > 10, "a translated hint");
+    await p.evaluate(() => { const { S } = window.__state(); for (let y = 0; y < S.n; y++) if (S.cells[y][S.sol[y]] !== "mole") { S.cells[y][S.sol[y]] = ""; } });
+    const sol = await p.evaluate(() => window.__state().S.sol);
+    for (let y = 0; y < sol.length; y++) { await p.locator(".cell").nth(y * sol.length + sol[y]).dblclick(); await p.waitForTimeout(60); }
+    await p.waitForTimeout(400); assert.ok(await p.locator("#overlay").isVisible(), "win card"); await add();
+    assert.deepEqual([...leaks], [], `English left on screen: ${[...leaks].join(" / ")}`);
+    assert.deepEqual(p.errs, []);
     await done(p);
   }]);
   jobs.push(["Remove Ads makes extra hints free and hides the AD badges", async () => {
