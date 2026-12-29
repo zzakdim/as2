@@ -27,20 +27,22 @@ function throws(s, v, sharp, plan) {
   const score = loose.map((t, i) => { let u = useful(t.k, ks.filter((_, j) => j !== i), w) + (st === 'honors' && t.k > 26 ? 2 : 0) + (t.fin ? 1 : 0) + (t.k < 27 && t.k % 9 > 1 && t.k % 9 < 7 ? 0.4 : 0); if (!v.pair && ks.filter(k => k === t.k).length > 1) u += 1; if (on.slate && t.k === 33 || t.fin === 'plum') u += 20; if (keep >= 0) u += t.k < 27 && R.suit(t.k) === keep ? 3 : t.k >= 27 ? 0 : -2; if (slip && err() < slip) u += (err() - 0.5) * 10; return { t, u }; }).sort((a, b) => a.u - b.u);
   const hold = Math.max(0, Math.min(need * 2 + (v.pair ? 0 : 1), loose.length - 1)); return score.slice(0, Math.max(1, Math.min(lim, score.length - hold))).map(q => q.t.id);
 }
+/* face-down tiles stay unknown to the bot too */
+const see = s => { const n = s.n; return n.hid.length ? R.best({ rack: n.rack.filter(t => !n.hid.includes(t.id)), laid: n.laid }, Run.ctx(s)) : Run.view(s); };
 function table(s, sharp, log, plan) {
   const st = plan && plan.style;
   let guard = 0; while (s.phase === 'play' && guard++ < 400) {
     if (s.n.ready && !s.n.landed) { Run.readyDraw(s); continue; }
     if (s.n.landed) { log(s, Run.view(s)); Run.pay(s); continue; }
     const f = Run.fours(s); if (f.length) { Run.layFour(s, f[0][0].k); continue; }
-    let v = Run.view(s), did = false;
+    let v = see(s), did = false;
     for (let i = 0; i < s.n.offers.length && !v.full; i++) { const o = Run.options(s, i, v).filter(q => q.better && !(st === 'quiet' && s.n.cups > 2 && !q.view.full) && !(st === 'threes' && q.type === 'run' && s.n.cups > 4) && !(st === 'pairs' && !q.view.full && v.sets.length < 2)); if (o.length && !(slip && !o[0].view.full && err() < slip)) { Run.grab(s, i, o[0]); did = true; break; } }
     if (did) continue;
     for (let i = 0; i < s.sticks.length; i++) { const id = s.sticks[i], S = D.STICKS[id]; if (!Run.canUse(s, i) || S.seat) continue; if (id === 'pot' && s.n.cups < 3 && Run.useStick(s, i, [])) { did = true; break; } if (S.n && id !== 'mirror') { const l = v.loose.filter(t => !t.guest && Run.canChange(s, S, id, t)).slice(0, S.n).map(t => t.id); if (l.length && S.fin && Run.useStick(s, i, l)) { did = true; break; } } }
-    if (did) continue; v = Run.view(s);
+    if (did) continue; v = see(s);
     const enough = s.n.paid + v.total >= s.n.rent;
     if (sharp && !enough && !v.full) { const low = st === 'ready' ? 0.45 : 0.6, w = Run.calls(s, v).filter(q => q.odds >= low).sort((a, b) => b.odds * b.pays - a.odds * a.pays)[0]; if (w && s.n.cups >= (st === 'ready' ? 2 : 3)) { Run.callReady(s, w); continue; } }
-    const ids = throws(s, v, sharp, plan); if (enough || v.full || !ids.length || !Run.canThrow(s, ids)) { log(s, v); Run.pay(s); } else Run.toss(s, ids);
+    const ids = throws(s, v, sharp, plan); if (enough || v.full || !ids.length || !Run.canThrow(s, ids)) { log(s, Run.view(s)); Run.pay(s); } else Run.toss(s, ids);
   }
 }
 /* What a charm is worth: scoring charms by replaying recent hands, the rest by a rough guess. */
@@ -86,4 +88,4 @@ function play(seed, skill, max, o, gift, plan) {
   }
   return { s, tables, paid: s.stats.tables };
 }
-module.exports = { play, PLANS };
+module.exports = { play, table, PLANS };

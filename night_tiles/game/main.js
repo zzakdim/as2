@@ -5,11 +5,12 @@ const D = window.Data, R = window.Rules, Run = window.Run, U = window.UI, X = wi
 const { tile, flat, charm, btn, plural, big, short, fan } = U, Q = new URLSearchParams(location.search);
 
 /* ---------- saving ---------- */
-const KEY = 'nighttiles.v2', blank = () => ({ v: 2, run: null, day: null, first: null, cur: 'run', dev: false, set: { fast: false, nums: true, help: false }, meta: { runs: 0, wins: 0, beaten: 0, far: 0, lamp: 0, found: {}, pats: {}, lords: {}, open: [], daily: {}, best: 0, guide: false, know: 0 } });
+const KEY = 'nighttiles.v2', blank = () => ({ v: 2, run: null, day: null, first: null, cur: 'run', dev: false, set: { fast: false, nums: true, help: false }, meta: { runs: 0, wins: 0, beaten: 0, far: 0, lamp: 0, found: {}, pats: {}, lords: {}, open: [], daily: {}, best: 0, wall: [], guide: false, know: 0 } });
 /* A damaged save must never leave a dead button or an empty page: what does not have the right shape is dropped, and so is a run that cannot be drawn. */
 const over = (a, b) => { const o = { ...a }; for (const k in b) if (a[k] === null || a[k] === undefined || typeof a[k] === typeof b[k] && b[k] !== null && Array.isArray(a[k]) === Array.isArray(b[k])) o[k] = b[k]; return o; };
 const sound = r => { try { Run.wake(r); if (r.over || r.done) X.over(r, [], false); else if (r.phase === 'play') { const v = Run.view(r); X.play(r, v, { sel: [], mode: null }, Run.waits(r, v), '', null, []); } else if (r.phase === 'pick') X.pick(r, { sel: [] }); else X[r.phase](r); return true; } catch { return false; } };
 let sv = blank(), lost = false; try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 2) { sv = { ...over(blank(), o), set: over(blank().set, o.set || {}), meta: over(blank().meta, o.meta || {}) }; for (const k of ['run', 'day', 'first']) if (sv[k] && !sound(sv[k])) { sv[k] = null; lost = true; } } } catch { /* a fresh start */ }
+sv.meta.wall = sv.meta.wall.filter(w => w && w.t > 0 && typeof w.n === 'string' && Array.isArray(w.g) && w.g.every(l => Array.isArray(l) && l.every(t => Array.isArray(t) && t[0] >= 0 && t[0] < 34)) && Array.isArray(w.c)).map(w => ({ ...w, c: w.c.filter(c => D.CHARMS[c]) }));
 if (Q.has('dev')) sv.dev = true;
 let warned = false; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch { if (!warned) { warned = true; setTimeout(() => say('This browser won’t save the game. Leaving the page ends the run.'), 600); } } };
 
@@ -21,9 +22,9 @@ const day = () => { const d = new Date(), key = `${d.getFullYear()}-${String(d.g
 
 /* What the player has opened up so far */
 const GATES = {
-  box: { garden: [() => true, ''], harbor: [m => m.beaten >= 1, 'Beat a landlord to open it.'], short: [m => m.far >= 3, 'Reach round 3 to open it.'], trade: [m => m.far >= 4, 'Reach round 4 to open it.'], teller: [m => Object.keys(m.pats).length >= 6, 'Pay with 6 different patterns to open it.'], full: [m => m.wins >= 1, 'Win a run to open it.'] }
+  box: { garden: [() => true, ''], harbor: [m => m.beaten >= 1, 'Beat a landlord to open it.'], teller: [m => m.far >= 3, 'Reach round 3 to open it.'], trade: [m => m.far >= 4, 'Reach round 4 to open it.'], short: [m => Object.keys(m.pats).length >= 6, 'Pay with 6 different patterns to open it.'], full: [m => m.wins >= 1, 'Win a run to open it.'] }
 };
-const open = { box: b => sv.dev || GATES.box[b][0](sv.meta), how: b => GATES.box[b][1], get lamp() { return sv.dev ? 3 : sv.meta.lamp; }, get soft() { return soft(); }, get rules() { return sv.dev || sv.meta.far >= 3 || sv.meta.open.includes('rules'); } };
+const open = { box: b => sv.dev || sv.meta.open.includes('box:' + b) || GATES.box[b][0](sv.meta), how: b => GATES.box[b][1], get lamp() { return sv.dev ? 3 : sv.meta.lamp; }, get soft() { return soft(); }, get rules() { return sv.dev || sv.meta.far >= 3 || sv.meta.open.includes('rules'); } };
 function checkNews() {
   const m = sv.meta, l = []; for (const b in GATES.box) if (GATES.box[b][0](m)) l.push(['box:' + b, D.CASES[b].name]); if (m.far >= 3) l.push(['rules', 'House rules']); for (let i = 1; i <= m.lamp; i++) l.push(['lamp:' + i, D.LANTERNS[i].name]); if (m.runs) l.push(['daily', 'Tonight’s table: the same tiles for everyone, new every day']);
   for (const [k, n] of l) if (!m.open.includes(k)) { m.open.push(k); if (k !== 'box:garden') news.push(n); }
@@ -151,7 +152,7 @@ const clearSel = () => { u.sel = []; u.mode = null; };
 const throwTiles = act(async () => {
   if (!may('toss')) return; if (guide() && u.sel.length < Run.advice(s, V).length) return no('Tap all the marked tiles first.'); if (!u.sel.length) return no('Tap the tiles you want to swap first.'); if (u.sel.length > Run.limit(s)) return no(`You can swap ${Run.limit(s)} tiles at a time.`); if (!Run.canThrow(s, u.sel)) return no('No tea left. Pay with this hand.');
   Sound.play('throw', u.sel.length); if (!still) { $$('.rack .sel').forEach((el, i) => el.animate([{ transform: 'translateY(-9px)' }, { transform: `translate(${60 - i * 14}px,-150px) rotate(${20 + i * 9}deg)`, opacity: 0 }], { duration: 170, delay: i * 22, fill: 'forwards', easing: 'ease-in' })); await wait(150 + u.sel.length * 22); }
-  const old = spots(), c = s.coins, was = snap(), got = Run.toss(s, u.sel); guided(); clearSel(); render(); slide(old, got); cheer(was, 240); Sound.play('deal', got.length); if (s.coins > c) coinPop(s.coins - c); s.n.offers.forEach((o, i) => o && !o.gone && setTimeout(() => Sound.play('guest', i), 200 + i * 90)); await wait(200);
+  const old = spots(), c = s.coins, owed = s.n.rent, was = snap(), got = Run.toss(s, u.sel); guided(); clearSel(); render(); slide(old, got); cheer(was, 240); Sound.play('deal', got.length); if (s.coins > c) coinPop(s.coins - c); if (s.n.rent > owed) { say('The rent grows to ' + big(s.n.rent) + '.'); kick($('#rentN'), 1); } s.n.offers.forEach((o, i) => o && !o.gone && setTimeout(() => Sound.play('guest', i), 200 + i * 90)); await wait(200);
 });
 const coinPop = n => { const e = $('#coins'); if (e) { const b = box(e); pop(b.x + 10, b.y + 34, `+${plural(n, 'coin')}`, 'c'); Sound.play('coin'); } };
 const doGrab = act(async (i, q) => {
@@ -160,10 +161,10 @@ const doGrab = act(async (i, q) => {
 });
 function offer(i) {
   if (guide() && (!may('grab') || i)) return i && guide().want === 'grab' ? no(guideNo.grab) : 0;
-  const o = s.n.offers[i]; if (!o || o.gone) return guest(i); if (s.n.dem.hush) return no(s.rule === 'silent' ? 'No grabbing in a silent house.' : 'Mister Hush allows no grabbing.'); const l = Run.options(s, i, V);
+  const o = s.n.offers[i]; if (!o || o.gone) return guest(i); if (Run.quiet(s)) return no(s.rule === 'silent' ? 'No grabbing in a silent house.' : 'Mister Hush allows one grab a hand.'); const l = Run.options(s, i, V);
   if (!l.length) { const run = i > 0 && R.grabs(s.n, { id: -1, k: o.k, fin: '' }, o.n, Run.ctx(s), true).length; return no(run ? 'Runs can only be grabbed from the first guest.' : 'You need two tiles that go with it.'); }
   if (l.length === 1 && l[0].better || l[0].view.full) return doGrab(i, l[0]); const name = { run: 'A run', three: 'Three of a kind', four: 'Four of a kind', finish: 'Finish the hand' };
-  openSheet(`<h2>Grab it for what?</h2>${l[0].better ? '' : `<p>This makes no new set. Your hand pays ${short(V.total)} now.</p>`}${l.slice(0, 5).map((q, j) => `<button class="pan green card" style="min-height:76px;--tw:36px" data-do="take1" data-i="${i}" data-j="${j}"><span class="trio" style="--tw:36px">${q.as.map(flat).join('')}</span><span class="tx"><b>${name[q.type]}</b>Hand pays ${short(q.view.total)}</span></button>`).join('')}`);
+  openSheet(`<h2>Grab it for what?</h2>${s.n.hid.length ? '<p>Some of your tiles are still face down.</p>' : l[0].better ? '' : `<p>This makes no new set. Your hand pays ${short(V.total)} now.</p>`}${l.slice(0, 5).map((q, j) => `<button class="pan green card" style="min-height:76px;--tw:36px" data-do="take1" data-i="${i}" data-j="${j}"><span class="trio" style="--tw:36px">${q.as.map(flat).join('')}</span><span class="tx"><b>${name[q.type]}</b>${s.n.hid.length ? '' : `Hand pays ${short(q.view.total)}`}</span></button>`).join('')}`);
 }
 /* The counting show: every set, charm and pattern has its turn, then the total lands on the rent. */
 const pay = act(async () => {
@@ -188,8 +189,13 @@ const pay = act(async () => {
     skip = false; const share = v.total / Math.max(1, n.rent), len = Sound.pour(share, still || sv.set.fast ? 0.55 : 1) * 1000, el = $('#paid'); Sound.play('match'); el.textContent = short(now); tween(el, n.paid, now, len, q => short(Math.round(q)));
     for (let at = 0, k = 0; at < len + 400 && !skip; at += 100, k++) { if (at < len && k % 3 === 0 && Sound.sizeOf(share) > 1) { strike(el); kick(tot, 0.6); } await new Promise(r => setTimeout(r, still ? 0 : 100)); } if (skip) Sound.cut();
   } else { $('#paid').textContent = short(now); await wait(200); }
-  const coins = s.coins, rent = n.rent; Run.pay(s); if (v.full) for (const q of v.pats) sv.meta.pats[q] = (sv.meta.pats[q] || 0) + 1; sv.meta.best = Math.max(sv.meta.best, v.total); if (v.coins) coinPop(v.coins); settle(coins); if (s.phase === 'play') say(s.n.rent > rent ? 'The rent grows to ' + big(s.n.rent) + '.' : `${big(v.total)} paid, ${big(s.n.rent - s.n.paid)} to go. New tiles, ${Run.refill(s)} more teas!`);
+  const coins = s.coins; hang(v); Run.pay(s); if (v.full) for (const q of v.pats) sv.meta.pats[q] = (sv.meta.pats[q] || 0) + 1; sv.meta.best = Math.max(sv.meta.best, v.total); if (v.coins) coinPop(v.coins); settle(coins); if (s.phase === 'play') say(`${big(v.total)} paid, ${big(s.n.rent - s.n.paid)} to go. New tiles, ${Run.refill(s)} more teas!`);
 });
+/* The wall in the cabinet: the ten hands that paid the most, with their tiles and the charms that helped. */
+const WALL = 10; function hang(v) {
+  const m = sv.meta; if (!v.total || m.wall.length >= WALL && v.total <= m.wall[WALL - 1].t) return; const t = l => l.map(q => [q.k, q.fin || '']);
+  m.wall.push({ t: v.total, n: Run.title(v), g: v.special ? [t(v.special.tiles)] : v.laid.concat(v.sets, v.pair ? [v.pair] : []).map(q => t(q.tiles)), c: s.charms.map(c => c.id) }); m.wall.sort((a, b) => b.t - a.t); m.wall.length = Math.min(m.wall.length, WALL);
+}
 /* after a hand is over: a new deal, the bill, or the end */
 function settle() {
   turned = true; render(); if (s.phase === 'play') { Sound.play('deal', 14); slide({}, []); return; }
@@ -220,7 +226,10 @@ const polish = c => (c.fin ? `<p class="grn"><b>${D.POLISH[c.fin].name}.</b> ${D
 const now = c => { const m = { moon: () => `Right now: ×${s.moon.toFixed(1)}.`, owl: () => `Right now: ${s.owl * 4} fan.`, stamps: () => `Right now: ${Object.keys(s.paid).length * 3} fan.` }[c.id] || (D.CHARMS[c.id].grow && c.u && (() => `Grown so far: ${c.g || 0} fan.`)); return m && s ? `<p class="red">${m()}</p>` : ''; };
 const status = c => { const h = Run.helping(s, V)[c.u]; return !h ? '' : h.used ? `<p class="grn"><b>Helping this hand:</b> ${V.special ? 'the hand needs it' : plural(h.used, 'set') + (h.used > 1 ? ' need it' : ' needs it')}. It pays ${big(V.total)}, and would pay ${big(Run.without(s, c.id))} without it.</p>` : h.why ? `<p class="red"><b>Not helping this hand.</b> ${h.why[1]}</p>` : h.always ? '<p class="grn"><b>Always on.</b></p>' : `<p class="grn"><b>Helping this hand:</b> ${[h.x > 1 ? `×${fan(h.x)} fan` : '', h.p ? `+${big(h.p)} points` : '', h.f ? `+${fan(h.f)} fan` : '', h.coins ? `+${plural(h.coins, 'coin')}` : ''].filter(Boolean).join(', ')}.</p>`; };
 /* In the market: what this charm would have done for the last hand you paid. */
-const wouldBe = c => { const q = Run.withCharm(s, c.id, c.fin); return !q || D.CHARMS[c.id].grow || q.now === q.was && !D.IDLE[c.id] ? '' : q.now === q.was ? `<p class="last">No change to your last hand (${big(q.was)}).</p>` : `<p class="last">${q.same ? `Your last hand paid ${big(q.was)}.` : `With your charms now, your last hand would pay ${big(q.was)}.`} With this ${q.same ? 'it pays' : 'too,'} <b class="red">${big(q.now)}</b>.</p>`; };
+const wouldBe = c => {
+  const q = Run.withCharm(s, c.id, c.fin); if (!q || D.CHARMS[c.id].grow || q.now === q.was && !D.IDLE[c.id]) return ''; const l = q.n > 1 ? `your last ${q.n} hands` : 'your last hand';
+  return q.now === q.was ? `<p class="last">It would have added nothing to ${l}.</p>` : `<p class="last">With your charms now, ${l} would pay ${big(q.was)}${q.n > 1 ? ' in all' : ''}. With this too, <b class="red">${big(q.now)}</b>.</p>`;
+};
 const charmCard = (c, more) => `<div class="row" style="align-items:flex-start;gap:14px">${charm(c, { flat: true, cls: 'xl' })}<div class="sp" style="display:flex;flex-direction:column;gap:7px"><h2>${D.CHARMS[c.id].name}</h2><p>${U.charmText(c.id)}</p>${s ? now(c) : ''}${c.u && s && s.phase === 'play' && !s.n.hid.length ? status(c) : ''}${polish(c)}${more || ''}${!c.u && s && s.phase !== 'play' ? wouldBe(c) : ''}<p style="opacity:.75">${['', 'Common', 'Uncommon', 'Rare'][D.CHARMS[c.id].tier]}</p></div></div>`;
 function ownCharm(id) {
   const i = s.charms.findIndex(c => c.u === id), c = s.charms[i]; if (!c) return; const can = Run.canSell(s, c), many = s.charms.length > 1 && !(s.n && s.n.ready);
@@ -232,7 +241,7 @@ function guest(i) {
 }
 /* What to hope for from this guest with the hand on the table. */
 function hoping(i) {
-  if (s.phase !== 'play' || s.n.hid.length || guide() || !glows()) return ''; const h = Run.hopes(s, i); if (!h) return s.n.dem.hush ? '<p class="last">No grabbing at this table.</p>' : ''; if (!h.kinds.length) return '<p class="last">Nothing they throw fits this hand yet. Hold two tiles that need one more.</p>';
+  if (s.phase !== 'play' || s.n.hid.length || guide() || !glows()) return ''; const h = Run.hopes(s, i); if (!h) return Run.quiet(s) ? `<p class="last">${s.rule === 'silent' ? 'No grabbing in this house.' : 'You have had your one grab this hand.'}</p>` : ''; if (!h.kinds.length) return '<p class="last">Nothing they throw fits this hand yet. Hold two tiles that need one more.</p>';
   return `<p class="last">${plural(h.kinds.length, 'tile')} of the ${h.pool} they can throw would help you now:</p><div class="row" style="--tw:30px;gap:4px;flex-wrap:wrap;padding-top:6px">${h.kinds.map(flat).join('')}</div>`;
 }
 const pool = (g, act) => `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:12px 4px;--tw:44px;padding-bottom:6px">${Run.poolOf(s, g).map(k => `<button data-do="${act}" data-k="${k}" aria-label="${R.name(k)}">${flat(k)}</button>`).join('')}</div>`;
@@ -291,7 +300,7 @@ const DO = {
   move: e => { Run.moveCharm(s, +e.u, +e.i); Sound.play('tap'); render(); save(); ownCharm(+e.u); }, sell: e => { const c = s.charms.find(q => q.u === +e.u), n = c && Run.sellPrice(s, c); if (Run.sell(s, +e.u)) { closeSheet(); Sound.play('coin'); render(); save(); say(`Sold for ${plural(n, 'coin')}`); } },
   market: () => { Run.toMarket(s); if (s.know < 99) sv.meta.know = Math.max(sv.meta.know, s.know); Sound.play('ui'); render(); save(); }, won: () => { s.done = true; sv.meta.wins++; sv.meta.runs++; if (s.lamp >= sv.meta.lamp && !s.daily) sv.meta.lamp = Math.min(3, s.lamp + 1); checkNews(); Sound.play('win'); render(); save(); }, endless: () => { s.done = false; news = []; Run.toMarket(s); render(); save(); },
   buycharm: e => { const c = s.market.charms[+e.i], room = Run.fitsShelf(s, c.fin); openSheet(charmCard(c) + (room ? '' : `<p class="red">Your shelf is full. Tap a charm to sell it first.</p><div style="background:var(--navy);padding:8px 6px">${X.shelf(s, { nosleeve: true })}</div>`), btn('Buy', `buycharm2" data-i="${e.i}`, 'go sp1', plural(c.cost, 'coin'), !room || c.cost > s.coins)); }, buycharm2: e => { if (!Run.fitsShelf(s, s.market.charms[+e.i].fin)) return no('Your shelf is full.'); buy(() => Run.buyCharm(s, +e.i)); },
-  buytin: e => { const t = s.market.tins[+e.i], T = D.TINS[t.kind]; openSheet(`<div class="row" style="gap:14px">${U.spr('tinp', 'tins', t.kind)}<h2 class="sp">${t.big ? 'Big ' + T.name.toLowerCase() : T.name}</h2></div><p>${T.text}</p><p>${T.show + (t.big ? 1 : 0)} inside. You keep ${t.big ? 2 : 1}.</p>`, btn('Open it', `buytin2" data-i="${e.i}`, 'go sp1', plural(t.cost, 'coin'), t.cost > s.coins)); }, buytin2: e => buy(() => Run.buyTin(s, +e.i), 'box'),
+  buytin: e => { const t = s.market.tins[+e.i], T = D.TINS[t.kind]; openSheet(`<div class="row" style="gap:14px">${U.spr('tinp', 'tins', t.kind)}<h2 class="sp">${t.big ? 'Big ' + T.name.toLowerCase() : T.name}</h2></div><p>${T.text}</p><p>${T.show + (t.big ? 1 : 0)} inside. You keep ${t.big ? 2 : 1}.</p>`, btn('Open it', `buytin2" data-i="${e.i}`, 'go sp1', t.gift ? 'A gift, no coins' : plural(t.cost, 'coin'), t.cost > s.coins)); }, buytin2: e => buy(() => Run.buyTin(s, +e.i), 'box'),
   buystick: () => { const k = s.market.stick; openSheet(`<div class="row" style="gap:14px">${U.stick(k.id, 'l')}<div class="sp"><h2>${D.STICKS[k.id].name}</h2><p style="margin-top:7px">${D.STICKS[k.id].text}</p>${s.sticks.length >= Run.sleeve(s) ? '<p class="red">Your sleeve is full.</p>' : ''}</div></div>`, btn('Buy', 'buystick2', 'go sp1', plural(k.cost, 'coin'), k.cost > s.coins || s.sticks.length >= Run.sleeve(s))); }, buystick2: () => (s.sticks.length >= Run.sleeve(s) ? no('Your sleeve is full.') : buy(() => Run.buyStick(s))),
   buycraft: e => { const c = s.market.crafts[+e.i], C = D.CRAFTS[c.id], cost = Run.craftCost(s, +e.i); openSheet(`<div class="row" style="gap:14px"><span class="cn red" style="font-size:50px">${C.cn}</span><h2 class="sp">${C.name}</h2></div><p>${U.suitText(C.text, c.suit)}</p><p>The carver lays out ${10 + (Run.own(s, 'carver') ? 3 : 0)} tiles from your case to choose from.</p>`, btn('Buy', `buycraft2" data-i="${e.i}`, 'go sp1', plural(cost, 'coin'), cost > s.coins)); }, buycraft2: e => { u.sel = []; buy(() => Run.buyCraft(s, +e.i), 'box'); },
   buyhouse: () => { const h = s.upgrade, H = D.HOUSE[h.id][Run.own(s, h.id)], cost = Run.upgradeCost(s); openSheet(`<div class="row" style="gap:14px"><span class="cn red" style="font-size:50px">店</span><h2 class="sp">${H.name}</h2></div><p>${H.text}</p>`, btn('Buy', 'buyhouse2', 'go sp1', plural(cost, 'coin'), cost > s.coins)); }, buyhouse2: () => buy(() => Run.buyUpgrade(s)),

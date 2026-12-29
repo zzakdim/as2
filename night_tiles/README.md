@@ -15,6 +15,7 @@ Eight rounds win. Design: the "Full list" tab of Lin's design doc. Look: "Matchb
 - `node --test tests/*.test.js`: rules. `tests/each.test.js` holds every charm, stick, landlord, guest and so on against its own text, and fails when a new one has no test. `node tests/ui.check.js`: the page, needs Playwright.
 - `node tools/play.js <out dir> 390 844 7 5 garden`: taps through a run, takes screenshots, checks for overflow and small buttons.
 - `node tools/balance.js 40 sharp garden`: bots (`eye` swaps like a person without hints). `node tools/charms.js 24 0/4`: what each charm is worth.
+- `node tools/lords.js 60 0 sharp`: how often each landlord ends a run, and how that compares with no landlord.
 - `node tools/sound.js`: renders the sounds and music. `node tools/hear.js <out dir> [name...]`: writes them as WAV files and prints how loud they are.
 - `node tools/build.js`: one HTML file in `dist/`.
 - Testing switch: tap the title picture seven times (or `?dev`). It opens everything and adds test buttons to Settings.
@@ -75,3 +76,10 @@ Same day, Lin: "the boss condition isnt shown, and does it apply?". The street s
 - **"Ready!" pays by risk** (`readyPays`): ×3 when waiting for one kind of tile, ×2 for two, ×1.5 for more. The card lets the player choose what to wait for (`calls`). Tiger Mask doubles it.
 - **Burn the Case** takes 12 tiles of a suit, not all of it. Rent still goes up by a quarter: with half, bots that took it won 5% of runs, against 14% with a quarter and 17% without the bargain.
 - Careful bot, Garden case: one-hand tables 70% before, 46% now; wins 15% before, 17% now; median tables 11 before, 8 now. A slip-prone bot on a soft first run beats table 6 in 92% of runs (77% before).
+
+2026-12-29, Claude picked four more from the same list (Lin: "i think i can trust claude to take a more active role"):
+
+- **Landlords.** Mister Hush allows one grab a hand instead of none: bots lost 49% of his tables, now 18%. Colonel Frost, The Movers, Baroness Creep, Penny Pike and Tight Cuffs did next to nothing (4% to 8%, against 5% with no landlord) and now cost 6% to 20%, against 3%. Under The Movers a charm is out until the table ends (`n.out`, `Run.down`). `Run.quiet` says when nobody may grab.
+- **A free box** for paying three times the rent (`GIFT`): about 1 table in 20 for a sharp bot. **The wall** in the cabinet keeps the ten best hands of all runs (`sv.meta.wall`).
+- **Charm cards in the market** say what the last five hands would have paid with that charm and without it (`s.memos`, `Run.withCharm`).
+- **Cases run from easy to hard:** Garden, Harbor, Fortune-teller, Merchant, Short, Old master, by how far bots get. Old master has 6 more cups of tea instead of 4. A case that was open stays open.

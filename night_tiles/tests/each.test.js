@@ -86,7 +86,7 @@ const used = (id, yes, no) => { const a = table([...yes, 28], { charms: [id] }),
 const has = (charms, ks, ...pats) => { const v = V(table(ks, { charms })); ok(v.full, ks.join()); for (const p of pats) ok(v.pats.includes(p), `${p} in ${v.pats}`); };
 /* call “Ready!” one tile away; miss: nothing that helps can come */
 function ready(charms, miss, cups = 2, s) {
-  if (!s) s = table(null, { charms }); hand(s, [...FULL.slice(0, 11), 31, 31, 28]); s.n.cups = cups; s.n.dem = { hush: 1 }; const l = Run.calls(s, V(s)), w = l[0]; ok(w); s.rate = w.pays; ok(Run.callReady(s, w)); s.n.pile = s.n.pile.filter(t => !w.kinds.includes(t.k)); if (!miss) s.n.pile.push(extra(s, w.kinds[0]));
+  if (!s) s = table(null, { charms }); hand(s, [...FULL.slice(0, 11), 31, 31, 28]); s.n.cups = cups; s.n.dem = { hush: 1 }; s.n.took = 1; const l = Run.calls(s, V(s)), w = l[0]; ok(w); s.rate = w.pays; ok(Run.callReady(s, w)); s.n.pile = s.n.pile.filter(t => !w.kinds.includes(t.k)); if (!miss) s.n.pile.push(extra(s, w.kinds[0]));
   s.drew = 0; let o; do { o = Run.readyDraw(s); s.drew++; } while (o && o.landed === null && !o.lost); eq(!!o.lost, !!miss); s.n.dem = {}; return s;
 }
 for (const id in CHARM) test('charm: ' + D.CHARMS[id].name, CHARM[id]);
@@ -117,7 +117,7 @@ test('no chop is missing here', () => assert.deepStrictEqual(Object.keys(D.CHOPS
 const POLISHED = {
   shiny() { eq(V(table(RUN, { charms: [['kettle', 'shiny']] })).p - V(table(RUN)).p, 40); },
   gilded() { const s = table(FULL, { charms: [['kettle', 'gilded']] }), c = s.charms[0], was = Run.sellPrice(s, c); win(s); eq(Run.sellPrice(s, c), was + 2); },
-  blessed() { for (let i = 1; i < 12; i++) { const s = table(null, { seed: i, dem: ['nap'], charms: [['kettle', 'blessed'], 'lion'] }); eq(s.n.nap, s.charms[1].u); } for (let i = 1; i < 12; i++) eq(table(null, { seed: i, dem: ['movers'], charms: ['lion', ['kettle', 'blessed'], 'cat', 'cap'] }).charms[1].id, 'kettle'); },
+  blessed() { for (let i = 1; i < 12; i++) { const s = table(null, { seed: i, dem: ['nap'], charms: [['kettle', 'blessed'], 'lion'] }); eq(s.n.nap, s.charms[1].u); } for (let i = 1; i < 12; i++) eq(table(null, { seed: i, dem: ['movers'], charms: ['lion', ['kettle', 'blessed'], 'cat', 'cap'] }).n.out.length, 1); },
   light() { const s = Run.create(1); const r = Run.room(s); Run.addCharm(s, 'cat', 'light'); eq(Run.room(s), r); ok(Run.fitsShelf(s, 'light')); }
 };
 for (const id in POLISHED) test('polish: ' + D.POLISH[id].name, POLISHED[id]);
@@ -126,12 +126,14 @@ test('no polish is missing here', () => assert.deepStrictEqual(Object.keys(D.POL
 const nothing = (d, ks) => { eq(V(table(ks, { dem: [d] })).total, 0); ok(V(table(ks)).total > 0); };
 const LORD = {
   dots() { nothing('dots', RUN); nothing('dots', [3, 3]); ok(V(table(BAM, { dem: ['dots'] })).total); }, bamboo() { nothing('bamboo', BAM); }, chars() { nothing('chars', CHR); }, ash() { nothing('ash', [27, 27, 27, 31, 31]); },
-  hush() { eq(Run.options(table([3, 4, 22], { dem: ['hush'], offers: [5] }), 0).length, 0); }, dry() { eq(table(null, { dem: ['dry'] }).n.cups, table(null).n.cups - 3); },
-  short() { const s = table(FULL, { dem: ['short'] }), ids = s.n.rack.map(t => t.id); ok(!Run.canThrow(s, ids.slice(0, 4))); ok(Run.canThrow(s, ids.slice(0, 3))); }, toll() { const s = table(FULL, { dem: ['toll'] }), c = s.coins; Run.toss(s, [s.n.rack[0].id]); eq(s.coins, c - 1); },
+  hush() { const s = table([3, 4, 9, 9, 22], { dem: ['hush'], offers: [5, 9] }); grab(s, 0); eq(Run.options(s, 1).length, 0, 'one grab a hand'); Run.pay(s); hand(s, [9, 9, 22]); throws(s, [28, 9]); grab(s, 1); }, dry() { eq(table(null, { dem: ['dry'] }).n.cups, table(null).n.cups - 3); },
+  short() { const s = table(FULL, { dem: ['short'] }), ids = s.n.rack.map(t => t.id); ok(!Run.canThrow(s, ids.slice(0, 2))); ok(Run.canThrow(s, ids.slice(0, 1))); }, toll() { const s = table(FULL, { dem: ['toll'], cups: 6 }); s.coins = 1; Run.toss(s, [s.n.rack[0].id]); eq(s.coins, 0); eq(s.n.cups, 5); Run.toss(s, [s.n.rack[0].id]); eq(s.n.cups, 3); s.n.cups = 1; Run.toss(s, [s.n.rack[0].id]); eq(s.n.cups, 0); },
   full() { nothing('full', RUN); ok(V(table(FULL, { dem: ['full'] })).total > 0); }, nap() { const s = table(RUN, { dem: ['nap'], charms: ['lantern'] }); eq(s.n.nap, s.charms[0].u); eq(V(s).f, 2); },
   ruler() { const a = V(table(RUN)), b = V(table(RUN, { dem: ['ruler'] })); eq(b.p, Math.ceil(a.p / 2)); }, echo() { const s = table(FULL, { dem: ['echo'] }), f = V(s).f, v = Run.pay(s); hand(s, FULL); eq(V(s).f, f - v.pats.reduce((a, p) => a + R.patFan(p, {}), 0)); },
   soot() { const s = table([...RUN, 28], { dem: ['soot'] }); for (const f of ['jade', 'gold', 'lacquer', 'china']) { s.n.rack[0].fin = f; eq(V(s).total, V(table([...RUN, 28])).total); } s.n.rack[0].fin = 'glass'; s.n.rack[0].k = 9; eq(V(s).sets.length, 0); },
-  creep() { const s = table(RUN, { dem: ['creep'], rent: 1000 }); Run.pay(s); eq(s.n.rent, 1100); }, frost() { const s = table(null, { dem: ['frost'] }); eq(s.n.hid.length, 7); }, movers() { const l = new Set(); for (let i = 1; i < 9; i++) l.add(table(null, { seed: i, dem: ['movers'], charms: ['lion', 'cat', 'cap'] }).charms.map(c => c.id).join()); ok(l.size > 2); }
+  creep() { const s = table(RUN, { dem: ['creep'], rent: 1000 }); Run.pay(s); eq(s.n.rent, 1000); Run.toss(s, [s.n.rack[0].id]); eq(s.n.rent, 1050); },
+  frost() { const s = table(null, { dem: ['frost'] }), n = s.n; eq(n.hid.length, 7); const up = () => n.rack.find(t => !n.hid.includes(t.id)).id; for (const want of [5, 3, 1, 0]) { Run.toss(s, [up()]); eq(n.hid.length, want); } const q = table([3, 4, 22, 28], { dem: ['frost'] }); q.n.hid = [q.n.rack[0].id]; throws(q, [5]); eq(Run.options(q, 0).length, 0, 'a hidden tile cannot help a grab'); },
+  movers() { const s = table(RUN, { dem: ['movers'], charms: ['lion', 'cat', 'cap', ['kettle', 'blessed']] }), gone = () => s.charms.filter(c => Run.down(s.n, c)).length; eq(gone(), 1); eq(Run.helping(s, V(s))[s.n.out[0]].why[0], 'gone'); Run.pay(s); eq(gone(), 2); Run.pay(s); eq(gone(), 3); ok(!Run.down(s.n, s.charms[3])); const q = table(FULL, { dem: ['movers'], charms: ['cat'] }); win(q); Run.toMarket(q); ok(Run.awake(q, 'cat'), 'back after the table'); }
 };
 for (const id in LORD) test('landlord: ' + D.LANDLORDS[id].name, LORD[id]);
 test('no landlord is missing here', () => assert.deepStrictEqual(Object.keys(D.LANDLORDS).filter(c => !LORD[c]), []));
@@ -185,7 +187,7 @@ test('no bargain is missing here', () => assert.deepStrictEqual(Object.keys(D.BA
 
 test('house upgrades do what they say', () => {
   const at = (id, n) => { const s = Run.create(6, { box: 'full' }); if (n) s.house[id] = n; return s; }, cups = n => { const s = at('stove', n); Run.enter(s); return s.n.cups; }, shop = (id, n) => { const s = at(id, n); Run.enter(s); hand(s, FULL); s.coins = 30; return market(s); };
-  eq(cups(1), cups(0) + 1); eq(cups(2), cups(0) + 3); eq(Run.sleeve(at('sleeve', 1)), 3); ok(shop('sleeve', 2).market.stick && !shop('sleeve', 1).market.stick); eq(shop('haggle', 1).market.tins[0].cost, shop('haggle', 0).market.tins[0].cost - 1); eq(shop('haggle', 2).market.tins[0].cost, shop('haggle', 0).market.tins[0].cost - 2);
+  eq(cups(1), cups(0) + 1); eq(cups(2), cups(0) + 3); eq(Run.sleeve(at('sleeve', 1)), 3); ok(shop('sleeve', 2).market.stick && !shop('sleeve', 1).market.stick); const tin = n => shop('haggle', n).market.tins.find(t => !t.gift).cost; eq(tin(1), tin(0) - 1); eq(tin(2), tin(0) - 2);
   eq(shop('counter', 1).market.charms.length, 4); let fin = 0; for (let i = 1; i < 60; i++) { const s = Run.create(i, { box: 'full' }); s.house.counter = 2; Run.enter(s); hand(s, FULL); market(s); fin += s.market.charms.filter(c => c.fin).length; } ok(fin > 60 && fin < 130, 'often finished: ' + fin);
   const rich = n => { const s = at('safe', n); s.coins = 99; return Run.savings(s); }; assert.deepStrictEqual([0, 1, 2].map(rich), [5, 7, 14]);
   const tray = n => { const s = shop('carver', n); s.market.crafts = [{ id: 'jade', sold: false }, { id: 'gold', sold: false }]; const c = s.coins; Run.buyCraft(s, 0); const l = [s.pick.tiles.length, c - s.coins]; Run.doPick(s, []); l.push(Run.craftCost(s, 1)); return l; }; assert.deepStrictEqual([0, 1, 2].map(tray), [[10, 4, 3], [13, 4, 3], [13, 0, 3]]);
@@ -206,8 +208,15 @@ test('house rules, cases and lanterns do what they say', () => {
   s = e({ rule: 'crowd' }); eq(Run.seats(s).length, 4); eq(Run.room(s), 3); s = e({ rule: 'window' }); hand(s, FULL); market(s); eq(s.market.charms.length, 0); s = e({ rule: 'storm', box: 'garden' }); eq(Run.suits(s)[3], 16); ok(Run.seats(s).every(g => Run.poolOf(s, g).every(k => k > 26 && k < 31)));
   s = e({ rule: 'rush' }); eq(s.n.hands, 1); part(rent({ rule: 'rush' }), 1 / 6); s = c({ rule: 'heir' }); eq(s.charms.length, 5); ok(s.charms.every(q => D.CHARMS[q.id].tier === 3 && !Run.canSell(s, q))); eq(Run.rentFor(s, 0, 0), 4 * Run.rentFor(c(), 0, 0)); s = c({ rule: 'paper' }); ok(s.wall.every(t => t.fin === 'paper')); eq(Run.savings({ ...s, coins: 50 }), 0);
   eq(Object.keys(D.HOUSERULES).length, 8); const n = b => { const q = c({ box: b }); Run.enter(q); return [q.wall.length, q.coins, q.n.cups, q.sticks.length, Run.suits(q).map(x => (x ? 1 : 0)).join('')]; };
-  assert.deepStrictEqual(Object.keys(D.CASES).map(n), [[84, 4, 9, 0, '11001'], [88, 4, 9, 0, '01110'], [84, 4, 9, 0, '11101'], [108, 20, 11, 0, '11100'], [84, 4, 8, 2, '10101'], [136, 4, 13, 0, '11111']]);
+  assert.deepStrictEqual(Object.keys(D.CASES).map(n), [[84, 4, 9, 0, '11001'], [88, 4, 9, 0, '01110'], [84, 4, 8, 2, '10101'], [108, 20, 11, 0, '11100'], [84, 4, 9, 0, '11101'], [136, 4, 15, 0, '11111']]);
   ok(rent({ lamp: 1 }) > rent()); eq(e({ lamp: 2 }).n.cups, e().n.cups - 1); const m = c({ lamp: 3 }); m.t = 0; Run.enter(m); hand(m, FULL); market(m); Run.leave(m); eq(m.door.dem.length, 1);
+});
+
+test('three times the rent brings a free box to the market, and less does not', () => {
+  const total = V(table(FULL)).total; for (const [rent, want] of [[Math.floor(total / 3), 1], [Math.ceil(total / 2.9), 0]]) { const s = table(FULL, { rent }); s.t = 0; Run.pay(s); eq(!!s.n.gift, !!want); Run.toMarket(s); const l = s.market.tins.filter(t => t.gift); eq(l.length, want); eq(s.market.tins.length, 2 + want); if (want) { const c = s.coins; s.coins = 0; ok(Run.buyTin(s, 0)); eq(s.phase, 'open'); eq(s.coins, 0); ok(c >= 0); } }
+});
+test('the market weighs a charm against your last five hands', () => {
+  const s = table(FULL, { charms: ['cat'] }); s.n.hands = 9; for (let i = 0; i < 7; i++) { hand(s, i % 2 ? RUN : THREE); Run.pay(s); } eq(s.memos.length, 5); const l = Run.withCharm(s, 'lantern'), f = Run.withCharm(s, 'lion'), k = Run.withCharm(s, 'chime'); eq(l.n, 5); eq(l.now - l.was, 2 * (16 * 2)); eq(f.now - f.was, 3 * (32 * 4)); eq(k.now, k.was); eq(Run.withCharm(s, 'cat'), null);
 });
 
 /* ---------- patterns with bent and wild tiles ---------- */

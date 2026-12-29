@@ -131,19 +131,19 @@ const LANDLORDS = {
   dots:   { name: 'Landlord Grubb',  text: 'Dots sets pay nothing.' },
   bamboo: { name: 'Madam Thorne',    text: 'Bamboo sets pay nothing.' },
   chars:  { name: 'Inspector Quill', text: 'Characters sets pay nothing.' },
-  hush:   { name: 'Mister Hush',     text: 'No grabbing from the guests.' },
+  hush:   { name: 'Mister Hush',     text: 'Only one grab from the guests in each hand.' },
   dry:    { name: 'The Plumber',     text: '3 fewer cups of tea.' },
-  short:  { name: 'Tight Cuffs',     text: 'Swap at most 3 tiles at a time.' },
-  toll:   { name: 'Penny Pike',      text: 'Every swap also costs a coin.' },
+  short:  { name: 'Tight Cuffs',     text: 'Swap only one tile at a time.' },
+  toll:   { name: 'Penny Pike',      text: 'Every swap costs a coin, or a second tea.' },
   full:   { name: 'Judge Marrow',    text: 'Only full hands pay.' },
   nap:    { name: 'Doctor Doze',     text: 'One charm sleeps through each hand.' },
   ash:    { name: 'Widow Ash',       text: 'Winds and dragons pay nothing.' },
   ruler:  { name: 'Captain Ruler',   text: 'Runs pay half.' },
   echo:   { name: 'Miss Echo',       text: 'Each pattern pays only once at this table.' },
   soot:   { name: 'Baron Soot',      text: 'Glazes and chop marks do nothing.' },
-  creep:  { name: 'Baroness Creep',  text: 'Rent grows 10% with every hand you pay.' },
-  frost:  { name: 'Colonel Frost',   text: 'Half your tiles start face down.' },
-  movers: { name: 'The Movers',      text: 'Charms change places before every hand.' }
+  creep:  { name: 'Baroness Creep',  text: 'The rent grows 5% with every swap.' },
+  frost:  { name: 'Colonel Frost',   text: 'Half your tiles hide. Each swap shows two.' },
+  movers: { name: 'The Movers',      text: 'Every hand, one more charm is carried out.' }
 };
 const OWNER = { name: 'The Owner', text: 'Two landlords’ rules at once.' };
 
@@ -241,13 +241,14 @@ const FAVOURS = {
   lender:    { name: 'The Moneylender', text: '15 coins now, 5 back after each of the next two tables.' },
   clock:     { name: 'The Clockmaker', text: 'One more hand against this round’s landlord.' }
 };
+/* From easy to hard, by how far bots get. */
 const CASES = {
   garden: { name: 'Garden case',         text: 'Dots, Bamboo and dragons. A good place to start.', kinds: [...span(0, 18), 31, 32, 33] },
   harbor: { name: 'Harbor case',         text: 'Bamboo, Characters and winds.', kinds: span(9, 22) },
-  short:  { name: 'Short case',          text: 'All three suits and dragons, but no 7s, 8s or 9s.', kinds: [...span(0, 27).filter(k => k % 9 < 6), 31, 32, 33] },
-  trade:  { name: 'Merchant’s case',     text: 'Three suits, no winds or dragons. Start with 20 coins and 2 more cups of tea, but savings pay nothing.', kinds: span(0, 27), coins: 20, nosave: true, cups: 2 },
   teller: { name: 'Fortune teller’s case', text: 'Dots, Characters and dragons. Start with 2 fortune sticks and 1 cup of tea fewer.', kinds: [...span(0, 9), ...span(18, 9), 31, 32, 33], sticks: 2, cups: -1 },
-  full:   { name: 'Old master’s case',   text: 'The whole set, all 136 tiles, and 4 more cups of tea.', kinds: span(0, 34), cups: 4 }
+  trade:  { name: 'Merchant’s case',     text: 'Three suits, no winds or dragons. Start with 20 coins and 2 more cups of tea, but savings pay nothing.', kinds: span(0, 27), coins: 20, nosave: true, cups: 2 },
+  short:  { name: 'Short case',          text: 'All three suits and dragons, but no 7s, 8s or 9s.', kinds: [...span(0, 27).filter(k => k % 9 < 6), 31, 32, 33] },
+  full:   { name: 'Old master’s case',   text: 'The whole set, all 136 tiles, and 6 more cups of tea.', kinds: span(0, 34), cups: 6 }
 };
 /* Each lantern keeps the rules of the ones before it. */
 const LANTERNS = [
