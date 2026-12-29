@@ -1,8 +1,8 @@
 {
-  "_comment": "Plum on the Roof. No App Store or AdMob record yet: ascAppId is empty and admobAppId is Google's public test app. The ad unit comes from ADMOB_INTERSTITIAL_UNIT in fastlane/.env (see SHIPPING.md).",
+  "_comment": "Plum on the Roof. Real AdMob app id. The ad unit comes from ADMOB_INTERSTITIAL_UNIT in fastlane/.env (see SHIPPING.md).",
   "appName": "Plum on the Roof",
   "bundleId": "com.bonepile.plumontheroof",
-  "ascAppId": "",
+  "ascAppId": "6853840200",
   "xcodeproj": "ios/App/App.xcodeproj",
   "scheme": "App",
   "outputName": "PlumOnTheRoof",
@@ -27,7 +27,7 @@
     "statusBar": "light",
     "launchBackground": "#14304a",
     "gameCenter": false,
-    "admobAppId": "ca-app-pub-3940256099942544~1458002511",
+    "admobAppId": "ca-app-pub-6694593592282571~2882471014",
     "skadnetworkFile": "app/skadnetwork-items.plist.xml",
     "languages": [
       "en"
