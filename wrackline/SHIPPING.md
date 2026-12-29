@@ -30,9 +30,8 @@ minutes, only when leaving a result screen. Non-personalized, no tracking prompt
 2. App Store Connect: the app and Remove Ads exist; Remove Ads is $4.99.
 3. AdMob: done 2026-12-24, app `ca-app-pub-6694593592282571~6262662455`. Every build needs this line in `fastlane/.env`:
    `ADMOB_INTERSTITIAL_UNIT=ca-app-pub-6694593592282571/8520150978`. Without it, builds use Google's test ad.
-4. Castles in bottles between players: `npm run db:init` and a redeploy of `game-stats` (`../analytics`). Until then a player
-   meets their own earlier castles and friends' bottles. 1.0 already has the app side, so this needs no new
-   build. When it goes live, change line 4 of the review notes, which says trading is off.
+4. Castles in bottles between players: on since 2026-12-29, with Lin's OK. 1.0 has the app side already. Not yet seen
+   working from a phone: finish a run, then look for a row in the `bottles` table.
 5. Privacy and support pages at zzakdim.github.io/ageofcrab/ (Settings links to them): live.
 6. App Privacy: AdMob's answers, our statistics (Product Interaction and Device ID, analytics, not linked), and Gameplay Content
    for the bottles (app functionality, not linked).
