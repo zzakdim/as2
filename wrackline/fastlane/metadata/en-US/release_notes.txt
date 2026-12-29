@@ -4,3 +4,4 @@ Tide Runs now have a crown to win!
 • Beat her to crown your captain, then finish there or keep going. All five captains can win one.
 • The level 8 boss now changes from run to run.
 • Lose a fight in your very first run and you get one more try.
+• A low wall now shows exactly where each castle can be hit.
