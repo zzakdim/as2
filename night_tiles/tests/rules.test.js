@@ -47,7 +47,7 @@ test('bending charms never hide a full hand', () => {
 test('landlords', () => {
   const d = (x, ks, on) => best(ks || FULL, on || [], { dem: { [x]: 1 } }).total, plain = best(FULL).total; for (const x of ['dots', 'bamboo', 'ash', 'ruler']) assert.ok(d(x) < plain, x); assert.strictEqual(d('full', [0, 1, 2, 31, 31]), 0); assert.ok(best(FULL, [], { dem: { echo: 1 }, once: { runs: 1 } }).total < plain);
   const g = { rack: T(FULL, 'jade'), laid: [] }; assert.ok(R.best(g, C([], { dem: { soot: 1 } })).total < R.best(g, C()).total);
-  const s = Run.create(9); s.t = 2; s.boss = ['frost']; s.door = { t: 2, rent: 900, dem: ['frost'] }; Run.enter(s); assert.strictEqual(s.n.hid.length, 7); Run.toss(s, [s.n.rack[0].id]); assert.strictEqual(s.n.hid.length, 0);
+  const s = Run.create(9); s.t = 2; s.boss = ['frost']; s.door = { t: 2, rent: 900, dem: ['frost'] }; Run.enter(s); assert.strictEqual(s.n.hid.length, 7); Run.toss(s, [s.n.rack.find(t => !s.n.hid.includes(t.id)).id]); assert.strictEqual(s.n.hid.length, 5);
 });
 test('grabbing: runs only from the left seat, threes from anyone, any guest can finish a hand', () => {
   const s = start(); const set = (ks, k) => { rack(s, ks); s.n.offers = [0, 1].map(seat => ({ seat, guest: 'regular', k, n: 1, id: 90000 + seat, gone: false })); };
@@ -122,7 +122,7 @@ test('a first run starts softer, and still climbs', () => {
   for (const q of l) for (let i = 1; i < q.length; i++) assert.ok(q[i] > q[i - 1], q.join()); assert.ok(l[0].every((x, i) => x < l[1][i]));
 });
 test('the odds for Ready only count tiles that can still be drawn', () => {
-  const s = start(); rack(s, [1, 2, 3, 3, 4, 5, 6, 7, 8, 10, 10, 12, 13, 31]); s.n.dem = { hush: 1 }; s.n.cups = 4; const all = s.n.pile, wait = t => [11, 14].includes(t.k); s.n.pile = all.filter(t => !wait(t)); s.n.thrown = all.filter(wait);
+  const s = start(); rack(s, [1, 2, 3, 3, 4, 5, 6, 7, 8, 10, 10, 12, 13, 31]); s.n.dem = { hush: 1 }; s.n.took = 1; s.n.cups = 4; const all = s.n.pile, wait = t => [11, 14].includes(t.k); s.n.pile = all.filter(t => !wait(t)); s.n.thrown = all.filter(wait);
   assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 0); s.n.pile = s.n.pile.slice(0, 2); assert.ok(Run.readyOdds(s, Run.waits(s)).odds > 0.5); s.n.pile = all.filter(t => !wait(t)).slice(0, 3); s.n.thrown = all.filter(wait).slice(0, 1); assert.ok(Math.abs(Run.readyOdds(s, Run.waits(s)).odds - 1 / 5) < 1e-9);
   s.n.pile = all.filter(wait).slice(0, 1); assert.strictEqual(Run.readyOdds(s, Run.waits(s)).odds, 1);
 });
