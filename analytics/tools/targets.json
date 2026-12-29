@@ -5,7 +5,8 @@
     "good_genes/www/js",
     "mahjong/proto",
     "mogglets/www/js",
-    "wrackline/game"
+    "wrackline/game",
+    "night_tiles/game"
   ],
   "HomeAnalyticsSink.swift": [
     "magic_boba/ios/MagicBoba/Sources",

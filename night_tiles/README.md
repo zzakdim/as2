@@ -18,8 +18,9 @@ Eight rounds win. Design: the "Full list" tab of Lin's design doc. Look: "Matchb
 - `node tools/lords.js 60 0 sharp`: how often each landlord ends a run, and how that compares with no landlord.
 - `node tools/sound.js`: renders the sounds and music. `node tools/hear.js <out dir> [name...]`: writes them as WAV files and prints how loud they are.
 - `node tools/build.js`: one HTML file in `dist/`.
+- The iPhone app: `app/`, `ios/`, `SHIPPING.md`. `npm run build` writes `www/`, `npm run test:app` plays it with stand-in plugins. `main.js` sees the app as `window.PlumApp` and works without it.
 - Testing switch: tap the title picture seven times (or `?dev`). It opens everything and adds test buttons to Settings.
-- Saves: `localStorage` key `nighttiles.v2`. No stats are sent yet; add the Cloudflare hook with the app.
+- Saves: `localStorage` key `nighttiles.v2`. Anonymous statistics go to `analytics/` as app `plum` (test data outside the app).
 
 Fonts (SIL Open Font License): Alfa Slab One, Oswald, and a small subset of Noto Serif TC. If new Chinese characters are added, subset the font again.
 

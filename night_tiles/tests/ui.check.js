@@ -4,6 +4,7 @@ const { chromium } = require('playwright'), path = require('path'), assert = req
 (async () => {
   const b = await chromium.launch(), x = await b.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true }), p = await x.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message + (e.stack || '').split('\n')[1]));
   const url = 'file://' + path.resolve(__dirname, '../game/index.html') + '?quick', ev = (f, a) => p.evaluate(f, a), idle = () => p.waitForFunction(() => !window.__nt.busy), tap = async q => { await p.locator(q).first().click({ timeout: 3000 }); await idle(); }, S = f => ev(`(${f})(window.__nt.s)`), ok = (c, m) => { assert.ok(c, m); console.log('ok', m); };
+  await p.route(/^https?:/, r => r.abort());
   await p.goto(url); await p.waitForTimeout(300);
   /* the guided first table: only the asked thing works, and every step leads to the next */
   const marked = async () => { for (const id of await ev(() => [...document.querySelectorAll('.out')].map(e => e.parentNode.dataset.tile))) await tap(`.rack [data-tile="${id}"]`); };
