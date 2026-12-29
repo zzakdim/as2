@@ -5,7 +5,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
 (async () => {
   const [, , out, W = 390, H = 844, TABLES = 7, SEED = 5, CASE = 'garden', KNOW] = process.argv; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: +W, height: +H }, deviceScaleFactor: 1, hasTouch: true }), errs = new Set(); let n = 0; const seen = {};
-  p.on('pageerror', e => errs.add(e.message + ' ' + (e.stack || '').split('\n')[1])); p.on('requestfailed', r => errs.add('missing ' + r.url()));
+  p.on('pageerror', e => errs.add(e.message + ' ' + (e.stack || '').split('\n')[1])); await p.route(/^https?:/, r => r.abort()); p.on('requestfailed', r => r.url().startsWith('http') || errs.add('missing ' + r.url()));   // no statistics from here
   const check = async t => { for (const e of await p.evaluate(() => {
     const l = [], st = document.querySelector('#stage').getBoundingClientRect(), z = st.width / 390, root = document.querySelector('#sheet').hidden ? document.querySelector('#scr') : document.querySelector('#sheet');
     for (const el of root.querySelectorAll('*')) { if (el.closest('.crop') || el.closest('svg')) continue; const r = el.getBoundingClientRect(); if (!r.width) continue; const nm = el.className + ' ' + (el.textContent || '').slice(0, 24); if ((r.right > st.right + 2 || r.left < st.left - 7 * z) && !el.matches('.rays,.price,.fin,.burst')) l.push('off the side: ' + nm);
