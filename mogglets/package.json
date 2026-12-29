@@ -1,6 +1,6 @@
 {
   "name": "mogglets",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "Jokey looksmaxxing parody: breed big-headed mogglets, hatch eggs, win mog-offs. Gene engine from Good Genes. Wrapped for iOS with Capacitor.",
   "scripts": {
