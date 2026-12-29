@@ -1,0 +1,16 @@
+{
+  "appId": "com.bonepile.plumontheroof",
+  "appName": "Plum on the Roof",
+  "webDir": "www",
+  "backgroundColor": "#14304a",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#14304a"
+  },
+  "plugins": {
+    "NativePurchases": {
+      "autoFinishTransactions": false
+    }
+  }
+}

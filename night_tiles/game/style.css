@@ -8,6 +8,9 @@ body{font:600 17px/1.28 Osw,'Arial Narrow',sans-serif;color:var(--ink);-webkit-u
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 button:focus-visible{outline:3px solid var(--must);outline-offset:2px}
 [hidden]{display:none!important}
+/* The same clouds behind the stage, lined up by fit(), so nothing shows where it ends: beside it on a wide screen, under the notch in the app. */
+body::before{content:'';position:fixed;inset:0;background:url(img/clouds.webp) var(--sx,0) var(--sy,0)/calc(144px*var(--z,1)) calc(108px*var(--z,1))}
+body:has(#veil:not([hidden]))::before{background-image:linear-gradient(rgba(10,22,34,.72),rgba(10,22,34,.72)),url(img/clouds.webp)}
 #stage{position:absolute;left:0;top:0;width:390px;height:var(--h);transform-origin:0 0;overflow:hidden;background:var(--navy) url(img/clouds.webp) 0 0/144px 108px}
 #scr,.scr{position:absolute;inset:0}
 .scr{display:flex;flex-direction:column;padding:8px 10px 10px;gap:8px}

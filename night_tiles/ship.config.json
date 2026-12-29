@@ -1,0 +1,85 @@
+{
+  "_comment": "Plum on the Roof. No App Store or AdMob record yet: ascAppId is empty, admobAppId is Google's public test app, and the price of Remove Ads waits for Lin (make-iaps.mjs refuses to run without one).",
+  "appName": "Plum on the Roof",
+  "bundleId": "com.bonepile.plumontheroof",
+  "ascAppId": "",
+  "xcodeproj": "ios/App/App.xcodeproj",
+  "scheme": "App",
+  "outputName": "PlumOnTheRoof",
+  "minBuildNumber": 1,
+  "versionFiles": [
+    {
+      "file": "game/main.js",
+      "pattern": "VERSION = '([\\d.]+)'"
+    }
+  ],
+  "ship": {
+    "test": "npm test --silent && npm run test:ui --silent && npm run test:app --silent",
+    "build": "npm run build",
+    "prepare": [],
+    "afterSync": [
+      "node scripts/ship/ios-setup.mjs >/dev/null"
+    ]
+  },
+  "ios": {
+    "iphoneOnly": true,
+    "usesNonExemptEncryption": false,
+    "statusBar": "light",
+    "launchBackground": "#14304a",
+    "gameCenter": false,
+    "admobAppId": "ca-app-pub-3940256099942544~1458002511",
+    "skadnetworkFile": "app/skadnetwork-items.plist.xml",
+    "languages": [
+      "en"
+    ],
+    "portraitOnly": true
+  },
+  "privacy": {
+    "tracking": false,
+    "trackingDomains": [],
+    "collected": [
+      {
+        "type": "ProductInteraction",
+        "purposes": [
+          "Analytics"
+        ],
+        "linked": false,
+        "tracking": false
+      },
+      {
+        "type": "DeviceID",
+        "purposes": [
+          "Analytics"
+        ],
+        "linked": false,
+        "tracking": false
+      }
+    ],
+    "apis": [
+      {
+        "type": "UserDefaults",
+        "reasons": [
+          "CA92.1"
+        ]
+      }
+    ]
+  },
+  "iaps": {
+    "reviewNote": "On the title screen tap Settings (the gear), then Remove Ads. It removes the ads shown after a run ends.",
+    "screenshot": "store/iap/remove-ads.png",
+    "products": [
+      {
+        "id": "com.bonepile.plumontheroof.noads",
+        "ref": "Remove Ads",
+        "type": "NON_CONSUMABLE",
+        "price": "",
+        "names": {
+          "en-US": [
+            "Remove Ads",
+            "No more ads after runs"
+          ]
+        }
+      }
+    ]
+  }
+}
