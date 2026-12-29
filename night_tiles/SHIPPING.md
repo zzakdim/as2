@@ -30,12 +30,14 @@ before the first ad. Until the store knows Remove Ads, its button shows no price
 
 ## Needs Lin
 
-1. **The name.** Nobody has searched the App Store or the trademark registers for "Plum on the Roof" yet.
-2. **Ads and the price of Remove Ads.** `iaps.products[0].price` is empty on purpose.
-3. **AdMob:** an app and an interstitial unit. `admobAppId` is Google's public test app for now.
-4. **Privacy and support pages** at zzakdim.github.io/plumontheroof/ (Settings and the listing link to them).
-5. **A playtest and a screen recording** on an iPhone.
-6. Every line of `../shipping-kit/SUBMISSION_CHECKLIST.md`, then Lin's yes.
+Decided: the name (December 24, 2026), and free with light ads and a $4.99 Remove Ads (December 28, 2026).
+
+1. **A sign-in** to App Store Connect and AdMob, for the app record, Remove Ads, and the AdMob app with its interstitial unit.
+   `admobAppId` is Google's public test app until then.
+2. **The trademark registers.** Nobody has searched them for "Plum on the Roof" yet. Do it before App Review.
+3. **Privacy and support pages** at zzakdim.github.io/plumontheroof/ (Settings and the listing link to them).
+4. **A playtest and a screen recording** on an iPhone.
+5. Every line of `../shipping-kit/SUBMISSION_CHECKLIST.md`, then Lin's yes.
 
 ## Also open
 

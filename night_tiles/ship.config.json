@@ -1,5 +1,5 @@
 {
-  "_comment": "Plum on the Roof. No App Store or AdMob record yet: ascAppId is empty, admobAppId is Google's public test app, and the price of Remove Ads waits for Lin (make-iaps.mjs refuses to run without one).",
+  "_comment": "Plum on the Roof. No App Store or AdMob record yet: ascAppId is empty and admobAppId is Google's public test app. The ad unit comes from ADMOB_INTERSTITIAL_UNIT in fastlane/.env (see SHIPPING.md).",
   "appName": "Plum on the Roof",
   "bundleId": "com.bonepile.plumontheroof",
   "ascAppId": "",
@@ -72,7 +72,7 @@
         "id": "com.bonepile.plumontheroof.noads",
         "ref": "Remove Ads",
         "type": "NON_CONSUMABLE",
-        "price": "",
+        "price": "4.99",
         "names": {
           "en-US": [
             "Remove Ads",
