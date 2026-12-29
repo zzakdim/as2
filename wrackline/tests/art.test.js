@@ -16,3 +16,12 @@ test('every creature draws in every pose, at every size a charm can make it', ()
   }
   for (const boss of Object.keys(Sim.BOSS)) for (let f = 0; f < 6; f++) Art.sprite('b' + boss, 1, f);
 });
+
+/* The wall marks where attackers stop, so it has to span the whole lane and draw at every stage of damage. */
+test('the wall in front of each castle covers the lane', () => {
+  const Art = load();
+  for (const side of [0, 1]) for (const hurt of [0, 1, 3]) {
+    const c = Art.wall(side, hurt), solid = x => { for (let y = 0; y < c.height; y++) if (c.pixels[(y * c.width + x) * 4 + 3]) return true; return false; };
+    for (let x = Sim.LANE.x0; x <= Sim.LANE.x1; x++) assert.ok(solid(x - Sim.LANE.cx + 62), `gap in the wall at ${x}`);
+  }
+});

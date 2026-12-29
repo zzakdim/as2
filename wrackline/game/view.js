@@ -75,8 +75,9 @@ function forecast(s) {
 }
 
 function castle(s, side) {
-  const p = s.sides[side], k = p.hp / p.max, c = Art.castle(side, p.tier, k <= 0 ? 4 : k < 0.3 ? 3 : k < 0.6 ? 1 : 0), jig = p.jig > 0 ? Math.round(Math.sin(clock * 60)) : 0;
+  const p = s.sides[side], k = p.hp / p.max, hurt = k <= 0 ? 4 : k < 0.3 ? 3 : k < 0.6 ? 1 : 0, c = Art.castle(side, p.tier, hurt), jig = p.jig > 0 ? Math.round(Math.sin(clock * 60)) : 0;
   const base = side ? frontY(1) + 2 : frontY(0) + 52;
+  if (k > 0) g.drawImage(Art.wall(side, hurt), X(LANE.cx) - 62 + jig, Y(frontY(side)) - (side ? 14 : 5)); // where attackers stop
   const sink = s.over && s.over.winner !== side ? Math.min(44, Math.round((s.over.age || 0) * 26)) : 0;
   g.drawImage(c, 0, 0, 112, 62 - sink, X(LANE.cx) - 56 + jig, Y(base) - 60 + sink, 112, 62 - sink);
 }
@@ -183,7 +184,7 @@ function events(s) {
     if (e.k === 'swept') puff(e.x, e.y - 4, 8, ['#ffffff', '#bde8f6'], 50, 40);
     if (e.k === 'pick') parts.push({ x: e.x, y: e.y - 8, vx: 0, vy: -20, g: 0, life: 0.8, txt: '+' + e.val, c: e.side ? '#66d6c0' : '#ffe27a' });
     if (e.k === 'rally') { shake = Math.max(shake, 0.25); for (const x of [-18, 0, 18]) puff(LANE.cx + x, e.y, 9, ['#f4d791', '#b98a4e', '#fff0bf'], 80, 40); }
-    if (e.k === 'wall') { puff(e.x, e.y - (e.side ? 6 : -10), 7, ['#f4d791', '#b98a4e'], 55, 30); s.sides[e.side].jig = 0.15; if (e.dmg > 25) shake = Math.max(shake, 0.15); }
+    if (e.k === 'wall') { puff(e.x, e.y - (e.side ? 6 : -4), 7, ['#f4d791', '#b98a4e'], 55, 30); s.sides[e.side].jig = 0.15; if (e.dmg > 25) shake = Math.max(shake, 0.15); }
     if (e.k === 'grow') puff(LANE.cx, e.side ? 30 : 256, 30, ['#ffe27a', '#ffffff', R[Art.TEAM[e.side]][2]], 100, 50);
     if (e.k === 'chosen') puff(LANE.cx, 250, 26, ['#ffe27a', '#ffffff', '#c4f7dc'], 95, 60);
     if (e.k === 'over') shake = 0.7;

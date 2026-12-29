@@ -323,6 +323,17 @@ function castle(side, tier, hurtLevel) {
   const c = S.canvas(); cache.set(key, c); return c;
 }
 
+/* The low wall in front of a castle, 124 x 15. It runs the width of the lane, so you can see where attackers stop and what they hit. */
+function wall(side, hurtLevel) {
+  const key = 'wall' + side + hurtLevel; if (cache.has(key)) return cache.get(key);
+  const S = sheet(124, 16), T = TEAM[side];
+  S.box(3, 4, 118, 9, 'sand'); for (let x = 9; x < 112; x += 7) S.box(x, 1, 4, 4, 'sand');
+  for (let y = 7; y < 12; y += 3) for (let x = 12 + (y % 2) * 4; x < 110; x += 9) S.rect(x, y, 4, 1, R.sand[0]);
+  for (const x of [1, 114]) { S.box(x, 1, 9, 13, 'sand'); S.box(x + 2, 4, 5, 6, T); }
+  for (let k = 0; k < Math.min(3, hurtLevel) * 3; k++) { let x = 14 + (k * 41) % 94; for (let y = 5; y < 12; y++) { S.put(x, y, INK); x += ((k + y) * 7 % 3) - 1; } }
+  const c = S.canvas(); cache.set(key, c); return c;
+}
+
 function bit(name) {
   if (cache.has(name)) return cache.get(name);
   const S = sheet(11, 11);
@@ -402,5 +413,5 @@ function icon(name, size) {
   return S.canvas();
 }
 
-root.Art = { INK, R, TEAM, SIZE, BAYER, sheet, sprite, rim, castle, bit, prop, roller, captain, logo, icon, u32, hex };
+root.Art = { INK, R, TEAM, SIZE, BAYER, sheet, sprite, rim, castle, wall, bit, prop, roller, captain, logo, icon, u32, hex };
 })(window);
