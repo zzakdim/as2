@@ -293,3 +293,6 @@ button:not(:disabled):active{transform:scale(.97)}
 .genekey{font-size:12px;line-height:1.45}
 .fight .duel .me>b,.fight .duel .them>b,.fight .duel b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rnd .hard{color:#ffd04a;font-style:normal;font-size:11px;margin-left:3px}
+.news{position:relative;background:#241d57;border:1px solid #3c3290;border-radius:12px;padding:8px 34px 8px 12px;margin:6px 0;font-size:13.5px}
+.news ul{margin:3px 0 0;padding-left:18px}
+.news .x{position:absolute;top:4px;right:4px;width:28px;height:28px;font-size:16px;padding:0;background:none;border:0;color:#b9b2e8}

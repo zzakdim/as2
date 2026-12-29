@@ -114,6 +114,10 @@
   const HARD_MOG = { gap: 2.5, bonus: 1 };
   // The first mog-off of a fresh save is against a soft rival (below the Basement band), so a newcomer's first fight can be won.
   const FIRST_RIVAL = [3.6, 4.2];
+  // The Gigamog gets tired of you: each loss to it makes the next one this much weaker, up to the cap.
+  const GIGA_TIRE = { step: 0.1, max: 0.5 };
+  // Hype team: a repeatable late-game aura sink. Everyone in the nest gets farm points; the price climbs each time.
+  const HYPE = { unlock: 2, base: 20, step: 10, farm: 3 };
   const BOSS_PRIZE = 2; // a boss pays this many times the league prize; losing to a boss pays nothing
   // Bosses stand past the top of their league's band, so a lucky early egg can't one-shot them.
   // Never past the middle of the next league's band, so a boss is a step up, not a wall.
@@ -177,7 +181,7 @@
     return { rounds, me, them, tieBreak: me === them ? tieBreak : null, win: me > them || (me === them && (tieBreak === 'total' || tieBreak === 'halo')) };
   }
 
-  const Rules = { HARD_MOG, FIRST_RIVAL, ruleFit, bossGenes, BOSS_ROLLS, LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, betPay, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, UPGRADES, UPGRADES_BY, VIP_STEP, VIP_MAX, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
+  const Rules = { HYPE, GIGA_TIRE, HARD_MOG, FIRST_RIVAL, ruleFit, bossGenes, BOSS_ROLLS, LEAGUES, FORMATS, GEAR, GEAR_BY, CARE, CARE_BY, WEIGHT_CREEP, GIGS, GIGS_BY, buxxPay, pickupChance, PICKUP_BAND, PICKUP_CAP, pickupBand, FARM, FARM_LEVELS, farmLevel, farmBoost, BETS, betPay, EVENTS, EVENTS_BY, EVENT_CHANCE, ASC_STEP, bandAt, UPGRADES, UPGRADES_BY, VIP_STEP, VIP_MAX, BOSSES, BOSS_PRIZE, bossBand, ruleWeights, NEST, SWAB_COST, START_AURA, LOSS_AURA, judge };
   root.MG = root.MG || {};
   root.MG.Rules = Rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = Rules;
