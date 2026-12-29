@@ -98,8 +98,10 @@ function feel() {
   Sound.play = function (name, ...a) { play.call(Sound, name, ...a); if (name === 'win') quiet(P.Haptics.notification({ type: 'SUCCESS' })); else if (FEEL[name]) thump(FEEL[name]); };
 }
 
-/* The notch and the home bar, in screen pixels. --cut and --bar can be set in tests. */
-const inset = () => { const e = $('#edge') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'edge' })), r = getComputedStyle(e); return [parseFloat(r.paddingTop) || 0, Math.min(24, parseFloat(r.paddingBottom) || 0)]; };
+/* The notch and the home bar, in screen pixels: #edge is as tall as the one and as wide as the other. iOS reports 0 for both until a
+   moment after launch, so #edge is watched and the game measures itself again when they arrive. --cut and --bar can be set in tests. */
+const edge = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'edge' })), inset = () => { const r = getComputedStyle(edge); return [parseFloat(r.height) || 0, Math.min(24, parseFloat(r.width) || 0)]; };
+new ResizeObserver(() => dispatchEvent(new Event('resize'))).observe(edge);
 window.PlumApp = { native, RULES, AD, PRODUCT, get tally() { return tally; }, attach, on, leave, inset, settings, closed: () => { note = ''; if (answered) answered(null); }, share: P.Share ? text => quiet(P.Share.share({ text })) : null,
   actions: { appbuy: buy, appback: restoreBuy, appads: () => quiet(P.AdMob.showPrivacyOptionsForm()), appage: () => { const y = +$('#ageY').value; if (y && answered) answered(y); else kit.say('Pick a year first.'); } } };
 

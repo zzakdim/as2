@@ -1,6 +1,6 @@
 /* Only in the iPhone app. #edge measures the notch and the home bar for fit() in main.js; --cut and --bar can be set in tests. */
 :root{--cut:env(safe-area-inset-top);--bar:env(safe-area-inset-bottom)}
-#edge{position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding-top:var(--cut);padding-bottom:var(--bar)}
+#edge{position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;height:var(--cut);width:var(--bar)}
 a.btn{text-decoration:none}
 #appnote:empty{display:none}
 #ageY{font:inherit;font-size:21px;color:inherit;min-height:52px;width:100%;padding:0 12px;background:#fff8e6;border:3px solid var(--ink);border-radius:0}
