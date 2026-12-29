@@ -217,7 +217,7 @@ test('events and ascension: events are well formed, ascension raises rival bands
   // A hungover-judges day makes the focus round count triple.
   const a = { sex: 'm', jaw: 8, clav: 0, height: 5, hair: 0 }, b = { sex: 'm', jaw: 0, clav: 6, height: 5, hair: 0 };
   const ls = ['jaw', 'clav', 'height', 'hair'];
-  assert.equal(Rules.judge(a, b, 'jaw', null, null, ls, 3).me, 3);
+  assert.equal(Rules.judge(a, b, 'jaw', null, null, ls, 3).rounds.find((x) => x.cat.id === 'jaw').w, 3);
 });
 
 test('league bosses: one per league before the Gigamog, each rule changes the round weights as described; bets pay by the odds', () => {
@@ -242,4 +242,45 @@ test('league bosses: one per league before the Gigamog, each rule changes the ro
   const worst = cur.reduce((m, x) => (x.a < m.a ? x : m));
   assert.equal(worst.w, 3);
   assert.equal(cur.filter((x) => x.w === 3).length, 1);
+});
+
+test('upgrades: one unlocks per league, prices rise, and the lucky incubator raises egg odds exactly as eggs do', () => {
+  const { UPGRADES } = Rules;
+  assert.deepEqual(UPGRADES.map((u) => u.unlock), [0, 1, 2, 3, 4]);
+  for (const u of UPGRADES) { assert.ok(u.costs.length >= 1 && u.text); u.costs.forEach((c, i) => assert.ok(c > 0 && (!i || c > u.costs[i - 1]))); }
+  const mom = genesInBand(5, 5.6, 0, 'f', Genes.looksAt(2)), dad = genesInBand(5, 5.6, 0, 'm', Genes.looksAt(2));
+  const looks = Genes.looksAt(2), bar = 6.2;
+  const p1 = Genes.eggOdds(mom, dad, bar, looks), p3 = Genes.eggOdds(mom, dad, bar, looks, 3);
+  assert.notEqual(p1, p3);
+  // Thousands of real eggs at boost 3 land on the boosted odds.
+  seeded(11);
+  let hit = 0; const N = 6000;
+  for (let i = 0; i < N; i++) if (mogScore(phen(Genes.inherit(mom, dad, 3).g), looks) >= bar) hit++;
+  assert.ok(Math.abs(hit / N - p3) < 0.025, `${hit / N} vs ${p3}`);
+});
+
+test('a hard mog scores an extra point, and a points tie goes to the higher total', () => {
+  const ls = ['jaw', 'clav', 'height', 'hair'];
+  const a = { sex: 'm', jaw: 8, clav: 4, height: 5, hair: 0 }, b = { sex: 'm', jaw: 4, clav: 5, height: 5, hair: 0 };
+  const res = Rules.judge(a, b, 'height', null, null, ls, 2);
+  const jaw = res.rounds.find((x) => x.cat.id === 'jaw');
+  assert.ok(jaw.hard && jaw.pts === 1 + Rules.HARD_MOG.bonus);
+  assert.ok(!res.rounds.find((x) => x.cat.id === 'clav').hard);
+  assert.equal(res.me, 2); assert.equal(res.them, 1);
+  // 1 to 1 on points, but a's looks add up to more: a wins the tie.
+  const c = { sex: 'm', jaw: 6, clav: 4, height: 5, hair: 0 }, d = { sex: 'm', jaw: 5, clav: 4.5, height: 5, hair: 0 };
+  const t = Rules.judge(c, d, 'height', null, null, ls, 2);
+  assert.equal(t.me, t.them); assert.equal(t.tieBreak, 'total'); assert.equal(t.win, true);
+  assert.equal(Rules.judge(d, c, 'height', null, null, ls, 2).win, false);
+});
+
+test('bosses are built for their rule', () => {
+  seeded(5);
+  const ls = Genes.looksAt(0), B = Rules.BOSSES[0];
+  let fitBoss = 0, fitPlain = 0;
+  for (let i = 0; i < 40; i++) {
+    fitBoss += Rules.ruleFit(phen(Rules.bossGenes(B, 5.2, 5.6, ls)), B.rule, ls);
+    fitPlain += Rules.ruleFit(phen(genesInBand(5.2, 5.6, 0.05, B.sex, ls)), B.rule, ls);
+  }
+  assert.ok(fitBoss > fitPlain, `${fitBoss} vs ${fitPlain}`);
 });
