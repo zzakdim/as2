@@ -187,8 +187,8 @@
 
   // Exact chance that one egg from these parents reaches a PSL score over the given looks, mutations included.
   // Graded looks add up, so each gene's copies are worked out on their own and combined.
-  function eggOdds(gm, gd, minScore, looks) {
-    const ls = looks || ALL;
+  function eggOdds(gm, gd, minScore, looks, boost) {
+    const ls = looks || ALL, MH = MUT_HALO * (boost ?? 1), MG_ = MUT_GLITCH * (boost ?? 1);
     // Chance of 0, 1 or 2 big-letter copies at one gene. flip: which copy (0 mom, 1 dad) a glitch flips.
     const locus = (k, flip) => {
       const p = [0, 0, 0];
@@ -228,7 +228,7 @@
         const judged = ls.includes(gene.look);
         for (const flip of [0, 1]) glitch += (judged ? hits(totals(sex, gene.k, flip), pHalo) : plainHit) / (GRADED.length * 2);
       }
-      return acc + 0.5 * (MUT_HALO * hits(plain, 1) + (1 - MUT_HALO) * (MUT_GLITCH * glitch + (1 - MUT_GLITCH) * plainHit));
+      return acc + 0.5 * (MH * hits(plain, 1) + (1 - MH) * (MG_ * glitch + (1 - MG_) * plainHit));
     }, 0);
   }
 

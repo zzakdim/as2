@@ -6,7 +6,7 @@ them on jaw, clavicles, canthal tilt, height and hair, from Chud to Gigachad (me
 Audience: general (teens and adults), not the Kids category. Tone rules: mogglets are stylized made-up people in
 realistic-ish skin tones (5 tones from 2 additive genes, never scored: "everyone can mog") with small pointed ears, never real faces or real people, and nothing about weight or real body types.
 
-## How it plays (prototype v0.10)
+## How it plays (prototype v0.11)
 
 - Breed a ♂ and a ♀ (eggs need one of each; related mogglets can't pair). Eggs hatch overnight.
 - 13 looks, all additive genes (the Good Genes fur model): jaw, clavs, height, hair, canthal tilt, skin, eye spacing
@@ -35,6 +35,7 @@ realistic-ish skin tones (5 tones from 2 additive genes, never scored: "everyone
   hungover judges (focus x3), main character energy (aura farming x2), betabuxx payday (money gigs x2).
 - First-days tips (5, kept in localStorage `mg-tips`, each retires once done). Mogdex (`mg-dex`, across runs):
   tiers and hairstyles per sex, skin tones, halo and 14 feats. Shop tab has the button.
+- Upgrades (Shop): permanent for the run, aura only, one unlocks per league: Maxxing kit (gig caps +1/level), Ring light (aura farming +50%/level), Lucky incubator (mutations x2/level), VIP list (club strangers +0.3 and +1/day per level), Scouting report (see the rival's scores). `Rules.UPGRADES`.
 - League bosses: once a league's wins are in, its boss steps up and waits until beaten (2x prize, crown goes to the winner). Mewcus (Basement, gear banned), Gymnastacia (Gym, Clavs and Height x2), Dr. Canthia Tilt (Campus, your worst look x3), Lux Ringlight (City, your best look x3), The Hooded Mogger (Summit, hidden focus x3). Rules live in `Rules.BOSSES`.
 - Ascension: after the Gigamog, carry one champion (name, aura farming, gig upgrades) into a new run; rival bands
   +0.25 per ascension (`bandAt`, capped at 9.8). `node scripts/balance.cjs 30 1 <asc>` (bot has no champion):
