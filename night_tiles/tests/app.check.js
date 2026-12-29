@@ -66,3 +66,13 @@ for (const [name, size, cut, bar] of [['iPhone SE', { width: 375, height: 667 },
   assert.deepEqual(await p.evaluate(() => [document.documentElement, document.body, document.querySelector('#stage')].flatMap(e => { e.scrollLeft = e.scrollTop = 50; return [e.scrollLeft, e.id ? 0 : e.scrollTop]; })), [0, 0, 0, 0, 0, 0], 'the page itself never scrolls');
   const foot = await p.evaluate(() => document.querySelector('#sheet').getBoundingClientRect().bottom); assert.ok(foot <= size.height, `sheet ${foot}`); if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, name.replace(/ /g, '-') + '.png') }); await done(p);
 });
+/* iOS reports 0 for the notch until a moment after launch: the screens have to move down when the real size arrives. */
+test('the notch size can arrive after the game has started', async () => {
+  const p = await open({ size: { width: 393, height: 852 }, prefs: { 'nighttiles.noads': 'true' }, css: ':root{--cut:0px;--bar:0px}' }), top = () => p.evaluate(() => document.querySelector('#stage').getBoundingClientRect().top), low = () => p.evaluate(() => Math.max(...[...document.querySelectorAll('#scr button')].map(e => e.getBoundingClientRect().bottom)));
+  assert.ok(await top() < 59); await p.evaluate(() => { document.documentElement.style.setProperty('--cut', '59px'); document.documentElement.style.setProperty('--bar', '34px'); }); await p.waitForFunction(() => document.querySelector('#stage').getBoundingClientRect().top >= 59); await p.waitForTimeout(250); assert.ok(await low() <= 852 - 24);
+  await p.evaluate(() => { const nt = window.__nt; nt.sv.meta.guide = true; nt.sv.cur = 'run'; nt.set(Run.create(9, { box: 'garden' })); }); await tap(p, '[data-do=enter]'); assert.ok(await p.evaluate(() => Math.min(...[...document.querySelectorAll('#scr button')].map(e => e.getBoundingClientRect().top))) >= 59); await done(p);
+});
+test('the title buttons keep their words off the edges', async () => {
+  const p = await open(); await p.evaluate(() => { const nt = window.__nt; nt.sv.meta.guide = true; nt.sv.meta.runs = 3; nt.sv.cur = 'run'; nt.set(Run.create(9, { box: 'garden' })); }); await tap(p, '[data-do=enter]'); await p.reload(); await p.waitForSelector('.title [data-do=resume]');
+  const gaps = await p.evaluate(() => [...document.querySelectorAll('.title .btn')].map(e => { const r = document.createRange(); r.selectNodeContents(e); return [e.textContent, r.getBoundingClientRect().left - e.getBoundingClientRect().left]; })); assert.ok(gaps.length >= 5); for (const [n, g] of gaps) assert.ok(g >= 14, `${n}: ${g}`); await done(p);
+});
