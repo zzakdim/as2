@@ -695,4 +695,5 @@ MJI18N.add('ja', {
   "Win after grabbing a tile": "鳴いてから勝つ",
   "Play the Daily Deal": "デイリーディールを遊ぶ",
   "Win a Hong Kong round with 2 fan or more": "香港麻雀で2翻以上で勝つ",
+  "New Year special: double points, and two red envelopes for a win.": "お正月スペシャル：ポイント2倍、勝てばお年玉2つ。",
 });

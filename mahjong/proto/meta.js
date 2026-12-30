@@ -218,8 +218,12 @@
     for (const [y, day] of Object.entries(LNY)) {
       const d0 = Date.parse(day + 'T00:00:00Z');
       if (force === 'lny' || (now >= d0 - 10 * DAY && now < d0 + 15 * DAY)) {
+        // the event runs on UTC days (like the App Store event card), but the countdown follows the
+        // player's own calendar, so New Year's morning in Hong Kong doesn't still say "in 1 day"
+        const [Y, Mo, Dd] = day.split('-').map(Number), today = new Date(now); today.setHours(0, 0, 0, 0);
+        const daysTo = Math.round((new Date(Y, Mo - 1, Dd).getTime() - today.getTime()) / DAY);
         return { id: 'lny' + y, kind: 'lny', year: +y, name: 'Lunar New Year', animal: ANIMALS[y], day: d0, dailyBoost: 2,
-          before: now < d0, daysTo: Math.ceil((d0 - now) / DAY), ends: d0 + 15 * DAY };
+          before: daysTo > 0, daysTo, ends: d0 + 15 * DAY };
       }
     }
     return null;

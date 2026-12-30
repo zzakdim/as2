@@ -1,0 +1,7 @@
+Tide Runissa voi nyt voittaa kruunun!
+
+• Kuningatar Octavia odottaa tasolla 12. Voita hänet ja kruunaa kapteenisi.
+• Tason 8 pomo vaihtelee pelikerrasta toiseen.
+• Muiden pelaajien linnoja voi ajautua rantaan vastustajiksi, tietokoneen ohjaamina.
+• Matala muuri näyttää, mihin kohtaan linnaa voi osua.
+• Mo ansaitsee enemmän simpukoita, ja jos häviät taistelun aivan ensimmäisellä pelikerrallasi, saat uuden yrityksen.

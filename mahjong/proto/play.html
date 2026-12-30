@@ -735,11 +735,17 @@ const LOOKS = [
 const lookOpen = (L, sv) => (L.event ? !!MJMeta.activeEvent(Date.now(), sv) || MJMeta.envelopeGoalMet(sv) : totalWins(sv) >= L.need);
 const totalWins = (sv) => Object.values(sv.wins || {}).reduce((a, b) => a + b, 0);
 function applyBig() { document.documentElement.classList.toggle('bigt', !!Save.get().bigTiles); if (Game.view) render(); }
+// the look on the table now: the New Year table during the event (until the player picks one), else their own pick,
+// else the one they had before picking the New Year table, else Jade Hall
+function currentLook(sv, ev = MJMeta.activeEvent(Date.now(), sv)) {
+  return (ev && sv.lookPicked !== ev.id && LOOKS.find((x) => x.id === 'newyear'))
+    || LOOKS.find((x) => x.id === sv.look && lookOpen(x, sv)) || LOOKS.find((x) => x.id === sv.lookBefore && lookOpen(x, sv)) || LOOKS[0];
+}
 function applyLook() {
   const sv = Save.get();
   const ev = MJMeta.activeEvent(Date.now(), sv);
   // during the event the table turns red and gold, until the player picks a look themselves
-  const L = (ev && sv.lookPicked !== ev.id && LOOKS.find((x) => x.id === 'newyear')) || LOOKS.find((x) => x.id === sv.look && lookOpen(x, sv)) || LOOKS[0];
+  const L = currentLook(sv, ev);
   const r = document.documentElement.style;
   r.setProperty('--felt', L.felt[0]); r.setProperty('--felt2', L.felt[1]);
   r.setProperty('--jade', L.back[0]); r.setProperty('--jade2', L.back[1]);
@@ -1036,10 +1042,11 @@ function shopSheet() {
   const tw = totalWins(sv);
   const box = $('result');
   box.className = 'sheet set shop';
+  const cur = currentLook(sv);
   const looks = LOOKS.map((L) => {
     const open = lookOpen(L, sv);
     if (L.event && !open) return '';
-    return `<button class="look ${sv.look === L.id || (!sv.look && L.id === 'jade') ? 'cur' : ''} ${open ? '' : 'lockd'}" data-look="${L.id}" style="background:linear-gradient(160deg, ${L.felt[0]}, ${L.felt[1]})"><span class="bk" style="background:${L.back[0]}"></span><span class="bk" style="background:${L.back[0]}"></span><br>${L.name}<small>${open ? (sv.look === L.id ? 'In use' : L.event ? '🧧 New Year' : 'Tap to use') : '🔒 ' + L.need + ' wins'}</small></button>`;
+    return `<button class="look ${cur.id === L.id ? 'cur' : ''} ${open ? '' : 'lockd'}" data-look="${L.id}" style="background:linear-gradient(160deg, ${L.felt[0]}, ${L.felt[1]})"><span class="bk" style="background:${L.back[0]}"></span><span class="bk" style="background:${L.back[0]}"></span><br>${L.name}<small>${open ? (cur.id === L.id ? 'In use' : L.event ? '🧧 New Year' : 'Tap to use') : '🔒 ' + L.need + ' wins'}</small></button>`;
   }).join('');
 
   // tile skins, win effects and calls stay hidden until they can be bought (no "coming soon" in a store build)
@@ -1053,6 +1060,7 @@ function shopSheet() {
     const L = LOOKS.find((x) => x.id === b.dataset.look);
     if (!lookOpen(L, sv)) { toast(`Win ${L.need - tw} more round${L.need - tw > 1 ? 's' : ''} to unlock ${L.name}.`); return; }
     const ev = MJMeta.activeEvent(Date.now(), sv); if (ev) sv.lookPicked = ev.id;
+    if (L.event && sv.look && sv.look !== L.id) sv.lookBefore = sv.look;
     sv.look = L.id; Save.put(); applyLook(); shopSheet();
   });
   for (const b of box.querySelectorAll('[data-soon]')) b.addEventListener('click', () => { if (b.dataset.soon) toast(`${b.dataset.soon} is coming soon.`); });
@@ -2252,13 +2260,13 @@ function dailySheet() {
   const sv = Save.get(), rec = Daily.get(sv);
   const box = $('result');
   box.className = 'sheet newcard';
-  const st = Daily.streak(sv);
+  const st = Daily.streak(sv), fortune = !!MJMeta.activeEvent(Date.now(), sv);
   box.innerHTML = rec
-    ? `<h2>Daily Deal #${Daily.no()}</h2><p class="sub">${Daily.line(rec)}${st >= 2 ? ` · 🔥 ${st} days in a row` : ''}</p>
+    ? `<h2>${fortune ? `🧧 Fortune Deal #${Daily.no()}` : `Daily Deal #${Daily.no()}`}</h2><p class="sub">${Daily.line(rec)}${st >= 2 ? ` · 🔥 ${st} days in a row` : ''}</p>
        ${rec.items && rec.items.length ? `<p>${rec.items.map(escapeHTML).join(' · ')}</p>` : ''}
        <p>A new deal in ${Daily.untilNext()}.</p>${remindOffer(sv)}
        <div class="row2"><button class="ghost" id="dClose">Close</button><button class="big" id="dShare">Share</button></div>`
-    : `<h2>Daily Deal #${Daily.no()}</h2><p class="sub">One Hong Kong hand a day. Everyone gets the same tiles and the same bots.</p>
+    : `<h2>${fortune ? `🧧 Fortune Deal #${Daily.no()}` : `Daily Deal #${Daily.no()}`}</h2><p class="sub">${fortune ? 'New Year special: double points, and two red envelopes for a win.' : 'One Hong Kong hand a day. Everyone gets the same tiles and the same bots.'}</p>
        <ul><li>One try. Leaving the table uses it up.</li><li>No help from the table: just you and the tiles.</li><li>Win with the most fan you can, then share it.</li></ul>
        <div class="row2"><button class="ghost" id="dClose">Not now</button><button class="big" id="dGo">Deal me in</button></div>`;
   $('resultBg').classList.add('show');
