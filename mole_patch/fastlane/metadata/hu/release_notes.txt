@@ -3,3 +3,5 @@ A Mole Patch újdonságai:
 • Vakondkalapok: teljesítsd egy kert összes pályáját, és tiéd a kalapja, kilenc gyűjthető
 • Reklámok eltávolítása: egyetlen vásárlással eltűnnek a pályák közti reklámok, és ingyenesek az extra tippek
 • Heti nehéz kert: minden héten egy nagy 10×10-es fejtörő, nehezebb bármelyik pályánál (a 30. pálya után nyílik)
+• Végtelen kert: új kertek négy méretben, amennyit csak szeretnél (a 12. pálya után nyílik)
+• Még 8 nyelv a játékban: spanyol, portugál, francia, német, olasz, japán, koreai és egyszerűsített kínai

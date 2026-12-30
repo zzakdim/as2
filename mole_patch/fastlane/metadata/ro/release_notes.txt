@@ -3,3 +3,5 @@ Noutăți în Mole Patch:
 • Pălării de cârtiță: termină toate nivelurile unei grădini și câștigă-i pălăria, nouă de colecționat
 • Elimină reclamele: o singură plată oprește reclamele dintre niveluri și face gratuite indiciile în plus
 • Grădina grea a săptămânii: un puzzle mare 10×10 în fiecare săptămână, mai greu decât orice nivel (se deschide după nivelul 30)
+• Grădina fără sfârșit: grădini noi în patru mărimi, câte vrei (se deschide după nivelul 12)
+• Încă 8 limbi în joc: spaniolă, portugheză, franceză, germană, italiană, japoneză, coreeană și chineză simplificată

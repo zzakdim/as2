@@ -3,3 +3,5 @@ Nieuw in Mole Patch:
 • Mollenhoedjes: haal alle levels van een tuin en verdien zijn hoedje, negen om te verzamelen
 • Advertenties weg: één aankoop haalt de advertenties tussen levels weg en maakt extra hints gratis
 • Wekelijkse moeilijke tuin: elke week één grote 10×10-puzzel, moeilijker dan elk level (open na level 30)
+• Eindeloze tuin: steeds nieuwe tuinen in vier maten, zoveel je wilt (open na level 12)
+• 8 extra talen in het spel: Spaans, Portugees, Frans, Duits, Italiaans, Japans, Koreaans en vereenvoudigd Chinees
