@@ -90,6 +90,12 @@
     version: APP_VERSION,
     testMode: () => !native || dev(),
     onResume: () => track('app_open', { resumed: true }),
+    // Where someone was when they left the app (home-analytics.js sends it as app_leave).
+    leave: () => ({
+      screen: lastScreen, sheet: !$('#modal').hidden, tutorial: state.tutorial.done ? null : state.tutorial.step,
+      level: run ? (run.lvl ? run.lvl.id : run.chal ? 'challenge' : run.tut ? 'tutorial' : 'endless') : null,
+      placements: run ? run.game.placements : null, score: run ? run.game.score : null,
+    }),
     // Sent with every signal, so any event can be split by how far along the player is.
     context: () => ({
       levelsCleared: Object.values(state.levels).filter((r) => r.stars > 0).length,
@@ -197,7 +203,10 @@
       <div class="stack"><button type="button" class="btn ghost" data-act="close">Close</button></div>`)
       .onclick = (e) => { if (e.target.closest('[data-act]')) closeModal(); };
   });
-  if (state.tutorial.done) startAds();
+  // The birth-year question and the ad consent form wait until someone has finished two runs and is back at a menu, so
+  // they never stand between a new player and the game. An ad that is asked for sooner still brings them up first.
+  const adsDue = () => state.tutorial.done && (state.stats.games >= 2 || typeof state.settings.child === 'boolean');
+  if (adsDue()) startAds();
   // Sign in (after the ad popups, so they never stack), then send what the save already holds (scores from before Game Center, or another device).
   adsReady.then(() => boards.init()).then((ok) => {
     if (!ok) return;
@@ -226,6 +235,7 @@
     screens.forEach((s) => { $('#screen-' + s).hidden = s !== name; });
     if (state.tutorial.done && coachOpts) coachHide(); // the goodbye bubble doesn't follow you around
     if (name === 'home') setTimeout(maybeDaily, 450);
+    if (name === 'home' || name === 'map') setTimeout(() => { if (adsDue() && !run) startAds(); }, 800);
     document.body.classList.toggle('in-game', name === 'game'); // in-game toasts sit by the tray, off the score
     if (name !== 'game') flushLaterToast();
     // Music follows the place: each world has its own tune, everywhere else plays the home one.
@@ -391,7 +401,7 @@
   // ---- Weekly Challenge (challenge.js): one board a week, the same for everyone, on its own leaderboard.
   function renderChallenge() {
     const el = $('#btn-challenge');
-    el.hidden = !state.tutorial.done;
+    el.hidden = !state.tutorial.done || !state.stats.games; // a first visit has one thing to do: play a level
     const now = Date.now(), ch = Challenge.current(now), rec = Challenge.record(state, ch.week);
     const d = Challenge.daysLeft(now);
     el.innerHTML = `<span class="ch-icon" aria-hidden="true">🏆</span><span class="ch-text"><b>Weekly Challenge</b><small><span>${ch.twist.name}</span> · <span>${rec.best ? `Best ${rec.best.toLocaleString()}` : d === 1 ? 'Last day!' : `${d} days left`}</span></small></span>${Challenge.prizeWaiting(state, ch.week) ? `<span class="badge">+${Challenge.FIRST_BONES}</span>` : ''}`;
@@ -544,7 +554,7 @@
     } else enter(0);
     run.startedAt = Date.now();
     if (lvl) { state.attempts = state.attempts || {}; state.attempts[lvl.id] = (state.attempts[lvl.id] || 0) + 1; }
-    track('run_start', { buddy: pup.id, level: lvl ? lvl.id : chal ? 'challenge' : 'endless', attempt: lvl ? state.attempts[lvl.id] : null });
+    track('run_start', { buddy: pup.id, level: lvl ? lvl.id : chal ? 'challenge' : o.pup ? 'tutorial' : 'endless', attempt: lvl ? state.attempts[lvl.id] : null });
   }
 
   const GOLD_SVG = '<svg class="bone golden-bone" viewBox="0 0 24 24" aria-label="Golden bone"><path d="M7.5 4.5a2.6 2.6 0 0 0-2.4 3.6A2.6 2.6 0 1 0 8 12.3l3.7 3.7a2.6 2.6 0 1 0 4.2 2.9 2.6 2.6 0 1 0 3-4.2l-3.7-3.7a2.6 2.6 0 1 0-4.3-2.9 2.6 2.6 0 0 0-3.4-3.6z" fill="#ffd04a" stroke="#a87400" stroke-width="1.2"/></svg>';
@@ -823,11 +833,21 @@
     slot.classList.add('dragging');
     // Lift the piece above the finger so it stays visible while dragging.
     const lift = Math.max(m.pitch * 1.4, 56);
-    drag = { i, piece, slot, ghost, m, lift, target: null, preview: [], pointerId: e.pointerId };
+    drag = { i, piece, slot, ghost, m, lift, target: null, preview: [], pointerId: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false };
     moveDrag(e);
     window.addEventListener('pointermove', moveDrag);
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', cancelDrag);
+  }
+
+  // The tutorial's gap pulls the piece in from a square or two away. The piece floats above the finger, so someone
+  // who follows the pointing paw and puts their finger right on the gap holds the piece too high: that counts too.
+  function nearTutTarget(e, gx, gy) {
+    const want = run.tutTarget;
+    if (!want || drag.i !== want.i) return false;
+    const { m, piece } = drag, tx = m.left + want.c * m.pitch, ty = m.top + want.r * m.pitch;
+    const finger = Math.hypot(e.clientX - (tx + (piece.w * m.pitch) / 2), e.clientY - (ty + (piece.h * m.pitch) / 2));
+    return Math.min(Math.hypot(gx - tx, gy - ty), finger) < m.pitch * 2;
   }
 
   function clearPreview() {
@@ -841,8 +861,10 @@
     const gx = e.clientX - (piece.w * m.pitch) / 2;
     const gy = e.clientY - piece.h * m.pitch - lift + m.pitch / 2;
     ghost.style.transform = `translate(${gx}px, ${gy}px)`;
-    const c = Math.round((gx - m.left) / m.pitch);
-    const r = Math.round((gy - m.top) / m.pitch);
+    let c = Math.round((gx - m.left) / m.pitch);
+    let r = Math.round((gy - m.top) / m.pitch);
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 14) drag.moved = true;
+    if (drag.moved && nearTutTarget(e, gx, gy)) { r = run.tutTarget.r; c = run.tutTarget.c; }
     const prev = drag.target;
     if (prev && prev.r === r && prev.c === c) return;
     clearPreview();
@@ -872,15 +894,20 @@
 
   function endDrag(e) {
     if (!drag || e.pointerId !== drag.pointerId) return;
-    const { i, target } = drag;
+    const { i, target, moved } = drag;
     detachDrag();
     drag = null;
     hapticDrag(false);
     const want = run.tutTarget;
-    if (want && (!target || i !== want.i || target.r !== want.r || target.c !== want.c)) { sfx.nope(); coachBump(); return; }
+    if (want && (!target || i !== want.i || target.r !== want.r || target.c !== want.c)) { tutorialMiss(want); return; }
     if (target) place(i, target.r, target.c);
-    else { sfx.nope(); haptic('LIGHT'); }
+    else {
+      sfx.nope(); haptic('LIGHT');
+      // Tapping a piece does nothing by itself: tell someone who has never placed one how it works.
+      if (!moved && !state.stats.games && !run.game.placements) toast(HOLD_TIP);
+    }
   }
+  const HOLD_TIP = 'Press and hold a piece, then slide it onto the board.';
 
   // ---- placing and clearing
   const PRAISE = ['Good pup!', 'Pawsome!', 'Woof-tastic!', 'Fur-midable!', 'Howl yeah!'];
@@ -2017,7 +2044,7 @@
         const act = e.target.closest('[data-act]');
         if (!act) return;
         closeModal();
-        if (act.dataset.act === 'skip') { finishTutorial(); run = null; show('home'); }
+        if (act.dataset.act === 'skip') { track('tutorial_skipped', { step: state.tutorial.step, via: 'back' }); finishTutorial(); run = null; show('home'); }
       };
       return;
     }
@@ -2491,7 +2518,7 @@
     $('#screen-home').classList.toggle('winter', theme === 'winter');
     $('#screen-home').classList.toggle('love', theme === 'love');
     const ready = c ? Event.claimable(state, c.ev).length : 0;
-    if (!c || (c.phase === 'claim' && !ready)) { el.hidden = true; return; }
+    if (!c || !state.stats.games || (c.phase === 'claim' && !ready)) { el.hidden = true; return; }
     const { ev, phase } = c, pup = Pups.BY_ID[ev.pup], pts = Event.record(state, ev).pts;
     const pupAt = ev.track.find((x) => x.pup).at;
     const next = Event.nextStep(state, ev);
@@ -2589,7 +2616,7 @@
   // the player taps Claim; a reward left unclaimed is paid out the next day anyway.
   const DIG_TICKET = '<svg class="dt-dig" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" fill="#ffd04a" stroke="#8a5a00" stroke-width="1.4"/><path d="M9 9.5l3 5 3-5" fill="none" stroke="#8a5a00" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function maybeDaily() {
-    if (!state.daily.unclaimed || !state.tutorial.done || run || !$('#modal').hidden || $('#screen-home').hidden) return;
+    if (!state.daily.unclaimed || !state.tutorial.done || !state.stats.games || run || !$('#modal').hidden || $('#screen-home').hidden) return;
     openDaily();
   }
   function openDaily() {
@@ -2865,10 +2892,11 @@
   function coachBump() { const b = $('.coach-bubble'); if (coachEl.hidden) return; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   window.addEventListener('resize', () => { if (coachOpts) coachShow(coachOpts); if (run) renderCrate(); });
   $('.coach-skip').addEventListener('click', () => {
+    const step = state.tutorial.step;
     finishTutorial();
-    if (run && run.tut) startRun();
+    if (run && run.tut) startRun({ level: Levels.WORLDS[0].levels[0] }); // the first level, as after the tutorial
     else renderHome();
-    track('tutorial_skipped', {});
+    track('tutorial_skipped', { step });
   });
 
   // ---- mechanic walkthroughs
@@ -2941,7 +2969,7 @@
   function setStep(n) { if (state.tutorial.done) return; state.tutorial.step = n; save(); track('tutorial_step', { step: n }); }
   // Tutorial timers only act on the run that started them, and never after the tutorial is done or skipped.
   const tutLater = (ms, fn) => { const thisRun = run; setTimeout(() => { if (run === thisRun && !state.tutorial.done) fn(); }, ms); };
-  function finishTutorial() { state.tutorial.done = true; save(); coachHide(); track('tutorial_done', {}); setTimeout(startAds, 800); }
+  function finishTutorial() { state.tutorial.done = true; save(); coachHide(); track('tutorial_done', {}); }
 
   function startTutorial() {
     const step = state.tutorial.step;
@@ -2957,7 +2985,7 @@
     const g = run.game, idx = Core.idx, piece = (id, color, treat) => Object.assign(Core.makePiece(g, Core.SHAPE_BY_ID[id]), { color, treat: treat == null ? -1 : treat });
     g.board.fill(0); g.treats.fill(0);
     g.score = 0; g.combo = 0; g.history = null;
-    run.tutLock = false; run.tutTarget = null;
+    run.tutLock = false; run.tutTarget = null; run.tutMisses = 0;
     coachHide();
     const slot = () => document.querySelectorAll('#tray .slot')[1];
     const mark = (cells) => cells.forEach((i) => cellEls[i].classList.add('tut-target'));
@@ -2983,6 +3011,17 @@
       renderBoard(); renderTray(); renderScore(); renderBuddyBar();
       coachShow({ text: "Uh oh, nothing fits! Tap me and I'll Fetch new pieces.", spot: '#btn-power', tap: '#btn-power' });
     }
+  }
+
+  // A try that didn't land. The first one gets a clearer explanation, and the next one places the piece anyway:
+  // nobody should be stuck on the first thing the game asks for.
+  function tutorialMiss(want) {
+    run.tutMisses = (run.tutMisses || 0) + 1;
+    track('tutorial_miss', { step: state.tutorial.step, misses: run.tutMisses });
+    if (run.tutMisses > 1) { place(want.i, want.r, want.c); return; }
+    sfx.nope();
+    if (coachOpts) coachShow(Object.assign({}, coachOpts, { text: HOLD_TIP }));
+    coachBump();
   }
 
   function tutorialAfterPlace(res) {

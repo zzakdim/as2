@@ -264,3 +264,8 @@ Giardini {k} risolti: {n}
 Tempo migliore: {t}
 Giardino successivo
 Sta crescendo…
+Questa aiuola ha una sola casella, quindi la talpa è lì. Toccala due volte!
+Trovata! Le talpe non condividono mai riga, colonna o aiuola e non si toccano mai, quindi quelle caselle hanno una X. Ora tocca due volte questa aiuola di una casella.
+Tocca a te! Tocca due volte una casella per scavare. Tocca una volta per segnarla vuota con una X.
+Buca vuota! Dopo questo livello costa un cuore.
+Lì sotto c'è una talpa! Dopo questo livello costa un cuore.

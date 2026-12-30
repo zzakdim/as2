@@ -347,6 +347,7 @@
   /* ---- overlays ---- */
   .overlay { position: fixed; inset: 0; display: none; place-items: center; background: var(--overlay); backdrop-filter: blur(5px); z-index: 45; }
   .overlay.show { display: grid; }
+  body.novial #vial { display: none; }
   #age { z-index: 50; } #ageYear { font-size: 18px; padding: 8px 14px; min-width: 9em; margin: 4px 0 6px; }
   .card { background: var(--card); border: 1px solid var(--panel-edge); border-radius: 22px; padding: 22px 26px; text-align: center;
     width: min(320px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.4);
@@ -356,7 +357,7 @@
   .card h2 { margin: 0 0 8px; font: 700 26px var(--font-display); }
   .stars[hidden], .win-guest[hidden], #winText:empty { display: none; }
   /* without stars, the regular who tips is the star of the win card */
-  .win-guest { font-size: 64px; line-height: 1; margin: 2px 0 6px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3));
+  .win-guest { font-size: 64px; line-height: 1.25; margin: -6px 0 -2px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3));
     animation: guestHop .6s .25s cubic-bezier(.3,1.7,.5,1) both, guestBob 2.4s 1s ease-in-out infinite; }
   @keyframes guestHop { from { transform: translateY(24px) scale(.4); opacity: 0; } }
   @keyframes guestBob { 50% { transform: translateY(-5px) rotate(-3deg); } }
@@ -2716,8 +2717,12 @@ function load(i) {
   scrollTo(0, 0); document.body.classList.remove('scrolled-down'); // each level starts at the top of the shelf
   $('win').classList.remove('show');
   if (i >= 0) { Save.get().current = i; Save.write(); }
-  track('level_start', { id: level.id, kind: levelKind(i), replay: i >= 0 ? !!Save.get().stars[level.id] : i === DAILY ? !!Save.get().daily[level.date] : isWinter(i) ? winterDone().includes(level.step) : false });
+  const start = { id: level.id, kind: levelKind(i), replay: i >= 0 ? !!Save.get().stars[level.id] : i === DAILY ? !!Save.get().daily[level.date] : isWinter(i) ? winterDone().includes(level.step) : false };
+  // The café loads a level behind the title screen too: only one the player can see has started.
+  setTimeout(() => { if (level.id === start.id && !SCREENS.some((id) => $(id).classList.contains('show'))) track('level_start', start); }, 0);
   later(() => (state.open || []).forEach((o, k) => cast[o.i]?.line && say($('counter').querySelectorAll('.cust-slot')[k], cast[o.i].line, k * 500)), 900);
+  // The first two levels keep to pouring: the ad-for-a-vial button joins once there is something to need it for.
+  document.body.classList.toggle('novial', i >= 0 && i < 2 && !Save.get().stars[level.id]);
   render();
   later(() => tutorial('start'), 650);
   if (i >= 0 && gradeOf(level) && !REDUCE) later(() => $('meta').querySelector('.grade')?.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' }), 350);
@@ -2936,6 +2941,7 @@ function render(anim = {}) {
   $('vial').classList.toggle('nudge', stuck && vialsUsed < sizes.length);
   $('undo').classList.toggle('nudge', stuck && vialsUsed >= sizes.length && history.length > 0); // out of vials: undo is the way on
   $('restart').classList.toggle('nudge', stuck && vialsUsed >= sizes.length && !history.length);
+  if (stuck) document.body.classList.remove('novial');
   if (stuck && !wasStuck) { track('stuck', { id: level.id, moves }); setTimeout(() => tutorial('stuck'), 500); }
   wasStuck = stuck;
   balanceRows(); // last, once everything that takes space (legend, tray) is in place
@@ -3576,7 +3582,8 @@ async function celebrate() {
   if (campaign) reportGameCenter();
   announce(showStats() ? `Level complete. ${stars} star${stars > 1 ? 's' : ''}. ${base + tip + bonus} coins.` : `Solved! ${base + tip + bonus} coins.`);
   // Ask for an App Store rating at happy moments, at most once per install (iOS limits it further).
-  if (Native.has && campaign && !sv.reviewAsked && sv.wins >= 6) { sv.reviewAsked = true; Save.write(); setTimeout(() => Native.post('requestReview'), 1200); }
+  // Not on a win that ends in an ad, or the request would cover it.
+  if (Native.has && campaign && !sv.reviewAsked && sv.wins >= 6 && (sv.pass || sv.sinceAd < INTERSTITIAL_EVERY)) { sv.reviewAsked = true; Save.write(); setTimeout(() => Native.post('requestReview'), 1200); }
   const pc = center($('coins'));
   FX.burst(pc.x, pc.y, { colors: ['#ffd76a', '#ffffff'], count: 12, speed: 150, g: 200, size: [1.5, 3] });
   busy = false;
@@ -3614,9 +3621,11 @@ $('restart').onclick = () => { if (busy) return; A.undo(); load(idx); };
 $('nextBtn').onclick = () => { A.tap(); load(idx < 0 ? Math.min(Save.get().current, unlockedUpTo()) : (idx + 1) % LEVELS.length); };
 // Interstitial ad every INTERSTITIAL_EVERY wins, shown as the player leaves the win card (never
 // mid-level). Remove Ads owners never see one; the browser build has no ads.
-const INTERSTITIAL_EVERY = 3;
+const INTERSTITIAL_EVERY = 3, AGE_AFTER_WINS = 2;
+let agePending = false; // the app still needs the age answer (BobaNative.askAge)
 function afterInterstitial(then) {
   const sv = Save.get();
+  if (agePending && sv.wins >= AGE_AFTER_WINS) return window.BobaNative.showAge(then);
   if (!Native.has || sv.pass || isDev() || sv.sinceAd < INTERSTITIAL_EVERY) return then();
   sv.sinceAd = 0; Save.write();
   busy = true; A.pause(); track('interstitial', { id: level && level.id });
@@ -3689,6 +3698,8 @@ $('vial').onclick = () => {
   track('vial_offer', { id: level.id, size: vialSizes()[vialsUsed] });
   hideCoach();
   if (isDev()) return grantVial(); // bonus vials always cost a rewarded ad (Remove Ads only covers interstitials)
+  // The answer decides which ads may load, so there is nothing to show until a moment after it.
+  if (agePending) return window.BobaNative.showAge(() => toast('Getting an ad ready. Tap again in a moment.', 3000));
   if (Native.has) {
     busy = true; A.pause();
     Native.showRewardedAd('bonus_vial').then(({ ok, reason }) => {
@@ -3839,7 +3850,12 @@ const Native = {
 // Called by the iOS app.
 window.BobaNative = {
   adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason: reason || (granted ? 'earned' : 'closed') }); },
-  pause() { A.pause(); },
+  pause() {
+    A.pause();
+    // Where someone was when they left the app: the last one an install sends is where it stopped.
+    const screen = SCREENS.find((id) => $(id).classList.contains('show'));
+    track('app_leave', { screen: $('age').classList.contains('show') ? 'age' : screen || ($('win').classList.contains('show') ? 'win' : 'game'), id: screen ? null : level && level.id, moves: screen ? null : moves, secs: Math.round((Date.now() - openedAt) / 1000) });
+  },
   // Purchases (StoreKit 2). `owned` lists product ids the player owns; the app sends it on every launch.
   entitlements(owned) { const sv = Save.get(); const had = sv.pass; sv.pass = owned.includes('noads'); if (had !== sv.pass) { Save.write(); if (level) render(); } syncSwitches(); },
   purchaseResult(product, ok, message) {
@@ -3883,9 +3899,13 @@ window.BobaNative = {
       screenStack = ['titleScreen']; bookTab = path === 'recipes' ? 'recipes' : 'guests'; showScreen('guestScreen');
     }
   },
-  // Neutral age screen, asked once before any ad (the app sends this until it has an answer).
+  // The app calls this at launch until it has an answer. The question waits until two levels are won (or a vial is
+  // asked for), so it never stands between a new player and the first cup. No ad loads before it is answered.
+  askAge() { if (Save.get().wins >= AGE_AFTER_WINS) this.showAge(); else agePending = true; },
+  // Neutral age screen, asked once before any ad.
   // No year is suggested and no hint is given about what an answer changes; only under-13 or not is sent.
-  askAge() {
+  showAge(then) {
+    agePending = false;
     const sel = $('ageYear');
     if (sel.options.length < 2) for (let y = new Date().getFullYear(), k = y - 100; y >= k; y--) sel.add(new Option(String(y), String(y)));
     sel.onchange = () => { $('ageDone').disabled = !sel.value; };
@@ -3896,6 +3916,7 @@ window.BobaNative = {
       Native.post('age', { child });
       $('age').classList.remove('show');
       track('age_gate', {});
+      if (then) then();
     };
     hideCoach();
     $('age').classList.add('show');
@@ -3925,6 +3946,7 @@ window.BobaHaptics = (kind) => {
 // ==== Analytics ============================================================================
 // Events go to the native layer (wire to your analytics SDK there). In dev mode they are logged.
 const EVENTS = [];
+const openedAt = Date.now();
 function track(name, props = {}) {
   const e = { name, t: Date.now(), ...props };
   EVENTS.push(e); if (EVENTS.length > 300) EVENTS.shift();

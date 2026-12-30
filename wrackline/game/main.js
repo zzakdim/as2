@@ -18,6 +18,9 @@ if (!open && (myRuns().some(r => r.levels >= 4) || (saved && saved.s.run.level >
 // real data; the web prototype sends test data, which the dashboard keeps apart.
 const Stats = (() => { try { const cap = window.Capacitor; return window.HomeAnalytics ? window.HomeAnalytics.create({ app: 'wrackline', version: '1.1',
   testMode: () => !(cap && cap.isNativePlatform && cap.isNativePlatform()), onResume: () => track('app_open', { resumed: true }),
+  // Where someone was when they left the app (home-analytics.js sends it as app_leave).
+  leave: () => ({ screen: SCREENS.find(p => !$(p).hidden) || mode, level: s && s.run ? s.run.level : null, t: s ? Math.round(s.t) : null, sent: s ? s.sides[0].stats.sent : null,
+    castle: s ? Math.round(s.sides[0].hp / s.sides[0].max * 100) : null, theirs: s ? Math.round(s.sides[1].hp / s.sides[1].max * 100) : null }),
   context: () => ({ beach }) }) : null; } catch (e) { return null; } })();
 function track(event, params) { try { if (Stats) Stats.track(event, params || {}); } catch (e) { /* never break the game */ } }
 const matchKind = () => (day ? 'daily' : 'quick');

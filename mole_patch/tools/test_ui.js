@@ -1,14 +1,22 @@
 // Plays the built game (www/) in a browser: old saves, the look picker, both looks in light and dark, small phones, and a full
 // 10×10 win from hints. Run: npm run build && node tools/test_ui.js [folder for screenshots]
 const path = require("path"), assert = require("assert"), { chromium } = require("playwright");
-const out = process.argv[2], url = "file://" + path.join(__dirname, "..", "www", "index.html"), KEY = "molepatch.progress.v1";
+const out = process.argv[2], www = path.join(__dirname, "..", "www"), KEY = "molepatch.progress.v1";
 const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032, 1376] };
 (async () => {
+  // served over http: some browsers forget a file:// page's storage on reload, and the save tests reload
+  const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css" };
+  const server = require("http").createServer((q, r) => {
+    const f = path.join(www, path.normalize(decodeURIComponent(q.url.split("?")[0])).replace(/^\/$/, "index.html"));
+    require("fs").readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(e ? "" : d); });
+  });
+  await new Promise(go => server.listen(0, "127.0.0.1", go));
+  const url = `http://127.0.0.1:${server.address().port}/`;
   const b = await chromium.launch();
   const HATS = ["sprout", "straw", "apple", "miner", "acorn", "clover", "nightcap", "wreath", "crown"];
   const open = async ({ size = "phone", dark = false, cleared = 34, settings, scale = 1, hatsSeen = HATS, extra = {}, query = "" } = {}) => {
     const ctx = await b.newContext({ viewport: { width: SIZES[size][0], height: SIZES[size][1] }, deviceScaleFactor: scale, colorScheme: dark ? "dark" : "light", reducedMotion: "reduce" });
-    await ctx.route(/^https?:/, r => r.abort()); // nothing reaches the analytics server
+    await ctx.route(u => !u.href.startsWith(url) && /^https?:/.test(u.protocol), r => r.abort()); // nothing reaches the analytics server
     const p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
     await p.addInitScript(([KEY, cleared, settings, hatsSeen, extra]) => {
       window.claude = { hot: { snapshot(fn) { window.__state = fn; } } };
@@ -108,6 +116,36 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     await p.click("#toLevels"); await p.waitForTimeout(200);
     assert.match(await p.textContent("#endless .kind[data-kind='0'] .kstat"), /^✓1 · /);
     await done(p);
+  }]);
+  const dbl = async (p, i) => { const r = await p.locator(".cell").nth(i).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await p.mouse.click(x, y); await p.waitForTimeout(80); await p.mouse.click(x, y); };
+  const guideAt = p => p.waitForFunction(() => { const i = [...document.querySelectorAll(".cell")].findIndex(c => c.classList.contains("guide")); return i >= 0 && String(i); }, null, { timeout: 5000 }).then(h => h.jsonValue()).then(Number);
+  jobs.push(["the first garden is guided, and slips there cost no hearts", async () => {
+    const p = await open({ cleared: 0, extra: { hatsSeen: [] } });
+    assert.ok(await p.locator("#invite").isHidden()); assert.ok(await p.locator("#openLevels").isHidden());
+    await p.click("#play"); await p.waitForTimeout(1000);
+    const S = () => p.evaluate(() => { const { S } = window.__state(); return { sol: S.sol, lives: S.lives, mistakes: S.mistakes, found: S.cells.flat().filter(v => v === "mole").length }; });
+    const { sol } = await S(), isMole = i => sol[Math.floor(i / 6)] === i % 6;
+    const first = await guideAt(p); assert.ok(isMole(first)); await shot(p, "guide1"); await dbl(p, first);
+    await p.waitForTimeout(1200); assert.match(await p.textContent("#status"), /never share a row/);
+    const second = await guideAt(p); assert.notEqual(second, first); assert.ok(isMole(second));
+    await p.locator(".cell").nth(second).click(); await p.waitForTimeout(700); // a single tap puts an X on a mole
+    let s = await S(); assert.equal(s.found, 2); assert.equal(s.mistakes, 1); assert.equal(s.lives, 3);
+    await p.waitForTimeout(1500); await dbl(p, await guideAt(p)); await p.waitForTimeout(1300);
+    assert.match(await p.textContent("#status"), /Your turn/); assert.equal(await p.locator(".guide").count(), 0);
+    await done(p);
+  }]);
+  jobs.push(["in the app, no ad code runs and no age question shows before level 3", async () => {
+    const p = await open({ cleared: 1, extra: {} }), calls = () => p.evaluate(() => window.__ads);
+    await p.addInitScript(() => { window.__ads = []; const no = async () => ({ value: null });
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { Preferences: { get: no, set: no }, AdMob: new Proxy({}, { get: (_, k) => async () => { window.__ads.push(String(k)); return {}; } }) } }; });
+    await p.reload(); await p.waitForTimeout(400);
+    assert.ok(await p.locator("#age").isHidden()); await p.click("#play"); await p.waitForTimeout(400);
+    assert.ok(await p.locator("#age").isHidden(), "level 2 starts without it"); assert.deepEqual(await calls(), []);
+    await p.evaluate(KEY => { const d = JSON.parse(localStorage.getItem(KEY)); d.best[2] = 3; localStorage.setItem(KEY, JSON.stringify(d)); }, KEY);
+    await p.addInitScript(() => { window.__ads = []; }); await p.reload(); await p.waitForTimeout(500);
+    assert.ok(await p.locator("#age").isVisible(), "after level 2"); assert.deepEqual(await calls(), [], "nothing loads until it is answered");
+    await p.selectOption("#ageYear", "1990"); await p.click("#ageDone"); await p.waitForTimeout(300);
+    assert.equal((await calls())[0], "initialize"); await done(p);
   }]);
   jobs.push(["the age screen is asked once and keeps only under-13 or not", async () => {
     const p = await open({ query: "?age" });

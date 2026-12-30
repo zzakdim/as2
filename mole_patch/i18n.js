@@ -270,7 +270,12 @@ window.MOLE_I18N = {
    "{k} gardens solved: {n}": "Jardines {k} resueltos: {n}",
    "Best time: {t}": "Mejor tiempo: {t}",
    "Next garden": "Siguiente jardín",
-   "Growing…": "Creciendo…"
+   "Growing…": "Creciendo…",
+   "This bed has only one square, so its mole is hiding there. Double-tap it!": "Este bancal tiene una sola casilla, así que su topo se esconde ahí. ¡Tócala dos veces!",
+   "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "¡Uno! Los topos nunca comparten fila, columna ni bancal, y nunca se tocan, así que esas casillas llevan una X. Ahora toca dos veces este bancal de una casilla.",
+   "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "¡Te toca! Toca dos veces una casilla para cavar. Toca una vez para marcarla vacía con una X.",
+   "Empty hole! After this level, that costs a heart.": "¡Hoyo vacío! Después de este nivel, eso cuesta un corazón.",
+   "There's a mole under that one! After this level, that costs a heart.": "¡Ahí hay un topo! Después de este nivel, eso cuesta un corazón."
   }
  },
  "pt": {
@@ -542,7 +547,12 @@ window.MOLE_I18N = {
    "{k} gardens solved: {n}": "Jardins {k} resolvidos: {n}",
    "Best time: {t}": "Melhor tempo: {t}",
    "Next garden": "Próximo jardim",
-   "Growing…": "Crescendo…"
+   "Growing…": "Crescendo…",
+   "This bed has only one square, so its mole is hiding there. Double-tap it!": "Este canteiro só tem uma casa, então a toupeira está ali. Toque duas vezes!",
+   "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "Achou uma! Toupeiras nunca dividem linha, coluna ou canteiro, e nunca se encostam, então essas casas ganharam um X. Agora toque duas vezes neste canteiro de uma casa.",
+   "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "Sua vez! Toque duas vezes numa casa para cavar. Toque uma vez para marcar como vazia com um X.",
+   "Empty hole! After this level, that costs a heart.": "Buraco vazio! Depois deste nível, isso custa um coração.",
+   "There's a mole under that one! After this level, that costs a heart.": "Tem uma toupeira aí! Depois deste nível, isso custa um coração."
   }
  },
  "fr": {
@@ -814,7 +824,12 @@ window.MOLE_I18N = {
    "{k} gardens solved: {n}": "Jardins {k} résolus : {n}",
    "Best time: {t}": "Meilleur temps : {t}",
    "Next garden": "Jardin suivant",
-   "Growing…": "Ça pousse…"
+   "Growing…": "Ça pousse…",
+   "This bed has only one square, so its mole is hiding there. Double-tap it!": "Cette plate-bande n'a qu'une case, sa taupe se cache donc là. Touche-la deux fois !",
+   "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "Une de trouvée ! Les taupes ne partagent jamais une ligne, une colonne ou une plate-bande et ne se touchent jamais, d'où ces X. Touche maintenant deux fois cette plate-bande d'une case.",
+   "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "À toi ! Touche deux fois une case pour creuser. Touche une fois pour la marquer vide avec un X.",
+   "Empty hole! After this level, that costs a heart.": "Trou vide ! Après ce niveau, ça coûte un cœur.",
+   "There's a mole under that one! After this level, that costs a heart.": "Il y a une taupe là-dessous ! Après ce niveau, ça coûte un cœur."
   }
  },
  "de": {
@@ -1086,7 +1101,12 @@ window.MOLE_I18N = {
    "{k} gardens solved: {n}": "Gelöste Gärten ({k}): {n}",
    "Best time: {t}": "Bestzeit: {t}",
    "Next garden": "Nächster Garten",
-   "Growing…": "Wächst…"
+   "Growing…": "Wächst…",
+   "This bed has only one square, so its mole is hiding there. Double-tap it!": "Dieses Beet hat nur ein Feld, also steckt der Maulwurf dort. Tippe doppelt darauf!",
+   "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "Gefunden! Maulwürfe teilen sich nie eine Reihe, Spalte oder ein Beet und berühren sich nie, darum bekamen diese Felder ein X. Tippe jetzt doppelt auf dieses Beet mit einem Feld.",
+   "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "Du bist dran! Doppelt tippen gräbt. Einmal tippen markiert ein Feld mit X als leer.",
+   "Empty hole! After this level, that costs a heart.": "Leeres Loch! Nach diesem Level kostet das ein Herz.",
+   "There's a mole under that one! After this level, that costs a heart.": "Da sitzt ein Maulwurf! Nach diesem Level kostet das ein Herz."
   }
  },
  "it": {
@@ -1358,7 +1378,12 @@ window.MOLE_I18N = {
    "{k} gardens solved: {n}": "Giardini {k} risolti: {n}",
    "Best time: {t}": "Tempo migliore: {t}",
    "Next garden": "Giardino successivo",
-   "Growing…": "Sta crescendo…"
+   "Growing…": "Sta crescendo…",
+   "This bed has only one square, so its mole is hiding there. Double-tap it!": "Questa aiuola ha una sola casella, quindi la talpa è lì. Toccala due volte!",
+   "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "Trovata! Le talpe non condividono mai riga, colonna o aiuola e non si toccano mai, quindi quelle caselle hanno una X. Ora tocca due volte questa aiuola di una casella.",
+   "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "Tocca a te! Tocca due volte una casella per scavare. Tocca una volta per segnarla vuota con una X.",
+   "Empty hole! After this level, that costs a heart.": "Buca vuota! Dopo questo livello costa un cuore.",
+   "There's a mole under that one! After this level, that costs a heart.": "Lì sotto c'è una talpa! Dopo questo livello costa un cuore."
   }
  },
  "ja": {
@@ -1630,7 +1655,12 @@ window.MOLE_I18N = {
    "{k} gardens solved: {n}": "{k}の菜園クリア数：{n}",
    "Best time: {t}": "ベストタイム：{t}",
    "Next garden": "次の菜園",
-   "Growing…": "育てています…"
+   "Growing…": "育てています…",
+   "This bed has only one square, so its mole is hiding there. Double-tap it!": "この花壇は1マスだけなので、モグラはここにいます。ダブルタップしよう！",
+   "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "見つけた！モグラは同じ行・列・花壇に2匹いることはなく、となり合うこともないので、そのマスには×がつきました。次はこの1マスの花壇をダブルタップ。",
+   "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "あなたの番です！ダブルタップで掘り、1回タップで空きの×をつけます。",
+   "Empty hole! After this level, that costs a heart.": "からっぽ！このレベルのあとは、ハートが1つ減ります。",
+   "There's a mole under that one! After this level, that costs a heart.": "そこにはモグラがいます！このレベルのあとは、ハートが1つ減ります。"
   }
  },
  "ko": {
@@ -1902,7 +1932,12 @@ window.MOLE_I18N = {
    "{k} gardens solved: {n}": "{k} 정원 해결: {n}",
    "Best time: {t}": "최고 기록: {t}",
    "Next garden": "다음 정원",
-   "Growing…": "자라는 중…"
+   "Growing…": "자라는 중…",
+   "This bed has only one square, so its mole is hiding there. Double-tap it!": "이 화단은 칸이 하나뿐이니 두더지는 여기 있어요. 두 번 탭하세요!",
+   "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "찾았어요! 두더지는 같은 행, 열, 화단에 함께 있지 않고 서로 붙어 있지도 않아서 그 칸들에 X가 표시됐어요. 이제 이 한 칸짜리 화단을 두 번 탭하세요.",
+   "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "이제 직접 해 보세요! 두 번 탭하면 파고, 한 번 탭하면 빈칸으로 X를 표시해요.",
+   "Empty hole! After this level, that costs a heart.": "빈 구멍이에요! 이 레벨 다음부터는 하트가 하나 줄어요.",
+   "There's a mole under that one! After this level, that costs a heart.": "그 아래에 두더지가 있어요! 이 레벨 다음부터는 하트가 하나 줄어요."
   }
  },
  "zh": {
@@ -2174,7 +2209,12 @@ window.MOLE_I18N = {
    "{k} gardens solved: {n}": "已解{k}花园：{n}",
    "Best time: {t}": "最佳用时：{t}",
    "Next garden": "下一个花园",
-   "Growing…": "生长中…"
+   "Growing…": "生长中…",
+   "This bed has only one square, so its mole is hiding there. Double-tap it!": "这个花坛只有一格，鼹鼠一定藏在这里。双击它！",
+   "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "找到一只！鼹鼠不会同行、同列或同花坛，也不会相邻，所以那些格子标上了 X。现在双击这个只有一格的花坛。",
+   "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "轮到你了！双击格子来挖，单击一下用 X 标记为空。",
+   "Empty hole! After this level, that costs a heart.": "空洞！过了这一关，挖错会扣一颗心。",
+   "There's a mole under that one! After this level, that costs a heart.": "那下面有鼹鼠！过了这一关，标错会扣一颗心。"
   }
  }
 };

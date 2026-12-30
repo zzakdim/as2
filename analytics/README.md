@@ -124,3 +124,21 @@ npm run db:init:local && npx wrangler dev # http://localhost:8787, key: localtes
 > (hashed) on your device, the app version, the device model and system version, and the language and region
 > set on the phone. No names, emails, advertising IDs, IP addresses or locations are stored, the data is
 > never sold or used for advertising, and it is deleted after about 13 months.
+
+## Where do new players stop?
+
+Read installs one by one while there are only a few. Every game sends `app_leave` when the app goes to the background, with
+the screen, the level and the seconds since the session began, so an install's last `app_leave` is where it stopped. (Pup
+Blast, Mole Patch, Magic Boba and Age of Crab, in builds made after 2026-12-30.) Other early steps: `tutorial_step`,
+`tutorial_miss` and `tutorial_skipped` (Pup Blast), `guide_step` and `guide_done` (Mole Patch), `tutorial_done` (Magic Boba).
+
+```sql
+SELECT substr(user, 1, 6) AS who, datetime(ts / 1000, 'unixepoch') AS at, version, lang, type, props
+FROM events
+WHERE app = 'pupblast' AND test = 0 AND platform IN ('iOS', 'iPadOS') AND ts < (
+  SELECT min(e.ts) + 1800000 FROM events e WHERE e.app = events.app AND e.user = events.user)
+ORDER BY user, ts;
+```
+
+Not every install is a player. Installs that appear within minutes of a submission, open every setting or tap every product
+are probably review devices, and testers' phones look like players too. Check the submission times before counting anyone.

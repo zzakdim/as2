@@ -264,3 +264,8 @@ Jardins {k} résolus : {n}
 Meilleur temps : {t}
 Jardin suivant
 Ça pousse…
+Cette plate-bande n'a qu'une case, sa taupe se cache donc là. Touche-la deux fois !
+Une de trouvée ! Les taupes ne partagent jamais une ligne, une colonne ou une plate-bande et ne se touchent jamais, d'où ces X. Touche maintenant deux fois cette plate-bande d'une case.
+À toi ! Touche deux fois une case pour creuser. Touche une fois pour la marquer vide avec un X.
+Trou vide ! Après ce niveau, ça coûte un cœur.
+Il y a une taupe là-dessous ! Après ce niveau, ça coûte un cœur.

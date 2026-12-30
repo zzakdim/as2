@@ -50,6 +50,8 @@
   // real app never sets it.
   const automated = () => !!(root.navigator && root.navigator.webdriver);
   // opts: { app: 'pupblast', version, testMode: () => bool, context: () => ({...}), onResume,
+  //         leave: () => ({ screen, level, ... }): where the player is, sent as 'app_leave' whenever the app goes to the
+  //         background, with the seconds since the session began. The last one an install sends is where it stopped,
   //         install: { id, since } to reuse an existing install record (so old installs keep their start day),
   //         endpoint (tests), storage (tests), fetch (tests) }
   function create(opts) {
@@ -72,6 +74,7 @@
     }
     const user = sha256(`${rec.id}:${app}:home`);
     let sessionID = rand();
+    let began = Date.now();
     let queue = [];
     try { queue = JSON.parse(get(QUEUE_KEY) || '[]'); } catch (e) { queue = []; }
     if (!Array.isArray(queue)) queue = [];
@@ -130,9 +133,16 @@
     // The app can sit in the background for days without reloading: coming back after half an hour away
     // starts a new session and calls onResume (e.g. to log app_open). Going to the background sends the queue.
     let hiddenAt = 0;
+    function left() {
+      if (!o.leave) return;
+      let where = {};
+      try { where = o.leave() || {}; } catch (e) { /* the game is still starting up */ }
+      const secs = Math.round((Date.now() - began) / 1000);
+      track('app_leave', { ...where, secs, _value: secs });
+    }
     if (root.document && root.document.addEventListener) root.document.addEventListener('visibilitychange', () => {
-      if (root.document.visibilityState === 'hidden') { hiddenAt = Date.now(); flush(true); return; }
-      if (hiddenAt && Date.now() - hiddenAt > RESUME_MS) { sessionID = rand(); if (o.onResume) o.onResume(); }
+      if (root.document.visibilityState === 'hidden') { hiddenAt = Date.now(); left(); flush(true); return; }
+      if (hiddenAt && Date.now() - hiddenAt > RESUME_MS) { sessionID = rand(); began = Date.now(); if (o.onResume) o.onResume(); }
       hiddenAt = 0;
     });
     if (queue.length) schedule();

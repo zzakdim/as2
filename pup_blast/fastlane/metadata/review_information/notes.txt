@@ -6,7 +6,7 @@
 - World 7, Pup Party: 20 new levels with goals instead of score targets, such as finding lost pups within a move limit. It opens after level 10 of World 6 on the Adventure map.
 - Weekly Challenge: the strip under Adventure and Endless on the home screen. One board a week, the same for everyone.
 - Puppy Love event, February 7 to 21: every line cleared earns a heart towards free rewards. Winter Pups, December 30 to January 18, works the same way and is already in the live version. Nothing in an event is sold.
-- Age screen: once, after the tutorial and before any ad loads, the app asks "What year were you born?". Under 13, there is no tracking prompt and ads are requested as child-directed and under the age of consent. Only the under-13 yes/no is stored, on the device.
+- Age screen: once, before any ad loads, the app asks "What year were you born?". Under 13, there is no tracking prompt and ads are requested as child-directed and under the age of consent. Only the under-13 yes/no is stored, on the device. To see it: finish (or leave) two games and go back to the home screen or the level map. It also appears if you tap an ad button sooner.
 Game Center: the trophy button on the home screen opens the leaderboards.
 Reminders: iOS asks for notification permission only after the player taps "Yes, remind me", offered from the second day. They are local notifications.
 
@@ -21,4 +21,4 @@ Reminders: iOS asks for notification permission only after the player taps "Yes,
 - Bone packs (consumables): tap the bone counter to open the Bone Shop. Starter Pack (com.bonepile.pupblast.starter, once per player: 1,000 bones and one Epic-or-better dig), and 300, 1,000 or 2,000 bones (bones300, bones1000, bones2000). Bones are also earned by playing.
 - Bones pay for digs at the Dig Spot, which give a random pup. The odds are shown on the Dig Spot screen before digging, and in the menu: Common 62%, Rare 27%, Epic 9%, Legendary 2%.
 
-ADS AND TRACKING: The iOS tracking prompt appears after the tutorial and the age screen, not at first launch, and not for players under 13. Ads between games never show in the first 3 games, then at most every second game and at least 90 seconds apart. Rewarded ads are optional ("Keep playing", double bones, one bonus dig a day). All ads are limited to general-audience content.
+ADS AND TRACKING: The iOS tracking prompt appears after the age screen (from the second finished game), not at first launch, and not for players under 13. Ads between games never show in the first 3 games, then at most every second game and at least 90 seconds apart. Rewarded ads are optional ("Keep playing", double bones, one bonus dig a day). All ads are limited to general-audience content.

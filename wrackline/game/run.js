@@ -171,6 +171,8 @@ function make(S) {
   }
   /* A player's very first run is a guided one: it starts with one pick and one power, and the rest arrives a level at a time. */
   const GUIDE = { wall: 2, chest: 3, paths: 3 }, shows = (s, what) => !s.run || !s.run.guide || s.run.level >= GUIDE[what];
+  /* Its first two castles are smaller, so that a first win doesn't take four minutes (tools/newcomer.js). */
+  const FIRST = [0.7, 0.8];
   function create(seed, beach, captain, heat, power, guide) {
     const s = S.create(seed); heat = whole(heat, 0, MUTATIONS.length) ? heat : 0;
     captain = CAPTAINS[captain] ? captain : null; const first = captain === 'shelly' ? 'hermit' : 'nipper', full = captain === 'gus' ? 310 : 620;
@@ -221,7 +223,7 @@ function make(S) {
     if (has(s, 0, 'flood') || has(s, 1, 'flood')) rules.low = rules.first = 12;
     delete s.boss; Object.assign(s, S.create(s.rng, { rules, boss: f.boss, mult1: f.mult }));
     const [p, q] = s.sides; r.mods[1] = f.mods; r.ranks[1] = f.ranks;
-    p.shells = q.shells = Math.max(p.shells, 85); deck(s, p); p.tier = r.tier; p.hp = r.hp; p.max = r.max; q.hand = f.hand.slice(); q.tier = Math.min(3, Math.floor(r.level / 3)); q.hp = q.max = f.hp;
+    p.shells = q.shells = Math.max(p.shells, 85); deck(s, p); p.tier = r.tier; p.hp = r.hp; p.max = r.max; q.hand = f.hand.slice(); q.tier = Math.min(3, Math.floor(r.level / 3)); q.hp = q.max = Math.round(f.hp * (r.guide && FIRST[r.level - 1] || 1));
     if (r.fate) r.fate[1] = 0; r.chest = false; r.guard = r.level < RALLY_FROM ? null : [p.hp - p.max / 3, q.hp - q.max / 3]; r.sent = [0, 0]; r.cannon = [8, 8]; r.gulls = [0, 1].map(() => ({ wait: 9, hover: 0, x: 0, y: 0, to: 0 }));
   }
   /* Five cards show at a time. In a bigger deck, a card that was just sent goes to the back of the line. */

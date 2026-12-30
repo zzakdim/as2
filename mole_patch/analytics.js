@@ -92,14 +92,14 @@
     };
   }
 
-  // opts: { testMode: () => bool, context: () => ({ key: value }), version, build }
+  // opts: { testMode: () => bool, context: () => ({ key: value }), leave: () => ({ key: value }), version, build }
   function create(opts) {
     const o = opts || {};
     const { rec, isNew } = install();
     // The same events also go to our own analytics Worker (home-analytics.js, as2/analytics), reusing this
     // install's ID and start day. Its own session handling, queue and test mode; TelemetryDeck-only signals stay here.
     const home = root.HomeAnalytics ? root.HomeAnalytics.create({
-      app: 'molepatch', version: o.version, testMode: o.testMode, context: o.context, install: { id: rec.id, since: rec.since },
+      app: 'molepatch', version: o.version, testMode: o.testMode, context: o.context, leave: o.leave, install: { id: rec.id, since: rec.since },
     }) : null;
     let sessionID = rand();
     countSession(rec);

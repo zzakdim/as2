@@ -269,6 +269,10 @@ test('the queen tosses the biggest creatures home, but not from behind a Breakwa
   const was = big[0].y, hp = big[0].hp; let near = small.y; for (let i = 0; i < 90 && s.boss.tell > 0; i++) { near = small.y; S.step(s); } assert.ok(big[0].y > was + 30 && big[0].hp < hp); assert.ok(small.y < near + 10);
   const q = fight(); q.boss = { kind: 'octa', wait: 0, tell: 0, last: 0, at: [] }; put(q, 0, 'breakwater', S.LANE.cx, 120); put(q, 0, 'oldclaw', S.LANE.cx, 132); put(q, 0, 'oldclaw', S.LANE.cx, 134); S.step(q); assert.equal(q.boss.at.length, 0);
 });
+test('the first two castles of a guided run are smaller, and only those', () => {
+  const foe = guide => { const s = R.create(77, 'pail', 'pip', 0, 'bucket', guide); return s.sides[1].max / s.run.foe.hp; };
+  assert.ok(Math.abs(foe(true) - 0.7) < 0.01); assert.equal(foe(false), 1);
+});
 test('a guided first run forgives one lost fight, once', () => {
   const s = R.create(4, 'pail', 'pip', 0, 'bucket', true); while (s.run.phase === 'pick') R.choose(s, 0); R.ready(s); const foe = s.run.foe; assert.ok(!R.canRetry(s)); s.sides[0].hp = 0; S.step(s); assert.ok(R.retry(s));
   assert.equal(s.run.phase, 'vs'); assert.equal(s.run.level, 1); assert.equal(s.run.foe, foe); assert.equal(s.sides[0].hp, s.sides[0].max); assert.ok(!s.over); R.ready(s); s.sides[0].hp = 0; S.step(s); assert.ok(!R.canRetry(s) && !R.retry(s));
