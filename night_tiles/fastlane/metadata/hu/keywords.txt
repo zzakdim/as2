@@ -1,0 +1,1 @@
+offline,kövek,kártya,stratégia,logikai,egyjátékos,amulett,tea,roguelite,piac,éjszaka,kombó
