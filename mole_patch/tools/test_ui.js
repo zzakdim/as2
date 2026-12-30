@@ -144,6 +144,7 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     await p.evaluate(KEY => { const d = JSON.parse(localStorage.getItem(KEY)); d.best[2] = 3; localStorage.setItem(KEY, JSON.stringify(d)); }, KEY);
     await p.addInitScript(() => { window.__ads = []; }); await p.reload(); await p.waitForTimeout(500);
     assert.ok(await p.locator("#age").isVisible(), "after level 2"); assert.deepEqual(await calls(), [], "nothing loads until it is answered");
+    assert.equal(await p.evaluate(() => document.activeElement.id), "ageTitle", "the year list stays closed until tapped");
     await p.selectOption("#ageYear", "1990"); await p.click("#ageDone"); await p.waitForTimeout(300);
     assert.equal((await calls())[0], "initialize"); await done(p);
   }]);

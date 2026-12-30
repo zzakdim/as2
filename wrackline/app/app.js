@@ -34,7 +34,7 @@ function age() {
     const y = new Date().getFullYear(), sel = $('ageY'); for (let k = y; k > y - 100; k--) sel.add(new Option(k, k));
     sel.onchange = () => { $('ageGo').disabled = !sel.value; };
     $('ageGo').onclick = () => { const child = +sel.value >= y - 13; set('child', child); $('age').hidden = true; done(child); }; // born 13 years ago can still be 12
-    $('age').hidden = false; sel.focus();
+    $('age').hidden = false; $('ageT').focus(); // not the list: iOS would open it over the question
   });
 }
 
@@ -104,7 +104,7 @@ function furnish() {
     <div id="shop"><p>Ads only show after a match, never during one.</p><button class="btn main" id="buy"><b id="buyT">Remove Ads</b><span id="buyP"></span></button><button class="btn" id="back">Restore purchases</button></div>
     <p id="setN" role="status" hidden></p><button class="btn" id="adChoice" hidden>Ad privacy choices</button>
     <div class="two"><a class="btn" href="${SITE}privacy.html" target="_blank" rel="noopener">Privacy</a><a class="btn" href="${SITE}support.html" target="_blank" rel="noopener">Help</a></div><button class="btn" id="setX">Back</button></div></section>
-  <section id="age" class="veil" hidden><div class="panel"><h2>One quick question</h2><p>What year were you born?</p><select id="ageY" aria-label="Year you were born"><option value="" selected disabled>Year</option></select><button class="btn main" id="ageGo" disabled>Continue</button><p>We ask once, so the ads suit you. The year itself is not kept.</p></div></section>`);
+  <section id="age" class="veil" hidden><div class="panel"><h2 id="ageT" tabindex="-1" style="outline:none">One quick question</h2><p>What year were you born?</p><select id="ageY" aria-label="Year you were born"><option value="" selected disabled>Year</option></select><button class="btn main" id="ageGo" disabled>Continue</button><p>We ask once, so the ads suit you. The year itself is not kept.</p></div></section>`);
   const old = $('title').querySelector('.snd'), b = document.createElement('button'); b.className = 'btn'; b.id = 'toSet'; b.innerHTML = GEAR + 'Settings'; old.replaceWith(b);
   b.onclick = () => { Sound.boot(); Sound.play('tap'); note(''); drawShop(); $('set').hidden = false; $('set').tabIndex = -1; $('set').focus({ preventScroll: true }); };
   $('setX').onclick = () => { Sound.play('tap'); $('set').hidden = true; $('toSet').focus({ preventScroll: true }); }; $('buy').onclick = buy; $('back').onclick = restoreBuy; $('adChoice').onclick = () => quiet(P.AdMob.showPrivacyOptionsForm());
