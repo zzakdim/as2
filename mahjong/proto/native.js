@@ -19,7 +19,7 @@
     testing: true,
     interstitial: { unit: 'ca-app-pub-3940256099942544/4411468910' },
   };
-  const RULES = { fromRounds: 12, every: 4, gapMs: 4 * 60000 };
+  const RULES = { fromRounds: 12, every: 4, gapMs: 4 * 60000, askAgeAfter: 8 };
   const PRODUCT = 'com.bonepile.mahjongnight.removeads';
   const FALLBACK_PRICE = '$4.99';
 
@@ -56,12 +56,14 @@
   const Ads = {
     // EEA/UK/Swiss players must be able to change their ad consent later (Google's privacy options form).
     async privacyRequired() {
-      if (!Ads.available()) return false;
+      if (!Ads.available() || Ads.child == null) return false; // no ads SDK before the age answer
       try { await setupAds(); const r = await P.AdMob.requestConsentInfo(); return r.privacyOptionsRequirementStatus === 'REQUIRED'; } catch (e) { return false; }
     },
     async privacyForm() { try { await setupAds(); await P.AdMob.showPrivacyOptionsForm(); } catch (e) { /* not available */ } },
     available: () => isNative && !!P.AdMob && !!AD_CONFIG.interstitial.unit,
     child: null,
+    // The birth-year question waits until ads are close, so a new player meets the game first.
+    needsAge: (sv) => Ads.available() && sv.child == null && !sv.noAds && (sv.roundsDone || 0) >= RULES.askAgeAfter,
     // Nothing ad-related starts until the age screen has an answer (sv.child: true / false).
     start(sv) { Ads.child = sv.child; if (sv.child == null) return; if (Ads.available() && !sv.noAds && (sv.roundsDone || 0) >= RULES.fromRounds - 2) setupAds().then(preload).catch(() => {}); },
     // count a finished round; returns nothing

@@ -5,6 +5,7 @@
   "description": "Muster: historical tower defense. Web game in game/, native iOS shell in ios/ (XcodeGen).",
   "scripts": {
     "test": "node tests/sim.test.js",
+    "test:first": "node tools/first-session.js",
     "apply": "node scripts/ship/apply-config.mjs",
     "check": "node scripts/ship/apply-config.mjs --check",
     "key": "node scripts/ship/asc-key.mjs",

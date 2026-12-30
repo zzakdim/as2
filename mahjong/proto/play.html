@@ -371,7 +371,7 @@ body:has(#resultBg.show) .toast { bottom: auto; top: calc(12px + var(--st)); }
 .itop .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); }
 .itop .dots i.on { background: var(--gold); }
 .skip { background: rgba(0,0,0,.22); border-radius: 20px; padding: 8px 16px; font-weight: 800; font-size: 15px; }
-.lesson { flex: 1; width: min(720px, 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.lesson { flex: 1; min-height: 0; overflow: hidden auto; width: min(720px, 100%); display: flex; flex-direction: column; align-items: center; justify-content: safe center; text-align: center; gap: 12px; }
 .lesson h2 { font-family: var(--display); font-weight: 600; font-size: 28px; margin: 0; line-height: 1.1; }
 .lesson p { margin: 0; font-size: 17px; line-height: 1.4; max-width: 560px; opacity: .95; }
 .lesson .vis { display: flex; flex-direction: column; gap: 8px; align-items: center; --tw: 40px; }
@@ -383,6 +383,8 @@ body:has(#resultBg.show) .toast { bottom: auto; top: calc(12px + var(--st)); }
 .lesson .pick .tile.sel { transform: translateY(-12px); }
 .lesson .pick .tile.good { box-shadow: 0 0 0 3px #8fe3c7, 0 0 14px #8fe3c7, 0 4px 0 var(--jade); }
 .lesson .pick .tile.bad { animation: shake .35s; }
+/* iPhones with Display Zoom are 320 px tall in landscape: Next must stay on screen */
+@media (max-height: 350px) { #intro { padding-top: 6px; padding-bottom: calc(6px + var(--sb)); } .lesson { gap: 6px; } .lesson h2 { font-size: 22px; } .lesson p { font-size: 15px; line-height: 1.3; } .lesson .vis { --tw: 32px; gap: 4px; } .lesson .vis[style*="34px"] { --tw: 26px !important; } .lesson .grp { padding-bottom: 6px; } .lesson .say { min-height: 20px; font-size: 15px; } .lesson .pick { padding-top: 12px; } }
 @keyframes shake { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
 .lesson .say { min-height: 24px; font-weight: 800; color: var(--gold); font-size: 16px; }
 .seatsmini { display: flex; gap: 14px; }
@@ -644,10 +646,15 @@ const Stats = (() => {
   let h = null;
   try {
     h = window.HomeAnalytics && location.protocol !== 'file:' && window.HomeAnalytics.create({
-      app: 'mahjongnight', version: '1.0',
+      app: 'mahjongnight', version: '1.1',
       testMode: () => !MJNative.isNative || DEV,
       context: () => ({ unlocked: tableNo(Save.get().unlocked), online: !!(Game.transport && Game.transport.online) }),
       onResume: () => track('app_open'),
+      leave: () => {
+        const s = document.querySelector('.screen.show, #intro.show'), v = Game.view, open = $('resultBg').classList.contains('show');
+        return { screen: s ? s.id : 'start', sheet: open ? 1 : 0, lesson: s && s.id === 'intro' ? Intro.i + 1 : undefined,
+          named: Save.get().named ? 1 : 0, table: v && s && s.id === 'table' ? tableNo(v.step) : undefined, rounds: Save.get().roundsDone || 0 };
+      },
     });
   } catch (e) { h = null; }
   const track = (type, params) => { try { if (h) h.track(type, params); } catch (e) { /* never break the game */ } };
@@ -1436,6 +1443,12 @@ function ageSheet(done) {
     $('resultBg').classList.remove('show'); box.className = 'sheet';
     if (done) done();
   });
+}
+
+// Asked between rounds a few rounds before the first ad could play, never on the first launch.
+function askAgeIfDue() {
+  if (!MJNative.Ads.needsAge(Save.get())) return Promise.resolve();
+  return new Promise((r) => ageSheet(() => { MJNative.Ads.start(Save.get()); r(); }));
 }
 
 // First launch: the player picks the name the table calls them (instead of "You").
@@ -2373,7 +2386,7 @@ function showResult(v) {
   box.scrollTop = 0;
   setTimeout(() => { if (box.scrollTop === 0 && box.scrollHeight > box.clientHeight + 8 && $('resultBg').classList.contains('show') && box.querySelector('#winhand, .scores')) box.scrollTo({ top: box.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, Q.has('fast') ? 300 : 1600);
   // An ad, when one is due, plays as the player leaves the result sheet (never during a round).
-  const thenAd = (fn) => async () => { $('resultBg').classList.remove('show'); await MJNative.Ads.between(sv, () => Save.put()); fn(); };
+  const thenAd = (fn) => async () => { $('resultBg').classList.remove('show'); await askAgeIfDue(); await MJNative.Ads.between(sv, () => Save.put()); fn(); };
   const wire = () => {
     wireRemindOffer();
     if ($('resNext')) $('resNext').addEventListener('click', thenAd(() => Game.transport.act({ type: 'next' })));
@@ -2518,8 +2531,8 @@ Stats.track('app_open');
   if (await MJNative.SaveMirror.restore(Save.key)) { Save.d = null; if (Save.get().dev && !DEV) { location.reload(); return; } applyLook(); }
   MJNative.Store.init(() => { const sv = Save.get(); if (!sv.noAds) { sv.noAds = true; Save.put(); Stats.track('remove_ads'); } });
   await new Promise((r) => askName(r)); // a name first, then (once) the age question before ads
-  if (Save.get().child == null && MJNative.Ads.available()) ageSheet(() => MJNative.Ads.start(Save.get()));
-  else MJNative.Ads.start(Save.get());
+  await askAgeIfDue();
+  MJNative.Ads.start(Save.get());
   const L = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Links;
   if (L) {
     const take = () => L.take().then((r) => { const c = inviteCode(r && r.url); if (c) offerJoin(c); }).catch(() => {});

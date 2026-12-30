@@ -86,6 +86,25 @@ const assert = require('assert');
     console.log(`  ✓ level ${n} by clicks: ${ok}`);
     await p.evaluate(() => document.getElementById('winBg').classList.remove('show'));
   }
+  // First session: every step of level 1 keeps its glow, also after a mistake or a change of mind
+  const glow = () => p.evaluate(() => window.__kindred.Game.hintEls.filter((e) => e.isConnected).length);
+  await p.evaluate(() => window.__kindred.Game.start(1)); await p.waitForTimeout(300);
+  assert.ok(await glow(), 'the first card glows');
+  await clickCard('c1'); await p.click('[data-tray="0"]', { force: true });
+  assert.ok(await glow(), 'the next word glows once the tray is open');
+  await clickCard('w0.1'); await p.click('[data-tray="0"]', { force: true });
+  assert.strictEqual((await st()).slips, 1); assert.ok(await glow(), 'the glow is back after a slip');
+  await clickCard('w0.1'); await clickCard('w0.1'); assert.ok(await glow(), 'and after putting a card down');
+  console.log('  ✓ level 1 always shows the next step');
+
+  // Birth-year question: not at launch, only once level 8 is won (ads start after level 10)
+  const age = () => p.evaluate(() => document.getElementById('ageBg').classList.contains('show'));
+  await p.evaluate(() => { window.__kindred.Save.get().unlocked = 1; window.KindredNative.askAge(); });
+  assert.strictEqual(await age(), false, 'a new player meets the game first');
+  await p.evaluate(() => { window.__kindred.Save.get().unlocked = 8; return window.__kindred.Game.start(8); }); assert.strictEqual(await age(), false);
+  await p.evaluate(() => { window.__kindred.Save.get().unlocked = 9; return window.__kindred.Game.start(9); }); assert.strictEqual(await age(), true);
+  await p.evaluate(() => window.KindredNative.pause());
+  console.log('  ✓ birth-year question waits for level 9');
   assert.deepStrictEqual(errs, []);
   console.log('ui tests passed');
   await b.close();

@@ -12,4 +12,4 @@
 
 7. IN-APP PURCHASE: "Remove Ads" ($4.99, non-consumable, Settings > Remove Ads). It turns off the ads between levels and makes hints and extra trays free. Restore purchases is in Settings.
 
-ADS: none in levels 1-10. From level 11, an interstitial can show after the win screen at most every 3 levels and never twice within 3 minutes. Hint and extra tray offer an optional rewarded ad from level 11; in levels 1-10 they are free.
+ADS: none in levels 1-10. The app asks once for a birth year, when level 9 starts, before any ad loads; under 13, ads are requested as child-directed. Only the under-13 yes/no is kept, on the device. From level 11, an interstitial can show after the win screen at most every 3 levels and never twice within 3 minutes. Hint and extra tray offer an optional rewarded ad from level 11; in levels 1-10 they are free.

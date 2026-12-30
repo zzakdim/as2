@@ -248,7 +248,7 @@ function sailRibbon(x, y, label, open) {
 }
 let mapNext = -1;
 function showMap(sheet) {
-  show('s-map'); mode = 'menu';
+  show('s-map'); mode = 'menu'; ageIfDue();
   if (save.pendingChest > 0 && $('m-result').hidden) setTimeout(openPendingChest, 300);
   $('m-stars').textContent = totalStars() + '/' + LEVELS.length * 3;
   const nextRank = Math.min(...Object.keys(COUNCIL).map(k => (save.council[k] || 0) < 3 ? (save.council[k] || 0) + 1 : 99));
@@ -427,7 +427,7 @@ $('b-go').addEventListener('click', () => { S.play('tap'); modal('m-muster', fal
 let bonusGold = 0;
 $('b-gold').addEventListener('click', () => {
   if (bonusGold) return; S.play('tap');
-  rewarded('start_gold').then(ok => { if (!ok) { toast('No reward this time'); return; } bonusGold = 100; $('b-gold').disabled = true; $('b-gold').textContent = '+100 gold ✓'; });
+  rewarded('start_gold').then(ok => { if (ok === 'age') return; if (!ok) { toast('No reward this time'); return; } bonusGold = 100; $('b-gold').disabled = true; $('b-gold').textContent = '+100 gold ✓'; });
 });
 
 // ------------------------------------------------------------ War Council (stars buy lasting upgrades)
@@ -744,21 +744,31 @@ function mergeSave(other) {
   persist(); if (screen === 's-map') showMap();
 }
 root.MusterNative = {
-  pause: () => { if (mode === 'battle' && battle && !battle.result) pause(true); }, resume: () => {}, cloudSave: mergeSave,
+  pause: () => {
+    // Where someone was when they left the app: the last one an install sends is where it stopped.
+    const m = [...document.querySelectorAll('.modal')].find(e => !e.hidden), B = battle;
+    track('app_leave', Object.assign({screen: m ? m.id.slice(2) : mode === 'battle' ? 'battle' : (screen || '').slice(2), secs: Math.round((Date.now() - openedAt) / 1000)},
+      B ? {level: levelIdx + 1, wave: B.wave, towers: B.towers.length} : null, hintStep ? {tutorial: hintStep} : null));
+    if (mode === 'battle' && battle && !battle.result) pause(true);
+  }, resume: () => {}, cloudSave: mergeSave,
   adResult: (id, earned) => { const f = adWait[id]; delete adWait[id]; if (f) f(!!earned); },
   entitlements: owned => { const had = !!save.noads; save.noads = (owned || []).includes('noads'); if (had !== save.noads) persist(); refreshShop(); },
   price: (name, price) => { if (name === 'noads') { noAdsPrice = price; refreshShop(); } },
   privacyOptions: required => { $('b-adprivacy').hidden = !required; },
-  // Neutral age screen, asked once before any ad (the app sends this until it has an answer).
+  // The app calls this at launch until it has an answer. The question waits until the first battle is won, or until
+  // the player asks for an ad, so it never stands between a new player and the first battle. No ad loads before it.
+  askAge: () => { agePending = true; ageIfDue(); },
+  // Neutral age screen, asked once before any ad.
   // No year is suggested and nothing says what an answer changes; only under-13 or not is sent.
-  askAge: () => {
+  showAge: then => {
+    agePending = false;
     const sel = $('age-year');
     if (sel.options.length < 2) for (let y = new Date().getFullYear(), k = y - 100; y >= k; y--) sel.add(new Option(String(y), String(y)));
     sel.onchange = () => { $('age-done').disabled = !sel.value; };
     $('age-done').onclick = () => {
       if (!sel.value) return; S.play('tap');
       native({type: 'age', child: +sel.value >= new Date().getFullYear() - 13}); // could still be 12: counts as under 13
-      modal('m-age', false); track('age_gate');
+      modal('m-age', false); track('age_gate'); if (then) then();
     };
     modal('m-age', true);
   },
@@ -973,16 +983,21 @@ function simulatedAd(kind) { // browser test build: a stand-in ad with a countdo
     $('ad-close').onclick = () => { clearInterval(h); m.hidden = true; res(left <= 0); };
   });
 }
+let agePending = false; // the app still needs the age answer (MusterNative.askAge)
+const openedAt = Date.now();
+function ageIfDue() { if (agePending && totalStars() && mode === 'menu') root.MusterNative.showAge(); }
 function rewarded(placement) {
   track('ad_rewarded', {placement});
   if (noAds()) return Promise.resolve(true);
+  // The answer decides which ads may load, so there is nothing to show until a moment after it.
+  if (agePending) { root.MusterNative.showAge(() => toast('Getting an ad ready. Tap again in a moment.')); return Promise.resolve('age'); }
   if (!bridge) return simulatedAd('rewarded');
   const id = ++adSeq; native({type: 'showRewardedAd', id, placement});
   return new Promise(res => { adWait[id] = res; });
 }
 function interstitial(placement) {
   const n = save.battlesSinceAd || 0; const since = Date.now() - (save.lastAdAt || 0);
-  if (noAds() || n < AD_GAP_BATTLES || since < AD_GAP_MS || levelIdx + 1 < AD_FROM_LEVEL) return Promise.resolve(false);
+  if (agePending || noAds() || n < AD_GAP_BATTLES || since < AD_GAP_MS || levelIdx + 1 < AD_FROM_LEVEL) return Promise.resolve(false);
   save.battlesSinceAd = 0; save.lastAdAt = Date.now(); persist(); track('ad_interstitial', {placement});
   if (!bridge) return simulatedAd('interstitial');
   const id = ++adSeq; native({type: 'showInterstitial', id, placement});
@@ -1108,6 +1123,7 @@ function endBattle(kind) {
       btns.innerHTML = `<button class="big" id="r-bonus">${noAds() ? 'Open bonus chest' : '<span class="adtag">▶ Ad: </span>Bonus chest'}</button><button id="r-skip">Continue</button>`;
       $('r-skip').onclick = finish;
       $('r-bonus').onclick = () => rewarded('bonus_chest').then(ok => {
+        if (ok === 'age') return;
         if (!ok) { toast('No reward this time'); finish(); return; }
         S.play('chest'); const more = rollDraws(2); persist();
         $('r-reward').insertAdjacentHTML('beforeend', showDraws(more)); finish();
@@ -1127,7 +1143,7 @@ function endBattle(kind) {
     const canRevive = !battle.revived;
     const done = () => {
       btns.innerHTML = (canRevive ? `<button class="big" id="r-revive">${noAds() ? '' : '<span class="adtag">▶ Ad: </span>'}Rally! +5 lives</button>` : '') + '<button id="r-map">Map</button><button id="r-retry">Again</button>';
-      if (canRevive) $('r-revive').onclick = () => rewarded('revive').then(ok => { if (!ok) { toast('No reward this time'); return; } reviveBattle(); });
+      if (canRevive) $('r-revive').onclick = () => rewarded('revive').then(ok => { if (ok === 'age') return; if (!ok) { toast('No reward this time'); return; } reviveBattle(); });
       $('r-retry').onclick = () => { const i = levelIdx; standSel = true; musterLevel = i; leaveResult(() => startBattle(i)); };
       $('r-map').onclick = () => leaveResult(showMap);
     };
@@ -1156,6 +1172,7 @@ function endBattle(kind) {
     btns.innerHTML = (canRevive ? `<button class="big" id="r-revive">${noAds() ? '' : '<span class="adtag">▶ Ad: </span>'}Rally! +5 lives</button>` : '') + '<button id="r-map">Map</button><button id="r-retry">Try again</button>' + (offerCasual ? '<button id="r-casual">On Casual</button>' : '');
     if (offerCasual) $('r-casual').onclick = () => { const i = levelIdx; save.diff = 'casual'; persist(); toast('Casual: foes have less health. Change it any time before a battle'); leaveResult(() => startBattle(i)); };
     if (canRevive) $('r-revive').onclick = () => rewarded('revive').then(ok => {
+      if (ok === 'age') return;
       if (!ok) { toast('No reward this time'); return; }
       reviveBattle();
     });
