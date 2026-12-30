@@ -6,7 +6,7 @@ const {Battle} = root.ENGINE;
 const R = root.RENDER, S = root.SOUND;
 const $ = id => document.getElementById(id);
 const app = $('app');
-const VERSION = '0.7.0';
+const VERSION = root.__MUSTER_VERSION__ || '1.0'; // the app passes its own version
 
 // ------------------------------------------------------------ native bridge + save
 const bridge = root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.muster;
@@ -96,7 +96,7 @@ function startDemo() {
   view.setBattle(demo);
 }
 function showTitle() {
-  show('s-title'); $('ver').textContent = 'v' + VERSION + ' test build';
+  show('s-title'); $('ver').textContent = 'v' + VERSION;
   startDemo(); mode = 'demo';
 }
 $('b-play').addEventListener('click', () => { S.unlock(); S.play('tap'); showMap(); });
