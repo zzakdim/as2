@@ -29,5 +29,6 @@ aside,#turn{display:none}
 }
 .fine a.store{text-decoration:underline;padding:9px 2px 7px}
 #app:has(#end:not([hidden])) .veil:not(#end){visibility:hidden}
-/* The smallest phones, with the browser's bars showing: all three picks on one screen */
-@media(max-height:500px){#endArt{display:none}#end .panel{padding:9px}#take .panel{gap:6px;padding:8px}#take h2{font-size:23px}#tkP,#take .pick small.holds,#take .pick small.swims,#take .pick small.swept{display:none}#take .pick{padding:3px 6px}#take .pick b{font-size:20px}#take .pick span{font-size:17px;line-height:1}#take .veil{padding:8px}#tkC{gap:7px}#take{padding:6px 12px;gap:6px}}
+/* Small phones, with the browser's bars showing: all three picks on one screen */
+@media(max-height:500px){#endArt{display:none}#end .panel{padding:9px}}
+@media(max-height:600px){#take .panel{gap:6px;padding:8px}#take h2{font-size:23px}#tkP,#take .pick small.holds,#take .pick small.swims,#take .pick small.swept{display:none}#take .pick{padding:3px 6px}#take .pick b{font-size:20px}#take .pick span{font-size:17px;line-height:1}#take .veil{padding:8px}#tkC{gap:7px}#take{padding:6px 12px;gap:6px}}
