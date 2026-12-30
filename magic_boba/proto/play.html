@@ -2007,9 +2007,11 @@ $('restart').onclick = () => { if (busy) return; A.undo(); load(idx); };
 $('nextBtn').onclick = () => { A.tap(); load(idx < 0 ? Math.min(Save.get().current, unlockedUpTo()) : (idx + 1) % LEVELS.length); };
 // Interstitial ad every INTERSTITIAL_EVERY wins, shown as the player leaves the win card (never
 // mid-level). Remove Ads owners never see one; the browser build has no ads.
-const INTERSTITIAL_EVERY = 3;
+const INTERSTITIAL_EVERY = 3, AGE_AFTER_WINS = 2;
+let agePending = false; // the app still needs the age answer (BobaNative.askAge)
 function afterInterstitial(then) {
   const sv = Save.get();
+  if (agePending && sv.wins >= AGE_AFTER_WINS) return window.BobaNative.showAge(then);
   if (!Native.has || sv.pass || isDev() || sv.sinceAd < INTERSTITIAL_EVERY) return then();
   sv.sinceAd = 0; Save.write();
   busy = true; A.pause(); track('interstitial', { id: level && level.id });
@@ -2082,6 +2084,8 @@ $('vial').onclick = () => {
   track('vial_offer', { id: level.id, size: vialSizes()[vialsUsed] });
   hideCoach();
   if (isDev()) return grantVial(); // bonus vials always cost a rewarded ad (Remove Ads only covers interstitials)
+  // The answer decides which ads may load, so there is nothing to show until a moment after it.
+  if (agePending) return window.BobaNative.showAge(() => toast('Getting an ad ready. Tap again in a moment.', 3000));
   if (Native.has) {
     busy = true; A.pause();
     Native.showRewardedAd('bonus_vial').then(({ ok, reason }) => {
@@ -2276,9 +2280,13 @@ window.BobaNative = {
       screenStack = ['titleScreen']; bookTab = path === 'recipes' ? 'recipes' : 'guests'; showScreen('guestScreen');
     }
   },
-  // Neutral age screen, asked once before any ad (the app sends this until it has an answer).
+  // The app calls this at launch until it has an answer. The question waits until two levels are won (or a vial is
+  // asked for), so it never stands between a new player and the first cup. No ad loads before it is answered.
+  askAge() { if (Save.get().wins >= AGE_AFTER_WINS) this.showAge(); else agePending = true; },
+  // Neutral age screen, asked once before any ad.
   // No year is suggested and no hint is given about what an answer changes; only under-13 or not is sent.
-  askAge() {
+  showAge(then) {
+    agePending = false;
     const sel = $('ageYear');
     if (sel.options.length < 2) for (let y = new Date().getFullYear(), k = y - 100; y >= k; y--) sel.add(new Option(String(y), String(y)));
     sel.onchange = () => { $('ageDone').disabled = !sel.value; };
@@ -2289,6 +2297,7 @@ window.BobaNative = {
       Native.post('age', { child });
       $('age').classList.remove('show');
       track('age_gate', {});
+      if (then) then();
     };
     hideCoach();
     $('age').classList.add('show');
