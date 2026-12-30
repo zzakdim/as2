@@ -84,3 +84,9 @@ Same day, Lin: "the boss condition isnt shown, and does it apply?". The street s
 - **A free box** for paying three times the rent (`GIFT`): about 1 table in 20 for a sharp bot. **The wall** in the cabinet keeps the ten best hands of all runs (`sv.meta.wall`).
 - **Charm cards in the market** say what the last five hands would have paid with that charm and without it (`s.memos`, `Run.withCharm`).
 - **Cases run from easy to hard:** Garden, Harbor, Fortune-teller, Merchant, Short, Old master, by how far bots get. Old master has 6 more cups of tea instead of 4. A case that was open stays open.
+
+2026-12-30, Claude played it as somebody who has never seen mahjong (Lin: "figure out whatsnext, test, build, think, ponder! go!"):
+
+- **The last screen** lists the last table hand by hand (`n.log`), what the landlord's rule took (`free`: the same hand without the rule), how much was missing, and one tip that fits (`lesson`). A run that ended with 66 coins unspent used to be told to "pick charms that want the same thing". Every landlord has a `tip`, also on their card at the table. `Run.weakest` finds the charm that did the least for the last five hands.
+- **Pass one charm on.** When a run ends, one charm can go to the next run (`meta.heir`, `Run.passCost`: market price plus 2, out of the first coins). Free, or for the starting coins only, bots won 19% instead of 15% and the median went from 8 tables to 13. At this price 160 pairs of runs came out the same with and without: 14% wins, median 8. Not in Tonight's table, where everybody starts the same.
+- Charms the player has never owned say what they do right in the market. The first lesson shows all three dragons and says that fan multiplies. A grab lights up loose tiles before tiles that already sit in a set.
