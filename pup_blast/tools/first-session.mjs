@@ -43,8 +43,9 @@ const jobs = {
     await p.evaluate(() => document.querySelector('#btn-pull-free').click()); await p.waitForTimeout(400);
     assert.equal(await p.textContent('#toast'), 'Getting a video ready…'); assert.ok(await p.locator('#ad-wait').isVisible());
     assert.equal(await p.evaluate(() => document.elementFromPoint(195, 420).id), 'ad-wait'); assert.equal(await p.evaluate(() => window.__q.shows), 0);
+    await p.waitForTimeout(3500); assert.ok(await p.locator('#toast').isVisible(), 'the message stays while the video loads');
     await p.evaluate(() => window.__q.loads[0]()); await p.waitForTimeout(300);
-    assert.equal(await p.evaluate(() => window.__q.shows), 1); assert.ok(await p.locator('#ad-wait').isHidden()); await close(p);
+    assert.equal(await p.evaluate(() => window.__q.shows), 1); assert.ok(await p.locator('#ad-wait').isHidden()); assert.notEqual(await p.evaluate(() => { const t = document.querySelector('#toast'); return t.hidden ? '' : t.textContent; }), 'Getting a video ready…'); await close(p);
   },
   'the finger on the gap places the piece, on every phone size': async () => {
     for (const d of ['iPhone SE', 'iPhone 14', 'iPhone 14 Pro Max']) for (const dy of [0, 30, 60]) {
