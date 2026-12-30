@@ -264,3 +264,8 @@ Gelöste Gärten ({k}): {n}
 Bestzeit: {t}
 Nächster Garten
 Wächst…
+Dieses Beet hat nur ein Feld, also steckt der Maulwurf dort. Tippe doppelt darauf!
+Gefunden! Maulwürfe teilen sich nie eine Reihe, Spalte oder ein Beet und berühren sich nie, darum bekamen diese Felder ein X. Tippe jetzt doppelt auf dieses Beet mit einem Feld.
+Du bist dran! Doppelt tippen gräbt. Einmal tippen markiert ein Feld mit X als leer.
+Leeres Loch! Nach diesem Level kostet das ein Herz.
+Da sitzt ein Maulwurf! Nach diesem Level kostet das ein Herz.

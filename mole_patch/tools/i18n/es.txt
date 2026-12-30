@@ -264,3 +264,8 @@ Jardines {k} resueltos: {n}
 Mejor tiempo: {t}
 Siguiente jardín
 Creciendo…
+Este bancal tiene una sola casilla, así que su topo se esconde ahí. ¡Tócala dos veces!
+¡Uno! Los topos nunca comparten fila, columna ni bancal, y nunca se tocan, así que esas casillas llevan una X. Ahora toca dos veces este bancal de una casilla.
+¡Te toca! Toca dos veces una casilla para cavar. Toca una vez para marcarla vacía con una X.
+¡Hoyo vacío! Después de este nivel, eso cuesta un corazón.
+¡Ahí hay un topo! Después de este nivel, eso cuesta un corazón.

@@ -264,3 +264,8 @@ Jardins {k} resolvidos: {n}
 Melhor tempo: {t}
 Próximo jardim
 Crescendo…
+Este canteiro só tem uma casa, então a toupeira está ali. Toque duas vezes!
+Achou uma! Toupeiras nunca dividem linha, coluna ou canteiro, e nunca se encostam, então essas casas ganharam um X. Agora toque duas vezes neste canteiro de uma casa.
+Sua vez! Toque duas vezes numa casa para cavar. Toque uma vez para marcar como vazia com um X.
+Buraco vazio! Depois deste nível, isso custa um coração.
+Tem uma toupeira aí! Depois deste nível, isso custa um coração.
