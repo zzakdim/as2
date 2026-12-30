@@ -77,10 +77,9 @@ test('a decorator walks past fighters and starts with a shooter, hard', () => {
   const s = S.create(1), d = S.add(s, 0, 'decor', 90, 190), wall = S.add(s, 1, 'limpet', 90, 170), gun = S.add(s, 1, 'fiddler', 90, 100); s.tide.left = 999; gun.hp = gun.max = 9999; wall.hp = 9999;
   assert.ok(S.hidden(d)); let saw = 0; for (let i = 0; i < 30 * 12 && !d.seen; i++) { gun.y = 100; S.step(s); if (d.y < 165 && d.hp === d.max) saw = 1; } assert.ok(saw && d.seen); assert.equal(9999 - gun.hp, S.UNITS.decor.dmg * 3);
 });
-test('there are two beaches, and stars are earned separately', () => {
+test('there are two beaches, and a first pick shows every creature sooner or later', () => {
   assert.deepEqual(S.BEACHES.map(b => b.id), ['pail', 'gull']); assert.equal(S.beachOf('gone').id, 'pail'); assert.ok(!S.twistsFor('gull').some(t => ['gull', 'loot'].includes(t.id)));
-  const s = S.create(1); for (let i = 0; i < 40; i++) assert.equal(new Set(S.options(S.create(i), 0)).size, 3); assert.equal(new Set(Array.from({ length: 40 }, (_, i) => S.options(S.create(i), 0)).flat()).size, 5);
-  s.over = { winner: 0 }; s.t = 9999; assert.equal(S.starsFor(s, 190), 3); s.sides[0].hp = 10; s.t = 10; assert.equal(S.starsFor(s, 190), 5); s.over.winner = 1; assert.equal(S.starsFor(s, 190), 0);
+  for (let i = 0; i < 40; i++) assert.equal(new Set(S.options(S.create(i), 0)).size, 3); assert.equal(new Set(Array.from({ length: 40 }, (_, i) => S.options(S.create(i), 0)).flat()).size, 5);
 });
 test('bosses warn first, then act on the player only', () => {
   for (const kind of ['mudge', 'brack', 'gale']) {
@@ -92,10 +91,6 @@ test('bosses warn first, then act on the player only', () => {
 test('a breakwater stops the gust', () => {
   const push = wall => { const s = S.create(1, { boss: 'gale' }), u = S.add(s, 0, 'squirt', 90, 170); if (wall) S.add(s, 0, 'breakwater', 90, 160); s.boss.last = 1; const y = u.y; run(s, 0.5); return u.y - y; };
   assert.ok(push(false) > 5); assert.ok(push(true) < 0);
-});
-test('the Daily Tide depends on the date alone', () => {
-  assert.deepEqual(S.daily('2026-12-22'), S.daily('2026-12-22')); assert.equal(JSON.stringify(S.dailyMatch('2027-01-05').s), JSON.stringify(S.dailyMatch('2027-01-05').s));
-  const days = Array.from({ length: 60 }, (_, i) => S.daily('2027-01-' + i)); assert.ok(new Set(days.map(d => d.twists.join())).size > 25); for (const d of days) assert.notEqual(d.twists[0], d.twists[1]);
 });
 test('the bucket soaks a crowd where it lands, pushes small ones back, and needs a rest', () => {
   for (const side of [0, 1]) { const s = S.create(3), h = S.home(1 - side); s.tide.left = 99; s.sides[side].bucket = 0; const a = S.add(s, 1 - side, 'nipper', 80, 140), b = S.add(s, 1 - side, 'limpet', 96, 140), far = S.add(s, 1 - side, 'limpet', 90, 140 + h * 60), mine = S.add(s, side, 'limpet', 40, 140 - h * 60);

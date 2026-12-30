@@ -278,3 +278,23 @@ test('a guided first run forgives one lost fight, once', () => {
   assert.equal(s.run.phase, 'vs'); assert.equal(s.run.level, 1); assert.equal(s.run.foe, foe); assert.equal(s.sides[0].hp, s.sides[0].max); assert.ok(!s.over); R.ready(s); s.sides[0].hp = 0; S.step(s); assert.ok(!R.canRetry(s) && !R.retry(s));
   const t = fight(); t.sides[0].hp = 0; S.step(t); assert.ok(!R.canRetry(t));
 });
+/* Plays a day badly or well, picks included, up to castle `n`, and lists everything it was shown. */
+const dayLog = (key, n, how) => { const s = R.daily(key), log = [], see = x => log.push(JSON.stringify(x)); for (;;) {
+  see([s.run.foe.name, s.run.foe.hand, s.run.foe.mods, s.run.foe.hp, s.run.foe.twist]);
+  while (s.run.phase === 'pick') { see(s.run.offer); R.choose(s, how); }
+  if (s.run.phase === 'stall') { see(s.run.stock.map(c => c.id)); R.leave(s); } R.ready(s); for (let i = 0; i < 90 * (how + 1); i++) { if (how) S.think(s, 0, dayLog.me = dayLog.me || S.brain({ think: 0.5, smart: 1, greed: 0 })); S.step(s); }
+  s.sides[1].hp = 0; S.step(s); if (--n < 1 || !R.advance(s)) return { s, log }; } };
+test('the Daily Tide is the same for everyone, whatever happens in the fights', () => {
+  assert.equal(JSON.stringify(R.daily('2027-01-05')), JSON.stringify(R.daily('2027-01-05')));
+  for (let d = 1; d <= 28; d++) { const key = '2027-02-' + String(d).padStart(2, '0'), a = dayLog(key, 4, 0), again = dayLog(key, 4, 0), b = dayLog(key, 4, 2); assert.deepEqual(a.log, again.log);
+    const foes = l => l.filter(x => x.startsWith('["')&& x.includes('{')); assert.deepEqual(foes(a.log), foes(b.log)); assert.deepEqual(a.log.slice(0, 2), b.log.slice(0, 2));
+    // different picks may only change the cards that one of the two cannot take
+    const offers = l => l.filter(x => x.startsWith('{')).map(JSON.parse), x = offers(a.log), y = offers(b.log); assert.equal(x.length, y.length); let same = 0, all = 0; x.forEach((o, i) => { all += o.cards.length; same += o.cards.filter(k => y[i].cards.includes(k)).length; }); assert.ok(same > all * 0.6, `${key} ${same}/${all}`); }
+});
+test('a day is four castles, ends with a boss, and has a deck that works', () => {
+  const caps = new Set(), pows = new Set(), pairs = new Set(); for (let d = 0; d < 200; d++) { const s = R.daily(new Date(Date.UTC(2027, 0, d)).toISOString().slice(0, 10)), r = s.run; caps.add(r.captain); pows.add(r.power); R.fusions(r.mods[0]).forEach(f => pairs.add(f));
+    assert.equal(r.foes.length, 4); assert.deepEqual(r.foes.map(f => !!f.boss), [false, false, false, true]); assert.equal(r.hand.length, 4); assert.equal(new Set(r.hand).size, 4); assert.ok(R.fusions(r.mods[0]).length); assert.equal(R.beaten(s), 0);
+    for (const k of Object.keys(r.mods[0])) assert.ok(R.suits(s, 0, k, r.hand, r.mods[0]), `${r.daily} ${k}`); if (r.captain === 'shelly') assert.ok(!r.hand.includes('nipper') && !r.mods[0].buddy); }
+  assert.equal(caps.size, 5); assert.equal(pows.size, 5); assert.ok(pairs.size > 8);
+  const { s } = dayLog('2027-01-05', 9, 0); assert.ok(R.swept(s)); assert.equal(R.beaten(s), 4); assert.equal(R.advance(s), false); assert.equal(R.crowned(s), false); assert.equal(s.run.rivals.length, 1);
+});

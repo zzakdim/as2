@@ -64,7 +64,7 @@ function watchResults() {
   new MutationObserver(() => {
     if (box.hidden || box.dataset.mid) return; const s = window.Wrackline.s, n = s.run ? 2 : 1; tally.done = (tally.done || 0) + n; tally.since = tally.done >= RULES.from ? (tally.since || 0) + n : 0; set('ads', tally);
     if (sellsAds() && setup === null && get('child', null) !== null && tally.done >= RULES.from - 2) start().then(load, () => {}); else if (setup && sellsAds() && !ready) setup.then(load, () => {});
-    if (!s.run && s.over && !s.over.winner) { const w = get('wins', 0) + 1; set('wins', w); if (RATE_AT.includes(w) && !due() && P.InAppReview) setTimeout(() => quiet(P.InAppReview.requestReview()), 1800); }
+    if ((!s.run || s.run.daily) && s.over && !s.over.winner) { const w = get('wins', 0) + 1; set('wins', w); if (RATE_AT.includes(w) && !due() && P.InAppReview) setTimeout(() => quiet(P.InAppReview.requestReview()), 1800); }
   }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
   box.addEventListener('click', async e => {
     const b = e.target.closest('#ovNext,#again,#home'); if (!b || pass || box.dataset.mid) return; if (busy) { e.stopPropagation(); return; } if (!due()) return;

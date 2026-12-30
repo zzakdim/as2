@@ -564,28 +564,14 @@ function think(s, side, b) {
   else if (no === 'wait' || no === 'full') b.want = null;
 }
 
-/* ---------- the Daily Tide ----------
-   One beach a day, worked out from the date alone, so everyone gets the same one with every creature. */
+/* What a day, a level or a quick match may bring to a beach, for both sides. */
 const TWISTS = [
   { id: 'loot', name: 'Double shells', text: 'The tide leaves twice as many.', rules: { loot: 2 } }, { id: 'nip', name: 'Half-price Nippers', text: 'For both sides.', rules: { half: 'nipper' } }, { id: 'fog', name: 'Fog', text: 'You cannot see far up the beach.', rules: { fog: true } },
   { id: 'fast', name: 'Fast tides', text: 'High water comes far more often.', rules: { low: 13, first: 15, king: 8 } }, { id: 'gull', name: 'Hungry gulls', text: 'They snatch small creatures.', rules: { gull: true } }, { id: 'full', name: 'Full purses', text: 'Everyone starts with 200 shells.', rules: { shells: 200 } },
   { id: 'rip', name: 'Riptide', text: 'The tide drags everyone one way, then the other.', rules: { rip: true } }, { id: 'big', name: 'Big tides', text: 'The water comes much further in.', rules: { reach: [80, 86, 76] } }, { id: 'king', name: 'Early king tide', text: 'It batters both castles sooner than usual.', rules: { king: 3 } }
 ];
-const DAYNAMES = [['Salty', 'Windy', 'Drowsy', 'Golden', 'Crooked', 'Lucky', 'Pebbly', 'Foamy', 'Quiet', 'Rusty', 'Sunken'], ['Cove', 'Spit', 'Strand', 'Shallows', 'Bank', 'Point', 'Sands', 'Inlet', 'Bar']];
-function daily(key) {                                            // key is a date such as 2026-12-22
-  let h = 7; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  const r = { rng: h | 0 }, any = n => Math.floor(rnd(r) * n); any(2);
-  const a = any(TWISTS.length); let b = any(TWISTS.length - 1); if (b >= a) b++;
-  const foe = RIVALS[1 + any(2)], picks = [TWISTS[a], TWISTS[b]];
-  return { key, seed: any(2 ** 30), name: DAYNAMES[0][any(DAYNAMES[0].length)] + ' ' + DAYNAMES[1][any(DAYNAMES[1].length)], foe, twists: picks.map(t => t.name), par: 250,
-    rules: Object.assign({ night: any(4) === 0 }, picks[0].rules, picks[1].rules) };
-}
-const dailyMatch = key => { const d = daily(key); return { s: create(d.seed, { mult1: d.foe.id === 'gale' ? 0.88 : 0.9, rules: d.rules }), foe: d.foe }; };
 
-/* Three separate stars: 1 win, 2 castle at least half standing, 4 inside par. */
-function starsFor(s, par) { if (!s.over || s.over.winner !== 0) return 0; const p = s.sides[0]; return 1 | (p.hp >= p.max / 2 ? 2 : 0) | (s.t <= par ? 4 : 0); }
-
-root.Sim = { hidden, spare, BEACHES, beachOf, twistsFor, BOSS, TWISTS, daily, dailyMatch, starsFor, growCost, inMud, RULES, GULL, cost, options, drift, DT, MID, FRONT, LANE, CAP, UNITS, START, GROW, CASTLE, INCOME, TIDE, SHELTER, RIVALS,
+root.Sim = { hidden, spare, BEACHES, beachOf, twistsFor, BOSS, TWISTS, growCost, inMud, RULES, GULL, cost, options, drift, DT, MID, FRONT, LANE, CAP, UNITS, START, GROW, CASTLE, INCOME, TIDE, SHELTER, RIVALS,
   BUCKET, powerOf, rest, noPower, power, aim, treat, splash, noBucket, create, step, send, grow, canGrow, whyNot, think, brain, flooded, sheltered, isKing, frontY, home, rnd, leader, count, add };
 const run = RunKit.make(root.Sim); root.Sim.run = run;
 if (typeof module !== 'undefined') module.exports = root.Sim;
