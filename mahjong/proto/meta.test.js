@@ -147,4 +147,12 @@ t('New Year event: UTC window like the App Store card, countdown by the player\'
   assert.deepEqual(ask('America/New_York', '2027-02-06T03:00:00Z'), [true, 1]); // 10 PM New Year's Eve in New York
   assert.deepEqual(ask('America/New_York', '2027-01-27T00:30:00Z'), [true, 11]);
 });
+
+t('never two "win N rounds" goals on the same day', () => {
+  for (let d = 0; d < 400; d++) for (const unlocked of [2, 3, 5]) {
+    const ids = M.goalsToday({ unlocked }, Date.UTC(2027, 0, 1, 12) + d * 864e5).list.map((g) => g.id);
+    assert.ok(!(ids.includes('win1') && ids.includes('win2')), ids.join());
+    assert.strictEqual(new Set(ids).size, 3);
+  }
+});
 console.log(n + ' meta tests passed');

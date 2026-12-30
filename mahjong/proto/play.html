@@ -130,6 +130,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .hkmain p { margin: 6px 0 14px; font-weight: 700; opacity: .85; font-size: 15px; max-width: 360px; line-height: 1.35; }
 .hkbtns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .hkbtns .big { padding: 13px 44px; font-size: 22px; }
+.big:disabled { opacity: .4; box-shadow: none; transform: none; cursor: default; }
 .hkside { display: flex; flex-direction: column; gap: 9px; }
 .hkcard { display: block; text-align: left; background: rgba(0,0,0,.22); color: var(--cream); border-radius: 16px; padding: 9px 14px; font-size: 14px; }
 .hkcard b { display: block; font-family: var(--display); font-weight: 600; font-size: 17px; }
@@ -298,7 +299,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 .sheetbg { position: fixed; inset: 0; background: rgba(8,24,20,.55); display: none; align-items: center; justify-content: center; z-index: 20; }
 .sheetbg.show { display: flex; }
 .sheet { background: var(--cream); color: var(--ink); border-radius: 22px; padding: 18px 22px 18px; width: min(620px, calc(var(--vw) * 92)); max-height: calc(var(--vh) * 92); overflow-y: auto; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); animation: popin .35s cubic-bezier(.3,1.4,.5,1); }
-.sheetx { position: sticky; top: 0; float: right; z-index: 3; width: 38px; height: 38px; margin: -6px -8px 0 8px; border-radius: 50%; background: rgba(43,36,22,.1); color: var(--ink); font-size: 17px; font-weight: 800; }
+.sheetx { position: relative; float: right; z-index: 3; width: 38px; height: 38px; margin: -6px -8px 0 8px; border-radius: 50%; background: rgba(43,36,22,.1); color: var(--ink); font-size: 17px; font-weight: 800; }
 .sheet h2 { font-family: var(--display); font-weight: 600; font-size: 28px; margin: 0 0 4px; }
 .sheet .sub { margin: 0 0 12px; color: #5a5f6b; font-weight: 700; }
 .winhand { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; --tw: 32px; margin-bottom: 10px; }
@@ -348,7 +349,8 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 #myMelds .meld.flw { --tw: 21px; }
 .yturn { position: absolute; left: -2px; top: -22px; white-space: nowrap; font-size: 11px; font-weight: 800; color: var(--ink); background: var(--gold); border-radius: 999px; padding: 1px 7px; vertical-align: 2px; animation: popin .3s cubic-bezier(.3,1.4,.5,1); }
 body:has(#resultBg.show) .toast { bottom: auto; top: calc(12px + var(--st)); }
-#result .row2 { position: sticky; bottom: -12px; z-index: 2; background: linear-gradient(rgba(255,244,220,0), var(--cream) 35%); padding: 10px 0 6px; margin-bottom: -6px; }
+#result .row2 { position: sticky; bottom: -18px; z-index: 2; background: linear-gradient(rgba(255,244,220,0), var(--cream) 35%); padding: 10px 0 18px; margin-bottom: -18px; box-shadow: 0 18px 0 var(--cream); }
+@media (max-height: 400px) { #result .row2 { bottom: -12px; padding-bottom: 12px; margin-bottom: -12px; } }
 .fhint { margin-top: 5px; font-size: 12.5px; font-weight: 700; opacity: .7; }
 @media (prefers-reduced-motion: reduce) { #home.show .hkcard, #home.show .hkcard .rbar i, .rprog .rbar i, .scores > span, .final .frank, .lrow, .seat4.new .av, .yturn { animation: none; } .sfloat { animation-duration: .01s; } #table.myturn .hand { transform: none; } }
 .winhand .tile.won { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade); }
@@ -390,6 +392,7 @@ body:has(#resultBg.show) .toast { bottom: auto; top: calc(12px + var(--st)); }
 .ibot .big { padding: 12px 34px; font-size: 21px; }
 .ibot .big:disabled { opacity: .35; }
 .howbtn + .howbtn { margin-left: 8px; }
+#homeSet { font-size: 24px; line-height: 1; padding: 6px 13px; }
 #friendsBtn:not([hidden]) + #howBtn { margin-left: 8px !important; }
 .howbtn { margin-left: auto; background: rgba(0,0,0,.22); border-radius: 20px; padding: 9px 16px; font-weight: 800; font-size: 15px; }
 .newcard { padding: 14px 22px; }
@@ -2278,7 +2281,7 @@ function dailySheet() {
 }
 
 function showResult(v) {
-  let gotHands = [], party = null;
+  let gotHands = [], party = null, newLook = null;
   if (v.phase !== 'over') return;
   Emote.afterRound(v);
   const r = v.result;
@@ -2300,7 +2303,7 @@ function showResult(v) {
     if (MJ.STEPS[step].scoring) gotHands = collectHands(sv, r.items);
     party = MJMeta.activeEvent(Date.now(), sv) ? lanterns : confetti;
     const nl = lookUnlockedBy(totalWins(sv) - 1, totalWins(sv));
-    if (nl) toast(`New table look unlocked: ${nl.name}. Try it in the Shop.`);
+    if (nl) newLook = nl;
     if (step < LAST && sv.wins[step] >= WINS_TO_UNLOCK && sv.unlocked <= step) { sv.unlocked = step + 1; Stats.track('table_open', { table: tableNo(step + 1) }); prog = `🔓 Table ${tableNo(step + 1)}, <b>${MJ.STEPS[step + 1].name}</b>, is open!`; opened = step + 1; }
   }
   if (!prog && step < LAST && !(sv.wins[step] >= WINS_TO_UNLOCK)) prog = 'Win a round here to open the next table.';
@@ -2311,7 +2314,6 @@ function showResult(v) {
   const goals = MJMeta.goalsRecord(sv, { won, draw: r.winner === null, dealtIn: !won && r.winner !== null && !r.selfDraw && r.from === v.you, selfDraw: won && r.selfDraw,
     fan: won ? r.fan || 0 : 0, hk: step === LAST, daily: !!Game.daily, step, claimed: (v.melds[v.you] || []).some((m) => m.open) });
   const badges = MJMeta.newBadges(sv);
-  badges.forEach((b, i) => setTimeout(() => toast(`Badge earned: ${b.icon} ${b.name}`), 2200 + i * 2600));
   Save.put();
   const box = $('result');
   box.className = 'sheet';
@@ -2337,6 +2339,8 @@ function showResult(v) {
   if (streakUp && sv.streak >= 2) html += `<div class="prog">🔥 ${sv.streak}-day win streak! Win a round tomorrow to keep it going.</div>`;
   if (prog) html += `<div class="prog">${prog}</div>`;
   if (gotHands.length) html += `<div class="prog">📖 New hand collected: ${handList(gotHands.map((n) => [n]))}</div>`;
+  for (const b of badges) html += `<div class="prog"><span>🏅 Badge earned:</span> ${b.icon} <b>${escapeHTML(b.name)}</b></div>`;
+  if (newLook) html += `<div class="prog"><span>🎨 New table look:</span> <b>${escapeHTML(newLook.name)}</b> <span>Try it in the Shop.</span></div>`;
   Review.end(v);
   const nrev = Review.top().length;
   html += `<button class="revbtn" id="resReview">🔍 Hand review${nrev ? ` · ${nrev} moment${nrev > 1 ? 's' : ''}` : ''}</button>`;
@@ -2366,6 +2370,8 @@ function showResult(v) {
     if (v.flowers[r.winner].length) { const e = document.createElement('div'); e.className = 'grp'; v.flowers[r.winner].forEach((k) => e.appendChild(tileEl(k))); wh.appendChild(e); }    wh.querySelectorAll('.tile').forEach((t, i) => t.style.setProperty('--i', i));
   };
   fillWinHand();
+  box.scrollTop = 0;
+  setTimeout(() => { if (box.scrollTop === 0 && box.scrollHeight > box.clientHeight + 8 && $('resultBg').classList.contains('show') && box.querySelector('#winhand, .scores')) box.scrollTo({ top: box.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, Q.has('fast') ? 300 : 1600);
   // An ad, when one is due, plays as the player leaves the result sheet (never during a round).
   const thenAd = (fn) => async () => { $('resultBg').classList.remove('show'); await MJNative.Ads.between(sv, () => Save.put()); fn(); };
   const wire = () => {

@@ -684,4 +684,7 @@ MJI18N.add('id', {
   "Play the Daily Deal": "Mainkan Daily Deal",
   "Win a Hong Kong round with 2 fan or more": "Menangkan ronde Hong Kong dengan 2 fan atau lebih",
   "New Year special: double points, and two red envelopes for a win.": "Spesial Tahun Baru: poin ganda, dan dua angpau kalau menang.",
+  "🏅 Badge earned:": "🏅 Lencana didapat:",
+  "🎨 New table look:": "🎨 Tampilan meja baru:",
+  "Try it in the Shop.": "Coba di Toko.",
 });

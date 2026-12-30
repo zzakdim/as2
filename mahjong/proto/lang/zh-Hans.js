@@ -696,4 +696,7 @@ MJI18N.add('zh-Hans', {
   "Play the Daily Deal": "玩每日一局",
   "Win a Hong Kong round with 2 fan or more": "在香港麻将以 2 番或以上赢一局",
   "New Year special: double points, and two red envelopes for a win.": "新年特别局：双倍积分，赢了得两个红包。",
+  "🏅 Badge earned:": "🏅 获得徽章：",
+  "🎨 New table look:": "🎨 新牌桌外观：",
+  "Try it in the Shop.": "去商店试试吧。",
 });
