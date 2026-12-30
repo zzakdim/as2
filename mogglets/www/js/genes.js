@@ -30,7 +30,7 @@
       mw: { name: 'Eye spacing', low: 'close-set', best: 'ideal IPD', high: 'hammerhead' }, fw: { name: 'Eye spacing', low: 'close-set', best: 'ideal IPD', high: 'hammerhead' } },
     // Weight: genes set a starting point (0-4), then it drifts in play (up to 6). Cuts bring it down.
     { id: 'weight', key: 'W', n: 2, max: 6, m: ['opt', 1], f: ['opt', 2], mog: 'LEANMOGGED',
-      mw: { name: 'Bodyfat', low: 'skeletal', best: 'shredded', high: 'puffy face' }, fw: { name: 'Bodyfat', low: 'skeletal', best: 'lean', high: 'puffy face' } },
+      mw: { name: 'Physique', low: 'skeletal', best: 'shredded', high: 'puffy face' }, fw: { name: 'Physique', low: 'skeletal', best: 'lean', high: 'puffy face' } },
     { id: 'gonial', key: 'Q', n: 2, max: 4, m: ['opt', 1], f: ['opt', 2], mog: 'ANGLEMOGGED',
       mw: { name: 'Gonial angle', low: 'Lego jaw', best: 'sharp angle', high: 'melted jaw' }, fw: { name: 'Gonial angle', low: 'Lego jaw', best: 'soft angle', high: 'melted jaw' } },
     { id: 'hairline', key: 'N', n: 2, max: 4, m: 'more', f: 'more', mog: 'HAIRLINEMOGGED',
@@ -79,7 +79,8 @@
   const FHAIRS = ['Side part', 'Curtain bangs', 'Wolf cut', 'Flow'];
 
   const words = (c, sex) => (sex === 'f' ? c.fw : c.mw);
-  const catName = (c, sex) => words(c, sex).name;
+  // One name per look for both sexes, so a mixed mog-off reads the same on both sides (the words for each end stay per sex).
+  const catName = (c) => c.mw.name;
   const catWord = (c, sex, which) => words(c, sex)[which];
   const rule = (c, sex) => c[sex];
 
