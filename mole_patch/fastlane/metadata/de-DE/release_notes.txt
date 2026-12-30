@@ -3,3 +3,5 @@ Neu in Mole Patch:
 • Maulwurfhüte: Schaffe alle Level eines Gartens und gewinne seinen Hut, neun zum Sammeln
 • Werbung entfernen: Ein Kauf entfernt die Werbung zwischen Leveln und macht weitere Tipps kostenlos
 • Wöchentlicher Profi-Garten: jede Woche ein großes 10×10-Rätsel, schwerer als jedes Level (ab Level 30)
+• Endlos-Garten: immer neue Gärten in vier Größen, so viele du willst (ab Level 12)
+• Das ganze Spiel gibt es jetzt auf Deutsch, dazu in sieben weiteren neuen Sprachen

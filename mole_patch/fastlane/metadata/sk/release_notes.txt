@@ -3,3 +3,5 @@ Novinky v Mole Patch:
 • Krtkove klobúky: dokonči všetky úrovne v záhrade a získaj jej klobúk, spolu deväť
 • Bez reklám: jedna platba vypne reklamy medzi úrovňami a ďalšie rady budú zadarmo
 • Týždenná ťažká záhrada: každý týždeň veľký hlavolam 10×10, ťažší než ktorákoľvek úroveň (otvorí sa po úrovni 30)
+• Nekonečná záhrada: nové záhrady v štyroch veľkostiach, koľko len chceš (otvorí sa po úrovni 12)
+• 8 ďalších jazykov v hre: španielčina, portugalčina, francúzština, nemčina, taliančina, japončina, kórejčina a zjednodušená čínština

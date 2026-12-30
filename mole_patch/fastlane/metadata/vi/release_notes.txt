@@ -3,3 +3,5 @@ Có gì mới trong Mole Patch:
 • Mũ chuột chũi: qua hết các màn trong một khu vườn để nhận mũ của vườn đó, có chín chiếc
 • Gỡ quảng cáo: mua một lần là hết quảng cáo giữa các màn, gợi ý thêm cũng miễn phí
 • Khu vườn khó hằng tuần: mỗi tuần một câu đố 10×10 lớn, khó hơn mọi màn (mở sau màn 30)
+• Khu vườn bất tận: vườn mới với bốn kích cỡ, chơi bao nhiêu tùy thích (mở sau màn 12)
+• Thêm 8 ngôn ngữ trong game: Tây Ban Nha, Bồ Đào Nha, Pháp, Đức, Ý, Nhật, Hàn và Trung giản thể

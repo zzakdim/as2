@@ -1,5 +1,7 @@
 Nytt i Mole Patch:
 
-• Føflekkhatter: klar alle nivåene i en hage og vinn hatten dens, ni å samle
+• Muldvarphatter: klar alle nivåene i en hage og vinn hatten dens, ni å samle
 • Fjern reklame: ett kjøp fjerner reklame mellom nivåer og gjør ekstra hint gratis
 • Ukens vanskelige hage: ett stort 10×10-puslespill hver uke, vanskeligere enn noe nivå (åpner etter nivå 30)
+• Endeløs hage: nye hager i fire størrelser, så mange du vil (åpner etter nivå 12)
+• 8 nye språk i spillet: spansk, portugisisk, fransk, tysk, italiensk, japansk, koreansk og forenklet kinesisk

@@ -3,3 +3,5 @@ Mole Patch'te yenilikler:
 • Köstebek şapkaları: bir bahçedeki tüm bölümleri bitir ve şapkasını kazan, toplanacak dokuz şapka
 • Reklamları kaldır: tek bir ödemeyle bölümler arası reklamlar kalkar, ekstra ipuçları ücretsiz olur
 • Haftalık zor bahçe: her hafta tüm bölümlerden zor, büyük bir 10×10 bulmaca (30. bölümden sonra açılır)
+• Sonsuz bahçe: dört boyutta yepyeni bahçeler, istediğin kadar (12. bölümden sonra açılır)
+• Oyunda 8 dil daha: İspanyolca, Portekizce, Fransızca, Almanca, İtalyanca, Japonca, Korece ve Basitleştirilmiş Çince

@@ -3,3 +3,5 @@ Novo u igri Mole Patch:
 • Krtičini šeširi: riješi sve razine u vrtu i osvoji njegov šešir, devet za skupljanje
 • Bez oglasa: jedna kupnja uklanja oglase između razina, a dodatni savjeti postaju besplatni
 • Tjedni teški vrt: svaki tjedan velika zagonetka 10×10, teža od bilo koje razine (otvara se nakon razine 30)
+• Beskrajni vrt: novi vrtovi u četiri veličine, koliko god želiš (otvara se nakon razine 12)
+• Još 8 jezika u igri: španjolski, portugalski, francuski, njemački, talijanski, japanski, korejski i pojednostavljeni kineski
