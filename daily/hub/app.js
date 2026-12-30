@@ -39,12 +39,11 @@
         const t = r.won ? `Won with ${r.fan} fan` : r.draw ? 'Out of tiles, nobody won' : `${r.by || 'A bot'} won this one`; return { done: true, text: t, share: r.won ? `won with ${r.fan} fan 🎉` : r.draw ? 'nobody won' : 'a bot got there first' }; },
       art: () => `<div class="tiles">${[0, 31, 13].map((k) => `<span>${window.MJTiles.svg(k)}</span>`).join('')}</div>` },
     { id: 'wrackline', name: 'Age of Crab', icon: '🌊',
-      about(key) { const d = window.Sim.daily(key); return `${d.name}, held by ${d.foe.name}. ${d.twists[0]} and ${d.twists[1].toLowerCase()}.`; },
-      how: ['Spend shells on sea creatures. They march up the beach and knock down the other sandcastle.', 'The tide sweeps small creatures home and leaves shells behind.', 'Win, keep half your castle, and be quick: one star for each.'],
-      result(key) { const r = (store.get('wrackline.days') || {})[key]; if (!r) return null; if (!r.m) return { done: false, text: r.n === 1 ? 'Lost one try' : `Lost ${r.n} tries`, share: '' };
-        const s = [1, 2, 4].map((b) => (r.m & b ? '★' : '☆')).join(''); return { done: true, text: `${s} in ${clock(r.t)}`, share: `${s} ${clock(r.t)}` }; },
-      art(key) { const A = window.Art, F = { mudge: 'limpet', brack: 'oldclaw', gale: 'bgale' }, d = window.Sim.daily(key), box = el('div'), foe = A.sprite(F[d.foe.id], 1, 0, true);
-        box.append(pic(foe, Math.min(3, 104 / foe.width), 'right:34px;top:20px'), pic(A.sprite('nipper', 0, 0), 2.5, 'right:120px;bottom:22px'), pic(A.sprite('nipper', 0, 0), 2.5, 'right:62px;bottom:12px')); return box; } },
+      about(key) { const r = window.Sim.run.daily(key).run, c = window.Run.CAPTAINS[r.captain], w = window.Sim.TWISTS.find((k) => k.id === r.twist); return `${r.name}: four castles with ${c.name}. ${w.name}.`; },
+      how: ['Spend shells on sea creatures. They march up the beach and knock down the other sandcastle.', 'The tide sweeps small creatures home and leaves shells behind.', 'Four castles in a row, with a pick after each. Everyone gets the same deck and the same offers, and one try counts.'],
+      result(key) { const r = (store.get('wrackline.days') || {})[key]; if (!r || r.c === undefined) return null; const all = r.c === 4; return { done: true, text: all ? `All four castles, ${clock(r.t)}` : `${r.c} of 4 castles`, share: `${'🦀'.repeat(r.c)}${'🌊'.repeat(4 - r.c)} ${clock(r.t)}` }; },
+      art(key) { const A = window.Art, r = window.Sim.run.daily(key).run, box = el('div'), foe = A.sprite(r.foes[3].face, 1, 0, true);
+        box.append(pic(foe, Math.min(3, 104 / foe.width), 'right:34px;top:20px'), pic(A.sprite(r.hand[1], 0, 0), 2, 'right:120px;bottom:22px'), pic(A.sprite(r.hand[0], 0, 0), 2.5, 'right:62px;bottom:12px')); return box; } },
   ];
   const byId = (id) => GAMES.find((g) => g.id === id);
 

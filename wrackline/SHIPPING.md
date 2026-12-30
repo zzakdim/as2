@@ -2,7 +2,10 @@
 
 The game is the web app in `game/`, wrapped for iPhone with Capacitor (`ios/`). It ships with the same kit as our other
 games (`../shipping-kit/README.md`). 1.0 (build 4) was approved on 2026-12-27.
-`main` is now 1.1, not uploaded yet.
+`main` is now 1.2: the Daily Tide is a run of four castles. **1.1 is still waiting to be submitted. Any new 1.1 build must come from fb463b4, not from `main`.**
+
+Before 1.2 goes to the App Store (after 1.1 is out): the description, promotional text and screenshot 7 still call the Daily Tide "one match",
+in all 50 languages; write What's New; run `node tools/days.js` if creatures, charms or opponents changed.
 
 ## Ready in the repo
 
