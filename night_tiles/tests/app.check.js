@@ -79,6 +79,6 @@ test('the title buttons keep their words off the edges', async () => {
 test('market prices stay off the names: at the foot of a charm or a box, at the top of a stick', async () => {
   const p = await open(); await p.evaluate(() => { const nt = window.__nt; nt.sv.meta.guide = true; nt.sv.meta.know = 99; nt.sv.cur = 'run'; nt.set(Run.create(9, { box: 'garden' })); }); await tap(p, '[data-do=enter]'); await p.evaluate(() => { window.__nt.s.n.rent = 1; window.__nt.render(); }); await tap(p, '[data-do=pay]'); await tap(p, '[data-do=market]');
   await p.evaluate(() => { const m = window.__nt.s.market; m.stick = { id: 'pond', cost: 5 }; if (!m.tins.length) m.tins = [{ kind: 'charm', cost: 4 }]; window.__nt.render(); });
-  const at = await p.evaluate(() => [...document.querySelectorAll('.item')].map(e => { const a = e.getBoundingClientRect(), b = e.querySelector('.price').getBoundingClientRect(); return [e.dataset.do || 'charm', ((b.top + b.bottom) / 2 - a.top) / a.height]; }));
+  const at = await p.evaluate(() => [...document.querySelectorAll('.item')].map(e => { const a = (e.querySelector('.charm') || e).getBoundingClientRect(), b = e.querySelector('.price').getBoundingClientRect(); return [e.dataset.do || 'charm', ((b.top + b.bottom) / 2 - a.top) / a.height]; }));
   assert.deepEqual([...new Set(at.map(x => x[0]))].sort(), ['buystick', 'buytin', 'charm']); for (const [n, y] of at) assert.ok(n === 'buystick' ? y < 0.3 : y > 0.75, `${n} ${y}`); await done(p);
 });

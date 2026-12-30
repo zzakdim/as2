@@ -36,12 +36,15 @@ before the first ad. Until the store knows Remove Ads, its button shows no price
 
 Decided: the name (December 24, 2026), and free with light ads and a $4.99 Remove Ads (December 28, 2026).
 
-1. **The trademark registers.** Nobody has searched them for "Plum on the Roof" yet. Do it before App Review.
-2. **A playtest and a screen recording** on an iPhone.
+1. **A playtest and a screen recording** on an iPhone. Then reword review note 1, which still says "to be recorded".
+2. **App Privacy**, filled in on the website at Lin's next App Store Connect sign-in.
 3. Every line of `../shipping-kit/SUBMISSION_CHECKLIST.md`, then Lin's yes.
 
 ## Also open
 
+- Build 1.0 (2), from daf4238, is on TestFlight and on the 1.0 draft with all the store text. Age rating comes out at 4+. Not submitted.
+- Trademark search on TMview ("contains", 2026-12-29; not each country's own register, not a lawyer's): "plum on the roof" had one
+  hit, an expired 2004 UK mark for roofers (UK00002352873, class 37). "屋上梅花" had only loose hits, none with all four characters.
 - Statistics: app name `plum`, taken by the Worker since 2026-12-29.
 - Privacy and support pages: live since 2026-12-30 at zzakdim.github.io/plumontheroof/.
 - App Privacy: `fastlane/app_privacy_details.json` has Google's answers for AdMob plus our statistics (Product Interaction and Device

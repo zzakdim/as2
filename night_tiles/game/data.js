@@ -96,7 +96,7 @@ const IDLE = {
   brush: ['no Char', 'This hand has no set of Characters yet.'], chime: ['no honor', 'This hand has no set or pair of winds or dragons yet.'], slippers: ['grabbed', 'You grabbed a tile this hand.'], radio: ['no grab', 'No set in this hand was grabbed from a guest.'],
   buns: ['no tea', 'There is no tea left.'], abacus: ['no run', 'This hand has no run yet.'], bowl: ['full', 'This hand is full.'], match: ['used', 'Only the first hand at a table counts.'], thimble: ['no pair', 'This hand has no pair.'], thread: ['no pair', 'This hand has no pair.'],
   cap: ['no 1 or 9', 'No 1 or 9 is in a set or pair.'], jar: ['no 4-6', 'No 4, 5 or 6 is in a set or pair.'], soup: ['no loose', 'There are no loose tiles.'], stamps: ['no stamp', 'You have not paid with a pattern yet.'], gong: ['not yet', 'A guest’s tile has to finish a full hand.'],
-  kite: ['new', 'It grows when you pay with a three or four of a kind.'], magpie: ['new', 'It grows when you grab a tile.'], cage: ['new', 'It grows when you pay without a grab.'], umbrella: ['new', 'It grows when “Ready!” comes in.'], broom: ['mixed', 'It needs two sets or more, all from the same suit.'],
+  kite: ['grows', 'It grows when you pay with a three or four of a kind.'], magpie: ['grows', 'It grows when you grab a tile.'], cage: ['grows', 'It grows when you pay without a grab.'], umbrella: ['grows', 'It grows when “Ready!” comes in.'], broom: ['mixed', 'It needs two sets or more, all from the same suit.'],
   envelope: ['no dragon', 'No dragons are in a set or pair.'], owl: ['not yet', 'Beat a table this round first.'], gostones: ['not 2 suits', 'The sets and pair must use exactly two suits.'],
   stones: ['not yet', 'No run in this hand climbs by twos yet.'], bridge: ['not yet', 'No run in this hand goes around the end yet.'], rug: ['not yet', 'No run in this hand mixes suits yet.'], topsy: ['not yet', 'No 6 is a 9 here, and no 9 is a 6.'], slate: ['not yet', 'No White Dragon stands in for another tile yet.'],
   jade: ['no honor', 'This hand has no set of winds or dragons.'], fish: ['no three', 'This hand has no three or four of a kind yet.'], loom: ['3 runs', 'This hand needs three runs.'], empty: ['tea left', 'There is still tea left.'], bowls: ['no twins', 'This hand has no two runs that are the same.'],
@@ -128,22 +128,22 @@ const POLISH = {
 };
 
 const LANDLORDS = {
-  dots:   { name: 'Landlord Grubb',  text: 'Dots sets pay nothing.' },
-  bamboo: { name: 'Madam Thorne',    text: 'Bamboo sets pay nothing.' },
-  chars:  { name: 'Inspector Quill', text: 'Characters sets pay nothing.' },
-  hush:   { name: 'Mister Hush',     text: 'Only one grab from the guests in each hand.' },
-  dry:    { name: 'The Plumber',     text: '3 fewer cups of tea.' },
-  short:  { name: 'Tight Cuffs',     text: 'Swap only one tile at a time.' },
-  toll:   { name: 'Penny Pike',      text: 'Every swap costs a coin, or a second tea.' },
-  full:   { name: 'Judge Marrow',    text: 'Only full hands pay.' },
-  nap:    { name: 'Doctor Doze',     text: 'One charm sleeps through each hand.' },
-  ash:    { name: 'Widow Ash',       text: 'Winds and dragons pay nothing.' },
-  ruler:  { name: 'Captain Ruler',   text: 'Runs pay half.' },
-  echo:   { name: 'Miss Echo',       text: 'Each pattern pays only once at this table.' },
-  soot:   { name: 'Baron Soot',      text: 'Glazes and chop marks do nothing.' },
-  creep:  { name: 'Baroness Creep',  text: 'The rent grows 5% with every swap.' },
-  frost:  { name: 'Colonel Frost',   text: 'Half your tiles hide. Each swap shows two.' },
-  movers: { name: 'The Movers',      text: 'Every hand, one more charm is carried out.' }
+  dots:   { name: 'Landlord Grubb',  text: 'Dots sets pay nothing.', tip: 'Swap Dots away first, and build from everything else.' },
+  bamboo: { name: 'Madam Thorne',    text: 'Bamboo sets pay nothing.', tip: 'Swap Bamboo away first, and build from everything else.' },
+  chars:  { name: 'Inspector Quill', text: 'Characters sets pay nothing.', tip: 'Swap Characters away first, and build from everything else.' },
+  hush:   { name: 'Mister Hush',     text: 'Only one grab from the guests in each hand.', tip: 'Save the one grab for the tile that finishes your hand.' },
+  dry:    { name: 'The Plumber',     text: '3 fewer cups of tea.', tip: 'Grabs cost no tea, so take more of them, and swap several tiles at once.' },
+  short:  { name: 'Tight Cuffs',     text: 'Swap only one tile at a time.', tip: 'Keep pairs and neighbours like 4 and 5, and let the guests bring the rest.' },
+  toll:   { name: 'Penny Pike',      text: 'Every swap costs a coin, or a second tea.', tip: 'Bring coins to this table, and swap several tiles at once.' },
+  full:   { name: 'Judge Marrow',    text: 'Only full hands pay.', tip: 'Never pay early here. Use all your tea to finish four sets and a pair.' },
+  nap:    { name: 'Doctor Doze',     text: 'One charm sleeps through each hand.', tip: 'Spread your fan over several charms, so one asleep doesn’t matter much.' },
+  ash:    { name: 'Widow Ash',       text: 'Winds and dragons pay nothing.', tip: 'Swap winds and dragons away first, even pairs of them.' },
+  ruler:  { name: 'Captain Ruler',   text: 'Runs pay half.', tip: 'Go for threes and fours of a kind instead of runs.' },
+  echo:   { name: 'Miss Echo',       text: 'Each pattern pays only once at this table.', tip: 'Aim for a different kind of full hand each time.' },
+  soot:   { name: 'Baron Soot',      text: 'Glazes and chop marks do nothing.', tip: 'Your charms have to carry this table, so make them strong before it.' },
+  creep:  { name: 'Baroness Creep',  text: 'The rent grows 5% with every swap.', tip: 'Swap several tiles at once, and grab when you can. Grabs don’t raise the rent.' },
+  frost:  { name: 'Colonel Frost',   text: 'Half your tiles hide. Each swap shows two.', tip: 'Swap one or two sure tiles at a time. Each swap turns two more over.' },
+  movers: { name: 'The Movers',      text: 'Every hand, one more charm is carried out.', tip: 'Pay your biggest hand first, while most charms are still here.' }
 };
 const OWNER = { name: 'The Owner', text: 'Two landlords’ rules at once.' };
 

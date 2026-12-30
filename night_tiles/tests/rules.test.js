@@ -216,3 +216,20 @@ test('“Ready!” pays by risk, and offers a narrow wait next to a wide one', (
 test('Burn the Case takes 12 tiles of one suit', () => {
   const s = start({ box: 'garden' }); win(s); Run.toMarket(s); const was = Run.suits(s).slice(), rent = Run.rentFor(s, 3, 0); s.phase = 'open'; s.open = { kind: 'midnight', items: [{ id: 'burn', suit: 0 }], picks: 1, back: 'market', got: [] }; assert.ok(Run.take(s, 0)); assert.deepStrictEqual(Run.suits(s).slice(0, 2), [was[0] - 12, was[1]]); assert.ok(Run.rentFor(s, 3, 0) > rent);
 });
+
+/* ---------- a charm passed on, and why a run ended (2026-12-30) ---------- */
+test('a charm passed on starts the next run, and is paid for with the first coins', () => {
+  const s = Run.create(5, { box: 'garden', heir: 'loom' }); assert.deepStrictEqual(s.charms.map(c => c.id), ['loom']); assert.strictEqual(Run.passCost('loom'), 12); assert.strictEqual(s.coins, 0); assert.strictEqual(s.owed, 8);
+  const p = Run.create(5, { box: 'garden' }); for (const q of [s, p]) { Run.enter(q); win(q); } assert.strictEqual(p.coins - s.coins, 12); assert.strictEqual(s.owed, 0); assert.ok(s.n.bill.some(b => b[0] === 'For Silk Loom' && b[1] === -8)); assert.ok(!p.n.bill.some(b => /^For/.test(b[0])));
+  const m = Run.create(5, { box: 'trade', heir: 'lantern' }); assert.strictEqual(m.coins, 13); assert.strictEqual(m.owed, 0);
+  for (const [box, id, rule] of [['garden', 'brush'], ['garden', 'nothing'], ['harbor', 'pearls'], ['garden', 'lantern', 'heir']]) { const q = Run.create(5, { box, heir: id, rule }), r = Run.create(5, { box, rule }); if (rule) assert.ok(!Run.canInherit(q, id) || q.heir); else { assert.ok(!q.heir && !q.charms.length); assert.strictEqual(q.coins, r.coins); } }
+});
+test('the last table is remembered hand by hand, with what the landlord’s rule took', () => {
+  const s = start({ box: 'garden' }); s.t = 2; s.n.rent = 1e9; s.n.dem = { dots: 1 }; rack(s, FULL); const paid = Run.view(s).total; s.n.dem = {}; const free = Run.view(s).total; s.n.dem = { dots: 1 }; Run.pay(s); assert.ok(free > paid);
+  assert.deepStrictEqual([s.n.log[0].t, s.n.log[0].free, s.n.log[0].full], [paid, free, true]); s.n.dem = { frost: 1 }; s.n.hid = []; Run.pay(s); assert.strictEqual(s.n.log[1].free, undefined); s.n.dem = {}; s.n.hid = [];
+  rack(s, [0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 31, 31, 31]); s.n.cups = 1; const o = Run.calls(s)[0]; s.n.pile = [mk(s, 32)]; s.guests = ['dancer', 'dancer', 'dancer', 'dancer']; assert.ok(Run.callReady(s, o)); let r; do r = Run.readyDraw(s); while (!r.lost && r.landed === null); assert.ok(r.lost && s.n.log[2].miss && s.over);
+});
+test('the charm that did the least is found, and every landlord has a tip', () => {
+  const s = start({ box: 'garden' }); give(s, 'lantern'); give(s, 'lion'); assert.strictEqual(Run.weakest(s), null); s.n.rent = 1e9; rack(s, FULL); Run.pay(s); const w = Run.weakest(s); assert.strictEqual(w.id, 'lion'); assert.strictEqual(Math.round(w.share * 100), 0);
+  for (const k in D.LANDLORDS) assert.ok(D.LANDLORDS[k].tip.length > 20 && D.LANDLORDS[k].tip.length < 85, k);
+});
