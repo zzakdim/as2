@@ -15,6 +15,12 @@
   // The 7-day login calendar: bones that grow each day you show up, and a free dig on day 7. Missing
   // a day doesn't knock you back to day 1; the calendar just carries on where you left it.
   const DAILY_REWARDS = [{ bones: 50 }, { bones: 60 }, { bones: 70 }, { bones: 80 }, { bones: 90 }, { bones: 100 }, { bones: 100, dig: 1 }];
+  // A new player's second day has a free dig too: the first reason to come back is a pup, not just bones.
+  const SECOND_DAY = { bones: 60, dig: 1 };
+  // The 7 rewards of the calendar week a player is in, after `days` calendar days collected.
+  function weekRewards(days) { return days < DAILY_REWARDS.length ? DAILY_REWARDS.map((r, k) => (k === 1 ? SECOND_DAY : r)) : DAILY_REWARDS; }
+  // What the next new day will pay.
+  function nextReward(state) { const n = state.daily.days; return weekRewards(n)[n % DAILY_REWARDS.length]; }
   const STARTING_BONES = 100; // exactly one pull, so the gacha shows up after the first game
 
   function dayKey(now) {
@@ -148,8 +154,8 @@
     // Yesterday's reward never goes to waste: if it wasn't claimed, it's paid out now.
     claimDaily(state);
     const day = (state.daily.days % DAILY_REWARDS.length) + 1;
+    state.daily.unclaimed = Object.assign({ day }, nextReward(state));
     state.daily.days++;
-    state.daily.unclaimed = Object.assign({ day }, DAILY_REWARDS[day - 1]);
     return state.daily.unclaimed.bones;
   }
 
@@ -212,7 +218,7 @@
       && now - r.last >= RATING.GAP_DAYS * 86400000;
   }
 
-  const State = { KEY, comebackGift, COMEBACK_DAYS, grantPack, claimDaily, DAILY_REWARDS, RATING, shouldAskRating, DAILY_FREE_PULLS, WEEKLY_FREE_PULLS, DAILY_LOGIN_BONES, STARTING_BONES, dayKey, weekKey, msToNextWeek, freshState, normalize, rollDaily, rollWeekly, load, save };
+  const State = { KEY, comebackGift, COMEBACK_DAYS, grantPack, claimDaily, DAILY_REWARDS, weekRewards, nextReward, RATING, shouldAskRating, DAILY_FREE_PULLS, WEEKLY_FREE_PULLS, DAILY_LOGIN_BONES, STARTING_BONES, dayKey, weekKey, msToNextWeek, freshState, normalize, rollDaily, rollWeekly, load, save };
 
   root.PB = root.PB || {};
   root.PB.State = State;

@@ -29,6 +29,20 @@ test('reminders: Monday wins a day it shares, and the streak shows once it count
   assert.deepStrictEqual(Reminders.plan(State.freshState(), sun, {}).map((r) => r.id).slice(0, 2), ['weekly', 'back3']);
 });
 
+test('reminders: a new player is told about the free dig on day two, and still on day three', () => {
+  const s = State.freshState();
+  State.rollDaily(s, WED);
+  assert.deepStrictEqual([s.daily.unclaimed.bones, s.daily.unclaimed.dig], [50, undefined]);
+  const p = Reminders.plan(s, WED, { buddy: 'Rex', events: [] });
+  assert.strictEqual(p[0].title, 'Your free dig is ready');
+  assert.match(p.find((r) => r.id === 'back3').body, /free dig/);
+  State.rollDaily(s, WED + 86400000);
+  assert.deepStrictEqual(s.daily.unclaimed, { day: 2, bones: 60, dig: 1 });
+  assert.strictEqual(Reminders.plan(s, WED + 86400000, { events: [] })[0].title, 'Daily treats are ready');
+  for (let d = 2; d <= 8; d++) State.rollDaily(s, WED + d * 86400000);
+  assert.deepStrictEqual(s.daily.unclaimed, { day: 2, bones: 60 }, 'only in the first week');
+});
+
 test('reminders: sent at the usual play hour, kept to daytime', () => {
   assert.strictEqual(Reminders.sendHour(23.6), 20);
   assert.strictEqual(Reminders.sendHour(6), 10);

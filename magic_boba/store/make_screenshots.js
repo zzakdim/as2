@@ -21,7 +21,7 @@ const SHOTS = [
   const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: DPR, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   await page.goto(GAME);
-  await page.evaluate(() => localStorage.setItem('boba.save.v1', JSON.stringify({ v: 1, coins: 340, current: 6, wins: 6,
+  await page.evaluate(() => localStorage.setItem('boba.save.v1', JSON.stringify({ v: 1, tipDay: '2999-01-01', coins: 340, current: 6, wins: 6,
     stars: { '1': 3, '2': 3, '3': 2, '4': 3, '5': 3, '6': 2 }, skin: 'twilight', straw: 'classic',
     owned: { skins: ['twilight', 'cafe'], straws: ['classic', 'rainbow'] }, settings: { haptics: true }, tutorials: { basics: 1, counter: 1, pearls: 1, soda: 1, jars: 1, vial: 1, layered: 1, tall: 1, locked: 1, cracked: 1, fog: 1 } })));
   await page.reload(); await page.waitForTimeout(1500);

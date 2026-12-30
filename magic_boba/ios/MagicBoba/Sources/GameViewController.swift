@@ -22,10 +22,12 @@ import StoreKit
 /// | `showGameCenter` | —                       | Game Center dashboard                          |
 /// | `privacyChoices` | —                       | Google consent form (EEA ad privacy choices)   |
 /// | `openURL`        | `url`                   | opens privacy/support pages in Safari          |
+/// | `remind`         | `id`, `ask`             | notification permission (asks iOS if `ask`) → `remindResult` |
+/// | `reminders`      | `items`                 | replaces the pending local reminders (`Reminders`) |
 /// | `share`          | `text`                  | iOS share sheet with the player's Daily Brew result |
 ///
 /// Native → game calls go through `window.BobaNative` (`adResult`, `pause`, `resume`,
-/// `entitlements`, `purchaseResult`, `price`, `privacyOptions`, `cloudSave`, `pad`, `dailyRank`).
+/// `entitlements`, `purchaseResult`, `price`, `privacyOptions`, `cloudSave`, `pad`, `dailyRank`, `remindResult`).
 final class GameViewController: UIViewController {
     private var webView: WKWebView!
     private let saves = SaveStore()
@@ -203,6 +205,13 @@ final class GameViewController: UIViewController {
             Consent.showPrivacyOptions(from: self)
         case "openURL":
             if let text = body["url"] as? String, let url = URL(string: text), url.scheme == "https" { UIApplication.shared.open(url) }
+        case "remind":
+            let id = (body["id"] as? NSNumber)?.intValue ?? 0
+            Reminders.status(ask: body["ask"] as? Bool ?? false) { [weak self] status in
+                self?.callGame("window.BobaNative.remindResult(\(id), '\(status)')")
+            }
+        case "reminders":
+            Reminders.schedule(body["items"] as? [[String: Any]] ?? [])
         case "share":
             guard let text = body["text"] as? String, !text.isEmpty, presentedViewController == nil else { return }
             let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
