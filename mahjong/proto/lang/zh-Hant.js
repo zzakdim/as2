@@ -696,4 +696,7 @@ MJI18N.add('zh-Hant', {
   "Play the Daily Deal": "玩每日一局",
   "Win a Hong Kong round with 2 fan or more": "在香港麻雀以 2 番或以上贏一局",
   "New Year special: double points, and two red envelopes for a win.": "新年特別局：雙倍積分，贏了得兩個紅包。",
+  "🏅 Badge earned:": "🏅 獲得徽章：",
+  "🎨 New table look:": "🎨 新牌桌外觀：",
+  "Try it in the Shop.": "去商店試試吧。",
 });

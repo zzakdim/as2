@@ -277,12 +277,13 @@
   // A reason to come back tomorrow that works from the very first table (the Daily Deal needs Hong Kong).
   // slot 0 is gentle, slot 1 is a win, slot 2 is a stretch; `from` is the first engine step it fits.
   const GOAL_BONUS = 30;
+  // one win goal a day at most: win1, top and win2 share slot 1
   const GOALS = [
     { id: 'play3', slot: 0, from: 2, need: 3, text: 'Play 3 rounds', hit: () => true },
     { id: 'safe2', slot: 0, from: 3, need: 2, text: 'Finish 2 rounds without throwing a winning tile', hit: (r) => !r.dealtIn },
     { id: 'win1', slot: 1, from: 2, need: 1, text: 'Win a round', hit: (r) => r.won },
     { id: 'top', slot: 1, from: 3, need: 1, text: 'Win at Table {0}', hit: (r, g) => r.won && r.step === g.arg },
-    { id: 'win2', slot: 2, from: 2, need: 2, text: 'Win 2 rounds', hit: (r) => r.won },
+    { id: 'win2', slot: 1, from: 2, need: 2, text: 'Win 2 rounds', hit: (r) => r.won },
     { id: 'self', slot: 2, from: 2, need: 1, text: 'Win by drawing the tile yourself', hit: (r) => r.won && r.selfDraw },
     { id: 'grab', slot: 2, from: 3, need: 1, text: 'Win after grabbing a tile', hit: (r) => r.won && r.claimed },
     { id: 'daily', slot: 2, from: 5, need: 1, text: 'Play the Daily Deal', hit: (r) => r.daily },

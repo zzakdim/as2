@@ -696,4 +696,7 @@ MJI18N.add('ko', {
   "Play the Daily Deal": "데일리 딜 하기",
   "Win a Hong Kong round with 2 fan or more": "홍콩 마작에서 2판 이상으로 이기기",
   "New Year special: double points, and two red envelopes for a win.": "설날 스페셜: 점수 두 배, 이기면 세뱃돈 봉투 2개.",
+  "🏅 Badge earned:": "🏅 배지 획득:",
+  "🎨 New table look:": "🎨 새 테이블 스타일:",
+  "Try it in the Shop.": "상점에서 사용해 보세요.",
 });

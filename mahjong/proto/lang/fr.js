@@ -687,4 +687,7 @@ MJI18N.add('fr', {
   "Play the Daily Deal": "Jouez la donne du jour",
   "Win a Hong Kong round with 2 fan or more": "Gagnez une manche de Hong Kong avec 2 fan ou plus",
   "New Year special: double points, and two red envelopes for a win.": "Spécial Nouvel An : points doublés, et deux enveloppes rouges pour une victoire.",
+  "🏅 Badge earned:": "🏅 Badge obtenu :",
+  "🎨 New table look:": "🎨 Nouveau look de table :",
+  "Try it in the Shop.": "Essaie-le dans la boutique.",
 });
