@@ -1335,6 +1335,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     say(isFirstGame() ? t("Tap a square to mark it empty. Double-tap a square to dig for a mole.") : "");
     render(true);
     if (view === "game") Sfx.play("start");
+    if (!quiet) startAdsWhenDue();
   }
 
   // ---------- rules helpers ----------
@@ -1811,6 +1812,11 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       ask,
     };
   })();
+  // The birth-year question and any consent form wait until level 2 is cleared, so they never stand between a new player
+  // and the first garden. An ad someone asks for sooner still goes through setupAds, which asks first.
+  function startAdsWhenDue() {
+    if (Native.isNative && Native.plugins.AdMob && !progress.noAds && !adsSetup && (typeof progress.ageChild === "boolean" || cleared(2))) startAds();
+  }
   function startAds() { return setupAds().then(() => { preloadAd("hint"); preloadInterstitial(); }).catch(() => {}); }
   function setupAds() { // once per launch: the age screen (first time), start the SDK, then Google's privacy consent form where the law requires it
     return adsSetup ||= (async () => {
@@ -2415,7 +2421,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
   const saved = window.claude?.hot?.data;
   if (saved?.S?.n && saved.S.undo && saved.S.level >= 1) { S = saved.S; showView(saved.view || "game"); render(true); }
   else { newGame(nextLevel(), true); showView("home"); }
-  if (Native.isNative && Native.plugins.AdMob && !progress.noAds) startAds();
+  if (Native.isNative) nativeLoaded.catch(() => { }).then(startAdsWhenDue); // once the saved answer is back
   else if (!Native.isNative && location.search.includes("age")) Age.ask(); // the age screen in a browser, for testing
   Shop.init();
   Hats.apply(); Hats.welcome();
