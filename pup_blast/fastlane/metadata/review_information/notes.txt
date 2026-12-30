@@ -8,6 +8,7 @@
 - Puppy Love event, February 7 to 21: every line cleared earns a heart towards free rewards. Winter Pups, December 30 to January 18, works the same way and is already in the live version. Nothing in an event is sold.
 - Age screen: once, after the tutorial and before any ad loads, the app asks "What year were you born?". Under 13, there is no tracking prompt and ads are requested as child-directed and under the age of consent. Only the under-13 yes/no is stored, on the device.
 Game Center: the trophy button on the home screen opens the leaderboards.
+Reminders: iOS asks for notification permission only after the player taps "Yes, remind me", offered from the second day. They are local notifications.
 
 4. EXTERNAL SERVICES: Google AdMob (ads, with Google's consent form where required), Apple StoreKit and Game Center. Anonymous gameplay statistics go to TelemetryDeck and to our own server on Cloudflare Workers, identified only by a random install ID. No AI services.
 

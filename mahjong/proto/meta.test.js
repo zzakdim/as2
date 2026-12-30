@@ -105,4 +105,33 @@ t('daily reminder: off by default, one a day at the play hour, skips deals alrea
   assert(/streak/.test(M.reminderPlan({ remind: { on: true } }, now, Object.assign({}, D, { streak: 3 }))[0].body));
   const s2 = {}; M.notePlayHour(s2, new Date(2027, 0, 5, 8, 0).getTime()); assert.equal(Math.round(s2.remind.hour), 8); assert.equal(M.remindHour(s2), 10);
 });
+t('today\'s goals: three a day that fit the open tables, a bonus once, a day streak', () => {
+  const day1 = new Date(2027, 0, 5, 12).getTime(), day2 = day1 + M.DAY, day4 = day1 + 3 * M.DAY;
+  const fresh = { unlocked: 2, played: {}, wins: {} };
+  const G = M.goalsToday(fresh, day1);
+  assert.equal(G.list.length, 3);
+  for (const g of G.list) assert(M.GOALS.find((x) => x.id === g.id).from <= 2, g.id);
+  assert.strictEqual(M.goalsToday(fresh, day1), G);
+  // the same day gives the same goals to everyone with the same tables open
+  assert.deepEqual(M.goalsToday({ unlocked: 2 }, day1).list.map((g) => g.id), G.list.map((g) => g.id));
+  // a winning self-drawn round at the first table: play3 moves, win goals finish
+  const win = { won: true, selfDraw: true, step: 2 };
+  let total = 0;
+  for (let i = 0; i < 6; i++) total += M.goalsRecord(fresh, win, day1).bonus;
+  assert.equal(total, M.GOAL_BONUS);
+  assert(fresh.goals.done);
+  assert.equal(M.goalStreak(fresh, day1), 1);
+  for (let i = 0; i < 6; i++) M.goalsRecord(fresh, win, day2);
+  assert.notEqual(fresh.goals.day, G.day);
+  assert.equal(M.goalStreak(fresh, day2), 2);
+  assert.equal(M.goalStreak(fresh, day4), 0);
+  // later tables bring in their own goals, and "Win at Table N" names the top open table
+  const seen = new Set();
+  for (let d = 0; d < 120; d++) { const sv = { unlocked: 5 }; for (const g of M.goalsToday(sv, day1 + d * M.DAY).list) { seen.add(g.id); if (g.id === 'top') assert.equal(M.goalText(g), 'Win at Table 4'); } }
+  for (const id of ['top', 'daily', 'fan2', 'grab', 'safe2']) assert(seen.has(id), id);
+  // a loss never finishes a win goal
+  const sv = { unlocked: 3 }; M.goalsToday(sv, day1);
+  M.goalsRecord(sv, { won: false, dealtIn: true, step: 3 }, day1);
+  for (const g of sv.goals.list) if (/win/i.test(M.goalText(g))) assert.equal(g.n, 0);
+});
 console.log(n + ' meta tests passed');

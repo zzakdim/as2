@@ -106,7 +106,7 @@ test('each captain bends a rule for the whole run', () => {
   assert.equal(R.create(8, 'pail', 'pip').run.rerolls, 4); let s = go('pip'); beat(s); assert.equal(s.run.rerolls, 5);
   s = go('bea'); s.sides[0].bucket = 0; assert.ok(S.splash(s, 0, 90, 140)); assert.ok(S.splash(s, 0, 90, 140)); assert.ok(!S.splash(s, 0, 90, 140)); put(s, 0, 'limpet', 90, 180); s.sides[0].shells = 500; assert.equal(S.whyNot(s, 0, 'breakwater'), 'locked');
   s = go('shelly'); assert.ok(s.units[0].type === 'turtle' && !s.units[0].giant && !s.units[0].side); for (let i = 0; i < 12; i++) { assert.ok(!s.run.hand.includes('nipper')); if (i) settle(s), R.ready(s); beat(s); }
-  s = go('mo'); const plain = go(null); assert.equal(R.income(s, 0) * 2, R.income(plain, 0) + 0); assert.equal(R.lootMult(s, 0), 3); assert.equal(R.lootMult(s, 1), 1);
+  s = go('mo'); const plain = go(null); assert.ok(Math.abs(R.income(s, 0) * 1.5 - R.income(plain, 0)) < 1e-9); assert.equal(R.lootMult(s, 0), 3); assert.equal(R.lootMult(s, 1), 1);
   s = R.create(8, 'pail', 'gus'); assert.equal(s.sides[0].hp, 310); assert.equal(s.run.offer.tier, 3); assert.equal(R.create(8, 'pail', 'nobody').run.captain, null);
 });
 test('bucket charms widen, quicken and chill', () => {

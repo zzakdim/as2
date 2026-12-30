@@ -77,8 +77,8 @@ function forecast(s) {
 function castle(s, side) {
   const p = s.sides[side], k = p.hp / p.max, hurt = k <= 0 ? 4 : k < 0.3 ? 3 : k < 0.6 ? 1 : 0, c = Art.castle(side, p.tier, hurt), jig = p.jig > 0 ? Math.round(Math.sin(clock * 60)) : 0;
   const base = side ? frontY(1) + 2 : frontY(0) + 52;
-  if (k > 0) g.drawImage(Art.wall(side, hurt), X(LANE.cx) - 62 + jig, Y(frontY(side)) - (side ? 14 : 5)); // where attackers stop
   const sink = s.over && s.over.winner !== side ? Math.min(44, Math.round((s.over.age || 0) * 26)) : 0;
+  const low = Math.min(16, sink); if (low < 16) g.drawImage(Art.wall(side, hurt), 0, 0, 124, 16 - low, X(LANE.cx) - 62 + jig, Y(frontY(side)) - (side ? 14 : 5) + low, 124, 16 - low); // where attackers stop
   g.drawImage(c, 0, 0, 112, 62 - sink, X(LANE.cx) - 56 + jig, Y(base) - 60 + sink, 112, 62 - sink);
 }
 

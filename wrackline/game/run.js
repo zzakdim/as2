@@ -67,7 +67,7 @@ const CAPTAINS = {
   pip:    { name: 'Pip',        face: 'nipper',  text: 'Two more swaps to start, and another after every win.' },
   bea:    { name: 'Bea',        face: 'squirt',  text: 'Uses her power twice in a row. Has no Breakwater.' },
   shelly: { name: 'Old Shelly', face: 'turtle',  text: 'A free turtle joins every fight. Nippers stay away.' },
-  mo:     { name: 'Mo',         face: 'hermit',  text: 'Shells picked up pay triple. Shells over time are halved.' },
+  mo:     { name: 'Mo',         face: 'hermit',  text: 'Shells picked up pay triple. Shells over time are cut by a third.' },
   gus:    { name: 'Gus',        face: 'oldclaw', text: 'Starts with a storm charm. The castle has half its health.' }
 };
 /* One power per run, on a button and with its own rest. Opponents always have the bucket. aim: tapping the beach places it.
@@ -346,7 +346,7 @@ function make(S) {
   const tight = (s, i) => has(s, i, 'tight') && (i ? s.sides[1] : s.run).hand.length < 5;
   /* Ranks cost nothing extra to send, except for Nippers: at 20 shells apiece, a crowd of raised ones ran over everything. */
   const NIP = 0.2, costMult = (s, i, type) => (type === 'nipper' ? 1 + NIP * ((s.run.ranks[i].nipper || 1) - 1) : 1) * Math.pow(0.9, has(s, i, 'sale')) * (tight(s, i) ? 0.85 : 1) * (has(s, i, 'giants') ? 1.15 : 1) * (has(s, i, 'pairs') ? 1.8 : 1);
-  const income = (s, i) => (S.INCOME.base + S.INCOME.tier * s.sides[i].tier + has(s, i, 'magnet')) * (has(s, i, 'golden') ? 1.7 : 1) * (led(s, i, 'mo') ? 0.5 : 1) * PACE;
+  const income = (s, i) => (S.INCOME.base + S.INCOME.tier * s.sides[i].tier + has(s, i, 'magnet')) * (has(s, i, 'golden') ? 1.7 : 1) * (led(s, i, 'mo') ? 2 / 3 : 1) * PACE;
   const lootMult = (s, i) => (led(s, i, 'mo') ? 3 : 1), noWall = (s, i) => led(s, i, 'bea'), spare = (s, i) => (led(s, i, 'bea') ? S.rest(s, i) : 0);
   const bucket = (s, i) => ({ dmg: (1 + s.run.level * 0.06) * (1 + has(s, i, 'pail') * 0.35) * (has(s, i, 'ice') ? 1.5 : 1), r: 1 + has(s, i, 'pail') * 0.18, cd: (has(s, i, 'brigade') ? 0.5 : 1) * (i && mutant(s, 'pails') ? 0.5 : 1), chill: has(s, i, 'ice') ? 4 : 0, wake: has(s, i, 'shower') ? 5 : 0, heal: fused(s, i, 'spa'), freeze: fused(s, i, 'flash'), storm: fused(s, i, 'storm') });
   const tideOf = (s, u) => { const t = U[u.type].tide; return s.tide.called && !u.side ? 'swims' : t !== 'swept' ? t : has(s, u.side, 'legs') ? 'swims' : has(s, u.side, 'flood') || (u.side && mutant(s, 'tide')) ? 'holds' : t; };
