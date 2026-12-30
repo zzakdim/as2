@@ -208,3 +208,11 @@ body:has(#veil:not([hidden]))::before{background-image:linear-gradient(rgba(10,2
 #sheet:focus{outline:0}#sheet .body>h2:first-child{position:sticky;top:-4px;z-index:1;background:var(--cream);margin:-4px 0 0;padding-top:4px;padding-bottom:4px}
 #stage:has(.coach) #say{top:26%}
 .rdy{min-height:78px;flex:none}.rdy>.big{font-size:32px;width:74px;text-align:center;flex:none}.rdy .trio{padding:2px 0 7px;align-items:center}.card.rdy .tx b.in{display:inline;font:inherit;font-weight:700}.card.rdy .trio b{font:inherit;margin:0 0 0 4px}
+
+/* the last screen: the table that ended the run, and a charm for the next one */
+.sum2{border-top:2px dashed var(--ink);margin-top:7px;padding-top:6px;gap:2px 14px}.stats .red{color:#a82a18}.heir .h{margin-bottom:6px}.heir .boxes{display:flex;height:96px;align-items:flex-end;padding:0 3px}.heir .charm{margin-right:calc(var(--gap,0)*1px);transition:transform .12s}.heir .charm.picked{transform:translateY(-7px);outline:4px solid var(--must);outline-offset:1px;z-index:2}.heir .charm.other .spr{filter:brightness(.55)}
+.heirline{gap:12px;padding:4px 8px}.heirline .charm{flex:none}.heirline .btn{flex:none;min-width:74px}
+/* the market tells what a charm you never had does */
+.stall.charms{gap:9px;justify-content:space-between}.stall.charms .item{width:117px;display:flex;flex-direction:column;align-items:center}.stall.charms .item small{color:var(--cream);font-size:16.5px;line-height:1.16;text-align:center;padding-top:11px}.stall.charms .price{bottom:-7px}
+.heir .price{top:auto;bottom:-5px}.rule{margin:-2px 0 7px;padding-bottom:6px;border-bottom:2px dashed var(--ink);font-size:18px;line-height:1.15;text-align:center}
+.pan.rule,.pan .rule{color:#a82a18}
