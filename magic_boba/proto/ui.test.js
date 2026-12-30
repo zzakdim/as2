@@ -14,7 +14,9 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
   const step = async (name, fn) => { await fn(); passed++; console.log('  ✓', name); };
 
   // `today` pins the Winter Café calendar (out of season by default, so the other steps don't depend on the date).
-  async function open({ native = false, save = null, today = '2026-11-15' } = {}) {
+  // Unless a step is about them (`fresh`), a seeded save has had today's tips and reminder question already.
+  async function open({ native = false, save = null, today = '2026-11-15', fresh = false } = {}) {
+    if (save && !fresh) save = { tipDay: '2999-01-01', remind: { asked: '2999-01-01' }, ...save };
     const ctx = await browser.newContext({ ...devices['iPhone 13'] });
     await ctx.addInitScript(({ native, save, today }) => {
       window.__BOBA_TODAY__ = today;
@@ -31,6 +33,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       await page.evaluate((sv) => localStorage.setItem('boba.save.v1', JSON.stringify(sv)), save);
       await page.reload();
     }
+    if (!fresh) await page.evaluate(() => { Save.get().remind.asked = '2999-01-01'; });
     await page.waitForTimeout(400);
     return page;
   }
@@ -411,7 +414,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     const ctx = await browser.newContext({ ...devices['iPhone 13'] });
     await ctx.addInitScript(() => { window.__BOBA_BUILD__ = 'release'; window.__native = []; window.webkit = { messageHandlers: { boba: { postMessage: (m) => window.__native.push(m) } } }; });
     const q = await ctx.newPage(); q.errors = []; q.on('pageerror', (e) => q.errors.push(e.message));
-    await q.goto(PAGE); await q.waitForTimeout(400);
+    await q.goto(PAGE); await q.evaluate(() => { Save.get().remind.asked = '2999-01-01'; Save.write(); }); await q.waitForTimeout(400); // the reminder offer has its own step
     await step('release build: developer mode hidden and impossible', async () => {
       await q.evaluate(() => { Save.get().settings.dev = true; });
       await q.goto(PAGE + '#dev'); await q.waitForTimeout(400);
@@ -650,7 +653,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       assert.deepStrictEqual(res, { paid: 45, trophy: true, placed: true });
     });
     await step('recipe book: a save keeps known recipes only, and iCloud merges the books', async () => {
-      await r.evaluate(() => localStorage.setItem('boba.save.v1', JSON.stringify({ v: 1, wins: 1, recipes: { 'classic:T': 3, 'bogus:X': 4, 'pearl:M': -2 }, recipesSeen: 9 })));
+      await r.evaluate(() => localStorage.setItem('boba.save.v1', JSON.stringify({ v: 1, wins: 1, tipDay: '2999-01-01', recipes: { 'classic:T': 3, 'bogus:X': 4, 'pearl:M': -2 }, recipesSeen: 9 })));
       await r.reload(); await r.waitForTimeout(400);
       assert.deepStrictEqual(await r.evaluate(() => [Save.get().recipes, Save.get().recipesSeen]), [{ 'classic:T': 3 }, 1]);
       await r.evaluate(() => Save.merge({ v: 1, wins: 0, recipes: { 'classic:T': 1, 'fizz:B': 2 } }));
@@ -816,6 +819,48 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     assert.deepStrictEqual(L.errors, []);
     await ctx.close();
   }
+  await step('tips wait in the jar the next day, and the app offers a reminder once', async () => {
+    const day = (n) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + n); const z = (v) => String(v).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
+    const base = { v: 1, coins: 21, wins: 1, current: 1, stars: { 1: 3 }, regulars: { Fox: 2, Owl: 1 } };
+    const answer = (t, status) => t.evaluate((st) => { const m = window.__native.filter((x) => x.type === 'remind').pop(); BobaNative.remindResult(m.id, st); return m.ask; }, status);
+    // Day one, with one level won: no tips yet, the offer comes on the title screen, and "Not now" is respected.
+    let t = await open({ native: true, fresh: true, save: { ...base, tipDay: day(0) } });
+    await t.waitForTimeout(700);
+    assert.ok(!(await t.isVisible('#tips')));
+    assert.strictEqual(await answer(t, 'notDetermined'), false, 'the game asks before iOS does');
+    await t.click('#remindNo');
+    await t.evaluate(() => showScreen('titleScreen')); await t.waitForTimeout(900);
+    assert.ok(!(await t.isVisible('#remind')));
+    await t.evaluate(() => BobaNative.pause());
+    assert.deepStrictEqual(await t.evaluate(() => window.__native.filter((x) => x.type === 'reminders').pop().items), []);
+    await t.context().close();
+    // Yes: iOS is asked, and leaving the app plans tomorrow, day 3, 7 and 14.
+    t = await open({ native: true, fresh: true, save: { ...base, tipDay: day(0) } });
+    await t.waitForTimeout(700); await answer(t, 'notDetermined'); await t.click('#remindYes');
+    assert.strictEqual(await answer(t, 'granted'), true); await t.waitForTimeout(100);
+    await t.evaluate(() => BobaNative.pause());
+    const plan = await t.evaluate(() => window.__native.filter((x) => x.type === 'reminders').pop().items);
+    assert.deepStrictEqual(plan.map((x) => Math.round((new Date(x.at).setHours(12) - new Date().setHours(12)) / 864e5)), [1, 3, 7, 14]);
+    assert.ok(plan.every((x) => new Date(x.at).getHours() >= 10 && new Date(x.at).getHours() <= 20));
+    assert.match(plan[0].body, /^Fox stopped by/);
+    await t.context().close();
+    // The next day: tips from the two best-known regulars, once, enough for something in the shop.
+    t = await open({ fresh: true, save: { ...base, tipDay: day(-1) } });
+    await t.waitForSelector('#tips.show'); await t.waitForTimeout(500);
+    assert.match(await t.textContent('#tipsText'), /^Fox and Owl stopped by/); assert.match(await t.textContent('#tipsBuy'), /Potted fern/);
+    await t.click('#tipsShop'); assert.ok(await t.isVisible('#shopScreen'));
+    assert.deepStrictEqual(await t.evaluate(() => [Save.get().coins, Save.get().tipDay]), [81, day(0)]);
+    await t.evaluate(() => showScreen('titleScreen')); await t.waitForTimeout(900); assert.ok(!(await t.isVisible('#tips')));
+    // Later jars are smaller. Back in the app mid-level: nothing pops up over a started board.
+    await t.evaluate((d) => { Save.get().tipDay = d; closeScreens(); load(1); moves = 1; BobaNative.resume(); }, day(-3)); await t.waitForTimeout(200);
+    assert.ok(!(await t.isVisible('#tips')));
+    await t.evaluate(() => { load(1); BobaNative.resume(); }); assert.ok(await t.isVisible('#tips')); assert.strictEqual(await t.textContent('#tipsN'), '30');
+    await t.waitForTimeout(600); await t.click('#tipsDone'); assert.strictEqual(await t.evaluate(() => Save.get().coins), 111);
+    assert.deepStrictEqual(t.errors, []); await t.context().close();
+    // A brand-new player sees none of it.
+    t = await open({ native: true, fresh: true }); await t.waitForTimeout(700);
+    assert.ok(!(await t.isVisible('#tips'))); assert.ok(!(await t.isVisible('#remind'))); await t.context().close();
+  });
   await browser.close();
   console.log(`${passed} UI checks passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

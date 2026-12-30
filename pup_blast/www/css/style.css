@@ -300,7 +300,7 @@ p.count-done { display: block; }
 .machine .balls { animation: jiggle 3s ease-in-out infinite; transform-origin: 100px 100px; }
 .pity { margin: 0; text-align: center; color: var(--bone); font-weight: 700; }
 .pull-actions { display: flex; flex-direction: column; gap: 12px; }
-.pull-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pull-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 
 /* ---------- cards (kennel + reveals) */
 .kennel-progress { margin: 0; text-align: center; color: var(--muted); font-weight: 700; }
@@ -1191,12 +1191,15 @@ body:has(#modal:not([hidden])) .coach:not(.over-sheet), body:has(#modal:not([hid
 .dt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin: 6px 0; }
 .dt-day { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 8px; border-radius: 14px;
   background: var(--well); box-shadow: inset 0 -3px 0 #0003; font: 800 15px var(--display); color: var(--ink); }
-.dt-day.big { grid-column: span 2; background: linear-gradient(160deg, #5a3fb0, #3a2a86); }
+.dt-day.big { grid-column: span 2; }
+.dt-day.big, .dt-day.dig { background: linear-gradient(160deg, #5a3fb0, #3a2a86); }
 .dt-label { font-size: 11px; color: var(--muted); letter-spacing: .03em; text-transform: uppercase; }
 .dt-icons { display: inline-flex; align-items: center; gap: 2px; color: var(--bone); }
 .dt-icons .bone { width: 22px; height: 22px; }
 .dt-dig { width: 26px; height: 26px; }
 .dt-extra { font-size: 11px; color: var(--bone); }
+.dt-next { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 0; font-weight: 800; color: var(--bone); }
+.dt-day.dig .dt-dig, .dt-day.dig .bone { width: 20px; height: 20px; } .dt-day.dig .dt-icons { height: 22px; }
 .dt-day.done { opacity: .5; }
 .dt-day.done::after { content: '✓'; position: absolute; top: 4px; right: 7px; font-size: 13px; color: var(--c4, #9fdcb4); }
 .dt-day.today { box-shadow: inset 0 0 0 2px var(--bone), 0 0 16px rgba(255, 208, 74, .45); animation: dtGlow 1.4s ease-in-out infinite; }

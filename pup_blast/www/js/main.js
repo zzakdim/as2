@@ -2626,19 +2626,20 @@
     const today = state.daily.unclaimed;
     if (!today) return;
     hideShopNudge();
-    const R = State.DAILY_REWARDS;
+    const R = State.weekRewards(state.daily.days - 1);
     const tile = (r, k) => {
       const d = k + 1, cls = d < today.day ? 'done' : d === today.day ? 'today' : '';
       const dayLabel = `Day ${d}`;
-      return `<div class="dt-day ${cls}${r.dig ? ' big' : ''}" data-day="${d}">
+      return `<div class="dt-day ${cls}${r.dig ? (d === 7 ? ' big' : ' dig') : ''}" data-day="${d}">
         <span class="dt-label">${dayLabel}</span>
         <span class="dt-icons">${r.dig ? DIG_TICKET : ''}${BONE_SVG}</span>
-        <b>${r.bones}</b>${r.dig ? `<span class="dt-extra">+ free ${verb().toLowerCase()}</span>` : ''}
+        <b>${r.bones}</b>${r.dig && d === 7 ? `<span class="dt-extra">+ free ${verb().toLowerCase()}</span>` : ''}
       </div>`;
     };
     const sheet = openModal(`<p class="eyebrow">Daily treats</p>
       <p class="dt-title">Day ${today.day} of 7</p>
       <div class="dt-grid">${R.map(tile).join('')}</div>
+      ${State.nextReward(state).dig ? `<p class="dt-next">${DIG_TICKET}<span>Come back tomorrow for a free ${verb().toLowerCase()}!</span></p>` : ''}
       <p class="fine">Come back each day for a bigger treat. Miss a day and you pick up where you left off.</p>
       <div class="stack"><button type="button" class="btn" data-act="claim">Claim</button></div>`, { cls: 'daily' });
     sheet.onclick = (e) => {
@@ -2653,7 +2654,7 @@
       if (t) { t.classList.add('claimed'); PullFX.burst(t, '#ffd04a', got.dig ? 16 : 10, 70); }
       if (got.dig) { sfx.ding(5); hapticNotify('SUCCESS'); }
       track('daily_claim', { day: got.day, streak: state.daily.streak, _value: got.bones });
-      setTimeout(() => { closeModal(); renderHome(); if (got.dig) toast(`A free ${verb().toLowerCase()} is waiting at the ${gachaName()}!`); else maybeAskReminders(); }, 900);
+      setTimeout(() => { closeModal(); renderHome(); if (got.dig) { show('gacha'); toast(`A free ${verb().toLowerCase()} is waiting at the ${gachaName()}!`); } else maybeAskReminders(); }, 900);
     };
   }
 
@@ -2674,12 +2675,12 @@
     };
   }
 
-  // The soft ask before iOS's own permission prompt: once the player has come back on a second day and
-  // just claimed a treat, when a reminder obviously helps. Asked once; "Not now" can ask again in 14 days.
+  // The soft ask before iOS's own permission prompt: right after a claimed treat, from the first day on (most
+  // new players never open the game a second day, so asking then is too late). Asked once; "Not now" can ask again in 14 days.
   const ASK_AGAIN_DAYS = 14;
   async function maybeAskReminders() {
     const n = state.notify;
-    if (!reminders.available || n.on || state.daily.days < 2 || !state.tutorial.done || run || !$('#modal').hidden) return;
+    if (!reminders.available || n.on || !state.tutorial.done || run || !$('#modal').hidden) return;
     if (n.asked && Date.now() - n.asked < ASK_AGAIN_DAYS * 86400000) return;
     const status = await reminders.status();
     if (status === 'denied') return; // only Settings can turn it back on; the toggle there says so
