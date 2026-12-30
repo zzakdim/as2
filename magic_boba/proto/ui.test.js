@@ -455,6 +455,7 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
         await q.evaluate((n) => { Object.assign(Save.get(), { wins: 6, sinceAd: n, reviewAsked: false }); closeScreens(); load(0); }, sinceAd);
         await q.waitForTimeout(400); await solveCurrent(q); await q.waitForTimeout(1600);
       };
+      await q.waitForTimeout(1500); // the last step's sixth win asks 1.2 s after it: let that one land first
       const before = await asks();
       await win(2); assert.strictEqual(await asks(), before, 'an ad comes next: wait');
       await win(0); assert.strictEqual(await asks(), before + 1, 'no ad next: ask');
