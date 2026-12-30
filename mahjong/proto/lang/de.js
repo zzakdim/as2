@@ -689,4 +689,8 @@ MJI18N.add('de', {
   "🏅 Badge earned:": "🏅 Abzeichen erhalten:",
   "🎨 New table look:": "🎨 Neuer Tischlook:",
   "Try it in the Shop.": "Probier ihn im Shop aus.",
+  "This finishes your hand, but a win on someone's discard needs 1 fan and this hand has none. Draw it yourself to win.": "Damit wäre deine Hand fertig, aber ein Sieg mit einem abgeworfenen Stein braucht 1 Fan, und diese Hand hat keinen. Zieh ihn selbst, um zu gewinnen.",
+  "So close! Your hand was ready, but with no fan it could only win on a tile you drew yourself. You needed:": "Knapp! Deine Hand war bereit, aber ohne Fan konnte sie nur mit einem selbst gezogenen Stein gewinnen. Dir fehlte:",
+  "So close! You were one tile from winning. You needed:": "Knapp! Dir fehlte nur ein Stein zum Sieg. Dir fehlte:",
+  "Your throw finished their hand:": "Dein Abwurf hat ihre Hand fertig gemacht:",
 });

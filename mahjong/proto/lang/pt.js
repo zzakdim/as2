@@ -688,4 +688,8 @@ MJI18N.add('pt', {
   "🏅 Badge earned:": "🏅 Insígnia conquistada:",
   "🎨 New table look:": "🎨 Novo visual de mesa:",
   "Try it in the Shop.": "Experimente na Loja.",
+  "This finishes your hand, but a win on someone's discard needs 1 fan and this hand has none. Draw it yourself to win.": "Esta peça completa sua mão, mas ganhar com o descarte de outra pessoa exige 1 fan, e esta mão não tem nenhum. Compre você mesmo para ganhar.",
+  "So close! Your hand was ready, but with no fan it could only win on a tile you drew yourself. You needed:": "Quase! Sua mão estava pronta, mas sem fan só podia ganhar com uma peça comprada por você. Você precisava de:",
+  "So close! You were one tile from winning. You needed:": "Quase! Faltava uma peça para ganhar. Você precisava de:",
+  "Your throw finished their hand:": "Seu descarte completou a mão dessa pessoa:",
 });

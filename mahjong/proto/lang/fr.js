@@ -690,4 +690,8 @@ MJI18N.add('fr', {
   "🏅 Badge earned:": "🏅 Badge obtenu :",
   "🎨 New table look:": "🎨 Nouveau look de table :",
   "Try it in the Shop.": "Essaie-le dans la boutique.",
+  "This finishes your hand, but a win on someone's discard needs 1 fan and this hand has none. Draw it yourself to win.": "Cette tuile complète ta main, mais gagner sur la défausse d’un autre demande 1 fan et cette main n’en a pas. Pioche-la toi-même pour gagner.",
+  "So close! Your hand was ready, but with no fan it could only win on a tile you drew yourself. You needed:": "Presque ! Ta main était prête, mais sans fan elle ne pouvait gagner qu’avec une tuile piochée toi-même. Il te fallait :",
+  "So close! You were one tile from winning. You needed:": "Presque ! Il te manquait une tuile pour gagner. Il te fallait :",
+  "Your throw finished their hand:": "Ta défausse a complété leur main :",
 });

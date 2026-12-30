@@ -692,4 +692,8 @@ MJI18N.add('es', {
   "🏅 Badge earned:": "🏅 Insignia conseguida:",
   "🎨 New table look:": "🎨 Nuevo estilo de mesa:",
   "Try it in the Shop.": "Pruébalo en la tienda.",
+  "This finishes your hand, but a win on someone's discard needs 1 fan and this hand has none. Draw it yourself to win.": "Esto completa tu mano, pero ganar con el descarte de otro necesita 1 fan y esta mano no tiene ninguno. Róbala tú para ganar.",
+  "So close! Your hand was ready, but with no fan it could only win on a tile you drew yourself. You needed:": "¡Casi! Tu mano estaba lista, pero sin fan solo podía ganar con una ficha que robaras tú. Necesitabas:",
+  "So close! You were one tile from winning. You needed:": "¡Casi! Te faltaba una ficha para ganar. Necesitabas:",
+  "Your throw finished their hand:": "Tu descarte completó su mano:",
 });

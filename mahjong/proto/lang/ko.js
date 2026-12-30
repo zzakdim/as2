@@ -699,4 +699,8 @@ MJI18N.add('ko', {
   "🏅 Badge earned:": "🏅 배지 획득:",
   "🎨 New table look:": "🎨 새 테이블 스타일:",
   "Try it in the Shop.": "상점에서 사용해 보세요.",
+  "This finishes your hand, but a win on someone's discard needs 1 fan and this hand has none. Draw it yourself to win.": "이 패로 손패가 완성되지만, 남이 버린 패로 이기려면 1판이 필요한데 이 손패에는 판이 없어요. 직접 뽑으면 이길 수 있어요.",
+  "So close! Your hand was ready, but with no fan it could only win on a tile you drew yourself. You needed:": "아깝다! 손패는 준비됐지만 판이 없어서 직접 뽑은 패로만 이길 수 있었어요. 필요했던 패:",
+  "So close! You were one tile from winning. You needed:": "아깝다! 한 패만 더 있으면 이겼어요. 필요했던 패:",
+  "Your throw finished their hand:": "내가 버린 패로 상대가 완성했어요:",
 });
