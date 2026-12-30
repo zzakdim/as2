@@ -269,5 +269,7 @@
  "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.",
  "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.",
  "Empty hole! After this level, that costs a heart.",
- "There's a mole under that one! After this level, that costs a heart."
+ "There's a mole under that one! After this level, that costs a heart.",
+ "Want a nudge when each new Daily Patch is ready?",
+ "Today's Daily Patch is waiting"
 ]

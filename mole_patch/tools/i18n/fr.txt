@@ -269,3 +269,5 @@ Une de trouvée ! Les taupes ne partagent jamais une ligne, une colonne ou une p
 À toi ! Touche deux fois une case pour creuser. Touche une fois pour la marquer vide avec un X.
 Trou vide ! Après ce niveau, ça coûte un cœur.
 Il y a une taupe là-dessous ! Après ce niveau, ça coûte un cœur.
+Un petit rappel quand chaque nouvelle Parcelle du jour est prête ?
+La Parcelle du jour vous attend
