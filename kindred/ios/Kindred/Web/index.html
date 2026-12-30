@@ -2194,6 +2194,9 @@ const T = I18n.T; // interface text in the player's language (i18n.js); English 
 I18n.translatePage();
 const INKS = ['#8c2f39', '#2f4b7c', '#4f6d3a', '#a46b12', '#6a4c7d', '#2f6f6f', '#a14d2a', '#4a4a58'];
 const ADS_FROM_LEVEL = 10; // no forced ads before this level is won
+const AGE_FROM_LEVEL = 8; // the birth-year question waits until this level is won, still before any ad
+let agePending = false; // the app still needs that answer (KindredNative.askAge)
+const openedAt = Date.now();
 const AD_EVERY = 3; // at most one between-level ad every 3 wins
 const DAILY_FROM = 5; // the daily puzzle is mid-game difficulty: open it once the basics are learned
 const AD_GAP_MS = 3 * 60 * 1000; // and never two within 3 minutes
@@ -2269,7 +2272,12 @@ const Native = {
 };
 window.KindredNative = {
   adResult(id, granted, reason) { const r = Native._pending[id]; delete Native._pending[id]; if (r) r({ ok: !!granted, reason }); },
-  pause() { Sound.pause(); },
+  pause() {
+    Sound.pause();
+    // Where someone was when they left the app: the last one an install sends is where it stopped.
+    const open = document.querySelector('.sheet-bg.show'), G = Game.level && shownScreen === 'game' ? Game : null;
+    track('app_leave', { screen: open ? open.id.replace('Bg', '') : shownScreen, level: G && (G.isDaily() ? 'daily' : G.isWeekly() ? 'weekly' : G.level.n), moves: G && G.hist.length, slips: G && G.slips, secs: Math.round((Date.now() - openedAt) / 1000) });
+  },
   resume() { Sound.resume(); Reminder.sync(); },
   entitlements(owned) { const sv = Save.get(); const had = sv.noads; sv.noads = owned.includes('noads'); if (had !== sv.noads) { Save.write(); if (Game.level) Game.render(); } syncSettings(); },
   purchaseResult(product, ok, message) {
@@ -2278,9 +2286,13 @@ window.KindredNative = {
     syncSettings(); track(ok ? 'purchase_done' : 'purchase_failed', { product });
   },
   price(product, text) { if (product === 'noads') { window.__KINDRED_PRICE__ = text; syncSettings(); } },
-  // Neutral age screen, asked once before any ad (the app sends this until it has an answer).
+  // The app calls this at launch until it has an answer. The question waits until ads are close (they start after
+  // level ADS_FROM_LEVEL), so it never stands between a new player and the first cards. No ad loads before it.
+  askAge() { agePending = true; ageIfDue(); },
+  // Neutral age screen, asked once before any ad.
   // No year is suggested and no hint is given about what an answer changes; only under-13 or not is sent.
-  askAge() {
+  showAge() {
+    agePending = false;
     const sel = $('ageYear');
     if (sel.options.length < 2) for (let y = new Date().getFullYear(), k = y - 100; y >= k; y--) sel.add(new Option(String(y), String(y)));
     sel.onchange = () => { $('ageDone').disabled = !sel.value; };
@@ -2301,6 +2313,7 @@ window.KindredNative = {
   privacyOptions(required) { $('adPrivacyBtn').hidden = !required; },
   cloudSave(raw) { if (Save.merge(raw)) { toast(T('Synced with your other devices')); if ($('title').classList.contains('show')) renderTitle(); } },
 };
+function ageIfDue() { if (agePending && Save.get().unlocked > AGE_FROM_LEVEL) window.KindredNative.showAge(); }
 window.KindredHaptics = (kind) => { if (!Save.get().settings.haptics) return; if (Native.has) Native.post('haptic', { kind }); else if (navigator.vibrate) navigator.vibrate(kind === 'error' ? [20, 40, 20] : 10); };
 const haptic = (k) => window.KindredHaptics(k);
 
@@ -2427,6 +2440,7 @@ const Game = {
     show('game');
     this.layout(); this.render(true); this.dealIn(); this.coach();
     const sv0 = Save.get();
+    ageIfDue();
     track('level_start', { level: lv.daily ? 'daily' : lv.weekly ? 'weekly' : n, day: lv.daily || lv.weekly, step: lv.weekly ? lv.step + 1 : undefined, replay: lv.daily ? (sv0.daily || {})[lv.daily] != null : lv.weekly ? ((sv0.weekly || {})[lv.weekly] || [])[lv.step] != null : !!sv0.done[n] });
   },
   isDaily() { return !!(this.level && this.level.daily); },
@@ -2702,7 +2716,7 @@ const Game = {
     if (this.sel != null) {
       const own = this.sel === 'W' ? at.waste : at.col === this.sel;
       if (at.col != null && !own) { const s = this.sel; this.deselect(); return this.tryPlace(s, { col: at.col }); }
-      if (own) { this.deselect(); return; }
+      if (own) { this.deselect(); this.coach(); return; }
       this.deselect();
     }
     const src = this.sourceOf(card);
@@ -2725,7 +2739,7 @@ const Game = {
       els.forEach((el) => el.classList.remove('lift'));
       if (!dr.moved) return this.select(src);
       const tg = this.dropTarget(ev.clientX, ev.clientY);
-      if (!tg || tg.col === src) return this.render();
+      if (!tg || tg.col === src) { this.render(); return this.coach(); }
       this.tryPlace(src, tg);
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -2791,6 +2805,7 @@ const Game = {
     if (why) { this.render(); toast(T(why)); if (this.level) this.coach(); }
     for (const c of cards) { const el = this.els.get(c); if (!el) continue; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
     Sound.play('nope'); haptic('error');
+    this.coach(); // the glow comes back after a mistake
   },
   draw() {
     if (this.busy) return;
@@ -2937,8 +2952,9 @@ const Game = {
     if (!text) { if (box) box.remove(); return; }
     if (!box) { box = document.createElement('div'); box.className = 'coach'; tbl.appendChild(box); }
     box.innerHTML = T(text);
-    box.style.top = this.dims.dockY - 78 + 'px';
-    if (n === 1 && !this.hintEls.length) {
+    box.style.top = this.dims.dockY - Math.max(66, box.offsetHeight) - 12 + 'px'; // two lines on a small phone still clear the deck
+    if (n === 1) {
+      this.clearHint(); // the last step's glow, so each step gets its own
       const lvl = { ...this.level, trays: st.trays.length };
       const r = E.solve(lvl, 20000, st);
       if (r.solvable === true && r.path.length) {
@@ -3224,7 +3240,7 @@ document.querySelectorAll('[data-link]').forEach((a) => a.addEventListener('clic
   if (Native.has) Native.post('openURL', { url }); else window.open(url, '_blank');
 }));
 $('nextBtn').addEventListener('click', () => Game.next());
-$('table').addEventListener('pointerdown', (e) => { if (e.target === $('table')) Game.deselect(); });
+$('table').addEventListener('pointerdown', (e) => { if (e.target === $('table') && Game.sel != null) { Game.deselect(); Game.coach(); } });
 $('remindBtn').addEventListener('click', () => { $('remindBtn').hidden = true; Reminder.enable(); });
 $('shareBtn').addEventListener('click', () => shareResult(Game.shareText || ''));
 $('winHome').addEventListener('click', () => { sheet('winBg', false); Game.level = null; renderTitle(); show('title'); });

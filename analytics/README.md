@@ -129,7 +129,8 @@ npm run db:init:local && npx wrangler dev # http://localhost:8787, key: localtes
 
 Read installs one by one while there are only a few. Every game sends `app_leave` when the app goes to the background, with
 the screen, the level and the seconds since the session began, so an install's last `app_leave` is where it stopped. (Pup
-Blast, Mole Patch, Magic Boba and Age of Crab, in builds made after 2026-12-30.) Other early steps: `tutorial_step`,
+Blast, Mole Patch, Magic Boba, Age of Crab, Kindred, Muster and Mahjong Night, in builds made after 2026-12-30; not in
+the 1.0 of the last three, where the last `screen_view`, `level_start` or `round_end` is the closest thing.) Other early steps: `tutorial_step`,
 `tutorial_miss` and `tutorial_skipped` (Pup Blast), `guide_step` and `guide_done` (Mole Patch), `tutorial_done` (Magic Boba).
 
 ```sql
