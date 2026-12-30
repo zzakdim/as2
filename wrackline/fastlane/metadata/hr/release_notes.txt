@@ -1,0 +1,7 @@
+U Tide Runu sada možeš osvojiti krunu!
+
+• Kraljica Octavia čeka na razini 12. Pobijedi je i okruni svog kapetana.
+• Glavni protivnik na razini 8 mijenja se od igre do igre.
+• Dvorci drugih igrača mogu stići na obalu kao protivnici kojima upravlja računalo.
+• Nizak zid pokazuje gdje se svaki dvorac može pogoditi.
+• Mo zarađuje više školjaka, a ako izgubiš borbu u svojoj prvoj igri, dobivaš još jedan pokušaj.

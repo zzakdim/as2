@@ -683,4 +683,5 @@ MJI18N.add('id', {
   "Win after grabbing a tile": "Menang setelah mengambil ubin buangan",
   "Play the Daily Deal": "Mainkan Daily Deal",
   "Win a Hong Kong round with 2 fan or more": "Menangkan ronde Hong Kong dengan 2 fan atau lebih",
+  "New Year special: double points, and two red envelopes for a win.": "Spesial Tahun Baru: poin ganda, dan dua angpau kalau menang.",
 });

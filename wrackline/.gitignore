@@ -1,5 +1,6 @@
 node_modules/
 www/
+web/dist/
 ios/App/output/
 ios/App/App/public/
 ios/DerivedData/

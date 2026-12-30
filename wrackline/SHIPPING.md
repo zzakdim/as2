@@ -13,7 +13,7 @@ games (`../shipping-kit/README.md`). 1.0 (build 4) was approved on 2026-12-27.
 | Settings, ads, Remove Ads $4.99, second copy of saves, share sheet, haptics, rating prompt | `app/app.js` |
 | Tests of all that with stand-in plugins | `npm run test:app` (needs playwright) |
 | Settings for shipping, privacy manifest, the purchase | `ship.config.json`, `store/iap/` |
-| Store text (English), categories, App Review notes (the recording is still to do) | `fastlane/metadata/` |
+| Store text in all 50 App Store languages (pictures are English), categories, App Review notes | `fastlane/metadata/`, checked by `tests/listing.test.js` |
 | 7 screenshots, iPhone 6.9" portrait 1320x2868 | `store/screenshots/en-US/` (`npm run build && node scripts/store-shots.mjs` remakes them) |
 
 Ads: none until five matches are finished (a Tide Run counts as two), then at most one for every two matches and every four
@@ -45,6 +45,8 @@ minutes, only when leaving a result screen. Non-personalized, no tracking prompt
 - **Microsoft guards Age of Empires.** In 2021 it opposed "Rise of Empires", citing the shared word "Empires", the "AOE" short form,
   its screenshots and confused reviews. So: never "AoC" next to "AoE", no Age of Empires words in keywords, no look-alike logo.
 - **"Age of War"** has a 2022 application for game software (owner not shown). Closest in kind of game, so never mention it in a listing.
+- **Search words (2026-12-30):** the subtitle says what people type (castle, battle, roguelike, pixel). The name stays plain "Age of Crab", and "war" stays
+  out of the keywords, so the listing never leans on Age of War, Age of Empires or Crab War.
 - **Crab names in use for games:** King of Crabs, Crab War, Crab Champions, Crab God, Crab Castles. Avoid those words in a subtitle.
 - **Searched 2026-12-23:** TMview, the EU office's shared database (EU, US, UK, Canada, Japan and more), finds no mark containing "age of crab".
   It is a search tool, not the registers themselves, and this is not legal advice.
