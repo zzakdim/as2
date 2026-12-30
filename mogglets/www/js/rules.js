@@ -3,8 +3,8 @@
   'use strict';
   const Genes = root.MG ? root.MG.Genes : require('./genes.js');
   const LEAGUES = [
-    { name: 'Basement League', band: [4.2, 5.0], need: 2, prize: 6 },
-    { name: 'Gym League', band: [5.1, 5.9], need: 2, prize: 9 },
+    { name: 'Basement League', band: [4.2, 5.0], need: 3, prize: 6 },
+    { name: 'Gym League', band: [5.1, 5.9], need: 4, prize: 9 },
     { name: 'Campus League', band: [6.0, 6.8], need: 3, prize: 12 },
     { name: 'City League', band: [6.9, 7.7], need: 3, prize: 16 },
     { name: 'Mog Summit', band: [7.4, 8.2], need: 3, prize: 20 },
@@ -25,7 +25,7 @@
   ];
   // Care items, used from a mogglet's card. They unlock with their look.
   const CARE = [
-    { id: 'cut', name: 'Cut', look: 'weight', cost: 5, drop: 2, text: 'Bodyfat down 2. It creeps back up over the days.' },
+    { id: 'cut', name: 'Cut', look: 'weight', cost: 5, drop: 2, text: 'Drops bodyfat 2 steps, toward lean. Bodyfat creeps back up over the days.' },
     { id: 'glow', name: 'Glass skin routine', look: 'skin', cost: 6, days: 5, text: 'Skin maxed out for 5 days. Bye, acne arc.' },
   ];
   const CARE_BY = Object.fromEntries(CARE.map((g) => [g.id, g]));
@@ -33,10 +33,10 @@
   // 'up' gigs change one look for good (cap = most it can go up), but it is acquired, so eggs never inherit it.
   // botch: chance it goes wrong and the look drops 1 instead. 'pay' gigs earn aura.
   const GIGS = [
-    { id: 'gym', kind: 'up', name: 'Gym', look: 'clav', cost: 3, cap: 2, botch: 0, burn: 1, text: '+1 Clavs (up to +2). Burns 1 bodyfat. Do women want max clavs? No. Read the ★.' },
-    { id: 'smash', kind: 'up', name: 'Bonesmashing', look: 'jaw', cost: 0, cap: 2, botch: 0.3, text: 'Hammer to the jaw. +1 Jaw (up to +2), but 3 in 10 go wrong: -1.' },
-    { id: 'cantho', kind: 'up', name: 'Canthoplasty', look: 'eyes', cost: 12, cap: 1, botch: 0.15, text: '+1 canthal tilt, once. 15% botch rate. Past the ★ it\'s alien eyes.' },
-    { id: 'turkey', kind: 'up', name: 'Hair transplant in Turkey', look: 'hairline', cost: 10, cap: 2, botch: 0, text: '+1 Hairline (up to +2). Norwood reversal arc.' },
+    { id: 'gym', kind: 'up', name: 'Gym', look: 'clav', cost: 3, cap: 2, botch: 0, burn: 1, text: 'One Clavs step up (up to 2) and burns a little bodyfat. Men want max clavs; women score best in the middle (★ on the card marks a look at its best).' },
+    { id: 'smash', kind: 'up', name: 'Bonesmashing', look: 'jaw', cost: 0, cap: 2, botch: 0.3, text: 'Hammer to the jaw. One Jaw step up (up to 2), but 3 in 10 go wrong: one step down.' },
+    { id: 'cantho', kind: 'up', name: 'Canthoplasty', look: 'eyes', cost: 12, cap: 1, botch: 0.15, text: 'One canthal tilt step, once. 15% botch rate. Past its sweet spot (★) it\'s alien eyes.' },
+    { id: 'turkey', kind: 'up', name: 'Hair transplant in Turkey', look: 'hairline', cost: 10, cap: 2, botch: 0, text: 'One Hairline step up (up to 2). Norwood reversal arc.' },
     { id: 'pickup', kind: 'pickup', name: 'Shoot your shot', text: 'Hit the club and pick who they approach. Pure RNG, bet aura on them. Needs nest room.' },
     { id: 'farm', kind: 'farm', name: 'Aura farming', farm: 2, text: 'Post a mog montage. +2 aura farmed. Aura levels boost every look a little.' },
     { id: 'wage', kind: 'pay', name: 'Wagecage shift', pay: 2, text: 'Anyone can do it. 2 aura. The cage is the cage.' },

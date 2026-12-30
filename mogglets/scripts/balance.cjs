@@ -22,7 +22,7 @@ function play(seed, maxDays) {
   const rollFormat = () => { if (LEAGUES[league].boss || boss) return 'open'; let x = r(); for (const f of Rules.FORMATS) if ((x -= f.w) < 0) return f.id; return 'open'; };
   let format = rollFormat();
   const rivalOf = () => { const L = LEAGUES[league]; if (boss) { const [lo, hi] = Rules.bossBand(L, ASC); return Genes.phen(Rules.bossGenes(Rules.BOSSES[league], lo, hi, looks())); } const sex = format === 'open' ? (r() < 0.5 ? 'm' : 'f') : format; const t = L.boss && !process.env.NOTIRE ? Math.min(Rules.GIGA_TIRE.max, gigaLoss * Rules.GIGA_TIRE.step) : 0; const [lo, hi] = Rules.bandAt(L, ASC).map((x) => x - t); return Genes.phen(Genes.genesInBand(lo, hi, L.boss ? 1 : 0.05, sex, looks())); };
-  let gigaLoss = 0; // a player who can't win a Gigamog day tries anyway and loses: the Gigamog tires
+  let bossNext = false, gigaLoss = 0; // a player who can't win a Gigamog day tries anyway and loses: the Gigamog tires
   let rival = rivalOf(), focus = pick(looks());
   const eligible = (m) => format === 'open' || m.ph.sex === format;
   const related = (a, b) => (a.parents && a.parents.includes(b.id)) || (b.parents && b.parents.includes(a.id)) || !!(a.parents && b.parents && a.parents.some((p) => b.parents.includes(p)));
@@ -51,7 +51,7 @@ function play(seed, maxDays) {
       if (!res.win) continue;
       m.fought = true; aura += LEAGUES[league].prize * (boss ? Rules.BOSS_PRIZE : 1);
       if (!boss) wins++;
-      if (!boss && wins >= LEAGUES[league].need && Rules.BOSSES[league]) { boss = true; format = 'open'; rival = rivalOf(); continue; }
+      if (!boss && wins >= LEAGUES[league].need && Rules.BOSSES[league]) { bossNext = true; break; } // the boss steps up tomorrow
       if (boss || wins >= LEAGUES[league].need) {
         boss = false;
         leagueDay.push(day);
@@ -126,8 +126,9 @@ function play(seed, maxDays) {
       if (looks().includes('weight') && m.ph.weight > o + 1 && aura >= Rules.CARE_BY.cut.cost + 6) { aura -= Rules.CARE_BY.cut.cost; m.ph = { ...m.ph, weight: Math.max(0, m.ph.weight - 2) }; }
     });
     if (LEAGUES[league].boss) gigaLoss++;
+    if (bossNext) { bossNext = false; boss = true; }
     focus = pick(looks());
-    format = rollFormat(); rival = rivalOf();
+    format = boss ? 'open' : rollFormat(); rival = rivalOf();
   }
   return { day: null, leagueDay, aura, gearSpent };
 }
