@@ -145,6 +145,26 @@ const LANDLORDS = {
   frost:  { name: 'Colonel Frost',   text: 'Half your tiles hide. Each swap shows two.', tip: 'Swap one or two sure tiles at a time. Each swap turns two more over.' },
   movers: { name: 'The Movers',      text: 'Every hand, one more charm is carried out.', tip: 'Pay your biggest hand first, while most charms are still here.' }
 };
+/* A landlord you beat comes back in the next round, with a dare (their rule at the next table, for a strong charm) and one thing
+   only they sell. do: what it does (deal in run.js). charm: it needs one of the player's charms. */
+const KNOCKS = {
+  dots:   { hi: 'Those Dots of yours again. Let me take some off your hands.', cost: 2, name: 'Fewer Dots', text: '8 Dots leave your case.', do: 'trim', suit: 0 },
+  bamboo: { hi: 'You still keep all that Bamboo? I can have it cut back.', cost: 2, name: 'Less Bamboo', text: '8 Bamboo leave your case.', do: 'trim', suit: 1 },
+  chars:  { hi: 'I have inspected your Characters. There are too many.', cost: 2, name: 'Fewer Characters', text: '8 Characters leave your case.', do: 'trim', suit: 2 },
+  hush:   { hi: 'Shh. I brought something quiet for your sleeve.', cost: 4, name: 'Up the sleeve', text: 'Fills your sleeve with fortune sticks.', do: 'sticks' },
+  dry:    { hi: 'I fixed the pipe I broke. It could run better still.', cost: 6, name: 'A new pipe', text: '1 more cup of tea at every table.', do: 'tea' },
+  short:  { hi: 'Your shelf is as tight as my cuffs. I can fix one of those.', cost: 6, name: 'Weightless', text: 'One of your charms takes no room on the shelf.', do: 'fin', fin: 'light', charm: true },
+  toll:   { hi: 'Everything has its price. Name a charm and I will pay it.', cost: 0, name: 'Sell high', text: 'One of your charms goes, for 15 coins.', do: 'buyout', charm: true },
+  full:   { hi: 'I only respect a full hand. Let me teach you to serve one.', cost: 4, name: 'The judge’s recipe', text: 'The pattern you pay with most goes up two levels.', do: 'recipe' },
+  nap:    { hi: 'I slept so well on your charm that I polished it.', cost: 2, name: 'A good polish', text: 'One of your charms also adds 40 points.', do: 'fin', fin: 'shiny', charm: true },
+  ash:    { hi: 'I have worn black long enough. Take my jade.', cost: 3, name: 'The widow’s jade', text: '4 of your winds and dragons turn jade: 3 more fan each when they pay.', do: 'jade' },
+  ruler:  { hi: 'Fine. Your runs were in perfect order. Here is how to march them.', cost: 4, name: 'In formation', text: 'All runs pays two recipe levels more.', do: 'recipe', pattern: 'runs' },
+  echo:   { hi: 'More tiles, more tiles. Take two, take two.', cost: 3, name: 'Twice over', text: 'Choose 2 sets of three tiles for your case.', do: 'tiles' },
+  soot:   { hi: 'I washed my hands and found a shelf of old glaze.', cost: 3, name: 'Six glazes', text: '6 of your plain tiles get a glaze.', do: 'glaze' },
+  creep:  { hi: 'I have been thinking about your rent. It could creep down.', cost: 6, name: 'A kinder lease', text: 'Every rent is 5% lower from now on.', do: 'lease' },
+  frost:  { hi: 'I know where every tile hides. Shall I tell some to stay close?', cost: 2, name: 'Standing orders', text: 'Red chop on up to 4 tiles: always in your first hand at a table.', do: 'chop' },
+  movers: { hi: 'We still have a van full of charms. Want to swap one?', cost: 2, name: 'Swap one up', text: 'One of your charms goes. Choose from three of a rarer kind.', do: 'trade', charm: true }
+};
 const OWNER = { name: 'The Owner', text: 'Two landlords’ rules at once.' };
 
 /* Who can sit at your table. pool: the kinds they throw; without one they throw whatever is in your case.
@@ -269,6 +289,6 @@ const HOUSERULES = {
 };
 const WINDS = ['East', 'South', 'West', 'North'], TABLES = ['Early table', 'Late table', 'The landlord'];
 
-const Data = { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, PRICE, IDLE, FINS, PLUM, CHOPS, POLISH, LANDLORDS, OWNER, GUESTS, STICKS, CRAFTS, BURN, BARGAINS, TINS, HOUSE, FAVOURS, CASES, LANTERNS, HOUSERULES, WINDS, TABLES };
+const Data = { BASE, FULL, WIND, PATTERNS, LEGENDS, CHARMS, PRICE, IDLE, FINS, PLUM, CHOPS, POLISH, LANDLORDS, KNOCKS, OWNER, GUESTS, STICKS, CRAFTS, BURN, BARGAINS, TINS, HOUSE, FAVOURS, CASES, LANTERNS, HOUSERULES, WINDS, TABLES };
 root.Data = Data; if (typeof module !== 'undefined') module.exports = Data;
 })(typeof window !== 'undefined' ? window : globalThis);
