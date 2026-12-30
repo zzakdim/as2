@@ -143,6 +143,9 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
     assert.ok(JSON.parse(msgs.filter((m) => m.type === 'save').pop().json).v === 1);
   });
   await step('native rewarded ad: vial only when the ad is watched', async () => {
+    await p.evaluate(() => { load(0); }); await p.waitForTimeout(500);
+    assert.ok(!(await p.isVisible('#vial')), 'no ad button on the very first level');
+    await p.evaluate(() => { load(2); }); await p.waitForTimeout(500);
     const cups = await p.locator('#board .cup').count();
     await p.click('#vial');
     let ask = await p.evaluate(() => window.__native.filter((m) => m.type === 'showRewardedAd').pop());
