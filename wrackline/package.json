@@ -4,7 +4,9 @@
   "private": true,
   "description": "Age of Crab: a one-lane tide-and-sandcastle battle. Web game in game/, iPhone app built from it.",
   "scripts": {
-    "test": "node --test tests/run.test.js tests/sim.test.js tests/art.test.js",
+    "test": "node --test tests/run.test.js tests/sim.test.js tests/art.test.js tests/listing.test.js",
+    "build:web": "node scripts/build-web.mjs",
+    "test:web": "node scripts/build-web.mjs && node --test tests/web.test.js",
     "test:app": "node scripts/build-www.mjs && node --test tests/app.test.js",
     "build": "node scripts/build-www.mjs",
     "ios": "npm run build && npx cap sync ios && npx cap open ios",

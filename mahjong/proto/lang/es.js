@@ -688,4 +688,5 @@ MJI18N.add('es', {
   "Win after grabbing a tile": "Gana después de robar una ficha descartada",
   "Play the Daily Deal": "Juega el reparto diario",
   "Win a Hong Kong round with 2 fan or more": "Gana una ronda de Hong Kong con 2 fan o más",
+  "New Year special: double points, and two red envelopes for a win.": "Especial de Año Nuevo: puntos dobles y dos sobres rojos si ganas.",
 });

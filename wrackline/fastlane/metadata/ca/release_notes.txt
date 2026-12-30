@@ -1,0 +1,7 @@
+Ara hi ha una corona per guanyar al Tide Run!
+
+• La reina Octavia espera al nivell 12. Venç-la i corona el teu capità.
+• El cap del nivell 8 canvia d'una partida a l'altra.
+• Els castells d'altres jugadors poden arribar a la riba com a rivals, controlats per l'ordinador.
+• Un muret mostra on es pot colpejar cada castell.
+• En Mo guanya més petxines, i si perds un combat a la teva primera partida tens un altre intent.

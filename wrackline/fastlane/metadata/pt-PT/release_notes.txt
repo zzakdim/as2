@@ -1,0 +1,7 @@
+Agora há uma coroa para ganhar no Tide Run!
+
+• A rainha Octavia espera no nível 12. Vence-a para coroar o teu capitão.
+• O chefe do nível 8 muda de partida para partida.
+• Castelos de outros jogadores podem dar à costa como adversários, controlados pelo computador.
+• Um muro baixo mostra onde cada castelo pode ser atingido.
+• O Mo ganha mais conchas, e perder um combate na tua primeira partida dá direito a nova tentativa.

@@ -129,7 +129,7 @@
   // First-days coaching: one tip at a time, each retires for good once its lesson is done (or it's dismissed).
   const TIP_LIST = [
     { id: 'pair', step: 1, done: () => S.record.eggs > 0, text: 'Breed: tap a ♂ and a ♀ (the glowing ones are your best pair), then Lay eggs. Kids mix their parents\' genes.', coach: () => (tab !== 'nest' ? '.tabs [data-tab=nest]' : sel.length === 2 ? '[data-act=lay]' : coachPair()) },
-    { id: 'mog', step: 2, done: () => S.record.w + S.record.l > 0, text: 'Mog off: open the Mog-off tab and hit MOG OFF. Your mogglet and the rival are scored look by look. Win more looks to win.', coach: () => (tab === 'mog' ? '#bar [data-act=fight]' : '.tabs [data-tab=mog]') },
+    { id: 'mog', step: 2, done: () => S.record.w + S.record.l > 0, text: 'Mog off: open the Mog-off tab and hit MOG OFF. Your mogglet and the rival are scored look by look. Each look you win scores points; most points wins.', coach: () => (tab === 'mog' ? '#bar [data-act=fight]' : '.tabs [data-tab=mog]') },
     { id: 'end', step: 3, show: () => S.record.eggs > 0 && S.record.w + S.record.l > 0, done: () => S.day > 1, text: 'End the day: eggs hatch overnight and everyone rests. Each day a mogglet can breed once and mog off once.', coach: () => (tab === 'nest' ? '[data-act=end]' : '.tabs [data-tab=nest]') },
     { id: 'gigs', show: () => S.day >= 2, done: () => (S.record.gigN || 0) > 0, text: 'Tap i on a mogglet for gigs: the gym, bonesmashing, jobs and aura farming. A gig takes its whole day.' },
     { id: 'club', show: () => S.day >= 3, done: () => (S.record.shots || 0) > 0, text: 'The Club tab: send a mogglet out to pick up fresh blood. Bet aura on them if you believe.' },
@@ -169,7 +169,7 @@
     ['asc', 'Ascended again', 'Mog the Gigamog after ascending', () => S.won && S.asc >= 1],
     ['pickup', 'Unspoken rizz', 'Land a pick-up', () => (S.record.pickups || 0) >= 1],
     ['pickup5', 'Rizzler', 'Land 5 pick-ups in one run', () => (S.record.pickups || 0) >= 5],
-    ['farm8', 'Aura farmer', 'Get a mogglet to Aura Lv 8', () => S.nest.some((m) => farmLevel(m.farm || 0) >= 8)],
+    ['farm8', 'Aura farmer', 'Get a mogglet to Glow Lv 8', () => S.nest.some((m) => farmLevel(m.farm || 0) >= 8)],
     ['botch', 'Bonesmashed wrong', 'Botch a bonesmash', () => !!S.record.botch],
     ['gen5', 'Bloodline', 'Hatch a 5th-generation mogglet', () => S.nest.some((m) => m.gen >= 5)],
     ['hyper', 'Hypergamy', 'One ♂ has eggs with 3 ♀ in a day', () => S.nest.some((m) => (m.sired || 0) >= 3)],
@@ -198,7 +198,7 @@
     dex._new = true;
     saveJSON(DEX_KEY, dex);
     const feats = got.filter((k) => k.startsWith('feat:')).map((k) => FEATS.find((f) => `feat:${f[0]}` === k)[1]);
-    if (feats.length) setTimeout(() => toast(`Mogdex: ${feats.join(', ')}!`), 2800);
+    if (feats.length && S.day >= 3) setTimeout(() => toast(`Mogdex: ${feats.join(', ')}!`), 2800);
   }
   const dexCount = () => DEX.filter((e) => dex[e.k]).length;
   function showDex() {
@@ -238,6 +238,7 @@
     S.format = rollFormat();
     // Some days bend one rule. Never day 1 and never against the boss, so the first day and the finale stay clean.
     S.event = S.day > 1 && !LEAGUES[S.league].boss && !S.boss && r() < EVENT_CHANCE ? pick(EVENTS).id : null;
+    if (S.bossNext) { S.bossNext = false; S.boss = true; S.format = 'open'; S.event = null; }
     if (!(S.boss && S.rival && S.rival.boss === S.league)) newRival(); // a boss waits for you until beaten
   }
   function addMog(g, parents) {
@@ -301,7 +302,7 @@
     track('lay', { eggs: n, day: S.day });
     sel = [];
     Sfx.lay(n);
-    toast(`${mom.name} laid ${n} egg${n > 1 ? 's' : ''} with ${dad.name}. They hatch tonight.${room() <= 0 ? ' Nest is full now: tap a mogglet and Send to touch grass to free a spot.' : ''}`);
+    toast(`${mom.name} laid ${n} egg${n > 1 ? 's' : ''} with ${dad.name}. ${n > 1 ? 'They hatch' : 'It hatches'} tonight.${room() <= 0 ? ' Nest is full now: tap a mogglet and Send to touch grass to free a spot.' : ''}`);
     save(); render();
   }
 
@@ -314,18 +315,19 @@
     const born = eggs.map((e) => Object.assign(addMog(e.g, e.parents), { mutation: e.mutation, colors: e.colors }));
     S.nest.forEach((m) => {
       m.laid = false; m.fought = false; m.gig = null; m.sired = 0;
-      if (r() < WEIGHT_CREEP && ph(m).weight < LOOK.weight.max) { m.bulk = (m.bulk || 0) + 1; if (known('weight')) news.push({ id: m.id, why: 'bodyfat crept up' }); }
+      if (r() < WEIGHT_CREEP && ph(m).weight < LOOK.weight.max) { m.bulk = (m.bulk || 0) + 1; if (known('weight')) news.push({ id: m.id, why: 'put on a little bodyfat' }); }
       if (m.glow === S.day) news.push({ id: m.id, why: 'glass skin wore off' });
     });
     track('day_end', { day: S.day, hatched: born.length });
     S.day += 1;
     newDay();
-    S.news = news.map((n) => { const m = byId(n.id), a = before.get(n.id), b = m ? score(m) : a; return m ? `${m.name}: ${n.why}, PSL ${fmt(a)} → ${fmt(b)}` : ''; }).filter(Boolean);
+    S.news = news.map((n) => { const m = byId(n.id), a = before.get(n.id), b = m ? score(m) : a; return m && fmt(a) !== fmt(b) ? `${m.name} ${n.why}: PSL ${fmt(a)} → ${fmt(b)}${n.why.includes('bodyfat') ? (b > a ? ' (closer to lean, nice)' : ' (past lean, a cut fixes it)') : ''}` : ''; }).filter(Boolean);
     if (born.length) S.news.push(`${born.length} egg${born.length > 1 ? 's' : ''} hatched.`);
     if (S.news.length === (born.length ? 1 : 0)) S.news = [];
     sel = []; pickedFighter = null; equipped.clear();
     save(); render();
     if (born.length) showHatch(born);
+    else if (bossNow() && S.bossSeen !== S.league) showBoss();
     else toast(dayLine());
   }
   const dayLine = () => bossNow() ? `Day ${S.day}: ${bossNow().name} is waiting. ${bossNow().ruleName}: ${bossNow().ruleText}` : `Day ${S.day}: ${fmtOf().name}. Judges are looksmaxxing ${catName(CAT[S.focus], S.format === 'f' ? 'f' : 'm').toLowerCase()} today.${evOf() ? ` ${evOf().name}: ${evOf().text}` : ''}`;
@@ -335,7 +337,7 @@
     const before = farmLevel(m.farm || 0);
     m.farm = (m.farm || 0) + Math.round(n * (ev('glow') ? 2 : 1) * (1 + 0.5 * lvl('light')));
     const after = farmLevel(m.farm);
-    return after > before ? `${m.name} hit Aura Lv ${after}: +${after}% to every look.` : '';
+    return after > before ? `${m.name} hit Glow Lv ${after}: +${after}% to every look.` : '';
   }
   // Everyone who ever lived in the nest, for the family tree (the nest itself, plus S.past for those who left).
   const anyMog = (id) => byId(id) || (S.past && S.past[id]) || null;
@@ -397,7 +399,7 @@
     if (S.aura < cost) return toast('Not enough aura.');
     S.aura -= cost; S.hype = (S.hype || 0) + 1;
     const ups = S.nest.filter((m) => { const b = farmLevel(m.farm || 0); m.farm = (m.farm || 0) + HYPE.farm; return farmLevel(m.farm) > b; });
-    Sfx.sparkle(0); toast(`The hype team posted everyone. +${HYPE.farm} toward Aura Lv for the whole nest.${ups.length ? ` Level up: ${ups.map((m) => m.name).join(', ')}.` : ''}`);
+    Sfx.sparkle(0); toast(`The hype team posted everyone. +${HYPE.farm} toward Glow Lv for the whole nest.${ups.length ? ` Level up: ${ups.map((m) => m.name).join(', ')}.` : ''}`);
     save(); render();
   }
   function buy(id) {
@@ -545,7 +547,7 @@
       else { Sfx.sparkle(0); toast(`${m.name}: +1 ${nm}. ${id === 'smash' ? 'Bones: smashed.' : id === 'gym' ? 'Clavs: pumped.' : 'Ascending.'}`); }
     } else if (g.kind === 'farm') {
       const up = farm(m, g.farm);
-      Sfx.sparkle(0); toast(`${m.name} posted a mog montage. +${g.farm} toward Aura Lv (its own glow, not spending aura). ${up}`);
+      Sfx.sparkle(0); toast(`${m.name} posted a mog montage. +${g.farm} toward Glow Lv. ${up}`);
     } else {
       const pay = (id === 'buxx' ? buxxPay(score(m)) : g.pay) * (ev('payday') ? 2 : 1);
       S.aura += pay; S.record.gigs = (S.record.gigs || 0) + pay;
@@ -557,6 +559,7 @@
 
   // One mog-off: six rounds, the judges' focus counts double. Gear adds a raw point; fraud zeroes that round.
   function mogOff(m) {
+    if (S.bossNext) return toast(`${BOSSES[S.league].name} steps up tomorrow. End the day when you're ready.`);
     if (m.gig) return toast(`${m.name} is busy: ${busyWith(m)}.`);
     if (!eligible(m)) return toast(`${fmtOf().name} today: ${fmtOf().short.toLowerCase()}.`);
     const L = LEAGUES[S.league];
@@ -579,9 +582,8 @@
       m.wins += 1; S.record.w += 1;
       if (!B) S.wins += 1;
       if (!B && S.wins >= L.need && !L.boss && BOSSES[S.league]) {
-        // The league's wins are in: now its boss steps up.
-        S.boss = true; result.bossUp = BOSSES[S.league];
-        S.format = 'open'; S.event = null;
+        // The league's wins are in: its boss steps up tomorrow, so a league is never done in one afternoon.
+        S.bossNext = true; result.bossUp = BOSSES[S.league];
       } else if (S.wins >= L.need || B) {
         if (B) { S.boss = false; S.record.bosses = [...new Set([...(S.record.bosses || []), S.league])]; }
         if (L.boss) { S.won = true; S.champId = m.id; result.champion = true; saveBest(); }
@@ -593,7 +595,7 @@
           if (!looks().includes(S.focus)) S.focus = pick(looks());
         }
       }
-      if (!S.won) newRival();
+      if (!S.won && !S.bossNext) newRival();
     } else { S.record.l += 1; if (L.boss) S.gigaLoss = (S.gigaLoss || 0) + 1; }
     track('mog_off', { league: result.league, win, me, them, format: S.format, promoted: result.promoted, champion: result.champion, gear: Object.keys(bonus).length, fraud: Object.keys(caught).length });
     equipped.clear(); pickedFighter = null;
@@ -642,7 +644,7 @@
   function leagueCard() {
     const L = LEAGUES[S.league], rp = phen(S.rival.g), rs = mogScore(rp, looks());
     const pips = Array.from({ length: L.need }, (_, i) => `<i class="${i < S.wins ? 'on' : ''}"></i>`).join('') + (BOSSES[S.league] && !L.boss ? '<i class="crown" title="Boss"></i>' : '');
-    return `<button class="league" data-act="tab" data-tab="mog"><div class="rv">${Draw.mogglet(rp, { crown: !!bossNow() })}</div><div><small>${S.asc ? `<b class="gold">Asc ${S.asc}</b> · ` : ''}${L.name} · ${bossNow() ? '<b class="bossk">BOSS</b>' : `<b class="fm ${S.format}">${fmtOf().name}</b>`}</small><h3>${mark(rp.sex)} ${S.rival.name}</h3><p>${tierBadge(rs, rp.sex)} <b>${fmt(rs)}</b> PSL <span class="pips">${pips}</span>${bossNow() ? '' : ` <small class="togo">${L.need - S.wins} win${L.need - S.wins > 1 ? 's' : ''} to ${L.boss ? 'ascend' : BOSSES[S.league] ? 'the boss' : 'move up'}</small>`}</p><p class="focus">${judgeLine(rp.sex)}</p>${evOf() ? `<p class="evt">★ ${evOf().name}: ${evOf().text}</p>` : ''}</div></button>`;
+    return `<button class="league" data-act="tab" data-tab="mog"><div class="rv">${Draw.mogglet(rp, { crown: !!bossNow() })}</div><div><small>${S.asc ? `<b class="gold">Asc ${S.asc}</b> · ` : ''}${L.name} · ${bossNow() ? '<b class="bossk">BOSS</b>' : `<b class="fm ${S.format}">${fmtOf().name}</b>`}</small><h3>${mark(rp.sex)} ${S.rival.name}</h3><p>${tierBadge(rs, rp.sex)} <b>${fmt(rs)}</b> PSL <span class="pips">${pips}</span>${bossNow() ? '' : ` <small class="togo">${S.bossNext ? `${BOSSES[S.league].name} steps up tomorrow` : `${L.need - S.wins} win${L.need - S.wins > 1 ? 's' : ''} to ${L.boss ? 'ascend' : BOSSES[S.league] ? 'the boss' : 'move up'}`}</small>`}</p><p class="focus">${judgeLine(rp.sex)}</p>${evOf() ? `<p class="evt">★ ${evOf().name}: ${evOf().text}</p>` : ''}</div></button>`;
   }
   function mogCard(m) {
     const s = score(m), p = ph(m);
@@ -650,7 +652,7 @@
     const on = sel.includes(m.id);
     // With one mogglet picked, close family is marked so you can see who it can't pair with.
     const kin = sel.length === 1 && !on && byId(sel[0]) && related(byId(sel[0]), m);
-    return `<div class="card${on ? ' on' : ''}${kin ? ' kin' : ''}${m.fought || m.gig ? ' tired' : ''}"><button class="pick" data-act="sel" data-id="${m.id}" aria-pressed="${on}">${Draw.mogglet(p, { title: m.name })}<span class="nm">${mark(p.sex)} ${m.name}</span><span class="sc">${tierBadge(s, p.sex)} <b>${fmt(s)}</b></span><span class="chips">${chips}</span></button><button class="info" data-act="info" data-id="${m.id}" aria-label="About ${m.name}">i</button></div>`;
+    return `<div class="card${on ? ' on' : ''}${kin ? ' kin' : ''}${m.gig ? ' tired' : ''}"><button class="pick" data-act="sel" data-id="${m.id}" aria-pressed="${on}">${Draw.mogglet(p, { title: m.name })}<span class="nm">${mark(p.sex)} ${m.name}</span><span class="sc">${tierBadge(s, p.sex)} <b>${fmt(s)}</b></span><span class="chips">${chips}</span></button><button class="info" data-act="info" data-id="${m.id}" aria-label="About ${m.name}">i</button></div>`;
   }
   function renderNest() {
     const eggs = S.eggs.map((e) => `<div class="eggc">${Draw.egg(e.colors[0], e.colors[1], 0)}</div>`).join('');
@@ -663,13 +665,13 @@
       <div class="grid">${order.map((m) => mogCard(m)).join('')}</div>`;
   }
   function oddsLine(a, b) {
-    if (!(a.swab && b.swab)) return '<span class="odds">Swab both to see egg odds.</span>';
+    if (!(a.swab && b.swab)) return (S.day >= 3 || S.nest.some((m) => m.swab) ? '<span class="odds">Want the odds? A gene swab (3 aura, on each mogglet\'s i card) shows them.</span>' : '<span class="odds">Kids mix both parents\' looks.</span>');
     const mom = sexOf(a) === 'f' ? a : b, dad = mom === a ? b : a;
     const top = Math.max(score(a), score(b));
     const nextT = TIERS.find((t) => t.min > top) || TIERS[TIERS.length - 1];
     const pBetter = Genes.eggOdds(mom.g, dad.g, Math.round((top + 0.1) * 10) / 10, looks(), 1 + lvl('incub'));
     const pNext = Genes.eggOdds(mom.g, dad.g, nextT.min, looks(), 1 + lvl('incub'));
-    return `<span class="odds">Per egg: <b>${Math.round(pBetter * 100)}%</b> mogs both parents · <b>${Math.round(pNext * 100)}%</b> ${nextT.name}/${nextT.fname}+</span>`;
+    return `<span class="odds">Per egg: <b>${Math.round(pBetter * 100)}%</b> chance a kid beats both parents · <b>${Math.round(pNext * 100)}%</b> a tier up</span>`;
   }
   // New players start with two tabs; the Shop opens after the first mog-off and the Club on day 3, one idea at a time.
   // Players who've been here before (ascended, or done the club once) get every tab straight away.
@@ -689,7 +691,8 @@
     } else if (tab === 'nest' && sel.length === 1) {
       const m = byId(sel[0]);
       const label = m.gig ? `Busy: ${busyWith(m)}` : m.fought ? 'Already mogged today' : !eligible(m) ? `${fmtOf().name}: ${fmtOf().short.toLowerCase()}` : 'Send to mog-off';
-      h = `<div class="row"><button class="ghost" data-act="clear">Cancel</button><button class="ghost" data-act="info" data-id="${m.id}">${S.day > 1 ? 'Gigs' : 'Info'}</button><button class="go" data-act="fight" data-id="${m.id}"${m.fought || m.gig || !eligible(m) ? ' disabled' : ''}>${label}</button></div>`;
+      const breedStep = S.record.eggs === 0 && S.day === 1; // step 1 is breeding: pick a second mogglet, don't fight yet
+      h = `${breedStep ? '<div class="ctx"><span class="odds">Now tap one of the other sex to pair.</span></div>' : ''}<div class="row"><button class="ghost" data-act="clear">Cancel</button><button class="ghost" data-act="info" data-id="${m.id}">${S.day > 1 ? 'Gigs' : 'Info'}</button><button class="go" data-act="fight" data-id="${m.id}"${m.fought || m.gig || !eligible(m) ? ' disabled' : ''}${breedStep ? ' hidden' : ''}>${label}</button></div>`;
     } else {
       h = `<div class="row"><button class="go end" data-act="end">End day${S.eggs.length ? ` · hatch ${S.eggs.length}` : ''}</button></div>`;
     }
@@ -697,6 +700,14 @@
   }
 
   function renderMog() {
+    if (S.bossNext) {
+      // The boss steps up tomorrow: nothing to fight today, so show only what's coming.
+      const B = BOSSES[S.league], ladder0 = LEAGUES.map((x, i) => (i > S.league + 1 ? '' : `<li class="${i < S.league ? 'done' : i === S.league ? 'now' : ''}">${x.name.replace(' League', '')}</li>`)).join('');
+      app.innerHTML = sexify`<ol class="ladder">${ladder0}</ol><div class="bossbar"><b>Tomorrow: ${B.name}</b>, ${B.title}. <span>${B.ruleName}: ${B.ruleText}</span></div>
+        <p class="hint c">You've won enough here. The boss steps up tomorrow. Today: breed for the rule, send the rest on gigs, then end the day.</p>`;
+      bar.innerHTML = sexify`<div class="inner"><div class="row"><button class="go big" data-act="end">End day</button></div>${tabs()}</div>`;
+      return;
+    }
     const L = LEAGUES[S.league], rp = phen(S.rival.g), rs = mogScore(rp, looks());
     // On a boss day, rank contestants by how well they fit the boss's rule, not by PSL.
     const fitRule = rule() && rule() !== 'hidden' ? rule() : null;
@@ -704,15 +715,15 @@
     const ready = S.nest.filter((m) => !m.fought && !m.gig && eligible(m)).sort((a, b) => (fitRule ? fit(b) - fit(a) : score(b) - score(a)));
     if (pickedFighter && !ready.some((m) => m.id === pickedFighter)) pickedFighter = null;
     if (!pickedFighter && ready.length) pickedFighter = (firstFight() && ready.find((m) => wouldWin(m))) ? ready.find((m) => wouldWin(m)).id : ready[0].id;
-    const f = pickedFighter && byId(pickedFighter);
+    const f = !S.bossNext && pickedFighter && byId(pickedFighter);
     const fs = f ? sexOf(f) : rp.sex;
-    const ladder = LEAGUES.map((x, i) => `<li class="${i < S.league ? 'done' : i === S.league ? 'now' : ''}">${x.name.replace(' League', '')}</li>`).join('');
+    const ladder = LEAGUES.map((x, i) => (i > S.league + 1 && !S.won ? '' : `<li class="${i < S.league ? 'done' : i === S.league ? 'now' : ''}">${x.name.replace(' League', '')}</li>`)).join('') + (S.league + 2 < LEAGUES.length && !S.won ? '<li>…</li>' : '');
     const noGear = rule() === 'mew';
     const gear = GEAR.filter((g) => known(g.cat)).map((g) => `<button class="gear${equipped.has(g.id) && !noGear ? ' on' : ''}" data-act="equip" data-id="${g.id}"${S.gear[g.id] && !noGear ? '' : ' disabled'} aria-pressed="${equipped.has(g.id)}"><b>${g.name}</b><small>+1 ${catName(CAT[g.cat], fs)} · ${S.gear[g.id]}</small></button>`).join('');
     const gb = {}; for (const id of equipped) if (S.gear[id] && !noGear) gb[GEAR_BY[id].cat] = 1;
     const wts = f ? weightsFor(f, gb) : {};
     const vs = f ? cats().map((c) => `<tr class="${wts[c.id] > 1 ? 'fx' : ''}"><th>${catName(c, fs)}${wts[c.id] > 1 ? ` ×${wts[c.id]}` : ''}</th><td>${fmt(Genes.catScore(ph(f), c.id, gb))}${gb[c.id] ? '<small class="gd">gear</small>' : ''}</td><td class="vsb">vs</td><td>${lvl('scout') || S.rival.seen ? fmt(Genes.catScore(rp, c.id)) : '?'}</td></tr>`).join('') : '';
-    const empty = S.nest.some((m) => !m.fought && !m.gig) ? `No one free today fits the ${fmtOf().name}. End the day for a new bracket.` : 'Everyone has mogged today. End the day to rest.';
+    const empty = S.bossNext ? `${BOSSES[S.league].name} steps up tomorrow. Breed, gig, then end the day.` : S.nest.some((m) => !m.fought && !m.gig) ? `No one free today fits the ${fmtOf().name}. End the day for a new bracket.` : 'Everyone has mogged today. End the day to rest.';
     const left = L.need - S.wins;
     const st = tipNow();
     app.innerHTML = sexify`<ol class="ladder">${ladder}</ol>${st && st.step ? tipHtml(st) : ''}
@@ -734,14 +745,15 @@
   function renderShop() {
     const care = CARE.filter((c) => known(c.look)).map((c) => `<div class="item"><div><h3>${c.name} <small>own ${S.care[c.id]}</small></h3><p>${c.text} Use it from a mogglet's card.</p></div><button class="go" data-act="buy" data-id="${c.id}"${S.aura < c.cost ? ' disabled' : ''}>${c.cost}</button></div>`).join('');
     const items = GEAR.filter((g) => known(g.cat)).map((g) => `<div class="item"><div><h3>${g.name} <small>own ${S.gear[g.id]}</small></h3><p>${g.text}</p></div><button class="go" data-act="buy" data-id="${g.id}"${S.aura < g.cost ? ' disabled' : ''}>${g.cost}</button></div>`).join('');
-    const ups = UPGRADES.map((u) => {
+    const nextLocked = UPGRADES.find((u) => !upOpen(u));
+    const ups = UPGRADES.filter((u) => upOpen(u) || u === nextLocked).map((u) => {
       const l = lvl(u.id), cost = u.costs[l], open = upOpen(u);
       const tag = u.costs.length > 1 ? `<small>level ${l}/${u.costs.length}</small>` : l ? '<small>owned</small>' : '';
       const btn = !open ? `<span class="lock">${LEAGUES[u.unlock].name.replace(' League', '')}</span>` : cost == null ? '<span class="lock done">Maxed</span>' : `<button class="go" data-act="upgrade" data-id="${u.id}"${S.aura < cost ? ' disabled' : ''}>${cost}</button>`;
       return `<div class="item upg${open ? '' : ' locked'}"><div><h3>${u.name} ${tag}</h3><p>${open ? u.text : `Unlocks in the ${LEAGUES[u.unlock].name}.`}</p></div>${btn}</div>`;
     }).join('');
     const hypeOpen = S.league >= HYPE.unlock || S.won;
-    const hype = `<div class="item upg${hypeOpen ? '' : ' locked'}"><div><h3>Hype team <small>${S.hype ? `hired ${S.hype}×` : 'repeatable'}</small></h3><p>${hypeOpen ? `Everyone in the nest gets +${HYPE.farm} toward Aura Lv. Costs ${HYPE.step} more each time.` : `Unlocks in the ${LEAGUES[HYPE.unlock].name}.`}</p></div>${hypeOpen ? `<button class="go" data-act="hype"${S.aura < hypeCost() ? ' disabled' : ''}>${hypeCost()}</button>` : `<span class="lock">${LEAGUES[HYPE.unlock].name.replace(' League', '')}</span>`}</div>`;
+    const hype = `<div class="item upg${hypeOpen ? '' : ' locked'}"><div><h3>Hype team <small>${S.hype ? `hired ${S.hype}×` : 'repeatable'}</small></h3><p>${hypeOpen ? `Everyone in the nest gets +${HYPE.farm} toward Glow Lv. Costs ${HYPE.step} more each time.` : `Unlocks in the ${LEAGUES[HYPE.unlock].name}.`}</p></div>${hypeOpen ? `<button class="go" data-act="hype"${S.aura < hypeCost() ? ' disabled' : ''}>${hypeCost()}</button>` : `<span class="lock">${LEAGUES[HYPE.unlock].name.replace(' League', '')}</span>`}</div>`;
     const nest = S.cap < NEST.max ? `<div class="item"><div><h3>Bigger nest</h3><p>Room for ${NEST.step} more mogglets or eggs (now ${S.cap}).</p></div><button class="go" data-act="buy" data-id="nest"${S.aura < NEST.cost ? ' disabled' : ''}>${NEST.cost}</button></div>` : '';
     app.innerHTML = sexify`<h1>Looksmax shop</h1><p class="hint">Prices in aura. Wins pay the league prize, a loss pays ${LOSS_AURA} for showing up. Gene swabs (${swabCost()}) are on each mogglet's info card.</p><h2>Upgrades <small>permanent for this run</small></h2><div class="shop">${ups}${hype}</div><h2>Gear and care <small>one use each</small></h2><div class="shop">${items}${care}${nest}</div>
       <p class="row"><button class="ghost" data-act="dex">Mogdex · ${dexCount()}/${DEX.length}${dex._new ? ' · new!' : ''}</button></p>
@@ -768,7 +780,7 @@
     const hidden = ALL.length - looks().length;
     const careBtns = CARE.filter((c) => known(c.look)).map((c) => `<button class="ghost" data-act="care" data-care="${c.id}" data-id="${m.id}"${S.care[c.id] ? '' : ' disabled'}>${c.name} · ${S.care[c.id]}</button>`).join('');
     const status = [m.glow >= S.day ? `glass skin for ${m.glow - S.day + 1} more day${m.glow > S.day ? 's' : ''}` : '', known('weight') && (m.bulk || 0) < 0 ? 'in a cut' : ''].filter(Boolean).join(' · ');
-    const genes = m.swab ? `<div class="genes">${Genes.GENES.filter((g) => !g.sex && (!g.look || known(g.look))).map((g) => `<span title="${g.domW} / ${g.recW}"><small>${g.name}</small>${m.g[g.k].join('')}</span>`).join('')}</div><p class="hint genekey">Every mogglet carries two copies of each gene, one from each parent. A capital letter is strong and shows whenever it's there; a small letter is hidden and only shows as a pair (jj). ${[...new Map(Genes.GENES.filter((g) => !g.sex && (!g.look || known(g.look))).map((g) => [g.name, g.domW ? `<b>${g.name}</b> ${g.dom} ${g.domW}, ${g.rec} ${g.recW}` : `<b>${g.name}</b> each ${g.dom} adds to the look`])).values()].join(' · ')}</p>` : `<p class="row"><button class="ghost" data-act="swab" data-id="${m.id}"${S.aura < swabCost() ? ' disabled' : ''}>Gene swab · ${swabCost() ? `${swabCost()} aura` : 'free today'}</button></p>`;
+    const genes = m.swab ? `<div class="genes">${Genes.GENES.filter((g) => !g.sex && (!g.look || known(g.look))).map((g) => `<span title="${g.domW} / ${g.recW}"><small>${g.name}</small>${m.g[g.k].join('')}</span>`).join('')}</div><details class="genekey"><summary>What do the letters mean?</summary><p class="hint">Every mogglet carries two copies of each gene, one from each parent. A capital letter is strong and shows whenever it's there; a small letter is hidden and only shows as a pair (jj). ${[...new Map(Genes.GENES.filter((g) => !g.sex && (!g.look || known(g.look))).map((g) => [g.name, g.domW ? `<b>${g.name}</b> ${g.dom} ${g.domW}, ${g.rec} ${g.recW}` : `<b>${g.name}</b> each ${g.dom} adds to the look`])).values()].join(' · ')}</p></details>` : `<p class="row"><button class="ghost" data-act="swab" data-id="${m.id}"${S.aura < swabCost() ? ' disabled' : ''}>Gene swab · ${swabCost() ? `${swabCost()} aura` : 'free today'}</button></p>`;
     const ups = Object.entries(m.up || {}).filter(([, v]) => v).map(([id, v]) => `${v > 0 ? '+' : ''}${v} ${catName(LOOK[id], sx)}`).join(', ');
     const gigs = GIGS.filter((g) => g.kind !== 'up' || known(g.look)).map((g) => {
       // A full nest still lets you look at the stranger; the pick-up sheet says why you can't shoot.
@@ -779,7 +791,7 @@
     const gigHead = m.gig ? `Busy today: ${busyWith(m)}` : m.laid || m.fought ? 'Already busy today' : 'Send on a gig (it takes the whole day)';
     const parents = m.from ? `a pick-up by ${(anyMog(m.from) || { name: 'a legend' }).name}` : m.parents ? m.parents.map((id) => (anyMog(id) || { name: 'someone who touched grass' }).name).join(' and ') : 'a founder';
     const lv = farmLevel(m.farm || 0), nextAt = FARM_LEVELS[lv];
-    const farmLine = `<p class="hint farm"><b class="gold">✦ Aura Lv ${lv}</b>${lv ? ` · +${lv}% to every look` : ''} · ${nextAt ? `${m.farm || 0}/${nextAt} farmed to Lv ${lv + 1}` : 'max level'}. Farm it with wins, pick-ups and the aura farming gig. This is the mogglet's own aura, not the aura you spend, and it isn't inherited.</p>`;
+    const farmLine = `<p class="hint farm"><b class="gold">✦ Glow Lv ${lv}</b>${lv ? ` · +${lv}% to every look` : ''} · ${nextAt ? `${m.farm || 0}/${nextAt} farmed to Lv ${lv + 1}` : 'max level'}. ${lv || m.farm ? '' : ' Wins and the aura farming gig raise it. Not inherited.'}</p>`;
     const renameRow = m.wins >= 1 ? `<p class="row rn"><input id="rn" maxlength="16" value="${m.name}" aria-label="New name"><button class="ghost" data-act="rename" data-id="${m.id}">Rename</button></p>` : `<p class="hint">Win a mog-off to unlock renaming.</p>`;
     openSheet(`<button class="x" data-act="close" aria-label="Close">×</button><div class="mhead"><div class="hero">${Draw.mogglet(p, { title: m.name })}</div><div><h2>${mark(sx)} ${m.name}</h2><p>${tierBadge(s, sx, true)} <b class="bigs">${fmt(s)}</b> PSL</p><p class="quip">${TIER_LINE[sx][tierOf(s).id]}</p></div></div>
       ${farmLine}${bars}${hidden ? `<p class="hint">${hidden} more looks are hidden. Climb leagues to discover them.</p>` : ''}${careBtns ? `<p class="row care">${careBtns}</p>` : ''}${status ? `<p class="hint gold">${status}</p>` : ''}${S.day > 1 ? `<h3 class="gh">Gigs <small>${gigHead}</small></h3><div class="gigs">${gigs}</div>` : '<p class="hint">Gigs (the gym, bonesmashing, jobs) open tomorrow. Today: breed and mog off.</p>'}${ups ? `<p class="hint gold">Changes: ${ups} (not passed to eggs)</p>` : ''}<p class="hint">${Genes.COLORS[p.color].label} · ${p.hairName}${p.aura ? ' · halo effect' : ''} · gen ${m.gen} · from ${parents}</p>${genes}
@@ -822,7 +834,7 @@
       Sfx.crack(0); Sfx.crack(0.25);
       if (t.min >= 7.2 || p.aura) Sfx.sparkle(0.6); else Sfx.pick();
     };
-    hatchNext = () => { i += 1; if (i < born.length) step(); else { closeSheet(); toast(dayLine()); } };
+    hatchNext = () => { i += 1; if (i < born.length) step(); else { closeSheet(); if (bossNow() && S.bossSeen !== S.league) showBoss(); else toast(dayLine()); } };
     step();
   }
   let hatchNext = () => {};
@@ -844,15 +856,15 @@
       const vd = x.caught ? `FRAUD: ${GEAR_BY[x.caught].name.toLowerCase()}` : x.res === 'win' ? x.cat.mog : x.res === 'lose' ? `got ${x.cat.mog.toLowerCase()}` : 'tie';
       // Equal after rounding but not a tie: show the hundredths so the call doesn't look wrong.
       const f2 = !x.caught && x.res !== 'tie' && fmt(x.a) === fmt(x.b) ? (n) => n.toFixed(2) : fmt;
-      return `<div class="rnd" style="--d:${0.4 + i * 0.5}s"><span class="cn">${catName(x.cat, sx)}${x.w > 1 ? ` <i>×${x.w}</i>` : ''}${x.hard && !x.caught ? ' <i class="hard">+1 hard</i>' : ''}</span><span class="a ${x.res === 'win' ? 'w' : ''}">${x.caught ? '0' : f2(x.a)}</span><span class="vd ${x.res}">${vd}</span><span class="b ${x.res === 'lose' ? 'w' : ''}">${f2(x.b)}</span></div>`;
+      return `<div class="rnd" style="--d:${0.4 + i * 0.5}s"><span class="cn">${catName(x.cat, sx)}${x.w > 1 ? ` <i>×${x.w}</i>` : ''}</span><span class="a ${x.res === 'win' ? 'w' : ''}">${x.caught ? '0' : f2(x.a)}${x.hard && x.res === 'win' && !x.caught ? '<i class="hard">+1</i>' : ''}</span><span class="vd ${x.res}">${vd}</span><span class="b ${x.res === 'lose' ? 'w' : ''}">${x.hard && x.res === 'lose' ? '<i class="hard">+1</i>' : ''}${f2(x.b)}</span></div>`;
     }).join('');
     const end = 0.4 + res.rounds.length * 0.5 + 0.2;
     const verdict = res.champion ? 'ASCENDED' : res.win ? "WE'RE SO BACK" : "IT'S OVER";
     const sub = res.win ? `${res.m.name} mogged ${res.rival.name} ${res.me}-${res.them}${cross ? ' in an ambiguous mog-off' : ''}.` : `${res.m.name} got mogged by ${res.rival.name}, ${res.me}-${res.them}. Cope.`;
-    const bossLine = res.bossUp ? `<p class="c gold">The boss heard about this. ${res.bossUp.name} wants a word.</p>` : res.boss && res.win ? `<p class="c gold">Boss down: ${res.boss.name} got mogged.</p>` : res.boss ? `<p class="c">${res.boss.name} is still standing. Try again with someone else, or tomorrow.</p>` : '';
+    const bossLine = res.bossUp ? `<p class="c gold">The boss heard about this. ${res.bossUp.name} wants a word tomorrow. End the day when you're ready.</p>` : res.boss && res.win ? `<p class="c gold">Boss down: ${res.boss.name} got mogged.</p>` : res.boss ? `<p class="c">${res.boss.name} is still standing. Try again with someone else, or tomorrow.</p>` : '';
     const extra = bossLine + (res.promoted ? `<p class="c up">Promoted to ${/^the /i.test(LEAGUES[S.league].name) ? '' : 'the '}${LEAGUES[S.league].name}!</p>${res.unlocked && res.unlocked.length ? `<p class="c gold">New looks discovered: ${res.unlocked.map((c) => catName(c, sx)).join(', ')}. The judges see more now, so everyone's PSL is re-scored on them.</p>` : ''}` : '');
     openSheet(`<div class="fight ${res.win ? 'won' : 'lost'}" style="--end:${end}s"><div class="duel"><div class="me">${Draw.mogglet(mp, { title: res.m.name })}<div class="after">${Draw.mogglet(mp, { mood: res.win ? 'win' : 'mogged', crown: !!res.boss && res.win })}</div><b>${mark(mp.sex)} ${res.m.name}</b></div><div class="them">${Draw.mogglet(rp, { title: res.rival.name, crown: !!res.boss })}<div class="after">${Draw.mogglet(rp, { mood: res.win ? 'mogged' : 'win', crown: !!res.boss && !res.win })}</div><b>${mark(rp.sex)} ${res.rival.name}</b></div></div>
-      <div class="rounds">${rows}</div><div class="verdict"><h2>${verdict}</h2><p>${sub} +${res.prize} aura.</p><p class="fine c">Each look you win scores its weight (a ×2 look scores 2), plus 1 for a hard mog (won by ${HARD_MOG.gap} or more).${res.me === res.them ? ({ total: ' Tied on points: the higher total look score wins, and that was you.', rtotal: ' Tied on points: the higher total look score wins, and that was the rival.', halo: ' Dead even: a tie goes to the halo.', defend: ' Dead even: a tie goes to the rival, who defends the spot.' })[res.tieBreak] || '' : ''}</p>${res.farmUp ? `<p class="c gold">${res.farmUp}</p>` : ''}${res.m.wins === 1 && res.win ? `<p class="c">First win! ${res.m.name} can be renamed now (tap i).</p>` : ''}${extra}<p class="row">${res.win ? '<button class="ghost" data-act="sharefight">Share</button>' : ''}<button class="go" data-act="close">${res.champion ? 'Take the crown' : 'Back'}</button></p></div></div>`);
+      <div class="rounds">${rows}</div><div class="verdict"><h2>${verdict}</h2><p>${sub} +${res.prize} aura.</p><p class="fine c">${S.record.w + S.record.l <= 3 || res.me === res.them ? `Each look you win scores its weight (a ×2 look scores 2), plus 1 (the gold +1) for winning it by ${HARD_MOG.gap} or more.` : ''}${res.me === res.them ? ({ total: ' Tied on points: the higher total look score wins, and that was you.', rtotal: ' Tied on points: the higher total look score wins, and that was the rival.', halo: ' Dead even: a tie goes to the halo.', defend: ' Dead even: a tie goes to the rival, who defends the spot.' })[res.tieBreak] || '' : ''}</p>${res.farmUp ? `<p class="c gold">${res.farmUp}</p>` : ''}${res.m.wins === 1 && res.win ? `<p class="c">First win! ${res.m.name} can be renamed now (tap i).</p>` : ''}${extra}<p class="row">${res.win ? '<button class="ghost" data-act="sharefight">Share</button>' : ''}<button class="go" data-act="close">${res.champion ? 'Take the crown' : 'Back'}</button></p></div></div>`);
     res.rounds.forEach((x, i) => Sfx.hit(x.caught ? 'lose' : x.res, 0.4 + i * 0.5));
     if (res.win) Sfx.fanfare(end); else { Sfx.boom(end); Sfx.sad(end + 0.3); }
     res.rounds.forEach((x, i) => setTimeout(() => Native.impact(x.res === 'win' ? 'MEDIUM' : 'LIGHT'), (0.4 + i * 0.5) * 1000));
@@ -889,7 +901,7 @@
     const best = S.nest.slice().sort((a, b) => score(b) - score(a))[0], p = ph(best);
     openSheet(`<div class="welcome"><h2>Welcome to Mogglets</h2><div class="hero">${Draw.mogglet(p, { mood: 'win' })}</div>
       <p>Mogglets are made-up little people who take looksmaxxing way too seriously. You run their nest.</p>
-      <ol class="loop"><li><b>Breed</b><span>Pair a ♂ and a ♀. Kids mix their parents' looks.</span></li><li><b>Mog off</b><span>Face a rival look by look. Win more looks, win.</span></li><li><b>Climb</b><span>Beat each league's boss, then the Gigamog.</span></li></ol>
+      <ol class="loop"><li><b>Breed</b><span>Pair a ♂ and a ♀. Kids mix their parents' looks.</span></li><li><b>Mog off</b><span>Face a rival look by look. Most points wins.</span></li><li><b>Climb</b><span>Beat each league's boss, then the Gigamog.</span></li></ol>
       <p class="hint c">The number on each mogglet is its PSL, a looks score out of 10. The badge is its tier, from ${tierName(TIERS[0], p.sex)} up to ${tierName(TIERS[TIERS.length - 1], p.sex)}.</p>
       <p class="row"><button class="go" data-act="close">Show me</button></p></div>`);
   }

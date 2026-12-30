@@ -1,1 +1,1 @@
-offline,roguelike,strategy,pixel,beach,sea,ocean,lobster,tug,defense,army,deck,roguelite,castle
+offline,sandcastle,defense,lane,tug,army,siege,auto,battler,beach,sea,ocean,lobster,deck,roguelite
