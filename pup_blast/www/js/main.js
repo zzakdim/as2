@@ -1015,7 +1015,7 @@
       floatText(`Pup found! +${Core.SAVE_POINTS}`, 'treat', i);
       sfx.woof(); haptic('MEDIUM');
       const el = cellEls[i];
-      if (el) { const p = document.createElement('span'); p.className = 'pup-pop'; p.innerHTML = LOST_PUP_SVG; el.appendChild(p); setTimeout(() => p.remove(), 900); }
+      if (el) { const p = document.createElement('span'); p.className = 'lost-pop'; p.innerHTML = LOST_PUP_SVG; el.appendChild(p); setTimeout(() => p.remove(), 900); }
     }, (delay || 0) + k * 140));
   }
 

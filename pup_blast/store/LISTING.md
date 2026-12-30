@@ -119,7 +119,7 @@ The score range only rejects obviously faked scores; Game Center silently drops 
 Answer Apple's questionnaire truthfully. For this game:
 - No violence, horror, profanity, mature themes, medical content or user-generated content.
 - **Gambling:** none. Digs never pay out anything with real-world value.
-- **Loot boxes:** Yes. Bone packs are sold in the Bone Shop, bones pay for random digs, and the Starter Pack includes one. The odds show on the Pup-a-Matic screen and in the menu.
+- **Loot boxes:** Yes. Bone packs are sold in the Bone Shop, bones pay for random digs, and the Starter Pack includes one. The odds show on the Dig Spot screen and in the menu.
 - **Contests:** Infrequent (Game Center leaderboards).
 - **Advertising:** yes, the app shows ads. Ads are capped to "General" content in the code; also set AdMob → Blocking controls → Maximum ad content rating → G.
 - **Parental controls / age assurance:** none. **User-generated content:** none (pup names stay on the device).
