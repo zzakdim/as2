@@ -687,4 +687,8 @@ MJI18N.add('id', {
   "🏅 Badge earned:": "🏅 Lencana didapat:",
   "🎨 New table look:": "🎨 Tampilan meja baru:",
   "Try it in the Shop.": "Coba di Toko.",
+  "This finishes your hand, but a win on someone's discard needs 1 fan and this hand has none. Draw it yourself to win.": "Ini melengkapi tanganmu, tapi menang dari buangan orang lain butuh 1 fan dan tangan ini tidak punya. Ambil sendiri dari tumpukan untuk menang.",
+  "So close! Your hand was ready, but with no fan it could only win on a tile you drew yourself. You needed:": "Hampir! Tanganmu sudah siap, tapi tanpa fan hanya bisa menang dengan ubin yang kamu ambil sendiri. Kamu butuh:",
+  "So close! You were one tile from winning. You needed:": "Hampir! Kurang satu ubin lagi untuk menang. Kamu butuh:",
+  "Your throw finished their hand:": "Buanganmu melengkapi tangan mereka:",
 });

@@ -351,6 +351,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 body:has(#resultBg.show) .toast { bottom: auto; top: calc(12px + var(--st)); }
 #result .row2 { position: sticky; bottom: -18px; z-index: 2; background: linear-gradient(rgba(255,244,220,0), var(--cream) 35%); padding: 10px 0 18px; margin-bottom: -18px; box-shadow: 0 18px 0 var(--cream); }
 @media (max-height: 400px) { #result .row2 { bottom: -12px; padding-bottom: 12px; margin-bottom: -12px; } }
+.why { font-weight: 700; font-size: 14px; color: #5a5f6b; margin: 0 0 10px; } .why .ct { display: inline-flex; gap: 2px; --tw: 22px; vertical-align: middle; margin: 0 2px; }
 .fhint { margin-top: 5px; font-size: 12.5px; font-weight: 700; opacity: .7; }
 @media (prefers-reduced-motion: reduce) { #home.show .hkcard, #home.show .hkcard .rbar i, .rprog .rbar i, .scores > span, .final .frank, .lrow, .seat4.new .av, .yturn { animation: none; } .sfloat { animation-duration: .01s; } #table.myturn .hand { transform: none; } }
 .winhand .tile.won { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--jade); }
@@ -1894,6 +1895,18 @@ function waitsFor(v) {
   for (const k of MJ.kindsFor(cfg)) { c[k]++; if (MJ.shanten(c, n, cfg.runs, false) === -1) out.push(k); c[k]--; }
   return out;
 }
+// One line under a round you didn't win: how close your hand was, or which of your throws finished theirs.
+function whyNot(v, r) {
+  if (!v.hand || v.hand.length % 3 !== 1) return '';
+  const w = waitsFor(v);
+  if (w.length) {
+    const st = fakeState(v);
+    const cheap = MJ.STEPS[v.step].scoring && !w.some((k) => { const x = MJ.evaluateWin(st, v.you, k, { selfDraw: false }); return x && !x.tooCheap; });
+    return `<div class="why"><span>${cheap ? 'So close! Your hand was ready, but with no fan it could only win on a tile you drew yourself. You needed:' : 'So close! You were one tile from winning. You needed:'}</span> ${tilesHTML(w.slice(0, 6))}</div>`;
+  }
+  if (r.winner !== null && !r.selfDraw && r.from === v.you && v.step < LAST) return `<div class="why"><span>Your throw finished their hand:</span> ${tilesHTML([r.tile])}</div>`;
+  return '';
+}
 function coachText(v) {
   if (!Save.get().hints || v.phase === 'over') return '';
   const step = v.step;
@@ -1905,6 +1918,9 @@ function coachText(v) {
     if (opts.some((o) => o.type === 'pong')) return `${tilesHTML([k])} <span>Grab it? <b>Pong</b> makes three of a kind, then you throw a tile.</span>`;
     if (opts.some((o) => o.type === 'chow')) return `${tilesHTML([k])} <span>This fits a run. <b>Chow</b> takes it (only from the player on your left).</span>`;
   }
+  // Hong Kong: someone threw the tile that finishes your hand, but a win on a discard would score 0 fan
+  if (v.phase === 'claim' && v.last && v.last.from !== v.you && MJ.STEPS[step].scoring && v.hand.length % 3 === 1 && waitsFor(v).includes(v.last.k))
+    return `${tilesHTML([v.last.k])} <span>This finishes your hand, but a win on someone's discard needs 1 fan and this hand has none. Draw it yourself to win.</span>`;
   if (myTurnToDiscard(v)) {
     const cfg = MJ.STEPS[step];
     const c = MJ.counts(v.hand);
@@ -2339,6 +2355,7 @@ function showResult(v) {
     html += '<div class="winhand" id="winhand"></div>';
     if (r.items && r.items.length) html += '<div class="fanlist">' + r.items.map((x) => `<span>${escapeHTML(won ? x[0] : (THEIR_FAN[x[0]] || x[0]))}</span><span class="f">${x[1]} fan</span>`).join('') + `<span><b>Total</b></span><span class="f"><b>${r.fan} fan</b></span></div>`;
   }
+  if (r.winner !== v.you) html += whyNot(v, r);
   html += '<div class="scores">' + v.players.map((pl, i) => { const d = r.pay ? r.pay[i] : 0; return `<span>${escapeHTML(i === v.you ? 'You' : pl.name)} <span class="d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + -d : '±0'}</span></span>`; }).join('') + '</div>';
   const rk = MJMeta.rankOf(sv.rp);
   const rkWas = MJMeta.rankOf(Math.max(0, sv.rp - meta.pts));
@@ -2587,7 +2604,7 @@ $('emoteBtn').addEventListener('click', () => { const e = $('emotes'); if (!e.hi
 $('emotes').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) Emote.mine(EMOTES[[...$('emotes').children].indexOf(b)]); });
 $('rulesBtn').addEventListener('click', rulesSheet);
 addEventListener('resize', () => { applyScale(); render(); });
-window.__mj = { lessonSheet, handsSheet, leaveTable, profileSheet, leagueSheet, coachText, ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, nameSheet, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
+window.__mj = { whyNot, lessonSheet, handsSheet, leaveTable, profileSheet, leagueSheet, coachText, ageSheet, inviteCode, offerJoin, inviteLink, Daily, Drills, nameSheet, Game, Save, MJ, MJBots, findTable, startTable, show, renderLadder, Intro, maybeNewCard, createFriends, joinFriends, SERVER, Review };
 </script>
 </body>
 </html>

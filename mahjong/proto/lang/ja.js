@@ -699,4 +699,8 @@ MJI18N.add('ja', {
   "🏅 Badge earned:": "🏅 バッジ獲得：",
   "🎨 New table look:": "🎨 新しいテーブル：",
   "Try it in the Shop.": "ショップで試してみよう。",
+  "This finishes your hand, but a win on someone's discard needs 1 fan and this hand has none. Draw it yourself to win.": "これで手が完成しますが、他の人の捨て牌で上がるには1番必要で、この手には番がありません。自分でツモれば上がれます。",
+  "So close! Your hand was ready, but with no fan it could only win on a tile you drew yourself. You needed:": "おしい！手はテンパイでしたが、番がないので自分でツモった牌でしか上がれませんでした。待ち牌：",
+  "So close! You were one tile from winning. You needed:": "おしい！あと1枚で上がりでした。待ち牌：",
+  "Your throw finished their hand:": "あなたの捨て牌で相手が上がりました：",
 });

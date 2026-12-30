@@ -699,4 +699,8 @@ MJI18N.add('zh-Hant', {
   "🏅 Badge earned:": "🏅 獲得徽章：",
   "🎨 New table look:": "🎨 新牌桌外觀：",
   "Try it in the Shop.": "去商店試試吧。",
+  "This finishes your hand, but a win on someone's discard needs 1 fan and this hand has none. Draw it yourself to win.": "這張牌能讓你的牌完成，但吃別人打出的牌胡牌需要1番，這手牌沒有番。自己摸到才能胡。",
+  "So close! Your hand was ready, but with no fan it could only win on a tile you drew yourself. You needed:": "差一點！你的牌已經聽牌，但沒有番，只能自摸才能胡。你需要：",
+  "So close! You were one tile from winning. You needed:": "差一點！再來一張就贏了。你需要：",
+  "Your throw finished their hand:": "你打出的牌讓對方胡了：",
 });
