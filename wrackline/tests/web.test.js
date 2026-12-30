@@ -25,7 +25,7 @@ const clean = async page => { assert.deepEqual(page.bad, []); assert.deepEqual(p
 describe('web demo', { concurrency: 5 }, () => {
 for (const [w, h, phone] of [[390, 664, true], [375, 548, true], [320, 454, true], [360, 640, true], [1280, 720, false], [1024, 600, false]]) test(`three castles, then the end, at ${w}x${h}`, async () => {
   const page = await open({ w, h, phone }), at = `${w}x${h}`; assert.equal((await fits(page)).wide, false); await shot(page, at + '-1title');
-  assert.equal(await page.isVisible('#toQuick'), false); await page.click('#toRun'); await page.waitForTimeout(700); await shot(page, at + '-2pick'); assert.ok((await fits(page)).tall <= 0, 'the first pick fits');
+  assert.equal(await page.isVisible('#toQuick'), false); await page.click('#toRun'); await page.waitForTimeout(700); await shot(page, at + '-2pick'); assert.equal(await page.evaluate(() => { const v = document.getElementById('take'); let over = 0; for (let i = 0; i < 80; i++) { Wrackline.s.run.rerolls = 5; document.getElementById('tkR').click(); over = Math.max(over, v.scrollHeight - v.clientHeight); } return over; }), 0, 'the first pick fits, whichever creatures come up');
   await page.locator('#take .pick').first().click(); assert.equal(await page.evaluate(() => Wrackline.s.run.phase), 'fight', 'two taps to the first fight');
   await page.waitForTimeout(1500); await page.locator('.card').first().click(); await page.waitForTimeout(1200); await shot(page, at + '-3fight');
   await win(page); await page.waitForSelector('#take:not([hidden])'); await page.waitForTimeout(700); await page.locator('#take .pick').first().click(); await page.waitForTimeout(700); if (await page.isVisible('#take')) await page.locator('#take .pick').first().click();
