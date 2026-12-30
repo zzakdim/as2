@@ -69,6 +69,12 @@ Open `game/index.html` in a browser. Keys: 1-5 send, G grow, B breakwater, V you
 `game/sim.js` holds the rules (deterministic, no drawing), `run.js` the Tide Run and the bots, `board.js` the leaderboard, `art.js` the sprites, `view.js` the beach, `audio.js` the sound, `main.js` the screens.
 Not set up as an app: no ads, purchases or store listing.
 
+## Web demo
+
+`npm run build:web` makes `web/dist/`: the game with a thin layer from `web/`, meant for `ageofcrab/play/` on our site. One button starts the guided first run, it stops after three castles with Mudge next, and links the App Store.
+Build it straight into a checkout of the site with `node scripts/build-web.mjs ../../zzakdim.github.io/ageofcrab/play`. `npm run test:web` plays it in Chromium, `node scripts/web-share.mjs` redraws the picture shown with a shared link.
+It counts as its own game, `crabweb`, in our statistics (test data anywhere but our site), saves under `crabweb.` and keeps no statistics ID in the browser. After changing ids or screens in `game/`, run its tests.
+
 ## iPhone app
 
 `app/app.js` holds what only the app has (settings, light ads, Remove Ads, a second copy of saves). `npm run build` makes `www/`, `npm run test:app` plays it with stand-in plugins. What is left before a release is in [SHIPPING.md](SHIPPING.md).
