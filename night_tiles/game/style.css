@@ -216,3 +216,5 @@ body:has(#veil:not([hidden]))::before{background-image:linear-gradient(rgba(10,2
 .stall.charms{gap:9px;justify-content:space-between}.stall.charms .item{width:117px;display:flex;flex-direction:column;align-items:center}.stall.charms .item small{color:var(--cream);font-size:16.5px;line-height:1.16;text-align:center;padding-top:11px}.stall.charms .price{bottom:-7px}
 .heir .price{top:auto;bottom:-5px}.rule{margin:-2px 0 7px;padding-bottom:6px;border-bottom:2px dashed var(--ink);font-size:18px;line-height:1.15;text-align:center}
 .pan.rule,.pan .rule{color:#a82a18}
+.knock .poster{min-height:150px}.knock .poster .crop{min-height:90px}.says{padding:7px 4px 1px;font-size:19px;line-height:1.22}.knock .card{min-height:70px;position:relative}.knock .card.sold{opacity:.45}.knock .card .price{top:50%;right:4px;margin-top:-16px}
+.knock .poster .crop .lord{top:calc((100cqh - max(100cqw,116cqh)*.862)*.55)}

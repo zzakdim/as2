@@ -16,6 +16,8 @@ const PLANS = {
 };
 /* slips for 'eye', from their own seed so that runs repeat */
 let slip = 0, dice = 1; const err = () => { dice = Math.imul(dice ^ (dice >>> 15), 2246822519) + 1013904223 | 0; return ((dice ^ (dice >>> 13)) >>> 0) / 4294967296; };
+/* how bots answer a landlord at the door: 'dare', 'deal', 'no', or empty to choose by how the last table went */
+const KNOCK = { way: process.env.KNOCK || '' };
 const clone = x => JSON.parse(JSON.stringify(x));
 const useful = (k, l, w) => { w = w || [3, 1]; let v = 0; for (const j of l) { if (j === k) v += w[0]; else if (k < 27 && j < 27 && Math.floor(j / 9) === Math.floor(k / 9)) { const d = Math.abs(j - k); if (d === 1) v += 2 * w[1]; if (d === 2) v += w[1]; } } return v; };
 const WEIGH = { runs: [1.6, 1.5], threes: [6, 0.4], honors: [5, 0.6], pairs: [9, 0.1] };
@@ -63,6 +65,8 @@ function shop(s, sharp, hist, plan) {
     else if (o.kind === 'midnight') { const i = left.find(q => ['tooth', 'cup', 'moon'].includes(o.items[q].id)); done = i !== undefined && Run.take(s, i); }
     else if (o.kind === 'stick') { const i = left.find(q => !D.STICKS[o.items[q]].play); done = i !== undefined && Run.takeAndUse(s, i); if (s.phase === 'pick') tray(); }
     else done = Run.take(s, left[0]); if (!done && s.phase === 'open') Run.shut(s); } };
+  if (s.phase === 'knock') { const K = D.KNOCKS[s.knock.id], c = K.charm && s.charms.filter(q => Run.dealFor(s, q)).map(q => ({ u: q.u, v: rate(q.id) })).sort((a, b) => (K.do === 'fin' ? b.v - a.v : a.v - b.v))[0], h = hist[hist.length - 1], how = KNOCK.way || (h && s.memoRatio > 1.4 ? 'dare' : 'deal');
+    if (!(how === 'dare' && Run.answer(s, 'dare')) && !(how !== 'no' && !(K.do === 'buyout' && s.charms.length < 5) && Run.answer(s, 'deal', c && c.u))) Run.answer(s, 'no'); while (s.phase === 'pick') tray(); }
   if (s.phase === 'open') tin();
   for (let g = 0; g < 12 && s.phase === 'market'; g++) {
     const l = s.market.charms.map((c, i) => ({ i, c, v: c.sold || c.cost > s.coins ? 0 : rate(c.id) })).sort((a, b) => b.v - a.v)[0];
@@ -84,8 +88,8 @@ function play(seed, skill, max, o, gift, plan) {
     const at = Run.tableNo(s), n = s.n, cups = n.cups; let full = 0, hands = 0, ready = s.stats.ready;
     table(s, sharp, (q, v) => { hands++; if (v.full) full++; hist.push({ st: clone({ rack: q.n.rack, laid: q.n.laid }), c: clone(Run.ctx(q)), v }); }, plan);
     tables.push({ at, rent: n.rent, paid: n.paid, hands, full, cups: cups - n.cups, dem: Object.keys(n.dem).join(), ready: s.stats.ready - ready, coins: s.coins });
-    if (s.over || Run.tableNo(s) >= (max || 24)) break; Run.toMarket(s); shop(s, sharp, hist, plan);
+    if (s.over || Run.tableNo(s) >= (max || 24)) break; s.memoRatio = n.paid / n.rent; Run.toMarket(s); shop(s, sharp, hist, plan);
   }
   return { s, tables, paid: s.stats.tables };
 }
-module.exports = { play, table, PLANS };
+module.exports = { KNOCK, play, table, PLANS };
