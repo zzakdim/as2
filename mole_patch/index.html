@@ -813,7 +813,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
 
 <div class="admodal age" id="age" hidden role="dialog" aria-modal="true" aria-labelledby="ageTitle">
   <div class="adcard">
-    <b id="ageTitle">A quick question 🌱</b>
+    <b id="ageTitle" tabindex="-1" style="outline: none">A quick question 🌱</b>
     <p>What year were you born?</p>
     <select id="ageYear" aria-label="Year you were born"><option value="" selected disabled>Year</option></select>
     <button class="btn" id="ageDone" type="button" disabled>Continue</button>
@@ -1810,7 +1810,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
           modal.hidden = true; track("age_gate", {});
           resolve(progress.ageChild);
         };
-        modal.hidden = false; sel.focus();
+        modal.hidden = false; $("ageTitle").focus(); // not the list: iOS would open it over the question
       });
     }
     return {
