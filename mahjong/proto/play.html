@@ -108,6 +108,15 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
 #drills .say b { color: var(--gold); }
 .hkmodes { display: flex; gap: 10px; margin-top: 12px; }
 .hkmode { text-align: left; background: rgba(0,0,0,.22); color: var(--cream); border-radius: 16px; padding: 8px 14px; font-size: 13px; font-weight: 700; min-width: 150px; }
+.goalpill { margin-left: 10px; background: rgba(0,0,0,.25); color: var(--cream); border-radius: 999px; padding: 3px 11px; font-weight: 800; font-size: 13px; vertical-align: middle; }
+.goalpill.ok { background: rgba(242,182,54,.3); }
+.goals { display: grid; gap: 6px; margin: 4px auto 8px; max-width: 440px; text-align: left; }
+.goal { display: flex; align-items: center; gap: 10px; background: rgba(29,36,51,.06); border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 15px; }
+.goal .gck { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(29,36,51,.25); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
+.goal.ok { background: rgba(242,182,54,.22); } .goal.ok .gck { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.goal .gt { flex: 1; } .goal .gn { color: #6a6f7b; font-size: 13px; }
+.prog.goalp b { color: #8a6a1c; }
+.hkmodes { gap: 8px; } .hkmodes .hkmode { min-width: 0; flex: 1 1 auto; padding: 8px 10px; } .hkmodes .hkmode b { font-size: 15.5px; white-space: nowrap; }
 .hkmode b { display: block; font-family: var(--display); font-weight: 600; font-size: 17px; }
 .hkmode.fresh { box-shadow: inset 0 0 0 2px var(--gold); }
 /* ---------- Hong Kong home: the real game gets its own menu ---------- */
@@ -500,7 +509,7 @@ body:has(#resultBg.show) .toast { bottom: auto; top: calc(12px + var(--st)); }
       <h1>Hong Kong Mahjong</h1>
       <p>The real game: 14-tile hands, flowers and fan scoring. You need 1 fan to win.</p>
       <div class="hkbtns"><button class="big" id="hkPlay">Play</button><button class="ghost2" id="hkFriends" hidden>👥 Play with friends</button></div>
-      <div class="hkmodes"><button class="hkmode" id="hkDaily"><b>📅 Daily Deal</b><span id="hkDailyT"></span></button><button class="hkmode" id="hkDrills"><b>🎯 Throw drills</b><span id="hkDrillsT"></span></button></div>
+      <div class="hkmodes"><button class="hkmode" id="hkDaily"><b>📅 Daily Deal</b><span id="hkDailyT"></span></button><button class="hkmode" id="hkDrills"><b>🎯 Throw drills</b><span id="hkDrillsT"></span></button><button class="hkmode" id="hkGoals"><b>⭐ Goals</b><span id="hkGoalsT"></span></button></div>
     </div>
     <div class="hkside">
       <button class="hkcard" id="hkRank"><span class="go">›</span><b id="hkRankT"></b><span class="rbar"><i id="hkRankBar"></i></span><small id="hkRankS"></small></button>
@@ -848,6 +857,7 @@ function renderHome() {
   }
   $('hkFriends').hidden = !SERVER;
   const drec = Daily.get(sv);
+  { const gl = goalsLine(sv); Save.put(); $('hkGoalsT').textContent = gl.done ? 'All done today' : `${gl.n} of 3 done`; $('hkGoals').classList.toggle('fresh', !gl.done); }
   $('hkDailyT').textContent = drec ? Daily.line(drec) : ev ? `🧧 Fortune Deal #${Daily.no()}` : `#${Daily.no()} is ready`;
   $('hkDaily').classList.toggle('fresh', !drec);
   const dr = (sv.drills || {})[Daily.key()], dn = dr ? dr.answers.filter(Boolean).length : 0;
@@ -1078,7 +1088,9 @@ function renderLadder() {
   const total = LADDER.reduce((a, i) => a + (sv.wins[i] || 0), 0);
   const open = LADDER.filter((i) => i <= sv.unlocked).length;
   const st = liveStreak(sv);
-  $('mstats').textContent = `${open} of ${LADDER.length} tables open · ${total} win${total === 1 ? '' : 's'}` + (st >= 2 ? ` · 🔥 ${st}-day streak` : '');
+  const gl = goalsLine(sv); Save.put();
+  $('mstats').innerHTML = `<span>${open} of ${LADDER.length} tables open · ${total} win${total === 1 ? '' : 's'}${st >= 2 ? ` · 🔥 ${st}-day streak` : ''}</span><button class="goalpill ${gl.done ? 'ok' : ''}" id="goalsBtn">⭐ ${gl.done ? 'Goals done' : `Today: ${gl.n} of 3`}</button>`;
+  $('goalsBtn').onclick = goalsSheet;
   $('menuPlay').textContent = `Play Table ${tableNo(up)} · ${MJ.STEPS[up].name}`;
   $('menuPlay').onclick = () => findTable(up);
 }
@@ -2188,6 +2200,26 @@ async function shareText(text, what) {
   } catch (e) { if (e && /cancel|abort/i.test(String(e.name || e.message || e))) return; }
   try { await navigator.clipboard.writeText(text); toast('Copied. Paste it anywhere to share.'); } catch (e) { toast(text); }
 }
+// ---------- Today's goals ----------
+function goalsLine(sv) { const G = MJMeta.goalsToday(sv), n = G.list.filter((g) => g.n >= MJMeta.goalNeed(g)).length; return { n, done: G.done }; }
+function goalsSheet() {
+  const sv = Save.get(), G = MJMeta.goalsToday(sv); Save.put();
+  const box = $('result');
+  box.className = 'sheet newcard';
+  const st = MJMeta.goalStreak(sv);
+  const rows = G.list.map((g) => { const need = MJMeta.goalNeed(g), n = Math.min(g.n, need), ok = n >= need;
+    return `<div class="goal ${ok ? 'ok' : ''}"><span class="gck">${ok ? '✓' : ''}</span><span class="gt">${escapeHTML(MJMeta.goalText(g))}</span>${need > 1 ? `<span class="gn" data-no-i18n>${n}/${need}</span>` : ''}</div>`; }).join('');
+  box.innerHTML = `<h2>Today's goals</h2>
+    <p class="sub">${G.done ? 'All done for today. New goals tomorrow!' : `Finish all three for +${MJMeta.GOAL_BONUS} points. They work at any open table.`}</p>
+    <div class="goals">${rows}</div>
+    ${st >= 2 ? `<p class="note" style="text-align:center">🔥 ${st} days in a row</p>` : ''}
+    <div class="row2"><button class="big" id="gDone">${G.done ? 'Close' : 'Let\u2019s play'}</button></div>`;
+  $('resultBg').classList.add('show');
+  sheetX(box, 'gDone');
+  $('gDone').addEventListener('click', () => { $('resultBg').classList.remove('show'); box.className = 'sheet'; });
+  Stats.track('goals_open', { n: goalsLine(sv).n });
+}
+
 // ---------- Daily Deal reminder ----------
 // Off until the player asks for it. Re-planned whenever the app goes to the background, so it counts from the last visit.
 function syncReminders() {
@@ -2268,6 +2300,8 @@ function showResult(v) {
   MJMeta.notePlayHour(sv, Date.now());
   const meta = MJMeta.recordRound(sv, { won, draw: r.winner === null, dealtIn: !won && r.winner !== null && !r.selfDraw && r.from === v.you, selfDraw: won && r.selfDraw,
     fan: won ? r.fan || 0 : 0, items: won ? r.items || [] : [], hk: step === LAST, daily: !!Game.daily });
+  const goals = MJMeta.goalsRecord(sv, { won, draw: r.winner === null, dealtIn: !won && r.winner !== null && !r.selfDraw && r.from === v.you, selfDraw: won && r.selfDraw,
+    fan: won ? r.fan || 0 : 0, hk: step === LAST, daily: !!Game.daily, step, claimed: (v.melds[v.you] || []).some((m) => m.open) });
   const badges = MJMeta.newBadges(sv);
   badges.forEach((b, i) => setTimeout(() => toast(`Badge earned: ${b.icon} ${b.name}`), 2200 + i * 2600));
   Save.put();
@@ -2299,6 +2333,8 @@ function showResult(v) {
   const nrev = Review.top().length;
   html += `<button class="revbtn" id="resReview">🔍 Hand review${nrev ? ` · ${nrev} moment${nrev > 1 ? 's' : ''}` : ''}</button>`;
   const drec = Game.daily ? Daily.finish(v) : null;
+  if (goals.bonus) html += `<div class="prog goalp"><span>⭐ All 3 goals done!</span> <b>+${goals.bonus} points</b> <span>New goals tomorrow.</span>${goals.streak >= 2 ? ` <span>🔥 ${goals.streak} days in a row</span>` : ''}</div>`;
+  else for (const t of goals.done) html += `<div class="prog goalp"><span>⭐ Goal done:</span> <b>${escapeHTML(t)}</b> <span>${goals.left === 1 ? '(1 left today)' : `(${goals.left} left today)`}</span></div>`;
   if (drec) html += `<div class="prog">📅 Daily Deal #${Daily.no()}: ${Daily.line(drec)}. A new deal in ${Daily.untilNext()}.</div>` + remindOffer(sv);
   const final = v.match && v.match.over;
   if (final) {
@@ -2504,6 +2540,7 @@ $('hkPlay').addEventListener('click', () => findTable(LAST));
 $('hkFriends').addEventListener('click', friendsSheet);
 $('hkDaily').addEventListener('click', dailySheet);
 $('hkDrills').addEventListener('click', () => Drills.open());
+$('hkGoals').addEventListener('click', goalsSheet);
 $('drBack').addEventListener('click', () => goMenu());
 $('drNext').addEventListener('click', () => Drills.next());
 // mid-round, ask before leaving: a misclick shouldn't throw away a hand

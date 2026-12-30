@@ -269,6 +269,62 @@
     return fresh;
   }
 
+  // ---------- Today's goals: three small goals a day at any open table, a bonus for all three ----------
+  // A reason to come back tomorrow that works from the very first table (the Daily Deal needs Hong Kong).
+  // slot 0 is gentle, slot 1 is a win, slot 2 is a stretch; `from` is the first engine step it fits.
+  const GOAL_BONUS = 30;
+  const GOALS = [
+    { id: 'play3', slot: 0, from: 2, need: 3, text: 'Play 3 rounds', hit: () => true },
+    { id: 'safe2', slot: 0, from: 3, need: 2, text: 'Finish 2 rounds without throwing a winning tile', hit: (r) => !r.dealtIn },
+    { id: 'win1', slot: 1, from: 2, need: 1, text: 'Win a round', hit: (r) => r.won },
+    { id: 'top', slot: 1, from: 3, need: 1, text: 'Win at Table {0}', hit: (r, g) => r.won && r.step === g.arg },
+    { id: 'win2', slot: 2, from: 2, need: 2, text: 'Win 2 rounds', hit: (r) => r.won },
+    { id: 'self', slot: 2, from: 2, need: 1, text: 'Win by drawing the tile yourself', hit: (r) => r.won && r.selfDraw },
+    { id: 'grab', slot: 2, from: 3, need: 1, text: 'Win after grabbing a tile', hit: (r) => r.won && r.claimed },
+    { id: 'daily', slot: 2, from: 5, need: 1, text: 'Play the Daily Deal', hit: (r) => r.daily },
+    { id: 'fan2', slot: 2, from: 5, need: 1, text: 'Win a Hong Kong round with 2 fan or more', hit: (r) => r.won && r.hk && (r.fan || 0) >= 2 },
+  ];
+  const GOAL_BY = Object.fromEntries(GOALS.map((g) => [g.id, g]));
+  // goal days follow the player's own clock (unlike the Daily Deal, which is the same day for everyone)
+  const localDay = (now) => { const d = new Date(now); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function goalsToday(sv, now = Date.now()) {
+    const day = localDay(now);
+    if (sv.goals && sv.goals.day === day) return sv.goals;
+    const open = Math.max(2, sv.unlocked || 2);
+    const list = [0, 1, 2].map((slot) => {
+      const pool = GOALS.filter((g) => g.slot === slot && g.from <= open);
+      const g = pool[hash(`mj-goals:${day}:${slot}`) % pool.length];
+      return { id: g.id, arg: g.id === 'top' ? Math.min(open, 5) : null, n: 0 };
+    });
+    sv.goals = { day, list, done: false };
+    return sv.goals;
+  }
+  const goalText = (g) => GOAL_BY[g.id].text.replace('{0}', g.arg != null ? String(g.arg - 1) : '');
+  const goalNeed = (g) => GOAL_BY[g.id].need;
+  // r: { won, draw, dealtIn, selfDraw, fan, hk, daily, step, claimed }. Returns what this round finished.
+  function goalsRecord(sv, r, now = Date.now()) {
+    const G = goalsToday(sv, now), done = [];
+    for (const g of G.list) {
+      const def = GOAL_BY[g.id];
+      if (g.n >= def.need || !def.hit(r, g)) continue;
+      g.n++;
+      if (g.n >= def.need) done.push(goalText(g));
+    }
+    let bonus = 0;
+    if (!G.done && G.list.every((g) => g.n >= goalNeed(g))) {
+      G.done = true; bonus = GOAL_BONUS;
+      backfill(sv); sv.rp += bonus;
+      const y = localDay(now - DAY), st = sv.goalStreak || {};
+      sv.goalStreak = { last: G.day, n: st.last === y ? (st.n || 0) + 1 : st.last === G.day ? st.n || 1 : 1 };
+    }
+    return { done, allDone: G.done, bonus, left: G.list.filter((g) => g.n < goalNeed(g)).length, streak: goalStreak(sv, now) };
+  }
+  // days in a row with all three goals done, counting today or (if not done yet) yesterday
+  function goalStreak(sv, now = Date.now()) {
+    const st = sv.goalStreak; if (!st) return 0;
+    return st.last === localDay(now) || st.last === localDay(now - DAY) ? st.n || 0 : 0;
+  }
+
   // ---------- Daily Deal reminder (opt-in, local notifications only) ----------
   // sv.remind = { on, hour }: hour is a slow average of when the player plays, kept between 10:00 and 20:00.
   const REMIND_DAYS = 7, REMIND_EARLY = 10, REMIND_LATE = 20;
@@ -296,7 +352,7 @@
   }
 
   const api = { DAY, hash, rng, weekStart, weekKey, roundPoints, RANKS, rankOf, backfill, recordRound, statsView, TIERS, league, settle, standings, leagueView, regulars, regularAt,
-    CHALLENGES, challengeFor, challengeDone, LNY, activeEvent, ENVELOPE_GOAL, envelopes: envelopesOf, envelopeGoalMet, BADGES, newBadges, notePlayHour, remindHour, reminderPlan };
+    CHALLENGES, challengeFor, challengeDone, LNY, activeEvent, ENVELOPE_GOAL, envelopes: envelopesOf, envelopeGoalMet, BADGES, newBadges, notePlayHour, remindHour, reminderPlan, GOALS, GOAL_BONUS, goalsToday, goalsRecord, goalText, goalNeed, goalStreak };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.MJMeta = api;
 })(typeof window !== 'undefined' ? window : globalThis);
