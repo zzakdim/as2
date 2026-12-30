@@ -1,0 +1,33 @@
+/* The web demo: the store links, the end screen, and what stands beside the game on a wide screen. */
+#beaches,#toQuick,#toDaily,#vsNo,#help{display:none!important}
+#book header{grid-template-columns:92px 1fr 92px}
+a.store{color:inherit;text-decoration:none;display:grid;place-content:center;text-align:center;line-height:1.05}
+a.store:focus-visible,.fine a:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#title .lead{margin-bottom:auto}
+.fine{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;margin:0!important;font-size:18px!important}
+.fine a{color:#8f2a40;padding:9px 2px 7px;text-underline-offset:3px}
+#end{z-index:8;background:#2a1a2ecc}#end.calm *{pointer-events:none}
+#end .panel{gap:11px}#endArt{display:grid;place-items:center;min-height:60px}
+#end ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#end li{background:#fff;border:2px solid var(--shade);padding:5px 2px 6px;text-align:center;line-height:1}#end li b{display:block;font-size:27px}
+#end .btn.main span{font-size:19px}
+#end.lost ul{display:none}
+#end.lost #endAgain{order:-1;background:var(--gold);font-size:23px}#end.lost .panel>:not(.btn){order:-2}#end.lost a.main{background:var(--cream)}
+/* iPhone only: say so to everyone else */
+.elsewhere{display:none}[data-phone=other] .elsewhere{display:block}
+aside,#turn{display:none}
+@media(min-width:900px) and (min-height:480px){
+  body{background:#46a9d6 repeating-linear-gradient(#ffffff2e 0 4px,#0000 4px 56px)}
+  #app{border-inline:4px solid var(--ink)}
+  aside{position:fixed;top:50%;translate:0 -50%;width:196px;display:grid;gap:10px;padding:14px;background:var(--cream);border:2px solid var(--ink);box-shadow:2px 2px var(--edge),4px 4px var(--ink)}
+  aside h2{font-size:25px}aside p{margin:0;text-align:center}
+  #keys{right:calc(50% + 262px)}#phone{left:calc(50% + 262px)}
+  #keys dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 10px;align-items:center}#keys dt{justify-self:start;min-width:32px;padding:2px 7px 3px;text-align:center;background:#fff;border:2px solid var(--ink);box-shadow:2px 2px var(--edge)}#keys dd{margin:0}
+  #phone img{display:block;width:100%;image-rendering:pixelated;border:2px solid var(--ink)}
+}
+@media(orientation:landscape) and (max-height:430px) and (pointer:coarse){
+  #turn{position:fixed;inset:0;z-index:20;display:grid;place-content:center;padding:20px;text-align:center;font-size:27px;color:#fff;background:var(--ink)}
+}
+.fine a.store{text-decoration:underline;padding:9px 2px 7px}
+#app:has(#end:not([hidden])) .veil:not(#end){visibility:hidden}
+/* The smallest phones, with the browser's bars showing: all three picks on one screen */
+@media(max-height:500px){#endArt{display:none}#end .panel{padding:9px}#take .panel{gap:6px;padding:8px}#take h2{font-size:23px}#tkP,#take .pick small.holds,#take .pick small.swims,#take .pick small.swept{display:none}#take .pick{padding:3px 6px}#take .pick b{font-size:20px}#take .pick span{font-size:17px;line-height:1}#take .veil{padding:8px}#tkC{gap:7px}#take{padding:6px 12px;gap:6px}}
