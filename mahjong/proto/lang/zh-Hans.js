@@ -695,4 +695,5 @@ MJI18N.add('zh-Hans', {
   "Win after grabbing a tile": "碰或吃之后赢一局",
   "Play the Daily Deal": "玩每日一局",
   "Win a Hong Kong round with 2 fan or more": "在香港麻将以 2 番或以上赢一局",
+  "New Year special: double points, and two red envelopes for a win.": "新年特别局：双倍积分，赢了得两个红包。",
 });

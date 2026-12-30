@@ -134,4 +134,17 @@ t('today\'s goals: three a day that fit the open tables, a bonus once, a day str
   M.goalsRecord(sv, { won: false, dealtIn: true, step: 3 }, day1);
   for (const g of sv.goals.list) if (/win/i.test(M.goalText(g))) assert.equal(g.n, 0);
 });
+t('New Year event: UTC window like the App Store card, countdown by the player\'s own calendar', () => {
+  const at = (iso) => M.activeEvent(Date.parse(iso));
+  assert.equal(at('2027-01-26T23:59:00Z'), null);
+  assert.equal(at('2027-01-27T00:00:00Z').id, 'lny2027');
+  assert.equal(at('2027-02-20T23:59:00Z').id, 'lny2027');
+  assert.equal(at('2027-02-21T00:00:00Z'), null);
+  assert.equal(at('2028-01-20T12:00:00Z').id, 'lny2028');
+  const { execFileSync } = require('child_process');
+  const ask = (tz, iso) => JSON.parse(execFileSync(process.execPath, ['-e', `const M=require(${JSON.stringify(require.resolve('./meta.js'))});const e=M.activeEvent(Date.parse('${iso}'));console.log(JSON.stringify([e.before,e.daysTo]))`], { env: Object.assign({}, process.env, { TZ: tz }) }).toString());
+  assert.deepEqual(ask('Asia/Hong_Kong', '2027-02-05T18:00:00Z'), [false, 0]); // 2 AM on New Year's Day in Hong Kong
+  assert.deepEqual(ask('America/New_York', '2027-02-06T03:00:00Z'), [true, 1]); // 10 PM New Year's Eve in New York
+  assert.deepEqual(ask('America/New_York', '2027-01-27T00:30:00Z'), [true, 11]);
+});
 console.log(n + ' meta tests passed');

@@ -695,4 +695,5 @@ MJI18N.add('ko', {
   "Win after grabbing a tile": "버린 패를 가져온 뒤 이기기",
   "Play the Daily Deal": "데일리 딜 하기",
   "Win a Hong Kong round with 2 fan or more": "홍콩 마작에서 2판 이상으로 이기기",
+  "New Year special: double points, and two red envelopes for a win.": "설날 스페셜: 점수 두 배, 이기면 세뱃돈 봉투 2개.",
 });

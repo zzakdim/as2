@@ -685,4 +685,5 @@ MJI18N.add('de', {
   "Win after grabbing a tile": "Gewinne, nachdem du einen Stein geschnappt hast",
   "Play the Daily Deal": "Spiele den Daily Deal",
   "Win a Hong Kong round with 2 fan or more": "Gewinne eine Hongkong-Runde mit 2 Fan oder mehr",
+  "New Year special: double points, and two red envelopes for a win.": "Neujahrs-Special: doppelte Punkte und zwei rote Umschläge für einen Sieg.",
 });
