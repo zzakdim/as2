@@ -18,6 +18,6 @@ Game Center: the trophy button on the home screen opens the leaderboards.
 7. IN-APP PURCHASES: All are already live; 2.0 adds none.
 - Remove Ads (non-consumable, com.bonepile.pupblast.removeads): menu (top left on the home screen) > Remove ads. "Restore purchases" is in the same menu. It turns off the ads between games; optional rewarded ads stay.
 - Bone packs (consumables): tap the bone counter to open the Bone Shop. Starter Pack (com.bonepile.pupblast.starter, once per player: 1,000 bones and one Epic-or-better dig), and 300, 1,000 or 2,000 bones (bones300, bones1000, bones2000). Bones are also earned by playing.
-- Bones pay for digs in the Pup-a-Matic, which give a random pup. The odds are shown on the Pup-a-Matic screen before digging, and in the menu: Common 62%, Rare 27%, Epic 9%, Legendary 2%.
+- Bones pay for digs at the Dig Spot, which give a random pup. The odds are shown on the Dig Spot screen before digging, and in the menu: Common 62%, Rare 27%, Epic 9%, Legendary 2%.
 
 ADS AND TRACKING: The iOS tracking prompt appears after the tutorial and the age screen, not at first launch, and not for players under 13. Ads between games never show in the first 3 games, then at most every second game and at least 90 seconds apart. Rewarded ads are optional ("Keep playing", double bones, one bonus dig a day). All ads are limited to general-audience content.

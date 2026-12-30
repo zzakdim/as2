@@ -128,3 +128,12 @@ test('the daily streak survives the 23-hour DST day', () => {
   State.rollDaily(s, now);
   assert.strictEqual(s.daily.streak, 5);
 });
+
+test('a style name is not reused for something else (World 7 once broke the dig reveal)', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../www/css/style.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const names = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
+  assert.deepStrictEqual(names.filter((n, i) => names.indexOf(n) !== i), [], 'each animation is defined once');
+  const pop = [...css.matchAll(/(?:^|\})\s*\.pup-pop\s*\{([^}]*)\}/g)];
+  assert.strictEqual(pop.length, 1, '.pup-pop is only the dig reveal');
+  assert.doesNotMatch(pop[0][1], /absolute/);
+});
