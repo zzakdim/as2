@@ -465,6 +465,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
   .card svg { width: 60px; height: 60px; }
 }
 @media (max-height: 600px) { .home-art { width: min(62vw, 230px, 22vh); } .home { gap: 10px; } .home .tag { font-size: .85rem; } }
+@media (max-width: 380px) { header h1.long { font-size: 1.2rem; } }
 @media (max-width: 380px) { .rules div { font-size: .76rem; } .board { gap: 3px; } header h1 { font-size: 1.45rem; } .tool { font-size: .72rem; } }
 /* tablets: same layout, scaled up so the board fills the screen */
 @media (min-width: 760px) and (min-height: 900px) {
@@ -911,6 +912,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
         <p class="rankline" id="ovRank" hidden></p>
         <div class="btns" id="ovBtns"></div>
         <button class="adfree" id="ovNoAds" type="button" hidden>An ad plays next. Remove Ads?</button>
+        <button class="adfree daily-nudge" id="ovDaily" type="button" hidden></button>
       </div>
     </div>
   </div>
@@ -1409,6 +1411,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       : t("{u} has no room left for its mole. One of your X's is wrong.", { u: brokenNames[0] }), true, true);
     else if (!broken.size && $("status").dataset.broken) say("");
     $("title").textContent = levelName(S.level);
+    $("title").classList.toggle("long", $("title").textContent.length > 12); // "Endless Garden" and longer translations stay on one line
     $("toLevels").textContent = isSpecial(S.level) && !isFree(S.level) ? t("‹ Home") : t("‹ Levels");
     const w = levelInfo(S.level).world;
     const flips = levelInfo(S.level).guesses;
@@ -1609,12 +1612,22 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     });
     Sfx.play("win");
     const used = S.elapsed, game = S; // skip the card if the player already moved to another level
+    // Reasons to come back: once a day, a first clear points at today's Daily Patch if it's still open, and on up to two
+    // days (from level 5) the card offers the daily reminder, so a player who only plays levels hears about both.
+    const noAdsOffer = interstitialDue(game) && (progress.sinceAd || 0) >= INTERSTITIAL.every, today = dayKey();
+    const nudge = before === 0 && cleared(2) && !progress.daily[today] && progress.dailyNudged !== today && !noAdsOffer;
+    const offerRemind = before === 0 && game.level >= 5 && !nudge && remindOfferable() && progress.remindOfferDay !== today && (progress.remindOffers || 0) < 2;
+    if (nudge) { progress.dailyNudged = today; saveProgress(); track("daily_nudge", { level: game.level }); }
+    if (offerRemind) { progress.remindOfferDay = today; progress.remindOffers = (progress.remindOffers || 0) + 1; saveProgress(); }
     setTimeout(() => {
       if (S !== game) return;
-      showOverlay(t(WIN_TITLES[S.level % WIN_TITLES.length]), t("All {n} moles found in {t}.", { n: S.n, t: fmtTime(used) }),
-        S.level < LAST_LEVEL ? [[t("Next level"), afterAd(game, () => newGame(game.level + 1))], [t("Levels"), afterAd(game, () => showView("levels")), true]]
-                             : [[t("Levels"), afterAd(game, () => showView("levels"))], [t("Play again"), afterAd(game, () => newGame(game.level)), true]],
-        { kept: S.lives, best: improved, noAdsOffer: interstitialDue(game) && (progress.sinceAd || 0) >= INTERSTITIAL.every });
+      showOverlay(t(WIN_TITLES[S.level % WIN_TITLES.length]), t("All {n} moles found in {t}.", { n: S.n, t: fmtTime(used) }) +
+          (offerRemind ? " " + t("Want a nudge when each new Daily Patch is ready?") : ""),
+        [...(S.level < LAST_LEVEL ? [[t("Next level"), afterAd(game, () => newGame(game.level + 1))], [t("Levels"), afterAd(game, () => showView("levels")), true]]
+                                  : [[t("Levels"), afterAd(game, () => showView("levels"))], [t("Play again"), afterAd(game, () => newGame(game.level)), true]]),
+         ...(offerRemind ? [[t("Remind me"), askRemind, true, true]] : [])],
+        { kept: S.lives, best: improved, noAdsOffer,
+          daily: nudge && { text: "🌱 " + t("Today's Daily Patch is waiting"), go: afterAd(game, () => { track("daily_nudge_tap", {}); showView("game"); newGame(today); }) } });
       petals();
       for (let i = 0; i < S.lives; i++) Sfx.play("heart", .15 + i * .14, i);
       if (!Hats.celebrate(game)) maybeAskForRating(game, before === 0);
@@ -1627,7 +1640,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (!prev || improved) { progress.daily[key] = { lives: S.lives, secs: used }; saveProgress(); }
     countWinForAds();
     progress.remindHour = Math.min(20, Math.max(8, new Date().getHours())); saveProgress(); Remind.sync();
-    const offerRemind = Native.isNative && !!Native.plugins.LocalNotifications && !settings.remind && !progress.remindAsked;
+    const offerRemind = remindOfferable();
     track("daily_win", { ...runStats(), _value: used, day: key, today: key === dayKey(), firstSolve: !prev, improved, streak: dailyStreak() });
     // the best time of the day goes to the ranking; the card shows it as soon as the answer comes back
     const ranked = submitRank(`daily:${key}`, progress.daily[key].secs);
@@ -1699,7 +1712,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       ranked.then(r => { const t = rankText(r, "week"); if (t && S === game && !$("overlay").hidden) showRankLine($("ovRank"), t); });
     }, wave);
   }
-  // the soft ask, from the first Daily Patch win card; iOS asks for permission only if the player says yes here
+  const remindOfferable = () => Native.isNative && !!Native.plugins.LocalNotifications && !settings.remind && !progress.remindAsked;
+  // the soft ask, from the first Daily Patch win card (or a level win card); iOS asks for permission only if the player says yes here
   async function askRemind() {
     progress.remindAsked = true; saveProgress(); track("reminder_ask", {});
     const ok = await Remind.allowed(true);
@@ -1734,6 +1748,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     kept.setAttribute("aria-label", t("{n} of {m} hearts kept", { n: extra.kept, m: LIVES }));
     $("ovRank").textContent = extra.rank || ""; $("ovRank").hidden = !extra.rank;
     $("ovNoAds").hidden = !extra.noAdsOffer;
+    $("ovDaily").hidden = !extra.daily;
+    if (extra.daily) { $("ovDaily").textContent = extra.daily.text; $("ovDaily").onclick = () => { Sfx.play("ui"); hideOverlay(); extra.daily.go(); }; }
     const box = $("ovBtns"); box.innerHTML = "";
     btns.forEach(([label, fn, ghost, keep]) => { // keep: the card stays up (Share)
       const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (ghost ? " ghost" : "");
@@ -2251,7 +2267,8 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     }
     $("worlds").innerHTML = html;
     renderEndless();
-    requestAnimationFrame(() => $("worlds").querySelector(".tile.next")?.scrollIntoView({ block: "center" }));
+    // back from an Endless Garden, the Endless card stays in view; otherwise the next level does
+    requestAnimationFrame(() => (S && isFree(S.level) ? $("endless") : $("worlds").querySelector(".tile.next"))?.scrollIntoView({ block: S && isFree(S.level) ? "start" : "center" }));
   }
   function renderEndless() {
     const open = cleared(ENDLESS_FROM), rec = progress.endless || {};

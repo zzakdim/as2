@@ -269,3 +269,5 @@ Trovata! Le talpe non condividono mai riga, colonna o aiuola e non si toccano ma
 Tocca a te! Tocca due volte una casella per scavare. Tocca una volta per segnarla vuota con una X.
 Buca vuota! Dopo questo livello costa un cuore.
 Lì sotto c'è una talpa! Dopo questo livello costa un cuore.
+Vuoi un avviso quando c'è una nuova Aiuola del giorno?
+L'Aiuola del giorno di oggi ti aspetta
