@@ -69,6 +69,23 @@ test('events go out in batches, anonymous, with test data kept apart', async () 
   assert.equal(sent[2].body.user, real.user);
 });
 
+test('leaving the app records where the player was', async () => {
+  const sent = [];
+  const listeners = {};
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  globalThis.document = { visibilityState: 'visible', addEventListener: (n, f) => { listeners[n] = f; } };
+  try {
+    HomeAnalytics.create({ app: 'molepatch', endpoint: 'https://stats.test/e', storage: memStore(), leave: () => ({ screen: 'game', level: 1, skip: null }), fetch: async (u, i) => { sent.push(JSON.parse(i.body)); return { ok: true }; } });
+    document.visibilityState = 'hidden';
+    listeners.visibilitychange();
+    for (let i = 0; i < 50 && !sent.length; i++) await new Promise((r) => setTimeout(r, 5));
+  } finally { if (had) Object.defineProperty(globalThis, 'document', had); else delete globalThis.document; }
+  const e = sent[0].events[0];
+  assert.equal(e.type, 'app_leave');
+  assert.deepEqual(Object.keys(e.p).sort(), ['daysSinceInstall', 'level', 'screen', 'secs']);
+  assert.equal(e.p.screen, 'game');
+});
+
 test('offline events wait; refused ones are dropped', async () => {
   let mode = 'offline';
   const a = HomeAnalytics.create({
