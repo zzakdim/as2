@@ -923,6 +923,12 @@
       // Kept off the board edges so wide text isn't cut off by the screen.
       el.style.left = Math.min(80, Math.max(20, ((atIndex % Core.SIZE) + 0.5) * 12.5)) + '%';
       el.style.top = (Math.floor(atIndex / Core.SIZE) + 0.5) * 12.5 + '%';
+    } else {
+      // Praise sits at 42% and combo words at 56%. If one is still up, the next takes a free line instead of printing over it.
+      const slots = cls === 'combo' ? [56, 70, 84] : [42, 28, 14];
+      const used = [...fx.querySelectorAll('.float[data-slot]')].map((f) => +f.dataset.slot);
+      const slot = slots.find((s) => !used.includes(s)) || slots[0];
+      el.dataset.slot = slot; el.style.top = slot + '%';
     }
     fx.appendChild(el);
     setTimeout(() => el.remove(), 1200);
@@ -1014,8 +1020,11 @@
       if (!run) return;
       floatText(`Pup found! +${Core.SAVE_POINTS}`, 'treat', i);
       sfx.woof(); haptic('MEDIUM');
-      const el = cellEls[i];
-      if (el) { const p = document.createElement('span'); p.className = 'lost-pop'; p.innerHTML = LOST_PUP_SVG; el.appendChild(p); setTimeout(() => p.remove(), 900); }
+      // Over the board, not in the cell: the cell is being cleared and redrawn right now.
+      const p = document.createElement('span'), step = 100 / Core.SIZE;
+      p.className = 'lost-pop'; p.innerHTML = LOST_PUP_SVG;
+      p.style.cssText = `left:${(i % Core.SIZE) * step}%;top:${Math.floor(i / Core.SIZE) * step}%;width:${step}%;height:${step}%`;
+      $('#fx').appendChild(p); setTimeout(() => p.remove(), 900);
     }, (delay || 0) + k * 140));
   }
 

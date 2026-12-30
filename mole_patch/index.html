@@ -290,6 +290,7 @@ header h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; ma
 #ageYear { font: inherit; font-size: 1.1rem; padding: 8px 14px; min-width: 9em; margin: 2px auto 12px; display: block;
   border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
 #age .adcard { text-align: center; }
+#ageDone:disabled { opacity: .45; cursor: default; }
 #ageYear { background: var(--panel); }
 #age .fine { font-size: .78rem; color: var(--muted); margin: 10px 0 0; }
 .adcard {
@@ -2232,6 +2233,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     }
     function wear(id) { settings.hat = id; saveProgress(); apply(); if (S) render(); track("hat_wear", { hat: id || "none" }); }
     function show(h, text, extra, title) {
+      if (!$("age").hidden) return void setTimeout(() => show(h, text, extra, title), 500); // one card at a time: the age question first
       const pic = $("giftPic"); pic.setAttribute("class", `hatpic hp-${h.id}`);
       $("giftTitle").textContent = title || t("New hat: {h}!", { h: t(h.name) });
       $("giftText").textContent = text;
