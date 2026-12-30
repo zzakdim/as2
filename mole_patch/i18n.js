@@ -275,7 +275,9 @@ window.MOLE_I18N = {
    "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "¡Uno! Los topos nunca comparten fila, columna ni bancal, y nunca se tocan, así que esas casillas llevan una X. Ahora toca dos veces este bancal de una casilla.",
    "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "¡Te toca! Toca dos veces una casilla para cavar. Toca una vez para marcarla vacía con una X.",
    "Empty hole! After this level, that costs a heart.": "¡Hoyo vacío! Después de este nivel, eso cuesta un corazón.",
-   "There's a mole under that one! After this level, that costs a heart.": "¡Ahí hay un topo! Después de este nivel, eso cuesta un corazón."
+   "There's a mole under that one! After this level, that costs a heart.": "¡Ahí hay un topo! Después de este nivel, eso cuesta un corazón.",
+   "Want a nudge when each new Daily Patch is ready?": "¿Quieres un aviso cuando haya una nueva Parcela diaria?",
+   "Today's Daily Patch is waiting": "La Parcela diaria de hoy te espera"
   }
  },
  "pt": {
@@ -552,7 +554,9 @@ window.MOLE_I18N = {
    "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "Achou uma! Toupeiras nunca dividem linha, coluna ou canteiro, e nunca se encostam, então essas casas ganharam um X. Agora toque duas vezes neste canteiro de uma casa.",
    "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "Sua vez! Toque duas vezes numa casa para cavar. Toque uma vez para marcar como vazia com um X.",
    "Empty hole! After this level, that costs a heart.": "Buraco vazio! Depois deste nível, isso custa um coração.",
-   "There's a mole under that one! After this level, that costs a heart.": "Tem uma toupeira aí! Depois deste nível, isso custa um coração."
+   "There's a mole under that one! After this level, that costs a heart.": "Tem uma toupeira aí! Depois deste nível, isso custa um coração.",
+   "Want a nudge when each new Daily Patch is ready?": "Quer um aviso quando cada novo Canteiro do dia estiver pronto?",
+   "Today's Daily Patch is waiting": "O Canteiro do dia de hoje está esperando"
   }
  },
  "fr": {
@@ -829,7 +833,9 @@ window.MOLE_I18N = {
    "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "Une de trouvée ! Les taupes ne partagent jamais une ligne, une colonne ou une plate-bande et ne se touchent jamais, d'où ces X. Touche maintenant deux fois cette plate-bande d'une case.",
    "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "À toi ! Touche deux fois une case pour creuser. Touche une fois pour la marquer vide avec un X.",
    "Empty hole! After this level, that costs a heart.": "Trou vide ! Après ce niveau, ça coûte un cœur.",
-   "There's a mole under that one! After this level, that costs a heart.": "Il y a une taupe là-dessous ! Après ce niveau, ça coûte un cœur."
+   "There's a mole under that one! After this level, that costs a heart.": "Il y a une taupe là-dessous ! Après ce niveau, ça coûte un cœur.",
+   "Want a nudge when each new Daily Patch is ready?": "Un petit rappel quand chaque nouvelle Parcelle du jour est prête ?",
+   "Today's Daily Patch is waiting": "La Parcelle du jour vous attend"
   }
  },
  "de": {
@@ -1106,7 +1112,9 @@ window.MOLE_I18N = {
    "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "Gefunden! Maulwürfe teilen sich nie eine Reihe, Spalte oder ein Beet und berühren sich nie, darum bekamen diese Felder ein X. Tippe jetzt doppelt auf dieses Beet mit einem Feld.",
    "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "Du bist dran! Doppelt tippen gräbt. Einmal tippen markiert ein Feld mit X als leer.",
    "Empty hole! After this level, that costs a heart.": "Leeres Loch! Nach diesem Level kostet das ein Herz.",
-   "There's a mole under that one! After this level, that costs a heart.": "Da sitzt ein Maulwurf! Nach diesem Level kostet das ein Herz."
+   "There's a mole under that one! After this level, that costs a heart.": "Da sitzt ein Maulwurf! Nach diesem Level kostet das ein Herz.",
+   "Want a nudge when each new Daily Patch is ready?": "Erinnerung, wenn ein neues Tagesbeet bereit ist?",
+   "Today's Daily Patch is waiting": "Das heutige Tagesbeet wartet"
   }
  },
  "it": {
@@ -1383,7 +1391,9 @@ window.MOLE_I18N = {
    "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "Trovata! Le talpe non condividono mai riga, colonna o aiuola e non si toccano mai, quindi quelle caselle hanno una X. Ora tocca due volte questa aiuola di una casella.",
    "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "Tocca a te! Tocca due volte una casella per scavare. Tocca una volta per segnarla vuota con una X.",
    "Empty hole! After this level, that costs a heart.": "Buca vuota! Dopo questo livello costa un cuore.",
-   "There's a mole under that one! After this level, that costs a heart.": "Lì sotto c'è una talpa! Dopo questo livello costa un cuore."
+   "There's a mole under that one! After this level, that costs a heart.": "Lì sotto c'è una talpa! Dopo questo livello costa un cuore.",
+   "Want a nudge when each new Daily Patch is ready?": "Vuoi un avviso quando c'è una nuova Aiuola del giorno?",
+   "Today's Daily Patch is waiting": "L'Aiuola del giorno di oggi ti aspetta"
   }
  },
  "ja": {
@@ -1660,7 +1670,9 @@ window.MOLE_I18N = {
    "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "見つけた！モグラは同じ行・列・花壇に2匹いることはなく、となり合うこともないので、そのマスには×がつきました。次はこの1マスの花壇をダブルタップ。",
    "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "あなたの番です！ダブルタップで掘り、1回タップで空きの×をつけます。",
    "Empty hole! After this level, that costs a heart.": "からっぽ！このレベルのあとは、ハートが1つ減ります。",
-   "There's a mole under that one! After this level, that costs a heart.": "そこにはモグラがいます！このレベルのあとは、ハートが1つ減ります。"
+   "There's a mole under that one! After this level, that costs a heart.": "そこにはモグラがいます！このレベルのあとは、ハートが1つ減ります。",
+   "Want a nudge when each new Daily Patch is ready?": "新しい今日の花壇ができたらお知らせしますか？",
+   "Today's Daily Patch is waiting": "今日の花壇が待っています"
   }
  },
  "ko": {
@@ -1937,7 +1949,9 @@ window.MOLE_I18N = {
    "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "찾았어요! 두더지는 같은 행, 열, 화단에 함께 있지 않고 서로 붙어 있지도 않아서 그 칸들에 X가 표시됐어요. 이제 이 한 칸짜리 화단을 두 번 탭하세요.",
    "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "이제 직접 해 보세요! 두 번 탭하면 파고, 한 번 탭하면 빈칸으로 X를 표시해요.",
    "Empty hole! After this level, that costs a heart.": "빈 구멍이에요! 이 레벨 다음부터는 하트가 하나 줄어요.",
-   "There's a mole under that one! After this level, that costs a heart.": "그 아래에 두더지가 있어요! 이 레벨 다음부터는 하트가 하나 줄어요."
+   "There's a mole under that one! After this level, that costs a heart.": "그 아래에 두더지가 있어요! 이 레벨 다음부터는 하트가 하나 줄어요.",
+   "Want a nudge when each new Daily Patch is ready?": "새 오늘의 화단이 열리면 알려 드릴까요?",
+   "Today's Daily Patch is waiting": "오늘의 화단이 기다려요"
   }
  },
  "zh": {
@@ -2214,7 +2228,9 @@ window.MOLE_I18N = {
    "Got one! Moles never share a row, column or bed, and never touch, so those squares got an X. Now double-tap this one-square bed.": "找到一只！鼹鼠不会同行、同列或同花坛，也不会相邻，所以那些格子标上了 X。现在双击这个只有一格的花坛。",
    "Your turn! Double-tap a square to dig. Tap once to mark it empty with an X.": "轮到你了！双击格子来挖，单击一下用 X 标记为空。",
    "Empty hole! After this level, that costs a heart.": "空洞！过了这一关，挖错会扣一颗心。",
-   "There's a mole under that one! After this level, that costs a heart.": "那下面有鼹鼠！过了这一关，标错会扣一颗心。"
+   "There's a mole under that one! After this level, that costs a heart.": "那下面有鼹鼠！过了这一关，标错会扣一颗心。",
+   "Want a nudge when each new Daily Patch is ready?": "每日花圃更新时提醒你吗？",
+   "Today's Daily Patch is waiting": "今天的每日花圃在等你"
   }
  }
 };

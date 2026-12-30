@@ -179,6 +179,33 @@ function make(S) {
     s.run = { beach: S.beachOf(beach).id, captain, heat, power: Object.hasOwn(POWERS, power) ? power : 'bucket', bought: 0, cash: 0, cuts: 0, stall: false, stock: null, level: 1, phase: 'pick', guide: !!guide, picks: guide ? ['unit'] : captain === 'gus' ? ['storm', 'unit', 'charm'] : ['unit', 'charm'], offer: null, rerolls: captain === 'pip' ? 4 : 2, chest: false, foe: null, mods: [{}, {}], ranks: [{ [first]: 1 }, {}], hand: [first], hp: full, max: full, tier: 0, time: 0, kills: 0, sent: [0, 0], cannon: [8, 8], gulls: [] };
     s.run.rivals = [opponent(s, 1)]; s.run.path = 0; s.run.foe = s.run.rivals[0]; setup(s); deal(s); return s;
   }
+  /* ---------- the Daily Tide ----------
+     A short run worked out from the date alone: four castles, starting where a run gets interesting, with a captain, a power and a deck
+     that are the same for everyone. Whatever a fight uses up never reaches the next deal: opponents, offers and the stall's wares each
+     have dice of their own, so two people are only ever offered different cards when one of them cannot take one. */
+  const DAY = { from: 5, castles: 4, cash: 3, hand: 4, charms: 3, grit: 0.82 };
+  const DAYNAMES = [['Salty', 'Windy', 'Drowsy', 'Golden', 'Crooked', 'Lucky', 'Pebbly', 'Foamy', 'Quiet', 'Rusty', 'Sunken'], ['Cove', 'Spit', 'Strand', 'Shallows', 'Bank', 'Point', 'Sands', 'Inlet', 'Bar']];
+  /* Days the test players found too hard as first dealt, and how often to shuffle again. Written by tools/days.js, through 1 July 2028. */
+  const AGAIN = { '2027-01-16': 1, '2027-02-01': 1, '2027-02-02': 1, '2027-02-04': 1, '2027-02-15': 1, '2027-02-17': 1, '2027-02-19': 1, '2027-03-06': 1, '2027-03-16': 2, '2027-04-05': 1, '2027-04-12': 1, '2027-04-24': 1, '2027-04-30': 1, '2027-05-02': 1, '2027-05-07': 1, '2027-05-19': 1, '2027-05-20': 1, '2027-05-21': 1, '2027-05-25': 1, '2027-05-30': 2, '2027-05-31': 2, '2027-06-19': 1, '2027-06-20': 2, '2027-06-23': 1, '2027-07-04': 1, '2027-07-09': 1, '2027-07-20': 3, '2027-07-21': 1, '2027-07-25': 1, '2027-07-30': 2, '2027-08-04': 2, '2027-08-06': 1, '2027-08-19': 1, '2027-08-22': 1, '2027-08-23': 1, '2027-08-26': 1, '2027-08-28': 1, '2027-09-04': 1, '2027-09-16': 1, '2027-09-20': 2, '2027-10-03': 1, '2027-10-07': 1, '2027-10-26': 2, '2027-11-04': 1, '2027-11-07': 1, '2027-11-08': 2, '2027-11-11': 1, '2027-11-23': 1, '2027-12-10': 1, '2027-12-17': 1, '2027-12-28': 1, '2028-01-01': 1, '2028-01-11': 1, '2028-01-14': 1, '2028-01-17': 1, '2028-01-27': 1, '2028-02-08': 1, '2028-02-10': 1, '2028-02-11': 1, '2028-02-12': 1, '2028-02-14': 1, '2028-02-16': 2, '2028-02-17': 1, '2028-02-19': 1, '2028-02-24': 1, '2028-02-25': 1, '2028-02-27': 1, '2028-03-08': 3, '2028-03-11': 2, '2028-03-13': 1, '2028-03-21': 1, '2028-03-30': 2, '2028-04-07': 1, '2028-04-16': 1, '2028-04-17': 1, '2028-05-01': 1, '2028-05-17': 2, '2028-05-26': 1, '2028-05-29': 2, '2028-06-02': 2, '2028-06-03': 1, '2028-06-17': 2, '2028-06-25': 1, '2028-07-01': 1 };
+  const dice = text => { let h = 7; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const g = { rng: h | 0 }; S.rnd(g); S.rnd(g); return g; };
+  const mixed = (g, list) => { const l = list.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(S.rnd(g) * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const dayDice = (s, what) => dice(`${s.run.dealt}/${s.run.level}/${what}`);
+  function daily(key, again = AGAIN[key] || 0) {
+    const dealt = key + '#'.repeat(again), g = dice(dealt), one = l => l[Math.floor(S.rnd(g) * l.length)], beach = one(S.BEACHES).id, twist = one(S.twistsFor(beach)).id, name = DAYNAMES.map(one).join(' ');
+    const s = create(1, beach, one(Object.keys(CAPTAINS)), 0, one(Object.keys(POWERS))), r = s.run; r.daily = key; r.dealt = dealt; r.name = name; r.level = DAY.from;
+    // the deck: a pair of charms that join, the creatures they need, and a few more of both
+    const fits = k => !(k === 'buddy' && r.captain === 'shelly') && !(k === 'golden' || k === 'patch'), pair = FUSIONS[one(Object.keys(FUSIONS).filter(id => FUSIONS[id].parts.every(k => fits(k) && suits(s, 0, k, UNIT_KEYS.filter(u => !barred(s, u)), {}))))].parts;
+    for (const k of pair) if (CHARMS[k].needs && !CHARMS[k].needs.some(u => r.hand.includes(u))) r.hand.push(CHARMS[k].needs.find(u => !barred(s, u)));
+    if (pair.includes('buddy') && !r.hand.includes('nipper')) r.hand.push('nipper');
+    for (const k of mixed(g, all)) if (r.hand.length < DAY.hand && !r.hand.includes(k) && !barred(s, k)) r.hand.push(k);
+    r.hand.sort((a, b) => U[a].cost - U[b].cost); r.ranks[0] = Object.fromEntries(r.hand.map(k => [k, 1])); r.ranks[0][one(r.hand)] = 2;
+    r.mods[0] = Object.fromEntries(pair.map(k => [k, 1])); for (const k of mixed(g, Object.keys(CHARMS).filter(k => CHARMS[k].tier < 3))) if (Object.keys(r.mods[0]).length < DAY.charms && fits(k) && !r.mods[0][k] && suits(s, 0, k, r.hand, r.mods[0]) && k !== 'tight') r.mods[0][k] = 1;
+    if (!r.picks.includes('storm') && !pair.some(k => CHARMS[k].tier > 2)) r.picks.unshift('storm'); // a gentler pair comes with a wild card to choose
+    r.tier = 1; r.max += 80 + BRACE * (r.hand.length - 1); r.hp = r.max; r.cash = DAY.cash; r.foe = null; r.foes = [];
+    for (let i = 0; i < DAY.castles; i++) { s.rng = dice(`${dealt}/foe${i}`).rng; const f = opponent(s, DAY.from + i); if (!f.boss) f.twist = twist; f.grit = +(f.grit * DAY.grit).toFixed(2); r.foes.push(f); r.foe = f; }
+    r.twist = twist; r.foe = r.foes[0]; r.rivals = [r.foe]; s.rng = dayDice(s, 'fight').rng; setup(s); deal(s); return s;
+  }
+  const castles = s => (s.run.daily ? DAY.from - 1 : 0), swept = s => !!s.run.daily && !!s.over && s.over.winner === 0 && s.run.level === DAY.from + DAY.castles - 1;
   /* Every mutation puts opponents a quarter of a level further up this climb.
      Opponents get few charms, so that joining them up stays the player's trick. Instead their creatures' health and damage climb: gently at first,
      then steeply from level 7, where a good run starts to stack. The opponent's card shows it. */
@@ -192,9 +219,9 @@ function make(S) {
     const mods = {}, want = Math.floor(level / 2) + Math.floor(Math.max(0, level - 6) / 3) + (level > 4 && boss ? 1 : 0) + (hard ? 2 : 0), give = id => { mods[id] = (mods[id] || 0) + 1; };
     const hand = deck.cards.slice(0, Math.min(HAND, 2 + Math.floor(level / 3))), ranks = {}; hand.forEach(k => { ranks[k] = 1; });
     // word gets around: against someone who slings pebbles, most opponents bring a Sponge Crab
-    if (level > 3 && s.run.hand.includes('fiddler') && !hand.includes('sponge') && S.rnd(s) < 0.75) { hand[1] = 'sponge'; delete ranks[deck.cards[1]]; ranks.sponge = 1; }
+    if (level > 3 && !s.run.daily && s.run.hand.includes('fiddler') && !hand.includes('sponge') && S.rnd(s) < 0.75) { hand[1] = 'sponge'; delete ranks[deck.cards[1]]; ranks.sponge = 1; }
     // and against a crowd of raised Nippers, an Urchin
-    if (level > 3 && s.run.ranks[0].nipper > 1 && !hand.includes('urchin') && S.rnd(s) < 0.75) { const i = Math.min(hand.length - 1, hand[1] === 'sponge' ? 2 : 1); delete ranks[hand[i]]; hand[i] = 'urchin'; ranks.urchin = 1; }
+    if (level > 3 && !s.run.daily && s.run.ranks[0].nipper > 1 && !hand.includes('urchin') && S.rnd(s) < 0.75) { const i = Math.min(hand.length - 1, hand[1] === 'sponge' ? 2 : 1); delete ranks[hand[i]]; hand[i] = 'urchin'; ranks.urchin = 1; }
     if (boss) boss.buffs.forEach(give);
     const open = level < 6 ? 2 : 3;                              // storm charms only turn up later
     for (let i = boss ? 2 : 0; i < want; i++) {
@@ -239,17 +266,17 @@ function make(S) {
   /* Going without the mid-fight charm pays a few sand dollars, so holding back a win just to buy one is not the obvious thing to do. */
   const saved = s => (shows(s, 'chest') && !s.run.chest ? PAY.thrift : 0);
   /* The run is won the moment the queen's castle falls. */
-  const crowned = s => !!s.over && s.over.winner === 0 && s.run.level === CROWN;
+  const crowned = s => !s.run.daily && !!s.over && s.over.winner === 0 && s.run.level === CROWN;
   /* A guided first run forgives one lost fight: the same opponent again, with a mended castle. */
   const canRetry = s => !!s.over && s.over.winner === 1 && !!s.run.guide && !s.run.again;
   function retry(s) { if (!canRetry(s)) return false; const r = s.run; r.again = true; r.time += s.t; r.max = s.sides[0].max; r.hp = r.max; r.picks = []; r.offer = null; setup(s); r.phase = 'vs'; return true; }
   /* Call once a level is won and its castle has finished falling. */
   function advance(s, bottles) {
-    const r = s.run; if (!s.over || s.over.winner !== 0) return false; const p = s.sides[0], boss = r.foe.boss, prize = r.foe.prize;
+    const r = s.run; if (!s.over || s.over.winner !== 0 || swept(s)) return false; const p = s.sides[0], boss = r.foe.boss, prize = r.foe.prize;
     r.time += s.t; r.max = p.max; r.cash += (boss ? PAY.boss : prize ? PAY.tough : PAY.win) + saved(s); if (r.captain === 'pip') r.rerolls++;
     if (boss) { r.max += 80; r.tier = Math.min(3, r.tier + 1); r.rerolls++; } r.hp = Math.min(r.max, Math.round(Math.max(1, p.hp) + r.max * (boss ? 0.6 : prize === 'mend' ? 0.85 : 0.35) * (mutant(s, 'masons') ? 0.5 : 1)));
     if (r.fate) r.fate[0] = Math.floor(r.fate[0] / 2);
-    r.level++; r.stock = null; r.stall = prize === 'stall' || r.level % STALL_EVERY === STALL_AT; r.foe = opponent(s, r.level); r.rivals = r.foe.boss || !shows(s, 'paths') ? [r.foe] : [r.foe, opponent(s, r.level, r.foe)];
+    r.level++; r.stock = null; r.stall = prize === 'stall' || r.level % STALL_EVERY === STALL_AT; r.foe = r.daily ? r.foes[r.level - DAY.from] : opponent(s, r.level); if (r.daily) s.rng = dayDice(s, 'fight').rng; r.rivals = r.daily || r.foe.boss || !shows(s, 'paths') ? [r.foe] : [r.foe, opponent(s, r.level, r.foe)];
     // a friend's bottle always washes up at the next chance; others about every second level, and never twice in one run
     const seen = r.met || (r.met = []), sea = (bottles || []).filter(b => !seen.includes(pack(b))), mail = sea.filter(b => b.friend); if (r.rivals.length > 1 && r.level >= FROM_LEVEL && sea.length && (mail.length || S.rnd(s) < 0.55)) { const b = any(s, mail.length ? mail : sea); seen.push(pack(b)); uncork(s, r.rivals[1], b); }
     r.path = 0; r.picks = ['unit', boss ? 'storm' : 'charm']; if (prize === 'storm' || prize === 'unit') r.picks.push(prize); setup(s); deal(s); return true;
@@ -265,7 +292,11 @@ function make(S) {
     const r = s.run, mid = r.chest === 'open'; const size = mutant(s, 'slim') ? 2 : 3; let cards = [], tier = 0, kind = 'unit';
     for (; r.picks.length && !cards.length; cards.length || r.picks.shift()) {
       kind = r.picks[0];
-      if (kind === 'unit') {
+      if (r.daily) { // the same cards in the same order for everyone, less the ones that cannot be taken
+        const g = dayDice(s, `${mid ? 'chest' : kind + r.picks.length}/${r.swaps || 0}`); tier = kind === 'unit' ? 0 : kind === 'storm' ? 3 : S.rnd(g) < 0.28 + r.level * 0.02 ? 2 : 1;
+        if (kind === 'unit') cards = mixed(g, ['nipper', ...all]).filter(k => (r.hand.includes(k) ? r.ranks[0][k] < RANKS : r.hand.length < DECK && !barred(s, k))).slice(0, size);
+        else for (let t = tier; cards.length < size && t > 0; t--) cards.push(...mixed(g, Object.keys(CHARMS).filter(k => CHARMS[k].tier === t)).filter(k => free(s, k)).slice(0, size - cards.length));
+      } else if (kind === 'unit') {
         const own = r.level === 1 && r.hand.length < 2 ? [] : r.hand.filter(k => r.ranks[0][k] < RANKS), fresh = r.hand.length < DECK ? all.filter(k => !r.hand.includes(k) && !barred(s, k) && (r.level > 1 || (k !== 'star' && U[k].cost < 100))) : [];
         while (cards.length < size && own.length + fresh.length) { const list = fresh.length && (!own.length || S.rnd(s) < 0.65) ? fresh : own; cards.push(list.splice(Math.floor(S.rnd(s) * list.length), 1)[0]); }
       } else {
@@ -276,15 +307,15 @@ function make(S) {
     if (!cards.length && r.stall && !mid) { r.offer = null; r.phase = 'stall'; if (!r.stock) stock(s); } else if (cards.length) { r.phase = 'pick'; r.offer = { kind: kind === 'unit' ? 'unit' : 'charm', tier, cards }; } else { r.offer = null; r.phase = mid ? 'fight' : 'vs'; if (mid) r.chest = true; }
   }
   const free = (s, k) => has(s, 0, k) < CHARMS[k].max && suits(s, 0, k, s.run.hand, s.run.mods[0]) && !(k === 'buddy' && s.run.captain === 'shelly');
-  function reroll(s) { const r = s.run; if (r.phase !== 'pick' || r.rerolls < 1) return false; r.rerolls--; deal(s); return true; }
+  function reroll(s) { const r = s.run; if (r.phase !== 'pick' || r.rerolls < 1) return false; r.rerolls--; if (r.daily) r.swaps = (r.swaps || 0) + 1; deal(s); return true; }
   function choose(s, i) {
     const r = s.run, p = s.sides[0]; if (r.phase !== 'pick') return false; const k = r.offer.cards[i]; if (!k) return false;
     if (r.offer.kind === 'unit') gainUnit(s, k); else gainCharm(s, k);
-    r.picks.shift(); deal(s); s.ev.push({ k: 'chosen', what: k }); return true;
+    r.picks.shift(); r.swaps = 0; deal(s); s.ev.push({ k: 'chosen', what: k }); return true;
   }
   /* A small deck can be a plan, so a creature may be turned down for a few sand dollars. */
   const canSkip = s => s.run.phase === 'pick' && s.run.offer.kind === 'unit' && s.run.hand.length > 1;
-  function skip(s) { if (!canSkip(s)) return false; s.run.cash += PAY.skip; s.run.picks.shift(); deal(s); return true; }
+  function skip(s) { if (!canSkip(s)) return false; s.run.cash += PAY.skip; s.run.picks.shift(); s.run.swaps = 0; deal(s); return true; }
   /* Every creature in the deck also shores up the castle, so a big deck is worth something too. */
   function brace(s, n) { const r = s.run, p = s.sides[0]; r.max = p.max += n; r.hp = p.hp = Math.max(1, Math.min(p.max, p.hp + n)); }
   function gainUnit(s, k) { const r = s.run; if (r.hand.includes(k)) r.ranks[0][k]++; else { r.hand.push(k); r.ranks[0][k] = 1; brace(s, BRACE); } deck(s, s.sides[0]); for (const u of s.units) if (u.side === 0) outfit(s, u); }
@@ -299,11 +330,11 @@ function make(S) {
   }
   /* ---------- the beach stall ---------- */
   function stock(s) {
-    const r = s.run, cards = [], fresh = all.filter(k => !r.hand.includes(k) && !barred(s, k)), own = r.hand.filter(k => r.ranks[0][k] < RANKS), take = l => l.splice(Math.floor(S.rnd(s) * l.length), 1)[0];
+    const r = s.run, g = r.daily ? dayDice(s, 'stall') : s, order = l => (r.daily ? mixed(g, l) : l), take = l => (r.daily ? l.shift() : l.splice(Math.floor(S.rnd(s) * l.length), 1)[0]), cards = [], fresh = order(all).filter(k => !r.hand.includes(k) && !barred(s, k)), own = (r.daily ? order(['nipper', ...all]) : r.hand).filter(k => r.hand.includes(k)).filter(k => r.ranks[0][k] < RANKS);
     for (let i = 0; i < 2 && fresh.length && r.hand.length < DECK; i++) cards.push({ kind: 'unit', id: take(fresh), price: PRICE.unit });
     if (own.length) { const id = take(own); cards.push({ kind: 'unit', id, price: U[id].cost > 100 ? PRICE.bigRank : PRICE.rank }); }
-    const tier = S.rnd(s) < 0.25 ? 3 : S.rnd(s) < 0.6 ? 2 : 1, half = Object.values(FUSIONS).flatMap(f => (f.parts.some(k => has(s, 0, k)) ? f.parts : [])).filter(k => free(s, k) && !has(s, 0, k)), l = half.length && S.rnd(s) < 0.5 ? half : Object.keys(CHARMS).filter(k => CHARMS[k].tier === tier && k !== 'patch' && free(s, k));
-    if (l.length) { const id = any(s, l); cards.push({ kind: 'charm', id, price: PRICE.charm[CHARMS[id].tier] }); }
+    const tier = S.rnd(g) < 0.25 ? 3 : S.rnd(g) < 0.6 ? 2 : 1, half = r.daily ? [] : Object.values(FUSIONS).flatMap(f => (f.parts.some(k => has(s, 0, k)) ? f.parts : [])).filter(k => free(s, k) && !has(s, 0, k)), l = half.length && S.rnd(s) < 0.5 ? half : order(Object.keys(CHARMS)).filter(k => CHARMS[k].tier === tier && k !== 'patch' && free(s, k));
+    if (l.length) { const id = r.daily ? l[0] : any(s, l); cards.push({ kind: 'charm', id, price: PRICE.charm[CHARMS[id].tier] }); }
     cards.push({ kind: 'mend', id: 'mend', price: PRICE.mend }); r.stock = cards;
   }
   const canBuy = (s, i) => { const r = s.run, c = r.phase === 'stall' && r.stock[i]; return !!c && !c.sold && r.cash >= c.price && !(c.kind === 'mend' && r.hp >= r.max) && !(c.kind === 'unit' && !r.hand.includes(c.id) && r.hand.length >= DECK) && !(c.kind === 'unit' && r.ranks[0][c.id] >= RANKS); };
@@ -411,7 +442,7 @@ function make(S) {
     if (u.fate) fates(s)[i] = 0; return false;
   }
   /* Levels first, then the quicker run. One number, so runs sort simply. */
-  const beaten = s => s.run.level - (s.over && s.over.winner === 0 ? 0 : 1);
+  const beaten = s => s.run.level - castles(s) - (s.over && s.over.winner === 0 ? 0 : 1);
   /* A mutation is worth 15% more. */
   const score = s => Math.round(beaten(s) * (1 + (s.run.heat || 0) * 0.15) * 10000) + Math.max(0, 9999 - Math.floor(s.run.time + s.t));
   /* ---------- the powers other than the bucket ---------- */
@@ -423,7 +454,7 @@ function make(S) {
     if (id === 'snack') { const secs = (4 + n) * (storm ? 2 : 1); s.snacks.push({ side: i, x, y, left: secs, all: secs, r: 50 * (1 + n * 0.18), ice }); }
     if (id === 'moon') { const t = s.tide; t.called = 1; t.phase = 'rise'; t.left = S.TIDE.rise; t.reach = Math.min(S.TIDE.kingReach, Math.max(t.reach, 60) + n * 14); s.ev.push({ k: 'rise', king: false }); }
   }
-  return { crowned, canRetry, retry, saved, shows, tipOf: f => (DECKS.find(d => d.word === f.style) || {}).tip || '', POWERS, powerOf, act, heir, suits, nerve, onFell, crash, knock, moveIn, lookout, lasting, soaked, MUTATIONS, mutant, boost, DECK, BRACE, FUSIONS, CAPTAINS, PAY, adopt, fused, fusions, barred, skip, canSkip, canBuy, buy, canCut, cut, cutCost, leave, lootMult, noWall, spare, PRIZES, path, CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, bucket, tideOf, step, onHigh, onPick, onDeath, score, beaten };
+  return { DAY, daily, swept, castles, crowned, canRetry, retry, saved, shows, tipOf: f => (DECKS.find(d => d.word === f.style) || {}).tip || '', POWERS, powerOf, act, heir, suits, nerve, onFell, crash, knock, moveIn, lookout, lasting, soaked, MUTATIONS, mutant, boost, DECK, BRACE, FUSIONS, CAPTAINS, PAY, adopt, fused, fusions, barred, skip, canSkip, canBuy, buy, canCut, cut, cutCost, leave, lootMult, noWall, spare, PRIZES, path, CHARMS, TIERS, DECKS, RANKS, HAND, has, create, opponent, advance, ready, choose, reroll, chest, canChest, chestCost, outfit, onSend, costMult, income, bucket, tideOf, step, onHigh, onPick, onDeath, score, beaten };
 }
 
 /* Is this a name our generator could have made? */

@@ -29,7 +29,7 @@ Every creature is open from the start. The old coast of 15 stops, its stars and 
 
 - **Shooters and their answer:** Fiddlers sling pebbles at a group but can only pinch what reaches them. Sponge Crabs take a third of the damage from shots, spray and buckets, and a third more from bites. Bots field them against shooters, and most Tide Run opponents bring one to someone who owns a Fiddler.
 - **Bosses** (`BOSS`, in Tide Run): Mudge's mudslide on level 4, Brack's broadside or Gale's gust on 8, Queen Octavia's long arms on 12, then all four in turn. Each move is announced first and only hits the player's side. When its castle is half gone a boss wades onto the sand as a creature (`boss: true` in `UNITS`) and its move stops.
-- **Daily Tide** (`daily`): foe, two twists and seed come from the local date alone, so it is the same for everyone. There is no server, so results are shared as text.
+- **Daily Tide** (`daily` in `game/run.js`): a short run of four castles worked out from the local date alone, so it is the same for everyone. The day sets the beach, a twist, the captain, the power, a deck with a pair of joined charms, the four opponents (the last is a boss) and every offer. Opponents, offers and the stall have dice of their own, so nothing done in a fight changes them. The first finished try counts; after it the day can be practised. Results are kept on the device and shared as text (`shareText`), and any result keeps the streak. Check a change with `DAILY=1 node tools/spender.js day 120 lin` and `avg`: about a third should take all four castles and few none. Then run `node tools/days.js <today> 550`: it finds the days that are too hard and prints the list (`AGAIN`) that shuffles them again. The list ends on 1 July 2028.
 
 ## Tide Run
 
@@ -61,7 +61,7 @@ A roguelite climb (`game/run.js`). Beat an opponent's castle, pick a creature or
 Open `game/index.html` in a browser. Keys: 1-5 send, G grow, B breakwater, V your power, P pause.
 
 - `node --test tests/*.test.js` checks the rules.
-- `node tools/balance.js 60` plays bots against each other and the three rivals, and on both beaches (add a part such as `at-gull` or `daily` to run only that).
+- `node tools/balance.js 60` plays bots against each other and the three rivals, and on both beaches (add a part such as `at-gull` to run only that).
 - `node tools/run.js 40` plays Tide Runs with four kinds of bot player and prints how far they get and which picks help.
 - `node tools/play-run.js <out dir> [seconds] [width] [height]` taps through a Tide Run in Chromium.
 - `node tools/play.js <out dir> [pail or gull] [width] [height]` taps through a real match in Chromium and saves screenshots.

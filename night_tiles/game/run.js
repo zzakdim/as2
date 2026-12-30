@@ -13,7 +13,7 @@ const round = v => { const m = Math.pow(10, Math.max(1, Math.floor(Math.log10(v)
 function baseRent(r) { if (r < ROUNDS) return RENT[r]; let v = RENT[ROUNDS - 1]; for (let i = ROUNDS; i <= r; i++) v *= 2.2 + (i - ROUNDS) * 0.35; return v; }
 /* A first run starts softer, and new things arrive a table at a time: know counts the tables beaten so far. */
 const TEA = 3;   // cups of tea left over that earn a coin
-const SOFT = [0.5, 0.6, 0.8], KNOWN = 99, NEWS = { boxes: 2, plum: 2, ready: 3, early: 3, recipe: 3, carver: 4, sticks: 5, guests: 6, house: 7, midnight: 9 };
+const SOFT = [0.5, 0.6, 0.8], KNOWN = 99, NEWS = { boxes: 2, plum: 2, ready: 3, early: 3, recipe: 3, carver: 4, sticks: 5, guests: 6, house: 7, knock: 6, midnight: 9 };
 const knows = (s, x) => (s.know === undefined ? KNOWN : s.know) >= NEWS[x];
 function rentFor(s, r, t) { return round(baseRent(r) * (s.gentle && s.know !== undefined ? SOFT[r] || 1 : 1) * [1, 1.5, 2][t] * s.dear * (s.lamp > 0 ? 1 + 0.07 * r : 1) * ({ rush: 1 / 6, silent: 0.6, storm: 0.55, drought: 0.75 }[s.rule] || 1) * (s.rule === 'heir' ? (r < 3 ? 4 - r : 1.5) : 1) * (t === 2 && s.redmoon ? 2 : 1)); }
 
@@ -63,9 +63,11 @@ function addCharm(s, id, fin, stuck) { s.charms.push({ u: s.id++, id, fin: fin |
 function learnRecipe(s, id, n) { s.level[id] = (s.level[id] || 0) + (n || 1); }
 
 /* ---------- landlords ---------- */
+function suitsBoss(s, d) {
+  const c = suits(s); return !(d === 'full' && s.r < 1) && !(d === 'dots' && !c[0]) && !(d === 'bamboo' && !c[1]) && !(d === 'chars' && !c[2]) && !(d === 'ash' && c[3] + c[4] < 8) && !(d === 'hush' && s.rule === 'silent') && !(d === 'toll' && s.r < 1) && !(['nap', 'movers'].includes(d) && s.charms.length < 2) && !(d === 'soot' && s.wall.filter(t => t.fin || t.chop).length < 3) && !(d === 'echo' && s.r < 2);
+}
 function rollBoss(s, not) {
-  const c = suits(s), ok = d => !(d === 'full' && s.r < 1) && !(d === 'dots' && !c[0]) && !(d === 'bamboo' && !c[1]) && !(d === 'chars' && !c[2]) && !(d === 'ash' && c[3] + c[4] < 8) && !(d === 'hush' && s.rule === 'silent') && !(d === 'toll' && s.r < 1) && !(['nap', 'movers'].includes(d) && s.charms.length < 2) && !(d === 'soot' && s.wall.filter(t => t.fin || t.chop).length < 3) && !(d === 'echo' && s.r < 2);
-  let l = Object.keys(LANDLORDS).filter(d => ok(d) && !s.seen.includes(d) && !(not || []).includes(d)); if (!l.length) l = Object.keys(LANDLORDS).filter(d => ok(d) && !(not || []).includes(d)); return roll(s, l);
+  const ok = d => suitsBoss(s, d); let l = Object.keys(LANDLORDS).filter(d => ok(d) && !s.seen.includes(d) && !(not || []).includes(d)); if (!l.length) l = Object.keys(LANDLORDS).filter(d => ok(d) && !(not || []).includes(d)); return roll(s, l);
 }
 function newRound(s) {
   if (s.know < 3 && s.r < 1) s.next = suits(s)[3] + suits(s)[4] > 7 ? 'ash' : s.next;   // the first landlord anyone meets is a mild one
@@ -78,7 +80,8 @@ function swapBoss(s) { if (s.phase !== 'door' || own(s, 'lawyer') < 2 || s.swapp
 /* ---------- the door: sit down, or close early for a favour ---------- */
 function door(s) {
   const dem = boss(s) ? s.boss.slice() : s.t === 1 && s.lamp > 2 ? [s.door && s.door.dem.length && s.door.t === 1 ? s.door.dem[0] : rollBoss(s, s.boss)] : [];
-  s.door = { t: s.t, rent: rentFor(s, s.r, s.t), dem, favour: boss(s) || !knows(s, 'early') ? null : s.door && s.door.t === s.t && s.door.favour || roll(s, Object.keys(FAVOURS).filter(f => !(f === 'postman' && s.gentle && s.r < 1) && !(f === 'carpenter' && !s.upgrade) && !(f === 'tailor' && s.sticks.length >= sleeve(s)) && !(f === 'potter' && !s.wall.some(t => !t.fin)))) };
+  if (s.dare && s.t === 1 && !dem.includes(s.dare)) dem.push(s.dare);
+  s.door = { t: s.t, rent: rentFor(s, s.r, s.t), dem, favour: boss(s) || s.dare || !knows(s, 'early') ? null : s.door && s.door.t === s.t && s.door.favour || roll(s, Object.keys(FAVOURS).filter(f => !(f === 'postman' && s.gentle && s.r < 1) && !(f === 'carpenter' && !s.upgrade) && !(f === 'tailor' && s.sticks.length >= sleeve(s)) && !(f === 'potter' && !s.wall.some(t => !t.fin)))) };
   s.phase = 'door';
 }
 function closeEarly(s) {
@@ -288,7 +291,7 @@ const refill = s => (s.rule === 'drought' ? 1 : REFILL);
 const BITES = ['dots', 'bamboo', 'chars', 'full', 'nap', 'ash', 'ruler', 'echo', 'soot', 'movers'], note = (n, x) => (n.log = n.log || []).push(x);
 function pay(s) {
   const n = s.n; if (s.phase !== 'play' || n.done || (n.ready && !n.landed)) return null; const c = ctx(s), v = view(s); if (n.finish) v.h.finish = true;
-  note(n, { t: v.total, n: title(v), full: v.full, ...(boss(s) && Object.keys(n.dem).some(d => BITES.includes(d)) ? { free: view({ ...s, n: { ...n, dem: {}, nap: null, out: null } }).total } : {}) });
+  note(n, { t: v.total, n: title(v), full: v.full, ...(Object.keys(n.dem).some(d => BITES.includes(d)) ? { free: view({ ...s, n: { ...n, dem: {}, nap: null, out: null } }).total } : {}) });
   n.paid += v.total; s.coins += v.coins; n.hands--; s.stats.hands++;
   if (v.full) { s.stats.full++; if (c.on.moon) s.moon = Math.round((s.moon + 0.2) * 10) / 10; for (const p of v.pats) { s.paid[p] = (s.paid[p] || 0) + 1; n.once[p] = 1; } }
   if (v.total > s.stats.best) { s.stats.best = v.total; s.stats.bestName = title(v); }
@@ -323,15 +326,41 @@ function close(s) {
   for (const c of s.charms) if (c.fin === 'gilded') c.extra += 2;
   if (awake(s, 'fortune') && n.hands) n.gotStick = giveStick(s);
   if (n.paid >= n.rent * GIFT && knows(s, 'boxes') && !last(s)) s.gift = n.gift = true;
-  if (last(s)) s.won = true; s.phase = 'bill';
+  if (boss(s)) s.beat = s.boss[0]; if (last(s)) s.won = true; s.phase = 'bill';
 }
 function toMarket(s) {
   if (s.phase !== 'bill') return false; const was = boss(s); s.n = null; s.guide = null; if (s.know < KNOWN) s.know++; s.t++; if (s.t > 2) { s.t = 0; s.r++; newRound(s); }
   s.market = { rerolls: 0, charms: [], tins: [], crafts: [], guest: null }; stock(s, true); if (s.gift) { s.gift = false; gift(s); } s.phase = 'market';
   if (s.know === 1) s.market.charms = ['lantern', 'lion', 'bowl'].filter(c => !has(s, c)).map(id => ({ id, fin: '', cost: PRICE[1], sold: false }));   // three easy ones to start with
+  if (s.dare && s.t === 2) { const id = s.dare; s.dare = null; openTin(s, { kind: 'charm', items: draftCharms(s, 3, [0, 0.65], []).map(id => ({ id, fin: '' })), picks: 1, back: 'market', why: LANDLORDS[id].name + ' pays up' }); }
+  else if (s.t === 1 && s.r > 0 && s.beat && knows(s, 'knock')) knock(s);
   if (was && s.redmoon) { s.redmoon = false; openTin(s, { kind: 'charm', items: [0, 1, 2].map(() => null), picks: s.rule === 'window' ? 2 : 1, back: 'market', why: 'Red Moon' }); fillRare(s); }
   else if (was && s.rule === 'window') openTin(s, { kind: 'charm', items: draftCharms(s, 3, [0, 0.7], []).map(id => ({ id, fin: '' })), picks: 1, back: 'market', why: 'The landlord left one behind' });
   return true;
+}
+/* ---------- a knock at the door: the landlord of the round before is back (D.KNOCKS) ---------- */
+function knock(s) { const id = s.beat; s.beat = null; if (!D.KNOCKS[id] || !suitsBoss(s, id) && !canDeal(s, id)) return; s.knock = { id, dare: suitsBoss(s, id) }; s.phase = 'knock'; }
+const plainTiles = s => s.wall.filter(t => !t.fin), dealFor = (s, c) => { const K = D.KNOCKS[s.knock.id]; return !!K.charm && !c.stuck && (K.do !== 'fin' || !c.fin) && (K.do !== 'trade' || CHARMS[c.id].tier < 3); };
+/* Would the deal do anything? The price is a separate question. */
+function canDeal(s, id) {
+  const K = D.KNOCKS[id], c = suits(s); if (K.charm) return s.charms.some(q => dealFor({ knock: { id } }, q));
+  return K.do === 'trim' ? c[K.suit] >= 16 && s.wall.length > 60 : K.do === 'sticks' ? s.sticks.length < sleeve(s) : K.do === 'jade' ? plainTiles(s).some(t => t.k > 26) : K.do === 'glaze' ? plainTiles(s).length > 0 : K.do === 'chop' ? s.wall.some(t => !t.chop) : true;
+}
+/* what: 'no', 'dare' or 'deal'. u: the charm the deal is about. */
+function answer(s, what, u) {
+  if (s.phase !== 'knock') return false; const id = s.knock.id, K = D.KNOCKS[id], c = K.charm && s.charms.find(q => q.u === u);
+  if (what === 'dare') { if (!s.knock.dare) return false; s.dare = id; }
+  else if (what === 'deal') {
+    if (!canDeal(s, id) || K.charm && (!c || !dealFor(s, c)) || s.coins < K.cost) return false; s.coins -= K.cost; s.phase = 'market'; s.knock = null; const top = Object.entries(s.paid).filter(([k]) => PATTERNS[k]).sort((a, b) => b[1] - a[1]);
+    if (K.do === 'trim') { const gone = new Set(some(s, s.wall.filter(t => suit(t.k) === K.suit), 8)); s.wall = s.wall.filter(t => !gone.has(t)); }
+    else if (K.do === 'sticks') while (giveStick(s)); else if (K.do === 'tea') s.fewercups--; else if (K.do === 'fin') c.fin = K.fin; else if (K.do === 'lease') s.dear *= 0.95;
+    else if (K.do === 'recipe') learnRecipe(s, K.pattern || (top.length ? top[0][0] : 'quiet'), 2); else if (K.do === 'jade') for (const t of some(s, plainTiles(s).filter(t => t.k > 26), 4)) t.fin = 'jade';
+    else if (K.do === 'glaze') for (const t of some(s, plainTiles(s), 6)) t.fin = roll(s, ['jade', 'gold', 'lacquer', ...(t.k < 27 ? ['glass'] : [])]);
+    else if (K.do === 'tiles') openTin(s, { kind: 'tile', items: tinItems(s, 'tile', 4), picks: 2, back: 'market', why: LANDLORDS[id].name }); else if (K.do === 'chop') openTray(s, { id: 'red', stick: false, n: 4, min: 1 }, CRAFTS.red);
+    else { s.charms = s.charms.filter(q => q !== c); if (K.do === 'buyout') s.coins += 15; else openTin(s, { kind: 'charm', items: some(s, spare(s, CHARMS[c.id].tier + 1, [c.id]), 3).map(q => ({ id: q, fin: '' })), picks: 1, back: 'market', why: 'From the van' }); }
+    return true;
+  }
+  s.phase = 'market'; s.knock = null; return true;
 }
 /* A free box for paying far more than the rent. */
 function gift(s) { const l = knows(s, 'recipe') ? [...new Set(boxes(s))].filter(k => k !== 'midnight') : ['charm']; s.market.tins.unshift({ kind: roll(s, l), big: false, cost: 0, gift: true, sold: false }); }
@@ -443,6 +472,6 @@ function change(s, S, id, l) {
   else if (id === 'chisel' || id === 'clean') { const gone = new Set(l); s.wall = s.wall.filter(t => !gone.has(t)); if (s.n) for (const key of ['rack', 'pile', 'thrown']) s.n[key] = s.n[key].filter(t => !gone.has(t)); }
 }
 
-const Run = { replay, passCost, canInherit, weakest, down, quiet, GIFT, without, hopes, calls, readyPays, refill, TEA, SOFT, withCharm, knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyOdds, readyDraw, canFold, foldReady, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
+const Run = { answer, canDeal, dealFor, replay, passCost, canInherit, weakest, down, quiet, GIFT, without, hopes, calls, readyPays, refill, TEA, SOFT, withCharm, knows, enterGuided, advice, helping, SLOTS, HANDS, CUPS, ROUNDS, RENT, rentFor, create, wake, has, awake, own, slots, room, sleeve, boss, last, tableNo, enter, closeEarly, swapBoss, ctx, view, limit, free, canThrow, toss, seats, poolOf, canString, pullString, options, grab, fours, layFour, waits, callReady, readyOdds, readyDraw, canFold, foldReady, pay, title, patName, savings, savingsCap, toMarket, reroll, rerollCost, sell, sellPrice, canSell, moveCharm, fitsShelf, buyCharm, guestCost, buyGuest, swapSeats, upgradeCost, buyUpgrade, buyStick, craftCost, buyCraft, buyTin, take, takeAndUse, shut, canUse, useStick, canChange, doPick, leave, held, size, suits, giveStick, addCharm };
 root.Run = Run; if (typeof module !== 'undefined') module.exports = Run;
 })(typeof window !== 'undefined' ? window : globalThis);

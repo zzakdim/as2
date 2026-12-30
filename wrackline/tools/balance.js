@@ -24,7 +24,7 @@ function play(seed, a, b, opt) {
 const pct = (w, n) => (100 * w / n).toFixed(0).padStart(3) + '%';
 if (!PART) {
   const { spawn } = require('child_process');
-  const parts = ['even', ...S.RIVALS.map(r => r.id), ...S.BEACHES.map(b => 'at-' + b.id), 'daily'], out = [];
+  const parts = ['even', ...S.RIVALS.map(r => r.id), ...S.BEACHES.map(b => 'at-' + b.id)], out = [];
   let live = parts.length;
   parts.forEach((p, i) => { out[i] = ''; const c = spawn(process.execPath, [__filename, N, p], { stdio: ['ignore', 'pipe', 'inherit'] });
     c.stdout.on('data', d => { out[i] += d; }); c.on('close', () => { if (!--live) process.stdout.write(out.join('')); }); });
@@ -50,14 +50,4 @@ if (/^at-/.test(PART || '')) { const b = S.beachOf(PART.slice(3)), row = [];
     for (let i = 0; i < N * 2; i++) { const s = play(i * 13 + 2, PLAYERS[k] ? S.brain(PLAYERS[k]) : { tap: 1 }, S.brain(S.RIVALS[1]), { mult1: 0.9, rules: b.rules }); if (s.over && s.over.winner === 0) { w++; time.push(s.t); } }
     time.sort((a, b) => a - b); row.push(`${k} ${pct(w, N * 2)} ${(time[time.length >> 1] || 0).toFixed(0)}s`); }
   console.log(b.name.padEnd(14) + row.join('   '));
-}
-const outcome = (match, me) => { const { s, foe } = match, rival = S.brain(foe); let guard = 27000; while (!s.over && guard--) { move(s, 0, me); S.think(s, 1, rival); S.step(s); s.ev.length = 0; } return s.over && s.over.winner === 0; };
-const mind = k => (PLAYERS[k] ? S.brain(PLAYERS[k]) : { tap: 1 });
-/* Sixty days of the Daily Tide, three tries each: is any day hopeless or free? */
-if (PART === 'daily') {
-  const by = {}, hard = []; let all = 0;
-  for (let i = 0; i < 60; i++) { const key = new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10), d = S.daily(key); let w = 0;
-    for (const k of ['beginner', 'decent', 'tapper']) if (outcome(S.dailyMatch(key), mind(k))) w++;
-    all += w; if (!w) hard.push(key + ' ' + d.twists.join('+')); for (const t of d.twists) { by[t] = by[t] || [0, 0]; by[t][0] += w; by[t][1] += 3; } }
-  console.log(`daily: ${pct(all, 180)} won, days nobody won: ${hard.length}`, hard.join(' | ')); console.log('  ' + Object.entries(by).map(([t, [w, n]]) => `${t} ${pct(w, n)}`).join('  '));
 }

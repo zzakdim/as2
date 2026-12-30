@@ -269,3 +269,5 @@ Achou uma! Toupeiras nunca dividem linha, coluna ou canteiro, e nunca se encosta
 Sua vez! Toque duas vezes numa casa para cavar. Toque uma vez para marcar como vazia com um X.
 Buraco vazio! Depois deste nível, isso custa um coração.
 Tem uma toupeira aí! Depois deste nível, isso custa um coração.
+Quer um aviso quando cada novo Canteiro do dia estiver pronto?
+O Canteiro do dia de hoje está esperando
