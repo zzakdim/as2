@@ -446,6 +446,17 @@ const PAGE = 'file://' + path.join(__dirname, 'play.html');
       assert.strictEqual(await inters(), 1, 'no interstitial with Remove Ads');
       await q.evaluate(() => BobaNative.entitlements([]));
     });
+    await step('the rating request never lands on a win that ends in an ad', async () => {
+      const asks = () => q.evaluate(() => window.__native.filter((m) => m.type === 'requestReview').length);
+      const win = async (sinceAd) => {
+        await q.evaluate((n) => { Object.assign(Save.get(), { wins: 6, sinceAd: n, reviewAsked: false }); closeScreens(); load(0); }, sinceAd);
+        await q.waitForTimeout(400); await solveCurrent(q); await q.waitForTimeout(1600);
+      };
+      const before = await asks();
+      await win(2); assert.strictEqual(await asks(), before, 'an ad comes next: wait');
+      await win(0); assert.strictEqual(await asks(), before + 1, 'no ad next: ask');
+      await q.evaluate(() => { Save.get().sinceAd = 0; });
+    });
     await step('winning reports Game Center score and achievements', async () => {
       await q.evaluate(() => { closeScreens(); load(0); }); await q.waitForTimeout(400);
       await solveCurrent(q);
