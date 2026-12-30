@@ -269,3 +269,5 @@ Gefunden! Maulwürfe teilen sich nie eine Reihe, Spalte oder ein Beet und berüh
 Du bist dran! Doppelt tippen gräbt. Einmal tippen markiert ein Feld mit X als leer.
 Leeres Loch! Nach diesem Level kostet das ein Herz.
 Da sitzt ein Maulwurf! Nach diesem Level kostet das ein Herz.
+Erinnerung, wenn ein neues Tagesbeet bereit ist?
+Das heutige Tagesbeet wartet

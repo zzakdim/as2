@@ -269,3 +269,5 @@ Este bancal tiene una sola casilla, así que su topo se esconde ahí. ¡Tócala 
 ¡Te toca! Toca dos veces una casilla para cavar. Toca una vez para marcarla vacía con una X.
 ¡Hoyo vacío! Después de este nivel, eso cuesta un corazón.
 ¡Ahí hay un topo! Después de este nivel, eso cuesta un corazón.
+¿Quieres un aviso cuando haya una nueva Parcela diaria?
+La Parcela diaria de hoy te espera

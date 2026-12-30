@@ -180,6 +180,26 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     await p.click("#tSniff"); await p.waitForTimeout(300);
     assert.equal((await p.evaluate(() => window.__log)).filter(x => x === "reward").length, 1); await done(p);
   }]);
+  jobs.push(["a first clear points at today's open Daily Patch once a day", async () => {
+    const p = await open({ cleared: 12 });
+    const play = async () => {
+      for (let i = 0; i < 200 && !(await p.evaluate(() => window.__state().S.over)); i++) {
+        await p.evaluate(() => { window.__state().S.freeHints = 1; document.getElementById("tHint").click(); });
+        if (/Double-tap/.test(await p.textContent("#status"))) await p.locator(".cell.hint").first().dblclick();
+      }
+      await p.locator("#overlay").waitFor({ timeout: 5000 });
+    };
+    await p.click("#play"); await p.waitForTimeout(200); await play();
+    assert.ok(await p.locator("#ovDaily").isVisible(), "nudge on the first clear of the day"); await shot(p, "daily-nudge");
+    assert.match(await p.textContent("#ovDaily"), /Today's Daily Patch is waiting/);
+    await p.click("#overlay button:has-text('Next level')"); await p.waitForTimeout(200); await play();
+    assert.ok(await p.locator("#ovDaily").isHidden(), "only once a day");
+    await p.evaluate(KEY => { const v = JSON.parse(localStorage.getItem(KEY)); delete v.dailyNudged; localStorage.setItem(KEY, JSON.stringify(v)); }, KEY);
+    await p.reload(); await p.waitForTimeout(300); await p.click("#play"); await p.waitForTimeout(200); await play();
+    await p.click("#ovDaily"); await p.waitForTimeout(300);
+    assert.equal(await p.textContent("#title"), "Daily Patch");
+    await done(p);
+  }]);
   jobs.push(["the age screen is asked once and keeps only under-13 or not", async () => {
     const p = await open({ query: "?age" });
     await p.locator("#age").waitFor(); assert.ok(await p.locator("#ageDone").isDisabled());
