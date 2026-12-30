@@ -226,7 +226,7 @@ Una letra en cada casilla, para jugar sin distinguir colores
 Cómo se juega
 Cada bancal de color, cada fila y cada columna esconde exactamente un topo, y los topos nunca se tocan, ni siquiera en diagonal.
 Toca una casilla para marcarla como vacía con una X. Arrastra por varias casillas para marcarlas. Toca dos veces para cavar en busca de un topo. Cuando encuentres uno, el tachado automático marca su fila, su columna, su bancal y sus vecinos (puedes desactivarlo en Ajustes). Cavar donde no hay topo, o poner una X sobre una casilla con topo, cuesta un corazón. Tres corazones por nivel.
-Tu primera pista de cada nivel es gratis. Las demás pistas muestran un anuncio corto; Olfatear muestra uno más largo y descubre un topo.
+Tu primera pista de cada nivel es gratis. Después, cada pista muestra un anuncio, igual que Olfatear, que descubre un topo.
 La Parcela diaria es un jardín nuevo cada día, el mismo para todos: pequeño el lunes, grande el fin de semana. Resuélvela varios días seguidos para hacer una racha y comparte tu tiempo.
 El Jardín difícil semanal se abre tras el nivel 30: un gran jardín de 10×10 cada semana, más difícil que cualquier nivel y el mismo para todos. Cambia cada lunes.
 Teclado: flechas para moverte, Espacio marca, Intro cava.

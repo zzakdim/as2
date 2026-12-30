@@ -227,7 +227,7 @@
  "How to play",
  "Every colored bed, row and column hides exactly one mole, and moles never touch, not even diagonally.",
  "Tap a square to mark it empty with an X. Drag across squares to mark several. Double-tap to dig for a mole. When you find one, Auto-cross marks its row, column, bed and neighbors for you (Settings can turn that off). A wrong dig, or an X on a square that hides a mole, costs a heart. Three hearts per level.",
- "Your first hint in each level is free. More hints play a short ad; Sniff out plays a longer one and reveals a mole.",
+ "Your first hint in each level is free. After that, each hint plays an ad, and so does Sniff out, which reveals a mole.",
  "Daily Patch is one new garden a day, the same for everyone: small on Monday, big by the weekend. Solve it on consecutive days to build a streak, and share your time.",
  "The Weekly Hard Garden opens after level 30: one big 10×10 garden a week, harder than any level, the same for everyone. It changes every Monday.",
  "Keyboard: arrows move, Space marks, Enter digs.",

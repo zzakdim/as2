@@ -27,6 +27,8 @@
     minGapMs: 90 * 1000, // and never closer than 90s apart
   };
 
+  const REWARDED_WAIT_MS = 8000; // the longest a player waits for a rewarded ad to load
+
   function canShowInterstitial(state, now) {
     if (state.settings.noAds) return false;
     if (state.stats.games <= POLICY.graceGames) return false; // the results of game 3 are ad-free too
@@ -52,7 +54,14 @@
     let lastFailed = false; // the last ad couldn't be shown (none loaded yet, or no ad to fill it)
     let units = UNITS;
     const prepInterstitial = () => AdMob.prepareInterstitial({ adId: units.interstitial }).catch(() => {});
-    const prepRewarded = () => AdMob.prepareRewardVideoAd({ adId: units.rewarded }).catch(() => {});
+    let rewardedLoad = null; // resolves true once a rewarded ad is loaded, false if none could be
+    let rewardedState = 'none'; // 'loading', 'ready' or 'none'
+    const prepRewarded = () => {
+      rewardedState = 'loading';
+      const load = rewardedLoad = AdMob.prepareRewardVideoAd({ adId: units.rewarded }).then(() => true, () => false);
+      load.then((ok) => { if (load === rewardedLoad) rewardedState = ok ? 'ready' : 'none'; });
+      return load;
+    };
     // Listener handles may come back as a promise or a plain object depending on the bridge.
     const unlisten = (subs) => subs.forEach((s) => Promise.resolve(s).then((h) => h && h.remove()).catch(() => {}));
     // Resolves when the full-screen ad is gone (dismissed or failed to show), with what happened.
@@ -113,9 +122,21 @@
         return r.shown;
       },
       // Resolves true only if the player watched to the reward, after the ad closes.
-      async rewarded() {
+      // An ad still on its way (the first tap comes right after the ads start) is waited for, up to
+      // REWARDED_WAIT_MS; onWait is called if there is anything to wait for, so the game can say so.
+      async rewarded(onWait) {
         lastFailed = !ready;
         if (!ready) return false;
+        if (rewardedState !== 'ready') {
+          if (onWait) onWait();
+          let timer;
+          const loaded = await Promise.race([
+            rewardedState === 'loading' ? rewardedLoad : prepRewarded(),
+            new Promise((r) => { timer = setTimeout(() => r(false), REWARDED_WAIT_MS); }),
+          ]);
+          clearTimeout(timer);
+          if (!loaded) { lastFailed = true; return false; }
+        }
         const r = await showAndWait(() => AdMob.showRewardVideoAd(), { reward: 'onRewardedVideoAdReward', dismissed: 'onRewardedVideoAdDismissed', failed: 'onRewardedVideoAdFailedToShow' });
         lastFailed = !r.shown;
         prepRewarded();
@@ -170,7 +191,7 @@
       kind: 'mock',
       async init() {},
       interstitial: () => show('interstitial', 3),
-      rewarded: () => show('rewarded', 4),
+      rewarded: () => show('rewarded', 4), // always ready, so onWait is never called
       lastFailed: () => false,
       rewardedReady: () => true,
       privacyOptionsRequired: () => false,

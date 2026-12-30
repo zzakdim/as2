@@ -364,6 +364,7 @@ PB.I18N.add('ko', {
   "No room! {0}": "놓을 곳이 없어요! {0}",
   "No room! Try {0}'s {1}": "놓을 곳이 없어요! {0}의 {1}을(를) 써 보세요",
   "No room! Undo your move? {0}": "놓을 곳이 없어요! 한 수 되돌릴까요? {0}",
+  "Getting a video ready…": "영상을 준비하고 있어요…",
   "No video ready right now. Try again in a bit!": "지금은 볼 수 있는 영상이 없어요. 잠시 후 다시 시도해 주세요!",
   "Northern Lights": "오로라",
   "Not found yet. {0} at the {1} to meet this one.": "아직 못 찾았어요. {1}에서 찾아보세요.",

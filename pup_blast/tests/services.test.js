@@ -51,6 +51,45 @@ test('a rewarded ad with nothing to show reports it, so the game can say so', as
   }
 });
 
+test('the first rewarded ad is waited for while it loads, and a failed load is tried again', async () => {
+  const listeners = {}, loads = [];
+  let shows = 0;
+  const AdMob = {
+    requestConsentInfo: async () => ({ status: 'NOT_REQUIRED', canRequestAds: true }),
+    trackingAuthorizationStatus: async () => ({ status: 'authorized' }),
+    initialize: async () => {}, prepareInterstitial: async () => {},
+    prepareRewardVideoAd: () => new Promise((yes, no) => loads.push({ yes, no })),
+    addListener: (ev, fn) => { listeners[ev] = fn; return { remove() {} }; },
+    showRewardVideoAd: async () => { shows++; listeners.onRewardedVideoAdReward(); listeners.onRewardedVideoAdDismissed(); },
+  };
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { AdMob } };
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+  try {
+    const ads = Ads.createProvider(null, () => false);
+    let waits = 0;
+    await ads.init();
+    const first = ads.rewarded(() => { waits++; });
+    await tick();
+    assert.deepStrictEqual([waits, shows, loads.length], [1, 0, 1]); // still loading: says so, shows nothing, asks once
+    loads[0].yes();
+    assert.strictEqual(await first, true);
+    assert.strictEqual(ads.lastFailed(), false);
+    loads[1].yes(); await tick();
+    assert.strictEqual(await ads.rewarded(() => { waits++; }), true);
+    assert.strictEqual(waits, 1); // loaded already: no waiting
+    loads[2].no(new Error('no fill')); await tick();
+    const retry = ads.rewarded(() => { waits++; });
+    await tick();
+    assert.deepStrictEqual([waits, loads.length], [2, 4]);
+    loads[3].no(new Error('no fill'));
+    assert.strictEqual(await retry, false);
+    assert.strictEqual(ads.lastFailed(), true);
+    assert.strictEqual(shows, 2);
+  } finally {
+    delete globalThis.Capacitor;
+  }
+});
+
 test('age screen: the birth year only decides under 13 or not; that year itself counts as under 13', () => {
   const now = new Date(2027, 5, 1).getTime();
   assert.strictEqual(Ads.isChild(2014, now), true); // turns 13 this year, may still be 12

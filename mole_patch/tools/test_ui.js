@@ -146,7 +146,39 @@ const SIZES = { phone: [393, 852], se: [375, 667], mini: [320, 568], ipad: [1032
     assert.ok(await p.locator("#age").isVisible(), "after level 2"); assert.deepEqual(await calls(), [], "nothing loads until it is answered");
     assert.equal(await p.evaluate(() => document.activeElement.id), "ageTitle", "the year list stays closed until tapped");
     await p.selectOption("#ageYear", "1990"); await p.click("#ageDone"); await p.waitForTimeout(300);
-    assert.equal((await calls())[0], "initialize"); await done(p);
+    assert.deepEqual((await calls()).slice(0, 2), ["requestConsentInfo", "initialize"]); await done(p);
+  }]);
+  // A stand-in that behaves like the iOS plugin: show resolves as the ad opens, and closing it drops whatever is loaded.
+  jobs.push(["in the app, between-level ads wait for the ad to close and the next one is still there; a sniff is one ad", async () => {
+    const p = await open({ cleared: 14, extra: { ageChild: false } });
+    await p.addInitScript(() => {
+      const ears = {}, log = window.__log = [], no = async () => ({ value: null }); let loaded = false, open = false;
+      const fire = e => (ears[e] || []).slice().forEach(f => f());
+      window.__close = () => { open = false; loaded = false; log.push("close"); fire("interstitialAdDismissed"); };
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { Preferences: { get: no, set: no }, AdMob: {
+        addListener: async (e, f) => { (ears[e] ||= []).push(f); return { remove() { ears[e] = ears[e].filter(g => g !== f); } }; },
+        requestConsentInfo: async () => ({ status: "NOT_REQUIRED" }), showConsentForm: async () => ({}), initialize: async () => {},
+        prepareInterstitial: async () => { loaded = true; log.push("load"); },
+        showInterstitial: async () => { if (open || !loaded) throw new Error("not ready"); open = true; log.push("show"); },
+        prepareRewardVideoAd: async () => {}, showRewardVideoAd: async () => { log.push("reward"); return { amount: 1 }; } } } };
+    });
+    const due = KEY => { const d = JSON.parse(localStorage.getItem(KEY)); d.sinceAd = 5; d.lastAd = 0; localStorage.setItem(KEY, JSON.stringify(d)); };
+    await p.evaluate(due, KEY); await p.reload(); await p.waitForTimeout(400);
+    const win = async () => {
+      for (let i = 0; i < 400 && !(await p.evaluate(() => window.__state().S.over)); i++) {
+        await p.evaluate(() => { window.__state().S.freeHints = 1; document.getElementById("tHint").click(); });
+        if (/Double-tap/.test(await p.textContent("#status"))) await p.locator(".cell.hint").first().dblclick();
+      }
+      await p.locator("#overlay").waitFor({ timeout: 5000 }); await p.waitForTimeout(900);
+    };
+    await p.click("#play"); await p.waitForTimeout(400); const level = () => p.evaluate(() => window.__state().S.level), from = await level();
+    await win(); await p.click("#overlay button:has-text('Next level')"); await p.waitForTimeout(300);
+    assert.deepEqual(await p.evaluate(() => window.__log), ["load", "show"], "nothing loads while the ad is up");
+    assert.equal(await level(), from, "the next level waits for the ad to close");
+    await p.evaluate(() => window.__close()); await p.waitForTimeout(300);
+    assert.equal(await level(), from + 1); assert.deepEqual(await p.evaluate(() => window.__log), ["load", "show", "close", "load"]);
+    await p.click("#tSniff"); await p.waitForTimeout(300);
+    assert.equal((await p.evaluate(() => window.__log)).filter(x => x === "reward").length, 1); await done(p);
   }]);
   jobs.push(["the age screen is asked once and keeps only under-13 or not", async () => {
     const p = await open({ query: "?age" });

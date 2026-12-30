@@ -226,7 +226,7 @@ Une lettre sur chaque case, pour jouer sans les couleurs
 Comment jouer
 Chaque plate-bande colorée, ligne et colonne cache exactement une taupe, et les taupes ne se touchent jamais, même en diagonale.
 Touche une case pour la marquer vide avec un X. Glisse sur plusieurs cases pour les marquer. Touche deux fois pour creuser à la recherche d'une taupe. Quand tu en trouves une, le X auto marque sa ligne, sa colonne, sa plate-bande et ses voisines (Réglages permet de le désactiver). Creuser au mauvais endroit, ou mettre un X sur une case avec une taupe, coûte un cœur. Trois cœurs par niveau.
-Ton premier indice de chaque niveau est gratuit. Les suivants lancent une courte pub ; Flairer en lance une plus longue et révèle une taupe.
+Ton premier indice de chaque niveau est gratuit. Ensuite, chaque indice lance une pub, tout comme Flairer, qui révèle une taupe.
 La Parcelle du jour, c'est un nouveau jardin par jour, le même pour tous : petit le lundi, grand le week-end. Résous-la plusieurs jours de suite pour faire une série, et partage ton temps.
 Le Jardin difficile de la semaine s'ouvre après le niveau 30 : un grand jardin 10×10 par semaine, plus dur que n'importe quel niveau, le même pour tous. Il change chaque lundi.
 Clavier : flèches pour bouger, Espace pour marquer, Entrée pour creuser.

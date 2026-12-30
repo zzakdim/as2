@@ -48,7 +48,7 @@ and one command uploads it.
    - Put the IDs in `fastlane/.env`: `ADMOB_APP_ID` (the **app** ID) and `ADMOB_HINT_UNIT` / `ADMOB_SNIFF_UNIT`
      (the two **ad unit** IDs). `fastlane beta` writes them into the build and turns test mode off; without them it
      builds with Google's test ads and says so. Nothing to edit in `index.html` or `Info.plist`.
-     The first hint per level is free (`FREE_HINTS_PER_LEVEL` in `index.html`); a sniff plays `count: 2` ads in a row.
+     The first hint per level is free (`FREE_HINTS_PER_LEVEL` in `index.html`); a sniff plays one ad.
    - `Info.plist` › `SKAdNetworkItems`: paste Google's full list from the
      [Google Mobile Ads iOS quick start](https://developers.google.com/admob/ios/quick-start) (only Google's own ID is in now).
    - AdMob › Privacy & messaging: create the European consent message. Do **not** create an IDFA explainer:
@@ -92,7 +92,7 @@ version must not have release notes.
 
 - [ ] Fresh install: no tracking prompt appears, ever.
 - [ ] First hint in a level is free. Second hint: an ad; the hint arrives only after it finishes.
-- [ ] Sniff out: two ads in a row, then a mole. Close either early: no mole.
+- [ ] Sniff out: one ad, then a mole. Close it early: no mole.
 - [ ] Close a hint ad early: no hint.
 - [ ] Airplane mode: hints are free with a note, and the game works offline.
 - [ ] Haptics on X, dig, wrong guess and win.

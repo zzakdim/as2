@@ -693,6 +693,7 @@ p.count-done { display: block; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
 }
 .toast.show { animation: toastIn .3s ease; }
+.ad-wait { position: fixed; inset: 0; z-index: 65; } /* clear, but takes every tap while a video loads */
 .mock-ad { position: fixed; inset: 0; z-index: 90; background: #0c0a1f; display: grid; place-items: center; padding: 24px; }
 .mock-ad-card { width: 100%; max-width: 340px; aspect-ratio: 9 / 14; max-height: 90%; border-radius: 20px; border: 2px dashed var(--muted); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 20px; text-align: center; }
 .mock-ad-tag { margin: 0; text-transform: uppercase; letter-spacing: .12em; font-weight: 800; font-size: 12px; color: var(--legend); }

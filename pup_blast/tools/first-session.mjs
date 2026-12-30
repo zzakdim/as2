@@ -28,6 +28,24 @@ async function open(device) {
 }
 const close = async (p) => { assert.deepEqual(p.errs, []); await p.context().close(); };
 const jobs = {
+  'the first video is waited for with a message, and no tap gets through meanwhile': async () => {
+    const c = await b.newContext({ ...devices['iPhone 14'], locale: 'en-US' }), p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message));
+    await c.route((u) => !u.href.startsWith(url), (r) => r.abort());
+    await p.addInitScript(() => {
+      const ears = {}, q = window.__q = { shows: 0, loads: [] }, ok = (v) => async () => v || {};
+      const AdMob = { requestConsentInfo: ok({ status: 'NOT_REQUIRED', canRequestAds: true }), trackingAuthorizationStatus: ok({ status: 'authorized' }), initialize: ok(), prepareInterstitial: ok(),
+        prepareRewardVideoAd: () => new Promise((y) => q.loads.push(y)), addListener: (e, f) => { ears[e] = f; return { remove() {} }; },
+        showRewardVideoAd: async () => { q.shows++; ears.onRewardedVideoAdReward(); ears.onRewardedVideoAdDismissed(); } };
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { AdMob } };
+      if (!localStorage.getItem('pupblast.v1')) { const s = { tutorial: { done: true, step: 99 }, settings: { child: false } }; localStorage.setItem('pupblast.v1', JSON.stringify(s)); }
+    });
+    await p.goto(url); await p.waitForTimeout(900);
+    await p.evaluate(() => document.querySelector('#btn-pull-free').click()); await p.waitForTimeout(400);
+    assert.equal(await p.textContent('#toast'), 'Getting a video ready…'); assert.ok(await p.locator('#ad-wait').isVisible());
+    assert.equal(await p.evaluate(() => document.elementFromPoint(195, 420).id), 'ad-wait'); assert.equal(await p.evaluate(() => window.__q.shows), 0);
+    await p.evaluate(() => window.__q.loads[0]()); await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(() => window.__q.shows), 1); assert.ok(await p.locator('#ad-wait').isHidden()); await close(p);
+  },
   'the finger on the gap places the piece, on every phone size': async () => {
     for (const d of ['iPhone SE', 'iPhone 14', 'iPhone 14 Pro Max']) for (const dy of [0, 30, 60]) {
       const p = await open(d), [x, y] = await p.gap(); await p.slide(await p.piece(), [x, y + dy]); await p.waitForTimeout(150);

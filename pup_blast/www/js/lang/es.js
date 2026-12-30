@@ -364,6 +364,7 @@ PB.I18N.add('es', {
   "No room! {0}": "¡No hay espacio! {0}",
   "No room! Try {0}'s {1}": "¡No hay espacio! Prueba {1} de {0}",
   "No room! Undo your move? {0}": "¡No hay espacio! ¿Deshacer la jugada? {0}",
+  "Getting a video ready…": "Preparando un vídeo…",
   "No video ready right now. Try again in a bit!": "No hay video disponible ahora. ¡Inténtalo en un rato!",
   "Northern Lights": "Auroras boreales",
   "Not found yet. {0} at the {1} to meet this one.": "Aún no lo encuentras. {0} en {1} para conocerlo.",

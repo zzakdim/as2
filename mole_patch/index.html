@@ -868,7 +868,7 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
       <p>Every colored bed, row and column hides exactly one mole, and moles never touch, not even diagonally.</p>
       <p>Tap a square to mark it empty with an X. Drag across squares to mark several. Double-tap to dig for a mole. When you find one, Auto-cross marks its row, column, bed and neighbors for you (Settings can turn that off).
         A wrong dig, or an X on a square that hides a mole, costs a heart. Three hearts per level.</p>
-      <p>Your first hint in each level is free. More hints play a short ad; Sniff out plays a longer one and reveals a mole.</p>
+      <p>Your first hint in each level is free. After that, each hint plays an ad, and so does Sniff out, which reveals a mole.</p>
       <p>Daily Patch is one new garden a day, the same for everyone: small on Monday, big by the weekend. Solve it on consecutive days to build a streak, and share your time.</p>
       <p>The Weekly Hard Garden opens after level 30: one big 10×10 garden a week, harder than any level, the same for everyone. It changes every Monday.</p>
       <p class="kbd">Keyboard: arrows move, Space marks, Enter digs.</p>
@@ -1752,11 +1752,11 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     rewarded(placement) { return Native.isNative && Native.plugins.AdMob ? nativeRewardedAd(placement) : standInRewardedAd(placement).then(ok => ok ? "earned" : "cancelled"); },
   };
   // AdMob rewarded units, one per placement. These are Google's public TEST units: replace them and set testing: false
-  // before release (SHIPPING.md). Ad length is up to the ad network, so a sniff can ask for several ads in a row (count).
+  // before release (SHIPPING.md). Ad length is up to the ad network, so a sniff is one ad, like a hint.
   const AD_CONFIG = {
     testing: true,
-    hint: { unit: "ca-app-pub-3940256099942544/1712485313", count: 1 },
-    sniff: { unit: "ca-app-pub-3940256099942544/1712485313", count: 2 },
+    hint: { unit: "ca-app-pub-3940256099942544/1712485313" },
+    sniff: { unit: "ca-app-pub-3940256099942544/1712485313" },
     interstitial: { unit: "ca-app-pub-3940256099942544/4411468910" }, // empty: no between-level ads
   };
   // Between-level ads, kept fair: none until level 10 is cleared, at most one every 3 wins and 3 minutes, only as the
@@ -1769,22 +1769,38 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     interstitialReady = Native.plugins.AdMob.prepareInterstitial({ adId: AD_CONFIG.interstitial.unit, isTesting: AD_CONFIG.testing, npa: true }).then(() => true, () => false);
     return interstitialReady;
   }
+  // Resolves once the ad is closed. The plugin's own promise resolves as the ad opens, and it throws away anything loaded
+  // before the ad closes, so the next ad (and the next level's clock) must wait for this. A tap on the page also means
+  // the ad is gone, whatever the plugin said.
+  async function showInterstitial() {
+    const A = Native.plugins.AdMob, ears = [];
+    let over; const gone = new Promise(r => { over = r; });
+    try {
+      for (const e of ["interstitialAdDismissed", "interstitialAdFailedToShow"]) ears.push(await A.addListener(e, () => over()));
+      await A.showInterstitial();
+      addEventListener("pointerdown", over, { once: true, capture: true });
+      const stuck = setTimeout(over, 90000); await gone; clearTimeout(stuck);
+    } finally { removeEventListener("pointerdown", over, { capture: true }); for (const l of ears) l?.remove?.(); }
+  }
   function interstitialDue(game) {
     return Native.isNative && !!Native.plugins.AdMob && !!AD_CONFIG.interstitial.unit && !progress.noAds && cleared(INTERSTITIAL.fromLevel)
       && !game.adHints && !game.sniffs && (progress.sinceAd || 0) >= INTERSTITIAL.every && Date.now() - (progress.lastAd || 0) >= INTERSTITIAL.gapMs;
   }
   // count a win toward the next between-level ad (only once ads have started)
   function countWinForAds() { if (cleared(INTERSTITIAL.fromLevel)) { progress.sinceAd = (progress.sinceAd || 0) + 1; saveProgress(); } }
+  let adOpen = false; // a second tap on the win card while an ad loads or plays does nothing
   // wraps a win card's way out: plays the ad first when one is due, then carries on
   function afterAd(game, fn) {
     return async () => {
+      if (adOpen) return;
       if (interstitialDue(game)) {
+        adOpen = true;
         let shown = false;
         try {
           await setupAds();
-          if (await (interstitialReady || preloadInterstitial())) { await Native.plugins.AdMob.showInterstitial(); shown = true; }
+          if (await (interstitialReady || preloadInterstitial())) { await showInterstitial(); shown = true; }
         } catch { }
-        interstitialReady = null; preloadInterstitial();
+        adOpen = false; interstitialReady = null; preloadInterstitial();
         if (shown) { progress.sinceAd = 0; progress.lastAd = Date.now(); saveProgress(); }
         track("ad_interstitial", { shown, level: lvlTag(game.level) });
       }
@@ -1824,13 +1840,14 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     if (Native.isNative && Native.plugins.AdMob && !progress.noAds && !adsSetup && (typeof progress.ageChild === "boolean" || cleared(2))) startAds();
   }
   function startAds() { return setupAds().then(() => { preloadAd("hint"); preloadInterstitial(); }).catch(() => {}); }
-  function setupAds() { // once per launch: the age screen (first time), start the SDK, then Google's privacy consent form where the law requires it
+  function setupAds() { // once per launch: the age screen (first time), start the SDK, after Google's privacy consent form where the law requires it
     return adsSetup ||= (async () => {
       const A = Native.plugins.AdMob, child = await Age.ready();
+      // Google wants the consent answer before the SDK starts.
+      try { const info = await A.requestConsentInfo(child ? { tagForUnderAgeOfConsent: true } : {}); if (info.isConsentFormAvailable && info.status === "REQUIRED") await A.showConsentForm(); } catch { }
       // under 13: child-directed (COPPA) and under the age of consent (GDPR), family-safe ads only
       await A.initialize({ initializeForTesting: AD_CONFIG.testing,
         ...(child ? { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: "General" } : {}) });
-      try { const info = await A.requestConsentInfo(child ? { tagForUnderAgeOfConsent: true } : {}); if (info.isConsentFormAvailable && info.status === "REQUIRED") await A.showConsentForm(); } catch { }
     })();
   }
   function preloadAd(placement = "hint") {
@@ -1842,14 +1859,12 @@ body[data-view="levels"] .hills .flowers, body[data-view="game"] .hills .fence, 
     const A = Native.plugins.AdMob;
     try {
       await setupAds();
-      for (let i = 0; i < AD_CONFIG[placement].count; i++) {
-        const ready = adReady?.placement === placement ? adReady.loaded : preloadAd(placement);
-        const loaded = (await ready) || (await preloadAd(placement));
-        adReady = null;
-        if (!loaded) return i ? "earned" : "unavailable"; // ran out of ads partway: what was watched counts
-        try { await A.showRewardVideoAd(); }
-        catch (e) { return e?.code === "REWARDED_AD_CANCELLED" ? "cancelled" : (i ? "earned" : "unavailable"); }
-      }
+      const ready = adReady?.placement === placement ? adReady.loaded : preloadAd(placement);
+      const loaded = (await ready) || (await preloadAd(placement));
+      adReady = null;
+      if (!loaded) return "unavailable";
+      try { await A.showRewardVideoAd({ adId: AD_CONFIG[placement].unit }); }
+      catch (e) { return e?.code === "REWARDED_AD_CANCELLED" ? "cancelled" : "unavailable"; }
       return "earned";
     } catch { return "unavailable"; }
     finally { if (!adReady) preloadAd("hint"); } // hints are the common case: keep one ready
