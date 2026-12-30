@@ -114,7 +114,8 @@ const kick = (el, k = 1) => el && !still && el.animate([{ transform: 'none' }, {
 function pop(x, y, text, cls) { const e = document.createElement('span'); e.className = 'pop ' + (cls || ''); e.innerHTML = text; e.style.top = Math.max(20, y) + 'px'; fx.append(e); const half = e.offsetWidth / 2 + 4; e.style.left = Math.max(half, Math.min(390 - half, x)) + 'px'; const a = e.animate([{ transform: 'translate(-50%,-20%) scale(.6) rotate(-6deg)', opacity: 0 }, { transform: 'translate(-50%,-60%) scale(1.12) rotate(-3deg)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%,-60%) rotate(-2deg)', opacity: 1, offset: 0.75 }, { transform: 'translate(-50%,-110%)', opacity: 0 }], { duration: still ? 60 : sv.set.fast ? 520 : 800 }); a.onfinish = () => e.remove(); return e; }
 /* a match strikes at the corner of a box */
 function strike(el) { if (still || !el) return; const b = box(el), e = document.createElement('span'); e.style.cssText = `position:absolute;left:${b.x + b.w - 20}px;top:${b.y - 16}px;width:28px;height:36px`; e.innerHTML = U.FLAME.replace('class="flame"', ''); fx.append(e); e.animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.5) rotate(8deg)' }, { transform: 'scale(1.1) rotate(-6deg)' }, { transform: 'scale(.1)' }], { duration: 420, easing: 'steps(6)' }).onfinish = () => e.remove(); }
-let sayT = 0; function say(t) { const e = $('#say'); e.innerHTML = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 1900); }
+/* A message goes after two seconds, or with the next tap, so it never lies over the screen that comes next. */
+let sayT = 0, saidAt = 0; const hush = () => { clearTimeout(sayT); $('#say').classList.remove('on'); }; function say(t) { const e = $('#say'); e.innerHTML = t; e.classList.add('on'); clearTimeout(sayT); saidAt = performance.now(); sayT = setTimeout(hush, 1900); }
 const no = t => { Sound.play('no'); say(t); };
 
 /* ---------- what just changed: sets click together, charms wake up, numbers climb ---------- */
@@ -332,8 +333,8 @@ function stale(e) {
   if (turned && again) return true; if (!busy) turned = false; return false;
 }
 let leaving = false; document.addEventListener('click', e => {
-  Sound.boot(); if (stale(e)) return; if (busy) { skip = true; return; } if (leaving && !sheet) return; if (e.target.id === 'veil') return closeSheet(); const t = e.target.closest('[data-tile]'); if (t && !t.closest('[data-do]') && !u.busy) return tapTile(t);
-  const b = e.target.closest('[data-do]'); if (!b) return; const d = b.dataset; if (b.getAttribute('aria-disabled') === 'true') { if (d.do === 'throw') return throwTiles(); return no(/buy|reroll/.test(d.do) ? 'Not enough coins.' : 'Not yet.'); } if (d.do !== 'lid') lidTaps = 0; if (!DO[d.do]) return;
+  Sound.boot(); if (stale(e)) return; if (performance.now() - saidAt > 300) hush(); if (busy) { skip = true; return; } if (leaving && !sheet) return; if (e.target.id === 'veil') return closeSheet(); const t = e.target.closest('[data-tile]'); if (t && !t.closest('[data-do]') && !u.busy) return tapTile(t);
+  const b = e.target.closest('[data-do]'); if (!b || b.closest('.sold')) return; const d = b.dataset; if (b.getAttribute('aria-disabled') === 'true') { if (d.do === 'throw') return throwTiles(); return no(/buy|reroll/.test(d.do) ? 'Not enough coins.' : 'Not yet.'); } if (d.do !== 'lid') lidTaps = 0; if (!DO[d.do]) return;
   if (App && !sheet && scr.dataset.at === 'over' && ['title', 'new', 'daily'].includes(d.do) && !s.done) { leaving = true; return App.leave().finally(() => { leaving = false; turned = true; DO[d.do](d); }); } DO[d.do](d);   // an ad may show here, and only here
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); else if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('seat')) { e.preventDefault(); e.target.click(); } });
