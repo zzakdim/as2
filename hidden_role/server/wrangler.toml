@@ -1,0 +1,15 @@
+# Try it locally: see hidden_role/README.md. The live worker is updated by API with SITE_BASE pinned to a commit.
+name = "hidden-role-rooms"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "HiddenRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["HiddenRoom"]
+
+[vars]
+SITE_BASE = "http://127.0.0.1:8099/"
