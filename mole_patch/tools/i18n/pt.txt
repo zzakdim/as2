@@ -226,7 +226,7 @@ Uma letra em cada casa, para quem não distingue cores
 Como jogar
 Cada canteiro colorido, linha e coluna esconde exatamente uma toupeira, e as toupeiras nunca se tocam, nem na diagonal.
 Toque numa casa para marcá-la como vazia com um X. Arraste por várias casas para marcar todas. Toque duas vezes para cavar atrás de uma toupeira. Quando achar uma, o X automático marca a linha, a coluna, o canteiro e os vizinhos dela (dá para desligar em Ajustes). Cavar errado, ou pôr um X numa casa com toupeira, custa um coração. Três corações por nível.
-Sua primeira dica em cada nível é grátis. As outras mostram um anúncio curto; Farejar mostra um mais longo e revela uma toupeira.
+Sua primeira dica em cada nível é grátis. Depois, cada dica mostra um anúncio, assim como Farejar, que revela uma toupeira.
 O Canteiro do dia é um jardim novo por dia, o mesmo para todos: pequeno na segunda, grande no fim de semana. Resolva em dias seguidos para fazer uma sequência e compartilhe seu tempo.
 O Jardim difícil semanal abre depois do nível 30: um grande jardim 10×10 por semana, mais difícil que qualquer nível, o mesmo para todos. Muda toda segunda-feira.
 Teclado: setas movem, Espaço marca, Enter cava.

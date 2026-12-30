@@ -60,8 +60,8 @@ const assert = require('assert');
   const n = await (await b.newContext({ viewport: { width: 844, height: 390 } })).newPage();
   n.on('pageerror', (e) => errs.push(e.message));
   await n.addInitScript(() => {
-    window.__ads = [];
-    const AdMob = new Proxy({}, { get: (_, k) => async (o) => { window.__ads.push([k, o]); return k === 'requestConsentInfo' ? { status: 'NOT_REQUIRED', privacyOptionsRequirementStatus: 'NOT_REQUIRED' } : {}; } });
+    window.__ads = []; window.__ears = {};
+    const AdMob = new Proxy({}, { get: (_, k) => async (o, fn) => { window.__ads.push([k, o]); if (k === 'addListener') { window.__ears[o] = fn; return { remove() {} }; } return k === 'requestConsentInfo' ? { status: 'NOT_REQUIRED', privacyOptionsRequirementStatus: 'NOT_REQUIRED' } : {}; } });
     window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { AdMob } };
   });
   await n.goto(url); await n.waitForTimeout(500);
@@ -78,6 +78,17 @@ const assert = require('assert');
   await n.evaluate(() => { const sv = window.__mj.Save.get(); sv.roundsDone = 10; window.MJNative.Ads.start(sv); }); await n.waitForTimeout(100);
   const init = await n.evaluate(() => window.__ads.find((a) => a[0] === 'initialize'));
   assert.ok(init && init[1].tagForChildDirectedTreatment === true, 'the answer reaches the first ad call');
+  assert.deepStrictEqual(await n.evaluate(() => window.__ads.slice(0, 2)), [['requestConsentInfo', { tagForUnderAgeOfConsent: true }], init], 'consent first, then the SDK');
+  // The plugin drops anything loaded while an ad is up, so the next ad loads only after this one closes.
+  const names = () => n.evaluate(() => window.__ads.map((a) => a[0]).filter((k) => /Interstitial/.test(k)));
+  await n.evaluate(() => { const sv = window.__mj.Save.get(); Object.assign(sv, { roundsDone: 20, sinceAd: 9, lastAd: 0 }); window.__shown = null; window.MJNative.Ads.between(sv, () => {}).then((r) => { window.__shown = r; }); });
+  await n.waitForTimeout(200);
+  assert.deepStrictEqual(await names(), ['prepareInterstitial', 'showInterstitial']);
+  assert.strictEqual(await n.evaluate(() => window.__shown), null, 'the table waits for the ad to close');
+  await n.evaluate(() => window.__ears.interstitialAdDismissed()); await n.waitForTimeout(100);
+  assert.deepStrictEqual(await names(), ['prepareInterstitial', 'showInterstitial', 'prepareInterstitial']);
+  assert.strictEqual(await n.evaluate(() => window.__shown), true);
+  console.log('  ✓ the next ad loads only after this one closes');
   console.log('  ✓ birth-year question waits for round 8, before any ad call');
   await b.close();
   if (errs.length) process.exit(1);

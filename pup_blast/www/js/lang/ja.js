@@ -364,6 +364,7 @@ PB.I18N.add('ja', {
   "No room! {0}": "置き場所がない！{0}",
   "No room! Try {0}'s {1}": "置き場所がない！{0}の{1}を使おう",
   "No room! Undo your move? {0}": "置き場所がない！1手戻す？ {0}",
+  "Getting a video ready…": "動画を準備しています…",
   "No video ready right now. Try again in a bit!": "今は見られる動画がありません。少ししてからもう一度どうぞ！",
   "Northern Lights": "オーロラ",
   "Not found yet. {0} at the {1} to meet this one.": "まだ見つかっていません。{1}で探してみよう。",

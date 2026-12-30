@@ -364,6 +364,7 @@ PB.I18N.add('de', {
   "No room! {0}": "Kein Platz! {0}",
   "No room! Try {0}'s {1}": "Kein Platz! Probier {1} von {0}",
   "No room! Undo your move? {0}": "Kein Platz! Zug rückgängig machen? {0}",
+  "Getting a video ready…": "Video wird geladen …",
   "No video ready right now. Try again in a bit!": "Gerade kein Video verfügbar. Versuch es gleich nochmal!",
   "Northern Lights": "Polarlichter",
   "Not found yet. {0} at the {1} to meet this one.": "Noch nicht gefunden. {0} am {1}, um ihn zu treffen.",

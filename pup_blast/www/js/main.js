@@ -171,7 +171,10 @@
   };
   const ads = {
     interstitial: () => (dev() && state.settings.devSkipAds ? Promise.resolve(true) : startAds().then(() => quietly(() => adProvider.interstitial()))),
-    rewarded: () => (dev() && state.settings.devSkipAds ? Promise.resolve(true) : startAds().then(() => quietly(() => adProvider.rewarded())).then((ok) => {
+    rewarded: () => (dev() && state.settings.devSkipAds ? Promise.resolve(true) : startAds().then(() => quietly(() => adProvider.rewarded(() => {
+      $('#ad-wait').hidden = false; // nothing else can be tapped until the ad opens or the wait ends
+      toast('Getting a video ready…');
+    }))).finally(() => { $('#ad-wait').hidden = true; }).then((ok) => {
       // Say so when there was nothing to watch, instead of the button silently doing nothing.
       if (!ok && adProvider.lastFailed()) { toast('No video ready right now. Try again in a bit!'); track('ad_unavailable', { kind: 'rewarded' }); }
       return ok;

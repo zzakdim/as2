@@ -226,7 +226,7 @@ Ein Buchstabe auf jedem Feld, zum Spielen ohne Farben
 So wird gespielt
 Jedes farbige Beet, jede Reihe und jede Spalte versteckt genau einen Maulwurf, und Maulwürfe berühren sich nie, auch nicht diagonal.
 Tippe auf ein Feld, um es mit einem X als leer zu markieren. Wische über Felder, um mehrere zu markieren. Tippe doppelt, um nach einem Maulwurf zu graben. Findest du einen, markiert Auto-X seine Reihe, Spalte, sein Beet und seine Nachbarn (lässt sich in den Einstellungen ausschalten). Falsch graben oder ein X auf einen Maulwurf setzen kostet ein Herz. Drei Herzen pro Level.
-Dein erster Tipp in jedem Level ist gratis. Weitere Tipps zeigen kurze Werbung; Erschnüffeln zeigt längere und deckt einen Maulwurf auf.
+Dein erster Tipp in jedem Level ist gratis. Danach zeigt jeder Tipp eine Werbung, genau wie Erschnüffeln, das einen Maulwurf aufdeckt.
 Das Tagesbeet ist ein neuer Garten pro Tag, für alle gleich: klein am Montag, groß am Wochenende. Löse es an mehreren Tagen hintereinander für eine Serie und teile deine Zeit.
 Der Schwere Garten der Woche öffnet nach Level 30: ein großer 10×10-Garten pro Woche, schwerer als jedes Level, für alle gleich. Er wechselt jeden Montag.
 Tastatur: Pfeile bewegen, Leertaste markiert, Enter gräbt.

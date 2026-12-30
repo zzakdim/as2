@@ -226,7 +226,7 @@ Una lettera su ogni casella, per giocare senza i colori
 Come si gioca
 Ogni aiuola colorata, riga e colonna nasconde esattamente una talpa, e le talpe non si toccano mai, nemmeno in diagonale.
 Tocca una casella per segnarla vuota con una X. Trascina su più caselle per segnarle. Tocca due volte per scavare in cerca di una talpa. Quando ne trovi una, la X automatica segna la sua riga, colonna, aiuola e le caselle vicine (si disattiva nelle Impostazioni). Scavare a vuoto, o mettere una X su una casella con una talpa, costa un cuore. Tre cuori per livello.
-Il primo indizio di ogni livello è gratis. Gli altri mostrano una breve pubblicità; Fiuta ne mostra una più lunga e scopre una talpa.
+Il primo indizio di ogni livello è gratis. Poi ogni indizio mostra una pubblicità, e così anche Fiuta, che scopre una talpa.
 L'Aiuola del giorno è un giardino nuovo ogni giorno, lo stesso per tutti: piccolo il lunedì, grande nel fine settimana. Risolvila più giorni di fila per fare una serie e condividi il tuo tempo.
 Il Giardino difficile della settimana si apre dopo il livello 30: un grande giardino 10×10 a settimana, più difficile di qualsiasi livello, lo stesso per tutti. Cambia ogni lunedì.
 Tastiera: frecce per muoversi, Spazio segna, Invio scava.

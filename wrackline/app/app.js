@@ -42,8 +42,9 @@ function age() {
 let tally = {}, setup = null, ready = null;
 const sellsAds = () => !!P.AdMob && !get('noads', false);
 const start = () => setup = setup || (async () => {
-  const child = await age(); await P.AdMob.initialize({ initializeForTesting: AD.testing, ...(child ? { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: 'General' } : {}) });
-  try { const i = await P.AdMob.requestConsentInfo(child ? { tagForUnderAgeOfConsent: true } : {}); if (i.isConsentFormAvailable && i.status === 'REQUIRED') await P.AdMob.showConsentForm(); $('adChoice').hidden = i.privacyOptionsRequirementStatus !== 'REQUIRED'; } catch { /* no form needed */ }
+  const child = await age();
+  try { const i = await P.AdMob.requestConsentInfo(child ? { tagForUnderAgeOfConsent: true } : {}); if (i.isConsentFormAvailable && i.status === 'REQUIRED') await P.AdMob.showConsentForm(); $('adChoice').hidden = i.privacyOptionsRequirementStatus !== 'REQUIRED'; } catch { /* no form needed */ } // Google wants this answer before the SDK starts
+  await P.AdMob.initialize({ initializeForTesting: AD.testing, ...(child ? { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: 'General' } : {}) });
 })();
 const load = () => ready = P.AdMob.prepareInterstitial({ adId: AD.unit, isTesting: AD.testing, npa: true }).then(() => true, () => false);
 const due = () => sellsAds() && tally.done >= RULES.from && tally.since >= RULES.every && Date.now() - (tally.last || 0) >= RULES.gap;

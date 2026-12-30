@@ -364,6 +364,7 @@ PB.I18N.add('id', {
   "No room! {0}": "Tidak ada tempat! {0}",
   "No room! Try {0}'s {1}": "Tidak ada tempat! Coba {1} milik {0}",
   "No room! Undo your move? {0}": "Tidak ada tempat! Batalkan langkah? {0}",
+  "Getting a video ready…": "Menyiapkan video…",
   "No video ready right now. Try again in a bit!": "Belum ada video saat ini. Coba lagi sebentar lagi!",
   "Northern Lights": "Aurora",
   "Not found yet. {0} at the {1} to meet this one.": "Belum ditemukan. {0} di {1} untuk bertemu yang ini.",

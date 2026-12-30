@@ -44,8 +44,9 @@
       const A = P.AdMob;
       // Players who said they're under 13 (the age screen) get child-directed, non-personalised, general-audience ads.
       const kid = Ads.child === true;
+      // Google wants the consent answer before the SDK starts.
+      try { const info = await A.requestConsentInfo(kid ? { tagForUnderAgeOfConsent: true } : {}); if (info.isConsentFormAvailable && info.status === 'REQUIRED') await A.showConsentForm(); } catch (e) { /* no form needed */ }
       await A.initialize({ initializeForTesting: AD_CONFIG.testing, tagForChildDirectedTreatment: kid, tagForUnderAgeOfConsent: kid, maxAdContentRating: kid ? 'General' : undefined });
-      try { const info = await A.requestConsentInfo(); if (info.isConsentFormAvailable && info.status === 'REQUIRED') await A.showConsentForm(); } catch (e) { /* no form needed */ }
     })());
   }
   function preload() {
@@ -53,11 +54,23 @@
     ready = P.AdMob.prepareInterstitial({ adId: AD_CONFIG.interstitial.unit, isTesting: AD_CONFIG.testing, npa: true }).then(() => true, () => false);
     return ready;
   }
+  // Resolves once the ad is closed. The plugin's own promise resolves as the ad opens, and it throws away anything
+  // loaded before the ad closes, so the next ad must wait for this. A tap on the page also means the ad is gone.
+  async function showAd() {
+    const A = P.AdMob, ears = [];
+    let over; const gone = new Promise((r) => { over = r; });
+    try {
+      for (const e of ['interstitialAdDismissed', 'interstitialAdFailedToShow']) ears.push(await A.addListener(e, () => over()));
+      await A.showInterstitial();
+      root.addEventListener('pointerdown', over, { once: true, capture: true });
+      const stuck = setTimeout(over, 90000); await gone; clearTimeout(stuck);
+    } finally { root.removeEventListener('pointerdown', over, { capture: true }); for (const l of ears) if (l && l.remove) l.remove(); }
+  }
   const Ads = {
     // EEA/UK/Swiss players must be able to change their ad consent later (Google's privacy options form).
     async privacyRequired() {
       if (!Ads.available() || Ads.child == null) return false; // no ads SDK before the age answer
-      try { await setupAds(); const r = await P.AdMob.requestConsentInfo(); return r.privacyOptionsRequirementStatus === 'REQUIRED'; } catch (e) { return false; }
+      try { await setupAds(); const r = await P.AdMob.requestConsentInfo(Ads.child ? { tagForUnderAgeOfConsent: true } : {}); return r.privacyOptionsRequirementStatus === 'REQUIRED'; } catch (e) { return false; }
     },
     async privacyForm() { try { await setupAds(); await P.AdMob.showPrivacyOptionsForm(); } catch (e) { /* not available */ } },
     available: () => isNative && !!P.AdMob && !!AD_CONFIG.interstitial.unit,
@@ -78,7 +91,7 @@
       let shown = false;
       try {
         await setupAds();
-        if (await (ready || preload())) { await P.AdMob.showInterstitial(); shown = true; }
+        if (await (ready || preload())) { await showAd(); shown = true; }
       } catch (e) { /* no ad: carry on */ }
       ready = null; preload();
       if (shown) { sv.sinceAd = 0; sv.lastAd = Date.now(); save(); }
