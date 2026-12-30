@@ -1,0 +1,1 @@
+offline,tiles,cards,puzzle,strategy,solo,charms,combo,hand,tea,deck,roguelite,market,night,mahjongg
