@@ -258,6 +258,7 @@ PB.I18N.add('ja', {
   "Hello, {0}": "こんにちは、{0}",
   "Hello, Mochi": "こんにちは、Mochi",
   "Herd": "牧羊",
+  "Press and hold a piece, then slide it onto the board.": "ピースを長押しして、そのままボードへ動かしてね。",
   "Hi, I'm Mochi! Drag the piece into the gap.": "やあ、ぼくMochi！ピースをすき間にドラッグしてね。",
   "Hidden Bone": "かくれた骨",
   "Hide 4 bone treats in your blocks": "ブロックに骨のおやつを4つ隠す",

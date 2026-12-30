@@ -258,6 +258,7 @@ PB.I18N.add('es', {
   "Hello, {0}": "Hola, {0}",
   "Hello, Mochi": "Hola, Mochi",
   "Herd": "Arreo",
+  "Press and hold a piece, then slide it onto the board.": "Mantén pulsada una pieza y deslízala hasta el tablero.",
   "Hi, I'm Mochi! Drag the piece into the gap.": "¡Hola, soy Mochi! Arrastra la pieza al hueco.",
   "Hidden Bone": "Hueso escondido",
   "Hide 4 bone treats in your blocks": "Esconde 4 huesitos en tus bloques",

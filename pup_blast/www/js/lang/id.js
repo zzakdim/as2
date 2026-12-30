@@ -258,6 +258,7 @@ PB.I18N.add('id', {
   "Hello, {0}": "Halo, {0}",
   "Hello, Mochi": "Halo, Mochi",
   "Herd": "Menggiring",
+  "Press and hold a piece, then slide it onto the board.": "Tekan dan tahan kepingan, lalu geser ke papan.",
   "Hi, I'm Mochi! Drag the piece into the gap.": "Hai, aku Mochi! Seret kepingan ke celah itu.",
   "Hidden Bone": "Tulang Tersembunyi",
   "Hide 4 bone treats in your blocks": "Sembunyikan 4 camilan tulang di balokmu",

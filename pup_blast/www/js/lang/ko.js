@@ -258,6 +258,7 @@ PB.I18N.add('ko', {
   "Hello, {0}": "안녕, {0}",
   "Hello, Mochi": "안녕, Mochi",
   "Herd": "몰이",
+  "Press and hold a piece, then slide it onto the board.": "조각을 꾹 누른 채 보드 위로 밀어 옮겨 봐.",
   "Hi, I'm Mochi! Drag the piece into the gap.": "안녕, 난 Mochi야! 조각을 빈칸으로 끌어다 놓아 봐.",
   "Hidden Bone": "숨은 뼈다귀",
   "Hide 4 bone treats in your blocks": "블록에 뼈다귀 간식 4개 숨기기",

@@ -5,6 +5,7 @@
   "description": "Block puzzle with a puppy gacha. Web core wrapped for iOS with Capacitor.",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "test:first": "node tools/first-session.mjs",
     "serve": "npx --yes http-server www -p 8080 -c-1",
     "build:preview": "node scripts/build-single.mjs",
     "ios:add": "npx cap add ios",
